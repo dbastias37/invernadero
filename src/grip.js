@@ -8,7 +8,7 @@ function group(parent){const node=new T.Group();parent.add(node);return node}
 
 // El molde de Q-Express recibe centros articulares en cm. Los anclajes van en
 // metros en el espacio del objeto. Nunca escalamos la mano para ajustar una pieza.
-const yAxis=v(0,1,0), zAxis=v(0,0,1)
+const xAxis=v(1,0,0), yAxis=v(0,1,0), zAxis=v(0,0,1)
 const turn=(axis,angle)=>new T.Quaternion().setFromAxisAngle(axis,angle)
 const yaw=a=>turn(yAxis,a)
 const tilt=a=>turn(zAxis,a)
@@ -70,19 +70,24 @@ function cradle(o){
  return {x:mid/100,p:{digits,wrist:[5.12,-2.7,9.33],arm:[.56,-.72,1.23]}}
 }
 const barGrip=()=>palanca20(0,.15*1.91/.41)
+// Del espacio del martillo (mango +X, cara de golpe +Z) al del puño
+// (índice arriba, dedos cerrados por delante). Giro de media vuelta sobre
+// el mango para que el golpe apunte hacia fuera y la uña quede de este lado.
+const ejeMartillo=tilt(pi/2).multiply(turn(xAxis,pi))
+const punoMartillo=ejeMartillo.clone().invert().multiply(yaw(-.745))
 const handling={
- balde:{right:0.213,reach:.756,up:-.105,angle:.09},
- regadera:{right:0.242,reach:.78,up:-.132,angle:pi-.4},
- pala:{right:0.084,reach:.607,up:-.119,angle:2.22},
- martillo:{right:.153,reach:.548,up:-.058,angle:2.17},
- aspersor:{right:0.142,reach:.485,up:-.105,angle:2.54},
- plato:{reach:.595,up:-.16,angle:0},
- bandeja:{reach:.66,up:-.145,angle:0},
- notebook:{reach:.68,up:-.159,angle:0},
- saco:{reach:.76,up:-.128,angle:0},
- registro:{reach:.865,up:-.137,angle:0},
- trenza:{reach:.79,up:-.13,angle:0},
- patio:{reach:.91,up:-.115,angle:0}
+ balde:{right:.196,reach:.562,up:-.329,angle:.09},
+ regadera:{right:.223,reach:.576,up:-.292,angle:pi-.4},
+ pala:{right:.098,reach:.493,up:-.187,angle:2.22},
+ martillo:{right:.152,reach:.469,up:-.127,angle:.58},
+ aspersor:{right:.115,reach:.417,up:-.188,angle:2.54},
+ plato:{reach:.493,up:-.188,angle:0},
+ bandeja:{reach:.53,up:-.204,angle:0},
+ notebook:{reach:.555,up:-.183,angle:0},
+ saco:{reach:.585,up:-.205,angle:0},
+ registro:{reach:.731,up:-.148,angle:0},
+ trenza:{reach:.505,up:-.288,angle:0},
+ patio:{reach:.518,up:-.375,angle:0}
 }
 // Apoyo en el canto real. Las cuatro yemas descansan sobre la tabla.
 // El pulgar se adelanta más sobre un mesón grueso que sobre una balda fina.
@@ -140,24 +145,55 @@ export function handsLayer(){
  const scene=new T.Scene(),eye=new T.PerspectiveCamera(64,1,.012,8),grip=group(scene),spin=group(grip)
  // Con la mirada vertical también se ve el codo. El tramo superior de
  // la manga va al hombro del personaje y no se mueve con la cámara.
- const largo=.316,tela=new T.MeshStandardMaterial({color:0x365a4d,roughness:.82})
- const redondo=new T.SphereGeometry(.082,20,14),tubo=new T.CylinderGeometry(.091,.082,1,20)
+ const largo=.316,brazo=.324,alcanceMax=.59
+ const tela=new T.MeshStandardMaterial({color:0x365a4d,roughness:.82})
+ // Remate redondeado para que al mirar al suelo no asome la tapa del cilindro.
+ const redondo=new T.SphereGeometry(.082,20,14)
+ const tubo=new T.LatheGeometry([[.082,-.5],[.082,-.43],[.087,.10],[.091,.44],
+  [.091,.50],[.088,.57],[.079,.64],[.061,.71],[.035,.76],[0,.78]]
+  .map(([r,y])=>new T.Vector2(r,y)),24)
  const hands=[true,false].map(mirror=>{
   const h=mano20({mirror,detalle:2,largo})
   grip.add(h.root)
   h.codo=new T.Mesh(redondo,tela);h.codo.position.y=-largo;h.cuff.add(h.codo)
   h.brazo=new T.Mesh(tubo,tela);scene.add(h.brazo)
-  h.hombro=v(mirror?-.228:.228,-.192,.204)
+  h.lado=mirror?-1:1
+  h.hombro=v(h.lado*.213,-.203,.106)
+  h.muneca=v();h.inversa=empty()
+  h.brazo.scale.y=brazo
   return h
  })
- const desde=v(),direccion=v()
+ const desde=v(),direccion=v(),polo=v(),antebrazo=v()
  function mangas(){
+  // Una sola corrección para la pieza y las dos manos. También limita la
+  // distancia al alejar con la rueda o al levantar un recipiente ancho.
+  for(const h of hands){
+   if(!h.root.visible)continue
+   desde.addVectors(h.muneca,grip.position)
+   const x=h.hombro.x-desde.x,y=h.hombro.y-desde.y
+   const fondo=Math.sqrt(Math.max(0,alcanceMax**2-x*x-y*y))
+   grip.position.z=Math.max(grip.position.z,h.hombro.z-h.muneca.z-fondo)
+  }
   for(const h of hands){
    h.brazo.visible=h.root.visible
    if(!h.root.visible)continue
-   h.codo.getWorldPosition(desde)
+   // Intersección de dos esferas de radio fijo. El codo flexiona hacia
+   // abajo y fuera del torso. Los dedos conservan su anclaje en la pieza.
+   desde.addVectors(h.muneca,grip.position)
    direccion.subVectors(h.hombro,desde)
-   h.brazo.scale.y=direccion.length()
+   const d=direccion.length()
+   direccion.multiplyScalar(1/d)
+   polo.set(.42*h.lado,-1,.08)
+   polo.addScaledVector(direccion,-polo.dot(direccion)).normalize()
+   const avance=(largo*largo-brazo*brazo+d*d)/(2*d)
+   const radio=Math.sqrt(Math.max(0,largo*largo-avance*avance))
+   antebrazo.copy(direccion).multiplyScalar(avance).addScaledVector(polo,radio)
+   desde.add(antebrazo)
+   antebrazo.applyQuaternion(h.inversa)
+   antebrazo.x*=h.lado
+   antebrazo.toArray(h.pose.arm)
+   h.update(h.pose)
+   direccion.subVectors(h.hombro,desde)
    h.brazo.position.lerpVectors(desde,h.hombro,.5)
    h.brazo.quaternion.setFromUnitVectors(yAxis,direccion.normalize())
   }
@@ -170,19 +206,17 @@ export function handsLayer(){
   const type=o.type,half=o.h/2
   const layout=handling[type]
   spin.quaternion.copy(yaw(layout?.angle||0))
-  if(type==='martillo'||type==='pala'){
-   spin.quaternion.multiply(tilt(type==='martillo'?1.19:.34))
-   if(type==='pala')spin.quaternion.multiply(turn(v(1,0,0),-.22))
-  }
+  if(type==='martillo')spin.quaternion.multiply(turn(xAxis,-.29)).multiply(tilt(-.095)).multiply(ejeMartillo)
+  if(type==='pala')spin.quaternion.multiply(tilt(.34)).multiply(turn(xAxis,-.22))
   const attach=(side,p,x,y,z,q=empty())=>{
    let h=hands[side>0?1:0]
    h.root.visible=true
    h.root.position.set(x,y-half,z).applyQuaternion(spin.quaternion)
    h.root.quaternion.copy(spin.quaternion).multiply(q)
-   // El codo permanece hacia el jugador al inclinar una herramienta.
-   const arm=v(.62*side,-.58,1.2).applyQuaternion(h.root.quaternion.clone().invert())
-   p.arm=[arm.x*side,arm.y,arm.z]
-   h.update(p)
+   h.pose=p
+   h.inversa.copy(h.root.quaternion).invert()
+   h.muneca.set(p.wrist[0]*side,p.wrist[1],p.wrist[2]).multiplyScalar(.01)
+    .applyQuaternion(h.root.quaternion).add(h.root.position)
   }
   if(type==='aspersor'){
    o.trigger.rotation.z=triggerAngle(press)
@@ -193,7 +227,7 @@ export function handsLayer(){
    else attach(1,barGrip(),-.035,.331,0,q)
   }else if(type==='pala'||type==='martillo'){
    if(type==='pala')attach(1,envolver(1,true),-.072,.032,0,yaw(-pi/2))
-   else attach(1,power(o.mango.r*100),o.mango.x,o.mango.y,0,tilt(-pi/2))
+   else attach(1,power(o.mango.r*100),o.mango.x,o.mango.y,0,punoMartillo)
   }else for(const side of [-1,1]){
    if(type==='plato'||type==='notebook'||type==='bandeja'){
     const tray=type==='bandeja'
@@ -227,24 +261,30 @@ export function handsLayer(){
   }
   const radius=Math.max(o.d,o.w,o.h)
   const profile=handling[o.type]
-  const reach=study?Math.max(.264,radius*1.36):(profile?.reach??.424+radius*.55)
+  const reach=study?Math.max(.264,radius*1.36):(profile?.reach??.368+radius*.44)
   // El cuerpo acompaña el rumbo, pero la cabeza puede mirar arriba y abajo
   // sin rotar la carga. La capa de manos usa el mismo eje vertical que el mundo.
   eye.rotation.x=study?0:pitch
-  eye.fov=study?64:68
+  // El vaivén de la marcha afecta por igual a toda la figura, sin deformar la mano.
+  eye.position.y=-bob
+  // Un formato estrecho necesita más campo para las dos asas y menos
+  // desplazamiento lateral. El horizonte y el punto de apoyo no cambian.
+  const ancho=T.MathUtils.smoothstep(aspect,.72,1.52)
+  const margen=study?1:Math.max(1,1.23/aspect)
+  eye.fov=study?64:2*Math.atan(Math.tan(34*pi/180)*margen)*180/pi
   const mirarAbajo=study?0:T.MathUtils.smoothstep(-pitch,.025,1.14)
   const alSuelo=study?0:T.MathUtils.smoothstep(-pitch,.64,1.53)
-  const lateral=profile?.right??0
-  const alcance=(reach+dist)*Math.max(1,1/aspect)
+  const lateral=(profile?.right??0)*(.86+.14*ancho)
+  const alcance=(reach+dist)*(study?Math.max(1,1/aspect):1)
   // Al buscar un apoyo se flexionan los codos y se despeja el centro de la vista.
   // Solo se traslada el conjunto completo. La abertura de los recipientes sigue horizontal.
-  const apartar=study?0:T.MathUtils.smoothstep(-pitch,.018,.42)
-  const lado=Math.max(0,Math.min(o.w*.5+.038,alcance*.36)-lateral)
+  const apartar=study?0:T.MathUtils.smoothstep(-pitch,.06,.61)*(.12+.88*ancho)
+  const lado=Math.max(0,Math.min(o.w*.5+.054,alcance*.39)-lateral)
   grip.position.set(study?0:lateral+apartar*lado,
-   (study?0:profile?.up??-.148)+bob-mirarAbajo*.203-alSuelo*.103,
-   -alcance+mirarAbajo*.088+alSuelo*Math.max(0,alcance*.72-.306))
+   (study?0:profile?.up??-.186)-mirarAbajo*.207-alSuelo*.103,
+   -alcance+mirarAbajo*.072+alSuelo*Math.max(0,alcance*.66-.19))
   mangas()
-  eye.aspect=aspect;eye.updateProjectionMatrix()
+  eye.setViewOffset(aspect,1,0,-.24*(1-1/margen),aspect,1)
  }
  return {scene,eye,grip,spin,update,hands,reset(){last=null}}
 }
