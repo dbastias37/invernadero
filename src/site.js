@@ -6,7 +6,7 @@ export function installation(objects,scene){
  const items=[...objects.values()],provisional=key+'.vivero'
  function save(){
   if(!sink.fixed&&!items.some(o=>o.sembrado))return
-  const layout=items.map(({id,node,parent,level})=>[id,parent?.id??null,level,...node.position.toArray(),node.rotation.y])
+  const layout=items.map(({id,node,parent,level,reserva})=>[id,parent?.id??null,level,...(reserva||node).position.toArray(),(reserva||node).rotation.y])
   try{localStorage.setItem(sink.fixed?key:provisional,JSON.stringify(layout));if(sink.fixed)localStorage.removeItem(provisional)}catch{/* Archivo local sin almacenamiento. Se mantiene durante la sesión. */}
  }
  function restore(){

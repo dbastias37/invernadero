@@ -134,7 +134,7 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
    if(tab===1)h+=etiqueta('tienda','Ir a la tienda')
    h+='<div class="separar"><div class="etiqueta">Cuidados</div><p>'+e.suelo+'</p><p><b>Vigilar</b> · '+e.riesgo+'</p><p><small>Venta viva desde '+Math.floor(e.segundos/60)+' min de desarrollo. Precio '+peso(venta(e,variante))+'.</small></p></div>'
   }else if(tab===2&&p){
-   const estadoP=estado(p),[min,max]=e.humedad,listaVenta=!p.plaga&&p.agua>=min
+   const estadoP=estado(p),[min,max]=e.humedad,listaVenta=!p.plaga&&p.agua>=min&&p.agua<=max
    const libres=lugares.libres().filter(k=>!celda(k)&&!s.plantas[k])
    if(!libres.includes(destino))destino=libres[0]||''
    h='<div class="etiqueta">'+lugares.nombre(p.lugar)+'</div><h2>'+e.formas[variante]+'</h2>'+
@@ -149,7 +149,7 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
     h+=destino?'<select id="vDestino">'+opciones(libres,destino)+'</select>'+etiqueta('trasplantar',celda(lugar)?'Trasplantar · 0,9 L':'Trasplantar','',p.edad<2)+(p.edad<2?'<small>Disponible al brotar.</small>':''):'<p>Necesitas una maceta libre.</p>'
     h+='</div>'
    }
-   if(!celda(lugar))h+='<div class="separar"><div class="etiqueta">Elegir destino</div>'+etiqueta('vender','Vender viva · '+peso(venta(e,variante)),'principal',!listaVenta||p.edad<5)+etiqueta('cosechar','Cosechar y cerrar el ciclo','',!listaVenta||p.edad<7)+'<p><small>Venta desde 72 %. Cosecha al 100 %. Ambas opciones liberan la maceta.</small></p></div>'
+   if(!celda(lugar))h+='<div class="separar"><div class="etiqueta">Elegir destino</div>'+etiqueta('precio',p.precio?'Cambiar precio · '+peso(p.precio):'Poner precio · '+peso(venta(e,variante)),'principal',(!p.precio&&(!listaVenta||p.edad<5))||lugares.espacios.get(lugar).o.reservado)+etiqueta('cosechar','Cosechar y cerrar el ciclo','',!listaVenta||p.edad<7)+'<p><small>Etiqueta desde el 72 % y exhibe en el salón. El pago se registra en caja. Cosecha al 100 %.</small></p></div>'
    h+='<p>'+e.suelo+'</p><p>Vigilar · '+e.riesgo+'</p>'
   }else if(tab===3){
    h='<div class="etiqueta">Caja de Segunda Hoja</div><h2>'+(p?p.nombre:'Sin cobros pendientes')+'</h2>'
@@ -164,7 +164,28 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
   if(!conservar&&primero){ir(primero);recibo=primero.id}
   mostrar()
  }
+ function aplicarLocal(orden){
+  const base=leer()
+  if(base&&base.revision>s.revision){
+   s=base;mundo.sincronizar(s)
+   return {ok:false,mensaje:'Cambió la partida en otra pestaña. Vuelve a revisar el macetero.'}
+  }
+  const r=operar(s,orden,lugares.libres())
+  if(r.ok){
+   s=r.s;guardar();mundo.sincronizar(s)
+   if(orden.tipo==='muestras'||orden.tipo==='etiquetar')ctrl.guardarDistribucion()
+  }
+  return r
+ }
+ function recordar(datos){
+  const base=leer()
+  if(base&&base.revision>s.revision)return
+  s.comentarios=structuredClone(datos);s.revision++;guardar()
+ }
  function transaccion(tipo){
+  if(lugares.espacios.get(lugar)?.o.reservado&&tab===2){
+   mensaje('Este ejemplar ya va a la caja.');return
+  }
   const base=leer()
   if(base&&base.revision>s.revision){s=base;mundo.sincronizar(s);cambiar(2);mensaje('Se actualizó el vivero desde otra pestaña. Confirma tu acción de nuevo.');return}
   const p=elegida()
@@ -178,7 +199,7 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
   if(tipo==='regalo')cambiar(1)
   else if(tipo==='plantar'){cambiar(2,true)}
   else if(tipo==='trasplantar'){lugar=destino;cambiar(2,true)}
-  else if(tipo==='vender'||tipo==='cobrar')cambiar(3)
+  else if(tipo==='cobrar')cambiar(3)
   else if(tipo==='cosechar'){recibo=p.id;cambiar(3,true)}
   else {mostrar();if(tipo==='comprar')$('Lugar')?.scrollIntoView({block:'nearest'})}
  }
@@ -220,6 +241,12 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
   }
   if(accion==='volver'){volver();return}
   if(accion==='girarIzq'||accion==='girarDer'){angulo+=accion==='girarDer'?.62:-.62;enfocar();return}
+  if(accion==='precio'){
+   if(ctrl.moving){mensaje('Deja la carga en un apoyo antes de poner precio.');return}
+   salir()
+   document.dispatchEvent(new CustomEvent('vivero:precio',{detail:{lugar}}))
+   return
+  }
   if(accion==='tienda')cambiar(0,true)
   else if(accion)transaccion(accion)
  }
@@ -266,6 +293,7 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
   mensaje('Arrastra el modelo para girarlo. El cultivo se pausa al abrir el cuaderno.')
  }
  window.addEventListener('keydown',e=>{
+  if(document.getElementById('libroPrecio')?.open)return
   if(dlg.open){
    e.stopImmediatePropagation()
    if(!e.repeat&&(e.code==='Escape'||e.code==='KeyN'&&!e.target.matches('input,select'))){e.preventDefault();salir()}
@@ -287,7 +315,7 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
   grupoActual=t;btn.textContent='N · '+t
  }
  indicar()
- return {lugares,mundo,abrir,salir,indicar,get abierto(){return dlg.open},get estado(){return s},
+ return {lugares,mundo,abrir,salir,indicar,aplicarLocal,recordar,get persistente(){return persistir},get abierto(){return dlg.open},get estado(){return s},
   paso(dt){
    if(!Object.keys(s.plantas).length||document.hidden)return
    reloj+=Math.min(dt,1)

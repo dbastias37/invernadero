@@ -18,13 +18,15 @@ export function controls(canvas,scene,camera,building,objects,clock){
  const {sink,save}=installation(objects,scene)
  const all=[...objects.values()]
  for(let o of all)o.node.userData.part=o.id
- const kids=o=>all.filter(p=>p.parent===o)
- const size=o=>Math.max(o.h,o.alturaCultivo||0,...kids(o).map(p=>p.node.position.y+size(p)))
+ const kids=o=>all.filter(p=>p.parent===o&&(!p.retirado||p.reservado))
+ const apoyo=o=>o.reserva||o.node
+ const huella=o=>o.reserva?footprint({...o,node:apoyo(o)}):footprint(o)
+ const size=o=>Math.max(o.h,o.alturaCultivo||0,...kids(o).map(p=>apoyo(p).position.y+size(p)))
  const root=o=>o?.parent?root(o.parent):o
- const blocks=except=>all.filter(o=>!o.parent&&o!==except).map(footprint)
+ const blocks=except=>all.filter(o=>!o.parent&&!o.retirado&&o!==except).map(footprint)
  const solidForMove=o=>[...blocks(o),...leaves.map(l=>l.rect)]
  const arch=[g,...leaves.map(l=>l.pivot)]
- let moving=null,inspect=false,rx=0,ry=0,dist=0,rotation=0,pressed=null,hot=null,approved=null
+ let distribucion=0,moving=null,inspect=false,rx=0,ry=0,dist=0,rotation=0,pressed=null,hot=null,approved=null
  let turning=false,pivot=null,blocked=false,trigger=0,squeezing=false,drag=false,locked=false,travel=null
  const hint=new T.Box3Helper(new T.Box3(),0xffd599);scene.add(hint);hint.visible=false
  hint.material.transparent=true;hint.material.opacity=.48
@@ -38,7 +40,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   ray.setFromCamera(center,camera);ray.far=3.48
  }
  function pick(){
-  let pool=[...arch,...all.filter(o=>!o.parent&&o!==moving?.o).map(o=>o.node)]
+  let pool=[...arch,...all.filter(o=>!o.parent&&!o.retirado&&o!==moving?.o).map(o=>o.node)]
   const hit=ray.intersectObjects(pool,true)[0]
   // Una tolerancia de 9 mm evita perder la mirada en la junta entre batientes.
   for(let l of leaves){
@@ -61,13 +63,13 @@ export function controls(canvas,scene,camera,building,objects,clock){
   let best=1.1,found=null
   // Ponderación angular de Q-Express, con segunda prueba de visibilidad hasta el centro.
   if(!h.o||h.o.kind==='large')for(const o of all){
-   if(o.kind==='large'||o===moving?.o)continue
+   if(o.retirado||o.kind==='large'||o===moving?.o)continue
    const p=o.node.localToWorld(v(0,o.h*.5,0)),a=p.clone().sub(camera.position),d=a.length(),proj=a.dot(ray.ray.direction)
    if(d>2.7||proj<.45*d)continue
    const off=Math.sqrt(Math.max(0,d*d-proj*proj)),tol=Math.min(o.w,o.d)*.5+.044*d,score=off/tol+d*.052
    if(off>tol||score>=best)continue
    const check=new T.Raycaster(camera.position,a.normalize(),0,d)
-   const first=check.intersectObjects([...arch,...all.filter(t=>!t.parent).map(t=>t.node)],true)[0]
+   const first=check.intersectObjects([...arch,...all.filter(t=>!t.parent&&!t.retirado).map(t=>t.node)],true)[0]
    let n=first?.object
    while(n&&!n.userData.part)n=n.parent
    if(!first||n?.userData.part===o.id){best=score;found=o}
@@ -89,7 +91,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   clear()
  }
  function begin(o){
-  if(!o||o.fixed||moving)return
+  if(!o||o.fixed||o.retirado||o.reservado||moving)return
   arms.reset()
   moving={o,parent:o.parent,position:o.node.position.clone(),angle:o.node.rotation.y,level:o.level}
   dist=rx=ry=0;rotation=o.node.rotation.y
@@ -116,7 +118,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
    ;(a.parent?.node||scene).add(o.node);o.parent=a.parent;o.level=a.level
    o.node.position.copy(a.point);o.node.rotation.set(0,a.angle,0);o.shade.visible=true
   }
-  o.node.updateWorldMatrix(true,true);clear();save()
+  o.node.updateWorldMatrix(true,true);clear();distribucion++;save()
  }
  function destination(o){
   const h=pick()
@@ -128,7 +130,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
    if(!validGround(b,blocks(o),player,footprint(sink)))return null
    return {point:v(b.x,0,b.z),angle:rotation,level:0,parent:null}
   }
-  if(!parent.shelves.length||parent.sembrado||o.sembrado&&parent.pot==="greda")return null
+  if(parent.sembrado||parent.retirado||!parent.shelves.length||o.sembrado&&parent.pot==="greda")return null
   let q=parent.node.worldToLocal(h.hit.point.clone())
   const level=parent.shelves.reduce((j,s,i)=>Math.abs(s.y-q.y)<Math.abs(parent.shelves[j].y-q.y)?i:j,0)
   const base=parent.shelves[level]
@@ -138,7 +140,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   const hd=(Math.abs(Math.sin(rotation))*o.w+Math.abs(Math.cos(rotation))*o.d)*.5
   const limit=(n,max)=>Math.sign(n)*Math.min(Math.abs(n),Math.max(0,max))
   let x=base.mode?0:limit(q.x,base.w/2-hw-.002),z=base.mode?0:limit(q.z,base.d/2-hd-.002)
-  const neighbors=kids(parent).filter(p=>p.level===level).map(footprint)
+  const neighbors=kids(parent).filter(p=>p.level===level).map(huella)
   if(!fits(o,base,rect(x,z,o.w,o.d,rotation),neighbors,size(o)))return null
   let height=base.y+size(o)
   for(let a=parent;a.parent;a=a.parent){
@@ -152,7 +154,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   const {point:p,parent,level}=pivot
   const b=rect(p.x,p.z,o.w,o.d,a)
   if(!parent)return validGround(b,blocks(o),player,footprint(sink))
-  return fits(o,parent.shelves[level],b,kids(parent).filter(k=>k.level===level).map(footprint),size(o))
+  return fits(o,parent.shelves[level],b,kids(parent).filter(k=>k.level===level).map(huella),size(o))
  }
  function toggleRotation(){
   turning=!turning
@@ -343,5 +345,5 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(travel)travel.reach=T.MathUtils.clamp(travel.reach+Math.sign(e.deltaY)*.09,.63,3.25)
   else dist=T.MathUtils.clamp(dist+Math.sign(e.deltaY)*.039,-.075,.32)
  }
- return {guardarDistribucion:save,suspender,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
+ return {guardarDistribucion:save,get distribucion(){return distribucion},suspender,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
 }

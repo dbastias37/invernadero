@@ -67,6 +67,7 @@ export function instalarBanco(ctrl,meson,canvas){
  }
  btn.onclick=abrir
  window.addEventListener('keydown',e=>{
+  if(document.getElementById('libroPrecio')?.open)return
   if(!modal&&(e.code!=='KeyB'||document.getElementById('vivero')?.open))return
   e.stopImmediatePropagation()
   if(e.repeat)return

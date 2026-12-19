@@ -17,7 +17,7 @@ export function ubicaciones(objetos){
  const o=objetos.get('almaciguero')
  for(let i=0;i<12;i++)espacios.set('celda-'+i,{o,y:.084,x:((i%4)-1.5)*.089,z:(Math.floor(i/4)-1)*.089,r:.038,n:i+1})
  function libres(){
-  return [...espacios].filter(([k,{o}])=>!recipiente(o.parent||{})&&![...objetos.values()].some(p=>p.parent===o)).map(([k])=>k)
+  return [...espacios].filter(([k,{o}])=>!o.reservado&&!recipiente(o.parent||{})&&![...objetos.values()].some(p=>p.parent===o)).map(([k])=>k)
  }
  function nombre(lugar){
   const x=espacios.get(lugar)
@@ -96,7 +96,7 @@ export function huerto(lugares){
   vistos.set(k,{g,firma,altura:y+Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala})
  }
  return {vistos,sincronizar(s){
-  for(const k of vistos.keys())if(!s.plantas[k])quitar(k)
+  for(const k of vistos.keys())if(!s.plantas[k]&&!lugares.espacios.get(k).o.reservado)quitar(k)
   for(const [k,p]of Object.entries(s.plantas))sembrar(k,p)
   for(const {o}of lugares.espacios.values()){o.alturaCultivo=0;o.sembrado=false}
   for(const [k,{altura}]of vistos){

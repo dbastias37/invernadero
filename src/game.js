@@ -1,3 +1,4 @@
+import {instalarPrecios} from './precios/interfaz.js'
 import {instalarVivero} from './vivero/notebook.js'
 import atlas from './estudio/estampas.json' with {type:'json'}
 import {instalarBanco} from './banco.js'
@@ -28,6 +29,7 @@ function start(){
  const banco=instalarBanco(ctrl,meson,canvas)
  globalThis.segundaHojaGrabados=atlas
  const vivero=instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,renderer})
+ const precios=instalarPrecios({scene,ctrl,objects,building,camera,canvas,meson,banco,vivero})
  const due=createFrameLimiter()
  let last=0,acc=0
  function draw(){
@@ -37,18 +39,18 @@ function start(){
    renderer.render(ctrl.arms.scene,ctrl.arms.eye);renderer.autoClear=true
   }
  }
- if(__TEST__)window.lab={vivero,meson,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false}
+ if(__TEST__)window.lab={precios,vivero,meson,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false}
  function frame(now){
   requestAnimationFrame(frame)
   if(__TEST__&&window.lab.paused){last=now;return}
-  if(banco.abierto||vivero.abierto){last=now;acc=0;return}
+  if(banco.abierto||vivero.abierto||precios.abierto){last=now;acc=0;return}
   if(!due(now,60))return
   const delta=last?(now-last)/1000:0;last=now
   if(meson.dibujar(now)){acc=0;return}
   if(!ctrl.turning){clock.step(delta);vivero.paso(delta)}
   acc+=Math.min(.5,delta)
-  while(acc>=dt){ctrl.step();acc-=dt}
-  draw()
+  while(acc>=dt){ctrl.step();if(!ctrl.turning)precios.paso(dt);acc-=dt}
+  draw();precios.mostrar(delta)
  }
  requestAnimationFrame(frame)
 }

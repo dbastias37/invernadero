@@ -230,12 +230,14 @@ export function objects(scene){
  add('funda','trenza','isla-1',.36,-.08,.325,.238)
  add('surco','surco','vitrina-1',0,.32,.274,.25)
  add('pliegue','pliegue','vitrina-2',0,-.35,.279,.155)
- for(let j=0;j<3;j++)add('cacao-'+j,'cacao','repisa-frontal-1',-.325+j*.298,0,.19,.158,.19,1)
+ for(let j of [0,2])add('cacao-'+j,'cacao','repisa-frontal-1',-.325+j*.298,0,.19,.158,.19,1)
+ add('cacao-1','cacao','isla-1',-.034,.244,.19,.158)
  add('surco-mini','surco','repisa-frontal-2',-.27,0,.179,.162,.179,2)
  add('vivero-4','greda','mostrador',-.12,-.78,.171,.153)
  for(let j=0;j<3;j++){
   add('arcilla-'+j,'greda','vitrina-1',.03,-.72+.21*j,.151,.146)
-  add('marron-'+j,'cacao','vitrina-2',0,.06+j*.26,.175,.16)
+  if(j===1)add('marron-1','cacao','isla-1',.426,.263,.175,.16)
+  else add('marron-'+j,'cacao','vitrina-2',0,.06+j*.26,.175,.16)
  }
  add('marfil','surco','repisa-frontal-3',.196,0,.249,.235,.249,1)
  add('crema','surco','repisa-frontal-3',-.127,0,.199,.18,.199,1)
@@ -244,6 +246,6 @@ export function objects(scene){
  const wear=all.get('isla-1').node
  for(let i=0;i<3;i++)ring(wear,0x9a6c49,.31-i*.264,.79,.31-i*.19,.088+i*.012,.0019)
  let tag=box(wear,ivory,.735,.792,.267,.222,.002,.103);tag.rotation.y=.26
- let t=sign(wear,.735,.794,.267,.218,.081,.26,writing('reservada','#563f36','italic Georgia'));t.rotation.order='YXZ';t.rotation.x=-pi/2
+ let t=sign(wear,.735,.794,.267,.218,.081,.26,writing('P · PRECIOS','#563f36','italic Georgia'));t.rotation.order='YXZ';t.rotation.x=-pi/2
  return all
 }

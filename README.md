@@ -21,9 +21,20 @@ Pulsa **N** para abrir el cuaderno de cultivo. En **Tienda** puedes buscar las 3
 2. Elige **Maceta 1 · Mesón negro**, pulsa **Plantar** y luego **Regar**. Cierra con **Esc** para ir al invernadero. El cultivo va unido al recipiente al trasladarlo. También puedes usar **Ver en el local** en la ficha para observarlo en su lugar.
 3. En **Mis cultivos** controla la humedad de cada planta. Puedes adelantar un minuto para todas a la vez. Si la humedad cae por debajo del intervalo, el crecimiento se detiene. Si aparece una alerta de sanidad, revisa el follaje. Cada sobre indica su contenido y se descuenta una sola semilla por siembra.
 4. Para una lechuga, prueba una de las doce celdas de la bandeja. Al formarse el cepellón, pásala a una maceta libre. Se conserva el ejemplar, con su avance, variedad y humedad. Cada celda usa 0,1 L y el trasplante completa el litro con otros 0,9 L. El clavel del aire utiliza un soporte sin sustrato.
-5. La venta de una planta viva abona el valor inmediatamente. Para vender una cosecha espera la madurez, cosecha y cobra en **Caja**. Ambas rutas liberan el recipiente. La cosecha cierra el ciclo del ejemplar en esta versión, también en las perennes.
+5. Cuando una planta esté lista, pulsa **Poner precio**. Llévala al salón y abre la tienda. El saldo del local cambia cuando el cliente paga. Para vender una cosecha espera la madurez, cosecha y cobra en **Caja**. Ambas rutas liberan el recipiente. La cosecha cierra el ciclo del ejemplar en esta versión, también en las perennes.
 
 El vivero tiene saldo, sustrato, existencias, plantas y ventas con guardado local. Usa el mismo archivo y perfil de navegador para continuar. La entrega es inmediata y los tiempos y precios son valores de juego. El desarrollo avanza durante el recorrido y con el control de tiempo del cuaderno. Se pausa al cerrar el archivo, abrir el estudio o practicar un gesto.
+
+## Etiquetas y clientes
+
+Para probar la venta, entra al salón, acércate a la isla de madera de la izquierda y pulsa **P**. **Recibir plantas de Cata** entrega una lavanda, un girasol y un tagete en los tres maceteros disponibles. Es un regalo único. Si ya hay cultivos en alguno de esos maceteros se conserva lo que sembraste y solo se entregan las muestras que quepan. También puedes cultivar cualquiera de las 303 especies y sus variedades.
+
+1. Mira un macetero con una planta sana y lista para vender. Pulsa **P** o abre **N → Mis cultivos → Poner precio**. Usa **Más vendidas** para ver las siete especies con más unidades pagadas. **Buscar** filtra el catálogo por nombre, variedad o código. La lista usa el valor base de cada especie. La etiqueta compara tu cifra con la variedad exacta.
+2. Escribe un precio entre $1 y $999.999 o usa los botones de $100. **Solo etiquetar** ata el cordel. **Etiquetar y abrir tienda** también deja entrar a la clientela. Puedes cambiar o quitar la etiqueta antes de que alguien recoja el macetero. Al trasplantar debes poner una nueva.
+3. Exhibe la planta en el salón con la etiqueta hacia el pasillo. La tienda atiende a una persona por vez. Cada visitante compara hasta tres opciones según su presupuesto y sus preferencias. Si duda o se queja, prueba a bajar el precio mientras observa la etiqueta. La visita se pausa mientras usas el panel. **Pensamientos** conserva los 24 comentarios más recientes.
+4. El cliente lleva la planta hasta la caja y paga el precio aceptado. Al salir deja el recipiente disponible para sembrar de nuevo. Las cosechas tienen su propia venta y quedan fuera del ranking de plantas. Al cerrar la tienda se detienen las visitas nuevas y quien ya lleva una planta termina su compra.
+
+La partida conserva precios, recibos, comentarios y cantidades vendidas. Al recuperar una partida antigua, los totales de plantas se calculan con las ventas identificables entre los últimos 40 recibos disponibles. El local empieza cerrado al volver a abrir el archivo.
 
 ## Banco botánico
 
@@ -35,6 +46,7 @@ Prueba **O076** para comparar las hojas juveniles y adultas de la monstera. En *
 
 | Control | Acción |
 | --- | --- |
+| P | Poner o quitar la etiqueta, comparar precios, consultar pensamientos y abrir o cerrar el local |
 | N | Abrir el vivero, el cultivo apuntado o la caja. Esc cierra el cuaderno |
 | B | Abrir el banco botánico. Esc vuelve al local |
 | F | Abrir el mesón de práctica o volver al recorrido. Si llevas una herramienta, se propone la acción asociada |
@@ -65,7 +77,7 @@ Toma una maceta con **E** y baja la mirada hacia el mesón. Los brazos se aparta
 
 En **Cortar la cinta**, la hoja avanza desde la parte de atrás de la caja hacia el personaje. En **Maceta amplia** y **Maceta ajustada**, las yemas acompañan el cepellón hasta el borde y se apartan antes de retirar las manos. Los sacos de sustrato y abono tienen fuelles y costuras. El martillo se sujeta por el mango de goma.
 
-Las prácticas conservan los insumos. Las acciones que afectan al inventario se realizan en el cuaderno de cultivo.
+Las prácticas conservan los insumos. Las operaciones de cultivo y las ventas del salón comparten inventario y caja.
 
 Para revisar cuadro por cuadro está disponible el [visor independiente](jugar/Invernadero_02D.html). Consulta [posturas, controles y pruebas](src/estudio/manos/README.md).
 
@@ -121,6 +133,7 @@ npm run smoke
 node src/estudio/manos/build.js
 node src/estudio/manos/build.js --test
 node --test tests/core.test.js tests/estudio/*.test.js tests/manos/*.test.js tests/vivero/*.test.js
+node tests/precios-browser.js
 node tests/vivero/recorrido.js
 node tests/manos/visor.js
 node tests/manos/recorrido.js
