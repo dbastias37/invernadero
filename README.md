@@ -9,7 +9,7 @@ Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio.
 1. Abre [Invernadero.html](jugar/Invernadero.html) en GitHub y pulsa **Download raw file**. Si ya tienes el archivo, ábrelo con doble clic en Chrome o Edge de escritorio con WebGL 2 y aceleración gráfica activa. Funciona sin internet.
 2. Haz clic dentro del local para capturar el mouse. Si el navegador restringe la captura, mantén el botón izquierdo y arrastra para mirar. El juego empieza en la vereda a las 08:00.
 3. Mira al centro de la puerta y toca **E**. Cruza el salón, pasa por la derecha del mostrador y abre la puerta junto al extremo derecho del vidrio. El mesón negro queda a tu izquierda. Elige una maceta, mira su base y prueba dejarla en la tabla intermedia de la repisa que está junto al ventanal.
-4. Mantén **E** en la repisa. Retrocede para separarla del muro. Cuando tenga espacio, prueba girarla. La carga debe viajar completa. Confirma con **E** o vuelve atrás con **Esc**.
+4. Mantén **E** en la repisa. Retrocede para separarla del muro. Pulsa **R**, mantén el clic izquierdo y mueve el mouse de lado a lado. Pulsa **R** otra vez para retomar el traslado. La carga debe viajar completa. Confirma con **E** o vuelve atrás con **Esc**.
 
 | Control | Acción |
 | --- | --- |
@@ -17,7 +17,9 @@ Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio.
 | E breve | Abrir o cerrar, tomar y dejar. La huella clara señala el apoyo disponible |
 | E durante 0,4 s | Mover el mueble, incluso si tiene objetos. Suelta la tecla y camina. Otro toque confirma |
 | Botón derecho y movimiento del mouse | Examinar el objeto por todos sus lados. Al soltar, vuelve a la mano |
-| Q / R | Girar la colocación 15°. Con Mayús, girar 90° |
+| R con algo en las manos o un mueble seleccionado | Entrar y salir del giro. Se detienen la marcha, la cámara, el reloj de la escena y la colocación |
+| Clic izquierdo y arrastre horizontal en giro | Girar de forma continua hasta encontrar un obstáculo. Arrastra al otro lado para volver |
+| Clic izquierdo con el aspersor en la mano | Apretar el gatillo. El índice acompaña la palanca y vuelve al soltar. Es una prueba mecánica en seco |
 | Rueda | Acercar o alejar la pieza |
 | Esc | Cancelar y liberar el cursor. Otro clic retoma el control |
 | T | Detener el sol en una copia de ensayo. Pulsa T de nuevo para recuperar la hora natural |
@@ -25,7 +27,21 @@ Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio.
 | ← / → durante el ensayo | Mover el sol en pasos de 15 minutos |
 | Y durante el ensayo | Iniciar o detener un día visual de 60 segundos |
 
-Un día natural dura 48 minutos reales. El ensayo solar afecta exclusivamente la presentación. En esta prueba **recargar restablece la distribución inicial**. La versión T1 se concentra en el recorrido, la escala, la manipulación y la luz. La campaña, la siembra, el riego, el comercio y los menús se desarrollan después. Los utensilios, el notebook, la caja y el cajón sirven para ensayar la distribución.
+Un día natural dura 48 minutos reales. El ensayo solar afecta exclusivamente la presentación. La versión T1 se concentra en el recorrido, la escala, la manipulación y la luz. La campaña, la siembra, el riego, el comercio y los menús se desarrollan después. Los utensilios, el notebook, la caja y el cajón sirven para ensayar la distribución.
+
+## Una instalación por sucursal
+
+En el invernadero, apunta a la pileta completa y mantén **E** durante 0,4 segundos. Prueba varias orientaciones. Deja libre un espacio frente a la grifería. **Esc** devuelve la pileta a su posición inicial y permite volver a intentarlo. El primer toque válido de **E** después del traslado conecta la toma permanentemente. La regadera portátil se puede seguir moviendo.
+
+Desde esa instalación se conserva la distribución local al confirmar cada traslado. Antes de instalarla, recargar vuelve a la distribución de prueba. El guardado depende del almacenamiento local del navegador para este archivo. Usa el mismo perfil y ruta para retomarlo. Si el navegador impide guardar, el anclaje dura la sesión.
+
+La huella clara indica apoyo disponible, el ámbar señala el giro y el coral advierte un tope o un acceso reservado. Al girar una pieza pequeña sobre una balda apta verás el objeto en su punto de apoyo. Si miras al aire, puedes orientarlo en la mano. Al acercarte a un mueble, las manos se apoyan sobre el canto que alcanzan. Desde más lejos, te guía la huella. La carga se desliza a lo largo de los muros. Los vanos de las puertas deben quedar despejados al confirmar.
+
+| Balde con empuñadura | Aspersor con gatillo |
+| --- | --- |
+| ![Agarre del asa del balde](capturas/balde.jpg) | ![Gatillo e índice](capturas/aspersor.jpg) |
+| **Plato de una pieza** | **Toma de agua** |
+| ![Apoyo del plato](capturas/plato.jpg) | ![Pileta y puerta de servicio](capturas/lavadero.jpg) |
 
 ## Cuatro horas desde el mismo punto
 

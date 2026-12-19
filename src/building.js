@@ -191,13 +191,13 @@ export function makeBuilding(scene){
   let leaf=group(pivot,0,0,s*w/2),c=d.id==='calle'?green:pine
   for(let a of [-1,1]){
    box(leaf,c,0,1.2,a*(w/2-.04),.081,2.4,.08,.009)
-   for(let y of [.32,1.15,1.98])cyl(leaf,copper,.043,y,-s*w/2,.023,.13)
+   if(a===1)for(let y of [.32,1.15,1.98])cyl(leaf,copper,.043,y,-s*w/2,.023,.13)
    let u=s*(w/2-.145)
    tube(leaf,0xd89d54,[[a*.037,.94,u],[a*.107,.96,u],[a*.107,1.38,u],[a*.037,1.4,u]],.019)
    box(leaf,copper,a*.041,1.15,u,.009,.39,.071,.004)
   }
   for(let [y,h] of [[.16,.32],[2.344,.112],[1.92,.049]])box(leaf,c,0,y,0,.083,h,w-.15,.006)
-  pane(leaf,0,1.304,0,w-.13,2)
+  pane(leaf,0,1.304,0,w-.15,1.984,pi/2).name='Vidrio de la hoja'
   box(leaf,copper,0,.075,0,.088,.054,w-.2)
   batch(leaf);leaves.push({pivot,leaf,x:d.x,z,s,w,door:d.id})
  }

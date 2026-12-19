@@ -5,7 +5,9 @@ export function lighting(scene,renderer,lamps){
  scene.add(sun,sun.target,skyLight)
  sun.target.position.set(9,0,4.8)
  sun.castShadow=true
- sun.shadow.mapSize.set(3072,3072)
+ // PCF suavizado filtra en texeles. Un paso mayor ensancha ligeramente la penumbra.
+ sun.shadow.mapSize.set(2048,2048)
+ sun.shadow.intensity=.88
  Object.assign(sun.shadow.camera,{left:-15,right:15,top:12,bottom:-12,near:1,far:75})
  sun.shadow.camera.updateProjectionMatrix()
  sun.shadow.normalBias=.013;sun.shadow.bias=-.00010

@@ -24,18 +24,18 @@ function start(){
  let last=0,acc=0
  function draw(){
   ctrl.update();light(clock.hour,camera);renderer.render(scene,camera)
-  if(ctrl.moving){
+  if(ctrl.inHand){
    renderer.autoClear=false;renderer.clearDepth()
    renderer.render(ctrl.arms.scene,ctrl.arms.eye);renderer.autoClear=true
   }
  }
- if(__TEST__)window.lab={building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false}
+ if(__TEST__)window.lab={T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false}
  function frame(now){
   requestAnimationFrame(frame)
   if(__TEST__&&window.lab.paused){last=now;return}
   if(!due(now,60))return
   const delta=last?(now-last)/1000:0;last=now
-  clock.step(delta)
+  if(!ctrl.turning)clock.step(delta)
   acc+=Math.min(.5,delta)
   while(acc>=dt){ctrl.step();acc-=dt}
   draw()

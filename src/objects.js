@@ -9,7 +9,8 @@ function faucet(g){
   box(g,ivory,0,.755,.31*s,.856,.237,.08,.022)
  }
  cyl(g,iron,0,.697,0,.061,.012);ring(g,copper,0,.7,0,.064,.008)
- tube(g,copper,[[0,.676,-.317],[0,1.23,-.317],[0,1.3,-.19],[0,1.205,-.035]],.024)
+ tube(g,copper,[[0,.676,-.317],[0,1.23,-.317],[0,1.3,-.19],[0,1.23,-.035],[0,1.184,-.035]],.024)
+ cyl(g,copper,0,1.207,-.035,.033,.024)
  cyl(g,iron,0,1.18,-.035,.031,.047)
  for(let s of [-1,1]){
   cyl(g,copper,s*.204,.934,-.311,.031,.14)
@@ -20,7 +21,7 @@ function faucet(g){
 function fixture(o,type){
  const {node:g,w,d,id}=o,W=w/2,D=d/2
  const top=(height,mat=oak,t=.047)=>{box(g,mat,0,height-t/2,0,w,t,d,.008);o.h=height;o.shelves.push({y:height,clear:1.45,w:w-.02,d:d-.02})}
- if(type==='pileta'){o.fixed=true;o.h=1.35;faucet(g);g.rotation.y=pi;return}
+ if(type==='pileta'){o.once=true;o.fixed=false;o.h=1.35;faucet(g);g.rotation.y=pi;return}
  if(type==='cultivo'){
   box(g,0x593728,0,.024,0,w-.048,.042,d-.05)
   for(let j=0;j<7;j++)box(g,oak,0,.052,(j-3)*.102,w-.063,.021,.098)
@@ -98,16 +99,31 @@ function base(g,c,r,n){
  const disk=geom(g,new T.ExtrudeGeometry(plate,{depth:.005,bevelEnabled:false,curveSegments:18}),c,0,.003,0)
  disk.rotation.x=-pi/2
 }
+// Sección cerrada desde el centro inferior hasta el centro interior.
+// El plato se fabrica entero y no pasa por el troquel de drenaje de las macetas.
+function saucer(o){
+ const r=o.w/2
+ const mesh=lathe(o.node,0x343837,[
+  [0,.002],[r*.67,.002],[r*.69,0],[r*.75,0],[r*.77,.002],
+  [r*.864,.002],[r*.892,.004],[r*.989,.022],[r,.026],[r*.984,.028],
+  [r*.952,.028],[r*.934,.026],[r*.861,.011],[r*.826,.008],[0,.008]
+ ],80)
+ mesh.name='Plato de una pieza'
+ ring(o.node,0x4f5351,0,.0088,0,r*.788,.00135,64)
+ o.shelves.push({y:.008,clear:.55,w:r*1.61,d:r*1.61,mode:'plato'})
+ o.bodyH=o.h;o.pot='plato'
+}
 function pot(o,line){
+ if(line==='plato')return saucer(o)
  const {node:g,w,h}=o,r=w/2
- let c={greda:0xc65c34,basalto:0x333534,trenza:0xd4a46c,pliegue:0xfffcf3,surco:0xf7e7cc,cacao:0x75513e,patio:0x536356,plato:0x353836,balde:0x508581}[line]
+ let c={greda:0xc65c34,basalto:0x333534,trenza:0xd4a46c,pliegue:0xfffcf3,surco:0xf7e7cc,cacao:0x75513e,patio:0x536356,balde:0x508581}[line]
  let b=r*({greda:.68,pliegue:.71,patio:.76,cacao:.68}[line]||.84)
  let lip=line==='greda'?.91:.97
  let section=[[b,0],[r*lip,h*.85],[r,h*.89],[r,h*.979],[r*.97,h],[r*.911,h],[r*.89,h*.974],[r*lip-.005,h*.85],[b-.005,.005],[b,0]]
  if(line==='pliegue')section=[[b,.002],[r,h*.51],[r*.85,h],[r*.785,h],[r*.92,h*.51],[b-.01,.003],[b,.002]]
  if(line==='cacao'||line==='surco')section=[[b,0],[.87*r,.021],[.959*r,h*.43],[r,h*.96],[r*.982,h],[r*.905,h],[r*.898,h*.44],[b-.009,.005],[b,0]]
  lathe(g,standard(c,{flatShading:line==='pliegue',roughness:line==='cacao'?.39:.79}),section,line==='pliegue'?9:40)
- base(g,c,b,line==='greda'?8:['plato','trenza','balde'].includes(line)?0:line==='patio'?6:1)
+ base(g,c,b,line==='greda'?8:['trenza','balde'].includes(line)?0:line==='patio'?6:1)
  if(line==='surco')for(let i=1;i<18;i++)ring(g,c,0,i*h/18,0,r*(.86+.13*Math.min(1,i/9)),.0044)
  if(line==='trenza'){
   for(let i=1;i<17;i++)ring(g,i%2?0xc59257:0xd9ae75,0,i*h/17,0,r*(.85+.009*i),.009)
@@ -120,8 +136,16 @@ function pot(o,line){
  }
  if(['trenza','patio'].includes(line))for(let s of [-1,1])
   tube(g,c,[[s*r,h*.8,-.053],[s*r,h+.055,-.045],[s*r,h+.064,.04],[s*r,h*.8,.06]],.009)
- if(line==='balde')tube(g,iron,[[-r,h-.06,0],[-r,h+.105,0],[0,h+.155,0],[r,h+.105,0],[r,h-.06,0]],.006)
- if(line==='plato'||line==='trenza'||line==='greda')o.shelves.push({y:line==='greda'?h*.24:.008,clear:.55,w:w*.91,d:w*.91,mode:line})
+ if(line==='balde'){
+  const y=h+.15
+  for(const s of [-1,1]){
+   tube(g,iron,[[s*(r-.008),h-.05,0],[s*(r+.007),h+.047,0],[s*.133,y-.024,0],[s*.088,y,0],[s*.051,y,0]],.005,22)
+   cyl(g,copper,s*(r-.004),h-.05,0,.013,.019).rotation.z=pi/2
+   cyl(g,iron,s*.056,y,0,.020,.008).rotation.z=pi/2
+  }
+  cyl(g,honey,0,y,0,.0195,.108,.0195,32).rotation.z=pi/2
+ }
+ if(line==='trenza'||line==='greda')o.shelves.push({y:line==='greda'?h*.24:.008,clear:.55,w:w*.91,d:w*.91,mode:line})
  o.pot=line;o.bodyH=h
  if(['trenza','patio'].includes(line)){o.h+=.074;o.w+=.022}
  if(line==='balde')o.h+=.17
@@ -144,9 +168,9 @@ function item(o,type){
   for(let y of [.019,.167,.204])ring(g,green,0,y,0,.108,.005)
   tube(g,pine,[[.076,.04,0],[.136,.07,0],[.257,.233,0]],.019)
   cyl(g,copper,.261,.237,0,.045,.041,.022).rotation.z=-.62
-  tube(g,green,[[-.09,.18,0],[-.12,.315,0],[.035,.325,0],[.072,.19,0]],.013)
+  tube(g,green,[[-.09,.18,0],[-.123,.308,0],[-.086,.331,0],[.024,.331,0],[.07,.302,0],[.072,.19,0]],.011)
   tube(g,green,[[-.098,.04,0],[-.198,.05,0],[-.187,.16,0],[-.10,.17,0]],.015)
-  box(g,honey,-.036,.331,0,.102,.028,.031,.012)
+  cyl(g,honey,-.035,.331,0,.0195,.111).rotation.z=pi/2
  }else if(type==='martillo'||type==='pala'){
   cyl(g,honey,-.067,.032,0,.021,.232,.025).rotation.z=pi/2
   cyl(g,iron,.058,.033,0,.014,.087).rotation.z=pi/2
@@ -159,11 +183,23 @@ function item(o,type){
    box(g,iron,.097,.025,-.075,.042,.027,.068,.006).rotation.y=-.24
   }
  }else if(type==='aspersor'){
-  lathe(g,0xe8cf9a,[[0,0],[.055,0],[.057,.119],[.026,.175],[.024,.209],[0,.209]])
-  cyl(g,green,0,.192,0,.031,.026)
-  box(g,clay,.011,.222,0,.108,.044,.042,.011)
-  box(g,iron,.072,.22,0,.024,.028,.028,.006)
-  box(g,green,.036,.183,0,.013,.056,.023,.005).rotation.z=.29
+  // Cuello de 36 mm, tope para la palma, boquilla y palanca independiente.
+  lathe(g,0xe7d29f,[[0,0],[.046,0],[.053,.006],[.055,.021],[.053,.084],[.046,.099],[.023,.115],
+   [.018,.124],[.018,.185],[.021,.201],[.021,.221],[0,.221]])
+  ring(g,0xd1b279,0,.012,0,.052,.002)
+  cyl(g,pine,0,.213,0,.025,.016)
+  for(let a=0;a<16;a++)cyl(g,green,.024*Math.sin(a*pi/8),.213,.024*Math.cos(a*pi/8),.0015,.014)
+  box(g,clay,.007,.237,0,.122,.039,.044,.012)
+  box(g,0x9f472b,-.033,.223,0,.043,.011,.041,.005)
+  cyl(g,iron,.074,.237,0,.015,.023).rotation.z=pi/2
+  cyl(g,copper,.086,.237,0,.009,.003).rotation.z=pi/2
+  cyl(g,iron,.088,.237,0,.003,.002).rotation.z=pi/2
+  cyl(g,iron,.044,.22,0,.006,.048).rotation.x=pi/2
+  o.trigger=group(g,.044,.220,0)
+  o.trigger.name='Gatillo'
+  box(o.trigger,green,0,-.027,0,.012,.06,.023,.005)
+  box(o.trigger,pine,.002,-.054,0,.016,.012,.024,.005)
+  o.trigger.rotation.z=.31
  }else if(type==='bandeja'){
   for(let j=0;j<4;j++)for(let k=0;k<3;k++){
    let a=group(g,(j-1.5)*.089,0,(k-1)*.089)
@@ -183,8 +219,10 @@ export function objects(scene){
   const node=group(parent?.node||scene,x,parent?.shelves[level].y||0,z)
   const o={id,node,parent,level,w,h,d,kind,type,shelves:[]};all.set(id,o);node.name=id
   if(kind==='large')fixture(o,type);else item(o,type)
+  if(o.trigger)o.trigger.removeFromParent()
   batch(node)
-  o.shade=contact(node,0,0,0,w*1.72,d*1.72,kind==='large'?.59:.87)
+  if(o.trigger)node.add(o.trigger)
+  o.shade=contact(node,0,0,0,w*1.72,d*1.72,kind==='large'?.5:.7)
   return o
  }
  for(let f of testFurniture)make(f.id,null,f.anchoX,0,f.fondoZ,f.x+f.anchoX/2,f.z+f.fondoZ/2,'large',f.tipo)
@@ -194,7 +232,7 @@ export function objects(scene){
  for(let i=0;i<4;i++)add('vivero-'+i,'greda','meson',i<2?-.11:.115,(i%2?-.03:.21),.171,.153)
  add('almaciguero','bandeja','meson',0,-.336,.36,.095,.27).node.rotation.y=pi/2
  add('saco','saco','repisa-fondo',-.62,0,.36,.34,.18,0)
- add('spray','aspersor','repisa-fondo',.64,0,.175,.246,.121,2)
+ add('spray','aspersor','repisa-fondo',.64,0,.178,.257,.121,2)
  add('pala','pala','repisa-fondo',-.57,0,.44,.063,.128,2)
  add('martillo','martillo','escritorio',0,-.35,.39,.066,.22)
  add('regadera','regadera','repisa-fondo',0,0,.589,.355,.235,0)

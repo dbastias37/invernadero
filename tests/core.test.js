@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {solar,clocks} from '../src/time.js'
-import {walk,makePlayer,validGround,connected,rect,touches,overlap,leafRect,fits,dt,walls} from '../src/physics.js'
+import {triggerFinger,triggerAngle} from '../src/grip.js'
+import {sweep,slide,servicePoint,walk,makePlayer,validGround,connected,rect,touches,overlap,leafRect,fits,dt,walls} from '../src/physics.js'
 import {end,house,doors,testFurniture} from '../src/level.js'
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' ≠ '+b)
 test('Medidas y único paso por mampara',()=>{
@@ -55,4 +56,46 @@ test('Separación simétrica frente a un vidrio largo en todo el giro',()=>{
   const shelf=rect(11.8,1.31,2,.6,i*Math.PI/72)
   assert.ok(validGround(shelf,[rect(10.48,1.21,.423,.401)],{x:11.8,z:2.93}));assert.ok(!overlap(shelf,wall));assert.ok(!overlap(wall,shelf))
  }
+})
+
+test('El índice acompaña toda la carrera de la palanca sin estirar las falanges',()=>{
+ for(let i=0;i<=100;i++){
+  const f=i/100,a=triggerAngle(f),chain=triggerFinger(f)
+  for(let k=0;k<3;k++)near(Math.hypot(...chain[k].map((x,j)=>x-chain[k+1][j])),[3.84,2.66,1.93][k])
+  const [,y,z]=chain[3]
+  near((6.25-y)*Math.cos(a)+(-4.4-z)*Math.sin(a),3.95)
+  near((-4.4-z)*Math.cos(a)-(6.25-y)*Math.sin(a),1.70)
+ }
+})
+test('Una repisa se desliza por el muro y la esquina detiene solo el eje bloqueado',()=>{
+ const accept=b=>validGround(b,[],null,null,true)
+ const b=slide(rect(16,1.32,1,.6),18,-1,accept)
+ near(b.x,18);assert.ok(b.z<.43&&b.z>.38)
+ const c=slide(b,23,-2,accept)
+ assert.ok(c.x>19.74&&c.x<19.82&&accept(c))
+ const out=slide(c,18,2,accept)
+ near(out.x,18);near(out.z,2)
+})
+test('El giro revisa el recorrido aunque la orientación final quepa',()=>{
+ const obstacle=rect(16,.96,.07,.07)
+ const accept=a=>!overlap(rect(16,1.72,2,.5,a),obstacle)
+ assert.ok(accept(0)&&accept(Math.PI))
+ const stop=sweep(0,Math.PI,1.04,accept)
+ assert.ok(stop>.2&&stop<Math.PI*.5&&accept(stop))
+ near(sweep(stop,-stop,1.04,accept),0)
+})
+test('El área de uso acompaña la posición y orientación del lavadero',()=>{
+ const b=rect(17,4,1,.7,Math.PI/2),tap=servicePoint(b)
+ near(tap.x,17.89);near(tap.z,4)
+ assert.ok(validGround(b,[],{x:17,z:4},b))
+ assert.ok(!validGround(b,[tap],null,b))
+ assert.ok(!validGround(tap,[b],null,b))
+ assert.ok(validGround(rect(11.7,6,.4,.4),[b],null,b))
+})
+test('Paso de un mueble por el vano de servicio abierto y reserva al soltar',()=>{
+ const leaf={x:8.4,z:7.95,s:1,w:1.3}
+ const slot=rect(8.4,8.63,1.2,.8)
+ assert.ok(validGround(slot,[leafRect(leaf,1)],null,null,true))
+ assert.ok(!validGround(slot,[leafRect(leaf,0)],null,null,true))
+ assert.ok(!validGround(slot,[leafRect(leaf,1)],null))
 })

@@ -24,14 +24,50 @@ export const walls=[rect(end,4.8,.174,9.6),rect(10.2,0,20.4,.165),rect(10.2,9.6,
 for(const d of doors){
  walls.push(rect(d.x,d.zInicio/2,.17,d.zInicio+.07),rect(d.x,(d.zFin+9.6)/2,.17,9.6-d.zFin+.07))
 }
-const reserved=[rect(.67,4.8,1.34,2.13),rect(8.45,8.62,2.98,1.72),rect(14.4,8.8,12,1.6),rect(10.33,2.18,.80,1.28),rect(11.7,6.26,1,.92)]
-export function validGround(b,others,player){
+// El barrido de los batientes queda libre incluso con la puerta cerrada.
+// Las rutas de servicio solo se reservan al soltar, para dejar deslizar la carga.
+const doorways=[rect(.67,4.8,1.34,2.13),rect(8.45,8.62,2.98,1.72)]
+const routes=[rect(14.4,8.8,12,1.6),rect(10.33,2.18,.80,1.28)]
+export function servicePoint(sink){
+ return sink?rect(sink.x+.89*sink.sin,sink.z+.89*sink.cos,.78,.72,sink.a):rect(11.7,6.26,.78,.72)
+}
+export function validGround(b,others,player,sink=null,transit=false){
  const w=(Math.abs(b.cos)*b.w+Math.abs(b.sin)*b.d)/2,d=(Math.abs(b.sin)*b.w+Math.abs(b.cos)*b.d)/2
- return b.x-w>.096&&b.x+w<end-.096&&b.z-d>.095&&b.z+d<house.fondoZ-.095&&
- !touches(b,player.x,player.z,.275)&&![...walls,...reserved,...others].some(a=>overlap(b,a,.008))
+ if(b.x-w<=.096||b.x+w>=end-.096||b.z-d<=.095||b.z+d>=house.fondoZ-.095)return false
+ if([...walls,...others].some(a=>overlap(b,a,.008)))return false
+ if(transit)return true
+ const tap=servicePoint(sink)
+ if([...routes,...doorways].some(a=>overlap(b,a,.008)))return false
+ if(sink!==b)return !overlap(b,tap,.008)
+ return b.x-w>house.x+.095&&tap.x>house.x+.4&&tap.x<end-.4&&tap.z>.4&&tap.z<house.fondoZ-.4&&
+  ![...others,...doorways,...walls].some(a=>overlap(tap,a))
+}
+// Movimiento continuo por tramos. Si no cabe una diagonal, conservar la
+// componente paralela al muro. No saltar obstáculos con un movimiento brusco.
+export function slide(b,x,z,accept){
+ let {x:px,z:pz,w,d,a}=b
+ const n=Math.max(1,Math.ceil(Math.hypot(x-px,z-pz)/.025)),dx=(x-px)/n,dz=(z-pz)/n
+ for(let i=0;i<n;i++){
+  if(accept(rect(px+dx,pz+dz,w,d,a))){px+=dx;pz+=dz}
+  else if(dx&&accept(rect(px+dx,pz,w,d,a)))px+=dx
+  else if(dz&&accept(rect(px,pz+dz,w,d,a)))pz+=dz
+  else break
+ }
+ return rect(px,pz,w,d,a)
+}
+// Muestrear toda la trayectoria de la esquina más alejada cada 5 mm.
+export function sweep(angle,delta,radius,accept){
+ const n=Math.max(1,Math.ceil(Math.abs(delta)*radius/.005))
+ let out=angle
+ for(let i=1;i<=n;i++){
+  const next=angle+delta*i/n
+  if(!accept(next))break
+  out=next
+ }
+ return out
 }
 // Prueba de paso de una cápsula de 50 cm. Los extremos son ambos vanos, pileta, escritorio y jugador.
-export function connected(obstacles,player){
+export function connected(obstacles,player,sink=null){
  const grid=.16,cols=134,rows=60,flags=new Uint8Array(cols*rows),queue=[2*rows+30]
  flags[queue[0]]=1
  const blocks=[...walls,...obstacles]
@@ -45,7 +81,10 @@ export function connected(obstacles,player){
   }
  }
  const access=(x,z)=>queue.some(j=>Math.hypot((Math.floor(j/rows)-4)*grid-x,j%rows*grid-z)<.34)
- return access(9.97,8.6)&&access(11.7,6.26)&&access(10.3,2.14)&&(player.x<0||access(player.x,player.z))
+ const tap=servicePoint(sink)
+ // Puede terminar el traslado dentro de la huella. La cápsula sale sin empujón.
+ const inside=obstacles.some(b=>touches(b,player.x,player.z))
+ return access(9.97,8.6)&&access(tap.x,tap.z)&&access(10.3,2.14)&&(inside||player.x<0||access(player.x,player.z))
 }
 export function fits(item,base,b,neighbors,totalHeight){
  if(totalHeight>base.clear)return false

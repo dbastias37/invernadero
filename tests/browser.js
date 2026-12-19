@@ -41,12 +41,22 @@ try{
    ['floreria',-4.53,3.2,-1.886,.038,16],['salon',1.21,4.88,-1.48,-.073,9],
    ['manana',9.57,8.94,-.855,-.138,9],['mediodia',9.57,8.94,-.855,-.138,13.5],
    ['tarde',9.57,8.94,-.855,-.138,18],['noche',9.57,8.94,-.855,-.138,22],
+   ['balde',11.8,1.63,0,-.36,11],['aspersor',11.8,1.63,0,-.36,11],
+   ['plato',10.48,6.06,1.55,-.47,11],['lavadero',11.53,5.39,3.22,-.47,13],
    ['manos',10.23,5.91,1.52,-.45,12],['vereda',-4.54,6.26,-1.29,.068,22]
   ]){
    const data=await page.evaluate(([name,x,z,yaw,pitch,h])=>{
     const {clock,ctrl,draw,renderer,objects}=lab
     ctrl.cancel();Object.assign(ctrl.player,{x,z,yaw,pitch});clock.preview=h
-    if(name==='manos')ctrl.begin(objects.get('vivero-0'))
+    const carried={manos:'vivero-0',balde:'balde',aspersor:'spray',plato:'plato'}[name]
+    if(name==='plato'){
+     ctrl.begin(objects.get('negra'))
+     Object.assign(ctrl.player,{x:11.8,z:1.64,yaw:0,pitch:-.35})
+     ctrl.update();ctrl.commit()
+     if(ctrl.moving)throw new Error('No se pudo separar la maceta del plato')
+     Object.assign(ctrl.player,{x,z,yaw,pitch})
+    }
+    if(carried)ctrl.begin(objects.get(carried))
     draw();return renderer.domElement.toDataURL('image/jpeg',.915).split(',')[1]
    },[name,x,z,yaw,pitch,h])
    await writeFile('capturas/'+name+'.jpg',Buffer.from(data,'base64'))
@@ -68,6 +78,56 @@ try{
    const seek=(x,z)=>{p.x=x;p.z=z}
    const obj=id=>objects.get(id)
    const ids=[...objects.keys()].join()
+   const m=(name,x=0,y=0,button=0)=>(name==='mousedown'?lab.renderer.domElement:window).dispatchEvent(
+     new MouseEvent(name,{button,movementX:x,movementY:y}))
+   const rotate=x=>{m('mousedown');m('mousemove',x,127);m('mouseup');c.update()}
+   const {T,building}=lab
+   const panes=()=>{
+    for(const l of building.leaves){
+     const glass=l.pivot.getObjectByName('Vidrio de la hoja')
+     check(glass,'vidrio de '+l.door)
+     const normal=new T.Vector3(0,0,1).transformDirection(glass.matrixWorld)
+     check(Math.abs(normal.x*l.rect.cos-normal.z*l.rect.sin)>.99999,'normal alineada')
+    }
+   }
+   panes()
+   const plate=obj('plato')
+   const origin=plate.node.localToWorld(new T.Vector3(0,.09,0))
+   const solid=new T.Raycaster(origin,new T.Vector3(0,-1,0),0,.089)
+   check(solid.intersectObjects(plate.node.children.filter(o=>o.isMesh&&!o.material.transparent)).length>0,'centro cerrado')
+   for(const o of objects.values()){
+    if(o.kind!=='small')continue
+    c.begin(o);c.update();c.arms.scene.updateMatrixWorld(true)
+    const active=c.arms.hands.filter(h=>h.root.visible)
+    check(active.length===(['martillo','pala','regadera','balde','aspersor'].includes(o.type)?1:2),'agarre '+o.id)
+    for(const h of active)check(h.cuff.matrixWorld.elements.every(Number.isFinite),'muñeca '+o.id)
+    c.cancel()
+   }
+   const spray=obj('spray')
+   c.begin(spray);c.update()
+   check(c.arms.hands[1].root.visible&&!c.arms.hands[0].root.visible,'una mano en el aspersor')
+   m('mousedown');wait(10);check(spray.trigger.rotation.z<-.17,'gatillo presionado')
+   m('mouseup');wait(10);check(Math.abs(spray.trigger.rotation.z-.31)<1e-6,'retorno del gatillo')
+   tap('KeyR');rotate(69);check(c.angle<-.59&&spray.trigger.rotation.z===.31,'girar sin pulverizar')
+   tap('Escape');check(!c.moving&&!c.turning,'cancelar giro')
+   seek(11.8,1.68);aim(11.8,1.235,.65)
+   c.begin(spray);c.update()
+   check(c.destination(spray)?.parent===obj('repisa-fondo'),'apoyo en balda')
+   tap('KeyR');rotate(67)
+   check(!c.inHand&&spray.node.parent===scene&&spray.node.position.y===1.235,'girar sobre apoyo')
+   tap('KeyR');c.update()
+   check(c.inHand&&spray.node.parent===c.arms.spin,'volver a mano')
+   c.cancel()
+   const sink=obj('agua')
+   c.begin(sink);sink.node.position.z=8.54;c.commit()
+   check(c.moving===sink&&!sink.fixed,'rechazar instalación sin acceso')
+   c.cancel();check(!sink.fixed,'cancelar conserva instalación')
+   seek(.45,4.45);p.yaw=-Math.PI/2;c.dispatch({door:'calle'});wait(12);panes();wait(25);panes()
+   check(c.actuators.calle.t===1&&p.x===.45,'hoja no empuja')
+   seek(0,4.45);c.dispatch({door:'calle'});wait(40)
+   check(!c.actuators.calle.t&&p.x===0,'cierre sobre jugador')
+   walk('KeyW',26);check(p.x>.8,'salida del vano')
+   console.log('Vidrios, plato, gatillo, modo de giro y cuerpo OK')
    // La misma cámara y hora permiten comprobar que la sombra acompaña a la maceta.
    const sh=obj('vivero-2')
    const natural=lab.clock.natural
@@ -116,7 +176,18 @@ try{
     seek(11.8,2.28);aim(11.8,.7,.932)
     key('KeyE');await new Promise(r=>setTimeout(r,430));c.update();key('KeyE',false)
     check(c.moving===shelf,'mantener E en repisa con carga')
-    walk('KeyS',30);tap('KeyR',true);c.update()
+    if(!i){
+     tap('KeyR');rotate(360)
+     check(c.blocked&&Math.abs(c.angle)<.4,'barrido delante del cristal')
+     rotate(-18);check(!c.blocked,'retroceder desde tope')
+     tap('Escape');c.begin(shelf)
+    }
+    walk('KeyS',30);tap('KeyR');c.update()
+    const frozen=JSON.stringify([p,shelf.node.position])
+    walk('KeyW',13);m('mousemove',124,245);tap()
+    check(c.turning&&c.moving===shelf&&c.angle===0&&JSON.stringify([p,shelf.node.position])===frozen,'congelar cámara y posición')
+    rotate(180);check(Math.abs(c.angle+Math.PI/2)<1e-6&&JSON.stringify([p,shelf.node.position])===frozen,'rotación con arrastre horizontal')
+    tap('KeyR');c.update()
     check(shelf.node.position.z>1.27,'arrastrar')
     check(Math.abs(shelf.node.rotation.y)>1.5,'girar')
     tap(i===0?'Escape':'KeyE')
@@ -132,7 +203,32 @@ try{
    walk('KeyW',139);walk('KeyD',92);walk('KeyW',171)
    check(p.x<0&&c.moving===pot,'volver con maceta')
    c.cancel()
-   return {objetos:objects.size,puertas:c.actuators,regreso:p.x}
+   const regreso=p.x
+   // La carga en curso y la que acaba de soltarse dejan salir al jugador.
+   const bed=obj('cajon-01')
+   const before=bed.node.position.clone()
+   seek(before.x,before.z)
+   c.begin(bed);c.cancel();walk('KeyW',42)
+   check(p.x<before.x-1.45,'salir sin que el cajón arrastre ni aprisione')
+   seek(11.7,5.87);aim(11.7,.8,7.15)
+   check(c.hover==='agua','apuntar pileta')
+   key('KeyE');await new Promise(r=>setTimeout(r,430));c.update();key('KeyE',false)
+   check(c.moving===sink,'mover lavadero')
+   walk('KeyA',34);tap('KeyR');rotate(-36);tap('KeyR');tap()
+   check(sink.fixed&&!c.moving&&sink.node.position.x>12.4,'instalar una vez')
+   c.begin(sink);check(!c.moving,'inmovilizar toma')
+   return {objetos:objects.size,puertas:c.actuators,regreso}
+  }))
+  await page.reload()
+  await page.waitForFunction(()=>window.lab)
+  assert.equal(await page.evaluate(()=>{
+   const o=lab.objects.get('agua')
+   return o.fixed&&o.node.position.x>12.4&&Math.abs(o.node.rotation.y-Math.PI*1.1)<1e-6&&lab.objects.get('vivero-0').parent.id==='repisa-fondo'
+  }),true)
+  console.log('Instalación de agua y carga después de reabrir OK')
+  console.log(await page.evaluate(()=>{
+   localStorage.clear()
+   return 'Prueba local terminada'
   }))
   await open('Invernadero')
   await page.waitForFunction(()=>document.querySelector('canvas')?.width===540)
