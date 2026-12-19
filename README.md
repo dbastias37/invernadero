@@ -6,10 +6,16 @@ Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio.
 
 ## Jugar en el PC
 
-1. Abre [Invernadero.html](jugar/Invernadero.html) en GitHub y pulsa **Download raw file**. Si ya tienes el archivo, ábrelo con doble clic en Chrome o Edge de escritorio con WebGL 2 y aceleración gráfica activa. Funciona sin internet.
+1. Descarga [Invernadero.html](jugar/Invernadero.html) con **Download raw file**. Ábrelo con doble clic en Chrome o Edge de escritorio con WebGL 2 y aceleración gráfica activa. Pulsa **M** para atender al primer cliente. Funciona sin internet.
 2. Haz clic dentro del local para capturar el mouse. Si el navegador restringe la captura, mantén el botón izquierdo y arrastra para mirar. El juego empieza en la vereda a las 08:00.
 3. Mira al centro de la puerta y toca **E**. Cruza el salón, pasa por la derecha del mostrador y abre la puerta junto al extremo derecho del vidrio. El mesón negro queda a tu izquierda. Elige una maceta, mira su base y prueba dejarla en la tabla intermedia de la repisa que está junto al ventanal.
 4. Mantén **E** en la repisa. Retrocede para separarla del muro. Pulsa **R**, mantén el clic izquierdo y mueve el mouse de lado a lado. Pulsa **R** otra vez para retomar el traslado. La carga debe viajar completa. Confirma con **E** o vuelve atrás con **Esc**.
+
+## La gente del barrio
+
+Pulsa **M** para atender. La primera visita busca un tagete francés. La segunda necesita algo que pueda pasar unos días sin riego. Pregunta por sus hábitos y compara la echeveria con la lavanda. Si el precio de la vitrina supera el presupuesto, usa el lápiz para proponer otro. **Ofrecer** cobra al instante si el pedido completo es compatible. Si falta algo, puedes prepararlo o anotar un retiro para la próxima apertura.
+
+**Demanda** separa los cinco favoritos del día de los pedidos registrados en las últimas siete jornadas. **Diario** guarda las últimas ocho ventas y muestra qué se habilita en cada nivel. Puedes preparar lotes en **Proveedor** y **Cultivo**, o criar un ejemplar en el vivero 3D con **N** y elegir **Enviar a vitrina**. Ambos métodos comparten la caja y el progreso. Consulta la [guía de clientes y progresión](src/barrio/README.md) para revisar las reglas y ajustar los diálogos.
 
 ## Del vivero a la primera venta
 
@@ -17,11 +23,11 @@ Pulsa **N** para abrir el cuaderno de cultivo. En **Tienda** puedes buscar las 3
 
 ![Pasiflora en el vivero de Segunda Hoja](tests/vivero/Tienda.jpg)
 
-1. Busca **O101**. Gira la pasiflora azul, cambia de variedad y examina el esqueje o la etiqueta. **Comprar y recibir** ingresa el esqueje a existencias y descuenta su precio. Para empezar con semillas puedes abrir una sola vez el regalo de seis sobres de Cata.
+1. Busca **F001** para empezar con lechuga de hoja. **Comprar y recibir** ingresa el sobre a existencias y descuenta su precio. La pasiflora azul **O101** se puede examinar desde el inicio y comprar al alcanzar el nivel 5. Para empezar con semillas puedes abrir una sola vez el regalo de seis sobres de Cata.
 2. Elige **Maceta 1 · Mesón negro**, pulsa **Plantar** y luego **Regar**. Cierra con **Esc** para ir al invernadero. El cultivo va unido al recipiente al trasladarlo. También puedes usar **Ver en el local** en la ficha para observarlo en su lugar.
 3. En **Mis cultivos** controla la humedad de cada planta. Puedes adelantar un minuto para todas a la vez. Si la humedad cae por debajo del intervalo, el crecimiento se detiene. Si aparece una alerta de sanidad, revisa el follaje. Cada sobre indica su contenido y se descuenta una sola semilla por siembra.
 4. Para una lechuga, prueba una de las doce celdas de la bandeja. Al formarse el cepellón, pásala a una maceta libre. Se conserva el ejemplar, con su avance, variedad y humedad. Cada celda usa 0,1 L y el trasplante completa el litro con otros 0,9 L. El clavel del aire utiliza un soporte sin sustrato.
-5. La venta de una planta viva abona el valor inmediatamente. Para vender una cosecha espera la madurez, cosecha y cobra en **Caja**. Ambas rutas liberan el recipiente. La cosecha cierra el ciclo del ejemplar en esta versión, también en las perennes.
+5. El mayorista paga en el acto por la planta viva. En especies delicadas ofrece menos que el valor sugerido para el mostrador. Para vender una cosecha espera la madurez, cosecha y cobra en **Caja**. Ambas rutas liberan el recipiente. La cosecha cierra el ciclo del ejemplar en esta versión, también en las perennes.
 
 El vivero tiene saldo, sustrato, existencias, plantas y ventas con guardado local. Usa el mismo archivo y perfil de navegador para continuar. La entrega es inmediata y los tiempos y precios son valores de juego. El desarrollo avanza durante el recorrido y con el control de tiempo del cuaderno. Se pausa al cerrar el archivo, abrir el estudio o practicar un gesto.
 
@@ -35,6 +41,7 @@ Prueba **O076** para comparar las hojas juveniles y adultas de la monstera. En *
 
 | Control | Acción |
 | --- | --- |
+| M | Atender, revisar la demanda y preparar encargos. Esc vuelve al recorrido |
 | N | Abrir el vivero, el cultivo apuntado o la caja. Esc cierra el cuaderno |
 | B | Abrir el banco botánico. Esc vuelve al local |
 | F | Abrir el mesón de práctica o volver al recorrido. Si llevas una herramienta, se propone la acción asociada |
@@ -113,7 +120,7 @@ npm test
 npm run build
 ```
 
-El artefacto se genera en `dist/Invernadero.html`. La copia distribuida con esta revisión está en `jugar/Invernadero.html`. Para repetir las pruebas de navegador, instala Chromium de Playwright una vez o indica la ruta de un Chromium ya instalado en la variable de entorno `BROWSER`.
+El artefacto se genera en `dist/Invernadero.html`. La copia jugable con clientes está en `jugar/Invernadero.html`. Para que se abra directamente en el mostrador, usa `node build.js --mostrador`. Para repetir las pruebas de navegador, instala Chromium de Playwright una vez o indica la ruta de un Chromium ya instalado en la variable de entorno `BROWSER`.
 
 ```sh
 npx playwright install chromium

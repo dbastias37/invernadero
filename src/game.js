@@ -1,3 +1,4 @@
+import {instalarBarrio} from './barrio/index.js'
 import {instalarVivero} from './vivero/notebook.js'
 import atlas from './estudio/estampas.json' with {type:'json'}
 import {instalarBanco} from './banco.js'
@@ -24,10 +25,13 @@ function start(){
  const light=lighting(scene,renderer,building.lamps),clock=clocks()
  scene.updateMatrixWorld(true)
  const ctrl=controls(canvas,scene,camera,building,objects,clock)
- const meson=instalarMeson(renderer,ctrl,objects)
- const banco=instalarBanco(ctrl,meson,canvas)
+ let banco,meson,vivero
+ const barrio=instalarBarrio({canvas,scene,objects,ctrl,get vivero(){return vivero},ocupado:()=>meson?.abierto||banco?.abierto||vivero?.abierto})
+ meson=instalarMeson(renderer,ctrl,objects)
+ banco=instalarBanco(ctrl,meson,canvas)
  globalThis.segundaHojaGrabados=atlas
- const vivero=instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,renderer})
+ vivero=instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,renderer})
+ barrio.montar()
  const due=createFrameLimiter()
  let last=0,acc=0
  function draw(){
@@ -41,13 +45,14 @@ function start(){
  function frame(now){
   requestAnimationFrame(frame)
   if(__TEST__&&window.lab.paused){last=now;return}
-  if(banco.abierto||vivero.abierto){last=now;acc=0;return}
+  if(banco.abierto||vivero.abierto||barrio.abierto){last=now;acc=0;return}
   if(!due(now,60))return
   const delta=last?(now-last)/1000:0;last=now
   if(meson.dibujar(now)){acc=0;return}
   if(!ctrl.turning){clock.step(delta);vivero.paso(delta)}
   acc+=Math.min(.5,delta)
   while(acc>=dt){ctrl.step();acc-=dt}
+  barrio.animar(delta)
   draw()
  }
  requestAnimationFrame(frame)

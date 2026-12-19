@@ -1,7 +1,12 @@
 // La lógica del vivero no depende de Three, del DOM ni del reloj del navegador.
-import {catalogo,porClave,codigo,coste,venta,peso} from './catalogo.js'
+import {catalogo,porClave,codigo,coste,venta,peso,comercial} from './catalogo.js'
+import * as J from '../barrio/jornada.js'
 import casos from '../../prompts/casos.json' with {type:'json'}
-export const nueva=()=>({version:1,revision:0,serie:0,segundos:0,saldo:casos.saldoInicialCLP,sustrato:10000,lotes:{},plantas:{},cosecha:[],ventas:[],regalo:false})
+export function nueva(){
+ const saldo=casos.saldoInicialCLP,barrio=J.iniciar()
+ barrio.saldo=saldo
+ return {version:1,revision:0,serie:0,segundos:0,saldo,barrio,sustrato:10000,lotes:{},plantas:{},cosecha:[],ventas:[],regalo:false}
+}
 export const celda=s=>s.startsWith('celda-')
 export const volumen=(e,lugar)=>e.aerea?0:celda(lugar)?100:1000
 export function estado(p){
@@ -18,7 +23,10 @@ export function adelantar(s,seg){
  for(const p of Object.values(s.plantas)){
   const e=porClave.get(p.clave),[min,max]=e.humedad
   const dur=e.segundos/5
-  const secado=(max-min)*.55/(dur*2.9)
+  // Más revisiones por fase en especies exigentes. Al avanzar un minuto
+  // desde el punto medio siempre queda margen para volver a regar.
+  const factor=1+.2*(comercial(e).dificultad-1)
+  const secado=(max-min)*Math.min(.55*factor/(dur*2.9),.45/60)
   const extra=Math.max(0,p.agua-max),demora=Math.min(seg,extra*.75)
   p.agua=Math.max(0,p.agua-demora/.75)
   const activos=Math.max(0,Math.min(seg-demora,(p.agua-min)/secado))
@@ -45,6 +53,7 @@ export function operar(original,orden,lugares){
  const sumar=(k,n)=>s.lotes[k]=(s.lotes[k]||0)+n
  const cobrar=(p,nombre,monto)=>{
   s.saldo+=monto
+  s.barrio.xp+=6
   s.ventas.unshift({id:p.id,clave:p.clave,variante:p.variante,nombre,monto,seg:s.segundos})
   s.ventas.length=Math.min(s.ventas.length,40)
   return nombre+' vendido por '+peso(monto)+'.'
@@ -53,7 +62,12 @@ export function operar(original,orden,lugares){
  if(tipo==='comprar'||tipo==='plantar'){
   if(!e||!Number.isInteger(variante)||!e.formas[variante])return rechazar('Elige una variedad.')
  }
- if(['regar','revisar','trasplantar','vender','cosechar'].includes(tipo)&&(!p||p.id!==id))return rechazar('El ejemplar cambió de lugar.')
+ if(['regar','revisar','trasplantar','vender','cosechar','exhibir'].includes(tipo)&&(!p||p.id!==id))return rechazar('El ejemplar cambió de lugar.')
+ // Se pueden cultivar y vender las existencias recibidas antes de los niveles.
+ if(tipo==='comprar'||tipo==='exhibir'){
+  const ficha=comercial(tipo==='comprar'?e:f)
+  if(ficha.nivel>J.etapa(s.barrio).nivel)return rechazar('Esta especie se desbloquea en el nivel '+ficha.nivel+'.')
+ }
  switch(tipo){
  case 'regalo':
   if(s.regalo)return rechazar('Ya recibiste los sobres de Cata.')
@@ -94,10 +108,15 @@ export function operar(original,orden,lugares){
   s.sustrato-=ml;delete s.plantas[lugar];p.lugar=destino;s.plantas[destino]=p
   mensaje='Trasplante completado. Se mantuvieron el cepellón y la humedad.';break
  }
- case 'vender':case 'cosechar':{
-  if(p.edad<(tipo==='vender'?5:7)||p.plaga||p.agua<f.humedad[0])return rechazar('Revisa la madurez, el agua y el follaje.')
+ case 'vender':case 'cosechar':case 'exhibir':{
+  if(p.edad<(tipo==='cosechar'?7:5)||p.plaga||p.agua<f.humedad[0])return rechazar('Revisa la madurez, el agua y el follaje.')
+  if(tipo==='exhibir'&&p.agua>f.humedad[1])return rechazar('Deja drenar antes de llevarla a la vitrina.')
   delete s.plantas[lugar]
   if(tipo==='vender')mensaje=cobrar(p,f.nombre,venta(f,p.variante))
+  else if(tipo==='exhibir'){
+   J.agregar(s.barrio,comercial(f).id,1,100)
+   mensaje=f.nombre+' en la vitrina. La cobrarás al atender a un cliente.'
+  }
   else{
    s.cosecha.push({id:p.id,clave:p.clave,variante:p.variante,semillaVisual:p.semillaVisual,nombre:f.producto,monto:Math.round(venta(f,p.variante)*1.28/10)*10})
    mensaje=f.producto+' en Caja. Se terminó el ciclo y quedó libre la maceta.'
@@ -114,6 +133,7 @@ export function operar(original,orden,lugares){
   adelantar(s,60);mensaje='Pasó un minuto de cultivo en todos los recipientes.';break
  default:return rechazar('Acción no disponible.')
  }
+ s.barrio.saldo=s.saldo
  s.revision++
  return {ok:true,s,mensaje}
 }

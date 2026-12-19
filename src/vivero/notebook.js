@@ -1,6 +1,7 @@
 import * as T from 'three'
 import css from './notebook.css'
-import {catalogo,porClave,codigo,peso,coste,venta,etapa} from './catalogo.js'
+import {iniciar,etapa as oficio,etapas} from '../barrio/jornada.js'
+import {catalogo,porClave,codigo,peso,coste,venta,etapa,comercial} from './catalogo.js'
 import {adelantar,celda,nueva,operar,estado,volumen} from './motor.js'
 import {huerto,ubicaciones,vitrina,miniatura} from './escena.js'
 const claveLocal='invernadero.segunda-hoja.vivero.v1'
@@ -10,7 +11,7 @@ const etiqueta=(id,nombre,clase='',bloqueo=false)=>'<button data-accion="'+id+'"
 const opcion=(id,texto,sel)=>'<option value="'+id+'" '+(sel?'selected':'')+'>'+texto+'</option>'
 const nombres=['Tienda','Existencias','Mis cultivos','Caja']
 export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,renderer}){
- const lugares=ubicaciones(objects),mundo=huerto(lugares),listas=[...catalogo].sort((a,b)=>Number(b.clave==='O101')-Number(a.clave==='O101')||a.nombre.localeCompare(b.nombre,'es'))
+ const lugares=ubicaciones(objects),mundo=huerto(lugares),listas=[...catalogo].sort((a,b)=>comercial(a).nivel-comercial(b).nivel||a.nombre.localeCompare(b.nombre,'es'))
  const dlg=document.createElement('dialog'),btn=document.createElement('button')
  const acceso=document.getElementById('abrirMeson')
  btn.id='abrirVivero';btn.style.cssText='position:absolute;right:18px;top:123px;background:#f7dc96;color:#173f35'
@@ -33,11 +34,16 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
  const $=id=>dlg.querySelector('#v'+id)
  const lista=$('Lista'),detalle=$('Detalle'),controles=$('Controles'),buscar=$('Buscar'),grupo=$('Grupo')
  for(const g of [...new Set(catalogo.map(e=>e.grupo))])grupo.add(new Option(g,g))
- let s=nueva(),persistir=true,visual,tab=0,seleccion='O101',variante=0,vista='ciclo',lugar='',destino='',reloj=0,pendiente=0,grupoActual=''
+ let s=nueva(),persistir=true,visual,tab=0,seleccion='F001',variante=0,vista='ciclo',lugar='',destino='',reloj=0,pendiente=0,grupoActual=''
  function leer(){
   try{
    const x=JSON.parse(localStorage.getItem(claveLocal))
-   if(x?.version===1&&x.plantas&&x.lotes&&Array.isArray(x.ventas)&&Array.isArray(x.cosecha)&&Number.isFinite(x.saldo)&&Object.values(x.plantas).every(p=>lugares.espacios.has(p.lugar)&&porClave.has(p.clave)&&Number.isFinite(p.edad)))return x
+   if(x?.version===1&&x.plantas&&x.lotes&&Array.isArray(x.ventas)&&Array.isArray(x.cosecha)&&Number.isFinite(x.saldo)&&Object.values(x.plantas).every(p=>lugares.espacios.has(p.lugar)&&porClave.has(p.clave)&&Number.isFinite(p.edad))){
+    // Actualizar partidas de la primera versión conservando recipientes, ventas y caja.
+    x.barrio??=iniciar()
+    x.barrio.saldo=x.saldo
+    return x
+   }
   }catch{persistir=false}
  }
  function guardar(){
@@ -45,6 +51,27 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
   try{localStorage.setItem(claveLocal,JSON.stringify(s))}catch{persistir=false}
  }
  s=leer()||s;mundo.sincronizar(s)
+ // El cuaderno y el mostrador usan la misma revisión y una única escritura.
+ function leerMostrador(){
+  const base=leer()
+  if(base&&base.revision>s.revision){s=base;mundo.sincronizar(s)}
+  return {barrio:structuredClone(s.barrio),revision:s.revision}
+ }
+ function guardarMostrador(barrio,revision){
+  const base=leer()
+  if(base&&base.revision>s.revision){s=base;mundo.sincronizar(s)}
+  if(s.revision!==revision)return {conflicto:true}
+  if(barrio.ventas>s.barrio.ventas){
+   const e=catalogo.find(e=>comercial(e).id===barrio.fin.id)
+   s.ventas.unshift({id:'M'+barrio.ventas,clave:e.clave,nombre:'Mostrador × '+barrio.actual.n,monto:barrio.fin.total,seg:s.segundos})
+   s.ventas.length=Math.min(s.ventas.length,40)
+  }
+  s.barrio=structuredClone(barrio)
+  s.saldo=barrio.saldo
+  s.revision++
+  guardar()
+  return {revision:s.revision,persistir}
+ }
  const mensaje=t=>$('Mensaje').textContent=t
  const imagenes=new Map()
  const lazy=new IntersectionObserver(entries=>{
@@ -75,7 +102,7 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
    const b=document.createElement('button')
    b.dataset.clave=e.clave
    b.classList.toggle('elegido',tab===2?lugar===p.lugar:tab===3?recibo===p.id:e.clave===seleccion&&(!tab||v===variante))
-   const ayuda=[e.clave+' · '+(e.sobre?'Sobre':e.inicio),s.lotes[k]+' × '+e.formas[v],tab===2?lugares.nombre(p.lugar)+' · '+estado(p):'',p.nombre+' · '+peso(p.monto??0)][tab]
+   const ayuda=[e.clave+' · '+(comercial(e).nivel>oficio(s.barrio).nivel?'Nivel '+comercial(e).nivel:e.sobre?'Sobre':e.inicio),s.lotes[k]+' × '+e.formas[v],tab===2?lugares.nombre(p.lugar)+' · '+estado(p):'',p.nombre+' · '+peso(p.monto??0)][tab]
    b.innerHTML='<img alt="" data-papel="'+k+'"><span>'+e.nombre+'<small>'+ayuda+'</small></span>'
    b.onclick=()=>{ir(p);recibo=p.id;mostrar();detalle.scrollTop=0}
    return b
@@ -112,6 +139,7 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
  }
  function mostrar(){
   const p=elegida(),e=porClave.get(seleccion)
+  const ficha=comercial(e),bloqueo=ficha.nivel>oficio(s.barrio).nivel
   $('Saldo').textContent=peso(s.saldo)
   $('Tierra').textContent='Sustrato '+litros(s.sustrato)+'  ·  +10 L por $3.490'
   $('Estado').textContent=(persistir?'Guardado local':'Solo esta sesión')+' · '+Math.floor(s.segundos/60)+' min de cultivo'
@@ -127,14 +155,15 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
    if(tab===0)h='<div class="etiqueta">Rama y Clavo</div><h2>'+(e.sobre?'Sobre de semillas':e.inicio+' de vivero')+'</h2>'+
     '<label for="vVar">Variedad</label><select id="vVar">'+e.formas.map((a,i)=>opcion(i,a,i===variante)).join('')+'</select>'+
     '<div class="precio"><strong>'+peso(precio)+'</strong><small>'+e.unidades+(e.sobre?' semillas':' unidad')+'</small></div>'+
-    etiqueta('comprar','Comprar y recibir','principal',precio>s.saldo)
+    (bloqueo?'<p class="dato alerta">Nivel '+ficha.nivel+' · '+etapas[ficha.nivel-1].xp+' XP. Atiende en el mostrador con M o vende cultivos para desbloquear.</p>':'')+
+    etiqueta('comprar',bloqueo?'Disponible en nivel '+ficha.nivel:'Comprar y recibir','principal',bloqueo||precio>s.saldo)
    else h='<div class="etiqueta">Existencias</div><h2>'+e.formas[variante]+'</h2>'
    h+=sembrar(e)
    if(!s.regalo)h+=etiqueta('regalo','Abrir regalo de Cata · 6 sobres','dorado')
    if(tab===1)h+=etiqueta('tienda','Ir a la tienda')
-   h+='<div class="separar"><div class="etiqueta">Cuidados</div><p>'+e.suelo+'</p><p><b>Vigilar</b> · '+e.riesgo+'</p><p><small>Venta viva desde '+Math.floor(e.segundos/60)+' min de desarrollo. Precio '+peso(venta(e,variante))+'.</small></p></div>'
+   h+='<div class="separar"><div class="etiqueta">Cuidados · '+ficha.dificultad+'/5</div><p>'+e.suelo+'</p><p><b>Vigilar</b> · '+e.riesgo+'</p><p><small>Venta viva desde '+Math.floor(e.segundos/60)+' min de desarrollo. Mayorista '+peso(venta(e,variante))+' · Vitrina sugerida '+peso(ficha.precio)+'.</small></p></div>'
   }else if(tab===2&&p){
-   const estadoP=estado(p),[min,max]=e.humedad,listaVenta=!p.plaga&&p.agua>=min
+   const estadoP=estado(p),[min,max]=e.humedad,listaVenta=!p.plaga&&p.agua>=min&&p.agua<=max
    const libres=lugares.libres().filter(k=>!celda(k)&&!s.plantas[k])
    if(!libres.includes(destino))destino=libres[0]||''
    h='<div class="etiqueta">'+lugares.nombre(p.lugar)+'</div><h2>'+e.formas[variante]+'</h2>'+
@@ -149,7 +178,7 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
     h+=destino?'<select id="vDestino">'+opciones(libres,destino)+'</select>'+etiqueta('trasplantar',celda(lugar)?'Trasplantar · 0,9 L':'Trasplantar','',p.edad<2)+(p.edad<2?'<small>Disponible al brotar.</small>':''):'<p>Necesitas una maceta libre.</p>'
     h+='</div>'
    }
-   if(!celda(lugar))h+='<div class="separar"><div class="etiqueta">Elegir destino</div>'+etiqueta('vender','Vender viva · '+peso(venta(e,variante)),'principal',!listaVenta||p.edad<5)+etiqueta('cosechar','Cosechar y cerrar el ciclo','',!listaVenta||p.edad<7)+'<p><small>Venta desde 72 %. Cosecha al 100 %. Ambas opciones liberan la maceta.</small></p></div>'
+   if(!celda(lugar))h+='<div class="separar"><div class="etiqueta">Elegir destino</div>'+etiqueta('exhibir','Enviar a vitrina · M','principal',bloqueo||!listaVenta||p.edad<5)+etiqueta('vender','Vender a mayorista · '+peso(venta(e,variante)),'principal',!listaVenta||p.edad<5)+etiqueta('cosechar','Cosechar y cerrar el ciclo','',!listaVenta||p.edad<7)+'<p><small>Desde 72 % puedes exhibir para ofrecer a un vecino o vender directamente. La cosecha exige 100 %. Cada opción libera la maceta.</small></p></div>'
    h+='<p>'+e.suelo+'</p><p>Vigilar · '+e.riesgo+'</p>'
   }else if(tab===3){
    h='<div class="etiqueta">Caja de Segunda Hoja</div><h2>'+(p?p.nombre:'Sin cobros pendientes')+'</h2>'
@@ -178,6 +207,7 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
   if(tipo==='regalo')cambiar(1)
   else if(tipo==='plantar'){cambiar(2,true)}
   else if(tipo==='trasplantar'){lugar=destino;cambiar(2,true)}
+  else if(tipo==='exhibir')cambiar(2)
   else if(tipo==='vender'||tipo==='cobrar')cambiar(3)
   else if(tipo==='cosechar'){recibo=p.id;cambiar(3,true)}
   else {mostrar();if(tipo==='comprar')$('Lugar')?.scrollIntoView({block:'nearest'})}
@@ -287,7 +317,7 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
   grupoActual=t;btn.textContent='N · '+t
  }
  indicar()
- return {lugares,mundo,abrir,salir,indicar,get abierto(){return dlg.open},get estado(){return s},
+ return {lugares,mundo,abrir,salir,indicar,leerMostrador,guardarMostrador,get abierto(){return dlg.open},get estado(){return s},
   paso(dt){
    if(!Object.keys(s.plantas).length||document.hidden)return
    reloj+=Math.min(dt,1)

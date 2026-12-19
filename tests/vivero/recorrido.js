@@ -24,6 +24,21 @@ try{
  assert.equal(await p.inputValue('#vVar'),'0')
  await p.selectOption('#vVar','1')
  await p.click('[data-vista=sobre]');await foto('Etiqueta')
+ assert.equal(await p.locator('#vivero [data-accion=comprar]').isDisabled(),true)
+ // Guardado de nivel cinco para comprobar la segunda variante de la pasiflora.
+ await salir()
+ await p.keyboard.press('m')
+ await p.waitForSelector('#barrio')
+ await p.keyboard.press('Escape')
+ await p.evaluate(()=>{
+  const k='invernadero.segunda-hoja.vivero.v1'
+  const x=JSON.parse(localStorage.getItem(k))
+  x.barrio.xp=560
+  x.revision++
+  localStorage.setItem(k,JSON.stringify(x))
+ })
+ await p.reload()
+ await abrir();await consultar('pasiflora');await p.selectOption('#vVar','1')
  await pulsa('comprar')
  assert.equal((await datos()).lotes['O101-1'],1)
  await p.selectOption('#vLugar','vivero-0')
