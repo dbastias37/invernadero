@@ -1,6 +1,7 @@
+import {precision} from '../agarres.js'
 import * as T from 'three'
 import {mano20} from '../qx/manos.js'
-import {caja20,pinza20,juguete20,libre20} from '../qx/poses20.js'
+import {caja20,juguete20,libre20} from '../qx/poses20.js'
 import {v,curva,clamp,sin,cos,PI,tau,limpiar} from './malla.js'
 import {grupo,bola,caja,verde,tierra} from './taller.js'
 import {porSku} from './manifiesto.js'
@@ -55,11 +56,14 @@ export function dedos(clip,tamano=1,apertura=0,radio=.044){
  else if(['gatillo','mango','cuchilla'].includes(clip.agarre)){
   p=juguete20(1,{},false,{radius:1.63/tamano,depth:1.63/tamano})
  }else{
-  p=pinza20(apertura)
+  p=precision(apertura)
   const margen=(clip.id==='cosechar'?3.2:radio)/tamano
   for(let [i,s] of [[0,1],[4,-1]]){
    const d=p.digits[i]
-   d[3]=[s*((i?1.285:1.158)+margen+1.86*apertura),i?-.204:-.112-margen*.081,i?.144:.067+margen*.055]
+   // Compensación del redondeo del guante sobre las dos yemas.
+   const m=Math.min(margen,.6)
+   d[3]=[s*((i?1.2614+.004*m:1.072-.033*m)+margen+1.86*apertura),
+    i?-.3156+.018*m:-.364-.048*m,i?.1224+.002*m:.2802+.059*m]
    d[2]=[s*(2.48+margen+1.51*apertura),i?-.8:1.1,2.28]
   }
  }

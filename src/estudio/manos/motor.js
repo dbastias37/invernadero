@@ -47,7 +47,8 @@ acto('girar','Examinar una hoja',12,0,[],'Dar vuelta al limbo y devolverlo a su 
 acto('hoja','Quitar una hoja seca',12,0,[[550,'Separar hoja']],'Sostener la rama y retirar solo la hoja seleccionada.')
 acto('lateral','Pinza lateral',12,1,[[600,'Separar hoja']],'La pinza se acerca por el costado sin arrastrar la rama.')
 acto('tijera','Podar con tijera',13,0,[[160,'Cruce de las hojas']],'El corte sobre una ramita es una interpretación del gesto fotografiado en el aire.')
-acto('palanca','Aflojar raíces',6,0,[[710,'Hacer palanca']],'La punta se apoya junto a las raíces. La otra mano acompaña la salida.',1520)
+acto('palanca','Aflojar raíces',6,0,[[146,'Hacer palanca']],'La planta empieza enterrada. La mano izquierda acompaña el cepellón mientras sube la pala.',754)
+clips.at(-1).pasos=[0,146,292,510,754]
 acto('cosechar','Cosechar una papa',12,1,[[420,'Recoger tubérculo']],'Recoger desde abajo sin arrastrar el follaje.',1260)
 
 // Solo para ensayo. Los recibos se conservan al repetir la misma intención.

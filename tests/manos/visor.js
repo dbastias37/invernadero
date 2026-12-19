@@ -43,6 +43,20 @@ const datos=await p.evaluate(async()=>{
     firma=a
     require(render.info.render.triangles>1000,c.id)
    }
+   if(c.id==='palanca'){
+    ir(0);dibujar(false)
+    const punta=obj.pala.localToWorld(obj.pala.position.clone().set(.21,.016,0))
+    const inicio=obj.raiz.position.y
+    require(punta.y<.084&&inicio<=.084,'Palanca descubierta al iniciar')
+    ir(c.ms);dibujar(false)
+    require(obj.raiz.position.y>inicio+.15,'Cepellón sin extraer')
+   }
+   if(['sacar','recoger','caida','distribuir','vaciar'].includes(c.id)){
+    ir(({sacar:650,recoger:580,caida:710,distribuir:960,vaciar:580})[c.id])
+    dibujar(false)
+    const normal=obj.pala.position.clone().set(0,1,0).applyQuaternion(obj.pala.quaternion)
+    require(normal.x<0,'Giro hacia fuera '+c.id)
+   }
    if(c.id==='pulverizar'){
     const angle=obj.gatillo.rotation.z
     ir(c.ms);dibujar(false);require(obj.gatillo.rotation.z>angle+.4,'Retorno gatillo')

@@ -1,3 +1,4 @@
+import {rodear,envolver,anillas} from '../../agarres.js'
 import * as T from 'three'
 import {grupo as G,caja as B,bola as S,cil as C,arco,aro,torno,soldar} from '../taller.js'
 import {crearEstudio,fichas} from '../index.js'
@@ -119,8 +120,8 @@ export async function montaje(clip,opciones={}){
      for(let i=0;i<5;i++)for(const n of mano.digits[i])n[1]+=(i===4?.06:-.06)/size
      return anclar(mano,plato,R+.13*off,.00018,0)
     }
-    const {p,x}=cradle({w:2*r/size,type:'greda'})
-    return anclar(abrir(p,off),m,a*(x*size+.01046+.0088*(size-1)+.14*off),h*.52+.028*off,.147*off)
+    const {p,x}=rodear({w:2*r,bodyH:h,type:'greda'},size,true)
+    return anclar(abrir(p,off),m,a*(x+.14*off),h*.52+.028*off,.147*off)
    })
   }
  }else if(es('cargar','cinta','caja','alcanzar')){
@@ -139,19 +140,37 @@ export async function montaje(clip,opciones={}){
    return f
   })
   const cinta=B(box,oro,0,h+.004,0,.033,.001,d*2)
-  const cutter=G(g);B(cutter,rojo,0,0,0,.028,.031,.125,.007);B(cutter,0x98b0ad,0,-.004,-.074,.018,.004,.036)
+  const cutter=G(g)
+  B(cutter,0xf5f0d9,0,0,0,.031,.033,.158,.008)
+  B(cutter,0x247d85,0,-.013,.009,.029,.012,.132,.005)
+  B(cutter,0x306267,0,.016,.004,.009,.004,.105,.001)
+  B(cutter,0x359fa7,0,.018,.021,.014,.005,.025,.002)
+  const filo=B(cutter,0xa1b4b4,0,-.003,-.066,.019,.003,.038)
+  datos={cutter,filo,cinta}
   cutter.visible=es('cinta')
   anim=(t,u,size)=>{
    const up=es('cargar')?u(420,1100):0,off=1-u(0,420)
    box.position.y=up*.147;box.position.z=-.067+up*.089
-   const side=(a,k)=>anclar(abrir(caja20(),k),box,a*(w+(.04*size)+.115*k),.119,d-.065*size+.063*k)
+   const side=(a,k)=>{
+    const mano=caja20()
+    mano.digits[4]=[[-1.84,-1.22,9.42],[-4.94,-.19,9.04],[-7.12,1.18,8.28],[-9.12,2.25,8.04]]
+    return anclar(abrir(mano,k),box,a*(w+(.04*size)+.115*k),.119,d-.065*size+.063*k)
+   }
    cinta.visible=es('cargar','cinta')&&t<1320
    if(es('cargar'))return [side(-1,off),side(1,off)]
    if(es('cinta')){
-    const lift=u(320,550)-u(1490,1740),slide=u(520,780)-u(1320,1610),k=1-u(0,320)
-    mover(cutter,V(.29*(1-slide),.016+.25*lift-.058*(u(780,935)-u(1320,1490)),.095-.24*u(935,1320)+.19*u(1490,1740)),Q(-.1-.13*slide))
-    cinta.scale.z=1-u(935,1320);cinta.position.z=-d*(1-cinta.scale.z)
-    return [side(-1,0),anclar(abrir(power(1.5),k),cutter,.094*k,.12*k,0,Q(-pi/2))]
+    const lift=u(320,595)-u(1480,1690),slide=u(525,815)-u(1380,1645)
+    const k=1-u(0,320)+u(1690,1740),corte=u(935,1320)
+    const baja=u(795,935)-u(1320,1455)
+    const inclina=u(375,756)-u(1410,1645)
+    const q=Q(-.684*inclina,.13*(1-slide),-.12*inclina)
+    filo.position.z=-.054-.038*inclina
+    const v=V(.305*(1-slide),.019+.314*lift,.081-.267*corte+.267*u(1410,1680))
+    const punta=V(0,-.003,-.111).applyQuaternion(q)
+    v.lerp(V(-punta.x,h+.004-punta.y,d-.067-2*d*corte-punta.z),baja)
+    mover(cutter,v,q)
+    cinta.scale.z=1-corte;cinta.position.z=-d*corte
+    return [side(-1,0),anclar(abrir(envolver(size),k),cutter,.079*k,.124*k,.047*k)]
    }
    const reposo=j=>V((j*2-1)*.264,.29,.107)
    const hands=[0,1].map(j=>pin(reposo(j),1)),open=es('alcanzar')
@@ -216,9 +235,21 @@ export async function montaje(clip,opciones={}){
   const pala=await modelo('herramienta.pala'),carga=S(pala,tierra,.137,.045,0,.06,.021,.039)
   const gr=granos(g,30,tierra,.005),monte=S(g,tierra,.136,.084,-.073,.076,.025,.06)
   const raiz=es('palanca')?await modelo('planta.'+fichas[0].id,g,{cepellon:true,pose:3.37}):null
-  datos={pala,carga,monte}
+  datos={pala,carga,monte,raiz}
   anim=(t,u,size)=>{
-   const entrada=es('sacar')?u(215,650):es('recoger','palanca')?u(270,550):0
+   // El nuevo origen es la postura que antes se veía en 0,766 s.
+   // Al inicio el metal y el cepellón quedan enterrados en la bandeja.
+   if(raiz){
+    const giro=u(0,292),salida=u(146,ms)
+    const pivote=V(-.145-.036*salida,.048+.147*salida,-.058+.04*salida)
+    const q=Q(0,2.11+.17*salida,-.245+.405*giro-.118*salida).multiply(Q(-.14*giro))
+    mover(pala,pivote.clone().sub(V(.137,.022,0).applyQuaternion(q)),q)
+    raiz.position.copy(pivote).add(V(-.018,.034+.018*salida,0))
+    carga.visible=monte.visible=false;gr.forEach(p=>p.visible=false)
+    return [pin(pt(raiz,-.025,.012-.024*salida,.009),.27*(1-giro),.54,Q(-.81),size),
+      anclar(envolver(size,true),pala,-.072,.032,0,Q(0,-pi/2))]
+   }
+   const entrada=es('sacar')?u(215,650):es('recoger')?u(270,550):0
    const origen=sacoAlto?.144:.084
    let x=-.138,y=origen+.153-.165*entrada,z=-.055,tilt=0,roll=0,off=0,fraccion=0
    if(recoge){
@@ -226,7 +257,7 @@ export async function montaje(clip,opciones={}){
     x+=.096*lift;y+=.168*lift;z+=.05*lift
     tilt=-.72*(u(0,265)-u(es('sacar')?650:550,es('sacar')?830:710))
     if(es('recoger')){off=1-u(0,135);x+=.132*off;y-=.199*(1-u(135,270));z+=.182*off}
-    if(raiz){tilt+=.22*lift;raiz.position.set(x-.031,y+.053,z)}
+    
    }else if(es('distribuir')){
     x+=.277*u(316,674);y=.081+.122*u(180,423);roll=1.78*(u(650,960)-u(960,1140))
    }else if(parcial){
@@ -240,11 +271,15 @@ export async function montaje(clip,opciones={}){
    if(!recoge)fraccion=parcial?.5*(u(330,441)+u(710,820)):u(evento,evento+135)
    carga.visible=!raiz&&(recoge?t>=evento:!es('distribuir')||t>=180)&&fraccion<1
    carga.scale.y=.021*(1-fraccion);monte.visible=fraccion>0;monte.scale.y=.028*fraccion
-   const q=Q(0,2.04,tilt).multiply(Q(roll)),v=V(x,y,z)
+   const dentro=recoge?u(es('sacar')?180:265,es('sacar')?630:582):0
+   const plano=recoge?u(es('sacar')?676:600,ms):0
+   // La normal del cuenco gira hacia la izquierda del jugador. La mano
+   // comparte la rotación de la pala y la carga se nivela al retirarla.
+   const q=Q(0,2.04+.23*dentro-.15*plano,tilt).multiply(Q(-roll-.62*dentro+.48*plano)),v=V(x,y,z)
    mover(pala,v.clone().sub(V(.137,.022,0).applyQuaternion(q)),q)
    const ini=parcial&&t<700?primer:evento
    chorro(gr,t,ini,recoge?ini:ini+68,pt(pala,.134,.047,.012),V(x,.09,z),111,.035)
-   return [raiz?pin(pt(raiz,-.031,-.013,.01),1-entrada):null,anclar(abrir(power(2.21/size),off),pala,-.072,.032+.074*off,0,Q(0,0,-pi/2))]
+   return [null,anclar(abrir(envolver(size,true),off),pala,-.072,.032+.074*off,0,Q(0,-pi/2))]
   }
  }else if(es('alisar','arco')){
   bandeja(g,0,-.037,.41,.29)
@@ -346,12 +381,16 @@ export async function montaje(clip,opciones={}){
   for(let i=0;i<6;i++)hoja(m,.011,h+.051+i*.021,-.007,2.29*i+1.37,i%2?0x6b982d:0x82b54b).rotation.z=.25
   const limbo=hoja(m,.014,h+.084,.012,0,es('hoja')?0xbb7632:0x8cc448)
   const tij=G(g),aros=[-1,1].map(a=>{
-   const eje=G(tij);B(eje,0xc6d0c7,-.02,0,0,.124,.005,.009,.003)
-   B(eje,rojo,.042,0,0,.053,.011,.009,.003)
-   aro(eje,rojo,.089,0,0,.022,.005);eje.position.y=a*.0027;return eje
+   const eje=G(tij,0,0,.0024*a),alto=a>0
+   const color=0x329882
+   B(eje,0xc5dbd7,-.033,0,0,.108,.012,.004,.0018)
+   arco(eje,color,[[.009,0,0],[.028,.013*a,0],[alto?.069:.04,.024*a,0]],.006)
+   const ojo=aro(eje,color,alto?.094:.09,alto?.024:-.024,0,.021,.0046)
+   ojo.rotation.x=0;ojo.scale.x=alto?1.16:2.62
+   return eje
   })
-  C(tij,oro,0,0,0,.006,.015)
-  tij.visible=es('tijera')
+  C(tij,oro,0,0,0,.007,.015).rotation.x=pi/2
+  tij.visible=es('tijera');datos={tij,aros}
   const papa=S(g,0xad662c,.086,.035,.003,.042,.035,.057)
   papa.visible=es('cosechar')
   anim=(t,u,size)=>{
@@ -366,12 +405,10 @@ export async function montaje(clip,opciones={}){
    limbo.position.set(.014+(ver?0:.191*ret),h+.084-(ver?0:(h+.077)*ret)+.061*Math.sin(ret*pi),.012+(ver?0:.104*ret))
    limbo.rotation.x=ver?1.87*(u(435,910)-u(1050,1450)):0
    if(tijera){
-    const k=u(0,160)-u(160,420),theta=.395-.381*k
-    mover(tij,pt(m,.069+.049*ret,h+.085+.057*ret,.013),Q(0,-.36))
-    aros[0].rotation.y=-theta;aros[1].rotation.y=theta
-    const p=power(1.2)
-    for(let [j,b] of [[0,0],[4,1]])p.digits[j][3]=[0,0,(b?-1:1)*8.9*Math.sin(theta)/size]
-    return [left,anclar(p,tij,.089*Math.cos(theta),0,0)]
+    const k=u(0,160)-u(160,420),theta=.209*(1-k)
+    mover(tij,pt(m,.077+.057*ret,h+.085+.035*ret,.031+.039*ret),Q(-.39,-.51,-.052))
+    aros[0].rotation.z=-theta;aros[1].rotation.z=theta
+    return [left,anclar(anillas(theta,size),tij,0,0,0)]
    }
    return [left,pin(pt(limbo,.046,0,0).add(V(.115,lateral?.011:.088,.081).multiplyScalar(off)),off,.42,Q(-.91,lateral?1.09:.04),size)]
   }

@@ -1,3 +1,4 @@
+import {rodear,envolver} from './agarres.js'
 import * as T from 'three'
 import {mano20} from './qx/manos.js'
 import {caja20,palanca20} from './qx/poses20.js'
@@ -72,7 +73,7 @@ const barGrip=()=>palanca20(0,.15*1.91/.41)
 const handling={
  balde:{right:0.213,reach:.756,up:-.105,angle:.09},
  regadera:{right:0.242,reach:.78,up:-.132,angle:pi-.4},
- pala:{right:0.154,reach:.588,up:-.126,angle:-.75},
+ pala:{right:0.084,reach:.607,up:-.119,angle:2.22},
  martillo:{right:0.158,reach:.612,up:-.124,angle:.66},
  aspersor:{right:0.142,reach:.485,up:-.105,angle:2.54},
  plato:{reach:.595,up:-.16,angle:0},
@@ -140,14 +141,15 @@ export function handsLayer(){
  const hands=[true,false].map(mirror=>{const h=mano20({mirror,detalle:2});grip.add(h.root);return h})
  const key=new T.DirectionalLight(0xffe7bc,2.28);key.position.set(-2,4,3)
  scene.add(key,new T.HemisphereLight(0xfffcf6,0xd4ae86,1.93))
- let last=null,lastPress=-1
- function pose(o,press){
+ let last=null,lastPress=-1,recogida=0,anterior=1
+ function pose(o,press,apertura){
   for(const h of hands)h.root.visible=false
   const type=o.type,half=o.h/2
   const layout=handling[type]
   spin.quaternion.copy(yaw(layout?.angle||0))
   if(type==='martillo'||type==='pala'){
-   spin.quaternion.multiply(tilt(type==='martillo'?1.33:.99))
+   spin.quaternion.multiply(tilt(type==='martillo'?1.33:.34))
+   if(type==='pala')spin.quaternion.multiply(turn(v(1,0,0),-.22))
   }
   const attach=(side,p,x,y,z,q=empty())=>{
    let h=hands[side>0?1:0]
@@ -167,7 +169,8 @@ export function handsLayer(){
    if(type==='balde')attach(1,barGrip(),0,o.bodyH+.15,0,q)
    else attach(1,barGrip(),-.035,.331,0,q)
   }else if(type==='pala'||type==='martillo'){
-   attach(1,power(type==='pala'?2.21:2.35),type==='pala'?-.072:-.099,.032,0,tilt(-pi/2))
+   if(type==='pala')attach(1,envolver(1,true),-.072,.032,0,yaw(-pi/2))
+   else attach(1,power(2.35),-.099,.032,0,tilt(-pi/2))
   }else for(const side of [-1,1]){
    if(type==='plato'||type==='notebook'||type==='bandeja'){
     const tray=type==='bandeja'
@@ -177,8 +180,9 @@ export function handsLayer(){
     // Las asas laterales están orientadas de frente a fondo.
     attach(side,p,side*(o.w-.022)/2,o.bodyH+.062,0,yaw(side*1.13))
    }else if(o.pot){
-    let {p,x}=cradle(o)
-    attach(side,p,side*x,o.bodyH*(type==='pliegue'?.49:.53),0)
+    let {p,x}=rodear(o)
+    for(let j=0;j<5;j++)for(let k=1;k<=3;k++)p.digits[j][k][0]+=apertura*.76*k
+    attach(side,p,side*(x+.065*apertura),o.bodyH*(type==='pliegue'?.49:.52),.071*apertura)
    }else{
     const x=type==='saco'?.174:o.w/2
     attach(side,caja20(),side*(x+.04),type==='registro'?.069:.142,o.d*.5-.065)
@@ -187,12 +191,16 @@ export function handsLayer(){
  }
  function update(o,aspect,inspect,rx,ry,dist,bob,press,turning,angle){
   const study=inspect||turning
+  const ahora=performance.now()
+  if(last!==o)recogida=ahora
+  const t=Math.min(1,(ahora-recogida)/295)
+  const apertura=o.pot&&o.type!=='plato'?1-t*t*(3-2*t):0
   if(study){
    for(const h of hands)h.root.visible=false
    spin.rotation.set(inspect?rx:.34,inspect?ry:angle,0,'YXZ')
    last=null
-  }else if(last!==o||lastPress!==press){
-   pose(o,press);last=o;lastPress=press
+  }else if(last!==o||lastPress!==press||apertura!==anterior){
+   pose(o,press,apertura);anterior=apertura;last=o;lastPress=press
   }
   const radius=Math.max(o.d,o.w,o.h)
   const profile=handling[o.type]
@@ -200,7 +208,7 @@ export function handsLayer(){
   grip.position.set(study?0:profile?.right??0,(study?0:profile?.up??-.148)+bob,-(reach+dist)*Math.max(1,1/aspect))
   eye.aspect=aspect;eye.updateProjectionMatrix()
  }
- return {scene,eye,grip,spin,update,hands}
+ return {scene,eye,grip,spin,update,hands,reset(){last=null}}
 }
 
 // Poses compartidas por el recorrido y el estudio de animación.

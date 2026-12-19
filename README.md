@@ -13,6 +13,10 @@ Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio.
 
 | Control | Acción |
 | --- | --- |
+| F | Abrir el mesón de práctica o volver al recorrido. Si llevas una herramienta, se propone la acción asociada |
+| E o espacio en el mesón | Pausar, continuar o repetir la acción |
+| 1 y 2 en el mesón | Cambiar entre primera y tercera persona sin reiniciar el gesto |
+| Flecha derecha en el mesón | Avanzar al siguiente ejercicio |
 | WASD y mouse | Desplazarse y mirar. Apunta con el centro de la vista |
 | E breve | Abrir o cerrar, tomar y dejar. La huella clara señala el apoyo disponible |
 | E durante 0,4 s | Mover el mueble, incluso si tiene objetos. Suelta la tecla y camina. Otro toque confirma |
@@ -27,7 +31,15 @@ Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio.
 | ← / → durante el ensayo | Mover el sol en pasos de 15 minutos |
 | Y durante el ensayo | Iniciar o detener un día visual de 60 segundos |
 
-Un día natural dura 48 minutos reales. El ensayo solar afecta exclusivamente la presentación. La versión T1 se concentra en el recorrido, la escala, la manipulación y la luz. La campaña, la siembra, el riego, el comercio y los menús se desarrollan después. Los utensilios, el notebook, la caja y el cajón sirven para ensayar la distribución.
+Un día natural dura 48 minutos reales. El ensayo solar afecta exclusivamente la presentación. Durante las prácticas el recorrido permanece en pausa.
+
+## Manos y herramientas
+
+Pulsa **F** o el botón **Mesón de práctica**. El selector permite saltar a cualquiera de las 41 pruebas. **Desde la caja** inicia un recorrido guiado de 21 pasos. Al terminar un gesto, pulsa **Siguiente**. Prueba a tomar la pala, el aspersor o la regadera con **E** y entra con **F**. El mismo objeto pasa al mesón y vuelve a la mano al salir. Termina de girar o trasladar un mueble antes de entrar.
+
+En el recorrido están activos los nuevos apoyos en macetas y pala. En el mesón se pueden probar el corte de la cinta, el agarre de la tijera, el giro de muñeca, la extracción del cepellón y la siembra de precisión. Las prácticas no gastan insumos ni alteran la partida. La logística y el cultivo de campaña siguen en desarrollo.
+
+Para revisar cuadro por cuadro está disponible el [visor independiente](jugar/Invernadero_02D.html). Consulta [posturas, controles y pruebas](src/estudio/manos/README.md).
 
 ## Una instalación por sucursal
 
@@ -78,6 +90,11 @@ El artefacto se genera en `dist/Invernadero.html`. La copia distribuida con esta
 ```sh
 npx playwright install chromium
 npm run smoke
+node src/estudio/manos/build.js
+node src/estudio/manos/build.js --test
+node --test tests/core.test.js tests/estudio/*.test.js tests/manos/*.test.js
+node tests/manos/visor.js
+node tests/manos/recorrido.js
 node tests/browser.js --photos
 node tests/browser.js --bench
 ```

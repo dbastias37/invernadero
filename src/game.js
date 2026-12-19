@@ -1,3 +1,4 @@
+import {instalarMeson} from './meson.js'
 import {T} from './art.js'
 import {makeBuilding} from './building.js'
 import {street} from './street.js'
@@ -20,6 +21,7 @@ function start(){
  const light=lighting(scene,renderer,building.lamps),clock=clocks()
  scene.updateMatrixWorld(true)
  const ctrl=controls(canvas,scene,camera,building,objects,clock)
+ const meson=instalarMeson(renderer,ctrl,objects)
  const due=createFrameLimiter()
  let last=0,acc=0
  function draw(){
@@ -29,12 +31,13 @@ function start(){
    renderer.render(ctrl.arms.scene,ctrl.arms.eye);renderer.autoClear=true
   }
  }
- if(__TEST__)window.lab={T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false}
+ if(__TEST__)window.lab={meson,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false}
  function frame(now){
   requestAnimationFrame(frame)
   if(__TEST__&&window.lab.paused){last=now;return}
   if(!due(now,60))return
   const delta=last?(now-last)/1000:0;last=now
+  if(meson.dibujar(now)){acc=0;return}
   if(!ctrl.turning)clock.step(delta)
   acc+=Math.min(.5,delta)
   while(acc>=dt){ctrl.step();acc-=dt}

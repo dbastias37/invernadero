@@ -1,6 +1,6 @@
 # Segunda Hoja · Estudio de manos 02D
 
-Rama de revisión de María Paz y Diego. Contiene T1 en 917f4c4 y el estudio 02B en a5bec22. La versión para revisar es un HTML autocontenido para navegador con WebGL 2. No requiere servidor. No guarda partidas ni abre conexiones de red.
+Estudio de María Paz y Diego integrado en el recorrido con la tecla F. Contiene T1 en 917f4c4 y el estudio 02B en a5bec22. La versión para revisar es un HTML autocontenido para navegador con WebGL 2. No requiere servidor. No guarda partidas ni abre conexiones de red.
 
 ## Reproducir
 
@@ -9,11 +9,13 @@ Desde la raíz, con Node 22.12 o posterior y las versiones del archivo de bloque
 ```sh
 npm ci
 node build.js
+node build.js --test
 node src/estudio/manos/build.js
 node --test tests/core.test.js tests/estudio/*.test.js tests/manos/*.test.js
 node src/estudio/manos/build.js --test
 npx playwright install chromium
 node tests/manos/visor.js
+node tests/manos/recorrido.js
 ```
 
 Abrir dist/Invernadero_02D.html. El archivo con sufijo _test expone el banco de pruebas y se usa únicamente en desarrollo. El ensayo del navegador acepta BROWSER con la ruta local de Chromium y CUADERNO con la ruta del cuaderno opcional.
@@ -25,6 +27,12 @@ Abrir dist/Invernadero_02D.html. El archivo con sufijo _test expone el banco de 
 - En la prueba de siembra se puede alternar lechuga y echeveria, y ampliar el grano. La lupa cambia el encuadre sin escalar el grano.
 - Para ensayar un fallo, escoger Rechazar al final y Desde el inicio en Maceta ajustada. Cambiar a Aceptar y pulsar Reanudar. También se puede cancelar una descarga parcial entre 330 y 710 ms o esperar una respuesta tardía.
 
+## Agarre y giro
+
+La maceta se sostiene con los pulgares extendidos sobre la pared cercana y las otras yemas rodeando hacia abajo. El cortacartón usa un agarre bajo el mango y el pulgar longitudinal. La cuchilla sale al elevarse y se retrae al apartarse. En la tijera se calculan los centros de las falanges respecto de cada anilla y el ángulo de cierre. La pinza usa una curva independiente para el índice, el pulgar en oposición y tres dedos libres. Se ha calibrado la distancia de las yemas con los seis tamaños de semillas de 02B.
+
+La pala gira hacia dentro al recoger y volcar el sustrato. La extracción empieza en la postura antes marcada en 0,766 s y dura los 0,754 s restantes. Se omite el acercamiento anterior. La punta queda bajo el sustrato mientras se inicia la carga y sube con el cepellón.
+
 ## Qué se anima
 
 41 entradas, incluidos los 17 identificadores anteriores, variantes y una inspección de envases. Los grupos abarcan macetas, caja de Cata, notebook, sacos, pala, sustrato, sobre, siembra, riego, aspersor, trasplante, inspección de hojas, tijera y cosecha. Las tomas alternativas no alargan los gestos. Las marcas son decisiones de diseño, no medidas de tiempo real ni captura de movimiento.
@@ -35,14 +43,14 @@ El módulo motor conserva los campos de los clips heredados y reexporta secuenci
 
 ## Verificación y límites
 
-- 35 pruebas de T1, 02B y 02D. Ensayos a 30, 60 y 120 Hz y saltos de hasta 6 s. Se cubren confirmación diferida, cancelación, reintento, respuesta duplicada mediante recibos, retorno y reanudación. Los FPS de renderizado dependen del equipo.
-- En Chromium se comprueban 556 poses y 164 vistas con las manos de escala 0,88 y 1,12. Se comprueban identidad de transformaciones entre cámaras, longitudes de brazos, gatillo, interrupción de agua y ancho de pantalla móvil.
-- Distancia mínima firmada entre los vértices del guante y la sección de revolución del apoyo, al cerrar y al sostener, en tres tamaños. Positivo indica separación y negativo indica penetración. Costados de greda de 3 L entre +0,08 y +0,39 mm, borde de 1 L entre +0,25 y +0,50 mm y apoyo inferior del plato entre +0,23 y +0,27 mm. Se excluyen facetas, adornos y deformación real. Son muestras de esas poses y superficies. No se ha certificado la ausencia de cruces en las transiciones, las anillas de tijera, los envases flexibles o el follaje.
+- 38 pruebas de T1, 02B y 02D. Ensayos a 30, 60 y 120 Hz y saltos de hasta 6 s. Se cubren confirmación diferida, cancelación, reintento, respuesta duplicada mediante recibos, retorno y reanudación. Los FPS de renderizado dependen del equipo.
+- En Chromium se comprueban 548 poses y 164 vistas con las manos de escala 0,88 y 1,12. Se comprueban identidad de transformaciones entre cámaras, longitudes de brazos, gatillo, interrupción de agua y ancho de pantalla móvil.
+- Distancia mínima firmada entre los vértices del guante y la sección de revolución del apoyo, al cerrar y al sostener, en tres tamaños. Positivo indica separación y negativo indica penetración. Costados de greda de 3 L entre +0,47 y +0,52 mm, borde de 1 L entre +0,30 y +0,55 mm y apoyo inferior del plato entre +0,23 y +0,27 mm. Se excluyen facetas, adornos y deformación real. Son muestras de esas poses y superficies. No se ha certificado la ausencia de cruces en las transiciones, las anillas de tijera, los envases flexibles o el follaje.
 - Se simula un cepellón de 50 mL en recipientes de 350 y 1000 mL. Holgura radial nominal en la boca de 19,23 y 37,14 mm. La identidad, el estado y la humedad se mantienen al cambiar de cámara. El ensayo no calcula viabilidad de cultivo. Los chorros y la caída de material son partículas ilustrativas.
 
 ## Entrega al Prompt 03
 
-Integrar la rama 02D una vez. Verificar con git merge-base --is-ancestor a5bec22 tramo/02d-manos antes de incorporar otros tramos. Esta historia ya incluye 02B. No copiar otra vez sus modelos ni sustituir el recorrido T1. No incluir fotos o el cuaderno en Git o en el paquete.
+La historia de main incluye 02B y 02D. Verificar con git merge-base --is-ancestor d689a0d main antes de incorporar los otros tramos. No copiar otra vez sus modelos ni sustituir el recorrido T1. No incluir fotos o el cuaderno en Git o en el paquete.
 
 El visor no llama a 02A o 02C. Los rótulos del visor no son comandos. La adaptación futura debe reservar opId por operación y enviar a la logística el sobre con tipo, version, payload, sede, actor, revision y opId. Leer de nuevo el estado aceptado al recibir una respuesta tardía. El libro local solo ensaya deduplicación durante la ejecución. A conserva la autoridad sobre inventario y guardado. C valida el desarrollo vegetal.
 

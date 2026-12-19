@@ -4,7 +4,7 @@ import {handsLayer,triggerAngle,furnitureHands} from './grip.js'
 import {installation} from './site.js'
 export function controls(canvas,scene,camera,building,objects,clock){
  const note=document.createElement('output')
- note.style.cssText='position:fixed;bottom:4%;left:50%;transform:translateX(-50%);background:#17372fea;color:#fff5dc;padding:.55em 1.1em;border:1px solid #f3d2a360;border-radius:1.4em;text-align:center;pointer-events:none;max-width:90vw;width:max-content;font:500 clamp(13px,1.14vw,19px) system-ui'
+ note.style.cssText='position:fixed;bottom:4%;left:50%;transform:translateX(-50%);background:#17372fea;color:#fff5dc;padding:.55em 1.1em;border:1px solid #f3d2a360;border-radius:1.4em;text-align:center;pointer-events:none;max-width:90vw;width:max-content;font:500 clamp(13px,1.14vw,19px) Arial,sans-serif'
  document.body.append(note)
  function tell(text=''){
   if(note.textContent!==text)note.textContent=text
@@ -90,6 +90,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
  }
  function begin(o){
   if(!o||o.fixed||moving)return
+  arms.reset()
   moving={o,parent:o.parent,position:o.node.position.clone(),angle:o.node.rotation.y,level:o.level}
   dist=rx=ry=0;rotation=o.node.rotation.y
   if(o.kind==='large'){
@@ -286,7 +287,15 @@ export function controls(canvas,scene,camera,building,objects,clock){
    }
   }
  }
+ let enMeson=false
+ function suspender(valor){
+  enMeson=valor
+  heldKeys.clear();drag=false;inspect=false;pressed=null;squeezing=false;trigger=0
+  if(moving?.o.trigger)moving.o.trigger.rotation.z=triggerAngle(0)
+  tell()
+ }
  const hold=e=>{
+  if(enMeson)return
   if(e.code==='Escape'){cancel();return}
   if(moving&&e.code==='KeyR'){if(!e.repeat)toggleRotation();return}
   if(turning)return
@@ -296,6 +305,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   heldKeys.add(e.code);clock.key(e.code,e.repeat)
  }
  const release=e=>{
+  if(enMeson)return
   heldKeys.delete(e.code)
   if(e.code==='KeyE'&&pressed){
    let {h,start}=pressed;pressed=null;look()
@@ -305,7 +315,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
  }
  window.addEventListener('keydown',hold);window.addEventListener('keyup',release)
  canvas.oncontextmenu=e=>e.preventDefault()
- canvas.onmousedown=e=>{
+ canvas.onmousedown=e=>{if(enMeson)return;
   if(turning){if(e.button===0)drag=true;return}
   if(e.button===0&&moving?.o.trigger&&!inspect){squeezing=true;drag=!locked;return}
   if(e.button===0){
@@ -314,13 +324,13 @@ export function controls(canvas,scene,camera,building,objects,clock){
   }
   if(e.button===2&&moving&&!travel){inspect=true;squeezing=false;rx=.11;ry=0}
  }
- window.onmouseup=e=>{if(e.button===0){drag=false;squeezing=false}if(e.button===2)inspect=false}
+ window.onmouseup=e=>{if(enMeson)return;if(e.button===0){drag=false;squeezing=false}if(e.button===2)inspect=false}
  document.onpointerlockchange=()=>{
-  if(locked&&!document.pointerLockElement){drag=false;heldKeys.clear();cancel()}
+  if(!enMeson&&locked&&!document.pointerLockElement){drag=false;heldKeys.clear();cancel()}
   locked=!!document.pointerLockElement
  }
- window.onblur=()=>{drag=false;heldKeys.clear();cancel()}
- window.onmousemove=e=>{
+ window.onblur=()=>{if(enMeson)return;drag=false;heldKeys.clear();cancel()}
+ window.onmousemove=e=>{if(enMeson)return;
   if(turning){if(drag)rotate(e.movementX);return}
   if(inspect){rx+=e.movementY*.01;ry+=e.movementX*.01}
   else if(locked||drag){
@@ -328,10 +338,10 @@ export function controls(canvas,scene,camera,building,objects,clock){
    player.pitch=T.MathUtils.clamp(player.pitch-e.movementY*.00245,-1.53,1.53)
   }
  }
- canvas.onwheel=e=>{
+ canvas.onwheel=e=>{if(enMeson)return;
   if(turning)return
   if(travel)travel.reach=T.MathUtils.clamp(travel.reach+Math.sign(e.deltaY)*.09,.63,3.25)
   else dist=T.MathUtils.clamp(dist+Math.sign(e.deltaY)*.039,-.075,.32)
  }
- return {player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
+ return {suspender,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
 }
