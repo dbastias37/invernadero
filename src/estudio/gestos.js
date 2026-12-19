@@ -3,7 +3,7 @@ import * as T from 'three'
 import {mano20} from '../qx/manos.js'
 import {caja20,juguete20,libre20} from '../qx/poses20.js'
 import {v,curva,clamp,sin,cos,PI,tau,limpiar} from './malla.js'
-import {grupo,bola,caja,verde,tierra} from './taller.js'
+import {grupo,bola,caja,verde} from './taller.js'
 import {porSku} from './manifiesto.js'
 import {fichas} from './fichas.js'
 import {crearEstudio} from './index.js'
@@ -79,6 +79,12 @@ export async function montarClip(clip,tamano=1,seleccion={}){
   a.root.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.castShadow=true}})
   return a
  })
+ // El banco muestra los mismos contactos que el mesón con su reloj de ensayo.
+ // Se carga al pedir un gesto para no inicializar 02D al importar sus poses.
+ if(['cinta','saco','abrazar','enmacetar'].includes(id)){
+  const {montarEnBanco}=await import('./manos/banco.js')
+  return montarEnBanco(g,mano,clip,tamano,seleccion)
+ }
  const activos=[]
  async function agregar(s,tema={},padre=g){
   const origen=s.startsWith('planta.')?{id:seleccion.id,sintomas:seleccion.sintomas}:{}
@@ -102,17 +108,12 @@ export async function montarClip(clip,tamano=1,seleccion={}){
    p.raiz.rotation.y=PI/2
   }
  }
- const semillero=['abrazar','enmacetar'].includes(id),doble=clip.agarre==='laterales'
- if(semillero||['entregar','aislar'].includes(id)){
-  const a=await agregar(plantaSku,{pose:semillero?3:4.5},portador)
+ const doble=clip.agarre==='laterales'
+ if(['entregar','aislar'].includes(id)){
+  const a=await agregar(plantaSku,{pose:4.5},portador)
   a.raiz.position.y=h-.004
  }
  let destino,cep
- if(id==='enmacetar'){
-  destino=await agregar('macetero.greda.1000ml')
-  tierra(destino.raiz,.048,.072,{})
- }
- if(id==='cinta')destino=await agregar('cata.caja')
  if(['regar','distribuir','pulverizar','tratar','palanca','pellizcar','cosechar'].includes(id)){
   destino=await agregar(id==='pellizcar'?'bandeja.inserto':'bandeja.apoyo',{lleno:true})
   destino.raiz.position.set(id==='pellizcar'?0:.197,0,0)
@@ -158,7 +159,7 @@ export async function montarClip(clip,tamano=1,seleccion={}){
   portador.rotation.set(0,0,0);portador.position.set(0,0,0)
   let pinza=v(...o.anclajes.derecha),izq=v(...o.anclajes.izquierda)
   switch(id){
-  case 'caja':case 'saco':case 'sobre':
+  case 'caja':case 'sobre':
    if(previa!==u)await pieza.actualizar({abertura:u})
    pinza.set(w*.32,h+u*.036,.004)
    if(id==='caja'){
@@ -173,12 +174,6 @@ export async function montarClip(clip,tamano=1,seleccion={}){
     let l=Math.max(0,longitud-.004)
     pinza.set(retiro+Math.min(.036,x+l*cos(a)),.1075+l*sin(a)+levantar,.0001)
     izq.set(-.037,.058,0)}
-   break
-  case 'cinta':
-   portador.position.set(-.327+u*.51,.381,0)
-   pinza.set(-.009,.016,0)
-   izq.set(-.28,.27,.191)
-   if(u===1&&previa!==1)await destino.actualizar({cortada:true})
    break
   case 'pellizcar':{
    // El grano se libera por encima del borde. La pinza nunca entra en la celda.
@@ -195,8 +190,6 @@ export async function montarClip(clip,tamano=1,seleccion={}){
   case 'palanca':
    portador.position.set(.046,.035+.039*u,0);portador.rotation.z=.31*u
    cep.raiz.position.set(.187,.052+.078*u,0);break
-  case 'abrazar':portador.position.y=.093*u;break
-  case 'enmacetar':portador.position.y=.211-.128*u;break
   case 'cosechar':portador.position.set(.2,.041+.133*u,0);pinza.set(0,.035,0);break
   case 'girar':
    if(previa!==u)await pieza.actualizar({girar:'h0',giroHoja:u*PI})
@@ -209,25 +202,14 @@ export async function montarClip(clip,tamano=1,seleccion={}){
   for(let i=0;i<2;i++){
    let a=mano[i],sign=i?1:-1
    if(id==='pellizcar'&&!i)continue
-   a.root.visible=i===1||doble||['caja','cinta','sobre','saco','palanca','regar'].includes(id)
+   a.root.visible=i===1||doble||['caja','sobre','palanca','regar'].includes(id)
    if(!a.root.visible)continue
-   if(semillero){
-    // Un pulgar opuesto al índice y la otra mano por debajo del pan.
-    if(i){
-     a.update(juguete20(1,{},false,{radius:2.31/tamano,depth:2.31/tamano}))
-     a.root.position.copy(portador.position).add(v((1-cierre)*.141,.022,-(1-cierre)*.075))
-    }else{
-     a.update(dedos(clip,tamano,1-cierre))
-     a.root.position.copy(portador.position).add(v(-.078*tamano-(1-cierre)*.113,-.042,-.045))
-    }
-    continue
-   }
    let q=i?pinza.clone():izq.clone()
    if(doble){
     q.set(sign*(w*.411+.04*tamano),h*.51,d*.29-.065*tamano)
    }else if(!i&&id==='regar')q.set(-.194,.117,0)
    else if(!i&&id==='palanca')q.copy(cep.raiz.position).sub(portador.position).add(v(-.024,.027,0))
-   if(i||id!=='cinta')q.applyMatrix4(portador.matrixWorld)
+   q.applyMatrix4(portador.matrixWorld)
    if(id==='caja'&&i)q.add(v(.04*tamano,0,-.065*tamano))
    const abierto=id==='sobre'?(i?1-curva(t,.08,.4):0):1-cierre
    q.addScaledVector(v(sign*.114,.057,.107),abierto)

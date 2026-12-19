@@ -95,12 +95,38 @@ try{
    const origin=plate.node.localToWorld(new T.Vector3(0,.09,0))
    const solid=new T.Raycaster(origin,new T.Vector3(0,-1,0),0,.089)
    check(solid.intersectObjects(plate.node.children.filter(o=>o.isMesh&&!o.material.transparent)).length>0,'centro cerrado')
+   const inclinacion=p.pitch,rumbo=p.yaw
    for(const o of objects.values()){
     if(o.kind!=='small')continue
     c.begin(o);c.update();c.arms.scene.updateMatrixWorld(true)
     const active=c.arms.hands.filter(h=>h.root.visible)
     check(active.length===(['martillo','pala','regadera','balde','aspersor'].includes(o.type)?1:2),'agarre '+o.id)
     for(const h of active)check(h.cuff.matrixWorld.elements.every(Number.isFinite),'muñeca '+o.id)
+    // Reconstruir la vertical de cada pieza tal como se proyecta en el mundo
+    // desde la cámara de manos. Incluye la maceta que viaja sobre el plato.
+    const conjunto=o===plate?[o,obj('negra')]:[o]
+    let frontal,arriba
+    for(const pitch of [0,-.65,-1.15,-1.53,.65,1.53]){
+     p.yaw=.79;p.pitch=pitch;c.update()
+     const {eye,scene:carga}=c.arms
+     carga.updateMatrixWorld(true);eye.updateMatrixWorld(true)
+     const global=lab.camera.quaternion.clone().multiply(eye.quaternion.clone().invert())
+     for(const pieza of conjunto){
+      const normal=new T.Vector3(0,1,0).transformDirection(pieza.node.matrixWorld).applyQuaternion(global)
+      if(['martillo','pala'].includes(pieza.type)){
+       if(!pitch)arriba=normal
+       check(normal.distanceTo(arriba)<1e-6,'ángulo de '+pieza.id)
+      }else check(normal.y>.999999,'carga inclinada '+pieza.id+' a '+pitch)
+     }
+     const centro=new T.Vector3(0,o.h/2,0).applyMatrix4(o.node.matrixWorld).project(eye)
+     if(!pitch)frontal=centro.y
+     if(pitch===-.65)check(centro.y>frontal+.22&&Math.abs(centro.y)<1,'la vista debe cambiar al bajar la mirada '+o.id)
+     for(const h of active){
+      const union=new T.Vector3(0,-.5,0).applyMatrix4(h.brazo.matrixWorld)
+      check(union.distanceTo(h.codo.getWorldPosition(new T.Vector3()))<.00001,'codo separado '+o.id)
+     }
+    }
+    p.pitch=inclinacion;p.yaw=rumbo
     c.cancel()
    }
    const spray=obj('spray')

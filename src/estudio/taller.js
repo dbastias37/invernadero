@@ -3,6 +3,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {v,PI,tau,azar,cos,sin,curva,Malla} from './malla.js'
 import {perfil} from './manifiesto.js'
+import {fondoCerrado} from '../fondos.js'
 
 export const verde=0x20483e,papel=0xf4e6cb,hierro=0x303634,madera=0xba8054,laton=0xc79254,azul=0x538689,arcilla=0xb55236
 export function grupo(parent,x=0,y=0,z=0,n=''){
@@ -64,31 +65,24 @@ export function recipiente(g,o,f){
  if(tipo==='surco')perfilExt=Array.from({length:91},(_,j)=>[b+(r-b)*j/90+.0023*(1-cos(j*tau/5)),j*h/90])
  if(tipo==='patio')perfilExt=[[b,0],[r*.974,h*.88],[r*1.04,h*.9],[r*1.04,h*.97],[r,h]]
  let mat=new T.MeshStandardMaterial({color:c,side:T.DoubleSide,flatShading:tipo==='pliegue',roughness:tipo==='cacao'?.41:.89})
- torno(z,mat,[...perfilExt,[i,h],[i,h-.009],[i*k,pared],[i*k,0],[b,0]],n)
- const fondo=new T.Shape(),agujeros=tipo==='trenza'?0:tipo==='patio'||tipo==='greda'?7:1
- for(let j=0;j<n;j++)fondo[j?'lineTo':'moveTo'](b*sin(tau*j/n),b*cos(tau*j/n))
- for(let j=0;j<agujeros;j++){
-  let p=new T.Path(),d=j?i*.47:0
-  p.absarc(d*cos(j*PI/3),d*sin(j*PI/3),i*(agujeros===1?.133:.081),0,tau,false);fondo.holes.push(p)
- }
- const base=pieza(z,c,new T.ExtrudeGeometry(fondo,{depth:pared,curveSegments:10,bevelEnabled:true,bevelSegments:1,bevelSize:.00012,bevelThickness:.00008}),0,0,0)
- base.rotation.x=-PI/2
+ torno(z,mat,fondoCerrado(perfilExt,[[i,h],[i,h-.009],[i*k,pared]],tipo!=='trenza'),n)
  if(tipo==='basalto'){
   let m=new Malla(1)
   for(let j=0;j<(f.lod?40:580);j++){
    let a=j*2.4,t=azar(33,j),d=b+(r-b)*t
-   m.huevo(v(d*cos(a),h*t,d*sin(a)),r*.007,r*.007,r*.007,j%2?0x504f46:0x2d2d26,4)
+   m.huevo(v(d*cos(a),Math.max(h*t,r*.007),d*sin(a)),r*.007,r*.007,r*.007,j%2?0x504f46:0x2d2d26,4)
   }
   m.montar(z,'Grano')
  }
  if(tipo==='trenza'){
-  for(let j=0;j<17;j++)aro(z,j%2?0xcf9e64:0xd4ae79,0,h*(j+.5)/17,0,b+(r-b)*j/17,r*.047)
+  const fibra=r*.023
+  for(let j=0;j<17;j++)aro(z,j%2?0xcf9e64:0xd4ae79,0,r*.047+(h-r*.094)*j/16,0,b+(r-b)*j/17,r*.047)
   for(let j=0;j<59;j++){
    let p=Array.from({length:19},(_,l)=>{
     let a=j*tau/59+sin(l*PI/2)*.044,d=b+(r-b)*l/18+r*(.042+cos(l*PI)*.016)
-    return [d*cos(a),h*l/18,d*sin(a)]
+    return [d*cos(a),fibra+(h-2*fibra)*l/18,d*sin(a)]
    })
-   arco(z,j%2?0xb6804c:0xe0b87e,p,r*.023,21)
+   arco(z,j%2?0xb6804c:0xe0b87e,p,fibra,21)
   }
  }
  if(['trenza','patio'].includes(tipo))for(let s of [-1,1])arco(z,c,[[s*.94*r,h*.74,-r*.33],[s*1.13*r,h*1.13,-r*.23],[s*1.13*r,h*1.13,r*.23],[s*.94*r,h*.74,r*.33]],.065*r)

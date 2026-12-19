@@ -11,10 +11,10 @@ function object(parent,geo,color,kind,name){
  if(!m.parent)parent.add(m);
  m.userData.kind=kind;m.name=name;return m
 }
-function uniformSleeve(parent,electric){
+function uniformSleeve(parent,electric,largo){
  const g=group(parent,'Perfil fijo');
  const band=(color,rows)=>form(g,color,rows,20,2);
- band('#365a4d',[[-.53,.082],[-.27,.077],[-.173,.072],[-.113,.068],[-.093,.057]]);
+ band('#365a4d',[[-largo,.082],[-.27,.077],[-.173,.072],[-.113,.068],[-.093,.057]]);
  band('#284539',[[-.133,.062],[-.125,.066],[-.076,.061],[-.038,.052],[-.012,.045],[.003,.038],[.011,.021]]);
  band('#d58d52',[[-.122,.066],[-.12,.068],[-.107,.067],[-.104,.065]]);
  band('#658778',[[-.077,.061],[-.073,.063],[-.061,.06],[-.058,.055]]);
@@ -26,9 +26,9 @@ function uniformSleeve(parent,electric){
 }
 // Cuando la acción completa se realiza fuera de alcance se ve solamente
 // el guante, rematado con un puño cerrado. La mano conserva la misma escala.
-function sleeve(parent,mirror,electric){
+function sleeve(parent,mirror,electric,largo){
  const g=group(parent,'Manga Q-Express');
- const cloth=uniformSleeve(g,electric);
+ const cloth=uniformSleeve(g,electric,largo);
  const end=group(g,'Puño corto');
  const band=(color,rows)=>form(end,color,rows,32,2);
  band('#132939',[[-.033,.00001],[-.034,.016],[-.037,.025],[-.041,.030],[-.042,.032]]);
@@ -62,9 +62,9 @@ function sleeve(parent,mirror,electric){
 
 
 import {skin20} from './molde20.js';
-export function mano20({electric=false,mirror=false,detalle=2}={}){
+export function mano20({electric=false,mirror=false,detalle=2,largo=.53}={}){
  const root=new T.Group(),draw=skin20(root,{mirror,detail:detalle,electric});
- const cuff=sleeve(root,mirror,electric);
+ const cuff=sleeve(root,mirror,electric,largo);
  const pt=V(),a=V(),b=V(),m=new T.Matrix4();
  const previous=new Float64Array(69).fill(NaN);
  let lastPose;

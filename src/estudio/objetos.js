@@ -1,3 +1,4 @@
+import {sacoFlexible} from '../sacos.js'
 function restaurar(g,o,f){
  let [w,h,d]=o.medidas,s=o.sku
  if(s==='cartel.horario'){
@@ -163,6 +164,7 @@ export async function objeto(g,o,f){
 }
 import * as T from 'three'
 import {grupo,caja,bola,arco,aro,cil,torno,tierra,recipiente,soldar,verde,papel,madera,laton,arcilla,azul,hierro} from './taller.js'
+import {fondoCerrado} from '../fondos.js'
 import {imprimir,sobre} from './imprenta.js'
 import {v,PI,tau,sin,cos,azar,curva,Malla} from './malla.js'
 import {porSku} from './manifiesto.js'
@@ -201,28 +203,13 @@ function envase(g,o,f){
  let nivel=f.llenado01??1,ab=f.abertura??+(f.variante?.estadoEnvase==='abierto')
  let c=({acaricida:0xa74f3d,insecticida:0x406b5a,fungicida:0x7e547a,herbicida:0xa9883a,mineral:0xb57846,almacigo:0xc29255,base:0x4e7950,potasio:arcilla,crecimiento:verde,floracion:laton})[o.tipo]??(s.endsWith('tratamiento')?0xe6ae52:azul)
  if(s.startsWith('sustrato')||s.startsWith('abono')){
-  const H=h*(.47+.53*nivel),D=d*(.36+.64*nivel)
-  caja(g,c,0,H*.47,-D*.44,w,H*.94,D*.12,.007)
-  for(let lado of [-1,1])caja(g,c,lado*w*.466,H*.47,0,w*.068,H*.94,D,.007)
-  if(nivel>0){
-   caja(g,o.tipo==='mineral'?0x976e51:0x644635,0,.43*h*nivel,0,w*.91,.86*h*nivel,D*.89,.016)
-   let m=new Malla(1)
-   for(let j=0;j<430;j++){
-    let q=azar(j,2)*w*.012+.001
-    m.huevo(v((azar(j,3)-.5)*w*.86,azar(j,4)*.85*h*nivel,D*.444),q,q*.68,q,j%3?0x965e40:0xe4d3b0,6)
-   }
-   m.montar(g,'Fibra y perlita')
-  }
-  caja(g,new T.MeshStandardMaterial({color:papel,transparent:true,opacity:.17,depthWrite:false}),0,H*.46,D*.49,w*.907,H*.91,.0008)
-  imprimir(g,o,w*.874,H*.52,D*.501,H*.64)
-  caja(g,c,0,H*.058,D*.5,w,.116*H,.005)
-  for(let lado of [-1,1]){
-   let a=grupo(g,0,H*.94,lado*D*.46,'Costura')
-   a.rotation.x=-lado*(1-ab)*1.08
-   caja(a,c,0,D*.26,0,w,D*.56,.003)
-   arco(a,papel,[[-w*.45,D*.48,.002],[0,D*.48,.002],[w*(.43+ab*.2),D*(.48+ab*.31),.002]],.0014)
-   for(let j=0;j<24;j++)caja(a,laton,w*(j/25-.46),D*.48,.003,.002,.009,.001)
-  }
+  const abono=s.startsWith('abono.')
+  sacoFlexible(g,{ancho:w,alto:h,fondo:d,nivel,abertura:ab,lod:f.lod,
+   marca:abono?'Rama y Clavo':'Miga de Monte',
+   detalle:abono?'Fertilizante':o.tipo==='muestra'?'Selección':'Mezcla para cultivo',
+   titulo:o.tipo==='muestra'?'Sustrato':o.nombre.split(' · ')[0],
+   cantidad:abono?(s.endsWith('1000g')?'1 kg':'Hierro'):o.ml/1000+' L',
+   tono:'#'+c.toString(16).padStart(6,'0')})
  }else{
   let r=d*.5
   torno(g,c,[[0,0],[r*.89,0],[r,.022],[r,h*.53],[r*.48,h*.7],[r*.47,h*.85],[0,h*.85]])
@@ -284,8 +271,9 @@ function semillero(g,o,f){
   let n=s==='bandeja.12'?12:1
   if(n===12)cubeta(g,hierro,.363,.036,.274,.003)
   for(let i=0;i<n;i++){
-   let p=grupo(g,n===1?0:(i%4-1.5)*.089,i===5&&f.separar?.071:.004,n===1?0:(Math.floor(i/4)-1)*.089,'Celda '+i)
-   torno(p,0x303634,[[.038,0],[.061,.086],[.062,.091],[.056,.091],[.034,.005],[.009,.005],[.009,0],[.038,0]],4).rotation.y=PI/4
+   const y=n===1?0:i===5&&f.separar?.071:.003
+   let p=grupo(g,n===1?0:(i%4-1.5)*.089,y,n===1?0:(Math.floor(i/4)-1)*.089,'Celda '+i)
+   torno(p,0x303634,fondoCerrado([[.038,0],[.061,.086],[.062,.091]],[[.056,.091],[.034,.005]]),4).rotation.y=PI/4
    if(f.lleno)caja(p,0x694831,0,.078,0,.073,.01,.073)
   }
  }

@@ -267,7 +267,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
     else brace.update(o,camera)
     return
    }
-   if(!pivot)arms.update(o,camera.aspect,inspect,rx,ry,dist,player.bob,trigger,turning,rotation)
+   if(!pivot)arms.update(o,camera.aspect,inspect,rx,ry,dist,player.bob,trigger,turning,rotation,camera.rotation.x)
    approved=inspect?null:turning?pivot:destination(o)
    tint(blocked)
    preview.visible=!!approved

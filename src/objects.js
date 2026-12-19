@@ -1,5 +1,8 @@
+import {sacoFlexible} from './sacos.js'
 import {T,geom,group,batch,pi,rand,cyl,box,ring,tube,ball,beam,contact,standard,wood,lime,iron,green,pine,copper,clay,ivory,sign,writing} from './art.js'
 import {testFurniture} from './level.js'
+import {martillo} from './martillo.js'
+import {fondoCerrado} from './fondos.js'
 const honey=wood(0xcd9564), oak=wood(0xaa774d), black=0x303634
 function faucet(g){
  for(let s of [-1,1])for(let t of [-1,1])box(g,green,s*.4,.34,t*.25,.06,.68,.06)
@@ -88,19 +91,7 @@ function lathe(g,c,profile,segments=40){
  mat.side=T.DoubleSide
  return geom(g,geo,mat)
 }
-// Fondo sólido con perforaciones pasantes, separado del perfil hueco.
-function base(g,c,r,n){
- let plate=new T.Shape()
- plate.absarc(0,0,r,0,2*pi,false)
- for(let i=0;i<n;i++){
-  const a=i*2*pi/n,p=new T.Path(),t=n>1?r*.62:0
-  p.absarc(t*Math.sin(a),t*Math.cos(a),r*(n>1?.13:.15),0,2*pi,true);plate.holes.push(p)
- }
- const disk=geom(g,new T.ExtrudeGeometry(plate,{depth:.005,bevelEnabled:false,curveSegments:18}),c,0,.003,0)
- disk.rotation.x=-pi/2
-}
-// Sección cerrada desde el centro inferior hasta el centro interior.
-// El plato se fabrica entero y no pasa por el troquel de drenaje de las macetas.
+// Plato de una pieza con anillo de apoyo.
 function saucer(o){
  const r=o.w/2
  const mesh=lathe(o.node,0x343837,[
@@ -119,11 +110,13 @@ function pot(o,line){
  let c={greda:0xc65c34,basalto:0x333534,trenza:0xd4a46c,pliegue:0xfffcf3,surco:0xf7e7cc,cacao:0x75513e,patio:0x536356,balde:0x508581}[line]
  let b=r*({greda:.68,pliegue:.71,patio:.76,cacao:.68}[line]||.84)
  let lip=line==='greda'?.91:.97
- let section=[[b,0],[r*lip,h*.85],[r,h*.89],[r,h*.979],[r*.97,h],[r*.911,h],[r*.89,h*.974],[r*lip-.005,h*.85],[b-.005,.005],[b,0]]
- if(line==='pliegue')section=[[b,.002],[r,h*.51],[r*.85,h],[r*.785,h],[r*.92,h*.51],[b-.01,.003],[b,.002]]
- if(line==='cacao'||line==='surco')section=[[b,0],[.87*r,.021],[.959*r,h*.43],[r,h*.96],[r*.982,h],[r*.905,h],[r*.898,h*.44],[b-.009,.005],[b,0]]
+ let section=fondoCerrado(
+  [[b,0],[r*lip,h*.85],[r,h*.89],[r,h*.979],[r*.97,h]],
+  [[r*.911,h],[r*.89,h*.974],[r*lip-.005,h*.85],[b-.005,.008]],
+  line!=='balde'&&line!=='trenza')
+ if(line==='pliegue')section=fondoCerrado([[b,0],[r,h*.51],[r*.85,h]],[[r*.785,h],[r*.92,h*.51],[b-.01,.008]])
+ if(line==='cacao'||line==='surco')section=fondoCerrado([[b,0],[.87*r,.021],[.959*r,h*.43],[r,h*.96],[r*.982,h]],[[r*.905,h],[r*.898,h*.44],[b-.009,.008]])
  lathe(g,standard(c,{flatShading:line==='pliegue',roughness:line==='cacao'?.39:.79}),section,line==='pliegue'?9:40)
- base(g,c,b,line==='greda'?8:['trenza','balde'].includes(line)?0:line==='patio'?6:1)
  if(line==='surco')for(let i=1;i<18;i++)ring(g,c,0,i*h/18,0,r*(.86+.13*Math.min(1,i/9)),.0044)
  if(line==='trenza'){
   for(let i=1;i<17;i++)ring(g,i%2?0xc59257:0xd9ae75,0,i*h/17,0,r*(.85+.009*i),.009)
@@ -171,17 +164,13 @@ function item(o,type){
   tube(g,green,[[-.09,.18,0],[-.123,.308,0],[-.086,.331,0],[.024,.331,0],[.07,.302,0],[.072,.19,0]],.011)
   tube(g,green,[[-.098,.04,0],[-.198,.05,0],[-.187,.16,0],[-.10,.17,0]],.015)
   cyl(g,honey,-.035,.331,0,.0195,.111).rotation.z=pi/2
- }else if(type==='martillo'||type==='pala'){
+ }else if(type==='martillo'){
+  o.mango=martillo(g)
+ }else if(type==='pala'){
   cyl(g,honey,-.067,.032,0,.021,.232,.025).rotation.z=pi/2
   cyl(g,iron,.058,.033,0,.014,.087).rotation.z=pi/2
-  if(type==='pala'){
-   ball(g,0x83918a,.106,.018,0,.112,.013,.061)
-   for(let s of [-1,1])tube(g,0x95a39c,[[.043,.014,0],[.082,.032,s*.052],[.154,.021,s*.043],[.21,.016,0]],.006)
-  }else{
-   box(g,iron,.088,.033,0,.057,.061,.118,.011)
-   cyl(g,iron,.088,.032,.061,.03,.045).rotation.x=pi/2
-   box(g,iron,.097,.025,-.075,.042,.027,.068,.006).rotation.y=-.24
-  }
+  ball(g,0x83918a,.106,.018,0,.112,.013,.061)
+  for(let s of [-1,1])tube(g,0x95a39c,[[.043,.014,0],[.082,.032,s*.052],[.154,.021,s*.043],[.21,.016,0]],.006)
  }else if(type==='aspersor'){
   // Cuello de 36 mm, tope para la palma, boquilla y palanca independiente.
   lathe(g,0xe7d29f,[[0,0],[.046,0],[.053,.006],[.055,.021],[.053,.084],[.046,.099],[.023,.115],
@@ -201,16 +190,14 @@ function item(o,type){
   box(o.trigger,pine,.002,-.054,0,.016,.012,.024,.005)
   o.trigger.rotation.z=.31
  }else if(type==='bandeja'){
+  // Una sola placa tapa las doce celdas y las uniones entre ellas.
+  box(g,black,0,.003,0,o.w,.006,o.d,.002)
   for(let j=0;j<4;j++)for(let k=0;k<3;k++){
    let a=group(g,(j-1.5)*.089,0,(k-1)*.089)
-   lathe(a,black,[[0,0],[.038,0],[.059,.087],[.063,.091],[.061,.095],[.055,.095],[.034,.006],[0,.006]],4).rotation.y=pi/4
+   lathe(a,black,[[.038,.005],[.059,.087],[.063,.091],[.061,.095],[.055,.095],[.034,.005]],4).rotation.y=pi/4
   }
  }else if(type==='saco'){
-  box(g,lime(0xe4c38e),0,.157,0,.36,.31,.18,.062)
-  box(g,green,0,.306,0,.337,.053,.06,.019)
-  sign(g,0,.182,.091,.275,.108,0,writing('Rama y Clavo','#224739','italic Georgia'))
-  box(g,clay,0,.076,0,.354,.049,.18,.012)
-  sign(g,0,.076,.091,.194,.042,0,writing('SUSTRATO  ·  5 L'))
+  sacoFlexible(g,{ancho:o.w,alto:o.h,fondo:o.d})
  }else pot(o,type)
 }
 export function objects(scene){

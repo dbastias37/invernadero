@@ -16,6 +16,8 @@ node src/estudio/manos/build.js --test
 npx playwright install chromium
 node tests/manos/visor.js
 node tests/manos/recorrido.js
+node tests/browser.js
+node tests/estudio/bancoJuego.js
 ```
 
 Abrir dist/Invernadero_02D.html. El archivo con sufijo _test expone el banco de pruebas y se usa únicamente en desarrollo. El ensayo del navegador acepta BROWSER con la ruta local de Chromium y CUADERNO con la ruta del cuaderno opcional.
@@ -28,6 +30,10 @@ Abrir dist/Invernadero_02D.html. El archivo con sufijo _test expone el banco de 
 - Para ensayar un fallo, escoger Rechazar al final y Desde el inicio en Maceta ajustada. Cambiar a Aceptar y pulsar Reanudar. También se puede cancelar una descarga parcial entre 330 y 710 ms o esperar una respuesta tardía.
 
 ## Agarre y giro
+
+En el recorrido, la cámara de las manos comparte la inclinación y el campo de visión de la cámara del local durante el transporte. El brazo acompaña el movimiento y el borde del recipiente se mantiene horizontal. El giro y la inspección conservan sus controles independientes. Las bases opacas tienen grosor y los orificios de drenaje se representan con rebajes ciegos. El contenido no simula derrames.
+
+El mesón y el banco botánico comparten los movimientos de cortar cinta, abrir el saco, sostener el cepellón y enmacetar. El adaptador del banco conserva el tiempo de espera y cancelación del catálogo. El corte crece a partir del extremo lejano y solo llega hasta la punta de la hoja. Al soltar el cepellón se mantiene el ancho de la palma y las manos se retiran con los dedos en reposo.
 
 La maceta se sostiene con los pulgares extendidos sobre la pared cercana y las otras yemas rodeando hacia abajo. El cortacartón usa un agarre bajo el mango y el pulgar longitudinal. La cuchilla sale al elevarse y se retrae al apartarse. En la tijera se calculan los centros de las falanges respecto de cada anilla y el ángulo de cierre. La pinza usa una curva independiente para el índice, el pulgar en oposición y tres dedos libres. Se ha calibrado la distancia de las yemas con los seis tamaños de semillas de 02B.
 
@@ -43,7 +49,8 @@ El módulo motor conserva los campos de los clips heredados y reexporta secuenci
 
 ## Verificación y límites
 
-- 38 pruebas de T1, 02B y 02D. Ensayos a 30, 60 y 120 Hz y saltos de hasta 6 s. Se cubren confirmación diferida, cancelación, reintento, respuesta duplicada mediante recibos, retorno y reanudación. Los FPS de renderizado dependen del equipo.
+- Ensayos a 30, 60 y 120 Hz y saltos de hasta 6 s. Se cubren confirmación diferida, cancelación, reintento, respuesta duplicada mediante recibos, retorno y reanudación. Los FPS de renderizado dependen del equipo.
+- El recorrido verifica seis inclinaciones de cámara por objeto, la posición del codo y el transporte de la maceta sobre el plato. Se comprueba el espesor del fondo con rayos desde dentro y desde abajo, sin usar la sombra de contacto.
 - En Chromium se comprueban 548 poses y 164 vistas con las manos de escala 0,88 y 1,12. Se comprueban identidad de transformaciones entre cámaras, longitudes de brazos, gatillo, interrupción de agua y ancho de pantalla móvil.
 - Distancia mínima firmada entre los vértices del guante y la sección de revolución del apoyo, al cerrar y al sostener, en tres tamaños. Positivo indica separación y negativo indica penetración. Costados de greda de 3 L entre +0,47 y +0,52 mm, borde de 1 L entre +0,30 y +0,55 mm y apoyo inferior del plato entre +0,23 y +0,27 mm. Se excluyen facetas, adornos y deformación real. Son muestras de esas poses y superficies. No se ha certificado la ausencia de cruces en las transiciones, las anillas de tijera, los envases flexibles o el follaje.
 - Se simula un cepellón de 50 mL en recipientes de 350 y 1000 mL. Holgura radial nominal en la boca de 19,23 y 37,14 mm. La identidad, el estado y la humedad se mantienen al cambiar de cámara. El ensayo no calcula viabilidad de cultivo. Los chorros y la caída de material son partículas ilustrativas.

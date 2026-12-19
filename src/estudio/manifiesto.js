@@ -74,7 +74,7 @@ lista('Herramientas','16',[
  ['cubeta.mezcla','Cubeta para mezcla',.39,.16,.31,'plástico'],['aspersor.agua.1000ml','Agua · 1 L',.15,.246,.121,'ABS',{t1:'spray',contacto:[0,.179,0],animaciones:['pulverizar']}],
  ['aspersor.limpieza','Limpieza de vidrio',.14,.26,.102,'ABS azul'],['aspersor.tratamiento','Tratamiento',.159,.245,.129,'ABS ámbar',{animaciones:['tratar']}],
  ['herramienta.pala','Pala corta',.421,.063,.128,'acero y madera',{t1:'pala',contacto:[-.106,.032,0],animaciones:['palanca','distribuir']}],
- ['herramienta.martillo','Martillo',.39,.066,.22,'acero y madera',{t1:'martillo',contacto:[-.106,.032,0]}],
+ ['herramienta.martillo','Martillo',.39,.066,.22,'acero y madera',{t1:'martillo',contacto:[-.101,.026,0]}],
  ['herramienta.huincha','Huincha',.098,.092,.046,'ABS y cinta'],['herramienta.tijera','Tijera de cosecha',.067,.21,.03,'acero y goma']
 ],{agarre:'mango'})
 lista('Luz','12',[

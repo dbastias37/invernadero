@@ -30,7 +30,7 @@ test('Cobertura de registros, códigos comerciales y capturas',()=>{
   assert.equal(leer('sanidad')[s].flat().length,27)
  }
 })
-test('Volumen interior por sección útil y perforaciones del fondo',async()=>{
+test('Volumen interior por sección útil y fondo opaco desde ambos lados',async()=>{
  for(let o of manifiesto.filter(x=>x.familia==='Maceteros'&&!['juego','trenza','plato'].includes(x.tipo))){
   let {k,n,interior,prof}=perfil(o.tipo,o.ml)
   const ml=1e6*n*Math.sin(2*Math.PI/n)/2*interior**2*prof*(1+k+k*k)/3
@@ -38,7 +38,9 @@ test('Volumen interior por sección útil y perforaciones del fondo',async()=>{
   let a=await arte.instanciar({sku:o.sku,plato:false})
   a.raiz.updateMatrixWorld()
   let r=new T.Raycaster(new T.Vector3(0,-.25,0),new T.Vector3(0,1,0))
-  assert.equal(r.intersectObject(a.raiz,true).length,0,o.sku)
+  assert.ok(r.intersectObject(a.raiz,true).length>0,o.sku+' abierto por debajo')
+  const desdeBoca=new T.Raycaster(new T.Vector3(0,prof+.12,0),new T.Vector3(0,-1,0))
+  assert.ok(desdeBoca.intersectObject(a.raiz,true).length>0,o.sku+' abierto por dentro')
   r.ray.origin.x=interior*.27;assert.ok(r.intersectObject(a.raiz,true).length>0,o.sku+" sin fondo")
   a.destruir()
  }

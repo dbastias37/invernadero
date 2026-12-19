@@ -1,3 +1,4 @@
+import {sacoFlexible} from '../../sacos.js'
 import {rodear,envolver,anillas} from '../../agarres.js'
 import * as T from 'three'
 import {grupo as G,caja as B,bola as S,cil as C,arco,aro,torno,soldar} from '../taller.js'
@@ -6,7 +7,7 @@ import {perfil} from '../manifiesto.js'
 import {limpiar} from '../malla.js'
 import {dedos} from '../gestos.js'
 import {libre20,caja20} from '../../qx/poses20.js'
-import {power,under,cradle,barGrip,triggerAngle} from '../../grip.js'
+import {power,under,barGrip,triggerAngle} from '../../grip.js'
 import {V,Q,smooth,sello,pi} from './escena.js'
 const arte=crearEstudio(),verde=0x276450,oro=0xf7ab36,marfil=0xffedc6,rojo=0xcb532f,tierra=0x613622
 const pt=(o,...p)=>o.localToWorld(V(...p)),orient=(o,q=Q())=>o.getWorldQuaternion(Q()).multiply(q)
@@ -49,28 +50,11 @@ function chorro(ps,t,a,b,desde,hasta,duracion,radio){
   p.position.copy(e)
  })
 }
-function saco(g,x,alto=.25,w=.135,d=.078,c=0xe5ba76){
- const s=G(g,x,0,-.06),top=G(s,0,alto*.67,0)
- B(s,c,0,alto*.34,0,w*2,alto*.68,d*2,.019)
- const lados=[]
- for(let a of [-1,1]){
-  const frente=B(top,c,0,0,0,w*2,.01,1,.003)
-  const lado=B(top,0xce9854,a*w,0,0,.005,alto*.34,d*2)
-  lados.push({frente,lado,a})
- }
- sello(s,'HUMUS',0,alto*.39,d+.0005,w*1.65,alto*.245,'#ffedc6','#276450')
- sello(s,'Segunda Hoja',0,alto*.18,d+.0005,w*1.48,alto*.112)
- B(s,tierra,0,alto*.69,0,w*1.94,.009,1.93*d)
- function boca(u){
-  for(const {frente,lado,a} of lados){
-   const h=alto*.33,delta=d*(1-u)
-   frente.position.set(0,h/2,a*(d-delta*.5))
-   frente.rotation.x=Math.atan2(h,delta)*a
-   frente.scale.z=Math.hypot(h,delta)
-   lado.position.y=h*.5;lado.scale.z=Math.max(.035,u)
-  }
- }
- boca(1);return {s,boca}
+function saco(g,x,alto=.25,w=.135,d=.078,abono=false){
+ const s=G(g,x,0,-.06)
+ const mezcla=abono?{titulo:'Abono',detalle:'Crecimiento',cantidad:'1 kg',tono:'#a7492a'}:
+  {titulo:'Humus',marca:'Miga de Monte',detalle:'Sustrato de cultivo',cantidad:'5 L'}
+ return {s,...sacoFlexible(s,{ancho:2*w,alto,fondo:2*d,abertura:1,animado:true,...mezcla})}
 }
 function bandeja(g,x=0,z=-.085,w=.34,d=.26,h=.085){
  const b=G(g,x,0,z)
@@ -137,16 +121,20 @@ export async function montaje(clip,opciones={}){
   const tapas=[-1,1,-1,1].map((a,i)=>{
    const ext=i<2,f=G(box,ext?w*a:0,h-(ext?0:.009),ext?0:d*a)
    B(f,ext?0xe4b67b:0xc9935c,ext?-a*w*.5:0,0,ext?0:-a*d*.5,ext?w-.002:2*w-.008,.006,ext?d*2:d-.002,.002)
+   // Las mitades de la cinta siguen adheridas al abrir las solapas.
+   if(ext)B(f,oro,-a*(w-.010),.0035,0,.016,.001,d*2)
    return f
   })
-  const cinta=B(box,oro,0,h+.004,0,.033,.001,d*2)
+  const cinta=B(box,oro,0,h+.0035,0,.0041,.001,d*2)
+  const ranura=B(box,0x492c22,0,h+.0031,0,.004,.0007,d*2)
+  ranura.visible=false
   const cutter=G(g)
   B(cutter,0xf5f0d9,0,0,0,.031,.033,.158,.008)
   B(cutter,0x247d85,0,-.013,.009,.029,.012,.132,.005)
   B(cutter,0x306267,0,.016,.004,.009,.004,.105,.001)
   B(cutter,0x359fa7,0,.018,.021,.014,.005,.025,.002)
   const filo=B(cutter,0xa1b4b4,0,-.003,-.066,.019,.003,.038)
-  datos={cutter,filo,cinta}
+  datos={cutter,filo,cinta,ranura,tapas}
   cutter.visible=es('cinta')
   anim=(t,u,size)=>{
    const up=es('cargar')?u(420,1100):0,off=1-u(0,420)
@@ -156,20 +144,25 @@ export async function montaje(clip,opciones={}){
     mano.digits[4]=[[-1.84,-1.22,9.42],[-4.94,-.19,9.04],[-7.12,1.18,8.28],[-9.12,2.25,8.04]]
     return anclar(abrir(mano,k),box,a*(w+(.04*size)+.115*k),.119,d-.065*size+.063*k)
    }
-   cinta.visible=es('cargar','cinta')&&t<1320
+   cinta.visible=es('cargar')||es('cinta')&&t<1320
    if(es('cargar'))return [side(-1,off),side(1,off)]
    if(es('cinta')){
-    const lift=u(320,595)-u(1480,1690),slide=u(525,815)-u(1380,1645)
-    const k=1-u(0,320)+u(1690,1740),corte=u(935,1320)
-    const baja=u(795,935)-u(1320,1455)
-    const inclina=u(375,756)-u(1410,1645)
-    const q=Q(-.684*inclina,.13*(1-slide),-.12*inclina)
+    const lift=u(320,570)-u(1490,1675),slide=u(505,855)-u(1410,1630)
+    const k=1-u(0,320)+u(1675,1740),corte=u(935,1320)
+    const baja=u(830,935)-u(1320,1430)
+    const inclina=u(375,780)-u(1430,1660)
+    const q=Q(-.68*inclina,.10+.44*slide,-.13*inclina)
     filo.position.z=-.054-.038*inclina
-    const v=V(.305*(1-slide),.019+.314*lift,.081-.267*corte+.267*u(1410,1680))
-    const punta=V(0,-.003,-.111).applyQuaternion(q)
-    v.lerp(V(-punta.x,h+.004-punta.y,d-.067-2*d*corte-punta.z),baja)
+    // En primera persona el fondo (-Z) corresponde a la parte alta de la pantalla.
+    // El corte y el contacto usan la misma distancia recorrida desde ese borde.
+    const z=-d+2*d*corte
+    const punta=V(0,filo.position.y,filo.position.z-.019).applyQuaternion(q)
+    const punto=pt(box,0,h+.004,z).sub(punta)
+    const v=V(.305,.019+.29*lift,.081).lerp(punto,slide)
+    v.y+=(1-baja)*slide*.049
     mover(cutter,v,q)
-    cinta.scale.z=1-corte;cinta.position.z=-d*corte
+    cinta.scale.z=1-corte;cinta.position.z=d*corte
+    ranura.visible=corte>0;ranura.scale.z=corte;ranura.position.z=-d*(1-corte)
     return [side(-1,0),anclar(abrir(envolver(size),k),cutter,.079*k,.124*k,.047*k)]
    }
    const reposo=j=>V((j*2-1)*.264,.29,.107)
@@ -214,17 +207,41 @@ export async function montaje(clip,opciones={}){
     pin(pt(lid,.083,.006,.221).lerp(V(.099,.048,.013),k),k,.51,Q(-.8,1.45),size)]
   }
  }else if(es('bolsas','hilo','saco')){
-  const env=es('bolsas'),{s,boca}=saco(g,env?-.144:0,.244,.125)
-  const hilo=B(s,marfil,0,.249,0,.25,.004,.004,.001)
+  const env=es('bolsas'),{s,boca,borde}=saco(g,env?-.144:0,.244,.125)
   if(env){
-   const p=saco(g,.134,.218,.091,.054,verde);p.boca(0)
-   B(p.s,marfil,0,.212,.012,.191,.038,.017,.004)
-   anim=(t,u)=>{boca(.15);s.rotation.y=.68*Math.sin(2*pi*t/ms);p.s.rotation.y=-s.rotation.y;return []}
-  }else anim=(t,u,size)=>{
-   const tirar=es('hilo'),k=tirar?u(295,890):u(160,870),off=1-u(0,175)+u(tirar?890:870,ms)
-   boca(tirar?.01:k);hilo.visible=tirar&&t<890
-   hilo.position.set(.118*k,.249+.075*k,0);hilo.rotation.z=.68*k
-   return [-1,1].map(a=>pin((tirar&&a>0?pt(hilo,.125,0,0):pt(s,a*(.084+.028*k),.244,tirar?0:a*.078*k)).add(V(a*.079,.069,.075).multiplyScalar(off)),off,.22,Q(-.93,tirar?0:1.43),size))
+   const p=saco(g,.134,.218,.091,.054,true)
+   p.boca(0);boca(0)
+   anim=t=>{s.rotation.y=.68*Math.sin(2*pi*t/ms);p.s.rotation.y=-s.rotation.y;return []}
+  }else{
+   const tirar=es('hilo')
+   const hilo=tirar?Array.from({length:20},()=>C(s,marfil,0,0,0,.0016,1,.0016,6)):null
+   const eje=V(0,1,0)
+   anim=(t,u,size)=>{
+    const k=tirar?u(295,890):u(160,870),off=1-u(0,175)+u(tirar?890:870,ms)
+    boca(tirar?0:k)
+    const extremo=borde(.96,1).add(V(.088*k,.122*k,.017*k))
+    if(hilo){
+     // El extremo libre se levanta y el nudo recorre el borde hasta soltarlo.
+     const nudo=.96-1.92*k
+     let prev=borde(-.96,1)
+     for(const [j,p] of hilo.entries()){
+      const x=-.96+1.92*(j+1)/hilo.length
+      const v=x<=nudo?borde(x,1):borde(nudo,1).lerp(extremo,(x-nudo)/(.96-nudo))
+      if(x<=nudo)v.y+=.001
+      p.position.lerpVectors(prev,v,.5)
+      p.scale.y=prev.distanceTo(v)+.0006
+      p.quaternion.setFromUnitVectors(eje,v.clone().sub(prev).normalize())
+      p.visible=t<890;prev=v
+     }
+    }
+    return [-1,1].map(a=>{
+     const ancla=tirar&&a>0?extremo:borde(a*(.65-.15*k),a)
+     const v=s.localToWorld(ancla).add(V(a*.079,.069,.075).multiplyScalar(off))
+     // Al separar los labios, ambas muñecas giran en espejo hacia el saco.
+     const q=tirar?Q(-.93):Q(-1.17+.17*off,a*(.93-.62*off),-a*.27)
+     return pin(v,off,.22,q,size)
+    })
+   }
   }
  }
  else if(es('sacar','vaciar','recoger','distribuir','caida','palanca')){
@@ -353,26 +370,35 @@ export async function montaje(clip,opciones={}){
   }
  }else if(es('abrazar','enmacetar','ajuste')){
   const solo=es('abrazar'),estrecha=es('ajuste'),ml=estrecha?350:1000
-  const {h,interior}=perfil('greda',ml)
+  const {h,interior,pared}=perfil('greda',ml)
   if(!solo){
    const {m}=await maceta(ml,0,-.099,false,false)
-   C(m,tierra,0,(h-.049)*.5,0,interior*.793,h-.049,interior*.676)
+   const alto=h-.049-pared
+   C(m,tierra,0,pared+alto*.5,0,interior*.793,alto,interior*.676)
   }
-  const raiz=await modelo('planta.'+fichas[0].id,g,{cepellon:true,pose:3.15})
+  const raiz=await modelo('planta.'+(opciones.especie??fichas[0].id),g,{cepellon:true,pose:3.15,
+   semillaVisual:opciones.semillaVisual??74129,sintomas:opciones.sintomas??[]})
   datos={raiz,holgura:interior-.0235,cepellonMl:50}
   anim=(t,u,size)=>{
-   const a=estrecha?160:180,b=estrecha?910:890,lev=u(a,solo?730:366),cen=solo?0:u(331,534)
-   const bajar=solo?0:u(540,b),ret=solo?0:u(b,ms)
-   const off=1-u(0,a)+ret
-   raiz.position.set(-.056*(1-cen),.047+.163*lev-(.21-h+.004)*bajar,.134-.233*cen)
-   return [-1,1].map(a=>{
-    const p=cradle({type:'greda',w:.1}).p
-    for(let [i,d] of p.digits.entries()){
-     if(i===4){d.splice(0,4,[3.1,1,5.9],[1.3,1.4,5.4],[-.3,1.1,4.2],[-1.1,.5,3.5]);continue}
-     const y=1.12-i*1.14
-     d.splice(0,4,[2.67,y,1],[1.51,y,-1.2],[.42,y,-2.41],[-1.51,y,-3.52])
-    }
-    return anclar(abrir(p,off),raiz,a*(.0235+.104*off),-.02+.055*off+(estrecha?.047:.033)*bajar,.073*off)
+   const a=estrecha?160:180,b=estrecha?910:890,lev=u(a,solo?730:355),cen=solo?0:u(319,542)
+   const bajar=solo?0:u(540,b),ret=solo?0:u(b,ms),inicio=1-u(0,a)
+   raiz.position.set(-.056*(1-cen),.047+.179*lev-(.226-h+.004)*bajar,.134-.233*cen)
+   // El cepellón mide apenas 47 mm. Las yemas opuestas toman sus costados,
+   // conservando toda la anchura de la palma y la separación de los nudillos.
+   const soltar=solo?0:u(710,b)
+   // Radio al punto de apoyo más el grosor de la yema a la escala elegida.
+   const contacto=.0213+.012*size
+   const libre=inicio+ret
+   return [-1,1].map(lado=>{
+    const p=libre20(.29-.084*soltar+.114*ret,0,.047+.063*libre)
+    const q=giro(Q(-1.86,.95*lado,.14*lado),Q(-1.36,.18*lado,.02*lado),libre)
+    const indice=V(...p.digits[0][3]);indice.x*=lado
+    const apoyo=pt(raiz,lado*(contacto+.025*soltar),-.017+.054*soltar,.008)
+    const v=apoyo.sub(indice.applyQuaternion(q).multiplyScalar(.01*size))
+    // Tras descargar, las muñecas salvan el labio y retornan a una postura de reposo.
+    v.lerp(V(.237*lado,.122,.21),libre)
+    v.y+=.048*Math.sin(ret*pi)
+    return toque(p,v,q)
    })
   }
  }else{

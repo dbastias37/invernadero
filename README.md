@@ -48,7 +48,11 @@ Un día natural dura 48 minutos reales. El ensayo solar afecta exclusivamente la
 
 Pulsa **F** o el botón **Mesón de práctica**. El selector permite saltar a cualquiera de las 41 pruebas. **Desde la caja** inicia un recorrido guiado de 21 pasos. Al terminar un gesto, pulsa **Siguiente**. Prueba a tomar la pala, el aspersor o la regadera con **E** y entra con **F**. El mismo objeto pasa al mesón y vuelve a la mano al salir. Termina de girar o trasladar un mueble antes de entrar.
 
-En el recorrido están activos los nuevos apoyos en macetas y pala. En el mesón se pueden probar el corte de la cinta, el agarre de la tijera, el giro de muñeca, la extracción del cepellón y la siembra de precisión. Las prácticas no gastan insumos ni alteran la partida. La logística y el cultivo de campaña siguen en desarrollo.
+Toma una maceta con **E** y baja la mirada hacia el mesón. Los brazos se apartan para que puedas buscar dónde apoyarla. El borde sigue horizontal y verás el interior. El plato y la maceta que lleva encima se desplazan juntos. El botón derecho permite inclinar la pieza para examinar su base. Al soltarlo se recupera el agarre de transporte.
+
+En **Cortar la cinta**, la hoja avanza desde la parte de atrás de la caja hacia el personaje. En **Maceta amplia** y **Maceta ajustada**, las yemas acompañan el cepellón hasta el borde y se apartan antes de retirar las manos. Los sacos de sustrato y abono tienen fuelles y costuras. El martillo se sujeta por el mango de goma.
+
+Las prácticas no gastan insumos ni alteran la partida. La logística y el cultivo de campaña siguen en desarrollo.
 
 Para revisar cuadro por cuadro está disponible el [visor independiente](jugar/Invernadero_02D.html). Consulta [posturas, controles y pruebas](src/estudio/manos/README.md).
 

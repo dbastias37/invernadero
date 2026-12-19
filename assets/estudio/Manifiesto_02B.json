@@ -2475,18 +2475,18 @@
    "apilado": 0.03182766302467688,
    "skuVisual": "macetero.greda.350ml",
    "medicion": {
-    "vertices": 5123,
-    "triangulos": 2488,
-    "llamadas": 2,
-    "memoria": 169696,
+    "vertices": 882,
+    "triangulos": 1632,
+    "llamadas": 1,
+    "memoria": 38016,
     "medidas": [
      0.09572811424732208,
-     0.09369077099836433,
+     0.09361077100038528,
      0.09572811424732208
     ],
     "centro": [
      0,
-     0.04676538550120312,
+     0.04680538550019264,
      0
     ]
    },
@@ -2559,18 +2559,18 @@
    "apilado": 0.043880836633170245,
    "skuVisual": "macetero.greda.1000ml",
    "medicion": {
-    "vertices": 5123,
-    "triangulos": 2488,
-    "llamadas": 2,
-    "memoria": 169696,
+    "vertices": 882,
+    "triangulos": 1632,
+    "llamadas": 1,
+    "memoria": 38016,
     "medidas": [
      0.1358366161584854,
-     0.12914128167903982,
+     0.1290612816810608,
      0.1358366161584854
     ],
     "centro": [
      0,
-     0.06449064084154088,
+     0.0645306408405304,
      0
     ]
    },
@@ -2643,18 +2643,18 @@
    "apilado": 0.061933834093778714,
    "skuVisual": "macetero.greda.3000ml",
    "medicion": {
-    "vertices": 5123,
-    "triangulos": 2488,
-    "llamadas": 2,
-    "memoria": 169696,
+    "vertices": 882,
+    "triangulos": 1632,
+    "llamadas": 1,
+    "memoria": 38016,
     "medidas": [
      0.1959102898836136,
-     0.1822383360413369,
+     0.18215833604335785,
      0.1959102898836136
     ],
     "centro": [
      0,
-     0.0910391680226894,
+     0.09107916802167892,
      0
     ]
    },
@@ -2728,10 +2728,10 @@
    "apilado": 0.11666498310437887,
    "skuVisual": "macetero.basalto.1000ml",
    "medicion": {
-    "vertices": 11549,
-    "triangulos": 15520,
-    "llamadas": 4,
-    "memoria": 496544,
+    "vertices": 10260,
+    "triangulos": 15648,
+    "llamadas": 3,
+    "memoria": 459328,
     "medidas": [
      0.13596287369728088,
      0.12194937199354172,
@@ -2893,10 +2893,10 @@
    "apilado": 0.16427977561944482,
    "skuVisual": "macetero.basalto.3000ml",
    "medicion": {
-    "vertices": 11549,
-    "triangulos": 15520,
-    "llamadas": 4,
-    "memoria": 496544,
+    "vertices": 10260,
+    "triangulos": 15648,
+    "llamadas": 3,
+    "memoria": 459328,
     "medidas": [
      0.1960923969745636,
      0.16969499468803406,
@@ -3058,10 +3058,10 @@
    "apilado": 0.20464025792589124,
    "skuVisual": "macetero.basalto.6000ml",
    "medicion": {
-    "vertices": 11549,
-    "triangulos": 15520,
-    "llamadas": 4,
-    "memoria": 496544,
+    "vertices": 10260,
+    "triangulos": 15648,
+    "llamadas": 3,
+    "memoria": 459328,
     "medidas": [
      0.24706093966960907,
      0.21016636967658997,
@@ -3224,19 +3224,19 @@
    "skuVisual": "macetero.trenza.1000ml",
    "skuComercial": "funda.trenza.180mm",
    "medicion": {
-    "vertices": 78511,
-    "triangulos": 26632,
+    "vertices": 77567,
+    "triangulos": 26636,
     "llamadas": 2,
-    "memoria": 2828480,
+    "memoria": 2796016,
     "medidas": [
      0.232452392578125,
-     0.19359533733222634,
-     0.20720072090625763
+     0.19255000352859497,
+     0.20718896389007568
     ],
     "centro": [
      0,
-     0.0957523348624818,
-     -0.000008910894393920898
+     0.09627500176429749,
+     -0.000009298324584960938
     ]
    },
    "visor": "Segunda_Hoja_233.html#original"
@@ -3309,19 +3309,19 @@
    "skuVisual": "macetero.trenza.3000ml",
    "skuComercial": "funda.trenza.250mm",
    "medicion": {
-    "vertices": 78511,
-    "triangulos": 26632,
+    "vertices": 77567,
+    "triangulos": 26636,
     "llamadas": 2,
-    "memoria": 2828480,
+    "memoria": 2796016,
     "medidas": [
      0.3169785439968109,
-     0.277455129660666,
-     0.28276966512203217
+     0.2760882079601288,
+     0.28275516629219055
     ],
     "centro": [
      0,
-     0.1373606431297958,
-     -0.000011257827281951904
+     0.1380441039800644,
+     -0.000011727213859558105
     ]
    },
    "visor": "Segunda_Hoja_233.html#original"
@@ -3394,19 +3394,19 @@
    "skuVisual": "macetero.trenza.6000ml",
    "skuComercial": "funda.trenza.330mm",
    "medicion": {
-    "vertices": 78511,
-    "triangulos": 26632,
+    "vertices": 77567,
+    "triangulos": 26636,
     "llamadas": 2,
-    "memoria": 2828480,
+    "memoria": 2796016,
     "medidas": [
      0.4135897159576416,
-     0.3732891170075163,
-     0.3691323697566986
+     0.3715519309043884,
+     0.36911460757255554
     ],
     "centro": [
      0,
-     0.18490737240063027,
-     -0.00001399219036102295
+     0.1857759654521942,
+     -0.00001455843448638916
     ]
    },
    "visor": "Segunda_Hoja_233.html#original"
@@ -3478,18 +3478,18 @@
    "apilado": 0.08333342763503572,
    "skuVisual": "macetero.pliegue.700ml",
    "medicion": {
-    "vertices": 808,
-    "triangulos": 380,
-    "llamadas": 2,
-    "memoria": 26696,
+    "vertices": 165,
+    "triangulos": 280,
+    "llamadas": 1,
+    "memoria": 6960,
     "medidas": [
      0.14587511122226715,
-     0.0834134252218064,
+     0.08333342522382736,
      0.15338216722011566
     ],
     "centro": [
      0,
-     0.04162671261292416,
+     0.04166671261191368,
      0
     ]
    },
@@ -3562,18 +3562,18 @@
    "apilado": 0.10483303278804253,
    "skuVisual": "macetero.pliegue.1500ml",
    "medicion": {
-    "vertices": 808,
-    "triangulos": 380,
-    "llamadas": 2,
-    "memoria": 26696,
+    "vertices": 165,
+    "triangulos": 280,
+    "llamadas": 1,
+    "memoria": 6960,
     "medidas": [
      0.18806686997413635,
-     0.10491302920854652,
+     0.10483302921056747,
      0.1977452039718628
     ],
     "centro": [
      0,
-     0.052376514606294215,
+     0.05241651460528374,
      0
     ]
    },
@@ -3646,18 +3646,18 @@
    "apilado": 0.12556793431340776,
    "skuVisual": "macetero.surco.1000ml",
    "medicion": {
-    "vertices": 6336,
-    "triangulos": 9664,
-    "llamadas": 2,
-    "memoria": 257472,
+    "vertices": 5047,
+    "triangulos": 9792,
+    "llamadas": 1,
+    "memoria": 220256,
     "medidas": [
      0.13612152636051178,
-     0.12564792795456015,
+     0.12556792795658112,
      0.13612152636051178
     ],
     "centro": [
      0,
-     0.06274396397930104,
+     0.06278396397829056,
      0
     ]
    },
@@ -3730,18 +3730,18 @@
    "apilado": 0.17712005317513455,
    "skuVisual": "macetero.surco.3000ml",
    "medicion": {
-    "vertices": 6336,
-    "triangulos": 9664,
-    "llamadas": 2,
-    "memoria": 257472,
+    "vertices": 5047,
+    "triangulos": 9792,
+    "llamadas": 1,
+    "memoria": 220256,
     "medidas": [
      0.19264104962348938,
-     0.1772000597266015,
+     0.17712005972862244,
      0.19264104962348938
     ],
     "centro": [
      0,
-     0.08852002986532169,
+     0.08856002986431122,
      0
     ]
    },
@@ -3814,18 +3814,18 @@
    "apilado": 0.24213586862681552,
    "skuVisual": "macetero.surco.8000ml",
    "medicion": {
-    "vertices": 6336,
-    "triangulos": 9664,
-    "llamadas": 2,
-    "memoria": 257472,
+    "vertices": 5047,
+    "triangulos": 9792,
+    "llamadas": 1,
+    "memoria": 220256,
     "medidas": [
      0.2639215886592865,
-     0.24221586747444238,
+     0.24213586747646332,
      0.2639215886592865
     ],
     "centro": [
      0,
-     0.12102793373924213,
+     0.12106793373823166,
      0
     ]
    },
@@ -3898,18 +3898,18 @@
    "apilado": 0.1200360774832915,
    "skuVisual": "macetero.cacao.1000ml",
    "medicion": {
-    "vertices": 2122,
-    "triangulos": 1408,
-    "llamadas": 2,
-    "memoria": 73088,
+    "vertices": 833,
+    "triangulos": 1536,
+    "llamadas": 1,
+    "memoria": 35872,
     "medidas": [
      0.13770557940006256,
-     0.12011608047760093,
+     0.12003608047962189,
      0.13770557940006256
     ],
     "centro": [
      0,
-     0.05997804024082142,
+     0.060018040239810944,
      0
     ]
    },
@@ -3982,18 +3982,18 @@
    "apilado": 0.3923382034946922,
    "skuVisual": "macetero.patio.20000ml",
    "medicion": {
-    "vertices": 6082,
-    "triangulos": 2728,
+    "vertices": 1841,
+    "triangulos": 1872,
     "llamadas": 2,
-    "memoria": 222176,
+    "memoria": 72160,
     "medidas": [
      0.38776707649230957,
-     0.4643796191958245,
+     0.46429961919784546,
      0.33471038937568665
     ],
     "centro": [
      0,
-     0.23210980959993321,
+     0.23214980959892273,
      0
     ]
    },
@@ -4066,18 +4066,18 @@
    "apilado": 0.47094980285778115,
    "skuVisual": "macetero.patio.35000ml",
    "medicion": {
-    "vertices": 6082,
-    "triangulos": 2728,
+    "vertices": 1841,
+    "triangulos": 1872,
     "llamadas": 2,
-    "memoria": 222176,
+    "memoria": 72160,
     "medidas": [
      0.46730825304985046,
-     0.5574944124964532,
+     0.5574144124984741,
      0.4033498167991638
     ],
     "centro": [
      0,
-     0.27866720625024755,
+     0.27870720624923706,
      0
     ]
    },
@@ -4148,18 +4148,18 @@
    "skuVisual": "macetero.cacao.9u",
    "skuComercial": "juego.cacao.9",
    "medicion": {
-    "vertices": 19098,
-    "triangulos": 12672,
-    "llamadas": 18,
-    "memoria": 657792,
+    "vertices": 7497,
+    "triangulos": 13824,
+    "llamadas": 9,
+    "memoria": 322848,
     "medidas": [
      0.4677055794000626,
-     0.12011608047760093,
+     0.12003608047962189,
      0.4677055794000626
     ],
     "centro": [
      0,
-     0.05997804024082142,
+     0.060018040239810944,
      0
     ]
    },
@@ -5153,18 +5153,18 @@
    "skuVisual": "bandeja.12",
    "skuComercial": "bandeja.3x4",
    "medicion": {
-    "vertices": 660,
-    "triangulos": 732,
+    "vertices": 1020,
+    "triangulos": 1308,
     "llamadas": 13,
-    "memoria": 25872,
+    "memoria": 40848,
     "medidas": [
      0.3630000054836273,
-     0.09499999816529453,
+     0.09399999816529453,
      0.27399998903274536
     ],
     "centro": [
      0,
-     0.04749999906960875,
+     0.04699999906960875,
      0
     ]
    },
@@ -5230,10 +5230,10 @@
    "pendiente": "Validar medidas y contacto en campaña",
    "skuVisual": "bandeja.inserto",
    "medicion": {
-    "vertices": 40,
-    "triangulos": 56,
+    "vertices": 70,
+    "triangulos": 104,
     "llamadas": 1,
-    "memoria": 1616,
+    "memoria": 2864,
     "medidas": [
      0.08768123943413905,
      0.09099999815225601,
@@ -5241,7 +5241,7 @@
     ],
     "centro": [
      0,
-     0.04949999907612801,
+     0.045499999076128006,
      3.469446951953614e-18
     ]
    },
@@ -5856,19 +5856,19 @@
    "ml": 10000,
    "skuVisual": "sustrato.almacigo.10000ml",
    "medicion": {
-    "vertices": 11048,
-    "triangulos": 11714,
-    "llamadas": 6,
-    "memoria": 1844580,
+    "vertices": 2378,
+    "triangulos": 4400,
+    "llamadas": 2,
+    "memoria": 1740896,
     "medidas": [
      0.3100000023841858,
-     0.4516874556872347,
-     0.14249999821186066
+     0.4372376799583435,
+     0.13971999287605286
     ],
     "centro": [
      0,
-     0.22471163237818076,
-     0.0012499988079071045
+     0.21861883997917175,
+     0
     ]
    },
    "visor": "Segunda_Hoja_233.html#original"
@@ -6017,19 +6017,19 @@
    "ml": 40000,
    "skuVisual": "sustrato.base.40000ml",
    "medicion": {
-    "vertices": 11048,
-    "triangulos": 11714,
-    "llamadas": 6,
-    "memoria": 1880420,
+    "vertices": 2378,
+    "triangulos": 4400,
+    "llamadas": 2,
+    "memoria": 1740896,
     "medidas": [
      0.46000000834465027,
-     0.6858888052846588,
-     0.21249999850988388
+     0.665793776512146,
+     0.20958000421524048
     ],
     "centro": [
      0,
-     0.34162716932945436,
-     0.001250002533197403
+     0.332896888256073,
+     0
     ]
    },
    "visor": "Segunda_Hoja_233.html#original"
@@ -6178,19 +6178,19 @@
    "ml": 40000,
    "skuVisual": "sustrato.mineral.40000ml",
    "medicion": {
-    "vertices": 11048,
-    "triangulos": 11714,
-    "llamadas": 6,
-    "memoria": 1880420,
+    "vertices": 2378,
+    "triangulos": 4400,
+    "llamadas": 2,
+    "memoria": 1740896,
     "medidas": [
      0.46000000834465027,
-     0.6858888052846588,
-     0.21249999850988388
+     0.665793776512146,
+     0.20958000421524048
     ],
     "centro": [
      0,
-     0.34162716932945436,
-     0.001250002533197403
+     0.332896888256073,
+     0
     ]
    },
    "visor": "Segunda_Hoja_233.html#original"
@@ -6339,19 +6339,19 @@
    "ml": 10000,
    "skuVisual": "sustrato.muestra.10000ml",
    "medicion": {
-    "vertices": 11048,
-    "triangulos": 11714,
-    "llamadas": 6,
-    "memoria": 1844580,
+    "vertices": 2378,
+    "triangulos": 4400,
+    "llamadas": 2,
+    "memoria": 1740896,
     "medidas": [
      0.3100000023841858,
-     0.4516874556872347,
-     0.14249999821186066
+     0.4372376799583435,
+     0.13971999287605286
     ],
     "centro": [
      0,
-     0.22471163237818076,
-     0.0012499988079071045
+     0.21861883997917175,
+     0
     ]
    },
    "visor": "Segunda_Hoja_233.html#original"
@@ -6497,19 +6497,19 @@
    "skuVisual": "abono.crecimiento.1000g",
    "skuComercial": "abono.crecimiento",
    "medicion": {
-    "vertices": 11048,
-    "triangulos": 11714,
-    "llamadas": 6,
-    "memoria": 2021220,
+    "vertices": 2378,
+    "triangulos": 4400,
+    "llamadas": 2,
+    "memoria": 1740896,
     "medidas": [
      0.14000000059604645,
-     0.2376423706023039,
-     0.09549999982118607
+     0.2225937396287918,
+     0.09281399846076965
     ],
     "centro": [
      0,
-     0.11798674239320762,
-     0.0012499988079071045
+     0.1112968698143959,
+     0
     ]
    },
    "visor": "Segunda_Hoja_233.html#original"
@@ -6577,19 +6577,19 @@
    "skuVisual": "abono.floracion.1000g",
    "skuComercial": "abono.floracion",
    "medicion": {
-    "vertices": 11048,
-    "triangulos": 11714,
-    "llamadas": 6,
-    "memoria": 2021220,
+    "vertices": 2378,
+    "triangulos": 4400,
+    "llamadas": 2,
+    "memoria": 1740896,
     "medidas": [
      0.14000000059604645,
-     0.2376423706023039,
-     0.09549999982118607
+     0.2225937396287918,
+     0.09281399846076965
     ],
     "centro": [
      0,
-     0.11798674239320762,
-     0.0012499988079071045
+     0.1112968698143959,
+     0
     ]
    },
    "visor": "Segunda_Hoja_233.html#original"
@@ -6657,19 +6657,19 @@
    "skuVisual": "abono.potasio.1000g",
    "skuComercial": "abono.potasio",
    "medicion": {
-    "vertices": 11048,
-    "triangulos": 11714,
-    "llamadas": 6,
-    "memoria": 2021220,
+    "vertices": 2378,
+    "triangulos": 4400,
+    "llamadas": 2,
+    "memoria": 1740896,
     "medidas": [
      0.14000000059604645,
-     0.2376423706023039,
-     0.09549999982118607
+     0.2225937396287918,
+     0.09281399846076965
     ],
     "centro": [
      0,
-     0.11798674239320762,
-     0.0012499988079071045
+     0.1112968698143959,
+     0
     ]
    },
    "visor": "Segunda_Hoja_233.html#original"
@@ -6736,19 +6736,19 @@
    "tipo": "equilibrado",
    "skuVisual": "abono.equilibrado.1000g",
    "medicion": {
-    "vertices": 11048,
-    "triangulos": 11714,
-    "llamadas": 6,
-    "memoria": 2021220,
+    "vertices": 2378,
+    "triangulos": 4400,
+    "llamadas": 2,
+    "memoria": 1740896,
     "medidas": [
      0.14000000059604645,
-     0.2376423706023039,
-     0.09549999982118607
+     0.2225937396287918,
+     0.09281399846076965
     ],
     "centro": [
      0,
-     0.11798674239320762,
-     0.0012499988079071045
+     0.1112968698143959,
+     0
     ]
    },
    "visor": "Segunda_Hoja_233.html#original"
@@ -7755,8 +7755,8 @@
      0
     ],
     "derecha": [
-     -0.106,
-     0.032,
+     -0.101,
+     0.026,
      0
     ],
     "izquierda": [
@@ -7780,25 +7780,25 @@
    "pendiente": "Validar medidas y contacto en campaña",
    "t1": "martillo",
    "contacto": [
-    -0.106,
-    0.032,
+    -0.101,
+    0.026,
     0
    ],
    "skuVisual": "herramienta.martillo",
    "medicion": {
-    "vertices": 1252,
-    "triangulos": 456,
-    "llamadas": 2,
-    "memoria": 316224,
+    "vertices": 16611,
+    "triangulos": 6056,
+    "llamadas": 6,
+    "memoria": 992512,
     "medidas": [
-     0.30705376547575,
-     0.06150000146590173,
-     0.19509103149175644
+     0.36230000853538513,
+     0.052999998384620994,
+     0.17899999767541885
     ],
     "centro": [
-     -0.02947311392426491,
-     0.032750001293607056,
-     -0.014045517891645432
+     -0.012850001454353333,
+     0.02599999916856177,
+     -0.01249999925494194
     ]
    },
    "visor": "Segunda_Hoja_233.html#original"
@@ -16529,19 +16529,19 @@
    "tipo": "hierro",
    "skuVisual": "abono.hierro",
    "medicion": {
-    "vertices": 11048,
-    "triangulos": 11714,
-    "llamadas": 6,
-    "memoria": 1957220,
+    "vertices": 2378,
+    "triangulos": 4400,
+    "llamadas": 2,
+    "memoria": 1740896,
     "medidas": [
      0.14000000059604645,
-     0.22512779112410855,
-     0.07750000059604645
+     0.21365024149417877,
+     0.07485000044107437
     ],
     "centro": [
      0,
-     0.11171175566254711,
-     0.0012499988079071045
+     0.10682512074708939,
+     0
     ]
    },
    "visor": "Segunda_Hoja_233.html#original"
