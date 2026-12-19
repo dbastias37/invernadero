@@ -187,7 +187,9 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
    const el=items[(i+items.length+(e.code==='ArrowDown'?1:-1))%items.length]
    marcar(el);el?.focus()
   }else if(['Enter','Space'].includes(e.code)&&!e.target.matches?.('input')&&!e.target.closest?.('.esquina')){
-   e.preventDefault();if(!e.repeat)seleccion?.click()
+   e.preventDefault()
+   const foco=zona.contains(e.target)&&e.target.closest?.('button:enabled')
+   if(!e.repeat)(foco||seleccion)?.click()
   }
  }
  panel.oninput=e=>{
@@ -199,7 +201,7 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
   actualizar()
  }
  panel.onpointerover=e=>{if(zona.contains(e.target))marcar(e.target.closest('button'))}
- panel.onfocusin=e=>{if(zona.contains(e.target))marcar(e.target)}
+ panel.addEventListener('focusin',e=>{if(zona.contains(e.target))marcar(e.target)})
  panel.onclick=e=>{
   const b=e.target.closest('button')
   if(b&&!b.disabled)accion(b.dataset.id)

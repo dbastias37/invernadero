@@ -100,7 +100,10 @@ try{
  assert.equal(await p.innerText('#vNombre'),'Pasiflora azul')
  await p.click('#vSalir')
  await tecla('Escape');await menu('inicio')
- await menu('tutorial');await menu('guiar');await esperar()
+ // La opción enfocada por teclado puede diferir de la resaltada por el mouse.
+ await p.locator('#portada [data-id=tutorial]').focus()
+ assert.ok(await p.locator('[data-id=tutorial].elegida').count())
+ await tecla('Enter');await menu('guiar');await esperar()
  assert.equal((await datos()).ventas,2)
  await tecla('f')
  assert.ok(await p.evaluate(()=>lab.meson.abierto))

@@ -22,7 +22,7 @@ try{
  const abrir=async()=>{
   await p.waitForSelector('#germinando',{state:'hidden'})
   if(await p.isVisible('#portada')){
-   await p.locator('#portada [data-id=libre]').press('Enter')
+   await p.locator('#portada [data-id=libre]').click()
    await p.waitForSelector('#portada',{state:'hidden'})
    await p.waitForSelector('#germinando',{state:'hidden'})
   }
