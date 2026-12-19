@@ -1,3 +1,4 @@
+import {envolver} from './envoltorio.js'
 import * as T from 'three'
 import {caja,grupo,arco,verde,papel,laton,madera} from './taller.js'
 import {azar,PI,tau,sin,cos} from './malla.js'
@@ -73,7 +74,7 @@ export function imprimir(g,o,w,h,z,yy,atras=false,extra=''){
   if(atras){
    texto(e.semillasPorSobre+' semillas',.46*H,39)
    texto(e.siembra,.56*H,32);texto('Porte de estudio · '+Math.round(e.porte*100)+' cm',.64*H,31)
-   texto(['55–80','40–70','45–75','50–75','15–35','20–45'][e.i]+' % de reserva en juego',.71*H,31)
+   texto(['55–80','40–70','45–75','50–75','15–35','20–45','45–75'][e.i]+' % de reserva en juego',.71*H,31)
   }else{
    ctx.fillStyle=premium?'#f2e2b4':'#ebd7a8';ctx.beginPath();ctx.arc(320,H*.55,192,0,tau);ctx.fill()
    dibujo(ctx,e.i,320,H*.55,1.12)
@@ -127,12 +128,112 @@ export function imprimir(g,o,w,h,z,yy,atras=false,extra=''){
  mesh.position.set(0,yy,z);if(atras)mesh.rotation.y=PI
  g.add(mesh)
 }
+// Arte de imprenta original. Impresión plana proyectada sobre el troquel de papel.
+const cachePapel=new Map()
+function lamina(o,dorso){
+ const key=o.sku+dorso
+ if(cachePapel.has(key))return cachePapel.get(key)
+ const e=fichas.find(x=>x.id===o.especie),i=e.i,p=o.linea==='seleccion'
+ const a=document.createElement('canvas');a.width=800;a.height=1100
+ const c=a.getContext('2d'),tinta=p?'#59234b':'#a72d1f',fondo=p?'#51203f':'#ffd244',blanco='#fffae7',verde='#113e2f'
+ function caja(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+ function texto(s,Y,n,col=verde,font='bold',x=400,W=718){
+  c.fillStyle=col;c.textAlign='center';c.font=font+' '+n+'px '+(font==='italic'?'Georgia':'Arial');c.fillText(s,x,Y,W)
+ }
+ function oval(x,y,w,h,a,col){c.beginPath();c.ellipse(x,y,w,h,a,0,tau);c.fillStyle=col;c.fill()}
+ function linea(x,y,u,v,w,col){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
+ function hoja(x,y,A,L,W,color,vena){
+  c.save();c.translate(x,y);c.rotate(A);c.scale(L,W);c.fillStyle=color
+  c.fill(new Path2D('M0 0Q.32 -1.9 1 0Q.42 1.9 0 0'));c.restore()
+  c.save();c.translate(x,y);c.rotate(A);linea(0,0,.86*L,0,3,vena)
+  for(let k=1;k<5;k++)for(let s of [-1,1])linea(L*k*.15,0,L*(k*.15+.15),s*W*.55,2,vena)
+  c.restore()
+ }
+ const nombres=['LECHUGA','TAGETE','PAPA TPS','TOMATE','ECHEVERIA','LAVANDA','GIRASOL']
+ const tipos=['De hoja','Francés','Semilla botánica','Cherry compacto','Elegans','Inglesa','Enano dorado']
+ caja(0,0,800,1100,fondo)
+ if(!dorso){
+  const Y=p?72:227,H=p?947:775
+  caja(26,Y-5,748,H+10,blanco)
+  c.save();c.beginPath();c.rect(32,Y,736,H);c.clip()
+  caja(32,Y,736,H,['#376735','#305438','#543526','#2c5328','#295346','#d0d6ae','#2e695a'][i])
+  for(let k=0;k<57;k++){
+   let x=azar(i,k)*880,y=Y+azar(k,i)*H
+   hoja(x,y,k*2.4,110+azar(k,8)*260,30+azar(k,3)*71,['#326342','#698943','#8da74d','#3e7545'][k%4],'#b2c372')
+  }
+  c.translate(400,p?496:620)
+  if(i===0||i===4){
+   for(let j=0;j<42;j++){
+    let d=395*(1-j/43)**.86,A=j*2.4
+    c.save();c.rotate(A)
+    if(i===0){
+     c.translate(d*.96,0)
+     for(let h=0;h<10;h++)oval(d*.28*cos(h*.63),d*.4*sin(h*.63),d*.24,d*.24,0,['#628629','#8eae32','#bdd458','#d4dc61'][j%4])
+     hoja(-d*.94,0,0,d*1.31,d*.54,['#739a23','#a2c23c','#b9d751'][j%3],'#e0eb93')
+    }else{
+     oval(.86*d,0,.66*d,.31*d,0,'#d5947d');oval(.82*d,0,.64*d,.30*d,0,['#76a899','#aac6ad','#628f83'][j%3]);oval(.68*d,0,.46*d,.18*d,0,'#87b0a1')
+    }
+    c.restore()
+   }
+  }else if(i===1||i===6){
+   for(let [x,y,s] of (i===1?[[-212,210,.64],[230,-224,.55],[12,-12,.78]]:[[0,0,1]])){
+    c.save();c.translate(x,y);c.scale(s,s)
+    for(let j=0;j<(i===1?78:46);j++){
+     c.save();c.rotate(j*2.4)
+     let l=i===1?405-j*4.1:389-j%2*46
+     oval(.58*l,0,l*.49,l*(i===1?.23:.114),0,j%2?'#ffb210':'#ffda29')
+     oval(.53*l,0,l*.34,l*(i===1?.165:.024),0,i===1?'#b13b10':'#f58913');c.restore()
+    }
+    if(i===6){oval(0,0,176,176,0,'#5f3219');for(let j=0;j<490;j++){let d=7.6*Math.sqrt(j);oval(d*cos(2.4*j),d*sin(2.4*j),6,7,j,j>395?'#ffad0b':j%3?'#311d13':'#965127')}}
+    c.restore()
+   }
+  }else if(i===5){
+   for(let k=-4;k<=4;k++){
+    c.save();c.translate(k*52,470);c.rotate(k*.098)
+    let h=690+145*cos(k*4);linea(0,0,0,-h,13,'#488144')
+    for(let j=0;j<13;j++)for(let s of [-1,1])oval(s*19,-h+j*21,18,33,s*.61,['#674597','#8262b0','#ac88d6'][j%3])
+    c.restore()
+   }
+  }else{
+   for(let j=0;j<8;j++){
+    let x=j?316*cos(j*.898):0,y=j?300*sin(j*.898):0
+    if(i===2){
+     oval(x,y,223,144,j*.68,'#ad682c');oval(x-10,y-12,207,135,j*.68,'#dea451')
+     for(let k=0;k<29;k++)oval(x+99*cos(k*2),y+99*sin(k*3),k%5+2,3,k,'#9b5726')
+    }else{
+     oval(x,y,154,155,0,'#a92c13');oval(x-10,y-17,138,135,0,j%2?'#ef4122':'#dd3418')
+     oval(x-68,y-61,17,33,.69,'#ffab68')
+     for(let k=0;k<5;k++)hoja(x,y-96,k*1.256,83,18,'#2a622c','#78a234')
+    }
+   }
+  }
+  c.restore()
+  if(p){
+   caja(79,752,642,224,blanco);caja(86,759,628,210,fondo)
+   texto(nombres[i],849,75,blanco);texto(tipos[i],922,50,blanco,'italic')
+   caja(46,101,357,67,verde);texto('SEGUNDA HOJA',146,33,blanco,'bold',224)
+   texto(e.semillasPorSobre+' semillas',1069,34,blanco)
+  }else{
+   caja(31,74,141,138,tinta);texto('SEGUNDA',129,26,blanco,'bold',101);texto('HOJA',176,39,blanco,'bold',101)
+   texto(nombres[i],146,77,tinta,'bold',470,560);texto(tipos[i],201,43,verde,'italic',470)
+   texto('TEMPORADA     /     '+e.semillasPorSobre+' SEMILLAS',1056,32,verde)
+  }
+ }else{
+  caja(22,70,756,946,blanco)
+  texto('SEGUNDA HOJA   /   '+(p?'SELECCIÓN':'TEMPORADA'),145,32,tinta)
+  texto(nombres[i],251,73);texto(tipos[i],310,47,tinta,'italic');texto(e.latin,375,41,verde,'italic')
+  for(let [j,[k,s]] of [['SIEMBRA',e.siembra],['DESARROLLO',e.madurez],['ETAPA FINAL',e.salida]].entries()){
+   let y=421+j*147;caja(80,y,640,3,'#bcb899');texto(k,y+46,27,tinta);texto(s,y+102,38)
+  }
+  texto(e.semillasPorSobre+' semillas    /    SH–0'+(i+1),930,35)
+  texto('MUESTRA DE ESTUDIO',983,26,tinta)
+ }
+ for(let j=0;j<75;j++)for(let yy of [6,1072])caja(8+j*10.5,yy,3,22,'#ffffff44')
+ c.setLineDash([12,9]);linea(0,49,800,49,3,p?'#f2cad5':'#8f4d16')
+ for(let j=0;j<9000;j++)caja(azar(1,j)*800,azar(4,j)*1100,2,2,j%2?'#fff6df15':'#5620040e')
+ cachePapel.set(key,a);return a
+}
 export function sobre(g,o,f){
- const abierto=f.abertura??+(f.variante?.estadoEnvase==='abierto')
- const c=o.linea==='seleccion'?verde:papel
- caja(g,c,0,.064,0,.094,.128,.007,.0025)
- imprimir(g,o,.09,.123,.00356,.064);imprimir(g,o,.09,.123,-.00356,.064,true)
- let tapa=grupo(g,0,.128,-.003,'Cierre');tapa.rotation.x=-abierto*2.4
- caja(tapa,c,0,.006,0,.094,.013,.002)
- for(let j=0;j<22;j++)caja(tapa,laton,(j-10.5)*.004,.006,.00115,.0028,.00069,.00042)
+ let u=Math.min(1,Math.max(0,f.abertura??+(f.variante?.estadoEnvase==='abierto')))
+ envolver(g,rev=>lamina(o,rev),u)
 }

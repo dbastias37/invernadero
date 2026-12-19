@@ -1,15 +1,19 @@
 import {v,y,offset,polar,curva,tinta,cos,sin,PI,tau,max,min,azar} from './malla.js'
+import {eje} from './organos.js'
 import {hoja} from './hojas.js'
 const oro=2.39996323
 
 function lechuga(b){
  const {m,t,r,base,palido}=b
+ // El eje corto sostiene todos los niveles de la roseta.
+ const tallo=curva(t,1.85,5.36)
+ if(tallo)m.tallo([base,offset(base,y,.029*tallo)],.005*tallo,0x9ab854,.0026*tallo)
  for(let i=0;i<22;i++){
   const germ=i<17?1.85+i*.27:7.04+(i-17)*.1
   let u=curva(t,germ,germ+1.26),a=i*oro+.39
-  const p=offset(base,y,i*.0013*u)
-  if(t>7&&i<5){
-   let corte=curva(t,7+i*.08,7.27+i*.08)
+  const p=offset(base,y,i*.0013*tallo)
+  if((t>7||b.cortes.has('h'+i))&&i<5){
+   let corte=b.cortes.has('h'+i)?1:curva(t,7+i*.08,7.27+i*.08)
    if(corte>0)m.tallo([p,offset(p,polar(a),.019,y,.004)],u*.005,0xc7d676)
    u*=1-corte
   }
@@ -21,9 +25,9 @@ function lechuga(b){
 function raquis(b,id,p,a,u,tipo,longitud,ang,n){
  if(u<=.0001)return
  let {m}=b,dir=polar(a),l=longitud*u
- const pos=k=>offset(p,dir,l*k*cos(ang),y,l*(k*sin(ang)+.18*sin(k*PI)))
+ const pos=eje(12,k=>offset(p,dir,l*k*cos(ang),y,l*(k*sin(ang)+.18*sin(k*PI))))
  const tag=tipo==='tagete',papa=tipo==='papa',color=tag?0x377035:papa?0x497c34:0x4a852c
- m.tallo([0,.25,.5,.75,1].map(pos),l*(tag?.013:.019),0x799841,l*.005,5)
+ m.tallo(pos.path,l*(tag?.013:.019),0x799841,l*.005,5)
  for(let j=0;j<n;j++)for(let s of [-1,1]){
   let v=.2+j*.6/n+(s>0&&!tag?.055:0),k=tag?.53:papa?.58:.62
   let largo=l*k*(1-.31*j/n)
@@ -37,27 +41,27 @@ function tagete(b){
  for(let j=0;j<5;j++){
   let u=curva(t,2.65+j*.62,5.2+j*.44),a=oro*j
   const nudo=offset(base,y,.024*curva(t,2,3)*(1+j%2))
-  const punto=k=>offset(nudo,polar(a),j?.102*u*k**.68:0,y,u*(j?.211:.258)*k)
+  const punto=eje(12,k=>offset(nudo,polar(a),j?.102*u*k**.68:0,y,u*(j?.211:.258)*k))
   if(j&&u===0)continue
-  let arr=j?nudo:base
-  m.tallo([arr,punto(.32),punto(.69),punto(1)],.003*(j?u:curva(t,1.94,3.5)),0x518138,.0016*u)
+  if(!j&&t>2)m.tallo([base,offset(base,y,.048*curva(t,2,3))],.003*curva(t,1.9,3),0x518138,.0014)
+  if(u)m.tallo(punto.path,.003*(j?u:curva(t,1.94,3.5)),0x518138,.0016*u)
   for(let i=0;i<5;i++)for(let s=0;s<2;s++){
    const k=i*2+s+j*10
    raquis(b,'h'+k,punto(i*.17),i*PI/2+PI*s+a+.4,curva(t,1.85+i*.45+(j?1+j*.47:0),3.1+i*.45+(j?1+j*.47:0)),'tagete',(.033+.029*curva(t,2.5,4.8))*(1-i*.082),.28,4)
   }
   const f=curva(t,5.06+j*.24,5.86+j*.24),ab=curva(t,5.8+j*.22,6.58+j*.22)
-  if(!f)continue
+  if(!f||b.cortes.has('capitulo'+j))continue
   const marchito=curva(t,7.04+j*.1,7.63+j*.1),p=punto(1),ini=m.pos.length/3
   m.huevo(p,.009*f,.014*f,.009*f,0x66802a,10)
   for(let k=0;k<7;k++)hoja(b,'sepalo'+j+'-'+k,p,k*tau/7,.021,.005,1.37-ab*1.9,0x708331,'bractea',f)
   const centro=offset(p,y,.012*f)
   for(let k=0;k<3;k++)for(let h=0;h<13;h++){
    let q=k*13+h,az=q*oro,ap=curva(ab,k*.14,.84+.08*k)
-   const tono=tinta(k===0?0xe55d12:k===1?0xff9616:0xffc132,0x884528,marchito)
+   const tono=tinta(b.f.cultivar===1?(k===0?0x952909:k===1?0xb84a10:0xffb824):b.f.cultivar===2?(k===0?0xffcc32:0xffe175):k===0?0xe55d12:k===1?0xff9616:0xffc132,0x884528,marchito)
    hoja(b,'cap'+j+'.'+q,offset(centro,polar(az),f*.004,y,k*.002*f),az,.025-k*.004,.008-k*.001,
     1.4-ap*(1.56-k*.28)-marchito*(.99+r(q)*.28),tono,'petalo',f*(.45+.55*ap),.18)
   }
-  m.huevo(offset(centro,y,.008),.009*f,.007*f,.009*f,tinta(0xffbc23,0x804626,marchito),11)
+  m.huevo(offset(centro,y,.008*f),.009*f,.007*f,.009*f,tinta(0xffbc23,0x804626,marchito),11)
   m.organo('capitulo'+j,p,ini)
  }
 }
@@ -91,8 +95,8 @@ function papa(b){
  for(let i=0;i<6;i++){
   let k=curva(t,4.18+i*.15,5.62+i*.15),a=i*oro
   if(!k)continue
-  let p=offset(v(),y,-.018*k),q=offset(p,polar(a),(.066+r(i)*.061)*k,y,-k*(.05+.085*r('t'+i)))
-  if(!levantar)m.tallo([p,offset(p,polar(a),.053*k,y,-.018*k),q],.002*k,0xd4bb7a,.001)
+  let p=b.raizEn?.(.195*k)??v(),q=offset(p,polar(a),(.066+r(i)*.061)*k,y,-k*(.05+.085*r('t'+i)))
+  if(!levantar&&!b.cortes.has('papa'+i))m.tallo([p,offset(p,polar(a),.053*k,y,-.018*k),q],.002*k,0xd4bb7a,.001)
   let u=curva(t,5.55+i*.12,6.92+i*.12)
   const ini=m.pos.length/3
   if(u&&!b.cortes.has('papa'+i)){
@@ -110,9 +114,9 @@ function papa(b){
 function tomate(b){
  const {m,t,r,base}=b
  const alto=(.432+.04*r(50))*curva(t,2,6.1)*b.elongacion
- const P=k=>offset(base,y,alto*k,v(sin(11*k),0,cos(12*k)),alto*.022*k)
+ const P=eje(20,k=>offset(base,y,alto*k,v(sin(11*k),0,cos(12*k)),alto*.022*k))
  if(alto){
-  m.tallo(Array.from({length:18},(_,i)=>P(i/17)),.0054*curva(t,1.87,4.28),0x6e9039,.0016)
+  m.tallo(P.path,.0054*curva(t,1.87,4.28),0x6e9039,.0016)
   if(!m.lod)for(let j=0;j<310;j++){
    let k=r('v'+j),d=polar(j*oro),p=P(k)
    m.tallo([p,offset(p,d,(.0069-.0039*k)*curva(t,1.9,3.9),y,.00135)],.000109,0xdce2a7,.000024,3)
@@ -129,8 +133,8 @@ function tomate(b){
  for(let i=0;i<3;i++){
   const a=.88+i*2.23,dir=polar(a),nodo=P(.4+.238*i),avance=curva(t,4.6+i*.43,5.59+i*.43)
   if(!avance)continue
-  let Q=k=>offset(nodo,dir,avance*k*.109,y,avance*(.041*sin(k*PI)-.047*k))
-  m.tallo([nodo,Q(.26),Q(.56),Q(1)],.0027*avance,0x66832d,.001)
+  let Q=eje(12,k=>offset(nodo,dir,avance*k*.109,y,avance*(.041*sin(k*PI)-.047*k)))
+  m.tallo(Q.path,.0027*avance,0x66832d,.001)
   for(let j=0;j<6;j++){
    let n=i*6+j,d=i*.34+j*.083,flor=curva(t,4.94+d,5.35+d),u=curva(t,5.44+d,6.25+d),rojo=curva(t,6.07+d,6.92+d)
    let id='fruto'+n
@@ -150,7 +154,7 @@ function tomate(b){
 }
 
 function echeveria(b){
- const {m,t,base,f}=b
+ const {m,t,base,f,r}=b
  const largo=.017+.053*curva(t,2.55,6.16),h=(.022+.105*(b.elongacion-1))*curva(t,1.9,5.8)
  if(h)m.tallo([base,offset(base,y,h)],.006*curva(t,2,4.3),0x8eb686)
  for(let i=0;i<33;i++){
@@ -162,7 +166,8 @@ function echeveria(b){
  if(k&&!b.cortes.has('hijuelo')){
   const q=offset(base,polar(.39),.086*k+.032*sep,y,.016*k+.023*sep)
   if(!sep)m.tallo([base,offset(base,polar(.39),k*.048,y,-.011*k),q],.003*k,0x7d9b63)
-  else m.tallo([q,offset(q,y,-.022)],.0018,0xe5cf92,.0003)
+  const roots=curva(t,6.76,7.35)
+  if(roots)for(let i=0;i<6;i++)m.tallo([q,offset(q,polar(i),.004*roots,y,-.009*roots),offset(q,polar(i),.009*roots,y,-(.016+r(i)*.011)*roots)],.00072*roots,0xe5cf92,.0001)
   let ini=m.pos.length/3
   for(let i=0;i<13;i++)hoja(b,'hija'+i,q,i*oro,.027,.007,-.1+i*.097,0x80b39a,'crasa',curva(k,i*.035,.85+i*.012),-.19)
   m.organo('hijuelo',q,ini)
@@ -174,17 +179,17 @@ function lavanda(b){
  for(let j=0;j<11;j++){
   const a=oro*j,dir=polar(a),k=curva(t,2.16+j*.29,4.73+j*.215)
   let h=(.188+r(j)*.108)*k*b.elongacion
-  const p=u=>offset(base,dir,k*(j?.062+r(j)*.081:.013)*u**.69,y,h*u)
+  const p=eje(15,u=>offset(base,dir,k*(j?.062+r(j)*.081:.013)*u**.69,y,h*u))
   if(k){
-   m.tallo([base,p(.19),p(.4)],.004*k,tinta(0x66855f,0x865b3f,curva(t,3,6)),.0023*k)
-   m.tallo([p(.4),p(.69),p(1)],.0023*k,0x7f9c69,.0013*k)
+   m.tallo(p.path.slice(0,7),.004*k,tinta(0x66855f,0x865b3f,curva(t,3,6)),.0023*k)
+   m.tallo(p.path.slice(6),.0023*k,0x7f9c69,.0013*k)
   }
   for(let i=0;i<7;i++)for(let s=0;s<2;s++){
    let u=curva(t,1.9+j*.31+i*.202,3.21+j*.31+i*.202)
    hoja(b,'h'+(14*j+i*2+s),p(.09+i*.119),a+i*PI/2+s*PI,.037+.022*r(i+j),.0042,.55+.17*r(j),0x6a9477,'lavanda',u,-.12)
   }
   let u=curva(t,5.13+j*.097,6.32+j*.097)
-  if(!u)continue
+  if(!u||b.cortes.has('espiga'+j))continue
   let punta=p(1),q=offset(punta,y,u*.098),ini=m.pos.length/3
   m.tallo([punta,q],.00118*u,0x879267,.00078*u)
   for(let i=0;i<7;i++)for(let s=0;s<4;s++){
@@ -194,11 +199,12 @@ function lavanda(b){
    m.huevo(origen,.0036*u,.006*u,.0036*u,0x624885,7)
    if(z){
     let flor=offset(origen,d,.005*z,y,.004*z)
-    m.huevo(flor,.0038*z,.004*z,.0038*z,tinta(0x8255b1,0xbfa1e8,r(i*j+s)),7)
-    if(!m.lod)for(let lado of [-1,1])m.huevo(offset(flor,y,lado*.0023,d,.002),.0025*z,.0021*z,.0026*z,0xb299de,5)
+    m.huevo(flor,.0038*z,.004*z,.0038*z,tinta(b.f.cultivar===1?0xf6f1e2:b.f.cultivar===2?0xe198b2:tinta(0x8255b1,0xbfa1e8,r(i*j+s)),0x96836b,.63*curva(t,6.68+j*.069,7.13+j*.074)),7)
+    if(!m.lod)for(let lado of [-1,1])m.huevo(offset(flor,y,lado*.0023*z,d,.002*z),.0025*z,.0021*z,.0026*z,b.f.cultivar===1?0xfff8e9:b.f.cultivar===2?0xf0b4c7:0xb299de,5)
    }
   }
   m.organo('espiga'+j,punta,ini)
  }
 }
-export const especies=[lechuga,tagete,papa,tomate,echeveria,lavanda]
+import {girasol} from './girasol.js'
+export const especies=[lechuga,tagete,papa,tomate,echeveria,lavanda,girasol]

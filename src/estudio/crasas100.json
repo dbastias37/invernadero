@@ -1,0 +1,462 @@
+[
+ {
+  "clave": "X002",
+  "normal": "Verde tinta",
+  "variante": "Vino oscuro",
+  "mm": [
+   32,
+   32,
+   14
+  ],
+  "color": 3690558,
+  "otro": 4268597,
+  "petalo": 14633524,
+  "semilla": "Una roseta joven con hojas en forma de lanza se fija por la base.",
+  "adulta": "Puntas agudas verde oscuro a vino. Destaca el contraste del centro verde con las hojas externas casi negras.",
+  "flor": "La espiga lateral se curva y muestra campanas de cinco lóbulos rojos.",
+  "producto": "hoja basal",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/6219/echeveria-affinis/details",
+   "https://worldofsucculents.com/echeveria-affinis-black-echeveria/"
+  ]
+ },
+ {
+  "clave": "X003",
+  "normal": "Trazos finos",
+  "variante": "Trazo ancho",
+  "mm": [
+   36,
+   36,
+   23
+  ],
+  "color": 8492887,
+  "otro": 9740381,
+  "petalo": 14906708,
+  "semilla": "La roseta juvenil ya muestra líneas rojizas en las hojas.",
+  "adulta": "Trazo burdeos en el centro de cada hoja. El tallo se alarga y deja cicatrices al desprenderse las hojas basales.",
+  "flor": "Un pedúnculo alto lleva campanas rosa rojizo con el extremo amarillo.",
+  "producto": "hoja basal",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/6235/echeveria-nodulosa/details",
+   "https://worldofsucculents.com/echeveria-nodulosa-painted-echeveria/"
+  ]
+ },
+ {
+  "clave": "X004",
+  "normal": "Verde erizada",
+  "variante": "Cojín compacto",
+  "mm": [
+   27,
+   27,
+   17
+  ],
+  "color": 6660931,
+  "otro": 8762220,
+  "petalo": 15422757,
+  "semilla": "Las primeras hojas tienen pequeñas cerdas claras.",
+  "adulta": "Pelos blancos finos sobre hojas verdes. Las puntas se agrupan en una roseta muy densa.",
+  "flor": "El pedúnculo velloso remata en campanitas rojas con la boca amarilla.",
+  "producto": "hoja basal",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/6245/echeveria-setosa/details",
+   "https://worldofsucculents.com/echeveria-setosa-mexican-firecracker/"
+  ]
+ },
+ {
+  "clave": "X005",
+  "normal": "Verde manzana",
+  "variante": "Margen carmín",
+  "mm": [
+   39,
+   39,
+   18
+  ],
+  "color": 11127379,
+  "otro": 10009684,
+  "petalo": 15496306,
+  "semilla": "Una roseta juvenil abre hojas triangulares carnosas.",
+  "adulta": "Triángulos verde manzana y punta roja. Las hojas son rígidas y gruesas en la base.",
+  "flor": "Campanas rosadas con puntas anaranjadas se inclinan al abrir.",
+  "producto": "hoja basal",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/6220/echeveria-agavoides/details",
+   "https://plants.ces.ncsu.edu/plants/echeveria/"
+  ]
+ },
+ {
+  "clave": "X006",
+  "normal": "Gris perla",
+  "variante": "Rubor lila",
+  "mm": [
+   29,
+   29,
+   25
+  ],
+  "color": 11517884,
+  "otro": 12954299,
+  "petalo": 16775387,
+  "semilla": "Una roseta terminal se sostiene en un tallo corto.",
+  "adulta": "Rosetas gris lila cuelgan de tallos largos. El tallo sobresale hacia el costado y el extremo se vuelve hacia la luz.",
+  "flor": "La inflorescencia se ramifica y abre estrellas blancas moteadas de rojo.",
+  "producto": "esqueje con roseta",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/8110/graptopetalum-paraguayense/details",
+   "https://plants.ces.ncsu.edu/plants/graptopetalum-paraguayense/"
+  ]
+ },
+ {
+  "clave": "X007",
+  "normal": "Azul empolvado",
+  "variante": "Lavanda",
+  "mm": [
+   29,
+   29,
+   17
+  ],
+  "color": 10401225,
+  "otro": 12824260,
+  "petalo": 13519958,
+  "semilla": "El plantín tiene pocas hojas gruesas cubiertas de cera clara.",
+  "adulta": "Óvalos inflados con pruina lavanda. Las hojas se estrechan en la unión con el tallo.",
+  "flor": "De la vara arqueada cuelgan flores rojas abrazadas por sépalos gruesos.",
+  "producto": "hoja basal",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/12090/pachyphytum-oviferum/details",
+   "https://worldofsucculents.com/pachyphytum-oviferum/"
+  ]
+ },
+ {
+  "clave": "X008",
+  "normal": "Puntas vino",
+  "variante": "Colonia densa",
+  "mm": [
+   27,
+   27,
+   14
+  ],
+  "color": 7443782,
+  "otro": 6719299,
+  "petalo": 14384281,
+  "semilla": "El hijuelo separado conserva la espiral de la planta madre.",
+  "adulta": "Hijuelos en radios, roseta madre acaba tras flor. Cada estolón termina en una roseta independiente.",
+  "flor": "Tras la floración rosada se seca la roseta central. Los hijuelos de la periferia siguen vivos.",
+  "producto": "hijuelo lateral",
+  "raiz": "superficial",
+  "inicio": "Hijuelo",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/17164/sempervivum-tectorum/details/",
+   "https://plants.ces.ncsu.edu/plants/sempervivum-tectorum/"
+  ]
+ },
+ {
+  "clave": "X009",
+  "normal": "Hilos finos",
+  "variante": "Velo tupido",
+  "mm": [
+   13,
+   13,
+   9
+  ],
+  "color": 6591306,
+  "otro": 5795644,
+  "petalo": 14897547,
+  "semilla": "Una roseta pequeña de puntas finas empieza a formar hilos.",
+  "adulta": "Hilos blancos unen ápices. El vello se hace más visible en el centro.",
+  "flor": "El centro se eleva y despliega estrellas rosadas. La colonia se renueva con hijuelos.",
+  "producto": "hijuelo lateral",
+  "raiz": "superficial",
+  "inicio": "Hijuelo",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/17075/sempervivum-arachnoideum/details",
+   "https://worldofsucculents.com/sempervivum-arachnoideum/"
+  ]
+ },
+ {
+  "clave": "X010",
+  "normal": "Verde",
+  "variante": "Púrpura",
+  "mm": [
+   48,
+   48,
+   63
+  ],
+  "color": 8891973,
+  "otro": 4923965,
+  "petalo": 16764453,
+  "semilla": "Un eje corto sostiene una copa de hojas espatuladas.",
+  "adulta": "Rosetas terminales en ramas desnudas. Las marcas del tronco corresponden a hojas antiguas.",
+  "flor": "Una rama termina en una gran panícula cónica de estrellas amarillas.",
+  "producto": "esqueje con roseta",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/498/aeonium-arboreum/details",
+   "https://hort.extension.wisc.edu/articles/aeonium/"
+  ]
+ },
+ {
+  "clave": "X011",
+  "normal": "Filo rojo",
+  "variante": "Borde crema",
+  "mm": [
+   30,
+   30,
+   37
+  ],
+  "color": 7382407,
+  "otro": 10927997,
+  "petalo": 16770466,
+  "semilla": "Una pequeña roseta de bordes teñidos arraiga por el tallo.",
+  "adulta": "Borde rojizo ciliado en rosetas abiertas. Las ramas se abren desde la parte baja del tallo.",
+  "flor": "Flores de tono amarillo pálido en una inflorescencia abierta y ramificada.",
+  "producto": "esqueje con roseta",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/504/aeonium-haworthii/details",
+   "https://floracanaria.com/canary_islands_flora/species/crassulaceae/Aeonium_haworthii.html"
+  ]
+ },
+ {
+  "clave": "X012",
+  "normal": "Verde agua",
+  "variante": "Roseta compacta",
+  "mm": [
+   32,
+   32,
+   20
+  ],
+  "color": 8366477,
+  "otro": 7118208,
+  "petalo": 16768835,
+  "semilla": "Las hojas del plantín se curvan hacia el centro.",
+  "adulta": "Roseta cierra hacia el centro en reposo seco. El aumento del estrés simula el cierre estacional.",
+  "flor": "En la madurez una vara central abre flores amarillas sobre el follaje.",
+  "producto": "hoja basal",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/309259/aeonium-aureum/details",
+   "https://worldofsucculents.com/aeonium-aureum-green-rose-buds/"
+  ]
+ },
+ {
+  "clave": "X013",
+  "normal": "Verde gris",
+  "variante": "Compacta",
+  "mm": [
+   22,
+   22,
+   12
+  ],
+  "color": 9284753,
+  "otro": 7575677,
+  "petalo": 16775118,
+  "semilla": "El hijuelo lateral se establece con hojas cortas y redondeadas.",
+  "adulta": "Espiga terminal cónica sobre roseta. Forma varias rosetas en torno al eje principal.",
+  "flor": "Una espiga cónica nace del centro. Las flores claras se abren primero en la base.",
+  "producto": "hijuelo lateral",
+  "raiz": "superficial",
+  "inicio": "Hijuelo",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/55057/orostachys-malacophylla/details",
+   "https://efloras.org/florataxon.aspx?flora_id=2&taxon_id=241000246"
+  ]
+ },
+ {
+  "clave": "X014",
+  "normal": "Esmeralda",
+  "variante": "Filo rojo",
+  "mm": [
+   57,
+   57,
+   70
+  ],
+  "color": 4227646,
+  "otro": 6987329,
+  "petalo": 16774124,
+  "semilla": "El esqueje conserva hojas carnosas en pares opuestos.",
+  "adulta": "Tallo engrosado con pares ovalados brillantes. Los pares nuevos giran un cuarto de vuelta respecto de los anteriores.",
+  "flor": "Los extremos maduros forman ramilletes de estrellas blancas con rubor rosa.",
+  "producto": "esqueje de tallo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/crassula-ovata/",
+   "https://pza.sanbi.org/crassula-ovata"
+  ]
+ },
+ {
+  "clave": "X015",
+  "normal": "Disco azul",
+  "variante": "Borde vino",
+  "mm": [
+   58,
+   58,
+   67
+  ],
+  "color": 8496802,
+  "otro": 9744823,
+  "petalo": 16172490,
+  "semilla": "El tallo de propagación lleva pares de hojas anchas y grisáceas.",
+  "adulta": "Discos grises con filo granate. Cada lámina tiene una superficie cerosa.",
+  "flor": "Pequeños grupos de flores blancas a rosadas coronan las ramas maduras.",
+  "producto": "esqueje de tallo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/crassula-arborescens/",
+   "https://pza.sanbi.org/crassula-arborescens"
+  ]
+ },
+ {
+  "clave": "X016",
+  "normal": "Verde gris",
+  "variante": "Margen rosa",
+  "mm": [
+   33,
+   33,
+   44
+  ],
+  "color": 9546868,
+  "otro": 10863507,
+  "petalo": 16774602,
+  "semilla": "Un tramo de tallo porta hojas triangulares encajadas.",
+  "adulta": "Triángulos opuestos abrazan el eje. Cada par orienta sus ápices entre los del nivel inferior.",
+  "flor": "Flores diminutas de color crema se agrupan por encima de las hojas soldadas en la base.",
+  "producto": "esqueje de tallo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/4744/crassula-perforata/details",
+   "https://plants.ces.ncsu.edu/plants/crassula-perforata/common-name/pagoda-plant/"
+  ]
+ },
+ {
+  "clave": "X017",
+  "normal": "Verde musgo",
+  "variante": "Brotes claros",
+  "mm": [
+   25,
+   25,
+   42
+  ],
+  "color": 5867066,
+  "otro": 8562257,
+  "petalo": 14080350,
+  "semilla": "Una ramita con cuatro hileras de escamas forma raíces adventicias.",
+  "adulta": "Escamas densas en tallos cuadrados. El brote central se ramifica en la parte baja.",
+  "flor": "Las flores verde amarillento casi se esconden en las axilas de las pequeñas escamas.",
+  "producto": "esqueje de tallo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/4735/crassula-muscosa/details",
+   "https://worldofsucculents.com/crassula-muscosa-watch-chain-princess-pine-rattail-crassula-clubmoss-crassula/"
+  ]
+ },
+ {
+  "clave": "X018",
+  "normal": "Aspa gris",
+  "variante": "Aspa ancha",
+  "mm": [
+   71,
+   71,
+   54
+  ],
+  "color": 7970459,
+  "otro": 9612450,
+  "petalo": 15545894,
+  "semilla": "En el esqueje, las hojas gruesas se curvan en direcciones opuestas.",
+  "adulta": "Pares opuestos en aspa, racimo rojo. La hoja se curva como una hoz y abraza el tallo.",
+  "flor": "Por encima de las hojas se expande una inflorescencia escarlata de cima aplanada.",
+  "producto": "esqueje de tallo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/4743/crassula-perfoliata-var-falcata/details",
+   "https://pza.sanbi.org/crassula-perfoliata-var-minor"
+  ]
+ },
+ {
+  "clave": "X019",
+  "normal": "Verde",
+  "variante": "Borde marfil",
+  "mm": [
+   35,
+   35,
+   45
+  ],
+  "color": 6002230,
+  "otro": 8428866,
+  "petalo": 16297671,
+  "semilla": "Una ramita de tallo rojizo conserva pequeñas hojas enfrentadas.",
+  "adulta": "Ramas rojizas y hojas pequeñas opuestas. Los pares de hojas se repiten en ramillas finas.",
+  "flor": "Las ramas adultas pueden abrir pequeñas flores rosa pálido. La floración en interior es poco frecuente.",
+  "producto": "esqueje de tallo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/13534/portulacaria-afra/details",
+   "https://www.rhs.org.uk/plants/187949/portulacaria-afra-f-variegata/details"
+  ]
+ },
+ {
+  "clave": "X020",
+  "normal": "Azul colgante",
+  "variante": "Trenza corta",
+  "mm": [
+   32,
+   32,
+   46
+  ],
+  "color": 9090977,
+  "otro": 10667963,
+  "petalo": 14568304,
+  "semilla": "Un fragmento de tallo mantiene las hojas carnosas en espiral.",
+  "adulta": "Trenzas colgantes de hojas glaucas. Las hojas apuntan hacia el extremo del tallo.",
+  "flor": "Ramilletes rosados o rojizos brotan en el extremo de los tallos colgantes.",
+  "producto": "esqueje de tallo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/16969/sedum-morganianum/details",
+   "https://hort.extension.wisc.edu/articles/burros-tail-sedum-morganianum/"
+  ]
+ },
+ {
+  "clave": "X021",
+  "normal": "Verde y carmín",
+  "variante": "Rubor rosado",
+  "mm": [
+   28,
+   28,
+   32
+  ],
+  "color": 8238142,
+  "otro": 12895101,
+  "petalo": 16764450,
+  "semilla": "El esqueje conserva hojas redondeadas como pequeños dedos.",
+  "adulta": "Cilindros verdes con puntas carmín. El rubor se concentra en la zona más expuesta de la hoja.",
+  "flor": "Flores amarillas de cinco puntas sobresalen en un pequeño ramillete.",
+  "producto": "esqueje de tallo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/16987/sedum-%C3%97-rubrotinctum/details",
+   "https://www.nparks.gov.sg/florafaunaweb/flora/2/4/2447"
+  ]
+ }
+]

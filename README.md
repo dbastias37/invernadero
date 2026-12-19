@@ -11,8 +11,19 @@ Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio.
 3. Mira al centro de la puerta y toca **E**. Cruza el salón, pasa por la derecha del mostrador y abre la puerta junto al extremo derecho del vidrio. El mesón negro queda a tu izquierda. Elige una maceta, mira su base y prueba dejarla en la tabla intermedia de la repisa que está junto al ventanal.
 4. Mantén **E** en la repisa. Retrocede para separarla del muro. Pulsa **R**, mantén el clic izquierdo y mueve el mouse de lado a lado. Pulsa **R** otra vez para retomar el traslado. La carga debe viajar completa. Confirma con **E** o vuelve atrás con **Esc**.
 
+## Banco botánico
+
+Pulsa **B** durante el recorrido para explorar **233 plantas**. Hay 226 fichas en el buscador y otras siete en **7 iniciales**. Usa **Esc** para volver al local. Si estás en el mesón, termina primero la práctica. La visita pausa la escena y conserva los objetos de la partida. El catálogo funciona como estudio de modelos y animaciones. Su selección es independiente del surtido de la tienda y del inventario de campaña.
+
+![Monstera en el banco botánico](tests/estudio/doscientas/Banco.jpg)
+
+Prueba **O076** para comparar las hojas juveniles y adultas de la monstera. En **O044**, pulsa **Ver raíz** para examinar el disco basal del tulipán. En **F082** puedes inspeccionar el carozo del duraznero por separado. Consulta la [guía del banco](src/estudio/README.md) para reproducir las pruebas y compilar el estudio por separado.
+
+## Controles
+
 | Control | Acción |
 | --- | --- |
+| B | Abrir el banco botánico. Esc vuelve al local |
 | F | Abrir el mesón de práctica o volver al recorrido. Si llevas una herramienta, se propone la acción asociada |
 | E o espacio en el mesón | Pausar, continuar o repetir la acción |
 | 1 y 2 en el mesón | Cambiar entre primera y tercera persona sin reiniciar el gesto |

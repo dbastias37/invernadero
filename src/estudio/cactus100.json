@@ -1,0 +1,782 @@
+[
+  {
+    "clave": "X061",
+    "normal": "Dorado",
+    "variante": "Espina corta",
+    "mm": [
+      2,
+      1.4,
+      1.2
+    ],
+    "color": 16764996,
+    "otro": 16770179,
+    "semilla": "Semilla castaña con el dorso curvo y una cicatriz clara en la base.",
+    "adulta": "Barril verde surcado por aristas, con espinas amarillas y un cojín de lana en la cima.",
+    "flor": "En madurez se abre una corona de flores amarillas en el borde del cojín.",
+    "producto": "Fruto de vivero",
+    "raiz": "superficial",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://worldofsucculents.com/kroenleinia-grusonii/",
+      "https://llifle.com/Encyclopedia/CACTI/Family/Cactaceae/3345/Echinocactus_grusonii"
+    ],
+    "perfil": [
+      312,
+      560,
+      29,
+      12,
+      8,
+      48,
+      0,
+      58,
+      16,
+      6
+    ],
+    "tintas": [
+      4749625,
+      15579469,
+      12031303
+    ]
+  },
+  {
+    "clave": "X062",
+    "normal": "Cinco costillas",
+    "variante": "Cuatro costillas",
+    "mm": [
+      2.5,
+      2.2,
+      1.7
+    ],
+    "color": 16771179,
+    "otro": 16765260,
+    "semilla": "Cubierta oscura en forma de casco, con un borde hundido junto al hilo.",
+    "adulta": "Los planos moteados se encuentran en aristas inermes. Desde arriba el contorno dibuja una estrella.",
+    "flor": "La flor amarilla crece sobre la zona lanosa del ápice.",
+    "producto": "Fruto de vivero",
+    "raiz": "fasciculada",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.rhs.org.uk/plants/1878/astrophytum-myriostigma/details",
+      "https://www.rhs.org.uk/plants/382318/astrophytum-myriostigma-subsp-quadricostatum/details"
+    ],
+    "perfil": [
+      75,
+      148,
+      5,
+      9,
+      0,
+      0,
+      0,
+      52,
+      13,
+      1
+    ],
+    "tintas": [
+      7640946,
+      16771517,
+      11700565
+    ]
+  },
+  {
+    "clave": "X063",
+    "normal": "Punteado",
+    "variante": "Moteado denso",
+    "mm": [
+      2.2,
+      1.9,
+      1.6
+    ],
+    "color": 16764721,
+    "otro": 16769377,
+    "semilla": "Semilla parda, hueca en el extremo del hilo y abovedada en el opuesto.",
+    "adulta": "Disco deprimido con ocho costillas bajas. Las aréolas parecen botones de lana y carecen de espinas.",
+    "flor": "Tépalos amarillos con una garganta anaranjada que se abre sobre el centro.",
+    "producto": "Fruto de vivero",
+    "raiz": "fasciculada",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.rhs.org.uk/plants/1876/astrophytum-asterias/details",
+      "https://www.llifle.com/Encyclopedia/CACTI/Family/Cactaceae/1464/Astrophytum_asterias"
+    ],
+    "perfil": [
+      55,
+      56,
+      8,
+      7,
+      0,
+      0,
+      0,
+      53,
+      11,
+      1
+    ],
+    "tintas": [
+      4354650,
+      15850421,
+      10383972
+    ]
+  },
+  {
+    "clave": "X064",
+    "normal": "Rosa pálido",
+    "variante": "Blanco nacarado",
+    "mm": [
+      1.5,
+      1.1,
+      0.9
+    ],
+    "color": 16755403,
+    "otro": 16775914,
+    "semilla": "Semilla negra oval, con una pequeña muesca basal.",
+    "adulta": "Costillas bien marcadas y brotes basales de menor diámetro.",
+    "flor": "El tubo largo, con escamas y vellos, sale del costado y se inclina hacia arriba.",
+    "producto": "Fruto de vivero",
+    "raiz": "superficial",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.rhs.org.uk/plants/209593/echinopsis-oxygona/details",
+      "https://plants.ces.ncsu.edu/plants/echinopsis-oxygona/common-name/sea-urchin-cactus/"
+    ],
+    "perfil": [
+      85,
+      184,
+      14,
+      8,
+      7,
+      14,
+      3,
+      123,
+      154,
+      2
+    ],
+    "tintas": [
+      3499067,
+      12622952,
+      7374666
+    ]
+  },
+  {
+    "clave": "X065",
+    "normal": "Mechones blancos",
+    "variante": "Costilla ancha",
+    "mm": [
+      1.4,
+      1.2,
+      0.9
+    ],
+    "color": 16776692,
+    "otro": 16774619,
+    "semilla": "Testa negruzca y finamente rugosa con una cicatriz lateral.",
+    "adulta": "Cuerpo redondeado verde con hileras de mechones blancos y espinas diminutas.",
+    "flor": "Una trompeta blanca nocturna se sostiene sobre un tubo peloso, muy largo en relación con el tallo.",
+    "producto": "Fruto de vivero",
+    "raiz": "superficial",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.rhs.org.uk/plants/372072/echinopsis-subdenudata/details",
+      "https://www.llifle.com/Encyclopedia/TREES/Family/Cactaceae/17377/Echinopsis_subdenudata"
+    ],
+    "perfil": [
+      58,
+      95,
+      11,
+      7,
+      1,
+      1.5,
+      0,
+      108,
+      138,
+      1
+    ],
+    "tintas": [
+      3437123,
+      15525581,
+      8231004
+    ]
+  },
+  {
+    "clave": "X066",
+    "normal": "Cobre",
+    "variante": "Ámbar",
+    "mm": [
+      1.2,
+      0.8,
+      0.7
+    ],
+    "color": 16774089,
+    "otro": 16768176,
+    "semilla": "Semilla pequeña de testa parda con una zona ventral más plana.",
+    "adulta": "Dedales delgados en grupo. Cada mamila sostiene una estrella de espinas muy juntas.",
+    "flor": "Flores pequeñas de color crema salen de las axilas próximas al extremo de cada dedal.",
+    "producto": "Fruto de vivero",
+    "raiz": "superficial",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.rhs.org.uk/plants/10815/mammillaria-elongata/details",
+      "https://www.llifle.com/Encyclopedia/CACTI/Family/Cactaceae/2098/Mammillaria_elongata"
+    ],
+    "perfil": [
+      12,
+      98,
+      9,
+      13,
+      10,
+      5,
+      7,
+      12,
+      3,
+      3
+    ],
+    "tintas": [
+      4682811,
+      12018990,
+      14041153
+    ]
+  },
+  {
+    "clave": "X067",
+    "normal": "Pluma blanca",
+    "variante": "Cojín denso",
+    "mm": [
+      1.3,
+      1,
+      0.8
+    ],
+    "color": 16776171,
+    "otro": 16768732,
+    "semilla": "Testa oscura redondeada con la base recortada.",
+    "adulta": "Grupo de cuerpos bajos. Las espinas radiales blanquecinas tienen flecos que se entrecruzan.",
+    "flor": "La flor clara emerge apenas por encima de la cubierta plumosa.",
+    "producto": "Fruto de vivero",
+    "raiz": "superficial",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.rhs.org.uk/plants/10832/mammillaria-plumosa/details",
+      "https://www.llifle.com/Encyclopedia/CACTI/Family/Cactaceae/9350/Mammillaria_plumosa"
+    ],
+    "perfil": [
+      29,
+      48,
+      12,
+      8,
+      10,
+      8,
+      5,
+      17,
+      8,
+      2
+    ],
+    "tintas": [
+      6718554,
+      16775920,
+      13845842
+    ]
+  },
+  {
+    "clave": "X068",
+    "normal": "Corona fucsia",
+    "variante": "Lana larga",
+    "mm": [
+      1.2,
+      0.9,
+      0.7
+    ],
+    "color": 15541878,
+    "otro": 15092108,
+    "semilla": "Semilla pequeña, parda y ovoide con textura granulada.",
+    "adulta": "Las mamilas forman espirales y están cubiertas de pelos blancos largos y curvos.",
+    "flor": "Un anillo de flores rosadas rodea el ápice. Los frutos alargados salen entre las mamilas.",
+    "producto": "Fruto de vivero",
+    "raiz": "superficial",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.rhs.org.uk/plants/10821/mammillaria-hahniana/details",
+      "https://www.rhs.org.uk/plants/250620/mammillaria-hahniana-subsp-mendeliana/details"
+    ],
+    "perfil": [
+      60,
+      115,
+      16,
+      10,
+      8,
+      15,
+      1,
+      16,
+      6,
+      9
+    ],
+    "tintas": [
+      4748884,
+      16116443,
+      13911129
+    ]
+  },
+  {
+    "clave": "X069",
+    "normal": "Carmín",
+    "variante": "Rosa coral",
+    "mm": [
+      1.1,
+      0.9,
+      0.7
+    ],
+    "color": 14166338,
+    "otro": 16349049,
+    "semilla": "Semilla negra de perfil redondo, con la base algo cóncava.",
+    "adulta": "Tallo verde azulado de perfil bajo. Cada aréola remata sobre un pequeño mentón.",
+    "flor": "Una flor de copa roja se despliega desde un botón cubierto de escamas lisas.",
+    "producto": "Fruto de vivero",
+    "raiz": "pivotante",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.rhs.org.uk/plants/106142/gymnocalycium-baldianum/details",
+      "https://www.llifle.com/Encyclopedia/CACTI/Family/Cactaceae/11968/Gymnocalycium_baldianum"
+    ],
+    "perfil": [
+      54,
+      70,
+      10,
+      5,
+      6,
+      13,
+      0,
+      51,
+      18,
+      2
+    ],
+    "tintas": [
+      4548950,
+      11769975,
+      6390865
+    ]
+  },
+  {
+    "clave": "X070",
+    "normal": "Gancho rojo",
+    "variante": "Gancho ámbar",
+    "mm": [
+      1.9,
+      1.5,
+      1.2
+    ],
+    "color": 12272525,
+    "otro": 13916834,
+    "semilla": "Cubierta castaña de grano menudo y un lado corto más plano.",
+    "adulta": "Barril bajo con una espina central aplanada que forma un gancho hacia el suelo.",
+    "flor": "Las flores púrpuras se abren entre las espinas nuevas de la corona.",
+    "producto": "Fruto de vivero",
+    "raiz": "superficial",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.rhs.org.uk/plants/116144/ferocactus-latispinus/details",
+      "https://www.llifle.com/Encyclopedia/CACTI/Family/Cactaceae/4266/Echinocactus_recurvus_var._latispinus"
+    ],
+    "perfil": [
+      159,
+      208,
+      20,
+      8,
+      7,
+      26,
+      0,
+      47,
+      18,
+      3
+    ],
+    "tintas": [
+      4685892,
+      12006185,
+      12876099
+    ]
+  },
+  {
+    "clave": "X071",
+    "normal": "Cerda rubia",
+    "variante": "Cerda blanca",
+    "mm": [
+      0.8,
+      0.7,
+      0.6
+    ],
+    "color": 16770363,
+    "otro": 16767775,
+    "semilla": "Semilla muy pequeña de perfil casi redondo y testa oscura.",
+    "adulta": "Cilindros que se inclinan, con muchas costillas finas veladas por cerdas claras.",
+    "flor": "Flores amarillas de copa abierta cerca del ápice inclinado.",
+    "producto": "Fruto de vivero",
+    "raiz": "superficial",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.rhs.org.uk/plants/117769/parodia-leninghausii/details",
+      "https://www.llifle.com/Encyclopedia/CACTI/Family/Cactaceae/14697/Parodia_leninghausii"
+    ],
+    "perfil": [
+      53,
+      318,
+      30,
+      17,
+      5,
+      18,
+      2,
+      51,
+      19,
+      2
+    ],
+    "tintas": [
+      5472570,
+      14986812,
+      11829060
+    ]
+  },
+  {
+    "clave": "X072",
+    "normal": "Escarlata",
+    "variante": "Blanca",
+    "mm": [
+      1.2,
+      1,
+      0.9
+    ],
+    "color": 16401191,
+    "otro": 16775403,
+    "semilla": "Testa negra de grano fino con un borde claro junto al hilo.",
+    "adulta": "Grupo de pequeños globos deprimidos en la cima. Las aréolas dibujan espirales bajas.",
+    "flor": "Las flores brotan desde los costados inferiores y rebasan el contorno del tallo.",
+    "producto": "Fruto de vivero",
+    "raiz": "fasciculada",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.rhs.org.uk/plants/14412/rebutia-minuscula/details",
+      "https://www.rhs.org.uk/plants/378176/rebutia-minuscula-white-flowered/details"
+    ],
+    "perfil": [
+      26,
+      38,
+      16,
+      7,
+      6,
+      6,
+      2,
+      35,
+      27,
+      5
+    ],
+    "tintas": [
+      4292684,
+      14138521,
+      11558464
+    ]
+  },
+  {
+    "clave": "X073",
+    "normal": "Ceniza",
+    "variante": "Dos espinas",
+    "mm": [
+      1.8,
+      1.4,
+      1.2
+    ],
+    "color": 16766525,
+    "otro": 16763689,
+    "semilla": "Semilla negra lustrosa con un lado más abombado.",
+    "adulta": "Piel de aspecto ceniciento y costillas redondeadas con pocas espinas oscuras. El fieltro del ápice es denso.",
+    "flor": "Flores pequeñas y amarillas sobresalen del fieltro apical.",
+    "producto": "Fruto de vivero",
+    "raiz": "fasciculada",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.corma.cl/wp-content/uploads/2020/03/cactaceas_chilenas_2013.pdf#page=22",
+      "https://publicationsonline.carnegiescience.edu/publications_online/cactaceae/Britton_Rose_Cactaceae_3.pdf#page=114"
+    ],
+    "perfil": [
+      95,
+      214,
+      21,
+      9,
+      1,
+      19,
+      0,
+      32,
+      16,
+      2
+    ],
+    "tintas": [
+      10924962,
+      3221025,
+      12155205
+    ]
+  },
+  {
+    "clave": "X074",
+    "normal": "Oscura",
+    "variante": "Grupo compacto",
+    "mm": [
+      1.5,
+      1.2,
+      0.9
+    ],
+    "color": 16767556,
+    "otro": 16769376,
+    "semilla": "Semilla oscura de perfil oval y de base estrecha.",
+    "adulta": "Globos pequeños de tono oscuro que pueden dar brotes junto al cuello de la raíz.",
+    "flor": "Una flor amarilla corona la depresión central del tallo.",
+    "producto": "Fruto de vivero",
+    "raiz": "pivotante",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2024/04/Copiapoa_humilis_19RCE_FINAL.pdf#page=1",
+      "https://www.corma.cl/wp-content/uploads/2020/03/cactaceas_chilenas_2013.pdf#page=35"
+    ],
+    "perfil": [
+      34,
+      49,
+      13,
+      6,
+      6,
+      9,
+      2,
+      32,
+      10,
+      1
+    ],
+    "tintas": [
+      4280137,
+      4010026,
+      9929036
+    ]
+  },
+  {
+    "clave": "X075",
+    "normal": "Oliva",
+    "variante": "Cojín ancho",
+    "mm": [
+      2,
+      1.5,
+      1.3
+    ],
+    "color": 16765765,
+    "otro": 16756048,
+    "semilla": "Semilla negra con dorso curvado y cicatriz basal.",
+    "adulta": "Ramificaciones bajas forman un cojín de cabezas redondeadas y costillas con abultamientos.",
+    "flor": "Las flores tienen tépalos externos pardorrojizos y un interior amarillo cálido.",
+    "producto": "Fruto de vivero",
+    "raiz": "pivotante",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.corma.cl/wp-content/uploads/2020/03/cactaceas_chilenas_2013.pdf#page=25",
+      "https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2019/10/Copiapoacoquimbana_P06R2_RCE.pdf#page=1"
+    ],
+    "perfil": [
+      61,
+      116,
+      13,
+      7,
+      5,
+      18,
+      5,
+      39,
+      22,
+      2
+    ],
+    "tintas": [
+      6649943,
+      3681829,
+      10834755
+    ]
+  },
+  {
+    "clave": "X076",
+    "normal": "Ápice naranja",
+    "variante": "Espina miel",
+    "mm": [
+      2.1,
+      1.6,
+      1.3
+    ],
+    "color": 16773520,
+    "otro": 16770680,
+    "semilla": "Semilla negra redondeada con un flanco levemente aplanado.",
+    "adulta": "Columnas de color verde ceniza que forman grupos basales. El fieltro apical tiene tono anaranjado.",
+    "flor": "La flor amarilla pálida contrasta con el fieltro ocre de la corona.",
+    "producto": "Fruto de vivero",
+    "raiz": "fasciculada",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.corma.cl/wp-content/uploads/2020/03/cactaceas_chilenas_2013.pdf#page=24",
+      "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A65025-2/general-information"
+    ],
+    "perfil": [
+      91,
+      273,
+      22,
+      11,
+      4,
+      22,
+      3,
+      43,
+      18,
+      2
+    ],
+    "tintas": [
+      9675412,
+      11894848,
+      10841676
+    ]
+  },
+  {
+    "clave": "X077",
+    "normal": "Tubo carmín",
+    "variante": "Rosado claro",
+    "mm": [
+      1.5,
+      1.1,
+      0.9
+    ],
+    "color": 15676274,
+    "otro": 16742570,
+    "semilla": "Semilla oscura de base recortada con una pequeña muesca lateral.",
+    "adulta": "Cuerpo alargado de costillas nodosas con aréolas lanosas y espinas oscuras.",
+    "flor": "Tépalos estrechos forman tubos rosados alrededor de la cima, con puntas curvas.",
+    "producto": "Fruto de vivero",
+    "raiz": "fasciculada",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.corma.cl/wp-content/uploads/2020/03/cactaceas_chilenas_2013.pdf#page=91",
+      "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A976350-1"
+    ],
+    "perfil": [
+      62,
+      194,
+      17,
+      11,
+      8,
+      26,
+      0,
+      24,
+      34,
+      5
+    ],
+    "tintas": [
+      4874835,
+      5521465,
+      13712483
+    ]
+  },
+  {
+    "clave": "X078",
+    "normal": "Curva de cobre",
+    "variante": "Espina gris",
+    "mm": [
+      1.7,
+      1.3,
+      1
+    ],
+    "color": 16770442,
+    "otro": 16366210,
+    "semilla": "Semilla oscura con un borde más claro en el extremo del hilo.",
+    "adulta": "Costillas con muescas debajo de las aréolas. Las espinas centrales se curvan hacia arriba.",
+    "flor": "La copa es más abierta que en el quisquito rosado y deja ver el centro de la flor.",
+    "producto": "Fruto de vivero",
+    "raiz": "pivotante",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.corma.cl/wp-content/uploads/2020/03/cactaceas_chilenas_2013.pdf#page=67",
+      "https://www.cactaceasdechile.cl/2020/10/27/eriosyce-curvispina/"
+    ],
+    "perfil": [
+      81,
+      117,
+      16,
+      7,
+      10,
+      23,
+      0,
+      48,
+      17,
+      2
+    ],
+    "tintas": [
+      4615493,
+      7882292,
+      13329736
+    ]
+  },
+  {
+    "clave": "X079",
+    "normal": "Candelabro",
+    "variante": "Brazos largos",
+    "mm": [
+      1.8,
+      1.3,
+      1
+    ],
+    "color": 16775653,
+    "otro": 16776692,
+    "semilla": "Semilla pequeña negra con relieve fino y perfil arriñonado.",
+    "adulta": "Sobre una base común se alzan varias columnas casi paralelas, con espinas que irradian de cada aréola.",
+    "flor": "Las flores blancas de tubo largo nacen en el lateral y muestran tépalos exteriores pardos.",
+    "producto": "Fruto de vivero",
+    "raiz": "superficial",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.corma.cl/wp-content/uploads/2020/03/cactaceas_chilenas_2013.pdf#page=57",
+      "https://powo.science.kew.org/taxon/77122512-1"
+    ],
+    "perfil": [
+      74,
+      1480,
+      13,
+      28,
+      6,
+      52,
+      3,
+      123,
+      108,
+      3
+    ],
+    "tintas": [
+      4224589,
+      10189131,
+      6719823
+    ]
+  },
+  {
+    "clave": "X080",
+    "normal": "Inclinado",
+    "variante": "Mata extendida",
+    "mm": [
+      1.6,
+      1.2,
+      1
+    ],
+    "color": 16775129,
+    "otro": 16776690,
+    "semilla": "Testa negra algo rugosa con un lado aplanado.",
+    "adulta": "Tallos ramificados en la base que primero avanzan en diagonal y luego se levantan.",
+    "flor": "Las flores claras salen de las aréolas laterales del sector alto de los tallos.",
+    "producto": "Fruto de vivero",
+    "raiz": "superficial",
+    "inicio": "Semilla",
+    "fuentes": [
+      "https://www.cactaceasdechile.cl/2020/11/07/leucostele-itoralis/",
+      "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A77194979-1"
+    ],
+    "perfil": [
+      69,
+      766,
+      12,
+      18,
+      7,
+      46,
+      4,
+      114,
+      97,
+      2
+    ],
+    "tintas": [
+      4418383,
+      8020545,
+      8295750
+    ]
+  }
+]

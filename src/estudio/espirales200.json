@@ -1,0 +1,466 @@
+[
+ {
+  "clave": "X022",
+  "normal": "Dorado",
+  "variante": "Cobre",
+  "mm": [
+   65,
+   37,
+   34
+  ],
+  "color": 12890936,
+  "otro": 12017957,
+  "corola": 16315364,
+  "corola2": 16776152,
+  "semilla": "Porción de tallo con hojas alternas cerca de la punta.",
+  "adulta": "Las hojas agudas se engrosan en el centro y se agrupan hacia los extremos.",
+  "flor": "Estrellas blancas sobre pedúnculos cortos.",
+  "producto": "Ápice de rama",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/43063/sedum-adolphi/details"
+  ]
+ },
+ {
+  "clave": "X023",
+  "normal": "Verde",
+  "variante": "Oro limón",
+  "mm": [
+   22,
+   14,
+   12
+  ],
+  "color": 7842868,
+  "otro": 10930499,
+  "corola": 16769581,
+  "corola2": 16771696,
+  "semilla": "Tramo rastrero con hojas cortas y apretadas.",
+  "adulta": "El tapiz se extiende desde los nudos y levanta los tallos fértiles.",
+  "flor": "Estrellas amarillas de cinco pétalos estrechos.",
+  "producto": "Brote lateral",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/sedum-acre/common-name/common-stonecrop/"
+  ]
+ },
+ {
+  "clave": "X024",
+  "normal": "Rosado",
+  "variante": "Carmín",
+  "mm": [
+   82,
+   85,
+   64
+  ],
+  "color": 6921845,
+  "otro": 5867627,
+  "corola": 16093626,
+  "corola2": 13582945,
+  "semilla": "Un tallo erguido sostiene dos pares carnosos.",
+  "adulta": "Hojas anchas, opuestas y dentadas bajo un extremo floral casi plano.",
+  "flor": "Grupos densos de estrellas pequeñas con estambres visibles.",
+  "producto": "Ramo terminal",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/hylotelephium-spectabile/"
+  ]
+ },
+ {
+  "clave": "X025",
+  "normal": "Rojo",
+  "variante": "Naranja",
+  "mm": [
+   70,
+   75,
+   57
+  ],
+  "color": 4290628,
+  "otro": 3302458,
+  "corola": 15220530,
+  "corola2": 16746547,
+  "semilla": "Los dos pares basales crecen en planos cruzados.",
+  "adulta": "Cada hoja tiene un pecíolo corto y un margen de ondas redondeadas.",
+  "flor": "Las corolas en tubo terminan en cuatro lóbulos de color vivo.",
+  "producto": "Brote",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/kalanchoe-blossfeldiana/common-name/christmas-kalanchoe/"
+  ]
+ },
+ {
+  "clave": "X026",
+  "normal": "Gris plata",
+  "variante": "Canela",
+  "mm": [
+   78,
+   61,
+   46
+  ],
+  "color": 11187873,
+  "otro": 11899752,
+  "corola": 12089412,
+  "corola2": 10055750,
+  "semilla": "El brote aterciopelado conserva hojas ascendentes.",
+  "adulta": "Lengüetas gruesas con fieltro y manchas pardas cerca del borde distal.",
+  "flor": "Flores pequeñas tubulares con una boca más oscura.",
+  "producto": "Brote",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/kalanchoe-tomentosa/"
+  ]
+ },
+ {
+  "clave": "X027",
+  "normal": "Gris moteado",
+  "variante": "Oliva",
+  "mm": [
+   88,
+   99,
+   75
+  ],
+  "color": 9345656,
+  "otro": 6913354,
+  "corola": 14256011,
+  "corola2": 15043176,
+  "semilla": "El tramo basal conserva hojas triangulares opuestas.",
+  "adulta": "Los propágulos brotan en las escotaduras de las hojas grandes.",
+  "flor": "Campanillas rosadas péndulas en grupos terminales.",
+  "producto": "Plántula marginal",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/kalanchoe-daigremontiana/"
+  ]
+ },
+ {
+  "clave": "X028",
+  "normal": "Gris coral",
+  "variante": "Verde rojizo",
+  "mm": [
+   85,
+   95,
+   72
+  ],
+  "color": 11058095,
+  "otro": 8165990,
+  "corola": 15824468,
+  "corola2": 15897940,
+  "semilla": "Un par de hojas redondeadas abraza el tallo corto.",
+  "adulta": "Pares de palas anchas con una línea de color rojizo en el margen.",
+  "flor": "Campanas inclinadas con cinco lóbulos recurvados.",
+  "producto": "Brote lateral",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/114300/cotyledon-orbiculata/details",
+   "https://pza.sanbi.org/cotyledon-orbiculata"
+  ]
+ },
+ {
+  "clave": "X029",
+  "normal": "Verde aterciopelado",
+  "variante": "Crema",
+  "mm": [
+   64,
+   58,
+   42
+  ],
+  "color": 9353064,
+  "otro": 11127162,
+  "corola": 16355655,
+  "corola2": 14904636,
+  "semilla": "Tramo semileñoso con hojas cortas y vellosas.",
+  "adulta": "Los extremos engrosados se dividen en dientes con puntas de color pardo.",
+  "flor": "Campanas anaranjadas sobre un eje terminal.",
+  "producto": "Punta de rama",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/327513/cotyledon-tomentosa-subsp-tomentosa/details"
+  ]
+ },
+ {
+  "clave": "X030",
+  "normal": "Magenta",
+  "variante": "Rosado",
+  "mm": [
+   110,
+   100,
+   42
+  ],
+  "color": 4553801,
+  "otro": 6262852,
+  "corola": 13187718,
+  "corola2": 15363487,
+  "semilla": "Dos pares triangulares acompañan un nudo de tallo rastrero.",
+  "adulta": "Las hojas de sección triangular salen en pares a lo largo de guías radiales.",
+  "flor": "Numerosos radios estrechos rodean una corona de estambres.",
+  "producto": "Segmento de guía",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A47672-2"
+  ]
+ },
+ {
+  "clave": "X031",
+  "normal": "Rosa vivo",
+  "variante": "Violeta",
+  "mm": [
+   64,
+   66,
+   33
+  ],
+  "color": 5019510,
+  "otro": 5801835,
+  "corola": 16663192,
+  "corola2": 13584813,
+  "semilla": "Una guía estrecha sostiene pares de hojas finas.",
+  "adulta": "Guías muy ramificadas con hojas agudas y carnosas, de sección casi cilíndrica.",
+  "flor": "Una flor de pétalos lineales corona cada ramilla fértil.",
+  "producto": "Punta de rama",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/70830/lampranthus-spectabilis/details"
+  ]
+ },
+ {
+  "clave": "X032",
+  "normal": "Fucsia",
+  "variante": "Rosa",
+  "mm": [
+   55,
+   49,
+   28
+  ],
+  "color": 4295994,
+  "otro": 5805390,
+  "corola": 15021190,
+  "corola2": 16737165,
+  "semilla": "Un tallo fino lleva dos pares de hojas de base ancha.",
+  "adulta": "Los limbos cordiformes se unen al tallo mediante pecíolos definidos.",
+  "flor": "Flores pequeñas de muchos radios que nacen junto a la hoja.",
+  "producto": "Segmento de guía",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/159833/mesembryanthemum-cordifolium/details",
+   "https://pza.sanbi.org/aptenia-cordifolia"
+  ]
+ },
+ {
+  "clave": "X033",
+  "normal": "Salmón",
+  "variante": "Amarilla",
+  "mm": [
+   0.7,
+   0.64,
+   0.36
+  ],
+  "color": 6526796,
+  "otro": 7253080,
+  "corola": 16342867,
+  "corola2": 16769591,
+  "semilla": "Semilla oscura, arriñonada y con pequeños relieves en la testa.",
+  "adulta": "De los tallos rojizos nacen hojas muy estrechas y carnosas.",
+  "flor": "Cinco pétalos anchos forman una copa alrededor de estambres amarillos.",
+  "producto": "Tallo terminal",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/portulaca-grandiflora/",
+   "https://www.efloras.org/florataxon.aspx?flora_id=1&taxon_id=200007019"
+  ]
+ },
+ {
+  "clave": "X034",
+  "normal": "Verde claro",
+  "variante": "Glauco",
+  "mm": [
+   93,
+   80,
+   72
+  ],
+  "color": 7972700,
+  "otro": 8237730,
+  "corola": 16769607,
+  "corola2": 16500806,
+  "semilla": "La roseta juvenil reúne hojas acanaladas sobre un eje corto.",
+  "adulta": "Hojas suculentas con dientes claros. Los brotes laterales salen al pie de la roseta.",
+  "flor": "Tubos amarillos alrededor de una vara ascendente.",
+  "producto": "Hijuelo",
+  "raiz": "fasciculada",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/aloe-vera/common-name/aloe-vera/"
+  ]
+ },
+ {
+  "clave": "X035",
+  "normal": "Rojo coral",
+  "variante": "Anaranjado",
+  "mm": [
+   138,
+   120,
+   99
+  ],
+  "color": 5408333,
+  "otro": 6657385,
+  "corola": 15551271,
+  "corola2": 16742200,
+  "semilla": "Una corona de hojas recurvadas rodea un tallo corto.",
+  "adulta": "Ramas ascendentes sostienen rosetas de hojas verdes con dientes separados.",
+  "flor": "Los racimos cónicos agrupan tubos inclinados de tonos cálidos.",
+  "producto": "Brote lateral",
+  "raiz": "fasciculada",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/923/aloe-arborescens/details"
+  ]
+ },
+ {
+  "clave": "X036",
+  "normal": "Verde bandeado",
+  "variante": "Verde oliva",
+  "mm": [
+   61,
+   56,
+   48
+  ],
+  "color": 3233865,
+  "otro": 5730632,
+  "corola": 15824231,
+  "corola2": 15831657,
+  "semilla": "Tres líneas de hojas cortas rodean el eje.",
+  "adulta": "Las manchas blancas transversales interrumpen el verde de las hojas triangulares.",
+  "flor": "Tubos coral espaciados en una vara esbelta.",
+  "producto": "Hijuelo",
+  "raiz": "fasciculada",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/505645/gonialoe-variegata-v/details",
+   "https://pza.sanbi.org/gonialoe-variegata"
+  ]
+ },
+ {
+  "clave": "X037",
+  "normal": "Verde",
+  "variante": "Verde oscuro",
+  "mm": [
+   58,
+   51,
+   41
+  ],
+  "color": 4682565,
+  "otro": 3432004,
+  "corola": 15956293,
+  "corola2": 16223846,
+  "semilla": "La planta pequeña tiene hojas cortas terminadas en un hilo.",
+  "adulta": "La superficie presenta pequeños tubérculos pálidos y los bordes llevan dientes finos.",
+  "flor": "Racimos de tubos salmón en tallos delgados.",
+  "producto": "Hijuelo",
+  "raiz": "fasciculada",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/389089/aristaloe-aristata/details"
+  ]
+ },
+ {
+  "clave": "X038",
+  "normal": "Azul ceniza",
+  "variante": "Azul intenso",
+  "mm": [
+   211,
+   182,
+   170
+  ],
+  "color": 8432043,
+  "otro": 4950929,
+  "corola": 15849831,
+  "corola2": 14467675,
+  "semilla": "Las hojas jóvenes forman lanzas con espina terminal.",
+  "adulta": "Roseta de hojas rígidas, largas y estrechas con pequeños dientes a los lados.",
+  "flor": "En la madurez, una vara muy alta sostiene pisos de flores amarillas.",
+  "producto": "Hijuelo",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/516593/agave-tequilana/details"
+  ]
+ },
+ {
+  "clave": "X039",
+  "normal": "Verde azulado",
+  "variante": "Borde amarillo",
+  "mm": [
+   233,
+   202,
+   151
+  ],
+  "color": 8101522,
+  "otro": 7837046,
+  "corola": 16440671,
+  "corola2": 15713616,
+  "semilla": "La hoja joven ya presenta dientes curvos y una espina apical.",
+  "adulta": "Hojas anchas de perfil arqueado con dientes oscuros en ambos márgenes.",
+  "flor": "Gran vara terminal ramificada en pisos que supera la roseta.",
+  "producto": "Hijuelo",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/agave-americana/"
+  ]
+ },
+ {
+  "clave": "X040",
+  "normal": "Verde suave",
+  "variante": "Verde azulado",
+  "mm": [
+   205,
+   186,
+   115
+  ],
+  "color": 9420135,
+  "otro": 8367504,
+  "corola": 15658174,
+  "corola2": 15851417,
+  "semilla": "Una corona de hojas suaves se eleva sobre un tallo visible.",
+  "adulta": "Hojas lisas, flexibles y ensanchadas hacia la mitad, sin espina terminal.",
+  "flor": "La vara se curva en arco bajo una espiga de flores claras.",
+  "producto": "Hijuelo",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/670/agave-attenuata/details"
+  ]
+ },
+ {
+  "clave": "X041",
+  "normal": "Verde oscuro",
+  "variante": "Verde botella",
+  "mm": [
+   73,
+   70,
+   55
+  ],
+  "color": 3626298,
+  "otro": 2312500,
+  "corola": 16249021,
+  "corola2": 15195811,
+  "semilla": "Las hojas cortas convergen en una roseta compacta.",
+  "adulta": "Líneas blancas perfilan las caras de las hojas gruesas y convergen en una punta oscura.",
+  "flor": "Una espiga vertical de flores claras emerge al final de la vida de la roseta.",
+  "producto": "Hijuelo",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/698/agave-victoriae-reginae/details"
+  ]
+ }
+]

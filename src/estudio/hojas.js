@@ -1,5 +1,5 @@
 import {v,y,offset,polar,azar,curva,tinta,cos,sin,PI,tau,max,min,abs} from './malla.js'
-const borde={lechuga:7,tagete:8,tomate:6,papa:4,lavanda:2,crasa:1}
+const borde={girasol:12,lechuga:7,tagete:8,tomate:6,papa:4,lavanda:2,crasa:1}
 function afecciones(b,id){
  return b.sintomas.filter(s=>s.severidad01>0&&(s.organo===id||(!s.organo&&id===b.destino(s.tipo))))
 }
@@ -19,14 +19,15 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
  const co=cos(ang),si=sin(ang),eje=offset(v(),dir,co,y,si)
  const up=offset(v(),y,co,dir,-si)
  const turgencia=(carnosa?.28:lav?.082:.023)*w
- const Nfilas=[lechuga?27:sol?20:carnosa?14:10,9,5][m.lod],mitad=[lechuga?9:5,4,2][m.lod], M=2*mitad
+ const Nfilas=[lechuga?29:sol?24:carnosa?16:forma==='girasol'?38:16,10,5][m.lod],mitad=[lechuga?9:['petalo','bractea','tagete'].includes(forma)?3:5,4,2][m.lod], M=2*mitad
  const arco=(carnosa?.21:lechuga?.33:.13)+curvaExtra
  const base=tinta(tinta(c,0xe1cb64,N*.84),0xf4d74d,Fe)
  function punto(u,k=0,z=1){
-  let f0=max(.001,sin(PI*u))
+  let f0=max(0,sin(PI*u))
   let an=f0**(carnosa?.55:lav?.31:lechuga?.48:.75)
   if(lechuga)an*=.42+1.09*u
   if(carnosa)an*=.42+1.22*u
+  if(forma==='girasol')an*=1.43-.95*u+.042*sin(24*PI*u)
   if(sol)an*=.87+.18*sin(7*PI*u)
   let ondeo=sin((borde[forma]||2)*tau*u+k*1.6)
   an*=1+ondeo*(lechuga?.088:sol||forma==='tagete'?.13:.018)
@@ -34,6 +35,7 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
   let altura=w*an*((.13+pulgon*.36+(1-g)*.5)*k*k+(lechuga?.17:.024)*ondeo*k*k)
   altura+=z*turgencia*an*(carnosa?.38+sqrtPos(1-k*k):1-.5*k*k)
   let t=torsion*u+giro,ancho=k*w*an
+  if(!u)return p.clone()
   return offset(p,eje,l*u,up,l*doblez+altura*cos(t)+ancho*sin(t),lat,ancho*cos(t)-altura*sin(t)+torsion*l*.17*u*u)
  }
  if(m.lod===2){
@@ -54,8 +56,8 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
  if(!carnosa&&m.lod<2&&l>.001){
   let color=Fe?0x4e882f:tinta(c,0xe8efa4,.51)
   m.tallo(Array.from({length:8},(_,i)=>punto(i/7)),w*(lechuga?.077:.046),color,w*.005,5)
-  if(!m.lod&&(lechuga||Fe||sol||forma==='papa'))for(let j=1;j<=5;j++)for(let s of [-1,1]){
-   let u=j*.142
+  if(!m.lod&&(lechuga||Fe||sol||forma==='papa'||forma==='girasol'))for(let j=1;j<=5;j++)for(let s of [-1,1]){
+   let u=j/7
    m.tallo([punto(u),punto(u+.063,s*.38),punto(u+.144,s*.85)],w*.018,color,w*.002,4)
   }
  }

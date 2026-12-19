@@ -1,0 +1,622 @@
+[
+ {
+  "clave": "O044",
+  "normal": "Rojo carmín",
+  "variante": "Rosa",
+  "mm": [
+   43,
+   36,
+   36
+  ],
+  "color": 13969207,
+  "otro": 16087186,
+  "semilla": "Bulbo ovoide con túnica parda, placa basal y punta de crecimiento.",
+  "adulta": "Hojas anchas lanceoladas y glaucas que abrazan el tallo en nudos sucesivos.",
+  "flor": "La copa terminal abre seis tépalos organizados en dos verticilos.",
+  "producto": "vara floral",
+  "raiz": "fasciculada",
+  "inicio": "Bulbo",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/18512/tulipa-gesneriana/details",
+   "https://www.rhs.org.uk/plants/247630/tulipa-gesneriana-var-titiana/details"
+  ],
+  "perfil": [
+   430,
+   3,
+   204,
+   40,
+   1,
+   75,
+   6853226
+  ]
+ },
+ {
+  "clave": "O045",
+  "normal": "Limón",
+  "variante": "Oro",
+  "mm": [
+   51,
+   35,
+   35
+  ],
+  "color": 16508506,
+  "otro": 16107571,
+  "semilla": "Bulbo con túnicas secas y cuello alargado.",
+  "adulta": "Las hojas lineales forman un haz basal independiente del escapo sin hojas.",
+  "flor": "La flor se inclina y muestra una corona tubular con borde ondulado.",
+  "producto": "vara floral",
+  "raiz": "fasciculada",
+  "inicio": "Bulbo",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/11388/narcissus-pseudonarcissus-13/details",
+   "https://plants.ces.ncsu.edu/plants/narcissus-pseudonarcissus/"
+  ],
+  "perfil": [
+   337,
+   7,
+   282,
+   9,
+   1,
+   36,
+   5404233
+  ]
+ },
+ {
+  "clave": "O046",
+  "normal": "Azul violeta",
+  "variante": "Rosa",
+  "mm": [
+   49,
+   49,
+   49
+  ],
+  "color": 7959515,
+  "otro": 15501230,
+  "semilla": "Bulbo redondeado con túnica violácea y brote central.",
+  "adulta": "Hojas basales acanaladas rodean la vara gruesa y recta.",
+  "flor": "Racimo compacto de pequeñas campanas que se abren desde la base.",
+  "producto": "vara floral",
+  "raiz": "fasciculada",
+  "inicio": "Bulbo",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/53644/hyacinthus-orientalis/details",
+   "https://plants.ces.ncsu.edu/plants/hyacinthus-orientalis/"
+  ],
+  "perfil": [
+   251,
+   8,
+   161,
+   14,
+   26,
+   27,
+   4752708
+  ]
+ },
+ {
+  "clave": "O047",
+  "normal": "Blanco",
+  "variante": "Blanco marfil",
+  "mm": [
+   58,
+   56,
+   56
+  ],
+  "color": 16776691,
+  "otro": 16774873,
+  "semilla": "Escamas carnosas claras superpuestas forman un bulbo sin túnica continua.",
+  "adulta": "De la base surgen hojas más grandes. Las superiores se disponen en espiral.",
+  "flor": "Trompetas blancas con anteras doradas sobre pedicelos separados.",
+  "producto": "vara floral",
+  "raiz": "fasciculada",
+  "inicio": "Bulbo",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/10162/lilium-candidum-ixb-a/details",
+   "https://www.rhs.org.uk/plants/90521/lilium-candidum-with-purple-spotted-flowers/details"
+  ],
+  "perfil": [
+   860,
+   24,
+   128,
+   15,
+   5,
+   85,
+   4682545
+  ]
+ },
+ {
+  "clave": "O048",
+  "normal": "Salmón",
+  "variante": "Magenta",
+  "mm": [
+   32,
+   45,
+   45
+  ],
+  "color": 16745581,
+  "otro": 12527988,
+  "semilla": "Cormo aplanado con envoltura seca y yema central prominente.",
+  "adulta": "Las hojas en espada se distribuyen en abanico alrededor de la vara.",
+  "flor": "Flores en embudo sobre una cara de la espiga. Abren de abajo hacia arriba.",
+  "producto": "vara floral",
+  "raiz": "fasciculada",
+  "inicio": "Cormo",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/gladioli",
+   "https://www.rhs.org.uk/plants/370781/gladiolus-%C3%97-hortulanus-mars/details"
+  ],
+  "perfil": [
+   841,
+   9,
+   531,
+   15,
+   10,
+   77,
+   6456643
+  ]
+ },
+ {
+  "clave": "O049",
+  "normal": "Amarillo",
+  "variante": "Crema",
+  "mm": [
+   24,
+   19,
+   19
+  ],
+  "color": 16369973,
+  "otro": 16770725,
+  "semilla": "Cormo pequeño de punta cónica cubierto por fibras.",
+  "adulta": "Dos filas de hojas estrechas flanquean el eje que se curva en la punta.",
+  "flor": "Las flores en embudo apuntan hacia arriba sobre el tramo inclinado.",
+  "producto": "vara floral",
+  "raiz": "fasciculada",
+  "inicio": "Cormo",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/167652/freesia-refracta/details",
+   "https://www.rhs.org.uk/plants/freesia"
+  ],
+  "perfil": [
+   328,
+   7,
+   219,
+   7,
+   7,
+   39,
+   5346112
+  ]
+ },
+ {
+  "clave": "O050",
+  "normal": "Violeta",
+  "variante": "Blanco",
+  "mm": [
+   18,
+   24,
+   24
+  ],
+  "color": 8409542,
+  "otro": 16774906,
+  "semilla": "Cormo compacto cubierto por una túnica de fibras cruzadas.",
+  "adulta": "Hojas finas con una franja central clara nacen junto a la base floral.",
+  "flor": "Una copa de seis tépalos se alza cerca del suelo, con estigmas anaranjados.",
+  "producto": "vara floral",
+  "raiz": "fasciculada",
+  "inicio": "Cormo",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/29659/crocus-vernus/details",
+   "https://www.rhs.org.uk/plants/crocus/early"
+  ],
+  "perfil": [
+   68,
+   8,
+   135,
+   2.8,
+   1,
+   53,
+   4351803
+  ]
+ },
+ {
+  "clave": "O051",
+  "normal": "Azul",
+  "variante": "Blanco",
+  "mm": [
+   73,
+   35,
+   29
+  ],
+  "color": 7627994,
+  "otro": 15659005,
+  "semilla": "División del rizoma corto con una yema de renovación.",
+  "adulta": "Las hojas acintadas basales se arquean a los lados de una vara desnuda.",
+  "flor": "Una umbela redondeada reúne flores tubulares sobre radios largos.",
+  "producto": "vara floral",
+  "raiz": "adventicia",
+  "inicio": "Rizoma",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/625/agapanthus-praecox/details",
+   "https://plants.ces.ncsu.edu/plants/agapanthus-praecox/common-name/agapanthus/"
+  ],
+  "perfil": [
+   694,
+   16,
+   408,
+   17,
+   27,
+   40,
+   4224313
+  ]
+ },
+ {
+  "clave": "O052",
+  "normal": "Violeta",
+  "variante": "Lila",
+  "mm": [
+   92,
+   34,
+   27
+  ],
+  "color": 6433438,
+  "otro": 12488168,
+  "semilla": "Rizoma grueso horizontal con cicatrices de hojas y un abanico naciente.",
+  "adulta": "Las hojas planas en espada se solapan desde la base en dos filas.",
+  "flor": "Tres tépalos erguidos y tres caídos con una barba de pelos dorados.",
+  "producto": "vara floral",
+  "raiz": "adventicia",
+  "inicio": "Rizoma",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/9256/iris-germanica/details",
+   "https://www.rhs.org.uk/plants/iris/border/growing-guide"
+  ],
+  "perfil": [
+   610,
+   9,
+   487,
+   23,
+   3,
+   79,
+   5998701
+  ]
+ },
+ {
+  "clave": "O053",
+  "normal": "Roja",
+  "variante": "Dorada",
+  "mm": [
+   104,
+   85,
+   82
+  ],
+  "color": 12064296,
+  "otro": 16157722,
+  "semilla": "La yema está en la corona unida al haz de raíces tuberosas.",
+  "adulta": "Los nudos opuestos sostienen hojas divididas en folíolos aserrados.",
+  "flor": "Cada capítulo combina lígulas superpuestas y un disco central.",
+  "producto": "vara floral",
+  "raiz": "adventicia",
+  "inicio": "Corona",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/183726/dahlia-pinnata/details",
+   "https://www.rhs.org.uk/plants/dahlia?type=0"
+  ],
+  "perfil": [
+   627,
+   10,
+   157,
+   27,
+   3,
+   77,
+   3831349
+  ]
+ },
+ {
+  "clave": "O054",
+  "normal": "Naranja",
+  "variante": "Ámbar",
+  "mm": [
+   82,
+   68,
+   54
+  ],
+  "color": 16021281,
+  "otro": 16489012,
+  "semilla": "Corona con pequeñas yemas y raíces carnosas engrosadas.",
+  "adulta": "Hojas largas de base estrecha se curvan en arcos desde la corona.",
+  "flor": "La vara ramificada exhibe flores sucesivas y tépalos recurvados.",
+  "producto": "vara floral",
+  "raiz": "adventicia",
+  "inicio": "Corona",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/8622/hemerocallis-fulva/details",
+   "https://plants.ces.ncsu.edu/plants/hemerocallis-fulva/common-name/orange-daylily/"
+  ],
+  "perfil": [
+   645,
+   18,
+   543,
+   12,
+   5,
+   89,
+   6394686
+  ]
+ },
+ {
+  "clave": "O055",
+  "normal": "Rosa",
+  "variante": "Blanco",
+  "mm": [
+   94,
+   76,
+   68
+  ],
+  "color": 15961513,
+  "otro": 16775149,
+  "semilla": "Yemas rojizas sobre la corona, junto a las raíces de reserva.",
+  "adulta": "Pecíolos alternos sostienen hojas divididas con folíolos recortados.",
+  "flor": "El botón redondo se expande en una copa de pétalos anchos.",
+  "producto": "vara floral",
+  "raiz": "adventicia",
+  "inicio": "Corona",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/12123/paeonia-lactiflora/details",
+   "https://www.rhs.org.uk/plants/235809/paeonia-lactiflora-unique/details"
+  ],
+  "perfil": [
+   580,
+   8,
+   162,
+   30,
+   3,
+   68,
+   4616267
+  ]
+ },
+ {
+  "clave": "O056",
+  "normal": "Escarlata",
+  "variante": "Coral",
+  "mm": [
+   103,
+   51,
+   38
+  ],
+  "color": 14952724,
+  "otro": 16736568,
+  "semilla": "Rizoma nudoso con anillos y yemas en los segmentos.",
+  "adulta": "La hoja ancha emerge enrollada de una vaina y revela venas laterales paralelas.",
+  "flor": "Estaminodios anchos y desiguales forman una inflorescencia asimétrica.",
+  "producto": "vara floral",
+  "raiz": "adventicia",
+  "inicio": "Rizoma",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/3001/canna-indica/details",
+   "https://www.rhs.org.uk/plants/canna"
+  ],
+  "perfil": [
+   962,
+   8,
+   364,
+   86,
+   6,
+   73,
+   4684098
+  ]
+ },
+ {
+  "clave": "O057",
+  "normal": "Naranja",
+  "variante": "Dorado",
+  "mm": [
+   101,
+   56,
+   42
+  ],
+  "color": 16224798,
+  "otro": 16759340,
+  "semilla": "División con yema entre bases foliares superpuestas.",
+  "adulta": "Pecíolos largos en abanico sostienen limbos ovales firmes de nervio central grueso.",
+  "flor": "Una espata horizontal sostiene piezas naranjas y una lengua azul.",
+  "producto": "vara floral",
+  "raiz": "adventicia",
+  "inicio": "Rizoma",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/17807/strelitzia-reginae/details",
+   "https://www.rhs.org.uk/plants/22241/strelitzia/details"
+  ],
+  "perfil": [
+   805,
+   8,
+   364,
+   80,
+   1,
+   152,
+   4945761
+  ]
+ },
+ {
+  "clave": "O058",
+  "normal": "Rosa",
+  "variante": "Salmón",
+  "mm": [
+   75,
+   39,
+   26
+  ],
+  "color": 15499683,
+  "otro": 16755572,
+  "semilla": "Rizoma con una yema de emisión y raíces engrosadas.",
+  "adulta": "Las hojas alternas giran sobre la base hasta invertir el limbo.",
+  "flor": "Los tépalos interiores llevan marcas oscuras sobre una garganta clara.",
+  "producto": "vara floral",
+  "raiz": "adventicia",
+  "inicio": "Rizoma",
+  "fuentes": [
+   "https://fundacionphilippi.cl/catalogo/alstroemeria-ligtu-ssp-ligtu/",
+   "https://fundacionphilippi.cl/wp-content/uploads/2018/10/guia-de-campo_plantas-silvestres-comestibles-y-medicinales-de-chile-y-otras-partes-del-mundo1.pdf#page=72"
+  ],
+  "perfil": [
+   448,
+   15,
+   98,
+   10,
+   6,
+   51,
+   6129719
+  ]
+ },
+ {
+  "clave": "O059",
+  "normal": "Carmesí",
+  "variante": "Escarlata",
+  "mm": [
+   45,
+   36,
+   36
+  ],
+  "color": 12391974,
+  "otro": 16005159,
+  "semilla": "Bulbo tunicado de cuello estrecho y base redondeada.",
+  "adulta": "Hojas acintadas de origen basal enmarcan la vara sin hojas.",
+  "flor": "Flores rojas tubulares en un grupo terminal sobre el escapo.",
+  "producto": "vara floral",
+  "raiz": "fasciculada",
+  "inicio": "Bulbo",
+  "fuentes": [
+   "https://fundacionphilippi.cl/catalogo/phycella-cyrtanthoides/",
+   "https://fundacionphilippi.cl/wp-content/uploads/2023/05/Flora-de-los-Acantilados-Federico-Santa-Mar%C3%ADa.pdf#page=42"
+  ],
+  "perfil": [
+   334,
+   5,
+   243,
+   12,
+   5,
+   58,
+   5341259
+  ]
+ },
+ {
+  "clave": "O060",
+  "normal": "Rojo",
+  "variante": "Blanco",
+  "mm": [
+   126,
+   62,
+   45
+  ],
+  "color": 12851509,
+  "otro": 16774384,
+  "semilla": "Guía juvenil con dos hojas y una yema que prolonga el eje.",
+  "adulta": "Guía voluble de hojas alternas y coriáceas, con nervaduras nacidas en la base.",
+  "flor": "Campanas colgantes de seis tépalos carnosos aparecen en las axilas.",
+  "producto": "flor colgante",
+  "raiz": "adventicia",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://fundacionphilippi.cl/catalogo/lapageria-rosea/",
+   "https://www.rhs.org.uk/plants/9827/lapageria-rosea/details"
+  ],
+  "perfil": [
+   835,
+   13,
+   111,
+   31,
+   4,
+   99,
+   3566659
+  ]
+ },
+ {
+  "clave": "O061",
+  "normal": "Canela",
+  "variante": "Cobre",
+  "mm": [
+   144,
+   89,
+   73
+  ],
+  "color": 16774875,
+  "otro": 16775912,
+  "semilla": "Tallo juvenil con hojas opuestas y yema terminal.",
+  "adulta": "Ramillas de corteza canela con pares de hojas ovaladas de ápice fino.",
+  "flor": "Cada flor blanca muestra cuatro pétalos y un penacho de estambres.",
+  "producto": "ramilla en flor",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://fundacionphilippi.cl/catalogo/luma-apiculata/",
+   "https://fundacionphilippi.cl/wp-content/uploads/2018/10/guia-de-campo_plantas-silvestres-comestibles-y-medicinales-de-chile-y-otras-partes-del-mundo1.pdf#page=42"
+  ],
+  "perfil": [
+   840,
+   7,
+   48,
+   13,
+   3,
+   12,
+   3564861
+  ]
+ },
+ {
+  "clave": "O062",
+  "normal": "Verde",
+  "variante": "Verde claro",
+  "mm": [
+   170,
+   105,
+   85
+  ],
+  "color": 16776688,
+  "otro": 16775643,
+  "semilla": "Guía juvenil de hojas alternas con nervadura central clara.",
+  "adulta": "Hojas oblongas de envés pálido se agrupan en los extremos de las ramas.",
+  "flor": "Flores blancas estrelladas en pequeños grupos terminales.",
+  "producto": "ramilla en flor",
+  "raiz": "pivotante",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://fundacionphilippi.cl/catalogo/drimys-winteri-var-chilensis/",
+   "https://fundacionphilippi.cl/catalogo/drimys-winteri-var-winteri/"
+  ],
+  "perfil": [
+   901,
+   5,
+   142,
+   27,
+   3,
+   19,
+   3567424
+  ]
+ },
+ {
+  "clave": "O063",
+  "normal": "Rojo",
+  "variante": "Anaranjado",
+  "mm": [
+   151,
+   103,
+   74
+  ],
+  "color": 14427415,
+  "otro": 16013604,
+  "semilla": "Tallo leñoso joven con brotes de hoja en nudos alternos.",
+  "adulta": "Las hojas alternas y enteras acompañan grupos florales en las ramas.",
+  "flor": "Los tubos rojos se curvan y abren para dejar sobresalir el estilo.",
+  "producto": "ramilla en flor",
+  "raiz": "pivotante",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://fundacionphilippi.cl/catalogo/embothrium-coccineum/",
+   "https://fundacionphilippi.cl/wp-content/uploads/2020/07/Flora_de_Pichiquillaipe.pdf#page=89"
+  ],
+  "perfil": [
+   855,
+   7,
+   84,
+   15,
+   8,
+   39,
+   5272120
+  ]
+ }
+]

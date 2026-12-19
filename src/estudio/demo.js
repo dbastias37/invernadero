@@ -1,6 +1,6 @@
 import combinaciones from '../../assets/estudio/combinaciones.json' with {type:'json'}
 import * as T from 'three'
-import {arte,opciones,visor,real,ficha,macetas} from './visor.js'
+import {fotografia,arte,opciones,visor,real,ficha,macetas} from './visor.js'
 import {manifiesto,porSku} from './manifiesto.js'
 import {fichas,sintomas,nombres,etapas} from './fichas.js'
 import {clips,montarClip,secuencia,anguloClip} from './gestos.js'
@@ -9,11 +9,24 @@ import fotos from '../../assets/estudio/fotos.json' with {type:'json'}
 import vueltas from '../../assets/estudio/vueltas.json' with {type:'json'}
 import sanidad from '../../assets/estudio/sanidad.json' with {type:'json'}
 
+import {iniciarHuerta} from "./mesa.js"
+if(!document.documentElement.hasAttribute("data-iniciales")&&(location.hash==="#raices"||(!location.hash&&(!__PRUEBAS__||window.parent!==window))))iniciarHuerta();else{document.getElementById("huerta").hidden=true;document.getElementById("original").hidden=false
 const $=id=>document.getElementById(id),click=(id,fn)=>$(id).onclick=fn
 const on=(id,b)=>$(id).classList.toggle('on',b),txt=(id,s)=>$(id).textContent=s
 const opt=(key,s)=>'<option value="'+key+'">'+s+'</option>'
 const vista=visor($('lienzo')),direcciones=[[0,.17],[PI/2,.25],[PI,.14],[PI*1.5,.33],[.36,1.56],[.24,-1.55]]
-let e=fichas[4],sku='planta.'+e.id,modo='botanica',pose=7,semilla=74129,maceta=macetas[e.i]
+const cultivares={1:['Oro y caoba','Caoba','Amarillo limón'],5:['Violeta','Blanco','Rosa'],6:['Enano dorado','Alto dorado','Cobrizo']}
+let cultivar=0,atras=false,ritmo=1
+const acciones=[['Cortar hoja','h',5],['Retirar flor','capitulo',5],['Extraer papa','papa',6],['Cosechar tomate','fruto',18],['Separar hijuelo','hijuelo',1],['Cortar espiga','espiga',11],['Desgranar','grano',8]]
+const cosechas=new Map()
+function clave(){return [e.i,semilla,cultivar].join('-')}
+function retirados(){return cosechas.get(clave())||0}
+function organos(){
+ const [_,id]=acciones[e.i]
+ return Array.from({length:retirados()},(_,i)=>({id:id+(e.i===4?'':i),cosechado:true}))
+}
+click('ritmo',()=>{ritmo=ritmo===1?.25:ritmo===.25?2:1;txt('ritmo',String(ritmo).replace('.',',')+'×')})
+let e=fichas[6],sku='planta.'+e.id,modo='botanica',pose=7,semilla=74129,maceta=macetas[e.i]
 let corte=false,cepellon=false,wire=false,parado=false,noche=false,local=false,auto=false,play=false
 let ejemplar,segundo,bis,comparar=false,turno=0,detalle=0,estado=0,separar=false
 let enfermedad=0,nivel=1,aislar=true,girar=false,clip=clips[10],tamano=1,sesion,rechazo=false
@@ -23,7 +36,7 @@ let marca=0,sucio=true,ultimo=0,ocupa=false
 const grados=['Temprano','Evidente','Recuperación']
 const favoritos=opciones.filter(o=>o.familia==='Maceteros'&&!['plato','juego'].includes(o.tipo))
 const esPlanta=()=>modo==='botanica'||modo==='salud'
-const elegirOrgano=()=>enfermedad===3?'raiz':enfermedad===5?['h11','h6','h4','h7','h18','h10'][e.i]:enfermedad>=7?null:'h0'
+const elegirOrgano=()=>enfermedad===3?'raiz':enfermedad===5?['h11','h6','h4','h7','h18','h10','h8'][e.i]:enfermedad>=7?null:'h0'
 function resize(){
  for(let [el,cam] of [[$('lienzo'),vista],[$('doble'),bis]])if(cam&&el.clientWidth)cam.ajustar(el.clientWidth,el.clientHeight)
  sucio=true
@@ -32,7 +45,7 @@ new ResizeObserver(resize).observe($('visor'))
 vista.orbit.addEventListener('change',()=>sucio=true)
 function parametros(){
  let o=porSku.get(sku)
- let config={pose,semillaVisual:semilla,lod:detalle,corte,maceta,cepellon,sintomas:marcas,id:'SH-'+semilla}
+ let config={pose,cultivar,organos:organos(),semillaVisual:semilla,lod:detalle,corte,maceta,cepellon,sintomas:marcas,id:'SH-'+semilla}
  if(modo==='salud'){
   const organo=elegirOrgano()
   config.corte=enfermedad===3||corte
@@ -49,9 +62,10 @@ function parametros(){
 }
 function posicion(){
  if(modo==='gestos')return anguloClip(clip)
+ if(modo==='catalogo'&&sku.startsWith('semilla.'))return [atras?PI:0,.001]
  if(modo==='catalogo')return [/^(semilla|patrocinio|libro|cartel|cata.nota|telefono)/.test(sku)?.16:.52,.29]
  if(modo==='salud'&&aislar&&elegirOrgano())return [.42,1.09]
- return [pose<1.5?.86:.56,pose<1.5?.14:corte?.14:[.62,.29,.21,.27,.56,.31][e.i]]
+ return [pose<1.5?.86:.56,pose<1.5?.14:corte?.14:[.62,.29,.21,.27,.56,.31,.23][e.i]]
 }
 function inspeccion(){
  ejemplar.raiz.traverse(o=>{if(o.isMesh)o.material.wireframe=wire})
@@ -64,7 +78,7 @@ async function cargar(reencuadrar=true){
  ejemplar?.destruir();ejemplar=nuevo
  if(esGesto)await nuevo.mostrar(pose/8,true)
  if(ronda!==turno)return
- vista.montar(ejemplar.raiz,...posicion(),reencuadrar,esGesto?1.22:1.11)
+ vista.montar(ejemplar.raiz,...posicion(),reencuadrar,esGesto?1.22:sku.startsWith('semilla.')?1.24:1.11)
  if(local)await vista.entorno(true)
  inspeccion();numeros();actualizarEtapa()
 }
@@ -75,7 +89,7 @@ function numeros(){
 }
 async function elegir(i=e.i,seccion='botanica',p=7){
  detener()
- if(e.i!==i)marcas=[]
+ if(e.i!==i){marcas=[];cultivar=0}
  e=fichas[i];modo=seccion;sku='planta.'+e.id;maceta=macetas[i];corte=false;cepellon=false;aislar=true;girar=enfermedad===0
  pose=p
  if(modo==='gestos'){
@@ -93,12 +107,13 @@ function enlace(s){
  $('miniatura').src=fotos[s];$('bajar').href=fotos[s];$('bajar').download=s+'.webp'
 }
 function panel(){
+ $('visor').classList.toggle('impreso',modo==='catalogo'&&sku.startsWith('semilla.'))
  const o=porSku.get(sku),gesto=modo==='gestos',salud=modo==='salud',obj=modo==='catalogo'
  for(let id of ['botanica','catalogo','salud','gestos'])on(id,modo===id)
- for(let i=0;i<6;i++)on('especie'+i,i===e.i&&!obj)
- txt('titulo',gesto?clip.nombre:esPlanta()&&e.i===4?'Echeveria':o.nombre)
+ for(let i=0;i<fichas.length;i++)on('especie'+i,i===e.i&&!obj)
+ txt('titulo',obj&&o.familia==='Sobres'?o.nombre.replace('Tomate cherry compacto','Tomate cherry'):gesto?clip.nombre:esPlanta()&&e.i===4?'Echeveria':o.nombre)
  txt('latin',esPlanta()?e.latin:o.material)
- txt('rubr',gesto?'Estudio de manos':obj?o.familia:'Herbario   /   0'+(e.i+1)+'   de   06')
+ txt('rubr',gesto?'Estudio de manos':obj?o.familia:'Herbario   /   0'+(e.i+1)+'   de   07')
  $('ref').hidden=!esPlanta();$('ref').href=e.referencia;$('fuente').hidden=!esPlanta();$('fuente').href=e.fuente
  $('corte').hidden=!esPlanta();on('corte',corte);txt('corte',corte?'Volver al suelo':'Ver raíces')
  enlace(sku)
@@ -108,6 +123,10 @@ function panel(){
    html+='<label for="sintoma">Causa de referencia</label><select id="sintoma">'+nombres.map((x,i)=>opt(i,x)).join('')+'</select><select aria-label="Intensidad" id="grado">'+grados.map((x,i)=>opt(i,x)).join('')+'</select>'
    if(elegirOrgano()&&enfermedad!==3)html+='<div class="flex"><button id="aislar">Hoja sola</button><button id="voltear">Ver envés</button></div>'
   }else{
+   if(cultivares[e.i])html+='<select aria-label="Variedad de estudio" id="cultivar">'+cultivares[e.i].map((c,j)=>opt(j,'Variedad · '+c)).join('')+'</select>'
+   const [accion,id,lim]=acciones[e.i]
+   html+='<div class="flex"><button id="cosecha">'+accion+' · '+retirados()+'/'+lim+'</button><button id="reponer" title="Reiniciar ensayo">Reponer</button></div>'
+   html+='<button id="acceso">Ver sobres de semillas</button>'
    html+='<label for="maceta">Probar en macetero</label><select id="maceta">'+favoritos.map(x=>opt(x.sku,x.nombre)).join('')+'</select><div class="flex"><button id="extraer">Cepellón</button><button id="variar">Otro ejemplar</button></div>'
   }
   html+='<div class="flex" id="atajos"><button id="verGiros">Vistas por etapa</button><button id="verMatriz">Síntomas</button></div>'
@@ -117,6 +136,7 @@ function panel(){
  }else{
   txt('sub',o.familia);txt('descripcion',o.estados.join(' · ')+'. '+o.pendiente+'.')
   html='<label for="modelo">Artículo</label><select id="modelo">'+opciones.filter(x=>x.familia===o.familia).map(x=>opt(x.sku,x.nombre)).join('')+'</select>'
+  if(o.familia==='Sobres')html+='<div class="flex"><button id="anverso">Frente</button><button id="reverso">Dorso</button></div><button id="linea">Ver '+(o.linea==='temporada'?'Selección':'Temporada')+'</button><button id="planta">Volver a la planta</button>'
   if(['greda','basalto'].includes(o.tipo))html+='<button id="separar">'+(o.tipo==='greda'?'Apilar otra':'Separar plato')+'</button>'
   html+='<button id="volver">Abrir catálogo</button>'
  }
@@ -129,13 +149,13 @@ function panel(){
  if(esPlanta()){
   $('restaurar').disabled=!muestra
   click('guardar',()=>{
-   muestra={i:e.i,pose,semilla,maceta,cepellon,corte,sintomas:structuredClone(parametros().sintomas)}
+   muestra={i:e.i,retiros:retirados(),cultivar,pose,semilla,maceta,cepellon,corte,sintomas:structuredClone(parametros().sintomas)}
    $('restaurar').disabled=false;txt('aviso','Muestra SH-'+semilla+' fijada durante esta sesión.')
   })
   click('restaurar',async()=>{
    detener();e=fichas[muestra.i];modo='botanica';sku='planta.'+e.id
-   ;({pose,semilla,maceta,corte,cepellon}=muestra)
-   marcas=structuredClone(muestra.sintomas);panel();await cargar()
+   ;({cultivar,pose,semilla,maceta,corte,cepellon}=muestra)
+   cosechas.set(clave(),muestra.retiros);marcas=structuredClone(muestra.sintomas);panel();await cargar()
    txt('aviso','Se recuperó SH-'+semilla+' con sus marcas.')
   })
  }
@@ -145,6 +165,25 @@ function panel(){
  if($('probarTodo'))click('probarTodo',()=>galeria('combinar'))
  if($('verContactos'))click('verContactos',()=>galeria('manos'))
  function cambio(id,val,fn){if($(id)){$(id).value=val;$(id).onchange=event=>fn(event.target.value)}}
+ cambio('cultivar',cultivar,x=>{cultivar=+x;panel();cargar()})
+ if($('cosecha')){
+  $('cosecha').disabled=retirados()>=acciones[e.i][2]
+  $('reponer').disabled=!retirados()
+  click('cosecha',()=>{
+   detener();pose=e.i===6?8:e.i===4?7.2:7
+   if(e.i===2)corte=true
+   cosechas.set(clave(),retirados()+1)
+   panel();cargar()
+   txt('aviso',e.i===6?'Se retiró un sector del disco maduro.':'Ensayo en madurez. Reponer restaura el ejemplar.')
+  })
+  click('reponer',()=>{detener();cosechas.delete(clave());panel();cargar()})
+ }
+ if($('acceso'))click('acceso',()=>producto('semilla.'+e.id+'.temporada'))
+ if($('anverso')){
+  for(let id of ['anverso','reverso'])click(id,()=>{auto=false;on('giro',false);atras=id==='reverso';vista.direccion(...posicion());sucio=true})
+  click('linea',()=>producto(sku.replace(/(temporada|seleccion)$/,o.linea==='temporada'?'seleccion':'temporada')))
+  click('planta',()=>elegir(fichas.findIndex(a=>a.id===o.especie)))
+ }
  cambio('lod',detalle,x=>{detalle=+x;cargar(false)})
  cambio('sintoma',enfermedad,x=>{enfermedad=+x;girar=enfermedad===0;panel();cargar()})
  cambio('grado',nivel,x=>{nivel=+x;actualizarEtapa();cargar()})
@@ -162,7 +201,7 @@ function panel(){
   if(!salud){
    on('extraer',cepellon)
    click('extraer',()=>{cepellon=!cepellon;corte=false;pose=Math.max(3,pose);panel();cargar()})
-   click('variar',()=>{semilla++;marcas=[];txt('aviso','');cargar()})
+   click('variar',()=>{semilla++;marcas=[];panel();txt('aviso','');cargar()})
   }
  }
  if(gesto){
@@ -173,7 +212,7 @@ function panel(){
   click('volver',()=>galeria())
   if($('separar')){on('separar',separar);click('separar',()=>{separar=!separar;panel();cargar()})}
  }
- const tramos=esPlanta()?['Semilla','Raíz','Brote','Pan','Cajón','Venta','Producción','Madurez','Final']:gesto?['Inicio','Contacto','Salida']:o.familia==='Maceteros'?['Vacío','Probar mi planta']:['Inicial','En uso']
+ const tramos=esPlanta()?['Semilla','Raíz','Brote','Pan','Cajón','Venta','Producción','Madurez','Final']:obj&&o.familia==='Sobres'?['Cerrado','Abierto']:gesto?['Inicio','Contacto','Salida']:o.familia==='Maceteros'?['Vacío','Probar mi planta']:['Inicial','En uso']
  $('fases').innerHTML=tramos.map((k,i)=>'<button data-p="'+(gesto?[0,3.2,8][i]:8*i/(tramos.length-1))+'">'+k+'</button>').join('')
  for(let b of $('fases').children)b.onclick=()=>salud&&+b.dataset.p<4?elegir(e.i,'botanica',+b.dataset.p):cambiarPose(+b.dataset.p)
  $('tiempo').min=salud?4:0
@@ -183,7 +222,7 @@ function panel(){
 function actualizarEtapa(){
  const p=Math.round(pose)
  $('tiempo').value=pose
- txt('fase',esPlanta()?etapas[p]:modo==='gestos'?pose<3.2?'Aproximar':pose<6.5?'Contacto':'Retirar':pose>6.4?'En uso':'Modelo vacío')
+ txt('fase',esPlanta()?etapas[p]:modo==='gestos'?pose<3.2?'Aproximar':pose<6.5?'Contacto':'Retirar':sku.startsWith('semilla.')?(pose===0?'Sobre cerrado':pose>=7.99?'Sobre abierto':'Rasgando el sello'):pose>6.4?'En uso':'Modelo vacío')
  if(modo==='botanica'){
   txt('sub',p<3?'De semilla a brote':p===8?e.salida:p>5?e.madurez:'El plantín')
   txt('descripcion',p<3?e.semilla:e.adulta)
@@ -202,7 +241,7 @@ async function cambiarPose(t,manual=true){
  else await cargar()
 }
 async function producto(s){
- detener();sku=s;modo='catalogo';separar=false;estado=pose=0
+ detener();atras=false;sku=s;modo='catalogo';separar=false;estado=pose=0
  if(s.startsWith('planta.'))return elegir(fichas.findIndex(x=>s==='planta.'+x.id))
  panel();await cargar()
 }
@@ -260,7 +299,7 @@ function galeria(tipo='catalogo'){
 for(let a of fichas){
  const b=document.createElement('button')
  b.id='especie'+a.i;b.title=a.nombre
- b.innerHTML='<img alt="" src="'+fotos['planta.'+a.id]+'"><span><b>'+['Lechuga','Tagete francés','Papa TPS','Tomate cherry','Echeveria','Lavanda'][a.i]+'</b><small>'+a.latin+'</small></span>'
+ b.innerHTML='<img alt="" src="'+fotos['planta.'+a.id]+'"><span><b>'+['Lechuga','Tagete francés','Papa TPS','Tomate cherry','Echeveria','Lavanda','Girasol'][a.i]+'</b><small>'+a.latin+'</small></span>'
  b.onclick=()=>elegir(a.i,modo==='catalogo'?'botanica':modo,esPlanta()?pose:7)
  $('especies').append(b)
 }
@@ -336,14 +375,14 @@ async function animar(ms){
   ultimo=ms
   if(play&&!parado){
    if(sesion){
-    sesion.avanzar(dt)
+    sesion.avanzar(dt*ritmo)
     const a=sesion.estado
     pose=a.fase*8;actualizarEtapa()
     await ejemplar.mostrar(a.fase,a.flujo,a.retirada)
     if(a.retirada>=1||a.fase>=1){numeros();play=false;txt('play','Reproducir');if(a.cancelado)txt('aviso',a.recibo?.ok?'Detenido tras confirmar.':'Gesto cancelado.')}
     sucio=true
    }else{
-    await cambiarPose(Math.min(8,pose+dt*.45),false)
+    await cambiarPose(Math.min(8,pose+dt*ritmo*(sku.startsWith("semilla.")?3.8:.45)),false)
     if(pose>=8){play=false;txt('play','Reproducir')}
    }
   }
@@ -361,6 +400,7 @@ async function inicio(){
  if(porSku.has(init)&&fotos[porSku.get(init).sku])await producto(porSku.get(init).sku)
  else await elegir()
  requestAnimationFrame(animar)
- if(__PRUEBAS__)window.banco={vista,elegir,producto,cargar,cambiarPose,get actual(){return ejemplar},arte,opciones,visor,medir}
+ if(__PRUEBAS__)window.banco={clips,montarClip,anguloClip,fotografia,ficha,fichas,macetas,favoritos,direcciones,vista,elegir,producto,cargar,cambiarPose,get actual(){return ejemplar},arte,opciones,visor,medir}
 }
 inicio()
+}

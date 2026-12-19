@@ -18,7 +18,7 @@ for(let e of fichas){
  let base={especie:e.id,referencias:['Diseño §07 y §23',e.fuente,e.referencia],color:e.color}
  alta('planta.'+e.id,e.nombre,'Botánica','07',[e.porte,e.porte,e.porte],'tejido vivo',{...base,estados:etapas,presupuesto:260000,presupuestoTriangulos:260000,animaciones:['abrazar','enmacetar','girar','cosechar','aislar','tratar','entregar'],pendiente:'Aprobar silueta, fenología y síntomas con dirección de arte'})
  alta('grano.'+e.id,e.nombre+' · grano','Semillas','07',e.mm.map(x=>x/1000),'tegumento',{...base,animaciones:['pellizcar'],estados:['seca','fisura']})
- for(let linea of ['temporada','seleccion'])alta('semilla.'+e.id+'.'+linea,e.nombre+' · '+(linea==='temporada'?'Temporada':'Selección'),'Sobres','07',[.094,.141,.008],'papel impreso',{...base,linea,animaciones:['sobre','pellizcar'],estados:['cerrado','abierto','usado']})
+ for(let linea of ['temporada','seleccion'])alta('semilla.'+e.id+'.'+linea,e.nombre+' · '+(linea==='temporada'?'Temporada':'Selección'),'Sobres','07',[.08,.11,.012],'papel impreso',{...base,linea,animaciones:['sobre','pellizcar'],estados:['cerrado','abierto','usado']})
 }
 // Se despeja el radio interno del tronco de cono, dejando holgura al borde.
 export function perfil(tipo,ml){

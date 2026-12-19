@@ -1,0 +1,582 @@
+[
+ {
+  "i": 6,
+  "j": 0,
+  "id": "spinacia_oleracea",
+  "nombre": "Espinaca",
+  "latin": "Spinacia oleracea",
+  "clave": "F002",
+  "grupo": "Hojas",
+  "normal": "Lámina lisa",
+  "variante": "Hoja abullonada",
+  "h": 3.2,
+  "mm": [
+   3.2,
+   2.8,
+   2.6
+  ],
+  "color": 3765311,
+  "otro": 2643519,
+  "semilla": "Fruto seco anguloso de cubierta dura. Dos cotiledones largos y estrechos.",
+  "adulta": "Las hojas nacen en roseta. El limbo triangular tiene dos lóbulos en la base y un pecíolo largo.",
+  "flor": "La vara supera la roseta. Las flores verdosas se agrupan en las axilas.",
+  "suelo": "Sol suave, suelo fresco y aireado. El calor acelera el espigado.",
+  "riesgo": "Minadores y pulgones",
+  "producto": "hoja",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/spinacia-oleracea/",
+   "https://extension.psu.edu/growing-spinach-a-cool-season-vegetable"
+  ]
+ },
+ {
+  "i": 7,
+  "j": 1,
+  "id": "brassica_oleracea",
+  "nombre": "Repollo",
+  "latin": "Brassica oleracea",
+  "clave": "F004",
+  "grupo": "Hojas",
+  "normal": "Verde compacto",
+  "variante": "Morado",
+  "h": 2.1,
+  "mm": [
+   2.1,
+   1.9,
+   1.8
+  ],
+  "color": 8628825,
+  "otro": 7026791,
+  "semilla": "Semilla parda redonda con una pequeña cicatriz. Los cotiledones tienen una muesca.",
+  "adulta": "Las hojas exteriores se abren mientras las interiores se curvan y forman la cabeza. Las nervaduras nacen en un eje grueso.",
+  "flor": "Tras el frío, un eje floral rompe el centro. Cuatro pétalos amarillos preceden a las silicuas.",
+  "suelo": "Suelo fértil, luz abundante y humedad uniforme durante el cierre.",
+  "riesgo": "Orugas y pulgón de la col",
+  "producto": "cabeza",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/brassica-oleracea-cabbage-group/",
+   "https://es.extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-cabbage"
+  ]
+ },
+ {
+  "i": 8,
+  "j": 2,
+  "id": "eruca_vesicaria",
+  "nombre": "Rúcula",
+  "latin": "Eruca vesicaria",
+  "clave": "F006",
+  "grupo": "Hojas",
+  "normal": "Cultivada",
+  "variante": "Lóbulo fino",
+  "h": 1.9,
+  "mm": [
+   1.9,
+   1.4,
+   1.2
+  ],
+  "color": 6784298,
+  "otro": 4548387,
+  "semilla": "Semilla oval pardo clara de superficie fina. Cotiledones anchos y redondeados.",
+  "adulta": "Una nervadura clara une lóbulos irregulares y una punta más ancha. Las hojas exteriores se arquean.",
+  "flor": "Los pétalos crema tienen venas moradas. Las silicuas se orientan hacia arriba.",
+  "suelo": "Tiempo fresco. Regar al pie antes de que el sustrato se seque por completo.",
+  "riesgo": "Pulguillas y orugas",
+  "producto": "hoja",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/eruca-vesicaria/common-name/rugulas/",
+   "https://hort.extension.wisc.edu/articles/arugula/"
+  ]
+ },
+ {
+  "i": 9,
+  "j": 3,
+  "id": "cichorium_intybus",
+  "nombre": "Radicchio",
+  "latin": "Cichorium intybus",
+  "clave": "F011",
+  "grupo": "Hojas",
+  "normal": "Rojo redondo",
+  "variante": "Rojo alargado",
+  "h": 3.0,
+  "mm": [
+   3.0,
+   1.25,
+   1.05
+  ],
+  "color": 9514062,
+  "otro": 7741501,
+  "semilla": "Fruto seco acanalado con una corona corta de escamas.",
+  "adulta": "Las hojas externas conservan el verde. El interior se cierra en torno a costillas blancas que contrastan con el vino.",
+  "flor": "Un tallo ramificado sostiene capítulos de lígulas azules. El color de las hojas no determina el de la flor.",
+  "suelo": "Exterior fresco, luz de mañana y humedad constante sin encharcar.",
+  "riesgo": "Babosas y pulgones",
+  "producto": "cogollo",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/cichorium-intybus/",
+   "https://extension.usu.edu/yardandgarden/research/chicory-in-the-garden.pdf#page=4"
+  ]
+ },
+ {
+  "i": 10,
+  "j": 4,
+  "id": "cichorium_endivia",
+  "nombre": "Escarola",
+  "latin": "Cichorium endivia",
+  "clave": "F012",
+  "grupo": "Hojas",
+  "normal": "Ancha",
+  "variante": "Crespa",
+  "h": 3.0,
+  "mm": [
+   3.0,
+   1.3,
+   1.05
+  ],
+  "color": 7509051,
+  "otro": 9876288,
+  "semilla": "Unidad alargada de sección angular y pequeñas costillas claras.",
+  "adulta": "La mata se abre en abanico, con margen ondulado o muy dividido. El centro protegido es más claro.",
+  "flor": "Capítulos azul liláceo aparecen en las ramas. Al secarse quedan frutos estriados.",
+  "suelo": "Suelo rico y fresco. Mantener el crecimiento sin sequías prolongadas.",
+  "riesgo": "Pulgones y babosas",
+  "producto": "hoja",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/cichorium-endivia/common-name/endive/",
+   "https://extension.usu.edu/vegetableguide/leafy-greens/varieties"
+  ]
+ },
+ {
+  "i": 11,
+  "j": 5,
+  "id": "coriandrum_sativum",
+  "nombre": "Cilantro",
+  "latin": "Coriandrum sativum",
+  "clave": "F007",
+  "grupo": "Hierbas y pencas",
+  "normal": "De hoja",
+  "variante": "Hoja fina",
+  "h": 4.1,
+  "mm": [
+   4.1,
+   3.7,
+   3.7
+  ],
+  "color": 5212981,
+  "otro": 4289335,
+  "semilla": "El fruto globoso y estriado contiene dos mitades. Los cotiledones son estrechos.",
+  "adulta": "Los primeros folíolos tienen lóbulos redondeados. En la vara floral aparecen divisiones mucho más finas.",
+  "flor": "Umbelas blancas o rosadas cuajan en frutos esféricos que pasan de verde a paja.",
+  "suelo": "Siembra directa con buena luz. El calor y la falta de agua favorecen la floración temprana.",
+  "riesgo": "Pulgones y manchas foliares",
+  "producto": "ramita",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/coriandrum-sativum/common-name/cilantro/",
+   "https://extension.umd.edu/resource/cilantrocoriander"
+  ]
+ },
+ {
+  "i": 12,
+  "j": 6,
+  "id": "petroselinum_crispum",
+  "nombre": "Perejil",
+  "latin": "Petroselinum crispum",
+  "clave": "F008",
+  "grupo": "Hierbas y pencas",
+  "normal": "Liso",
+  "variante": "Crespo",
+  "h": 3.0,
+  "mm": [
+   3.0,
+   1.5,
+   1.2
+  ],
+  "color": 4158763,
+  "otro": 3039286,
+  "semilla": "Mericarpo estrecho de costillas longitudinales. La emergencia puede ser lenta.",
+  "adulta": "Pecíolos finos levantan hojas divididas en segmentos dentados. La forma crespa pliega los extremos.",
+  "flor": "Al segundo ciclo, umbelas pequeñas verde amarillentas aparecen sobre la mata.",
+  "suelo": "Suelo profundo y fresco. Mantener húmeda la siembra sin formar costra.",
+  "riesgo": "Minadores y pulgones",
+  "producto": "ramita",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/petroselinum-crispum/common-name/curly-leaved-parsley/",
+   "https://hort.extension.wisc.edu/articles/parsley-petroselinum-crispum/"
+  ]
+ },
+ {
+  "i": 13,
+  "j": 7,
+  "id": "apium_graveolens",
+  "nombre": "Apio",
+  "latin": "Apium graveolens",
+  "clave": "F009",
+  "grupo": "Hierbas y pencas",
+  "normal": "Verde Pascal",
+  "variante": "Dorado",
+  "h": 1.5,
+  "mm": [
+   1.5,
+   0.9,
+   0.75
+  ],
+  "color": 7249220,
+  "otro": 11582294,
+  "semilla": "Fruto diminuto surcado. Las plántulas comienzan con hojas simples.",
+  "adulta": "Las pencas son pecíolos acanalados, no tallos. Se ensanchan en la base y sostienen folíolos dentados.",
+  "flor": "Ejes altos y ramificados soportan umbelas pequeñas de flores blancas.",
+  "suelo": "Almácigo luminoso y humedad constante. Evitar interrupciones del riego durante el engorde.",
+  "riesgo": "Minadores y septoriosis",
+  "producto": "penca",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/apium-graveolens/common-name/wild-celery/",
+   "https://www.ucanr.edu/site/uc-marin-master-gardeners/document/celery"
+  ]
+ },
+ {
+  "i": 14,
+  "j": 8,
+  "id": "ocimum_basilicum",
+  "nombre": "Albahaca",
+  "latin": "Ocimum basilicum",
+  "clave": "F038",
+  "grupo": "Hierbas y pencas",
+  "normal": "Genovesa",
+  "variante": "Morada",
+  "h": 2.1,
+  "mm": [
+   2.1,
+   1.35,
+   1.15
+  ],
+  "color": 4752185,
+  "otro": 6763609,
+  "semilla": "Núcula negra ovoide. Los cotiledones anchos preceden a las hojas opuestas.",
+  "adulta": "El tallo ramificado produce pares de hojas que giran un cuarto de vuelta en cada nudo. La punta es flexible.",
+  "flor": "Las flores bilabiadas se abren por pisos, de abajo hacia arriba. Los cálices secos retienen las núculas.",
+  "suelo": "Maceta cálida, buena luz, resguardo del frío y ventilación entre plantas.",
+  "riesgo": "Mosca blanca y mildiu",
+  "producto": "brote",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/ocimum-basilicum/",
+   "https://extension.umn.edu/garden-and-home/yard-and-garden/yard-and-garden-problems/growing-basil"
+  ]
+ },
+ {
+  "i": 15,
+  "j": 9,
+  "id": "allium_fistulosum",
+  "nombre": "Cebollín",
+  "latin": "Allium fistulosum",
+  "clave": "F010",
+  "grupo": "Cebollas y puerros",
+  "normal": "Blanco",
+  "variante": "Base roja",
+  "h": 3.0,
+  "mm": [
+   3.0,
+   2.25,
+   1.75
+  ],
+  "color": 4620381,
+  "otro": 7419459,
+  "semilla": "Semilla negra angulosa. Del suelo surge un único cotiledón doblado en arco.",
+  "adulta": "Hojas huecas y erectas nacen de varias bases cilíndricas. No forma el bulbo redondo de la cebolla.",
+  "flor": "Una vara hueca sostiene una esfera de flores blanquecinas y luego cápsulas secas.",
+  "suelo": "Suelo fresco y drenante con buena luz. Dejar espacio para los macollos.",
+  "riesgo": "Trips y roya",
+  "producto": "macollo",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/26473/allium-fistulosum/details",
+   "https://ucanr.edu/site/uc-master-gardeners-santa-clara-county/green-bunching-onions"
+  ]
+ },
+ {
+  "i": 16,
+  "j": 10,
+  "id": "allium_cepa",
+  "nombre": "Cebolla",
+  "latin": "Allium cepa",
+  "clave": "F017",
+  "grupo": "Cebollas y puerros",
+  "normal": "Valenciana",
+  "variante": "Morada",
+  "h": 3.4,
+  "mm": [
+   3.4,
+   2.35,
+   1.95
+  ],
+  "color": 13011518,
+  "otro": 9122140,
+  "semilla": "Semilla negra arrugada con caras planas. La cubierta puede quedar en el extremo del arco.",
+  "adulta": "Las bases foliares almacenan reservas en capas. El cuello pierde firmeza cuando el bulbo termina de madurar.",
+  "flor": "Tras el reposo y el frío, se eleva una vara con una umbela redonda de flores claras.",
+  "suelo": "Sol y suelo suelto. La formación del bulbo depende de las horas de luz y de la variedad.",
+  "riesgo": "Trips y mildiu",
+  "producto": "bulbo",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/allium-cepa/",
+   "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-onions"
+  ]
+ },
+ {
+  "i": 17,
+  "j": 11,
+  "id": "allium_ampeloprasum",
+  "nombre": "Puerro",
+  "latin": "Allium ampeloprasum",
+  "clave": "F018",
+  "grupo": "Cebollas y puerros",
+  "normal": "Fuste largo",
+  "variante": "Fuste grueso",
+  "h": 3.2,
+  "mm": [
+   3.2,
+   2.4,
+   1.9
+  ],
+  "color": 5669223,
+  "otro": 3760988,
+  "semilla": "Grano negro irregular. La primera hoja emerge plegada y se endereza.",
+  "adulta": "Las vainas superpuestas forman el fuste blanco. Las hojas planas se alternan en un mismo plano.",
+  "flor": "El escapo termina en una gran umbela esférica blanca o lila. Las flores dejan cápsulas.",
+  "suelo": "Suelo profundo y fresco. Aporcar gradualmente sin tapar el centro.",
+  "riesgo": "Trips y roya",
+  "producto": "fuste",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/allium-ampeloprasum/",
+   "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-leeks"
+  ]
+ },
+ {
+  "i": 18,
+  "j": 12,
+  "id": "capsicum_annuum",
+  "nombre": "Ají cristal",
+  "latin": "Capsicum annuum",
+  "clave": "F031",
+  "grupo": "Frutos",
+  "normal": "Cristal",
+  "variante": "Cacho de cabra",
+  "h": 4.5,
+  "mm": [
+   4.5,
+   4.0,
+   0.9
+  ],
+  "color": 14891804,
+  "otro": 12132632,
+  "semilla": "Semilla discoidal marfil, ligeramente arriñonada y con un borde más grueso.",
+  "adulta": "En las bifurcaciones nacen flores blancas. Los frutos colgantes, angostos y agudos pasan de verde claro a rojo.",
+  "flor": "La corola cae y el cáliz permanece unido al fruto. El color cambia en cada fruto según su edad.",
+  "suelo": "Almácigo cálido. Trasplantar con sol, suelo drenante y sin riesgo de helada.",
+  "riesgo": "Trips y mosca blanca",
+  "producto": "ají",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/capsicum-annuum/",
+   "https://biblioteca.inia.cl/server/api/core/bitstreams/3554942a-79f7-4cdc-a455-92e60671664a/content#page=8"
+  ]
+ },
+ {
+  "i": 19,
+  "j": 13,
+  "id": "capsicum_baccatum",
+  "nombre": "Ají amarillo",
+  "latin": "Capsicum baccatum",
+  "clave": "F032",
+  "grupo": "Frutos",
+  "normal": "Amarillo largo",
+  "variante": "Lágrima naranja",
+  "h": 4.2,
+  "mm": [
+   4.2,
+   3.8,
+   1.0
+  ],
+  "color": 16093977,
+  "otro": 15755026,
+  "semilla": "Disco crema con una pequeña hendidura lateral y testa mate.",
+  "adulta": "Ramas abiertas, hojas puntiagudas y frutos alargados o en forma de lágrima. Maduran a naranja intenso.",
+  "flor": "Las flores blancas presentan manchas amarillo verdosas cerca de la garganta. Hay botones y frutos a la vez.",
+  "suelo": "Luz abundante y estación cálida prolongada. Sostener las ramas cargadas.",
+  "riesgo": "Arañita y pulgones",
+  "producto": "ají",
+  "fuentes": [
+   "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A814733-1",
+   "https://repositorio.inia.gob.pe/bitstream/20.500.12955/88/3/Libreros-Catalogos_de_ajies.pdf#page=17"
+  ]
+ },
+ {
+  "i": 20,
+  "j": 14,
+  "id": "capsicum_pubescens",
+  "nombre": "Rocoto",
+  "latin": "Capsicum pubescens",
+  "clave": "F033",
+  "grupo": "Frutos",
+  "normal": "Rojo",
+  "variante": "Amarillo",
+  "h": 5.1,
+  "mm": [
+   5.1,
+   4.4,
+   1.25
+  ],
+  "color": 12197914,
+  "otro": 15968798,
+  "semilla": "Semilla gruesa, arrugada y casi negra. Se distingue de las semillas claras de los otros ajíes.",
+  "adulta": "Las hojas presentan vellosidad corta. El fruto es carnoso y ancho, con hombros redondeados.",
+  "flor": "La flor violeta contrasta con el follaje y el cáliz verde persiste durante la maduración.",
+  "suelo": "Ambiente luminoso y templado, sin calor extremo. Mantener humedad regular y proteger de heladas.",
+  "riesgo": "Mosca blanca y ácaros",
+  "producto": "rocoto",
+  "fuentes": [
+   "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A814839-1",
+   "https://repositorio.inia.gob.pe/server/api/core/bitstreams/32215bd8-2ddf-4b84-ab5e-e26e39d65d19/content#page=13"
+  ]
+ },
+ {
+  "i": 21,
+  "j": 15,
+  "id": "solanum_melongena",
+  "nombre": "Berenjena",
+  "latin": "Solanum melongena",
+  "clave": "F034",
+  "grupo": "Frutos",
+  "normal": "Violeta oval",
+  "variante": "Blanca larga",
+  "h": 3.5,
+  "mm": [
+   3.5,
+   3.0,
+   0.9
+  ],
+  "color": 5252445,
+  "otro": 15330258,
+  "semilla": "Semilla aplanada beige con borde suavemente redondeado.",
+  "adulta": "Hojas grandes y lobuladas. El cáliz verde en forma de estrella abraza el extremo superior del fruto pesado.",
+  "flor": "Pétalos lila rodean un cono de anteras amarillas. La cosecha comercial suele preceder a la madurez de la semilla.",
+  "suelo": "Ambiente cálido, pleno sol y riego profundo. Prever soporte cuando aumenta el peso del fruto.",
+  "riesgo": "Pulguillas y mosca blanca",
+  "producto": "berenjena",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/solanum-melongena/",
+   "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-eggplant"
+  ]
+ },
+ {
+  "i": 22,
+  "j": 16,
+  "id": "phaseolus_vulgaris",
+  "nombre": "Poroto",
+  "latin": "Phaseolus vulgaris",
+  "clave": "F049",
+  "grupo": "Legumbres",
+  "normal": "Verde arbustivo",
+  "variante": "Vaina morada",
+  "h": 13.0,
+  "mm": [
+   13.0,
+   8.0,
+   5.3
+  ],
+  "color": 5868854,
+  "otro": 6565726,
+  "semilla": "Semilla arriñonada con hilio largo. Los cotiledones se elevan por encima del suelo.",
+  "adulta": "Tras dos hojas simples aparecen hojas de tres folíolos. Las vainas largas cuelgan de pedicelos finos.",
+  "flor": "La flor tiene estandarte, alas y quilla. Los granos dibujan relieves dentro de la vaina.",
+  "suelo": "Suelo tibio y drenante. Mantener humedad regular al florecer sin mojar el follaje.",
+  "riesgo": "Pulgón y arañita",
+  "producto": "vaina",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/phaseolus-vulgaris/common-name/bush-bean/",
+   "https://hgic.clemson.edu/factsheet/bush-pole-type-snap-beans/"
+  ]
+ },
+ {
+  "i": 23,
+  "j": 17,
+  "id": "pisum_sativum",
+  "nombre": "Arveja",
+  "latin": "Pisum sativum",
+  "clave": "F050",
+  "grupo": "Legumbres",
+  "normal": "De grano",
+  "variante": "Tirabeque",
+  "h": 8.6,
+  "mm": [
+   8.6,
+   8.2,
+   7.8
+  ],
+  "color": 6920252,
+  "otro": 9089607,
+  "semilla": "Semilla casi esférica. Los cotiledones quedan bajo tierra durante la emergencia.",
+  "adulta": "Folíolos pareados, estípulas anchas y zarcillos que se curvan hacia el tutor. Vainas hinchadas o planas.",
+  "flor": "Las flores blancas dan paso a vainas laterales. El tirabeque se muestra en cosecha temprana.",
+  "suelo": "Tiempo fresco, soporte vertical y suelo húmedo con drenaje libre.",
+  "riesgo": "Oídio y pulgón",
+  "producto": "vaina",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/lathyrus-oleraceus/common-name/pea/",
+   "https://extension.psu.edu/a-gardeners-guide-to-peas"
+  ]
+ },
+ {
+  "i": 24,
+  "j": 18,
+  "id": "vicia_faba",
+  "nombre": "Haba",
+  "latin": "Vicia faba",
+  "clave": "F051",
+  "grupo": "Legumbres",
+  "normal": "Grano grande",
+  "variante": "Vaina corta",
+  "h": 23.0,
+  "mm": [
+   23.0,
+   16.0,
+   8.0
+  ],
+  "color": 6783802,
+  "otro": 7968584,
+  "semilla": "Semilla grande y aplanada con hilio oscuro lateral. Las reservas permanecen bajo el suelo.",
+  "adulta": "Tallos robustos y erguidos sostienen folíolos anchos emparejados. Las vainas gruesas nacen cerca de los nudos.",
+  "flor": "Flores blancas con manchas oscuras en las alas. El fruto se inclina a medida que gana peso.",
+  "suelo": "Exterior fresco y luminoso. Evitar que el suelo se seque al formar vainas.",
+  "riesgo": "Pulgón negro y mancha chocolate",
+  "producto": "vaina",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/vicia-faba/common-name/faba-bean/",
+   "https://www.rhs.org.uk/vegetables/broad-beans/grow-your-own"
+  ]
+ },
+ {
+  "i": 25,
+  "j": 19,
+  "id": "glycine_max",
+  "nombre": "Soya",
+  "latin": "Glycine max",
+  "clave": "F054",
+  "grupo": "Legumbres",
+  "normal": "Edamame",
+  "variante": "Grano negro",
+  "h": 8.2,
+  "mm": [
+   8.2,
+   7.3,
+   6.5
+  ],
+  "color": 7968307,
+  "otro": 7309623,
+  "semilla": "Semilla redondeada con hilio visible. Los cotiledones emergen y se vuelven verdes.",
+  "adulta": "Tallo con pelos cortos, hojas trifoliadas y grupos de vainas pequeñas y vellosas, próximas al tallo.",
+  "flor": "Flores pequeñas blancas o lilas. El edamame se cosecha verde, antes del secado de las vainas.",
+  "suelo": "Pleno sol y suelo tibio. Regar de forma uniforme durante el llenado de las vainas.",
+  "riesgo": "Chinches y arañita",
+  "producto": "vaina",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/glycine-max/",
+   "https://plantfinder.mobot.org/PlantFinderDetails.aspx?basic=soy+bean&isprofile=1&taxonid=280548"
+  ]
+ }
+]

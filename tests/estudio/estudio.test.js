@@ -23,7 +23,7 @@ test('Cobertura de registros, códigos comerciales y capturas',()=>{
  }
  for(let [a,b] of Object.entries(equivalencias))assert.equal(porSku.get(a).sku,b)
  for(let k of [casos.visual.sku,casos.maceta,casos.ejemplos[0].payload.renglones[0].sku])assert.ok(porSku.has(k))
- assert.equal(manifiesto.filter(o=>o.familia==='Sobres').length,12)
+ assert.equal(fichas.length,7);assert.equal(manifiesto.filter(o=>o.familia==='Sobres').length,14)
  for(let e of fichas){
   const s='planta.'+e.id
   assert.equal(leer('vueltas')[s].flat().length,54)
@@ -149,7 +149,7 @@ test('Cambiar de variante durante una carga no instala el resultado obsoleto',as
 })
 test('Hoja de combinaciones y contactos',()=>{
  let {plantas,gestos}=leer('combinaciones')
- assert.equal(Object.values(plantas).flat().length,102)
+ assert.equal(Object.values(plantas).flat().length,119)
  for(let c of clips)assert.equal(gestos[c.id].length,6)
  for(let x of Object.values(plantas))assert.equal(x.length,fichas.length)
 })

@@ -1,6 +1,38 @@
 # Segunda Hoja · Estudio de Invernadero
 
-Banco de revisión 02B de María Paz y Diego. Parte de `e9cd4d04853fdbd521a316201f45347113e7e000`, la base común de 02A y 02C. El estudio se abre de manera independiente y no avanza la campaña.
+Banco de revisión de María Paz y Diego. En el archivo del juego usa **B** desde el recorrido, o el botón **Banco botánico**. **Esc** cierra el panel y reanuda el local. El visor también funciona como documento independiente.
+
+## 233 plantas
+
+El buscador reúne 226 fichas. Pulsa **7 iniciales** para visitar la primera colección, con sus macetas, síntomas y gestos. **Catálogo** permite regresar. El banco se carga al abrirlo. Los ensayos y las muestras guardadas no modifican existencias, pedidos ni cultivos de la partida.
+
+| Colección incorporada | Códigos | Qué comprobar |
+| --- | --- | --- |
+| Árboles y arbustos frutales | F071–F090 | Examinar la semilla, el carozo o la nuez por separado del plantín de vivero. |
+| Jardín y trepadoras | O024–O043 | Girar la planta para ver brotes, pedúnculos e inserción de las hojas. |
+| Bulbos y flora de Chile | O044–O063 | Alternar el suelo y acercarse al arranque de las raíces. |
+| Plantas de interior | O076–O095 | Comparar la posición de las hojas nuevas y la forma de las maduras. |
+| Crasas y agaves | X022–X041 | Revisar el solapamiento de hojas y la salida de hijuelos. En X033, partir de la semilla. |
+
+En **Ciclo completo**, arrastra el control de edad. **Ver raíz** acerca el órgano subterráneo. **Sin suelo** permite inspeccionar su unión con el tallo. Para comparar las bases redondeadas del cebollín y el puerro busca F010 y F018. Cambia la variante y vuelve al inicio. En **Sobres y etiquetas**, revisa ambos diseños, el dorso y el perfil. Los sobres son de papel con volumen, sellos y pliegues. Las unidades de vivero llevan marbete.
+
+La edad está comprimida y las medidas son aproximaciones para modelado. Cada ficha parte del material de propagación que se representa en el juego. Las vistas de semillas de frutales sirven para inspección y no sustituyen el plantín en la animación. En **Referencias y escala** se pueden consultar las fuentes de cada ficha.
+
+## Pruebas reproducibles
+
+Con las dependencias instaladas y Chromium de Playwright disponible, ejecutar desde la raíz. Si se usa un ejecutable local, indicar su ruta en las variables de entorno BROWSER y CHROMIUM.
+
+```sh
+npm run build
+node build.js --test
+node --test tests/core.test.js tests/estudio/*.test.js tests/manos/*.test.js
+node tests/estudio/bancoJuego.js
+node tests/estudio/verificar.js
+node tests/estudio/doscientas.js
+node tests/estudio/vitrina.js
+```
+
+La prueba de integración entra desde el local, cambia de colección, vuelve al recorrido y abre el mesón. La [medición geométrica](../../tests/estudio/doscientas/geometria.json) recorre dos lotes de cien especies en doce edades, dos variantes y tres niveles de detalle. Comprueba que las uniones registradas caigan sobre los segmentos dibujados. La inspección artística de las siluetas y el comportamiento en cada GPU se revisan por separado. La prueba de vitrina recorre 904 combinaciones de diseño y variante en las 226 fichas.
 
 ![Echeveria en Pliegue](../../assets/estudio/capturas/roseta.jpg)
 
@@ -12,11 +44,13 @@ Con Node 22.12 o posterior y las dependencias de la raíz instaladas, ejecutar d
 node src/estudio/build.js
 ```
 
-Abrir `assets/estudio/Estudio_02B.html` en Chrome o Edge con WebGL 2. El archivo incluye Three, las texturas y las fotos. Funciona desde el disco y se puede copiar solo. El compilado es un producto local que Git ignora. En una copia nueva instalar primero con `npm ci` o `npm ci --offline` si existe la caché. Se verificó con Node 24.24.0.
+Abrir `assets/estudio/Segunda_Hoja_233.html` en Chrome o Edge con WebGL 2. El archivo incluye Three, las texturas y las fotos. Funciona desde el disco y se puede copiar solo. El compilado es un producto local que Git ignora. En una copia nueva instalar primero con `npm ci` o `npm ci --offline` si existe la caché. Se verificó con Node 24.24.0.
 
-Para ir directo a una pieza, añadir su SKU a la dirección local al abrir el archivo, por ejemplo `Estudio_02B.html#macetero.basalto.1000ml`, `Estudio_02B.html#grano.echeveria_elegans` o `Estudio_02B.html#planta.solanum_tuberosum_tps`. También se aceptan los alias comerciales del manifiesto.
+Para ir directo a una pieza, añadir su SKU a la dirección local al abrir el archivo, por ejemplo `Segunda_Hoja_233.html#macetero.basalto.1000ml`, `Segunda_Hoja_233.html#grano.echeveria_elegans` o `Segunda_Hoja_233.html#planta.solanum_tuberosum_tps`. También se aceptan los alias comerciales del manifiesto.
 
-## Recorrido de cinco minutos
+## Recorrido de cinco minutos por las siete iniciales
+
+Abre **7 iniciales** para seguir las instrucciones de esta sección. Los recuentos de objetos del manifiesto 02B corresponden a esa colección original.
 
 1. Seleccionar **Tomate cherry** y tocar **Semilla**. Acercarse con la rueda. Arrastrar con el botón izquierdo para girar, con el derecho para desplazar. La regla cambia en milímetros, centímetros o metros. El aumento es el zoom respecto del encuadre inicial de la cámara. La escala física del modelo permanece fija.
 2. Avanzar despacio por la fisura y la radícula. En **Vistas por etapa**, abrir una miniatura inferior o cenital. En **Papa TPS**, activar **Ver raíces** al madurar y avanzar a **Final** para levantar los tubérculos. Las poses de referencia solo mueven la presentación.

@@ -1,0 +1,602 @@
+[
+ {
+  "clave": "O024",
+  "normal": "Violeta",
+  "variante": "Rosa vivo",
+  "mm": [
+   63,
+   4,
+   4
+  ],
+  "color": 7680726,
+  "otro": 15945872,
+  "verde": 7433776,
+  "porte": [
+   140,
+   189,
+   7,
+   44,
+   16,
+   22
+  ],
+  "semilla": "Esqueje de 63 mm con hojas en los nudos superiores.",
+  "adulta": "Pares de hojas recortadas flanquean las guías rastreras.",
+  "flor": "Corimbos de flores tubulares de cinco lóbulos y ojo claro.",
+  "producto": "Inflorescencia",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/354300/glandularia-%C3%97-hybrida/details"
+  ]
+ },
+ {
+  "clave": "O025",
+  "normal": "Mandarina",
+  "variante": "Rosa y limón",
+  "mm": [
+   89,
+   5,
+   5
+  ],
+  "color": 16408613,
+  "otro": 15485069,
+  "verde": 5406513,
+  "porte": [
+   353,
+   165,
+   6,
+   69,
+   27,
+   21
+  ],
+  "semilla": "Esqueje de 89 mm con hojas en los nudos superiores.",
+  "adulta": "Pares opuestos con textura rugosa y borde dentado.",
+  "flor": "Las flores amarillas del centro cambian de tono al envejecer.",
+  "producto": "Inflorescencia",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/lantana-camara/common-name/common-lantana/"
+  ]
+ },
+ {
+  "clave": "O026",
+  "normal": "Carmesí",
+  "variante": "Albaricoque",
+  "mm": [
+   112,
+   6,
+   6
+  ],
+  "color": 15406381,
+  "otro": 16753513,
+  "verde": 3500848,
+  "porte": [
+   511,
+   188,
+   5,
+   96,
+   39,
+   72
+  ],
+  "semilla": "Esqueje de 112 mm con hojas en los nudos superiores.",
+  "adulta": "Láminas alternas de ápice agudo y grandes dientes laterales.",
+  "flor": "Cinco pétalos abiertos dejan ver la larga columna estaminal.",
+  "producto": "Flor",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/hibiscus-rosa-sinensis/"
+  ]
+ },
+ {
+  "clave": "O027",
+  "normal": "Magenta",
+  "variante": "Marfil",
+  "mm": [
+   122,
+   5,
+   5
+  ],
+  "color": 14887578,
+  "otro": 16774106,
+  "verde": 3635526,
+  "porte": [
+   596,
+   218,
+   6,
+   70,
+   30,
+   42
+  ],
+  "semilla": "Esqueje de 122 mm con hojas en los nudos superiores.",
+  "adulta": "Guías arqueadas con espinas en los nudos y hojas alternas enteras.",
+  "flor": "Las flores crema tubulares se agrupan de tres en tres con brácteas de color.",
+  "producto": "Inflorescencia",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/bougainvillea-glabra/"
+  ]
+ },
+ {
+  "clave": "O028",
+  "normal": "Nieve",
+  "variante": "Morada",
+  "mm": [
+   72,
+   4,
+   4
+  ],
+  "color": 16775656,
+  "otro": 11163082,
+  "verde": 4354881,
+  "porte": [
+   263,
+   141,
+   8,
+   61,
+   15,
+   38
+  ],
+  "semilla": "Esqueje de 72 mm con hojas en los nudos superiores.",
+  "adulta": "Las hojas alargadas muestran dientes espaciados hacia la punta.",
+  "flor": "Lígulas alrededor de un disco de color azul violáceo.",
+  "producto": "Capítulo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/46928/osteospermum-ecklonis/details"
+  ]
+ },
+ {
+  "clave": "O029",
+  "normal": "Naranja",
+  "variante": "Amarillo solar",
+  "mm": [
+   29,
+   5,
+   5
+  ],
+  "color": 16746273,
+  "otro": 16767781,
+  "verde": 5863242,
+  "porte": [
+   160,
+   93,
+   7,
+   122,
+   13,
+   47
+  ],
+  "semilla": "Porción basal de roseta con sus hojas externas.",
+  "adulta": "Hojas largas que nacen en la corona y abren una roseta baja.",
+  "flor": "El anillo oscuro marca la base de las lígulas.",
+  "producto": "Capítulo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/gazania-rigens/"
+  ]
+ },
+ {
+  "clave": "O030",
+  "normal": "Blanco",
+  "variante": "Rosa pastel",
+  "mm": [
+   74,
+   4,
+   4
+  ],
+  "color": 16776694,
+  "otro": 16754621,
+  "verde": 4752482,
+  "porte": [
+   312,
+   172,
+   9,
+   63,
+   23,
+   30
+  ],
+  "semilla": "Esqueje de 74 mm con hojas en los nudos superiores.",
+  "adulta": "Láminas recortadas en segmentos finos sobre ramas abiertas.",
+  "flor": "Capítulos de lígulas claras y disco amarillo.",
+  "producto": "Capítulo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/1531/argyranthemum-frutescens/details"
+  ]
+ },
+ {
+  "clave": "O031",
+  "normal": "Crema",
+  "variante": "Malva",
+  "mm": [
+   96,
+   5,
+   5
+  ],
+  "color": 16774334,
+  "otro": 12609715,
+  "verde": 5076529,
+  "porte": [
+   338,
+   143,
+   6,
+   71,
+   25,
+   42
+  ],
+  "semilla": "Esqueje de 96 mm con hojas en los nudos superiores.",
+  "adulta": "Hojas alternas con lóbulos y márgenes dentados.",
+  "flor": "Numerosas lígulas incurvadas cierran el centro en forma de pompón.",
+  "producto": "Capítulo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/chrysanthemum-x-morifolium/common-name/chrysanthemum/"
+  ]
+ },
+ {
+  "clave": "O032",
+  "normal": "Rosa antiguo",
+  "variante": "Bermellón",
+  "mm": [
+   125,
+   6,
+   6
+  ],
+  "color": 16609429,
+  "otro": 14229796,
+  "verde": 3763251,
+  "porte": [
+   526,
+   205,
+   5,
+   102,
+   15,
+   48
+  ],
+  "semilla": "Esqueje de 125 mm con hojas en los nudos superiores.",
+  "adulta": "Folíolos dentados en un raquis impar y aguijones curvos en la rama.",
+  "flor": "Los pétalos interiores se repliegan en espiral en torno al botón.",
+  "producto": "Flor",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/rosa-chinensis/common-name/china-rose/"
+  ]
+ },
+ {
+  "clave": "O033",
+  "normal": "Blanco",
+  "variante": "Botón rosado",
+  "mm": [
+   112,
+   4,
+   4
+  ],
+  "color": 16776695,
+  "otro": 16773883,
+  "verde": 4618807,
+  "porte": [
+   558,
+   214,
+   5,
+   114,
+   11,
+   19
+  ],
+  "semilla": "Esqueje de 112 mm con hojas en los nudos superiores.",
+  "adulta": "Hojas opuestas compuestas con un folíolo terminal más grande.",
+  "flor": "Estrellas blancas unidas por un tubo fino.",
+  "producto": "Inflorescencia",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/jasminum-officinale/"
+  ]
+ },
+ {
+  "clave": "O034",
+  "normal": "Blanco",
+  "variante": "Crema",
+  "mm": [
+   96,
+   4,
+   4
+  ],
+  "color": 16777215,
+  "otro": 16773560,
+  "verde": 2316598,
+  "porte": [
+   478,
+   190,
+   6,
+   63,
+   19,
+   17
+  ],
+  "semilla": "Esqueje de 96 mm con hojas en los nudos superiores.",
+  "adulta": "Los pares de hojas coriáceas nacen en ángulo recto respecto del par anterior.",
+  "flor": "Las cinco palas se curvan en el mismo sentido al abrir.",
+  "producto": "Inflorescencia",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/trachelospermum-jasminoides/"
+  ]
+ },
+ {
+  "clave": "O035",
+  "normal": "Lila",
+  "variante": "Blanca",
+  "mm": [
+   151,
+   7,
+   7
+  ],
+  "color": 10783206,
+  "otro": 16513791,
+  "verde": 5473845,
+  "porte": [
+   722,
+   311,
+   5,
+   176,
+   15,
+   146
+  ],
+  "semilla": "Tramo de guía leñosa con yema lateral y hoja compuesta.",
+  "adulta": "Tallos volubles con hojas compuestas de folíolos opuestos y uno terminal.",
+  "flor": "Racimos colgantes de flores con estandarte y alas.",
+  "producto": "Inflorescencia",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/wisteria-sinensis/"
+  ]
+ },
+ {
+  "clave": "O036",
+  "normal": "Miel",
+  "variante": "Rosada",
+  "mm": [
+   123,
+   5,
+   5
+  ],
+  "color": 16768915,
+  "otro": 15692946,
+  "verde": 5931586,
+  "porte": [
+   506,
+   182,
+   5,
+   65,
+   24,
+   50
+  ],
+  "semilla": "Esqueje de 123 mm con hojas en los nudos superiores.",
+  "adulta": "Dos hojas ovales por nudo en una guía arqueada.",
+  "flor": "Las corolas se alargan en tubos y los estambres sobresalen.",
+  "producto": "Inflorescencia",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/lonicera-periclymenum/common-name/honeysuckle/"
+  ]
+ },
+ {
+  "clave": "O037",
+  "normal": "Coral",
+  "variante": "Fucsia",
+  "mm": [
+   68,
+   6,
+   6
+  ],
+  "color": 16736591,
+  "otro": 14751093,
+  "verde": 3830328,
+  "porte": [
+   191,
+   122,
+   7,
+   59,
+   19,
+   25
+  ],
+  "semilla": "Tallo tierno con nudos engrosados y una hoja joven.",
+  "adulta": "Tallos carnosos con hojas puntiagudas de borde crenado.",
+  "flor": "Corola plana de pétalos desiguales con un espolón curvo posterior.",
+  "producto": "Flor",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/impatiens-walleriana/"
+  ]
+ },
+ {
+  "clave": "O038",
+  "normal": "Rosa",
+  "variante": "Azul",
+  "mm": [
+   129,
+   8,
+   8
+  ],
+  "color": 15828400,
+  "otro": 6653164,
+  "verde": 4420914,
+  "porte": [
+   426,
+   190,
+   5,
+   134,
+   62,
+   86
+  ],
+  "semilla": "Segmento de tallo verde con un par de hojas jóvenes.",
+  "adulta": "Pares de láminas muy anchas con nervios destacados que llegan a los dientes.",
+  "flor": "Las flores marginales muestran sépalos grandes. El color depende del cultivar y la disponibilidad de aluminio.",
+  "producto": "Inflorescencia",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/hydrangea-macrophylla/"
+  ]
+ },
+ {
+  "clave": "O039",
+  "normal": "Rojo y violeta",
+  "variante": "Rosado pálido",
+  "mm": [
+   112,
+   4,
+   4
+  ],
+  "color": 15669062,
+  "otro": 15838143,
+  "verde": 4220731,
+  "porte": [
+   459,
+   227,
+   6,
+   48,
+   14,
+   33
+  ],
+  "semilla": "Guía rojiza de pequeño diámetro con un par de hojas.",
+  "adulta": "Hojas opuestas o de a tres en nudos de ramas delgadas y arqueadas.",
+  "flor": "Flores axilares pendientes, con sépalos reflejos y estambres largos.",
+  "producto": "Flor",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/fuchsia-magellanica/"
+  ]
+ },
+ {
+  "clave": "O040",
+  "normal": "Rosada",
+  "variante": "Escarlata",
+  "mm": [
+   114,
+   6,
+   6
+  ],
+  "color": 16749741,
+  "otro": 14160935,
+  "verde": 2381880,
+  "porte": [
+   472,
+   188,
+   5,
+   87,
+   28,
+   55
+  ],
+  "semilla": "Esqueje de 114 mm con hojas en los nudos superiores.",
+  "adulta": "Hojas coriáceas, alternas, finamente aserradas y de verde intenso.",
+  "flor": "Pétalos anchos imbricados en torno a estambres dorados.",
+  "producto": "Flor",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/camellia-japonica/"
+  ]
+ },
+ {
+  "clave": "O041",
+  "normal": "Fucsia",
+  "variante": "Salmón",
+  "mm": [
+   76,
+   5,
+   5
+  ],
+  "color": 14227304,
+  "otro": 16750460,
+  "verde": 4880951,
+  "porte": [
+   279,
+   149,
+   6,
+   48,
+   15,
+   34
+  ],
+  "semilla": "Esqueje de 76 mm con hojas en los nudos superiores.",
+  "adulta": "Hojas pequeñas dispuestas muy juntas cerca de los ápices.",
+  "flor": "Corolas en embudo con moteado sobre el lóbulo superior.",
+  "producto": "Inflorescencia",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/15682/rhododendron-simsii-ea/details"
+  ]
+ },
+ {
+  "clave": "O042",
+  "normal": "Marfil",
+  "variante": "Crema",
+  "mm": [
+   96,
+   5,
+   5
+  ],
+  "color": 16776693,
+  "otro": 16774351,
+  "verde": 2578743,
+  "porte": [
+   388,
+   155,
+   5,
+   94,
+   33,
+   49
+  ],
+  "semilla": "Esqueje de 96 mm con hojas en los nudos superiores.",
+  "adulta": "Pares de hojas verde oscuro, enteras, con nervadura marcada.",
+  "flor": "La espiral blanca toma tonos crema al envejecer.",
+  "producto": "Flor",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/gardenia-jasminoides/"
+  ]
+ },
+ {
+  "clave": "O043",
+  "normal": "Lila",
+  "variante": "Violeta",
+  "mm": [
+   135,
+   7,
+   7
+  ],
+  "color": 10909660,
+  "otro": 8537803,
+  "verde": 2777154,
+  "porte": [
+   489,
+   204,
+   5,
+   129,
+   27,
+   32
+  ],
+  "semilla": "Esqueje de 135 mm con hojas en los nudos superiores.",
+  "adulta": "Láminas alargadas y enteras que se agrupan en los extremos de las ramas.",
+  "flor": "Las corolas acampanadas con manchas se reúnen en racimos terminales.",
+  "producto": "Inflorescencia",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/rhododendron-ponticum/"
+  ]
+ }
+]

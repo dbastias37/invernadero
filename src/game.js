@@ -1,3 +1,4 @@
+import {instalarBanco} from './banco.js'
 import {instalarMeson} from './meson.js'
 import {T} from './art.js'
 import {makeBuilding} from './building.js'
@@ -22,6 +23,7 @@ function start(){
  scene.updateMatrixWorld(true)
  const ctrl=controls(canvas,scene,camera,building,objects,clock)
  const meson=instalarMeson(renderer,ctrl,objects)
+ const banco=instalarBanco(ctrl,meson,canvas)
  const due=createFrameLimiter()
  let last=0,acc=0
  function draw(){
@@ -35,6 +37,7 @@ function start(){
  function frame(now){
   requestAnimationFrame(frame)
   if(__TEST__&&window.lab.paused){last=now;return}
+  if(banco.abierto){last=now;acc=0;return}
   if(!due(now,60))return
   const delta=last?(now-last)/1000:0;last=now
   if(meson.dibujar(now)){acc=0;return}

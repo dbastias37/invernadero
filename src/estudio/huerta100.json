@@ -1,0 +1,422 @@
+[
+ {
+  "clave": "F035",
+  "normal": "Verde",
+  "variante": "Morado",
+  "mm": [
+   2.4,
+   1.9,
+   0.6
+  ],
+  "color": 9288503,
+  "otro": 7351924,
+  "semilla": "Disco crema aplanado y dos primeras hojas estrechas.",
+  "adulta": "Mata bifurcada de hojas ovadas, ligeramente dentadas.",
+  "flor": "Corola amarilla con manchas oscuras. La baya llena la envoltura de cinco sépalos.",
+  "producto": "Tomatillo con cáliz",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/physalis-philadelphica/common-name/husk-tomato/"
+  ]
+ },
+ {
+  "clave": "F036",
+  "normal": "Ámbar",
+  "variante": "Oro pálido",
+  "mm": [
+   2.0,
+   1.5,
+   0.6
+  ],
+  "color": 15832859,
+  "otro": 16171844,
+  "semilla": "Semilla amarillenta en disco irregular.",
+  "adulta": "Mata alta de hojas anchas y blandas, de base acorazonada.",
+  "flor": "Flor amarilla con garganta oscura. El farol se seca alrededor de la baya anaranjada.",
+  "producto": "Uchuva con farol",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/87740/physalis-peruviana-f/details"
+  ]
+ },
+ {
+  "clave": "F037",
+  "normal": "Verde estriada",
+  "variante": "Borgoña",
+  "mm": [
+   5.0,
+   4.6,
+   4.0
+  ],
+  "color": 5739582,
+  "otro": 9120067,
+  "semilla": "Semilla globosa de testa gris y dos cotiledones redondeados.",
+  "adulta": "Eje erecto y hojas palmeadas de lóbulos profundos.",
+  "flor": "Flor crema con garganta granate que deja una cápsula erguida. Cosechar tierna.",
+  "producto": "Cápsula acanalada",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/71839/abelmoschus-esculentus/details"
+  ]
+ },
+ {
+  "clave": "F039",
+  "normal": "Grano amarillo",
+  "variante": "Grano blanco",
+  "mm": [
+   10.0,
+   8.0,
+   5.0
+  ],
+  "color": 15841066,
+  "otro": 16773563,
+  "semilla": "Grano achatado con punta basal. Una primera hoja sale de la vaina protectora.",
+  "adulta": "Caña con hojas largas alternas en dos filas y raíces de sostén.",
+  "flor": "Panoja masculina en el extremo. Las sedas de la mazorca lateral oscurecen con la edad.",
+  "producto": "Choclo con chalas",
+  "raiz": "fasciculada",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://www.depts.ttu.edu/plantresources/Pages/directories/landscape-info-sheets/edible-info/Zea-mays.php"
+  ]
+ },
+ {
+  "clave": "F040",
+  "normal": "Dorada",
+  "variante": "Roja",
+  "mm": [
+   2.0,
+   2.0,
+   1.1
+  ],
+  "color": 15055192,
+  "otro": 11087176,
+  "semilla": "Grano lenticular pequeño con borde definido y cotiledones finos.",
+  "adulta": "Tallo angular de hojas romboidales dentadas.",
+  "flor": "Grupos compactos de flores pequeñas en una panoja erguida que cambia de tono.",
+  "producto": "Panoja con granos",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/140062/chenopodium-quinoa/details"
+  ]
+ },
+ {
+  "clave": "F041",
+  "normal": "Cola granate",
+  "variante": "Cola lima",
+  "mm": [
+   1.3,
+   1.2,
+   0.8
+  ],
+  "color": 11020104,
+  "otro": 11454806,
+  "semilla": "Semilla brillante de contorno redondeado y plántula de tallo fino.",
+  "adulta": "Hojas ovales y nervios destacados sobre un tallo erguido.",
+  "flor": "Grupos florales densos en cordones largos que se arquean por su peso.",
+  "producto": "Panoja colgante",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/amaranthus-caudatus/common-name/foxtail-amaranth/"
+  ]
+ },
+ {
+  "clave": "F042",
+  "normal": "Verde largo",
+  "variante": "Encurtido corto",
+  "mm": [
+   10.0,
+   4.0,
+   1.4
+  ],
+  "color": 3303211,
+  "otro": 7510339,
+  "semilla": "Semilla marfil estrecha y plana. Dos cotiledones anchos.",
+  "adulta": "Guía con zarcillos y hojas angulosas sobre pecíolos largos.",
+  "flor": "Flor amarilla. La femenina lleva un ovario alargado que se expande tras el cuaje.",
+  "producto": "Pepino",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/105568/cucumis-sativus/details"
+  ]
+ },
+ {
+  "clave": "F043",
+  "normal": "Reticulado",
+  "variante": "Amarillo liso",
+  "mm": [
+   9.0,
+   4.0,
+   1.6
+  ],
+  "color": 12558698,
+  "otro": 15909179,
+  "semilla": "Óvalo plano crema de punta estrecha.",
+  "adulta": "Guía rastrera y hojas redondeadas de margen ondulado.",
+  "flor": "Flores amarillas. El fruto se apoya en el suelo y la corteza se distingue al madurar.",
+  "producto": "Melón",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/105565/cucumis-melo/details"
+  ]
+ },
+ {
+  "clave": "F044",
+  "normal": "Listada larga",
+  "variante": "Redonda oscura",
+  "mm": [
+   11.0,
+   7.0,
+   2.4
+  ],
+  "color": 6722362,
+  "otro": 3234353,
+  "semilla": "Semilla oscura, oval y achatada.",
+  "adulta": "Tallos rastreros con zarcillos y hojas de lóbulos hendidos.",
+  "flor": "Flores amarillas en las axilas. El fruto desarrolla bandas de distinto verde.",
+  "producto": "Sandía",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/citrullus-lanatus/"
+  ]
+ },
+ {
+  "clave": "F045",
+  "normal": "Italiano verde",
+  "variante": "Italiano amarillo",
+  "mm": [
+   14.0,
+   8.0,
+   2.4
+  ],
+  "color": 4158766,
+  "otro": 16368685,
+  "semilla": "Semilla pálida con reborde y dos cotiledones carnosos.",
+  "adulta": "Mata compacta de entrenudos cortos y hojas grandes profundamente recortadas.",
+  "flor": "Flor amarilla grande en el extremo del ovario. Se cosecha antes de endurecerse.",
+  "producto": "Zapallo italiano",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://gardeningsolutions.ifas.ufl.edu/mastergardener/resources/plantid/vegetables/squash-zucchini/"
+  ]
+ },
+ {
+  "clave": "F046",
+  "normal": "Naranja acostillado",
+  "variante": "Verde grisáceo",
+  "mm": [
+   19.0,
+   11.0,
+   3.5
+  ],
+  "color": 14513446,
+  "otro": 6455928,
+  "semilla": "Semilla grande y gruesa con margen claro.",
+  "adulta": "Guía vigorosa y hojas redondeadas con pecíolos robustos.",
+  "flor": "Flor amarilla grande, pedúnculo corchoso y fruto ancho con costillas.",
+  "producto": "Zapallo camote",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://climbers.lsa.umich.edu/cucurbita-maxima/"
+  ]
+ },
+ {
+  "clave": "F047",
+  "normal": "Cuello largo",
+  "variante": "Cuello corto",
+  "mm": [
+   13.0,
+   7.0,
+   2.0
+  ],
+  "color": 14460007,
+  "otro": 15056258,
+  "semilla": "Semilla oval, beige de borde algo más oscuro.",
+  "adulta": "Guía de hojas de cinco lóbulos enlazada por zarcillos.",
+  "flor": "Flor amarilla y pedúnculo anguloso. La base engorda mientras el cuello conserva su perfil estrecho.",
+  "producto": "Zapallo butternut",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/cucurbita-moschata/common-name/butternut-squash/"
+  ]
+ },
+ {
+  "clave": "F048",
+  "normal": "Doble vientre",
+  "variante": "Cuello extendido",
+  "mm": [
+   16.0,
+   8.0,
+   3.0
+  ],
+  "color": 9481038,
+  "otro": 11848067,
+  "semilla": "Semilla de costados marcados y cubierta beige gruesa.",
+  "adulta": "Guía larga de hojas anchas y base acorazonada.",
+  "flor": "Flor blanca. El fruto se estrecha entre dos abultamientos y palidece al secar.",
+  "producto": "Calabaza de peregrino",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/159502/lagenaria-siceraria/details"
+  ]
+ },
+ {
+  "clave": "F052",
+  "normal": "Kabuli",
+  "variante": "Desi",
+  "mm": [
+   9.0,
+   8.0,
+   7.0
+  ],
+  "color": 14533522,
+  "otro": 11042887,
+  "semilla": "Semilla de pico marcado. Los cotiledones quedan bajo tierra.",
+  "adulta": "Mata ramificada con hojas de numerosos folíolos y uno terminal.",
+  "flor": "Flor papilionada y vaina corta inflada con uno o dos granos.",
+  "producto": "Vaina de garbanzo",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/157692/cicer-arietinum/details/"
+  ]
+ },
+ {
+  "clave": "F053",
+  "normal": "Verde grande",
+  "variante": "Parda pequeña",
+  "mm": [
+   5.0,
+   5.0,
+   2.2
+  ],
+  "color": 11973754,
+  "otro": 10780504,
+  "semilla": "Grano aplanado en forma de lente. Los cotiledones quedan enterrados.",
+  "adulta": "Tallos delgados con pares de folíolos y zarcillos terminales.",
+  "flor": "Pequeñas flores claras seguidas de vainas planas y cortas.",
+  "producto": "Vaina de lenteja",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/105588/lens-culinaris/details"
+  ]
+ },
+ {
+  "clave": "F055",
+  "normal": "Rosado",
+  "variante": "Flor blanca",
+  "mm": [
+   65.0,
+   38.0,
+   28.0
+  ],
+  "color": 5604919,
+  "otro": 6851131,
+  "semilla": "División con tallo corto y dos pares iniciales de hojas.",
+  "adulta": "Planta de brotes inclinados y hojas opuestas pequeñas y ovaladas.",
+  "flor": "Grupos terminales compactos de flores blancas o rosadas sobre brácteas.",
+  "producto": "Ramita de orégano",
+  "raiz": "adventicia",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/11923/origanum-vulgare/details"
+  ]
+ },
+ {
+  "clave": "F056",
+  "normal": "Compacto",
+  "variante": "Rastrero",
+  "mm": [
+   40.0,
+   25.0,
+   20.0
+  ],
+  "color": 5796432,
+  "otro": 7901268,
+  "semilla": "Ramita enraizada con base semileñosa y hojas diminutas.",
+  "adulta": "Tallos delgados y bajos con hojas pequeñas de borde enrollado.",
+  "flor": "Grupos pequeños de corolas rosadas o pálidas cerca del extremo.",
+  "producto": "Ramita de tomillo",
+  "raiz": "adventicia",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/18213/thymus-vulgaris/details"
+  ]
+ },
+ {
+  "clave": "F057",
+  "normal": "Vertical azul",
+  "variante": "Postrado claro",
+  "mm": [
+   88.0,
+   42.0,
+   36.0
+  ],
+  "color": 3496513,
+  "otro": 5404508,
+  "semilla": "Esqueje enraizado de tallo firme y hojas lineales.",
+  "adulta": "Ramificación leñosa con pares de hojas estrechas de envés blanquecino.",
+  "flor": "Flores de dos labios azuladas o blanquecinas junto a las hojas.",
+  "producto": "Ramita de romero",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/384211/salvia-rosmarinus-ro/details"
+  ]
+ },
+ {
+  "clave": "F058",
+  "normal": "Verde grisácea",
+  "variante": "Púrpura",
+  "mm": [
+   82.0,
+   70.0,
+   53.0
+  ],
+  "color": 8888448,
+  "otro": 7820143,
+  "semilla": "División con hojas opuestas y tallo basal corto.",
+  "adulta": "Hojas alargadas y rugosas con nervios hundidos y superficie afelpada.",
+  "flor": "Espiga de flores lilas bilabiadas en verticilos separados.",
+  "producto": "Ramita de salvia",
+  "raiz": "adventicia",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/16356/salvia-officinalis/details"
+  ]
+ },
+ {
+  "clave": "F059",
+  "normal": "Verde",
+  "variante": "Hoja rizada",
+  "mm": [
+   71.0,
+   54.0,
+   42.0
+  ],
+  "color": 4231736,
+  "otro": 6464308,
+  "semilla": "Fragmento de estolón con brote erecto y hojas opuestas.",
+  "adulta": "Follaje verde de margen aserrado y nuevos brotes a ras del suelo.",
+  "flor": "Espigas terminales de flores pequeñas de tono lila pálido.",
+  "producto": "Ramita de menta",
+  "raiz": "adventicia",
+  "inicio": "Estolón",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/11055/mentha-spicata/details"
+  ]
+ }
+]

@@ -1,0 +1,422 @@
+[
+ {
+  "clave": "O003",
+  "normal": "Naranja",
+  "variante": "Amarilla",
+  "color": 15559433,
+  "otro": 15974166,
+  "mm": [
+   9.0,
+   2.2,
+   1.8
+  ],
+  "semilla": "Fruto seco curvado y rugoso.",
+  "adulta": "Hojas oblongas repartidas sobre tallos ramificados.",
+  "flor": "Lígulas en dos coronas alrededor del disco.",
+  "producto": "capítulo",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/calendula-officinalis/"
+  ]
+ },
+ {
+  "clave": "O004",
+  "normal": "Fucsia",
+  "variante": "Coral",
+  "color": 13967986,
+  "otro": 16736317,
+  "mm": [
+   8.0,
+   3.1,
+   1.0
+  ],
+  "semilla": "Unidad plana y apuntada de tono pardo.",
+  "adulta": "Hojas opuestas sin pecíolo y tallos firmes.",
+  "flor": "Pisos de lígulas junto a un centro dorado.",
+  "producto": "capítulo",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/zinnia-elegans/"
+  ]
+ },
+ {
+  "clave": "O005",
+  "normal": "Rosa",
+  "variante": "Blanco",
+  "color": 16422077,
+  "otro": 16774636,
+  "mm": [
+   10.0,
+   1.2,
+   1.0
+  ],
+  "semilla": "Fruto oscuro y lineal de extremos finos.",
+  "adulta": "Hojas muy divididas en segmentos casi filiformes.",
+  "flor": "Ocho lígulas anchas rodean el disco amarillo.",
+  "producto": "capítulo",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/cosmos-bipinnatus/"
+  ]
+ },
+ {
+  "clave": "O006",
+  "normal": "Violeta",
+  "variante": "Rosa",
+  "color": 9841609,
+  "otro": 15877265,
+  "mm": [
+   0.7,
+   0.6,
+   0.5
+  ],
+  "semilla": "Semilla globosa muy pequeña.",
+  "adulta": "Mata extendida de hojas ovaladas.",
+  "flor": "Cinco lóbulos continuos alrededor de una garganta oscura.",
+  "producto": "flor",
+  "raiz": "fasciculada",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/petunia-x-hybrida/"
+  ]
+ },
+ {
+  "clave": "O007",
+  "normal": "Lila",
+  "variante": "Amarillo",
+  "color": 11635691,
+  "otro": 16764210,
+  "mm": [
+   2.0,
+   1.2,
+   1.0
+  ],
+  "semilla": "Semilla clara de contorno ovoide.",
+  "adulta": "Mata baja con hojas de borde ondulado.",
+  "flor": "Cinco pétalos superpuestos con manchas oscuras centrales.",
+  "producto": "flor",
+  "raiz": "fasciculada",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/viola-x-wittrockiana/"
+  ]
+ },
+ {
+  "clave": "O008",
+  "normal": "Rosa",
+  "variante": "Marfil",
+  "color": 15156606,
+  "otro": 16773836,
+  "mm": [
+   0.8,
+   0.6,
+   0.5
+  ],
+  "semilla": "Semilla pequeña, rugosa y oscura.",
+  "adulta": "Tallos erguidos con hojas lanceoladas.",
+  "flor": "Las flores bilabiadas abren desde la base hacia el ápice.",
+  "producto": "racimo",
+  "raiz": "fasciculada",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/antirrhinum-majus/"
+  ]
+ },
+ {
+  "clave": "O009",
+  "normal": "Naranja",
+  "variante": "Escarlata",
+  "color": 16740884,
+  "otro": 14626852,
+  "mm": [
+   10.0,
+   9.0,
+   8.0
+  ],
+  "semilla": "Fruto segmentado de cubierta surcada.",
+  "adulta": "Los pecíolos sostienen hojas redondas de nervios radiados.",
+  "flor": "La flor muestra un espolón dirigido hacia atrás.",
+  "producto": "flor",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/tropaeolum-majus/"
+  ]
+ },
+ {
+  "clave": "O010",
+  "normal": "Malva",
+  "variante": "Blanco",
+  "color": 11629519,
+  "otro": 16775919,
+  "mm": [
+   2.5,
+   2.0,
+   0.6
+  ],
+  "semilla": "Semilla parda y aplanada.",
+  "adulta": "Hojas estrechas verde grisáceas en tallos verticales.",
+  "flor": "Flores de cuatro pétalos en racimos.",
+  "producto": "racimo",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/matthiola-incana/"
+  ]
+ },
+ {
+  "clave": "O011",
+  "normal": "Carmesí",
+  "variante": "Melocotón",
+  "color": 13637689,
+  "otro": 16752768,
+  "mm": [
+   3.0,
+   2.1,
+   0.8
+  ],
+  "semilla": "Semilla negra, aplanada e irregular.",
+  "adulta": "Hojas lineales glaucas y nudos visibles.",
+  "flor": "Capas de pétalos de borde recortado.",
+  "producto": "flor doble",
+  "raiz": "fasciculada",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/dianthus-caryophyllus/"
+  ]
+ },
+ {
+  "clave": "O012",
+  "normal": "Rosa",
+  "variante": "Marfil",
+  "color": 15892908,
+  "otro": 16773340,
+  "mm": [
+   2.3,
+   1.5,
+   0.7
+  ],
+  "semilla": "Semilla oscura y comprimida.",
+  "adulta": "Hojas finas opuestas en tallos bajos.",
+  "flor": "Cinco pétalos dentados rodean un ojo carmín.",
+  "producto": "flor",
+  "raiz": "fasciculada",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/dianthus-chinensis/"
+  ]
+ },
+ {
+  "clave": "O013",
+  "normal": "Roja",
+  "variante": "Rosada",
+  "color": 15082020,
+  "otro": 15628443,
+  "mm": [
+   0.9,
+   0.7,
+   0.6
+  ],
+  "semilla": "Semilla gris azulada en forma de riñón.",
+  "adulta": "Hojas divididas y botones inclinados.",
+  "flor": "Cuatro pétalos de pliegues finos con base oscura.",
+  "producto": "flor",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/papaver-rhoeas/"
+  ]
+ },
+ {
+  "clave": "O014",
+  "normal": "Naranja",
+  "variante": "Crema",
+  "color": 16745746,
+  "otro": 16773821,
+  "mm": [
+   1.6,
+   1.5,
+   1.4
+  ],
+  "semilla": "Semilla globosa de tono oscuro.",
+  "adulta": "Follaje verde azulado en segmentos finos.",
+  "flor": "Los cuatro pétalos forman una copa erguida.",
+  "producto": "flor",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/eschscholzia-californica/"
+  ]
+ },
+ {
+  "clave": "O015",
+  "normal": "Blanco",
+  "variante": "Lila",
+  "color": 16776949,
+  "otro": 13013728,
+  "mm": [
+   1.4,
+   1.1,
+   0.6
+  ],
+  "semilla": "Semilla clara y pequeña.",
+  "adulta": "Tallos bajos, extendidos y de hojas finas.",
+  "flor": "Racimos compactos de flores diminutas con cuatro pétalos.",
+  "producto": "racimo",
+  "raiz": "fasciculada",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/lobularia-maritima/"
+  ]
+ },
+ {
+  "clave": "O016",
+  "normal": "Azul",
+  "variante": "Rosado",
+  "color": 4276708,
+  "otro": 15699644,
+  "mm": [
+   4.1,
+   1.8,
+   1.4
+  ],
+  "semilla": "Fruto seco con una corona de cerdas cortas.",
+  "adulta": "Tallos esbeltos con hojas angostas de tono gris verdoso.",
+  "flor": "Flores externas de bordes divididos y disco oscuro.",
+  "producto": "capítulo",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/centaurea-cyanus/"
+  ]
+ },
+ {
+  "clave": "O017",
+  "normal": "Rosa",
+  "variante": "Púrpura",
+  "color": 16480684,
+  "otro": 8993454,
+  "mm": [
+   6.0,
+   5.0,
+   5.0
+  ],
+  "semilla": "Semilla redondeada parda.",
+  "adulta": "Tallo trepador con pares de folíolos y zarcillos terminales.",
+  "flor": "El estandarte domina sobre las alas y quilla.",
+  "producto": "racimo",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/lathyrus-odoratus/"
+  ]
+ },
+ {
+  "clave": "O018",
+  "normal": "Rojo",
+  "variante": "Amarillo",
+  "color": 13373762,
+  "otro": 16429857,
+  "mm": [
+   1.3,
+   1.2,
+   0.7
+  ],
+  "semilla": "Semilla oscura de aspecto lenticular.",
+  "adulta": "Hojas puntiagudas sobre tallos ascendentes.",
+  "flor": "La forma crestada desarrolla pliegues en abanico.",
+  "producto": "cresta floral",
+  "raiz": "fasciculada",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/celosia-argentea/"
+  ]
+ },
+ {
+  "clave": "O019",
+  "normal": "Violeta",
+  "variante": "Rosa",
+  "color": 9979607,
+  "otro": 15370934,
+  "mm": [
+   2.5,
+   0.8,
+   0.8
+  ],
+  "semilla": "Semilla alargada de tono pardo claro.",
+  "adulta": "Hojas lobuladas en roseta y tallos florales alados.",
+  "flor": "Cálices de color persistente en ramificaciones abiertas.",
+  "producto": "ramilla floral",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/limonium-sinuatum/"
+  ]
+ },
+ {
+  "clave": "O020",
+  "normal": "Oro",
+  "variante": "Frambuesa",
+  "color": 16754720,
+  "otro": 15084128,
+  "mm": [
+   3.5,
+   0.9,
+   0.8
+  ],
+  "semilla": "Fruto seco fino con cerdas en el extremo.",
+  "adulta": "Hojas lanceoladas sobre tallos erguidos.",
+  "flor": "Varias capas de brácteas puntiagudas rodean el disco.",
+  "producto": "capítulo",
+  "raiz": "fasciculada",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/xerochrysum-bracteatum/"
+  ]
+ },
+ {
+  "clave": "O022",
+  "normal": "Escarlata",
+  "variante": "Salmón",
+  "color": 14755374,
+  "otro": 16749166,
+  "mm": [
+   75.0,
+   7.0,
+   7.0
+  ],
+  "semilla": "Esqueje con dos hojas redondeadas.",
+  "adulta": "Hojas lobuladas con una banda parda circular.",
+  "flor": "Flores agrupadas en falsas umbelas sobre pedúnculos altos.",
+  "producto": "inflorescencia",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/pelargonium-x-hybridum/"
+  ]
+ },
+ {
+  "clave": "O023",
+  "normal": "Rosa",
+  "variante": "Blanco",
+  "color": 14693507,
+  "otro": 16774127,
+  "mm": [
+   70.0,
+   6.0,
+   6.0
+  ],
+  "semilla": "Esqueje con dos hojas angulosas.",
+  "adulta": "Guías colgantes con hojas peltadas de cinco lóbulos.",
+  "flor": "Flores con dos pétalos superiores marcados en grupos abiertos.",
+  "producto": "inflorescencia",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/pelargonium-peltatum/"
+  ]
+ }
+]

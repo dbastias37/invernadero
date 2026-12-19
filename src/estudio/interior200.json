@@ -1,0 +1,422 @@
+[
+ {
+  "clave": "O076",
+  "normal": "Verde selva",
+  "variante": "Sectores crema",
+  "color": 2253628,
+  "otro": 3697983,
+  "mm": [
+   148,
+   94,
+   71
+  ],
+  "inicio": "Esqueje",
+  "raiz": "adventicia",
+  "semilla": "El nudo del esqueje conserva una yema lateral y el arranque de una raíz aérea.",
+  "adulta": "Hojas jóvenes enteras. Las nuevas láminas maduras se despliegan con perforaciones y cortes marginales.",
+  "flor": "En el estudio se sigue el despliegue foliar. La floración es infrecuente en interior.",
+  "producto": "Hoja de muestra",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/"
+  ]
+ },
+ {
+  "clave": "O077",
+  "normal": "Péndulo",
+  "variante": "Margen marfil",
+  "color": 4157745,
+  "otro": 5605443,
+  "mm": [
+   160,
+   54,
+   51
+  ],
+  "inicio": "Plantín",
+  "raiz": "superficial",
+  "semilla": "Un tallo leñoso joven sostiene los primeros limbos de punta fina.",
+  "adulta": "Las ramillas se inclinan bajo las hojas alternas, pequeñas y acabadas en punta larga.",
+  "flor": "Las flores quedan dentro de un sicono. Se muestra el crecimiento de la copa.",
+  "producto": "Hoja de muestra",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/ficus-benjamina/"
+  ]
+ },
+ {
+  "clave": "O078",
+  "normal": "Violín",
+  "variante": "Ondulada",
+  "color": 2577465,
+  "otro": 3498803,
+  "mm": [
+   185,
+   97,
+   78
+  ],
+  "inicio": "Plantín",
+  "raiz": "superficial",
+  "semilla": "La guía sale de una base firme, con la primera hoja dirigida hacia la luz.",
+  "adulta": "Las hojas grandes se estrechan en la cintura y se ensanchan hacia el extremo, con nervios pálidos.",
+  "flor": "El ápice sostiene el relevo de las hojas. La fase reproductiva queda fuera del ensayo.",
+  "producto": "Hoja de muestra",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/ficus-lyrata/"
+  ]
+ },
+ {
+  "clave": "O079",
+  "normal": "Borgoña",
+  "variante": "Crema rosado",
+  "color": 4271410,
+  "otro": 4285250,
+  "mm": [
+   154,
+   90,
+   53
+  ],
+  "inicio": "Esqueje",
+  "raiz": "adventicia",
+  "semilla": "Un segmento de tallo retiene una hoja coriácea y una yema.",
+  "adulta": "Hojas alternas elípticas y gruesas con nervio claro. Una estípula rojiza envuelve la hoja apical.",
+  "flor": "En ambiente protegido se observa el brote envainado en lugar de una floración regular.",
+  "producto": "Hoja de muestra",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/ficus-elastica/"
+  ]
+ },
+ {
+  "clave": "O080",
+  "normal": "Blanco",
+  "variante": "Follaje jaspeado",
+  "color": 2709554,
+  "otro": 5141827,
+  "mm": [
+   102,
+   65,
+   59
+  ],
+  "inicio": "Hijuelo",
+  "raiz": "fasciculada",
+  "semilla": "La división nace de una corona compacta con pecíolos envainadores.",
+  "adulta": "Las hojas lanceoladas se arquean desde la base. Nervios laterales marcan pliegues suaves.",
+  "flor": "Una espata blanca acompaña al espádice crema y enverdece al envejecer.",
+  "producto": "Espata y espádice",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/17623/spathiphyllum-wallisii/details"
+  ]
+ },
+ {
+  "clave": "O081",
+  "normal": "Rojo",
+  "variante": "Rosa",
+  "color": 2251064,
+  "otro": 2910023,
+  "mm": [
+   92,
+   84,
+   60
+  ],
+  "inicio": "Plantín",
+  "raiz": "adventicia",
+  "semilla": "Los pecíolos de hojas jóvenes emergen juntos de un eje muy corto.",
+  "adulta": "Hojas acorazonadas y brillantes en pecíolos largos. El seno basal marca su inserción.",
+  "flor": "La espata roja o rosada rodea la base de un espádice amarillo.",
+  "producto": "Espata y espádice",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/"
+  ]
+ },
+ {
+  "clave": "O082",
+  "normal": "Dorado",
+  "variante": "Mármol claro",
+  "color": 4156967,
+  "otro": 5276217,
+  "mm": [
+   111,
+   54,
+   37
+  ],
+  "inicio": "Esqueje",
+  "raiz": "adventicia",
+  "semilla": "Un nudo con hoja y primordio de raíz permite que la guía retome el crecimiento.",
+  "adulta": "Láminas asimétricas con jaspeado sectorial y una vaina corta en la base de cada pecíolo.",
+  "flor": "La guía juvenil prolonga sus entrenudos. La floración es excepcional.",
+  "producto": "Hoja de muestra",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/"
+  ]
+ },
+ {
+  "clave": "O083",
+  "normal": "Verde",
+  "variante": "Franja lima",
+  "color": 2516032,
+  "otro": 3236148,
+  "mm": [
+   103,
+   45,
+   32
+  ],
+  "inicio": "Esqueje",
+  "raiz": "adventicia",
+  "semilla": "El nudo guarda una yema, una raíz incipiente y un catáfilo.",
+  "adulta": "Las hojas con seno profundo alternan sobre guías flexibles. Los catáfilos viejos toman tono pardo.",
+  "flor": "Se sigue la apertura del follaje juvenil.",
+  "producto": "Hoja de muestra",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/philodendron-hederaceum/"
+  ]
+ },
+ {
+  "clave": "O084",
+  "normal": "Plata",
+  "variante": "Bandas anchas",
+  "color": 6522702,
+  "otro": 6062397,
+  "mm": [
+   94,
+   62,
+   40
+  ],
+  "inicio": "Hijuelo",
+  "raiz": "fasciculada",
+  "semilla": "La división de rizoma porta un brote con hoja enrollada.",
+  "adulta": "Pecíolos largos sostienen hojas anchas, casi circulares, cruzadas por bandas plateadas.",
+  "flor": "El estudio destaca la apertura del limbo y la articulación de su base.",
+  "producto": "Hoja de muestra",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/goeppertia-orbifolia/"
+  ]
+ },
+ {
+  "clave": "O085",
+  "normal": "Nervio rojo",
+  "variante": "Nervio claro",
+  "color": 4486982,
+  "otro": 6395987,
+  "mm": [
+   72,
+   52,
+   31
+  ],
+  "inicio": "Hijuelo",
+  "raiz": "fasciculada",
+  "semilla": "Una división corta emite los pecíolos junto a la corona.",
+  "adulta": "El limbo oval lleva manchas simétricas y nervios que divergen de un eje claro o rojo.",
+  "flor": "La postura final sugiere el movimiento de reposo de las hojas.",
+  "producto": "Hoja de muestra",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/maranta-leuconeura/"
+  ]
+ },
+ {
+  "clave": "O086",
+  "normal": "Esmeralda",
+  "variante": "Margen crema",
+  "color": 3699007,
+  "otro": 6521926,
+  "mm": [
+   65,
+   45,
+   25
+  ],
+  "inicio": "Esqueje",
+  "raiz": "adventicia",
+  "semilla": "El tallo carnoso incluye un nudo con hoja y yema.",
+  "adulta": "Hojas carnosas de punta redondeada y pecíolo corto rodean tallos suculentos.",
+  "flor": "Espigas finas de tono verde crema sobresalen del follaje.",
+  "producto": "Hoja de muestra",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/peperomia-obtusifolia/"
+  ]
+ },
+ {
+  "clave": "O087",
+  "normal": "Centro claro",
+  "variante": "Bordes blancos",
+  "color": 6525496,
+  "otro": 5998645,
+  "mm": [
+   84,
+   75,
+   55
+  ],
+  "inicio": "Hijuelo",
+  "raiz": "fasciculada",
+  "semilla": "La pequeña roseta se desprende del extremo de una guía floral.",
+  "adulta": "Hojas lineares en arco con franjas longitudinales. Las rosetas hijas cuelgan de estolones finos.",
+  "flor": "Flores blancas de seis tépalos preceden a los nuevos hijuelos.",
+  "producto": "Roseta hija",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/"
+  ]
+ },
+ {
+  "clave": "O088",
+  "normal": "Lima central",
+  "variante": "Verde oscuro",
+  "color": 5667380,
+  "otro": 2643511,
+  "mm": [
+   171,
+   79,
+   62
+  ],
+  "inicio": "Esqueje",
+  "raiz": "adventicia",
+  "semilla": "Una caña seccionada forma una yema lateral junto a un anillo del tallo.",
+  "adulta": "Las cicatrices rodean la caña. Cada copa abre cintas anchas que se curvan por su peso.",
+  "flor": "Se muestra el desarrollo de las copas. La floración en interior es esporádica.",
+  "producto": "Hoja de muestra",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/dracaena-fragrans/"
+  ]
+ },
+ {
+  "clave": "O089",
+  "normal": "Verde",
+  "variante": "Moteado amarillo",
+  "color": 3498294,
+  "otro": 5011501,
+  "mm": [
+   105,
+   87,
+   62
+  ],
+  "inicio": "Esqueje",
+  "raiz": "adventicia",
+  "semilla": "La primera hoja compuesta abre sus folíolos desde un punto común.",
+  "adulta": "El pecíolo termina en una rueda de folíolos ovales con peciólulos cortos.",
+  "flor": "Nuevas hojas palmeadas se elevan sobre las anteriores.",
+  "producto": "Hoja de muestra",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/heptapleurum-arboricola/"
+  ]
+ },
+ {
+  "clave": "O090",
+  "normal": "Verde fino",
+  "variante": "Copa abierta",
+  "color": 4353587,
+  "otro": 5668410,
+  "mm": [
+   133,
+   90,
+   45
+  ],
+  "inicio": "Plantín",
+  "raiz": "fasciculada",
+  "semilla": "El plantín ya porta una hoja juvenil y una lanza central.",
+  "adulta": "Una caña delgada y anillada termina en frondas pinnadas de folíolos espaciados.",
+  "flor": "La nueva lanza se despliega en la corona de la palma.",
+  "producto": "Fronda",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/chamaedorea-elegans/"
+  ]
+ },
+ {
+  "clave": "O091",
+  "normal": "Caña dorada",
+  "variante": "Caña verde",
+  "color": 6919482,
+  "otro": 3964987,
+  "mm": [
+   172,
+   94,
+   54
+  ],
+  "inicio": "Plantín",
+  "raiz": "fasciculada",
+  "semilla": "Los primeros brotes se agrupan en la base del plantín.",
+  "adulta": "Cañas agrupadas sostienen frondas arqueadas con numerosos folíolos estrechos y plegados.",
+  "flor": "Cada copa renueva su abanico desde una lanza central.",
+  "producto": "Fronda",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/chrysalidocarpus-lutescens/"
+  ]
+ },
+ {
+  "clave": "O092",
+  "normal": "Plata y vino",
+  "variante": "Rubí",
+  "color": 8736875,
+  "otro": 11022930,
+  "mm": [
+   78,
+   55,
+   39
+  ],
+  "inicio": "Plantín",
+  "raiz": "superficial",
+  "semilla": "Un rizoma corto lleva una hoja oblicua y una yema.",
+  "adulta": "La lámina tiene dos mitades desiguales, borde dentado y zonas de plata, verde y borgoña.",
+  "flor": "Se muestra la renovación de las hojas de la roseta rizomatosa.",
+  "producto": "Hoja de muestra",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/begonia-rex-types/"
+  ]
+ },
+ {
+  "clave": "O093",
+  "normal": "Violeta",
+  "variante": "Rosada",
+  "color": 4220476,
+  "otro": 4547895,
+  "mm": [
+   66,
+   46,
+   29
+  ],
+  "inicio": "Plantín",
+  "raiz": "superficial",
+  "semilla": "Una roseta compacta presenta pecíolos cortos de sección gruesa.",
+  "adulta": "Las hojas redondeadas, onduladas y aterciopeladas emergen del centro.",
+  "flor": "Los pedúnculos se elevan por encima de la roseta con corolas de cinco lóbulos.",
+  "producto": "Vara floral",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/streptocarpus-ionanthus/"
+  ]
+ },
+ {
+  "clave": "O094",
+  "normal": "Borde lima",
+  "variante": "Cobre",
+  "color": 8398402,
+  "otro": 11225381,
+  "mm": [
+   94,
+   59,
+   37
+  ],
+  "inicio": "Esqueje",
+  "raiz": "adventicia",
+  "semilla": "El esqueje lleva un par de hojas opuestas y yemas axilares.",
+  "adulta": "Las hojas dentadas se orientan en pares cruzados. Una banda lima bordea el centro coloreado.",
+  "flor": "Espigas de florecillas azuladas coronan el tallo.",
+  "producto": "Hoja de muestra",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/coleus-scutellarioides/"
+  ]
+ },
+ {
+  "clave": "O095",
+  "normal": "Plata",
+  "variante": "Morado",
+  "color": 3957064,
+  "otro": 8469867,
+  "mm": [
+   95,
+   38,
+   20
+  ],
+  "inicio": "Esqueje",
+  "raiz": "adventicia",
+  "semilla": "Un segmento de guía porta varios nudos capaces de emitir raíces.",
+  "adulta": "Las hojas alternas abrazan el tallo y exhiben dos franjas plateadas longitudinales.",
+  "flor": "Pequeñas flores rosadas de tres pétalos se abren en la punta de las guías.",
+  "producto": "Hoja de muestra",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/tradescantia-zebrina/"
+  ]
+ }
+]

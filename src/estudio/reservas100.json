@@ -1,0 +1,422 @@
+[
+ {
+  "clave": "F020",
+  "normal": "Rosada",
+  "variante": "Amarilla",
+  "mm": [
+   62,
+   25,
+   24
+  ],
+  "color": 14109277,
+  "otro": 16170050,
+  "inicio": "Tubérculo",
+  "raiz": "adventicia",
+  "semilla": "Tubérculo alargado con yemas en los pliegues de la piel.",
+  "adulta": "Tres folíolos acorazonados por hoja. Los nuevos tubérculos anillados crecen al final de estolones.",
+  "flor": "Las flores amarillas muestran cinco pétalos sobre pedúnculos finos.",
+  "producto": "tubérculo anillado",
+  "fuentes": [
+   "https://cipotato.org/es/raices-y-tuberculos/oca-ulluco-y-mashua/"
+  ]
+ },
+ {
+  "clave": "F021",
+  "normal": "Moteado",
+  "variante": "Fucsia",
+  "mm": [
+   46,
+   30,
+   30
+  ],
+  "color": 15908678,
+  "otro": 14301028,
+  "inicio": "Tubérculo",
+  "raiz": "adventicia",
+  "semilla": "Pieza ovoide de piel lisa y ojos poco hundidos.",
+  "adulta": "Tallos carnosos y rastreros con láminas enteras. Los estolones terminan en reservas redondeadas.",
+  "flor": "Pequeñas flores en espigas cortas junto a las hojas.",
+  "producto": "tubérculo liso",
+  "fuentes": [
+   "https://cipotato.org/es/raices-y-tuberculos/oca-ulluco-y-mashua/"
+  ]
+ },
+ {
+  "clave": "F022",
+  "normal": "Crema listada",
+  "variante": "Morada",
+  "mm": [
+   78,
+   35,
+   34
+  ],
+  "color": 15450719,
+  "otro": 8077169,
+  "inicio": "Tubérculo",
+  "raiz": "adventicia",
+  "semilla": "Tubérculo en forma de cono con surcos y yemas.",
+  "adulta": "Guías trepadoras con hojas peltadas y lobuladas. Los nuevos tubérculos se ensanchan en el extremo distal.",
+  "flor": "El espolón rojizo se prolonga detrás de la corola anaranjada.",
+  "producto": "tubérculo cónico",
+  "fuentes": [
+   "https://cipotato.org/es/raices-y-tuberculos/oca-ulluco-y-mashua/"
+  ]
+ },
+ {
+  "clave": "F023",
+  "normal": "Piel crema",
+  "variante": "Piel rosada",
+  "mm": [
+   65,
+   36,
+   34
+  ],
+  "color": 13937013,
+  "otro": 12283501,
+  "inicio": "Tubérculo",
+  "raiz": "adventicia",
+  "semilla": "Reserva de superficie nudosa con ojos salientes.",
+  "adulta": "Tallo erguido y hojas ásperas. Los tallos subterráneos engrosan en los extremos.",
+  "flor": "Capítulos amarillos de centro oscuro en los extremos de los tallos.",
+  "producto": "tubérculo nudoso",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/helianthus-tuberosus/"
+  ]
+ },
+ {
+  "clave": "F024",
+  "normal": "Cobrizo",
+  "variante": "Piel púrpura",
+  "mm": [
+   85,
+   62,
+   45
+  ],
+  "color": 12606530,
+  "otro": 9385823,
+  "inicio": "Esqueje",
+  "raiz": "adventicia",
+  "semilla": "Segmento de guía con nudos y una primera hoja.",
+  "adulta": "Guías tendidas y hojas acorazonadas o lobuladas. Las raíces se engrosan gradualmente hacia el centro.",
+  "flor": "Campana de garganta púrpura. La floración depende del cultivar.",
+  "producto": "raíz reservante",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/ipomoea-batatas/"
+  ]
+ },
+ {
+  "clave": "F025",
+  "normal": "Ocre",
+  "variante": "Piel rojiza",
+  "mm": [
+   52,
+   37,
+   30
+  ],
+  "color": 12093523,
+  "otro": 11429207,
+  "inicio": "Corona",
+  "raiz": "adventicia",
+  "semilla": "Una corona con yemas inicia los brotes.",
+  "adulta": "Pares de hojas anchas sobre tallos altos. Un haz de raíces carnosas cuelga de la corona.",
+  "flor": "Pequeños capítulos amarillos, más altos que las hojas superiores.",
+  "producto": "raíz carnosa",
+  "fuentes": [
+   "https://cipotato.org/es/raices-y-tuberculos/yacon/"
+  ]
+ },
+ {
+  "clave": "F026",
+  "normal": "Blanco",
+  "variante": "Violeta",
+  "mm": [
+   28,
+   16,
+   14
+  ],
+  "color": 15983556,
+  "otro": 12029096,
+  "inicio": "Diente",
+  "raiz": "fasciculada",
+  "semilla": "El ápice afilado se eleva sobre un disco basal redondeado.",
+  "adulta": "Las hojas planas se arquean en abanico. Los dientes se agrupan alrededor del eje bajo túnicas claras.",
+  "flor": "En formas con escapo, el tallo floral puede arquearse y formar bulbillos.",
+  "producto": "bulbo compuesto",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/allium-sativum/"
+  ]
+ },
+ {
+  "clave": "F027",
+  "normal": "Piel clara",
+  "variante": "Yemas rosadas",
+  "mm": [
+   59,
+   25,
+   23
+  ],
+  "color": 14134640,
+  "otro": 12355158,
+  "inicio": "Rizoma",
+  "raiz": "adventicia",
+  "semilla": "Tramo horizontal con nudos y una yema prominente.",
+  "adulta": "Rizoma ramificado bajo pseudotallos con hojas estrechas en dos hileras.",
+  "flor": "En ejemplares maduros puede aparecer una espiga basal de brácteas superpuestas.",
+  "producto": "tramo de rizoma",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/zingiber-officinale/"
+  ]
+ },
+ {
+  "clave": "F028",
+  "normal": "Dorada",
+  "variante": "Anaranjada",
+  "mm": [
+   49,
+   22,
+   21
+  ],
+  "color": 14260023,
+  "otro": 13396782,
+  "inicio": "Rizoma",
+  "raiz": "adventicia",
+  "semilla": "Un segmento anillado origina el nuevo brote.",
+  "adulta": "Hojas anchas con nervadura central marcada. Los dedos laterales nacen del rizoma madre.",
+  "flor": "Las brácteas claras coronan la espiga que asoma entre las hojas.",
+  "producto": "rizoma lateral",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/curcuma-longa/"
+  ]
+ },
+ {
+  "clave": "F029",
+  "normal": "Pecíolo verde",
+  "variante": "Pecíolo oscuro",
+  "mm": [
+   58,
+   42,
+   42
+  ],
+  "color": 9397060,
+  "otro": 7426108,
+  "inicio": "Cormo",
+  "raiz": "adventicia",
+  "semilla": "Cormo compacto de piel fibrosa y cicatrices anulares.",
+  "adulta": "Las láminas peltadas se sostienen en pecíolos largos. Alrededor del cormo se forman cormelos.",
+  "flor": "La espata envuelve el espádice. Puede faltar en cultivo.",
+  "producto": "cormelo",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/colocasia-esculenta/"
+  ]
+ },
+ {
+  "clave": "F061",
+  "normal": "Roja cónica",
+  "variante": "Roja redonda",
+  "mm": [
+   65,
+   58,
+   45
+  ],
+  "color": 14165034,
+  "otro": 12000049,
+  "inicio": "Hijuelo",
+  "raiz": "superficial",
+  "semilla": "Pequeña corona con hojas trifoliadas procedente de un estolón.",
+  "adulta": "La corona emite estolones. El receptáculo se agranda y deja los aquenios en la superficie.",
+  "flor": "Cinco pétalos blancos rodean el centro amarillo. Tras el cuaje el pedúnculo se inclina.",
+  "producto": "frutilla",
+  "fuentes": [
+   "https://extension.umn.edu/agriculture/specialty-crops/commercial-fruit-production/strawberry-farming/how-strawberry-plants-grow"
+  ]
+ },
+ {
+  "clave": "F062",
+  "normal": "Blanca rosada",
+  "variante": "Roja costera",
+  "mm": [
+   51,
+   51,
+   38
+  ],
+  "color": 16244926,
+  "otro": 12527153,
+  "inicio": "Hijuelo",
+  "raiz": "superficial",
+  "semilla": "Hijuelo rastrero con folíolos coriáceos.",
+  "adulta": "Roseta baja, hojas robustas y estolones largos. La selección blanca conserva los aquenios teñidos.",
+  "flor": "Las flores blancas dan paso a receptáculos de color variable según el ejemplar.",
+  "producto": "frutilla chilena",
+  "fuentes": [
+   "https://www.scielo.cl/scielo.php?pid=S0719-38902024000100198&script=sci_arttext"
+  ]
+ },
+ {
+  "clave": "F063",
+  "normal": "Verde",
+  "variante": "Morado",
+  "mm": [
+   85,
+   53,
+   30
+  ],
+  "color": 6722372,
+  "otro": 7754098,
+  "inicio": "Corona",
+  "raiz": "fasciculada",
+  "semilla": "Corona perenne con yemas puntiagudas y raíces largas.",
+  "adulta": "Los turiones de escamas apretadas se ramifican si permanecen en la planta.",
+  "flor": "En los tallos desarrollados aparecen flores pequeñas y colgantes entre los cladodios.",
+  "producto": "turión",
+  "fuentes": [
+   "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-asparagus"
+  ]
+ },
+ {
+  "clave": "F064",
+  "normal": "Verde ancha",
+  "variante": "Violeta",
+  "mm": [
+   75,
+   65,
+   55
+  ],
+  "color": 6656851,
+  "otro": 7754870,
+  "inicio": "Hijuelo",
+  "raiz": "adventicia",
+  "semilla": "Brote lateral que conserva parte de la base de la planta.",
+  "adulta": "Roseta de hojas hendidas verde grisáceo. Las brácteas se cierran en torno al capítulo inmaduro.",
+  "flor": "Si se deja abrir el botón aparecen numerosas flores tubulares violetas.",
+  "producto": "capítulo cerrado",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/cynara-cardunculus-scolymus-group/"
+  ]
+ },
+ {
+  "clave": "F065",
+  "normal": "Rojo",
+  "variante": "Rojo verdoso",
+  "mm": [
+   70,
+   55,
+   42
+  ],
+  "color": 12334664,
+  "otro": 9021263,
+  "inicio": "Corona",
+  "raiz": "adventicia",
+  "semilla": "División de corona con yemas laterales.",
+  "adulta": "Pecíolos gruesos sostienen láminas grandes y onduladas. La pieza aislada permite ver la unión del pecíolo y la hoja.",
+  "flor": "Una panícula alta reúne pequeñas flores claras.",
+  "producto": "hoja con pecíolo",
+  "fuentes": [
+   "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-rhubarb"
+  ]
+ },
+ {
+  "clave": "F066",
+  "normal": "Roja",
+  "variante": "Dorada",
+  "mm": [
+   148,
+   46,
+   40
+  ],
+  "color": 12984647,
+  "otro": 15643976,
+  "inicio": "Plantín",
+  "raiz": "superficial",
+  "semilla": "Caña joven con yemas y brotes cerca de la base.",
+  "adulta": "Folíolos dentados. Al separar la frambuesa el receptáculo queda en la planta y el fruto conserva una cavidad.",
+  "flor": "Cinco pétalos claros rodean numerosos estambres y pistilos.",
+  "producto": "frambuesa hueca",
+  "fuentes": [
+   "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-raspberries-in-the-home-garden"
+  ]
+ },
+ {
+  "clave": "F067",
+  "normal": "Negra",
+  "variante": "Negra alargada",
+  "mm": [
+   151,
+   57,
+   47
+  ],
+  "color": 2626345,
+  "otro": 3413296,
+  "inicio": "Plantín",
+  "raiz": "superficial",
+  "semilla": "Caña con pequeños aguijones curvos y hojas compuestas.",
+  "adulta": "Las cañas se arquean. Las drupéolas pasan por rojo antes de oscurecerse y el fruto conserva el receptáculo.",
+  "flor": "Flores abiertas de cinco pétalos entre blancos y rosados.",
+  "producto": "mora",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/rubus/common-name/blackberry/"
+  ]
+ },
+ {
+  "clave": "F068",
+  "normal": "Roja",
+  "variante": "Blanca",
+  "mm": [
+   127,
+   45,
+   40
+  ],
+  "color": 13575475,
+  "otro": 15981217,
+  "inicio": "Plantín",
+  "raiz": "superficial",
+  "semilla": "Plantín leñoso con hojas lobuladas.",
+  "adulta": "Racimos largos y colgantes. Cada baya conserva una pequeña cicatriz floral.",
+  "flor": "Flores discretas de tonos verdosos distribuidas a lo largo del racimo.",
+  "producto": "racimo de grosellas",
+  "fuentes": [
+   "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-currants-and-gooseberries-in-the-home-garden"
+  ]
+ },
+ {
+  "clave": "F069",
+  "normal": "Negro",
+  "variante": "Negro grande",
+  "mm": [
+   142,
+   56,
+   45
+  ],
+  "color": 3153982,
+  "otro": 2365227,
+  "inicio": "Plantín",
+  "raiz": "superficial",
+  "semilla": "Tallos jóvenes con yemas y hojas de lóbulos marcados.",
+  "adulta": "Los racimos son cortos y las bayas oscuras conservan un cáliz seco en el extremo.",
+  "flor": "Pequeñas flores acampanadas con tintes rojizos preceden las bayas.",
+  "producto": "racimo de cassis",
+  "fuentes": [
+   "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-currants-and-gooseberries-in-the-home-garden"
+  ]
+ },
+ {
+  "clave": "F070",
+  "normal": "Verde",
+  "variante": "Rojiza",
+  "mm": [
+   104,
+   40,
+   33
+  ],
+  "color": 9679425,
+  "otro": 10831440,
+  "inicio": "Plantín",
+  "raiz": "superficial",
+  "semilla": "Plantín ramificado con espinas cerca de los nudos.",
+  "adulta": "Hojas lobuladas y bayas solitarias con líneas longitudinales más claras.",
+  "flor": "Flores colgantes de cáliz recurvado junto a los nudos.",
+  "producto": "grosella espinosa",
+  "fuentes": [
+   "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-currants-and-gooseberries-in-the-home-garden"
+  ]
+ }
+]

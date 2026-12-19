@@ -1,0 +1,132 @@
+<style>
+#huerta{--forest:#173f34;--rust:#a74722;background:#f8f6ed;color:#203f35;font:14px/1.45 Arial}
+#huerta header{height:67px;padding:0 2vw}#huerta .word{font-size:25px;color:#ffedb4}#huerta header span{margin:auto;color:#e1e9d4}#huerta header button{background:#35604e}
+#huerta button{padding:9px 12px}#huerta button.act{color:#fff;background:var(--forest);border-color:var(--forest)}
+#huerta .layout{height:calc(100dvh - 67px);min-height:625px;display:grid;grid-template-columns:233px minmax(0,1fr) 302px}
+#huerta aside{padding:23px 17px;border-right:1px solid #dbddce}
+#huerta aside:last-child{border-right:0;border-left:1px solid #dbddce}
+#huerta h2{font-size:27px;margin:9px 0 17px}
+#huerta h3{font-size:22px;margin:9px 0}#huerta p{margin:7px 0 13px}
+#huerta .side button{display:flex;gap:11px;width:100%;align-items:center;text-align:left;background:transparent;border:1px solid transparent;padding:7px 5px;margin-bottom:5px}
+#huerta .side button.act{background:#e8eddc;color:#173d30;border-color:#bdcbaf}#huerta .side button:hover{background:#e8eddc}
+#huerta .side img{width:43px;height:58px;border-radius:3px}
+#huerta .side small{display:block;margin-top:4px;font-size:11px}
+#huerta .central{display:flex;flex-direction:column;min-width:0}
+#zona{min-height:340px;flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 56% 40%,#fcf9e9,#ecebd9 65%,#d4ddc7)}
+#zona canvas{display:block;width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}
+#huerta .overlay{position:absolute;left:22px;top:21px;pointer-events:none}
+#huerta h1{font-size:clamp(30px,3.1vw,56px);margin:7px 0}#huerta i{font:italic 16px Georgia}
+#huerta .direccion{position:absolute;right:14px;top:15px;display:grid;gap:4px}
+#huerta .direccion button{font-size:13px;padding:7px 9px;background:#fffdf1d9}
+#huerta .acciones{position:absolute;right:12px;bottom:14px;display:flex;gap:6px}
+#huerta .rule{position:absolute;bottom:17px;left:18px;font-size:12px}#esc{border:1px solid;border-top:none;height:7px}
+#huerta .time{padding:16px 20px 20px;background:#fffdf6}
+#huerta .barra{display:flex;align-items:center;gap:7px}#huerta .barra h3{flex:1;margin:0 5px}
+#desliza{width:100%;margin:17px 0 8px;accent-color:#244e39}
+#puntos{display:flex;justify-content:space-between;gap:3px;flex-wrap:wrap}
+#huerta #puntos button{border:0;padding:5px 4px;font-size:12px;background:none}
+#huerta #puntos button.act{color:var(--rust);text-decoration:underline;text-underline-offset:5px;font-weight:bold}
+#huerta .fila{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:9px 0}
+#huerta .fila button{font-size:13px;padding:9px 4px}
+#huerta select,#huerta .wide{width:100%;margin:4px 0}
+#huerta .oro{background:#f6e2aa;border-color:#e3c478;font-weight:bold}
+#huerta .datos{margin-top:13px;font-size:13px}
+#huerta details{border-top:1px solid #d8dccf;padding:11px 0;font-size:13px}
+#huerta summary{font-weight:bold;cursor:pointer}#huerta a{display:block;margin:8px 0}
+#huerta [hidden]{display:none!important}
+#huerta .aviso{color:#96502d;font-size:12px}
+#huerta input{accent-color:#285642}
+@media(max-width:1140px){#huerta .layout{grid-template-columns:182px minmax(0,1fr) 266px}#huerta aside{padding:14px 10px}#huerta .side img{width:36px;height:50px}#huerta .side button{gap:6px}#huerta h1{font-size:30px}#huerta i{font-size:14px}#huerta .overlay{left:12px;top:12px}}
+@media(max-width:920px){#huerta .layout{display:block;height:auto}#huerta .side{display:flex;overflow:auto;gap:6px}#huerta .side button{min-width:130px;margin:0}#huerta .titgrupo,#huerta header span{display:none}#huerta aside{padding:9px 12px}#huerta header{height:54px;justify-content:space-between;gap:5px}#huerta .word{font-size:19px}#zona{height:55dvh;flex:none}#huerta .time{padding:11px}#huerta .barra h3{font-size:18px}#huerta button{padding:7px;font-size:12px}#huerta .acciones{bottom:9px;right:8px}#huerta .rule{bottom:52px;left:9px}#huerta .direccion{top:7px;right:7px}#huerta .direccion button{font-size:11px;padding:6px}#huerta h1{font-size:24px}#huerta i{font-size:12px}#huerta #puntos button{font-size:11px}#huerta .overlay{top:8px}#huerta .barra{gap:3px}}
+
+#huerta .layout>aside:first-child{padding-top:14px;display:flex;flex-direction:column;overflow:hidden}
+#huerta #menuR{position:relative;overflow:auto;scrollbar-width:thin;min-height:0}
+#huerta .side button{margin:0 0 3px}
+#huerta .side button img{object-fit:cover}
+#huerta .busqueda{font:inherit;border:1px solid #bcc6b3;border-radius:8px;color:#254837;background:#fffdf8;padding:9px;width:100%}
+#huerta #cantidad{padding:8px 0 7px;font-size:12px;color:#65766c}
+#huerta #grupoR{margin-bottom:7px}
+#huerta #fotoR{margin-top:9px}
+#huerta #abrirSobres{background:#edd18c;border:1px solid #edcf86;color:#153e33;font-weight:600}
+#huerta #bandejaR{width:min(1140px,96vw);max-height:90dvh;padding:0;background:#f8f6eb;color:#183e31;border-radius:14px;border:0}
+#huerta #bandejaR::backdrop{background:#102b22ad}
+#huerta .headR{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;background:#173f34;padding:15px 20px;color:white;z-index:1}
+#huerta #bandejaR .headR select,#huerta #salirR{color:#173f34;background:#fffdf5}#huerta .headR h3{margin:0 auto 0 0}#huerta .headR select{width:auto;margin:0}
+#huerta #papelesR{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:18px;padding:23px}
+#huerta #papelesR button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:5px;border:none;background:none}
+#huerta #papelesR img{display:block;width:100%;box-shadow:0 4px 10px #3d352f38;transition:transform .2s}
+#huerta #papelesR button:hover img{transform:translateY(-4px)}
+#huerta .titgrupo h2{margin:6px 0 12px}
+#huerta .overlay{max-width:48%}
+#huerta #claveR{letter-spacing:.1em}
+@media(max-width:920px){
+#huerta .layout>aside:first-child{display:block;padding:9px 11px}
+#huerta #menuR{margin-top:6px}
+#huerta #menuR button{min-width:148px}
+#huerta #grupoR,#huerta #filtroR{width:49%;margin:0;padding:6px}
+#huerta #cantidad,#huerta #fotoR{display:none}
+#huerta header button{font-size:11px;padding:7px}
+#huerta .headR{padding:9px;gap:5px}
+#huerta .headR h3{font-size:16px}
+#huerta .headR select{font-size:12px;padding:6px 4px}
+#huerta .word{font-size:16px}
+#huerta #papelesR{padding:12px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px}
+#huerta .overlay{max-width:63%}
+}
+#huerta .side img,#huerta #papelesR img{aspect-ratio:8/11;background:#e4dfce}
+#huerta #papelesR img{height:auto}
+#huerta #papelesR small{color:#335043}
+#huerta #papelesR button{min-width:0}
+#huerta #papelesR button:focus-visible{outline:3px solid #35604e}
+#huerta #selloR{display:block;font-size:13px;margin:14px 0}
+#huerta .headR{flex-wrap:wrap}
+#huerta #sGrupo{max-width:38%}
+#huerta #infoR{font-size:14px}
+#huerta #metricR{overflow-wrap:anywhere}
+#huerta .overlay{max-width:44%;text-shadow:0 0 6px #fcf9e9}
+#huerta h1{font-size:clamp(24px,2.35vw,45px);line-height:1.08;text-wrap:balance}
+#huerta .central{min-height:0}
+#huerta #zona{min-height:315px}
+@media(max-width:920px){#huerta #sGrupo{order:5;flex:1 0 90%;max-width:100%}#huerta #bandejaR .headR h3{font-size:14px}
+#huerta #zona{height:max(410px,54dvh)}
+#huerta h1{font-size:22px;margin:3px 0}
+#huerta .overlay{max-width:76%}
+#huerta #menuR button{min-width:167px}
+#huerta #menuR{height:72px}
+#huerta #papelesR button{padding:4px}
+#huerta .acciones{max-width:96%}
+#huerta .headR select{min-width:0}}
+</style>
+<div id="huerta">
+<header><div class="word">Segunda Hoja</div><span>Estudio botánico  /  233 plantas</span><button id="abrirSobres">Sobres y etiquetas</button><button id="previos">7 iniciales</button></header>
+<div class="layout">
+<aside><div class="titgrupo"><div class="eyebrow">Banco botánico</div><h2>Catálogo</h2></div>
+<select id="grupoR" aria-label="Grupo de cultivo"></select>
+<input class="busqueda" type="search" id="filtroR" placeholder="Nombre o código" aria-label="Buscar especie o variedad">
+<div id="cantidad"></div><div class="side" id="menuR"></div>
+<div><button class="wide" id="fotoR">Guardar imagen</button></div></aside>
+<div class="central">
+<div id="zona"><canvas id="cultivoR" aria-label="Ejemplar 3D giratorio"></canvas>
+<div class="overlay"><div class="eyebrow" id="claveR"></div><h1 id="nombreR"></h1><i id="latinR"></i></div>
+<div class="direccion"><button id="front">Frente</button><button id="lado">Perfil</button><button id="arriba">Arriba</button><button id="zoomIn">+</button><button id="zoomOut">−</button></div>
+<div class="rule"><div id="esc"></div><span id="unidadR"></span></div>
+<div class="acciones"><button id="rotarR">↻ Girar</button><button id="aislarR">Sin suelo</button><button id="macroR">Ver raíz</button></div></div>
+<div class="time"><div class="barra"><button class="cta" id="playR">Reproducir</button><h3 id="faseR"></h3><button id="velR">1×</button><button id="resetR">Inicio</button></div>
+<input type="range" aria-label="Avance" id="desliza" min="0" max="8" step=".01"><div id="puntos"></div></div>
+</div>
+<aside><div class="eyebrow">Mesa de revisión</div>
+<div class="fila" id="modos"><button data-mode="ciclo">Crecimiento</button><button data-mode="semillero">Flor y semilla</button><button data-mode="extraccion">Extraer a mano</button><button data-mode="producto">Cosecha limpia</button></div>
+<button id="semillaR" class="wide" hidden></button><button class="wide oro" id="packR">Ver sobre 3D</button>
+<select id="varR" aria-label="Forma cultivada"></select>
+<div class="fila" id="series" hidden><button id="lineaR">Selección</button><button id="atrasR">Dorso</button></div>
+<label id="selloR" hidden>Abrir el sello<input class="wide" aria-label="Apertura del sobre" id="abrirR" type="range" min="0" max="100" value="0"></label>
+<div class="fila" id="handsR" hidden><button id="firstR">1ª persona</button><button id="thirdR">3ª persona</button></div>
+<button class="wide" id="cancelarR" hidden>Cancelar extracción</button><div id="infoR"></div>
+<div id="stressR"><label for="sedR">Pérdida de turgencia</label><input class="wide" id="sedR" type="range" min="0" max="100" value="0"></div>
+<div class="fila"><button id="saveR">Fijar muestra</button><button id="loadR">Recuperar</button></div>
+<div class="aviso" id="msgR" role="status"></div>
+<details><summary>Suelo y sanidad</summary><div id="careR"></div></details>
+<details><summary>Referencias y escala</summary><div id="fuentesR"></div></details>
+<details><summary>Datos de la malla</summary><div id="metricR"></div><select id="lodR" aria-label="Detalle"><option value="0">Macro</option><option value="1">Mesa</option><option value="2">Estante</option></select></details>
+</aside></div>
+<dialog id="bandejaR"><div class="headR"><h3>Vitrina</h3><select id="sGrupo" aria-label="Familia"></select><select id="sSerie" aria-label="Serie"><option>Temporada</option><option>Selección</option></select><select id="sVar" aria-label="Variante"><option>Forma 1</option><option>Forma 2</option></select><button id="salirR">Cerrar</button></div><div id="papelesR"></div></dialog></div>

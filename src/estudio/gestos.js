@@ -90,7 +90,7 @@ export async function montarClip(clip,tamano=1,seleccion={}){
  if(id==='caja'){
   const a=await agregar('regadera.4000ml',{},portador)
   a.raiz.position.set(-.039,.012,-.047)
-  for(let e of fichas){
+  for(let e of fichas.slice(0,6)){
    const p=await agregar('semilla.'+e.id+'.temporada',{},portador)
    p.raiz.position.set((e.i-2.5)*.1,.19,.157)
    p.raiz.rotation.x=.14
@@ -149,6 +149,8 @@ export async function montarClip(clip,tamano=1,seleccion={}){
   }
  }
  const gotas=clip.salida==='flujo'?Array.from({length:28},()=>bola(g,id==='distribuir'?0x85583b:0x72bed6,0,0,0,.0027,.005,.0027)):[]
+ const tira=id==='sobre'?new T.Mesh(new T.PlaneGeometry(.08,.005),new T.MeshStandardMaterial({color:0xffcc38,side:T.DoubleSide})):null
+ if(tira)portador.add(tira)
  const objetivo=grupo(portador,...o.anclajes.derecha)
  let previa=-1
  async function mostrar(t,flujo=true,retirada=0){
@@ -163,7 +165,15 @@ export async function montarClip(clip,tamano=1,seleccion={}){
     let ang=2.23*curva(u,.11,.65)
     pinza.set(.22,h+.009+sin(ang)*.164,.2-cos(ang)*.164)
    }
-   izq.set(-w*.5,h*.74,d*.44);break
+   izq.set(-w*.5,h*.74,d*.44)
+   if(id==='sobre'){const a=.83*curva(u,0,.68),longitud=.08*u,x=.04-longitud
+    const levantar=.029*curva(t,.8,.97),retiro=.094*curva(t,.8,1)
+    tira.visible=u>.005;tira.scale.x=u;tira.rotation.z=a
+    tira.position.set(retiro+x+.5*longitud*cos(a),.1075+.5*longitud*sin(a)+levantar,0)
+    let l=Math.max(0,longitud-.004)
+    pinza.set(retiro+Math.min(.036,x+l*cos(a)),.1075+l*sin(a)+levantar,.0001)
+    izq.set(-.037,.058,0)}
+   break
   case 'cinta':
    portador.position.set(-.327+u*.51,.381,0)
    pinza.set(-.009,.016,0)
@@ -219,11 +229,13 @@ export async function montarClip(clip,tamano=1,seleccion={}){
    else if(!i&&id==='palanca')q.copy(cep.raiz.position).sub(portador.position).add(v(-.024,.027,0))
    if(i||id!=='cinta')q.applyMatrix4(portador.matrixWorld)
    if(id==='caja'&&i)q.add(v(.04*tamano,0,-.065*tamano))
-   q.addScaledVector(v(sign*.114,.057,.107),1-cierre)
+   const abierto=id==='sobre'?(i?1-curva(t,.08,.4):0):1-cierre
+   q.addScaledVector(v(sign*.114,.057,.107),abierto)
    a.root.position.copy(q)
    a.root.quaternion.copy(portador.quaternion)
+   if(id==='sobre')a.root.rotateY(sign*PI/2)
    if(id==='pellizcar')a.root.rotateX(-1.13)
-   a.update(dedos(clip,tamano,1-cierre,fichas.find(e=>e.id===especie)?.mm[0]/20))
+   a.update(dedos(clip,tamano,abierto,id==='sobre'?.006:fichas.find(e=>e.id===especie)?.mm[0]/20))
   }
   const salida=(id==='regar'?v(.272,.252,0):id==='distribuir'?v(.166,.02,0):v(.079,.222,0)).applyMatrix4(portador.matrixWorld)
   gotas.forEach((p,j)=>{
@@ -238,5 +250,5 @@ export async function montarClip(clip,tamano=1,seleccion={}){
 }
 
 export function anguloClip(clip){
- return [({abrazar:.07,enmacetar:.07,pellizcar:3.37,aislar:0,entregar:0,girar:3.51,cosechar:3.4,alisar:3.2,pulverizar:3.17,tratar:3.17,cinta:-.54,caja:-.54})[clip.id]??.29,['caja','cinta'].includes(clip.id)?.85:.43]
+ return [({sobre:0,abrazar:.07,enmacetar:.07,pellizcar:3.37,aislar:0,entregar:0,girar:3.51,cosechar:3.4,alisar:3.2,pulverizar:3.17,tratar:3.17,cinta:-.54,caja:-.54})[clip.id]??.29,['caja','cinta'].includes(clip.id)?.85:.43]
 }

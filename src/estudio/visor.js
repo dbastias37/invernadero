@@ -7,7 +7,7 @@ import {caja,grupo,recipiente,tierra,soldar} from './taller.js'
 import {planta} from './botanica.js'
 import {objeto} from './objetos.js'
 export const arte=crearEstudio({THREE:T})
-export const macetas=['greda.3000ml','basalto.3000ml','patio.35000ml','patio.20000ml','pliegue.700ml','surco.3000ml'].map(s=>'macetero.'+s)
+export const macetas=['greda.3000ml','basalto.3000ml','patio.35000ml','patio.20000ml','pliegue.700ml','surco.3000ml','patio.20000ml'].map(s=>'macetero.'+s)
 export const opciones=manifiesto.filter(o=>o.revision!=='sin modelo')
 export const real=(n)=>n<.01?+(n*1000).toFixed(2)+' mm':n<1?+(n*100).toFixed(1)+' cm':+n.toFixed(2)+' m'
 export function ficha(sku,opts={}){
@@ -42,7 +42,7 @@ export async function uso(f){
   await objeto(grupo(g,.096,0,.019),porSku.get('cepellon.50ml'),foto)
  }else if(s==='cata.caja'){
   await objeto(grupo(g,-.035,.018),porSku.get('regadera.4000ml'),foto)
-  for(let e of fichas)await objeto(grupo(g,(e.i-2.5)*.092,.25,.119),porSku.get('semilla.'+e.id+'.temporada'),{...foto,abertura:0})
+  for(let e of fichas.slice(0,6))await objeto(grupo(g,(e.i-2.5)*.092,.25,.119),porSku.get('semilla.'+e.id+'.temporada'),{...foto,abertura:0})
  }else if(s==='bandeja.12'||o.w){
   const n=o.w?o.w*o.d:12
   for(let i=0;i<n;i++){

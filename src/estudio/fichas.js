@@ -8,7 +8,8 @@ const referencias=[
  'https://inspection.canada.ca/en/plant-health/plant-varieties/novel-traits/applicants/directive-94-08/biology-documents/solanum-tuberosum',
  'https://idtools.org/seedimages/index.cfm?entityID=62859&packageID=2289',
  'https://www.rhs.org.uk/plants/6226/echeveria-elegans/details',
- 'https://idtools.org/seedimages/index.cfm?entityID=61700&packageID=2289'
+ 'https://idtools.org/seedimages/index.cfm?entityID=61700&packageID=2289',
+ 'https://plants.ces.ncsu.edu/plants/helianthus-annuus/'
 ]
 export const fichas=[
  ['Lechuga de hoja','Lactuca sativa',0x87ac38,[.88,3.4,.42],.31,'Aquenio fino con costillas longitudinales. Los dos cotiledones ovales preceden al limbo ondulado.','La nervadura se ensancha hacia la base. Sigue el centro de la roseta al retirar el anillo exterior.','Corte de hojas','Rebrote central','luz suave · superficial'],
@@ -16,9 +17,10 @@ export const fichas=[
  ['Papa TPS','Solanum tuberosum',0xad7850,[1.65,2.1,.61],.48,'Semilla botánica comprimida y clara. La plántula empieza con dos cotiledones, sin papa madre.','En corte se ven los estolones y el engrose de sus extremos. Compara la cosecha con el tubérculo brotado de siembra.','Aporca y engorde','Extracción','sol · cobertura ligera'],
  ['Tomate cherry compacto','Solanum lycopersicum',0xc94930,[2.5,3.3,.82],.51,'Semilla plana con pelos cortos. Cotiledones lanceolados y primera lámina lobulada.','Busca el vello del tallo junto al tutor. Cada pedicelo mantiene el cáliz al cambiar de verde a rojo.','Flor y racimo','Recolección','sol · cubierta fina'],
  ['Echeveria elegans','Echeveria elegans',0x71a49b,[.22,.49,.17],.135,'Grano diminuto, pardo y reticulado. Dos lóbulos carnosos al emerger. Amplía para ver la superficie.','Hojas espatuladas de punta breve con pruina azulada. El hijuelo nace unido a la base, fuera de la espiral.','Roseta e hijuelo','Separación','claridad · superficie'],
- ['Lavanda inglesa','Lavandula angustifolia',0x8163be,[.92,2.18,.75],.39,'Núcula lustrosa con cicatriz basal. Cotiledones redondos, seguidos de pares estrechos y cruzados.','El tallo se vuelve leñoso desde abajo. Las flores se reúnen en pisos separados a lo largo de cada espiga.','Ramificación y espiga','Corte de espigas','sol · cubierta leve']
+ ['Lavanda inglesa','Lavandula angustifolia',0x8163be,[.92,2.18,.75],.39,'Núcula lustrosa con cicatriz basal. Cotiledones redondos, seguidos de pares estrechos y cruzados.','El tallo se vuelve leñoso desde abajo. Las flores se reúnen en pisos separados a lo largo de cada espiga.','Ramificación y espiga','Corte de espigas','sol · cubierta leve'],
+ ['Girasol','Helianthus annuus',0xe9a322,[6,12,3.7],.78,'Aquenio oscuro con estrías marfil. La cubierta se abre al salir la raíz y los cotiledones se separan.','Observa el cambio de hojas opuestas a alternas y la apertura del disco desde el margen hacia el centro.','Capítulo en flor','Maduración de aquenios','sol · suelo profundo']
 ].map(([nombre,latin,color,mm,porte,semilla,adulta,madurez,salida,siembra],i)=>({
- ...casos.especies[i],i,nombre,latin,color,mm,porte,semilla,adulta,madurez,salida,siembra,
+ ...(casos.especies[i]??{id:'helianthus_annuus',semillasPorSobre:12}),i,nombre,latin,color,mm,porte,semilla,adulta,madurez,salida,siembra,
  referencia:referencias[i],fuente:'https://plants.ces.ncsu.edu/plants/'+latin.toLowerCase().replace(' ','-')+'/'
 }))
 export function edad(f){
