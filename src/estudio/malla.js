@@ -1,0 +1,115 @@
+import * as T from 'three'
+export const {cos,sin,PI,pow,sqrt,abs,max,min}=Math, tau=2*PI
+export const v=(...xyz)=>new T.Vector3(...xyz), y=v(0,1,0)
+export const offset=(a,...pairs)=>{
+ const b=a.clone()
+ for(let j=0;j<pairs.length;j+=2)b.addScaledVector(pairs[j],pairs[j+1])
+ return b
+}
+export const polar=a=>v(cos(a),0,sin(a))
+export const clamp=x=>min(1,max(0,x))
+export function curva(x,a=0,b=1){let u=clamp((x-a)/(b-a));return u*u*(3-2*u)}
+export const tinta=(c,d,k)=>new T.Color(c).lerp(new T.Color(d),clamp(k))
+export function azar(semilla,clave){
+ let h=2166136261
+ for(let c of String(semilla)+'/'+clave) h=Math.imul(h^c.charCodeAt(0),16777619)
+ h=Math.imul(h^(h>>>16),2246822507)
+ return ((h^(h>>>13))>>>0)/4294967296
+}
+// Un lote indexado por ejemplar. Los intervalos de vértices permiten localizar
+// el órgano sin reservar un material ni una llamada por cada foliolo.
+export class Malla {
+ constructor(lod=0){this.lod=lod;this.pos=[];this.col=[];this.ind=[];this.organos={}}
+ punto(p,c,k=1){
+  const color=c.isColor?c:new T.Color(c)
+  this.col.push(color.r*k,color.g*k,color.b*k)
+  return this.pos.push(p.x,p.y,p.z)/3-1
+ }
+ banda(n,m,fn,cerrar=true){
+  const b=this.pos.length/3
+  for(let i=0;i<=n;i++)for(let j=0;j<m;j++){
+   fn(i/n,j/m*tau,j,i)
+   if(i&&(cerrar||j<m-1)){
+    let a=b+i*m+j,d=b+i*m+(j+1)%m
+    this.ind.push(a-m,a,d,d,d-m,a-m)
+   }
+  }
+ }
+ huevo(p,rx,ry,rz,c,m=8,editar,base){
+  m=max(4,Math.round(m/[1,1.45,2.5][this.lod]))
+  if(this.lod===2){
+   let o=this.pos.length/3
+   for(const [x,y,z] of [[1,0,0],[0,0,1],[-1,0,0],[0,0,-1],[0,1,0],[0,-1,0]])
+    this.punto(offset(p,v(x*rx,y*ry,z*rz),1),c,.84+y*.16)
+   for(let j=0;j<4;j++)this.ind.push(o+j,o+4,o+(j+1)%4,o+j,o+(j+1)%4,o+5)
+   return
+  }
+  this.banda(max(3,Math.round(m*.62)),m,(u,a)=>{
+   let h=cos(u*PI),r=sin(u*PI),q=v(r*cos(a),h,r*sin(a))
+   let col=editar?.(q,u,a)??c
+   this.punto(base?offset(p,base[0],rx*q.x,base[1],ry*q.y,base[2],rz*q.z):v(p.x+q.x*rx,p.y+q.y*ry,p.z+q.z*rz),col,.86+.14*h)
+  })
+ }
+ tallo(path,r,c,end=r*.68,m=7){
+  m=max(3,m-this.lod*2)
+  let normal,axis,bin,radio
+  this.banda(path.length-1,m,(u,a,j,i)=>{
+   if(!j){
+    axis=path[min(i+1,path.length-1)].clone().sub(path[max(0,i-1)]).normalize()
+    normal=axis.clone().cross(bin??(abs(axis.y)>.95?v(0,0,1):y)).normalize()
+    bin=normal.clone().cross(axis)
+    radio=r+(end-r)*u
+   }
+   this.punto(offset(path[i],normal,radio*cos(a),bin,radio*sin(a)),c,.74+.24*u+.04*cos(a))
+  })
+ }
+ organo(id,p,inicio,extra={}){
+  this.organos[id]={nudo:p.toArray(),inicio,fin:this.pos.length/3,...extra}
+ }
+ montar(g,nombre='Tejido'){
+  if(!this.ind.length)return
+  let geo=new T.BufferGeometry()
+  for(let [key,array] of [['position',this.pos],['color',this.col]])geo.setAttribute(key,new T.Float32BufferAttribute(array,3))
+  geo.setIndex(this.ind);geo.computeVertexNormals()
+  let obj=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.81}))
+  obj.name=nombre;obj.castShadow=obj.receiveShadow=true;g.add(obj)
+  return obj
+ }
+}
+export function limpiar(g){
+ const recursos=new Set()
+ g.traverse(o=>{
+  if(!o.isMesh||o.userData.compartido)return
+  recursos.add(o.geometry)
+  for(let m of [].concat(o.material)){
+   if(m.map&&!m.map.userData.compartido)recursos.add(m.map)
+   recursos.add(m)
+  }
+ })
+ for(let r of recursos)r.dispose()
+ g.clear()
+}
+export function limitesVisibles(g){
+ g.updateWorldMatrix(true,true)
+ const box=new T.Box3(),p=v()
+ g.traverseVisible(o=>{
+  if(!o.isMesh)return
+  const a=o.geometry.attributes.position
+  for(let i=0;i<a.count;i++)box.expandByPoint(p.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld))
+ })
+ return box
+}
+export function medir(g){
+ const box=limitesVisibles(g),usados=new Set()
+ let vertices=0,triangulos=0,memoria=0,llamadas=0
+ g.traverseVisible(o=>{
+  if(!o.isMesh)return
+  const geo=o.geometry
+  llamadas++;vertices+=geo.attributes.position.count
+  triangulos+=(geo.index||geo.attributes.position).count/3
+  for(let a of [geo.index,...Object.values(geo.attributes)])if(a&&!usados.has(a)){memoria+=a.array.byteLength;usados.add(a)}
+  let t=o.material.map
+  if(t&&!usados.has(t)){memoria+=t.image.width*t.image.height*4;usados.add(t)}
+ })
+ return {vertices,triangulos,llamadas,memoria,medidas:box.getSize(v()).toArray(),centro:box.getCenter(v()).toArray()}
+}

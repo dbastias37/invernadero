@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es-CL">
+<meta charset="utf-8">
+<title>Segunda Hoja · Estudio de cultivo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183f34;--line:#dadcd0;--paper:#faf8f0;--muted:#65766c;--rust:#ae4b2f;font:14px/1.4 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--paper)}
+body{margin:0}#especies button{min-height:45px}button,input,select{color:inherit;font:inherit;accent-color:var(--ink)}
+button,select{border:1px solid var(--line);border-radius:9px;background:#fffdf6;cursor:pointer;padding:9px 12px;transition:background .16s}
+button:hover,select:hover{background:#edead9}button:disabled{opacity:.45;cursor:default}
+button.on,.cta{background:var(--ink);color:#fff9e7;border-color:var(--ink)}.cta:hover,button.on:hover{background:#285947}
+h1,h2,h3,p{margin:0}h1,h2,h3,.word{font-family:Georgia,serif;font-weight:normal;line-height:1.03;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.4vw,58px);max-width:540px}h2{font-size:30px}h3{font-size:23px}
+a{color:inherit}small,.small{font-size:12px;color:var(--muted)}
+header,.flex,nav,.row{display:flex;align-items:center;gap:8px}.row{justify-content:space-between}
+header{height:76px;background:var(--ink);color:var(--paper);padding:0 26px;gap:32px}
+.word{font-size:26px;white-space:nowrap}header nav{margin:auto;gap:5px}header button{background:transparent;color:#f4f1d9;border:0;font-weight:500}
+header button.on,header button:hover{background:#416455}header .foto{background:#eed6a2;color:#233e32;font-weight:600;padding:10px 17px}header .foto:hover{background:#fbdf9e}
+.eyebrow{font-size:10.5px;text-transform:uppercase;letter-spacing:.17em;font-weight:bold;color:var(--muted)}
+main{height:calc(100dvh - 76px);display:grid;grid-template-columns:220px minmax(0,1fr) 315px;min-height:605px}
+aside{overflow:auto;padding:24px 18px}#coleccion{border-right:1px solid var(--line);display:flex;flex-direction:column;gap:17px}
+#especies{display:grid;gap:5px}
+#especies button{display:flex;align-items:center;gap:10px;background:none;border:1px solid transparent;text-align:left;padding:7px 5px;color:inherit}
+#especies img,.mini{border-radius:50%;object-fit:cover;width:55px;height:55px;background:#e8e3cf}
+#especies button:hover{background:#f2efe2}#especies .on{background:#e8ecda;border-color:#bdc5a9}
+#especies b{font-weight:600;display:block;font-size:13.5px}#especies small{font:italic 12px Georgia}
+#izqPie{margin-top:auto}#atajos{display:none}#izqPie button{font-size:13px;padding:7px;width:100%;text-align:left;display:flex;justify-content:space-between;margin-top:8px}
+#centro{display:flex;flex-direction:column;min-width:0}
+#visor{position:relative;flex:1;min-height:345px;background:radial-gradient(ellipse at 45% 32%,#f9f5e7 3%,#ecead9 59%,#d6ddc8 100%);overflow:hidden;isolation:isolate}
+#visor.oscuro{background:radial-gradient(ellipse at center,#425563,#1b3438);color:white}
+#visor.local .titulo{background:#faf8f0d9;color:var(--ink);padding:10px;border-radius:8px}
+#lienzo{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#lienzo:active{cursor:grabbing}
+.titulo{position:absolute;top:27px;left:29px;pointer-events:none;max-width:73%}
+#latin{font:italic 18px Georgia;opacity:.76;margin-top:6px}
+#rubr{font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;margin-bottom:9px}
+#utiles{position:absolute;top:22px;right:19px;display:grid;gap:6px}
+#utiles button,.flotante button{padding:8px 11px;font-size:13px;background:#fffdf4c9;color:var(--ink);border:1px solid #bec6b3}
+#utiles .on,.flotante .on{background:var(--ink);color:white}
+#utiles button{font-size:18px;width:41px;height:40px}
+.flotante{position:absolute;display:flex;gap:5px;bottom:22px;right:18px}
+#regla{position:absolute;bottom:24px;left:24px;font:12px monospace;pointer-events:none;background:#ffffff55;color:#233f32;border-radius:5px;padding:6px 9px}
+#barra{height:7px;border:solid currentColor;border-width:0 1px 2px;margin-bottom:4px}
+#etapas{padding:20px 26px 18px;border-top:1px solid var(--line)}
+#etapas input{width:100%;margin:16px 0 6px}
+#fases{display:flex;justify-content:space-between}
+#fases button{font-size:12px;border:0;border-radius:0;padding:2px;background:none;color:var(--muted)}
+#fases .on{color:var(--rust);font-weight:bold}
+#ficha{border-left:1px solid var(--line);padding:24px}
+#ficha p{margin:10px 0 13px;line-height:1.51}
+#ficha select,#ficha input[type=range],#ajustes>button{width:100%;min-width:0}
+#ficha select{padding:8px;font-size:13px}
+#ficha label{font-size:12px;color:var(--muted);font-weight:600;display:block}
+#ajustes{display:grid;gap:9px;margin-top:16px}#ajustes .flex button{flex:1;font-size:12px;padding:8px}
+#uso{display:flex;gap:13px;align-items:center;padding:0;margin:0 0 18px}#uso img{width:99px;height:109px;border-radius:38px 38px 7px 7px;object-fit:cover;background:#e5dcc4}
+#uso a{font-size:12px}#uso .eyebrow{margin-bottom:6px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+#sku{font:11px/1.4 monospace;overflow-wrap:anywhere;color:var(--muted);margin-bottom:7px}
+#stats{display:grid;gap:4px;font-size:12px;font-variant-numeric:tabular-nums}
+#stats div{display:flex;justify-content:space-between}
+#aviso{font-size:12px;color:var(--rust);margin-top:8px}
+#nota{display:block;margin-top:14px}
+#doble{position:absolute;inset:0 0 0 50%;width:50%;height:100%;border-left:1px solid #47584544;touch-action:none}
+#comparador{position:absolute;left:52%;top:25px;max-width:36%}
+#visor.dos #lienzo{width:50%}#visor.dos .titulo{max-width:44%}#visor.dos h1{font-size:24px}
+dialog{color:inherit;width:min(1240px,95vw);height:91dvh;border:0;border-radius:18px;background:var(--paper);padding:0}
+dialog::backdrop{background:#0e271fd4}
+#barraCat{position:sticky;top:0;background:var(--paper);padding:24px;border-bottom:1px solid var(--line);z-index:1;flex-wrap:wrap}
+#barraCat input{padding:9px;border:1px solid var(--line);background:white;border-radius:9px;width:190px}
+#tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:19px}
+#tarjetas button{text-align:left;padding:9px;display:flex;flex-direction:column;gap:7px}
+#tarjetas img{width:100%;border-radius:6px}
+#tarjetas small{font-size:11px;overflow-wrap:anywhere;max-width:100%}#tarjetas b{font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:1220px){main{grid-template-columns:172px minmax(0,1fr) 278px}aside,#ficha{padding:17px 12px}#especies img{width:39px;height:39px}#fases button{font-size:11px}#etapas{padding:16px}#uso img{width:84px;height:90px}.word{font-size:22px}header{gap:12px;padding:0 15px}#especies b{font-size:12px}}
+@media(max-width:975px){#atajos{display:flex}main{grid-template-columns:80px minmax(0,1fr) 246px}#especies span,#coleccion>.row,#izqPie{display:none}#especies img{width:42px;height:42px}header{gap:8px}header button{padding:8px;font-size:13px}.word{font-size:19px}#regla{bottom:66px}#fases button{font-size:10px}#etapas .small{display:none}}
+@media(max-width:760px){main{display:block;height:auto}header{flex-wrap:wrap;height:auto;padding:10px 14px;justify-content:space-between}header nav{order:3;width:100%;justify-content:space-around}header .foto{font-size:12px}#coleccion{padding:6px}#especies{grid-template-columns:repeat(6,1fr)}#especies button{justify-content:center;padding:4px}#especies img{width:39px;height:39px}#visor{height:57dvh;flex:none}#utiles{top:11px;right:9px}#utiles button{width:34px;height:32px;padding:3px}.titulo{left:15px;top:14px}#latin{font-size:14px}.flotante{right:8px;bottom:12px}#regla{left:11px;bottom:58px;font-size:10px}#etapas{padding:12px}#fases button{font-size:10px}#fases button:nth-child(even){display:none}#ficha{border-top:1px solid var(--line);padding:18px}#barraCat{padding:15px}#tarjetas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<body>
+<header>
+<div class="word flex"><svg width="35" height="36" viewBox="0 0 40 40" fill="none" stroke="#edd6a1" stroke-width="2"><path d="M19 34Q20 23 27 13M21 26Q13 26 13 16Q13 7 30 5Q36 25 21 26ZM18 33Q4 33 5 20Q13 21 18 33Z"/></svg>Segunda Hoja</div>
+<nav><button id="botanica" class="on">Botánica</button><button id="catalogo">Catálogo</button><button id="salud">Sanidad</button><button id="gestos">Gestos</button></nav>
+<button class="foto flex" id="foto"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg> Tomar foto</button>
+</header>
+<main>
+<aside id="coleccion"><div class="row"><span class="eyebrow">Colección</span><small>01—06</small></div><div id="especies"></div>
+<div id="izqPie"><div class="eyebrow">Banco de revisión</div><button id="giros">Vistas por etapa <span>›</span></button><button id="matriz">Síntomas <span>›</span></button><button id="combinar">Presentaciones <span>›</span></button><button id="manos">Contactos <span>›</span></button></div></aside>
+<section id="centro">
+<div id="visor">
+<canvas id="lienzo" aria-label="Modelo orbital"></canvas><canvas id="doble" hidden aria-label="Segundo modelo orbital"></canvas>
+<select id="comparador" hidden aria-label="Comparar con"></select>
+<div class="titulo"><div id="rubr"></div><h1 id="titulo"></h1><div id="latin"></div></div>
+<div id="utiles"><button id="dia" title="Día o noche">☼</button><button id="casa" title="Mostrar el local">⌂</button><button id="mas" title="Acercar">+</button><button id="menos" title="Alejar">−</button><button id="eje" title="Vista inferior">↓</button><button id="reset" title="Restablecer vista">⊙</button><button id="malla" title="Inspeccionar malla">◇</button></div>
+<div id="regla"><div id="barra"></div><div id="unidad"></div></div>
+<div class="flotante"><button id="giro">↻ Girar</button><button id="comparar">Comparar</button><button id="corte">Ver raíces</button></div>
+</div>
+<div id="etapas"><div class="row"><div class="flex"><button class="cta" id="play">Reproducir</button><h3 id="fase"></h3></div><span id="leyenda" class="small">Poses de referencia</span><button id="pausa">Pausar</button></div>
+<input id="tiempo" aria-label="Pose de referencia" type="range" min="0" max="8" step=".01" value="7"><div id="fases"></div></div>
+</section>
+<aside id="ficha">
+<div id="uso"><img id="miniatura" alt="Foto de uso"><div><div class="eyebrow">Foto de uso</div><a id="bajar">Guardar foto ↓</a></div></div>
+<h3 id="sub"></h3><p id="descripcion"></p><a id="fuente" class="small" target="_blank" rel="noopener">Ficha botánica · NC State ›</a> <a id="ref" class="small" target="_blank" rel="noopener">Referencia ›</a>
+<div id="ajustes"></div><div id="aviso" role="status"></div>
+<hr><div id="sku"></div><div id="stats"></div><small id="nota">Arrastra para girar. Usa la rueda para acercarte y el botón derecho para desplazar.</small>
+</aside>
+</main>
+<dialog id="libro"><div id="barraCat" class="row"><h2 id="indice">Catálogo</h2><select id="grupo" aria-label="Sección del catálogo"></select><input id="buscar" placeholder="Nombre o SKU"><small id="total"></small><button id="cerrar">Cerrar ×</button></div><div id="tarjetas"></div></dialog>
+<script>/*BUNDLE*/</script></body></html>

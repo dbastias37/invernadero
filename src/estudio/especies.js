@@ -1,0 +1,204 @@
+import {v,y,offset,polar,curva,tinta,cos,sin,PI,tau,max,min,azar} from './malla.js'
+import {hoja} from './hojas.js'
+const oro=2.39996323
+
+function lechuga(b){
+ const {m,t,r,base,palido}=b
+ for(let i=0;i<22;i++){
+  const germ=i<17?1.85+i*.27:7.04+(i-17)*.1
+  let u=curva(t,germ,germ+1.26),a=i*oro+.39
+  const p=offset(base,y,i*.0013*u)
+  if(t>7&&i<5){
+   let corte=curva(t,7+i*.08,7.27+i*.08)
+   if(corte>0)m.tallo([p,offset(p,polar(a),.019,y,.004)],u*.005,0xc7d676)
+   u*=1-corte
+  }
+  const l=(.042+.12*curva(t,2.5,5.94))*(1-.4*curva(i,10,17))
+  hoja(b,'h'+i,p,a,l,.37*l,.09+.9*curva(i,1,16),tinta(0x44822c,0xa9c63a,.19+.6*i/22+.15*r(i)),'lechuga',u,.15)
+ }
+}
+
+function raquis(b,id,p,a,u,tipo,longitud,ang,n){
+ if(u<=.0001)return
+ let {m}=b,dir=polar(a),l=longitud*u
+ const pos=k=>offset(p,dir,l*k*cos(ang),y,l*(k*sin(ang)+.18*sin(k*PI)))
+ const tag=tipo==='tagete',papa=tipo==='papa',color=tag?0x377035:papa?0x497c34:0x4a852c
+ m.tallo([0,.25,.5,.75,1].map(pos),l*(tag?.013:.019),0x799841,l*.005,5)
+ for(let j=0;j<n;j++)for(let s of [-1,1]){
+  let v=.2+j*.6/n+(s>0&&!tag?.055:0),k=tag?.53:papa?.58:.62
+  let largo=l*k*(1-.31*j/n)
+  hoja(b,id+'.'+j+(s>0?'d':'i'),pos(v),a+s*(1.26-.45*v),largo,largo*(tag?.14:papa?.34:.29),ang*.4-.1,color,tipo,curva(u,v*.47,.84))
+ }
+ hoja(b,id,pos(.89),a,l*(tag?.48:.63),l*(tag?.073:papa?.204:.181),ang-.27,color,tipo,curva(u,.29,1))
+}
+
+function tagete(b){
+ const {m,t,base,r}=b
+ for(let j=0;j<5;j++){
+  let u=curva(t,2.65+j*.62,5.2+j*.44),a=oro*j
+  const nudo=offset(base,y,.024*curva(t,2,3)*(1+j%2))
+  const punto=k=>offset(nudo,polar(a),j?.102*u*k**.68:0,y,u*(j?.211:.258)*k)
+  if(j&&u===0)continue
+  let arr=j?nudo:base
+  m.tallo([arr,punto(.32),punto(.69),punto(1)],.003*(j?u:curva(t,1.94,3.5)),0x518138,.0016*u)
+  for(let i=0;i<5;i++)for(let s=0;s<2;s++){
+   const k=i*2+s+j*10
+   raquis(b,'h'+k,punto(i*.17),i*PI/2+PI*s+a+.4,curva(t,1.85+i*.45+(j?1+j*.47:0),3.1+i*.45+(j?1+j*.47:0)),'tagete',(.033+.029*curva(t,2.5,4.8))*(1-i*.082),.28,4)
+  }
+  const f=curva(t,5.06+j*.24,5.86+j*.24),ab=curva(t,5.8+j*.22,6.58+j*.22)
+  if(!f)continue
+  const marchito=curva(t,7.04+j*.1,7.63+j*.1),p=punto(1),ini=m.pos.length/3
+  m.huevo(p,.009*f,.014*f,.009*f,0x66802a,10)
+  for(let k=0;k<7;k++)hoja(b,'sepalo'+j+'-'+k,p,k*tau/7,.021,.005,1.37-ab*1.9,0x708331,'bractea',f)
+  const centro=offset(p,y,.012*f)
+  for(let k=0;k<3;k++)for(let h=0;h<13;h++){
+   let q=k*13+h,az=q*oro,ap=curva(ab,k*.14,.84+.08*k)
+   const tono=tinta(k===0?0xe55d12:k===1?0xff9616:0xffc132,0x884528,marchito)
+   hoja(b,'cap'+j+'.'+q,offset(centro,polar(az),f*.004,y,k*.002*f),az,.025-k*.004,.008-k*.001,
+    1.4-ap*(1.56-k*.28)-marchito*(.99+r(q)*.28),tono,'petalo',f*(.45+.55*ap),.18)
+  }
+  m.huevo(offset(centro,y,.008),.009*f,.007*f,.009*f,tinta(0xffbc23,0x804626,marchito),11)
+  m.organo('capitulo'+j,p,ini)
+ }
+}
+
+export function tuberculo(m,p,r,key,brotado=false,tierra=0){
+ let R=k=>azar(key,k)
+ const modificar=(q,u,a)=>{q.x*=1+.071*cos(3*a)*sin(u*PI);q.y+=.08*q.x*q.x;return tinta(0xdeab6c,0x9e653c,R(a+u)*.31)}
+ m.huevo(p,r*1.32,r*.83,r,0xc28b53,18,modificar)
+ for(let j=0;j<11;j++){
+  let a=oro*j,h=1-j/5,k=Math.sqrt(1-h*h)
+  let eye=offset(p,v(cos(a)*1.32*k,h*.83,sin(a)*k),r)
+  m.huevo(eye,r*.087,r*.055,r*.071,0x845330,7)
+  if(brotado&&j<3)m.tallo([eye,offset(eye,y,.007),offset(eye,y,.014,polar(a),.006)],.0025,0xb88a74,.0012)
+ }
+ for(let j=0;j<28*tierra;j++){
+  let a=j*oro,k=.12+.08*R(j)
+  m.huevo(offset(p,polar(a),r*.83,y,-r*(.26+R(j)*.5)),r*k,r*k,r*k,0x654331,5)
+ }
+}
+
+function papa(b){
+ const {m,base,r,t,f}=b
+ for(let j=0;j<3;j++){
+  const u=curva(t,2+j*.7,5.82+j*.38),a=j*oro
+  const P=k=>offset(base,polar(a),u*(j?.125:.019)*k,y,.321*u*k*(1-j*.085))
+  if(u)m.tallo([base,P(.28),P(.61),P(1)],.006*u,0x70903c,.002*u)
+  for(let i=0;i<7;i++)raquis(b,'h'+(j*7+i),P(i*.16),i*oro+a,curva(t,1.88+j*.82+i*.42,3.6+j*.82+i*.42),'papa',.045+.077*curva(t,2.76,5.34),.35-i*.045,3)
+ }
+ if(!b.corte&&!f.extraida)return
+ const levantar=curva(t,7,7.94)
+ for(let i=0;i<6;i++){
+  let k=curva(t,4.18+i*.15,5.62+i*.15),a=i*oro
+  if(!k)continue
+  let p=offset(v(),y,-.018*k),q=offset(p,polar(a),(.066+r(i)*.061)*k,y,-k*(.05+.085*r('t'+i)))
+  if(!levantar)m.tallo([p,offset(p,polar(a),.053*k,y,-.018*k),q],.002*k,0xd4bb7a,.001)
+  let u=curva(t,5.55+i*.12,6.92+i*.12)
+  const ini=m.pos.length/3
+  if(u&&!b.cortes.has('papa'+i)){
+   q.y+=levantar*.169
+   tuberculo(m,q,(.018+.021*r(i+92))*u,i,false,levantar)
+   m.organo('papa'+i,q,ini)
+  }
+ }
+ if(f.aporca||t>5.3){
+  let h=.044*curva(t,5.3,6.2)*(1-levantar)
+  if(h>0)m.banda(9,30,(u,a)=>m.punto(offset(v(),polar(a/2+PI),u*.134,y,h*(1-u*u)),0x75513b),false)
+ }
+}
+
+function tomate(b){
+ const {m,t,r,base}=b
+ const alto=(.432+.04*r(50))*curva(t,2,6.1)*b.elongacion
+ const P=k=>offset(base,y,alto*k,v(sin(11*k),0,cos(12*k)),alto*.022*k)
+ if(alto){
+  m.tallo(Array.from({length:18},(_,i)=>P(i/17)),.0054*curva(t,1.87,4.28),0x6e9039,.0016)
+  if(!m.lod)for(let j=0;j<310;j++){
+   let k=r('v'+j),d=polar(j*oro),p=P(k)
+   m.tallo([p,offset(p,d,(.0069-.0039*k)*curva(t,1.9,3.9),y,.00135)],.000109,0xdce2a7,.000024,3)
+  }
+ }
+ for(let i=0;i<11;i++){
+  let u=curva(t,1.86+i*.336,3.26+i*.336)
+  raquis(b,'h'+i,P(i*.097),oro*i+.26,u,'tomate',(.034+.093*curva(t,2.43,5.4))*(1-i*.042),.22+.19*r(i),3)
+ }
+ if(t>=3.85&&b.f.tutor!==false){
+  m.tallo([v(-.029,0,-.021),v(-.018,.534,-.016)],.0046,0xb78b53,.0046,12)
+  for(let k of [.33,.74])m.tallo(Array.from({length:17},(_,i)=>offset(P(k),polar(i*tau/16),.027,v(-.014,0,-.011),1)),.0018,0x658476,.0018,5)
+ }
+ for(let i=0;i<3;i++){
+  const a=.88+i*2.23,dir=polar(a),nodo=P(.4+.238*i),avance=curva(t,4.6+i*.43,5.59+i*.43)
+  if(!avance)continue
+  let Q=k=>offset(nodo,dir,avance*k*.109,y,avance*(.041*sin(k*PI)-.047*k))
+  m.tallo([nodo,Q(.26),Q(.56),Q(1)],.0027*avance,0x66832d,.001)
+  for(let j=0;j<6;j++){
+   let n=i*6+j,d=i*.34+j*.083,flor=curva(t,4.94+d,5.35+d),u=curva(t,5.44+d,6.25+d),rojo=curva(t,6.07+d,6.92+d)
+   let id='fruto'+n
+   if(!flor||b.cortes.has(id)||t>7.2+n*.064&&rojo>.85)continue
+   let ini=m.pos.length/3,k=.33+.127*j,lado=polar(a+(j%2?1:-1)*1.57),p=Q(k),q=offset(p,lado,.027*flor,y,-.029*flor)
+   m.tallo([p,offset(p,lado,.019*flor),q],.00138*flor,0x669032,.0012*flor)
+   let rad=.0164*u*(.84+r(n)*.27)
+   if(u)m.huevo(offset(q,y,-rad*.91),rad,rad*1.05,rad,tinta(tinta(0x90b53b,0xf0891b,2*rojo),0xc83116,rojo*2-.89),18)
+   for(let s=0;s<5;s++){
+    let az=s*tau/5
+    hoja(b,id+'c'+s,q,az,.012,.003,.35,0x52812a,'caliz',flor)
+    hoja(b,id+'p'+s,q,az+.6,.014,.004,-.46,0xffcc28,'petalo',flor*(1-curva(u,0,.42)))
+   }
+   m.organo(id,q,ini)
+  }
+ }
+}
+
+function echeveria(b){
+ const {m,t,base,f}=b
+ const largo=.017+.053*curva(t,2.55,6.16),h=(.022+.105*(b.elongacion-1))*curva(t,1.9,5.8)
+ if(h)m.tallo([base,offset(base,y,h)],.006*curva(t,2,4.3),0x8eb686)
+ for(let i=0;i<33;i++){
+  let l=largo*(1-.54*curva(i,12,33)),a=i*oro
+  const u=curva(t,1.88+i*.133,2.89+i*.133)
+  hoja(b,'h'+i,offset(base,y,i*h/32),a,l,l*.265,-.14+1.13*curva(i,0,33),tinta(0x569987,0xb2d2b7,i/36),'crasa',u,-.23)
+ }
+ let k=curva(t,6.13,7.18),sep=curva(t,7.21,8)
+ if(k&&!b.cortes.has('hijuelo')){
+  const q=offset(base,polar(.39),.086*k+.032*sep,y,.016*k+.023*sep)
+  if(!sep)m.tallo([base,offset(base,polar(.39),k*.048,y,-.011*k),q],.003*k,0x7d9b63)
+  else m.tallo([q,offset(q,y,-.022)],.0018,0xe5cf92,.0003)
+  let ini=m.pos.length/3
+  for(let i=0;i<13;i++)hoja(b,'hija'+i,q,i*oro,.027,.007,-.1+i*.097,0x80b39a,'crasa',curva(k,i*.035,.85+i*.012),-.19)
+  m.organo('hijuelo',q,ini)
+ }
+}
+
+function lavanda(b){
+ const {m,t,r,base}=b
+ for(let j=0;j<11;j++){
+  const a=oro*j,dir=polar(a),k=curva(t,2.16+j*.29,4.73+j*.215)
+  let h=(.188+r(j)*.108)*k*b.elongacion
+  const p=u=>offset(base,dir,k*(j?.062+r(j)*.081:.013)*u**.69,y,h*u)
+  if(k){
+   m.tallo([base,p(.19),p(.4)],.004*k,tinta(0x66855f,0x865b3f,curva(t,3,6)),.0023*k)
+   m.tallo([p(.4),p(.69),p(1)],.0023*k,0x7f9c69,.0013*k)
+  }
+  for(let i=0;i<7;i++)for(let s=0;s<2;s++){
+   let u=curva(t,1.9+j*.31+i*.202,3.21+j*.31+i*.202)
+   hoja(b,'h'+(14*j+i*2+s),p(.09+i*.119),a+i*PI/2+s*PI,.037+.022*r(i+j),.0042,.55+.17*r(j),0x6a9477,'lavanda',u,-.12)
+  }
+  let u=curva(t,5.13+j*.097,6.32+j*.097)
+  if(!u)continue
+  let punta=p(1),q=offset(punta,y,u*.098),ini=m.pos.length/3
+  m.tallo([punta,q],.00118*u,0x879267,.00078*u)
+  for(let i=0;i<7;i++)for(let s=0;s<4;s++){
+   if(t>7.13+j*.074)continue
+   let d=polar(s*PI*.5+i*.9),z=curva(t,5.56+j*.113+i*.046,6.27+j*.113+i*.046)
+   let origen=offset(q,y,-i*.009*u,d,.003*u)
+   m.huevo(origen,.0036*u,.006*u,.0036*u,0x624885,7)
+   if(z){
+    let flor=offset(origen,d,.005*z,y,.004*z)
+    m.huevo(flor,.0038*z,.004*z,.0038*z,tinta(0x8255b1,0xbfa1e8,r(i*j+s)),7)
+    if(!m.lod)for(let lado of [-1,1])m.huevo(offset(flor,y,lado*.0023,d,.002),.0025*z,.0021*z,.0026*z,0xb299de,5)
+   }
+  }
+  m.organo('espiga'+j,punta,ini)
+ }
+}
+export const especies=[lechuga,tagete,papa,tomate,echeveria,lavanda]
