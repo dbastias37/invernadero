@@ -10,7 +10,7 @@ try{
  const errors=[]
  page.on('pageerror',e=>{errors.push(e.message);console.error(e)})
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());console.log(m.text().slice(0,260))})
- const open=async name=>page.goto(pathToFileURL(resolve('dist',name+'.html')).href)
+ const open=async name=>page.goto(pathToFileURL(resolve('dist',name+'.html')).href+(name==='test'?'#recorrido':''))
  await open('test')
  await page.waitForFunction(()=>window.lab)
  await page.evaluate(()=>{lab.paused=true})

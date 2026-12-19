@@ -1,29 +1,34 @@
-// La instalación pertenece a esta sucursal. Guardar también los apoyos evita
-// reponer, al abrir el HTML, un mueble en el espacio que ocupó la pileta.
-const key='invernadero.segunda-hoja.t1.instalacion.v1'
+// El recorrido conserva su distribución de prueba. Cada licencia inicial
+// obtiene su propia planta del local, aun antes de conectar el lavadero.
+const prefijo='invernadero.segunda-hoja.'
 export function installation(objects,scene){
- const sink=objects.get('agua')
- const items=[...objects.values()],provisional=key+'.vivero'
+ const sink=objects.get('agua'),items=[...objects.values()]
+ let id='',clave=''
+ const plantilla=()=>items.map(({id,node,parent,level})=>[id,parent?.id??null,level,...node.position.toArray(),node.rotation.y])
+ const inicio=plantilla()
+ let memoria=null
  function save(){
-  if(!sink.fixed&&!items.some(o=>o.sembrado))return
-  const layout=items.map(({id,node,parent,level})=>[id,parent?.id??null,level,...node.position.toArray(),node.rotation.y])
-  try{localStorage.setItem(sink.fixed?key:provisional,JSON.stringify(layout));if(sink.fixed)localStorage.removeItem(provisional)}catch{/* Archivo local sin almacenamiento. Se mantiene durante la sesión. */}
+  if(!sink.fixed&&!id&&!items.some(o=>o.sembrado))return
+  const plano=plantilla()
+  memoria=id?{plano,fija:!!sink.fixed}:plano
+  try{
+   if(!id&&!sink.fixed)localStorage.setItem(clave+'.vivero',JSON.stringify(memoria))
+   else {localStorage.setItem(clave,JSON.stringify(memoria));if(!id)localStorage.removeItem(clave+'.vivero')}
+  }catch{/* Disponible durante esta visita. */}
  }
- function restore(){
-  let data,fija
-  try{const previa=localStorage.getItem(key);fija=!!previa;data=JSON.parse(previa||localStorage.getItem(provisional))}catch{return}
-  if(!Array.isArray(data)||data.length!==items.length||data.some(a=>!Array.isArray(a)||a.length!==7))return
+ function aplicar(data,fija){
+  if(!Array.isArray(data)||data.length!==items.length||data.some(a=>!Array.isArray(a)||a.length!==7))return false
   const graph=new Map(data.map(([id,parent])=>[id,parent]))
-  if(graph.size!==items.length)return
+  if(graph.size!==items.length)return false
   for(const [id,parent,level,x,y,z,angle] of data){
    const o=objects.get(id),base=objects.get(parent)
-   if(!o||![x,y,z,angle].every(Number.isFinite)||!Number.isInteger(level))return
+   if(!o||![x,y,z,angle].every(Number.isFinite)||!Number.isInteger(level))return false
    if(parent===null){
-    if(y!==0||level!==0||x<=0||x>=20.4||z<=0||z>=9.6)return
-   }else if(o.kind==='large'||!base?.shelves[level]||base.shelves[level].y!==y)return
+    if(y!==0||level!==0||x<=0||x>=20.4||z<=0||z>=9.6)return false
+   }else if(o.kind==='large'||!base?.shelves[level]||base.shelves[level].y!==y)return false
    const seen=new Set([id])
    for(let p=parent;p!=null;p=graph.get(p)){
-    if(seen.has(p))return
+    if(seen.has(p))return false
     seen.add(p)
    }
   }
@@ -34,9 +39,24 @@ export function installation(objects,scene){
    ;(o.parent?.node||scene).add(o.node)
    o.node.position.set(x,y,z);o.node.rotation.y=angle
   }
-  sink.fixed=fija
-  scene.updateMatrixWorld(true)
+  sink.fixed=fija;scene.updateMatrixWorld(true)
+  return true
  }
- restore()
- return {sink,save}
+ const copias=new Map()
+ function seleccionar(nuevo=''){
+  if(clave&&memoria)copias.set(clave,{memoria,fija:!!sink.fixed})
+  id=nuevo
+  clave=prefijo+(id?'local.'+id:'t1.instalacion.v1')
+  const copia=copias.get(clave)
+  memoria=copia?.memoria
+  let fija=copia?.fija
+  if(!memoria)try{
+   const previa=localStorage.getItem(clave)
+   fija=!!previa
+   memoria=JSON.parse(previa||(!id?localStorage.getItem(clave+'.vivero'):null))
+  }catch{}
+  if(!aplicar(id?memoria?.plano:memoria,id?!!memoria?.fija:fija))aplicar(inicio,false)
+ }
+ seleccionar()
+ return {sink,save,seleccionar}
 }

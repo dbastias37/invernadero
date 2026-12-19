@@ -15,11 +15,13 @@ export function controls(canvas,scene,camera,building,objects,clock){
  const {leaves,g}=building,actuators={}
  for(let l of leaves){actuators[l.door]={t:0,target:0};l.rect=leafRect(l,0);l.pivot.userData.door=l.door}
  const brace=furnitureHands(scene)
- const {sink,save}=installation(objects,scene)
+ const {sink,save,seleccionar}=installation(objects,scene)
+ const ajustes={sensibilidad:1,teclas:{}}
+ const codigo=e=>ajustes.teclas[e.code]||e.code
  const all=[...objects.values()]
  for(let o of all)o.node.userData.part=o.id
  const kids=o=>all.filter(p=>p.parent===o)
- const size=o=>Math.max(o.h,o.alturaCultivo||0,...kids(o).map(p=>p.node.position.y+size(p)))
+ const size=o=>Math.max(o.h,o.alturaCultivo||0,o.cultivo?.altura||0,...kids(o).map(p=>p.node.position.y+size(p)))
  const root=o=>o?.parent?root(o.parent):o
  const blocks=except=>all.filter(o=>!o.parent&&o!==except).map(footprint)
  const solidForMove=o=>[...blocks(o),...leaves.map(l=>l.rect)]
@@ -128,7 +130,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
    if(!validGround(b,blocks(o),player,footprint(sink)))return null
    return {point:v(b.x,0,b.z),angle:rotation,level:0,parent:null}
   }
-  if(!parent.shelves.length||parent.sembrado||o.sembrado&&parent.pot==="greda")return null
+  if(!parent.shelves.length||parent.sembrado||(o.sembrado||o.cultivo)&&parent.pot==='greda')return null
   let q=parent.node.worldToLocal(h.hit.point.clone())
   const level=parent.shelves.reduce((j,s,i)=>Math.abs(s.y-q.y)<Math.abs(parent.shelves[j].y-q.y)?i:j,0)
   const base=parent.shelves[level]
@@ -296,18 +298,18 @@ export function controls(canvas,scene,camera,building,objects,clock){
  }
  const hold=e=>{
   if(enMeson)return
-  if(e.code==='Escape'){cancel();return}
-  if(moving&&e.code==='KeyR'){if(!e.repeat)toggleRotation();return}
+  if(codigo(e)==='Escape')return
+  if(moving&&codigo(e)==='KeyR'){if(!e.repeat)toggleRotation();return}
   if(turning)return
-  if(e.code==='KeyE'&&!e.repeat&&!pressed){
+  if(codigo(e)==='KeyE'&&!e.repeat&&!pressed){
    look();pressed={start:performance.now(),h:moving?{}:focused()}
   }
-  heldKeys.add(e.code);clock.key(e.code,e.repeat)
+  heldKeys.add(codigo(e));clock.key(codigo(e),e.repeat)
  }
  const release=e=>{
   if(enMeson)return
-  heldKeys.delete(e.code)
-  if(e.code==='KeyE'&&pressed){
+  heldKeys.delete(codigo(e))
+  if(codigo(e)==='KeyE'&&pressed){
    let {h,start}=pressed;pressed=null;look()
    if(!moving&&root(h.o)?.kind==='large'&&performance.now()-start>=400)begin(root(h.o))
    else dispatch(h)
@@ -334,8 +336,8 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(turning){if(drag)rotate(e.movementX);return}
   if(inspect){rx+=e.movementY*.01;ry+=e.movementX*.01}
   else if(locked||drag){
-   player.yaw-=e.movementX*.00245
-   player.pitch=T.MathUtils.clamp(player.pitch-e.movementY*.00245,-1.53,1.53)
+   player.yaw-=e.movementX*.00245*ajustes.sensibilidad
+   player.pitch=T.MathUtils.clamp(player.pitch-e.movementY*.00245*ajustes.sensibilidad,-1.53,1.53)
   }
  }
  canvas.onwheel=e=>{if(enMeson)return;
@@ -343,5 +345,5 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(travel)travel.reach=T.MathUtils.clamp(travel.reach+Math.sign(e.deltaY)*.09,.63,3.25)
   else dist=T.MathUtils.clamp(dist+Math.sign(e.deltaY)*.039,-.075,.32)
  }
- return {guardarDistribucion:save,suspender,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
+ return {guardarDistribucion:save,suspender,seleccionar,ajustes,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
 }

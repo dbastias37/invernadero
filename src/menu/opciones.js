@@ -1,0 +1,20 @@
+export const enlaces={KeyW:'Avanzar',KeyS:'Retroceder',KeyA:'Izquierda',KeyD:'Derecha',KeyE:'Acción',KeyR:'Girar',KeyC:'Atender',KeyO:'Local',KeyL:'Libro',KeyJ:'Pedidos',KeyG:'Cultivos',KeyZ:'Dormir'}
+const clave='invernadero.preferencias.v2'
+export const letra=k=>k==='Space'?'Espacio':k.replace(/^(Key|Digit)/,'')
+export function opciones(){
+ let prefs={musica:55,ambiente:52,efectos:60,hud:100,sensibilidad:100,calidad:100,ayudas:true,quieto:matchMedia('(prefers-reduced-motion: reduce)').matches,teclas:{},silencio:false}
+ try{
+  const guardado=JSON.parse(localStorage.getItem(clave))
+  if(guardado&&guardado.teclas)Object.assign(prefs,guardado)
+ }catch{}
+ return {prefs,guardar(){try{localStorage.setItem(clave,JSON.stringify(prefs))}catch{}},
+  tecla:accion=>letra(prefs.teclas[accion]||accion),
+  mapa:()=>Object.fromEntries([...Object.keys(enlaces).map(k=>[k,'SinAsignar']),...Object.keys(enlaces).map(k=>[prefs.teclas[k]||k,k])]),
+  reasignar(accion,k){
+   if(!/^(Key[A-Z]|Space|Digit[0-9])$/.test(k)||['KeyT','KeyY','KeyF','KeyB','KeyP','KeyN'].includes(k)||/^Digit[1-5]$/.test(k))return false
+   const anterior=Object.keys(enlaces).find(a=>(prefs.teclas[a]||a)===k)
+   if(anterior)prefs.teclas[anterior]=prefs.teclas[accion]||accion
+   prefs.teclas[accion]=k
+   return true
+  }}
+}

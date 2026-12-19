@@ -1,4 +1,10 @@
-# Validación del recorrido T1
+# Validación de Segunda Hoja
+
+La campaña se verifica con `npm test` y `npm run test:campana`. El segundo comando requiere Chromium de Playwright o la variable de entorno `BROWSER` con la ruta de un ejecutable. La prueba abre el HTML de diagnóstico sin conexión, comprueba el registro del letrero, la compra y siembra del notebook, la venta de lavanda, el encargo y el retiro del girasol tras recargar. También prueba el filtro del copihue, la pasiflora del banco, el cambio de teclas y el tutorial. La simulación adelanta la caminata de los clientes y pone al personaje junto al mostrador.
+
+El informe siguiente corresponde al recorrido T1 original. Sus tamaños y mediciones de rendimiento son históricos.
+
+## Validación del recorrido T1
 
 **19 de diciembre de 2026.** Node 24.24.0, Linux, Chromium 133 sin interfaz, Playwright 1.55.1. Capturas extraídas del lienzo WebGL del motor a 1440 × 810. El HTML jugable y el de diagnóstico se generan desde el mismo código. Solo el segundo expone la cámara de pruebas.
 

@@ -1,31 +1,6 @@
 import {T,pi,geom,group,box,cyl,ring,tube,ball,beam,contact,batch,glass,pane,wood,lime,green,pine,ivory,copper,iron,clay,rand,sign,writing,standard} from './art.js'
+import {pintura,tabla,lona} from './fachada/molduras.js'
 import {shop,house,panes,doors,end} from './level.js'
-// Letras de canal dibujadas con perfiles de latón esmaltado.
-function lettering(g){
- const glyphs={
- S:'9,9 7,10 2,10 0,8 1,6 8,4 9,2 7,0 2,0 0,1',
- E:'9,10 0,10 0,0 9,0|0,5 7,5',G:'9,8 7,10 2,10 0,8 0,2 2,0 7,0 9,2 9,5 5,5',
- U:'0,10 0,2 2,0 7,0 9,2 9,10',N:'0,0 0,10 9,0 9,10',D:'0,0 0,10 6,10 9,7 9,3 6,0 0,0',
- A:'0,0 4.5,10 9,0|2,4 7,4',H:'0,0 0,10|9,0 9,10|0,5 9,5',
- O:'0,2 0,8 2,10 7,10 9,8 9,2 7,0 2,0 0,2',J:'2,10 9,10|7,10 7,2 5,0 2,0 0,2'}
- let title=group(g,-.235,2.65,4.8);title.rotation.y=-pi/2
- for(let [i,ch] of [...'SEGUNDA HOJA'].entries()){
-  if(ch===' ')continue
-  let ox=(i-5.5)*.416-.137
-  for(let s of glyphs[ch].split('|')){
-   let p=s.split(' ').map(q=>q.split(',').map(Number)).map(([x,y])=>[ox+x*.0305,y*.034,0])
-   for(let j=1;j<p.length;j++)beam(title,ivory,p[j-1],p[j],.041,.043)
-   for(let a of p)ball(title,ivory,...a,.022,.022,.023,8)
-  }
-  if(ch==='H'){
-   for(let k of [1,-1])ball(title,k>0?0xb0cd88:0xe2b967,ox+.28+k*.055,.388,.02,.039,k>0?.093:.063,.018).rotation.z=-.87*k
-  }
- }
- for(let s of [-1,1]){
-  box(title,0xeac07f,s*3.05,.165,0,1.02,.012,.016)
-  box(title,0xeac07f,s*2.49,.165,0,.059,.059,.025).rotation.z=.785
- }
-}
 // Filete y ramas de esmalte restauradas en los paños de la vitrina.
 function botanical(g,z0,z1){
  const gold=0xf7db9c
@@ -42,7 +17,7 @@ function botanical(g,z0,z1){
   for(let j=0;j<3;j++)ball(a,gold,0,.448+.012*j,(.22+j*.032)*s,.007,.016,.014)
  }
  for(let y of [.615,2.011])box(g,gold,-.009,y,(z0+z1)/2,.007,.009,z1-z0-.29)
- sign(g,-.012,1.573,(z0+z1)/2,1.43,.116,-pi/2,writing(z0<2?'F L O R E R Í A':'V I V E R O','#fff0c3','bold Georgia'))
+ if(z0<2)sign(g,-.012,1.573,(z0+z1)/2,1.43,.116,-pi/2,writing('F L O R E R Í A','#fff0c3','bold Georgia'))
 }
 function entry(g,x,z0,z1,front){
  let mid=(z0+z1)/2,w=z1-z0,c=front?green:pine
@@ -117,7 +92,7 @@ function salon(g){
   while(x<8.399){
    let len=Math.min(8.4-x,(x===0?.65:2.2)+rand()*2)
    if(8.4-x-len<.24)len=8.4-x
-   box(g,wood([0xd9a679,0xd3a679,0xe3b78d,0xd6a173,0xdcb083][j%3===1?1:Math.floor(rand()*5)]),x+len/2,-.02,.1+j*.2,len-.003,.04,.198)
+   tabla(g,[0xd9a679,0xd3a679,0xe3b78d,0xd6a173,0xdcb083][j%3===1?1:Math.floor(rand()*5)],x+len/2,.1+j*.2,len)
    x+=len
   }
  }
@@ -157,21 +132,21 @@ function salon(g){
   let x=.25+rand()*7.9,h=.012+rand()**4*.125
   box(g,0xd5c2a2,x,1.032+h/2,9.597,.008+rand()*.035,h,.003)
  }
- box(g,green,-.097,2.847,4.8,.20,.777,9.67)
+ box(g,pintura(0x245648,false),-.097,2.847,4.8,.20,.777,9.67)
  for(let y of [2.51,3.18])box(g,0xe0ba75,-.20,y,4.8,.018,.017,9.53)
  for(let y of [2.46,3.25,3.34])box(g,pine,-.119,y,4.8,.38,.088,9.75,.012)
- lettering(g)
- // Tapajuntas con moldura a ambos lados.
+ // Toldos de lona con una sola textura común.
+ const paños=[0xb96548,0xffebc9].map(color=>standard(color,{map:lona,bumpMap:lona,bumpScale:.004}))
  for(let z of [1.94,7.66]){
   for(let j=0;j<14;j++){
-   const c=j%2?0xf5dfb7:0xb96548,t=z+(j-6.5)*.23
+   const c=paños[j%2],t=z+(j-6.5)*.23
    box(g,c,-.434,2.39,t,.77,.037,.23).rotation.z=.245
    box(g,c,-.8,2.237,t,.03,.137,.23)
    cyl(g,c,-.8,2.17,t,.112,.029,.112,18).rotation.z=pi/2
   }
   for(let s of [-1,1])beam(g,iron,[-.78,2.25,z+s*1.54],[-.14,1.95,z+s*1.54],.023)
  }
- sign(g,-.216,1.75,3.68,.216,.137,-pi/2,writing('147','#efd299','bold Georgia'))
+ sign(g,-.221,1.339,3.68,.216,.137,-pi/2,writing('147','#efd299','bold Georgia'))
 }
 export function makeBuilding(scene){
  let g=group(scene),lamps=standard(0xffeed4,{emissive:0xffda93})
@@ -201,5 +176,6 @@ export function makeBuilding(scene){
   box(leaf,copper,0,.075,0,.088,.054,w-.2)
   batch(leaf);leaves.push({pivot,leaf,x:d.x,z,s,w,door:d.id})
  }
- return {g,leaves,lamps}
+ const toldo=g.children.find(o=>o.material?.map===lona)?.material
+ return {g,leaves,lamps,toldo}
 }

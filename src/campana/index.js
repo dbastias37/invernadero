@@ -1,0 +1,200 @@
+import {nuevaPartida,verificar} from '../logistica/persistencia.js'
+import {asiento,congelar,exigir,local,idNuevo} from '../logistica/base.js'
+import {cambiarCartel} from '../logistica/ventas.js'
+import {porId,coincide,proximaVisita} from './catalogo.js'
+import {crecer,hidratar} from './ciclo.js'
+import {variedades,reabrir,pedir,recibir,sembrar,ponerEnVitrina,cobrar} from './comercio.js'
+import {sincronizar,existencias,gestionar} from './vivero.js'
+
+export {catalogo,porId,coincide} from './catalogo.js'
+export const LICENCIA=69000
+const clave='invernadero.campana.v1'
+const dinero=n=>'$'+n.toLocaleString('es-CL')
+const venta=(nombre,f)=>nombre+' · ¡Muchas gracias!  +'+dinero(f.precio)
+const mismaFase=(p,f)=>exigir(p?.fase===f,'ETAPA','Ese paso ya se completó o todavía no está disponible.')
+
+function identidad({nombre,fuente}){
+ const limpio=typeof nombre==='string'?nombre.normalize('NFC').trim().replace(/ +/g,' '):''
+ exigir(/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ0-9 .&'\-]{1,26}$/.test(limpio)&&/[\p{L}\d]/u.test(limpio),'NOMBRE','Escribe un nombre de hasta 26 caracteres.')
+ exigir(['jardin','romance','tinta'].includes(fuente),'FUENTE','Elige una de las tres tipografías.')
+ return {nombre:limpio,fuente}
+}
+function comenzar(datos){
+ const e=nuevaPartida()
+ const id=globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
+ e.campana={...identidad(datos),id,dia:1,abierta:false,restaurada:false,ventas:0,
+  cliente:null,visita:null,turno:0,apertura:0,stock:[],pedidos:[]}
+ // Fondo de caja de la florería luego de adquirir el local.
+ const l=e.logistica
+ l.inicialCLP=l.saldoCLP=l.disponibleCLP=35000
+ l.sugerencia={operacionCLP:l.saldoCLP,obrasCLP:0}
+ return e
+}
+function comprobar(e){
+ verificar(e)
+ sincronizar(e)
+ const a=e.campana
+ identidad(a)
+ exigir(a.id&&a.dia>0&&a.stock.length<=6&&a.pedidos.length<=6&&a.abierta===(local(e).cartel==='abierto'),'VERSION')
+ exigir(a.ventas===Object.keys(e.logistica.ventas).length,'CAJA')
+ for(const item of a.stock)exigir(porId.has(item.especie)&&e.logistica.ofertas[item.id]?.especie===item.especie,'SIN_STOCK')
+ for(const p of a.pedidos){
+  exigir(porId.has(p.especie)&&['en camino','recibido','cultivo','listo'].includes(p.fase),'VERSION')
+  if(p.cliente)exigir(e.logistica.encargos[p.encargo]?.estado==='pendiente','ETAPA')
+  if(p.fase==='cultivo'||p.fase==='listo')exigir(p.ciclo?.cultivo.plantas[p.planta],'VERSION')
+ }
+ return e
+}
+function publicar(e){
+ if(!e)return null
+ const {id,nombre,fuente,cliente,dia,abierta,restaurada,ventas,pedidos}=e.campana
+ return congelar(structuredClone({id,nombre,fuente,cliente,dia,abierta,restaurada,stock:existencias(e),ventas,vivero:e.vivero,
+  saldo:e.logistica.disponibleCLP,revision:e.revision,
+  pedidos:pedidos.map(({ciclo,...resto})=>({...resto,etapa:ciclo?.cultivo.plantas[ciclo.id]?.fase??null}))}))
+}
+function actuar(ctx,tipo,datos){
+ const {e}=ctx,a=e.campana,cliente=a.cliente
+ const pedido=a.pedidos.find(p=>datos.id===p.id)
+ const f=porId.get(datos.especie)
+ const terminar=()=>{a.ultimaVisita=cliente.nombre;a.turno++;a.visita=null}
+ const retirar=()=>{a.pedidos=a.pedidos.filter(p=>p!==pedido)}
+ if(tipo==='nueva')return 'Bienvenido a '+a.nombre+'.'
+ if(tipo==='vivero')return gestionar(ctx,datos)
+ if(tipo==='licencia'){
+  const nuevo=identidad(datos)
+  exigir(nuevo.nombre!==a.nombre||nuevo.fuente!==a.fuente,'IGUAL','El letrero ya está registrado así.')
+  asiento(ctx,'licencia',-LICENCIA,nuevo.nombre)
+  Object.assign(a,nuevo)
+  // Evitar una partida sin salida si se invirtió hasta el último peso.
+  if(a.restaurada&&!existencias(e).length&&!a.pedidos.length&&e.logistica.saldoCLP<porId.get('lactuca_sativa_hoja').costo){
+   ponerEnVitrina(ctx,{planta:idNuevo(e.logistica,'planta'),especie:'lactuca_sativa_hoja',costo:0})
+   return 'Licencia registrada. Cata dejó una lechuga para reponer la vitrina.'
+  }
+  return 'Licencia registrada · '+a.nombre
+ }
+ if(tipo==='restaurar'){
+  exigir(!a.restaurada,'ETAPA','El local ya está restaurado.')
+  reabrir(ctx)
+  return '¡La florería está lista! Ya puedes abrir.'
+ }
+ exigir(a.restaurada,'ETAPA','Primero restaura la tienda.')
+ if(tipo==='abrir'||tipo==='cerrar'||tipo==='dormir'){
+  const abrir=tipo==='abrir'
+  exigir(tipo==='dormir'||a.abierta!==abrir,'ETAPA','El cartel ya está en esa posición.')
+  cambiarCartel(ctx,{estado:abrir?'abierto':'cerrado'})
+  a.abierta=abrir
+  if(abrir)a.apertura++
+  if(tipo!=='dormir')return abrir?'¡Abrimos!':'La tienda está cerrada.'
+  a.dia++
+  e.reloj.cultivoSeg+=2880
+  const regados=a.pedidos.filter(p=>p.regada)
+  for(const p of regados)crecer(p)
+  const listos=regados.filter(p=>p.fase==='listo').length
+  return 'Día '+a.dia+(listos?' · '+(listos===1?'Una planta lista':listos+' plantas listas'):' · Buenos días.')
+ }
+ if(['vender','encargar','pasar'].includes(tipo)){
+  exigir(a.abierta&&cliente&&datos.cliente===cliente.id,'CLIENTE','Espera al siguiente cliente.')
+  if(tipo==='pasar'){
+   if(cliente.pedido)a.pedidos.find(p=>p.id===cliente.pedido).pospuesto=a.apertura
+   else terminar()
+   return cliente.nombre+' · '+(cliente.pedido?'Volveré cuando abras otra vez.':'Gracias, vuelvo otro día.')
+  }
+  exigir(!cliente.pedido,'RETIRO','Busca el pedido en la página de encargos.')
+  exigir(coincide(f,cliente),'INCOMPATIBLE',cliente.nombre+' · Busco otra cosa. ¿Qué más tienes?')
+  const planta=existencias(e).find(x=>x.especie===f.id)
+  if(tipo==='vender'){
+   exigir(planta,'SIN_STOCK','No queda en vitrina. Puedes pedirla para más adelante.')
+   if(planta.origen==='vivero')gestionar(ctx,{orden:{tipo:'vender',lugar:planta.lugar,id:planta.ejemplar}},cliente,f.precio)
+   else cobrar(ctx,planta.id,cliente.id)
+   terminar()
+   return venta(cliente.nombre,f)
+  }
+  exigir(!planta,'EN_VITRINA','Ya tienes ese ejemplar en vitrina.')
+  pedir(ctx,f,cliente)
+  terminar()
+  return cliente.nombre+' · ¡Gracias! Volveré cuando esté lista.'
+ }
+ if(tipo==='comprar'){
+  exigir(f,'INCOMPATIBLE','Selecciona una ficha del libro.')
+  pedir(ctx,f,null)
+  return 'Pedido para vitrina · '+f.nombre
+ }
+ if(tipo==='recibir'){
+  mismaFase(pedido,'en camino')
+  recibir(ctx,pedido)
+  return 'Llegó el pedido de '+porId.get(pedido.especie).nombre+'.'
+ }
+ if(tipo==='sembrar'){
+  mismaFase(pedido,'recibido')
+  sembrar(ctx,pedido)
+  return 'Ya está en tierra. Dale su primer riego.'
+ }
+ if(tipo==='regar'){
+  mismaFase(pedido,'cultivo')
+  exigir(!pedido.regada,'ETAPA','El riego de hoy ya está hecho.')
+  hidratar(pedido)
+  return 'Riego listo. Crecerá al terminar la jornada.'
+ }
+ if(tipo==='entregar'||tipo==='exhibir'){
+  mismaFase(pedido,'listo')
+  const ficha=porId.get(pedido.especie)
+  if(tipo==='entregar'){
+   exigir(pedido.cliente&&a.abierta&&cliente?.pedido===pedido.id,'RETIRO','Espera a que venga a retirarla quien hizo el encargo.')
+   ponerEnVitrina(ctx,pedido)
+   cobrar(ctx,pedido.planta,pedido.comprador,pedido.encargo)
+   retirar()
+   return venta(pedido.cliente,ficha)
+  }
+  exigir(!pedido.cliente,'RETIRO','Hay un cliente esperando ese encargo.')
+  ponerEnVitrina(ctx,pedido)
+  retirar()
+  return ficha.nombre+' ya está en vitrina.'
+ }
+ exigir(false,'DESCONOCIDA','Acción no disponible.')
+}
+
+function almacenamiento(){
+ try{return globalThis.localStorage}catch{return null}
+}
+export function crearCampana({almacen=almacenamiento()}={}){
+ let actual=null, persistente=!!almacen, anterior=null
+ const vistas=new Set()
+ try{anterior=almacen?.getItem(clave)??null}
+ catch{persistente=false}
+ if(anterior)try{actual=comprobar(JSON.parse(anterior))}catch{actual=null}
+ let vista=publicar(actual)
+ function notificar(){
+  vista=publicar(actual)
+  for(const fn of vistas)try{fn(vista)}catch(err){console.error('Vista de la florería',err)}
+ }
+ function accion(tipo,datos={}){
+  try{
+   exigir(tipo==='nueva'||actual,'ETAPA','Inicia una campaña.')
+   const e=tipo==='nueva'?comenzar(datos):structuredClone(actual)
+   const c={opId:'jornada-'+(e.revision+1),tipo}
+   const mensaje=actuar({e,c,eventos:[],variedades},tipo,datos)
+   e.revision++
+   comprobar(e)
+   e.campana.cliente=proximaVisita(e,existencias(e))
+   // Caja, encargos, nombre y cultivo se escriben juntos. Una pestaña
+   // desactualizada no puede sobrescribir los cobros de la anterior.
+   if(persistente){
+    try{
+     const ultima=almacen.getItem(clave)
+     if(ultima!==anterior)return {ok:false,codigo:'REVISION',mensaje:'La partida cambió en otra pestaña. Vuelve a cargarla.',persistente,s:vista?.vivero}
+     const texto=JSON.stringify(e)
+     almacen.setItem(clave,texto)
+     anterior=texto
+    }catch{persistente=false}
+   }
+   actual=e
+   notificar()
+   return {ok:true,mensaje,persistente,s:vista.vivero}
+  }catch(err){
+   if(!err.codigo)throw err
+   return {ok:false,codigo:err.codigo,mensaje:err.codigo==='SIN_SALDO'?'Falta dinero en caja.':err.message,persistente,s:vista?.vivero}
+  }
+ }
+ return {accion,leer:()=>vista,get persistente(){return persistente},
+  suscribir(fn){vistas.add(fn);return ()=>vistas.delete(fn)}}
+}

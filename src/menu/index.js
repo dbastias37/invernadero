@@ -1,0 +1,209 @@
+import tabla from './tabla.webp'
+import estilo from './estilo.css'
+import {fuentes,patronNombre} from '../fachada/index.js'
+import {LICENCIA} from '../campana/index.js'
+import {icono,filo,rama,pesos,html} from './dibujo.js'
+import {enlaces} from './opciones.js'
+
+const boton=(id,texto,bloqueado=false)=>`<button data-id="${id}" ${bloqueado?'disabled':''}>${rama}${texto}${rama}</button>`
+const opcion=(id,texto)=>`<button data-id="${id}">${texto}</button>`
+const doble=(a,b)=>`<div class="acciones">${a}${b}</div>`
+const nav=(...lista)=>'<nav>'+lista.join('')+'</nav>'
+const titulo=(t,sub)=>`<p class="titulo">${sub}</p><h2>${t}</h2>${filo}`
+const volver=boton('volver','Volver')
+export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar}){
+ const {prefs,tecla}=opciones
+ const css=document.createElement('style');css.textContent=estilo;document.head.append(css)
+ const panel=document.createElement('main')
+ panel.id='portada'
+ panel.innerHTML=`<div id="particulas" aria-hidden="true"></div>
+ <section id="tabla"><img src="${tabla}" alt="" draggable="false"><div id="letras"></div></section>
+ <aside id="guardado"></aside>
+ <aside class="esquina"><button data-id="musica"></button><button aria-label="Pantalla completa" title="Pantalla completa" data-id="pantalla">${icono('pantalla')}</button></aside>`
+ document.body.append(panel)
+ const $=id=>panel.querySelector('#'+id),zona=$('letras')
+ for(let i=0;i<34;i++){
+  const d=document.createElement('i'),r=Math.random
+  d.style.cssText=`left:${r()*98}%;top:${r()*97}%;--s:${6+r()*9}s;--d:${.08+r()*.23}vw;--t:${-r()*12}s`
+  $('particulas').append(d)
+ }
+ let pagina='',base='inicio',captura=null,borrador=null,seleccion=null,actual=false,audio=false,pendiente
+ const opcionesVisibles=()=>[...zona.querySelectorAll('button:enabled,input')]
+ function marcar(el,sonar=true){
+  if(!el||el.disabled||el===seleccion)return
+  seleccion?.classList.remove('elegida')
+  if(sonar)sonido('hover')
+  seleccion=el;el.classList.add('elegida')
+ }
+ function contenido(markup){
+  zona.innerHTML=markup;seleccion=null
+  marcar(opcionesVisibles()[0],false)
+ }
+ function actualizarMusica(){
+  const boton=panel.querySelector('[data-id=musica]')
+  boton.innerHTML=icono(prefs.silencio?'mudo':'musica')+(prefs.silencio?'Activar música':audio?'Silenciar música':'Escuchar música')
+ }
+ function activar(){if(!audio){audio=true;actualizarMusica()}}
+ function datosDePartida(){
+  const e=juego.leer()
+  $('guardado').hidden=base==='pausa'||!e||pagina==='registro'||pagina==='firma'
+  if(e)$('guardado').innerHTML=html(e.nombre)+'<small>Día '+e.dia+' &nbsp;·&nbsp; '+(!e.restaurada?'Por restaurar':e.abierta?'Abierta':'Cerrada')+' &nbsp;·&nbsp; '+pesos(e.saldo)+'</small>'
+ }
+ function mostrar(p){
+  clearTimeout(pendiente)
+  captura=null;pagina=p;panel.hidden=false;zona.dataset.pagina=p
+  datosDePartida()
+  const e=juego.leer()
+  if(p==='inicio'){
+   contenido(`<p class="titulo">Invernadero</p><h1>Segunda <em>Hoja</em></h1>${filo}`+
+    nav(boton('continuar','Continuar',!e),boton('nueva','Nueva campaña'),boton('tutorial','Tutorial'),boton('libre','Recorrido libre'),boton('ajustes','Configuración'),boton('creditos','Créditos')))
+  }else if(p==='pausa'){
+   contenido(titulo('Pausa',actual?'Día '+e.dia:'Recorrido libre')+nav(boton('seguir','Volver al juego'),
+    actual?boton('licencia','Licencia de tienda'):'',
+    boton('tutorial','Tutorial'),boton('ajustes','Configuración'),boton('inicio',actual?'Guardar y salir':'Menú principal')))
+  }else if(p==='creditos'){
+   contenido(titulo('Segunda Hoja','Invernadero')+`<p class="texto">Una florería de barrio creada por</p><p class="manuscrita">María Paz &amp; Diego</p>
+   <p class="texto">Música original<br>«Lunes, 9:03»<br>«Dos hojas de verdad»</p>
+   <p class="fina">Hecho con Three.js<br>y el trabajo previo de Q-Express.</p>${filo}`+volver)
+  }else if(p==='tutorial'){
+   contenido(titulo('Tutorial','Primeros pasos')+nav(
+    boton('guiar',actual&&base==='pausa'?'Mostrar la guía':'Practicar en la tienda'),boton('guia0','Cómo jugar'),boton('practicar','Manos y herramientas'),volver))
+  }else if(p.startsWith('guia')){
+   const n=+p.at(-1)
+   const guia=[
+    ['Las llaves','tienda',`Inscribe tu florería al comenzar la campaña. La primera licencia es gratis. Usa ${tecla('KeyO')} para restaurar y otra vez para abrir. La próxima licencia cuesta ${pesos(LICENCIA)}.`],
+    ['El recorrido','mano',`Camina con ${['W','A','S','D'].map(l=>tecla('Key'+l)).join(' ')}. Mira con el mouse o arrastra. Con ${tecla('KeyE')} abres puertas, tomas y dejas objetos. Mantén esa tecla para mover muebles. Gira con ${tecla('KeyR')} y arrastra.`],
+    ['La primera venta','caja',`Ve hasta el mostrador. Cuando llegue alguien, usa ${tecla('KeyC')} para conversar. En el libro busca una planta que cumpla lo pedido. Si está en vitrina, ofrécela y cobra.`],
+    ['Por encargo','pedidos',`Si no queda, pide la semilla o el material de cultivo en el libro. Revisa los encargos con ${tecla('KeyJ')}. Recibe el pedido y siembra. Usa ${tecla('KeyG')} para regar cada día.`],
+    ['El retiro','hoja',`Con ${tecla('KeyZ')} terminas el día. Solo crecen las plantas regadas. Al abrir, quienes tengan un pedido listo pasan primero. Atiéndelos con ${tecla('KeyC')} para entregar y cobrar.`],
+    ['El vivero','tienda','Con N abres el notebook. Compra sobres, elige una variedad, riega y trasplanta. Si tu planta ya creció, está hidratada y sana, también puedes ofrecerla desde el libro.']
+   ]
+   const [t,k,m]=guia[n]
+   contenido(titulo(t,'Guía '+(n+1)+' / '+guia.length)+`<div class="hojita">${icono(k)}</div><p class="texto">${m}</p>`+
+    doble(opcion(n?'guia'+(n-1):'tutorial','Anterior'),opcion(n===guia.length-1?'tutorial':'guia'+(n+1),n===guia.length-1?'Terminar':'Siguiente')))
+  }else if(p==='ajustes'){
+   contenido(titulo('Configuración','Preferencias')+nav(boton('audio','Sonido'),boton('imagen','Imagen e interfaz'),boton('controles','Controles'),volver))
+  }else if(p==='audio'||p==='imagen'){
+   const items=p==='audio'?[['musica','Música',0,100],['ambiente','Ambiente',0,100],['efectos','Efectos',0,100]]:[['calidad','Resolución',50,100],['hud','Tamaño del HUD',80,140],['sensibilidad','Sensibilidad',30,200]]
+   contenido(titulo(p==='audio'?'Sonido':'Imagen e interfaz','Configuración')+
+    '<div class="ajustes">'+items.map(([id,label,min,max])=>`<label>${label}<span>${prefs[id]} %</span><input type="range" data-clave="${id}" min="${min}" max="${max}" value="${prefs[id]}" step="5"></label>`).join('')+'</div>'+
+    '<div class="corta">'+nav(p==='audio'?boton('silenciar',prefs.silencio?'Activar música':'Silenciar música'):boton('ayudas',prefs.ayudas?'Ocultar ayudas':'Mostrar ayudas')+boton('quieto',prefs.quieto?'Activar movimiento':'Reducir movimiento'),volver)+'</div>')
+  }else if(p==='controles'){
+   contenido(titulo('Controles','Configuración')+`<div class="mandos">${Object.entries(enlaces).map(([k,v])=>opcion('tecla'+k,v+'<kbd>'+tecla(k)+'</kbd>')).join('')}</div>
+   <p class="fina">Elige una acción y pulsa otra tecla.<br>Esc pausa · F práctica · B banco 3D · N vivero</p>`+
+   doble(opcion('reiniciar','Restablecer'),opcion('volver','Volver')))
+  }else if(p==='registro'){
+   const {nombre,fuente,licencia}=borrador
+   contenido(titulo('Tu florería',licencia?'Nueva licencia':'Primera licencia')+
+    `<p class="texto">¿Cómo se llamará tu tienda?</p><input class="nombre" id="nombreLocal" aria-label="Nombre de la florería" autocomplete="off" maxlength="26" spellcheck="false" value="${html(nombre)}">
+    <div class="fuentes">${fuentes.map(f=>`<button style="font-family:${f.css},serif" data-id="tipo${f.id}" aria-pressed="${f.id===fuente}">${f.nombre}</button>`).join('')}</div>
+    <p class="fina alerta" id="notaRegistro"></p>`+doble(opcion('volver','Volver'),opcion('firma','Revisar')))
+   const campo=$('nombreLocal')
+   const dibujar=()=>{
+    const nombre=campo.value.trim().normalize('NFC').replace(/ +/g,' ')
+    const ok=patronNombre.test(nombre)&&/[\p{L}\d]/u.test(nombre)
+    borrador.nombre=nombre
+    campo.style.fontFamily=fuentes.find(f=>f.id===borrador.fuente).css+',serif'
+    campo.style.fontSize=Math.min(1.13,15/(nombre.length+1))+'em'
+    const repetido=licencia&&e.nombre===nombre&&e.fuente===borrador.fuente
+    $('notaRegistro').textContent=!ok?'Usa letras, números o espacios. Máximo 26 caracteres.':repetido?'Ese es tu letrero actual.':licencia?'Saldo '+pesos(e.saldo)+' · Precio '+pesos(LICENCIA):'Inscripción gratuita. Cambiar el nombre o la letra después cuesta '+pesos(LICENCIA)+'.'
+    zona.querySelector('[data-id=firma]').disabled=!ok||repetido
+    clearTimeout(pendiente)
+    pendiente=setTimeout(()=>verFachada({...borrador,nombre:ok?nombre:'Segunda Hoja',restaurada:true,abierta:false}),90)
+   }
+   campo.oninput=dibujar;dibujar();campo.focus();campo.select()
+  }else if(p==='firma'){
+   const {nombre,fuente,licencia}=borrador,precio=pesos(LICENCIA)
+   verFachada({...borrador,restaurada:true,abierta:false})
+   contenido(titulo('¿Confirmas?','Registro de tienda')+
+    `<p class="manuscrita" style="overflow-wrap:anywhere;font-family:${fuentes.find(f=>f.id===fuente).css};font-size:${Math.min(1.12,16/nombre.length)}em">${html(nombre)}</p>
+    <p class="texto">${licencia?'Se descontarán '+precio+' de la caja.':'Tu primera licencia es gratis.'} Para volver a cambiar el letrero deberás pagar ${precio}.</p>`+
+    (e&&!licencia?'<p class="texto reemplazo">Esta campaña reemplazará la partida de '+html(e.nombre)+'.</p>':'')+
+    doble(opcion('registro','Editar'),opcion('confirmar',licencia?'Pagar':'Firmar')))
+  }
+ }
+ function abrir(p='inicio',partida=false){
+  actual=partida;base=p
+  panel.classList.toggle('pausa',p==='pausa')
+  actualizarMusica();mostrar(p)
+ }
+ function atras(){
+  if(captura){mostrar('controles');return}
+  if(pagina==='inicio')return
+  if(pagina==='pausa'){ir('seguir');return}
+  if(pagina==='registro'||pagina==='firma'){
+   if(pagina==='firma'){mostrar('registro');return}
+   verFachada(juego.leer());panel.classList.toggle('pausa',base==='pausa')
+  }
+  mostrar(['audio','imagen','controles'].includes(pagina)?'ajustes':pagina.startsWith('guia')?'tutorial':base)
+ }
+ function accion(id){
+  sonido(id==='volver'?'volver':'elegir')
+  if(id==='volver'){atras();return}
+  if(id==='pantalla'){
+   try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>avisar('Usa F11 para ampliar la pantalla.'))}catch{avisar('Usa F11 para ampliar la pantalla.')}
+  }else if(id==='musica'||id==='silenciar'){
+   if(!audio&&id==='musica'){activar();prefs.silencio=false}
+   else prefs.silencio=!prefs.silencio
+   if(!prefs.silencio&&!prefs.musica)prefs.musica=55
+   actualizar();actualizarMusica()
+   if(pagina==='audio')mostrar('audio')
+  }else if(id==='nueva'||id==='licencia'){
+   const e=juego.leer(),licencia=id==='licencia'
+   if(licencia&&e.saldo<LICENCIA){sonido('error');avisar('Nueva licencia · '+pesos(LICENCIA)+'  ·  Te faltan '+pesos(LICENCIA-e.saldo));return}
+   borrador={licencia,nombre:licencia?e.nombre:'Segunda Hoja',fuente:licencia?e.fuente:'jardin'}
+   panel.classList.remove('pausa');mostrar('registro')
+  }else if(id.startsWith('tipo')){
+   borrador.fuente=id.slice(4)
+   for(const el of zona.querySelectorAll('.fuentes button'))el.setAttribute('aria-pressed',el.dataset.id===id)
+   $('nombreLocal').oninput()
+  }else if(id==='confirmar'){
+   const r=juego.accion(borrador.licencia?'licencia':'nueva',borrador)
+   if(r.ok)ir(borrador.licencia?'renovada':'nueva',r.mensaje)
+   else avisar(r.mensaje)
+  }else if(id.startsWith('tecla')){
+   if(captura)mostrar('controles')
+   captura=id.slice(5)
+   zona.querySelector('[data-id="'+id+'"] kbd').textContent='…'
+  }else if(id==='reiniciar'){prefs.teclas={};actualizar();mostrar('controles')}
+  else if(['ayudas','quieto'].includes(id)){prefs[id]=!prefs[id];actualizar();mostrar('imagen')}
+  else if(['seguir','continuar','libre','inicio','practicar','guiar'].includes(id))ir(id)
+  else mostrar(id)
+ }
+ function teclado(e){
+  if(e.code==='Escape'){e.preventDefault();if(!e.repeat)atras();return}
+  if(captura){
+   e.preventDefault()
+   if(opciones.reasignar(captura,e.code)){actualizar();mostrar('controles')}
+   else avisar('Elige otra tecla. Esta se usa para el banco, la pausa o el ensayo solar.')
+   return
+  }
+  if(e.target.id==='nombreLocal'&&e.code==='Enter'){
+   e.preventDefault();zona.querySelector('[data-id=firma]').click();return
+  }
+  if(e.code==='ArrowDown'||e.code==='ArrowUp'){
+   e.preventDefault()
+   const items=opcionesVisibles(),i=items.indexOf(seleccion)
+   const el=items[(i+items.length+(e.code==='ArrowDown'?1:-1))%items.length]
+   marcar(el);el?.focus()
+  }else if(['Enter','Space'].includes(e.code)&&!e.target.matches?.('input')&&!e.target.closest?.('.esquina')){
+   e.preventDefault();if(!e.repeat)seleccion?.click()
+  }
+ }
+ panel.oninput=e=>{
+  const el=e.target,id=el.dataset.clave
+  if(!id)return
+  el.previousElementSibling.textContent=el.value+' %'
+  prefs[id]=Number(el.value)
+  if(id==='musica'){prefs.silencio=false;actualizarMusica()}
+  actualizar()
+ }
+ panel.onpointerover=e=>{if(zona.contains(e.target))marcar(e.target.closest('button'))}
+ panel.onfocusin=e=>{if(zona.contains(e.target))marcar(e.target)}
+ panel.onclick=e=>{
+  const b=e.target.closest('button')
+  if(b&&!b.disabled)accion(b.dataset.id)
+ }
+ return {abrir,teclado,activar,ocultar(){clearTimeout(pendiente);panel.hidden=true},
+  get abierto(){return !panel.hidden},get pagina(){return pagina},get previa(){return ['registro','firma'].includes(pagina)}}
+}

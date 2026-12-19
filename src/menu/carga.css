@@ -1,0 +1,16 @@
+body{overflow:hidden}
+#germinando{position:fixed;inset:0;z-index:500;display:grid;align-content:center;justify-items:center;text-align:center;gap:2.2vh;background:radial-gradient(ellipse at 50% 44%,#2d5946,#133d34 58%,#092921);color:#f1d79a;pointer-events:all;transition:opacity .37s}
+#germinando[hidden]{display:none}
+#germinando.sale{opacity:0;pointer-events:none}
+#germinando strong{font:normal clamp(19px,3.6vh,45px) JardinHoja,Georgia,serif;color:#fff4d4;letter-spacing:.02em}
+#germinando .brote{width:clamp(70px,14vh,160px)}
+#germinando .tallo{transform-origin:60px 92px;animation:brisa 2s ease-in-out infinite alternate}
+.travesia{position:absolute;bottom:9%;width:min(75vw,920px);height:12vh;border-bottom:2px solid #cdad6d66;overflow:hidden;mask-image:linear-gradient(90deg,transparent,black 15%,black 85%,transparent)}
+.viaje{width:min(16vh,23%);position:absolute;bottom:-.45vh;left:0;animation:camino 5s linear infinite}
+.viaje svg{display:block}.rueda{transform-box:fill-box;transform-origin:center;animation:vueltas .58s linear infinite}.furgon{animation:baches .46s ease infinite alternate}
+@keyframes baches{to{transform:translateY(-2px)}}
+@keyframes vueltas{to{transform:rotate(360deg)}}
+@keyframes camino{from{left:-23%}to{left:102%}}
+@keyframes brisa{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.quieto *:is(.tallo,.rueda,.viaje,.furgon){animation:none!important}.quieto .viaje{left:44%}
+@media(prefers-reduced-motion:reduce){#germinando *{animation:none!important}.viaje{left:44%}}

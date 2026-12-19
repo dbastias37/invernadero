@@ -17,6 +17,12 @@ Revisión consultada en modo de lectura [eae83e8e8151b4e5b3261be614f35866dfe047c
 
 La vereda, fachada, lettering de canal, vidrieras, salón, invernadero, barrio, objetos, materiales, cielo y luces se construyen aquí a partir de geometría y texturas procedurales. El nivel lee `Invernadero_Nivel.json`. La puesta de prueba selecciona los muebles no opcionales y reparte la repisa frontal en cuatro tramos con una junta de 12 mm. Los artículos de prueba se definen en `src/objects.js`. No se transfirieron campañas, clientes especiales, logos, audios, servicios de red ni partidas de Q-Express.
 
+## Interfaz y música de Segunda Hoja
+
+El menú, el movimiento entre escenas y los ajustes toman como referencia la navegación de Q-Express en su portada, carga y pausa. El letrero verde con relieves florales se creó para esta florería a partir de las referencias visuales de sus creadores. La escena del fondo usa la misma fachada, vitrina y peatones que la partida. La furgoneta se dibuja en SVG. Las composiciones «Lunes, 9:03» y «Dos hojas de verdad», el ambiente y los gestos sonoros se sintetizan con Web Audio.
+
+Las tres caras del rótulo incluyen subconjuntos de Cormorant Garamond, Bodoni Moda y Caveat. Los avisos de autor y la licencia SIL Open Font License se conservan en [letras.json](src/fachada/letras.json). Las caras visibles y las letras en relieve usan los mismos contornos.
+
 ## Dependencias
 
 - Three.js 0.175.0, licencia MIT. El HTML incluye el aviso completo de Three.js. El motor gestiona WebGL 2 y la construcción y unión de mallas.

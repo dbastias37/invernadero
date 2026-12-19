@@ -7,14 +7,27 @@ try{
  const errores=[]
  p.on('pageerror',e=>{errores.push(e.message);console.log('Error',e.stack.slice(0,420))})
  p.on('console',m=>{if(m.type()==='error'){errores.push(m.text().slice(0,290));console.log(m.text().slice(0,290))}})
- p.setDefaultTimeout(60000)
+ // Mantener el tamaño del escritorio y bajar únicamente la resolución
+ // de WebGL en las pruebas con rasterización por software.
+ p.setDefaultTimeout(120000)
+ if(!process.env.CAPTURAS)await p.addInitScript(()=>{
+  localStorage.setItem('invernadero.preferencias.v2',JSON.stringify({calidad:50,teclas:{},quieto:true}))
+ })
  await p.goto(pathToFileURL('dist/'+(process.env.PROD?'Invernadero':'test')+'.html').href)
  const foto=async n=>{if(!process.env.CAPTURAS)return;await p.waitForTimeout(300);await p.screenshot({path:'dist/'+n+'.jpg',quality:90})}
  const pulsa=async k=>p.locator('#vivero [data-accion="'+k+'"]').click()
  const tienda=async()=>p.click('[data-tab="0"]')
  const consultar=async q=>{await p.fill('#vBuscar',q);await p.locator('#vLista button').first().click()}
  const abierto=()=>p.waitForSelector('#vivero[open]')
- const abrir=async()=>{await p.waitForSelector('#abrirVivero');await p.keyboard.press('n');await abierto()}
+ const abrir=async()=>{
+  await p.waitForSelector('#germinando',{state:'hidden'})
+  if(await p.isVisible('#portada')){
+   await p.locator('#portada [data-id=libre]').press('Enter')
+   await p.waitForSelector('#portada',{state:'hidden'})
+   await p.waitForSelector('#germinando',{state:'hidden'})
+  }
+  await p.keyboard.press('n');await abierto()
+ }
  const salir=async()=>{await p.keyboard.press('Escape');await p.waitForSelector('#vivero',{state:'hidden'})}
  const datos=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('invernadero.segunda-hoja.vivero.v1')))
  await abrir();await foto('Tienda')

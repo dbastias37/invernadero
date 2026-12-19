@@ -1,0 +1,62 @@
+import {asiento,exigir,idNuevo,local} from '../logistica/base.js'
+import {porClave} from '../vivero/catalogo.js'
+import {nueva,operar,adelantar} from '../vivero/motor.js'
+
+// Una sola caja, incluso al continuar un guardado anterior al cuaderno.
+export function sincronizar(e){
+ const s=e.vivero??=nueva()
+ exigir(s.version===1&&s.plantas&&s.lotes&&Array.isArray(s.cosecha)&&Array.isArray(s.ventas),'VERSION')
+ s.saldo=e.logistica.disponibleCLP
+}
+export function existencias(e){
+ const stock=[...e.campana.stock]
+ for(const p of Object.values(e.vivero.plantas)){
+  const f=porClave.get(p.clave)
+  if(f&&p.edad>=5&&!p.plaga&&p.agua>=f.humedad[0]){
+   stock.push({id:'vivero-'+p.id,especie:f.id,origen:'vivero',lugar:p.lugar,
+    ejemplar:p.id,variante:p.variante,semillaVisual:p.semillaVisual})
+  }
+ }
+ return stock
+}
+function registrarVenta(ctx,tipo,recibo,cliente){
+ const {e}=ctx,l=e.logistica,s=local(e)
+ const id=idNuevo(l,'venta'),totalCLP=recibo.monto,especie=porClave.get(recibo.clave).id
+ const sku=(tipo==='cobrar'?'cosecha.':'planta.')+especie
+ // Las compras de lotes y sustrato ya son egresos. El cuaderno no
+ // distribuye el valor de un sobre entre sus ejemplares.
+ const producto={id:'vivero-'+recibo.id,sku,lote:null,precioCLP:totalCLP,costoCLP:0,
+  margenCLP:totalCLP,exposicionSeg:0,cantidad:1,unidad:'u',variante:recibo.variante}
+ l.ventas[id]={id,sede:e.sede,cliente:cliente?.id??'vivero',reserva:null,origen:'vivero',
+  productos:[producto],totalCLP,abonoCLP:totalCLP,costoCLP:0,margenCLP:totalCLP,seg:e.reloj.cultivoSeg}
+ asiento(ctx,'venta',totalCLP,id)
+ e.campana.ventas++
+ s.hitos.primera_venta=true
+ const dia=e.campana.dia-1
+ s.margenes[dia]=(s.margenes[dia]||0)+totalCLP
+}
+export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null){
+ const {e}=ctx,s=e.vivero
+ exigir(orden&&typeof orden.tipo==='string'&&Array.isArray(lugares),'INCOMPATIBLE','Revisa la acción del cuaderno.')
+ if(orden.tipo==='tiempo'){
+  exigir(Number.isFinite(orden.segundos)&&orden.segundos>0&&orden.segundos<=3600,'INTERVALO','Intervalo de cultivo inválido.')
+  adelantar(s,orden.segundos)
+  s.revision++
+  return ''
+ }
+ const r=operar(s,orden,lugares)
+ exigir(r.ok,'VIVERO',r.mensaje)
+ const diferencia=r.s.saldo-s.saldo
+ if(diferencia<0){
+  asiento(ctx,'vivero.'+orden.tipo,diferencia,orden.clave||'sustrato')
+ }else if(diferencia>0){
+  const recibo=r.s.ventas[0]
+  exigir(recibo?.monto===diferencia&&recibo.id===orden.id,'CAJA')
+  // El cliente paga el precio anunciado en el libro. El precio del
+  // cuaderno solo se aplica a las ventas directas desde el notebook.
+  if(cliente)recibo.monto=precio
+  registrarVenta(ctx,orden.tipo,recibo,cliente)
+ }
+ e.vivero=r.s
+ return r.mensaje
+}

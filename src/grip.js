@@ -261,30 +261,36 @@ export function handsLayer(){
   }
   const radius=Math.max(o.d,o.w,o.h)
   const profile=handling[o.type]
-  const reach=study?Math.max(.264,radius*1.36):(profile?.reach??.368+radius*.44)
+  // El tiesto determina el agarre. Las plantas altas ocupan más campo
+  // visual y se examinan alrededor del centro de la copa y el recipiente.
+  const altura=Math.max(o.h,o.cultivo?.altura||0,o.alturaCultivo||0)
+  const copa=altura>o.h?T.MathUtils.smoothstep(altura,.27,.82):0
+  spin.position.set(0,study?(o.h-altura)*.5:0,0).applyQuaternion(spin.quaternion)
+  const reach=study?Math.max(.264,radius*1.36,altura*1.22):(profile?.reach??.368+radius*.44)
   // El cuerpo acompaña el rumbo, pero la cabeza puede mirar arriba y abajo
   // sin rotar la carga. La capa de manos usa el mismo eje vertical que el mundo.
-  eye.rotation.x=study?0:pitch
+  eye.rotation.x=study?0:pitch+Math.min(.21,Math.max(-pitch,0)*.86)*copa*(1-T.MathUtils.smoothstep(-pitch,.52,1.22))
   // El vaivén de la marcha afecta por igual a toda la figura, sin deformar la mano.
   eye.position.y=-bob
+  eye.position.z=study||altura<=o.h?0:.037+.104*copa
   // Un formato estrecho necesita más campo para las dos asas y menos
   // desplazamiento lateral. El horizonte y el punto de apoyo no cambian.
   const ancho=T.MathUtils.smoothstep(aspect,.72,1.52)
   const margen=study?1:Math.max(1,1.23/aspect)
-  eye.fov=study?64:2*Math.atan(Math.tan(34*pi/180)*margen)*180/pi
+  eye.fov=study?64:2*Math.atan(Math.tan((34+13*copa)*pi/180)*margen)*180/pi
   const mirarAbajo=study?0:T.MathUtils.smoothstep(-pitch,.025,1.14)
   const alSuelo=study?0:T.MathUtils.smoothstep(-pitch,.64,1.53)
-  const lateral=(profile?.right??0)*(.86+.14*ancho)
+  const lateral=(profile?.right??.128*copa)*(.86+.14*ancho)
   const alcance=(reach+dist)*(study?Math.max(1,1/aspect):1)
   // Al buscar un apoyo se flexionan los codos y se despeja el centro de la vista.
   // Solo se traslada el conjunto completo. La abertura de los recipientes sigue horizontal.
   const apartar=study?0:T.MathUtils.smoothstep(-pitch,.06,.61)*(.12+.88*ancho)
   const lado=Math.max(0,Math.min(o.w*.5+.054,alcance*.39)-lateral)
   grip.position.set(study?0:lateral+apartar*lado,
-   (study?0:profile?.up??-.186)-mirarAbajo*.207-alSuelo*.103,
+   (study?0:(profile?.up??-.186)-.081*copa)-mirarAbajo*.207-alSuelo*.103,
    -alcance+mirarAbajo*.072+alSuelo*Math.max(0,alcance*.66-.19))
   mangas()
-  eye.setViewOffset(aspect,1,0,-.24*(1-1/margen),aspect,1)
+  eye.setViewOffset(aspect,1,0,-.24*(1-1/margen)-.068*copa*(study?0:1-T.MathUtils.smoothstep(-pitch,.18,.68)),aspect,1)
  }
  return {scene,eye,grip,spin,update,hands,reset(){last=null}}
 }

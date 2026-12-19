@@ -9,7 +9,7 @@ try{
  const errors=[]
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message.slice(0,240))})
  await p.goto(pathToFileURL('dist/Invernadero.html').href)
- await p.waitForSelector('#abrirBanco')
+ await p.click('[data-id=libre]');await p.waitForSelector('#germinando',{state:'hidden'})
  await p.keyboard.press('b')
  const f=p.frameLocator('#bancoJuego iframe')
  await f.locator('#nombreR').waitFor()
@@ -35,7 +35,7 @@ try{
  await p.keyboard.press('f')
  await p.waitForSelector('#accion',{state:'visible'})
  await p.keyboard.press('Escape')
- await p.click('#abrirBanco')
+ await p.click('[data-tecla=KeyB]')
  await f.locator('#varR').waitFor()
  await p.click('#aVivero')
  await p.waitForSelector('#vivero[open]')

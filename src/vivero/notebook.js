@@ -1,3 +1,4 @@
+import {reservados} from '../vitrina/index.js'
 import * as T from 'three'
 import css from './notebook.css'
 import {catalogo,porClave,codigo,peso,coste,venta,etapa} from './catalogo.js'
@@ -9,8 +10,13 @@ const litros=n=>(n/1000).toLocaleString('es-CL')+' L'
 const etiqueta=(id,nombre,clase='',bloqueo=false)=>'<button data-accion="'+id+'" class="'+clase+'" '+(bloqueo?'disabled':'')+'>'+nombre+'</button>'
 const opcion=(id,texto,sel)=>'<option value="'+id+'" '+(sel?'selected':'')+'>'+texto+'</option>'
 const nombres=['Tienda','Existencias','Mis cultivos','Caja']
-export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,renderer}){
+export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,renderer,juego,sonido=()=>{}}){
  const lugares=ubicaciones(objects),mundo=huerto(lugares),listas=[...catalogo].sort((a,b)=>Number(b.clave==='O101')-Number(a.clave==='O101')||a.nombre.localeCompare(b.nombre,'es'))
+ let campana=false,libre
+ // La campaña ocupa algunas macetas para sus pedidos. Cada cultivo conserva
+ // su propio recipiente hasta venderlo o trasplantarlo.
+ const disponibles=lugares.libres
+ lugares.libres=()=>disponibles().filter(k=>!campana||!reservados.has(k))
  const dlg=document.createElement('dialog'),btn=document.createElement('button')
  const acceso=document.getElementById('abrirMeson')
  btn.id='abrirVivero';btn.style.cssText='position:absolute;right:18px;top:123px;background:#f7dc96;color:#173f35'
@@ -35,16 +41,31 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
  for(const g of [...new Set(catalogo.map(e=>e.grupo))])grupo.add(new Option(g,g))
  let s=nueva(),persistir=true,visual,tab=0,seleccion='O101',variante=0,vista='ciclo',lugar='',destino='',reloj=0,pendiente=0,grupoActual=''
  function leer(){
+  if(campana)return juego.leer().vivero
   try{
    const x=JSON.parse(localStorage.getItem(claveLocal))
    if(x?.version===1&&x.plantas&&x.lotes&&Array.isArray(x.ventas)&&Array.isArray(x.cosecha)&&Number.isFinite(x.saldo)&&Object.values(x.plantas).every(p=>lugares.espacios.has(p.lugar)&&porClave.has(p.clave)&&Number.isFinite(p.edad)))return x
   }catch{persistir=false}
  }
  function guardar(){
-  if(!persistir)return
+  if(campana||!persistir)return
   try{localStorage.setItem(claveLocal,JSON.stringify(s))}catch{persistir=false}
  }
- s=leer()||s;mundo.sincronizar(s)
+ s=leer()||s;libre=s
+ function seleccionar(partida){
+  if(!campana)libre=s
+  const cambio=campana!==!!partida
+  campana=!!partida
+  if(cambio||partida?.id!==grupoPartida){
+   mundo.sincronizar({plantas:{}});reloj=pendiente=0
+   seleccion='O101';variante=0;vista='ciclo';lugar=destino=''
+  }
+  grupoPartida=partida?.id
+  s=campana?partida.vivero:libre
+  dlg.querySelector('.marca').textContent=partida?.nombre||'Segunda Hoja'
+  mundo.sincronizar(s)
+ }
+ let grupoPartida
  const mensaje=t=>$('Mensaje').textContent=t
  const imagenes=new Map()
  const lazy=new IntersectionObserver(entries=>{
@@ -114,7 +135,7 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
   const p=elegida(),e=porClave.get(seleccion)
   $('Saldo').textContent=peso(s.saldo)
   $('Tierra').textContent='Sustrato '+litros(s.sustrato)+'  ·  +10 L por $3.490'
-  $('Estado').textContent=(persistir?'Guardado local':'Solo esta sesión')+' · '+Math.floor(s.segundos/60)+' min de cultivo'
+  $('Estado').textContent=((campana?juego.persistente:persistir)?'Guardado local':'Solo esta sesión')+' · '+Math.floor(s.segundos/60)+' min de cultivo'
   for(const b of dlg.querySelectorAll('[data-tab]')){
    const index=+b.dataset.tab;b.classList.toggle('elegido',index===tab)
    const n=[0,Object.keys(s.lotes).length,Object.keys(s.plantas).length,s.cosecha.length][index]
@@ -152,7 +173,7 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
    if(!celda(lugar))h+='<div class="separar"><div class="etiqueta">Elegir destino</div>'+etiqueta('vender','Vender viva · '+peso(venta(e,variante)),'principal',!listaVenta||p.edad<5)+etiqueta('cosechar','Cosechar y cerrar el ciclo','',!listaVenta||p.edad<7)+'<p><small>Venta desde 72 %. Cosecha al 100 %. Ambas opciones liberan la maceta.</small></p></div>'
    h+='<p>'+e.suelo+'</p><p>Vigilar · '+e.riesgo+'</p>'
   }else if(tab===3){
-   h='<div class="etiqueta">Caja de Segunda Hoja</div><h2>'+(p?p.nombre:'Sin cobros pendientes')+'</h2>'
+   h='<div class="etiqueta">Caja de la florería</div><h2>'+(p?p.nombre:'Sin cobros pendientes')+'</h2>'
    if(p)h+='<p>'+e.formas[variante]+' · Ejemplar '+p.id+'</p>'+etiqueta('cobrar','Vender cosecha · '+peso(p.monto),'principal')
    h+='<div class="separar"><div class="etiqueta">Últimas ventas</div>'+s.ventas.map(r=>'<div class="apunte"><b>'+peso(r.monto)+'</b>'+porClave.get(r.clave).nombre+'<br><small>N.º '+r.id+' · '+r.nombre+'</small></div>').join('')+(s.ventas.length?'':'<p>Las ventas de plantas y cosechas se registran aquí.</p>')+'</div>'
   }else h='<h2>Empieza tu cultivo</h2><p>Elige un sobre o una planta de vivero, selecciona una maceta o un alvéolo y riega al plantar.</p>'+etiqueta('tienda','Ir a la tienda','principal')
@@ -168,10 +189,12 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
   const base=leer()
   if(base&&base.revision>s.revision){s=base;mundo.sincronizar(s);cambiar(2);mensaje('Se actualizó el vivero desde otra pestaña. Confirma tu acción de nuevo.');return}
   const p=elegida()
-  const x=operar(s,{tipo,clave:seleccion,variante,lugar,destino,id:p?.id},lugares.libres())
+  const orden={tipo,clave:seleccion,variante,lugar,destino,id:p?.id},libres=lugares.libres()
+  const x=campana?juego.accion('vivero',{orden,lugares:libres}):operar(s,orden,libres)
   mensaje(x.mensaje)
   if(!x.ok)return
   s=x.s;guardar()
+  sonido(tipo==='regar'?'agua':['vender','cobrar','comprar','sustrato'].includes(tipo)?'monedas':'hoja')
   if(tipo==='avanzar')clock.step(60)
   mundo.sincronizar(s)
   if(tipo==='plantar'&&!ctrl.moving)ctrl.guardarDistribucion()
@@ -272,7 +295,7 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
   }else if(e.code==='KeyN'&&!e.repeat&&!meson.abierto&&!banco.abierto){e.stopImmediatePropagation();abrir()}
  },true)
  window.addEventListener('storage',ev=>{
-  if(ev.key!==claveLocal)return
+  if(campana||ev.key!==claveLocal)return
   const otro=leer()
   if(otro&&otro.revision>s.revision){if(dlg.classList.contains('acercamiento'))volver();s=otro;mundo.sincronizar(s);if(dlg.open)cambiar(2)}
  })
@@ -287,10 +310,16 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
   grupoActual=t;btn.textContent='N · '+t
  }
  indicar()
- return {lugares,mundo,abrir,salir,indicar,get abierto(){return dlg.open},get estado(){return s},
+ return {seleccionar,lugares,mundo,abrir,salir,indicar,get abierto(){return dlg.open},get estado(){return s},
   paso(dt){
    if(!Object.keys(s.plantas).length||document.hidden)return
    reloj+=Math.min(dt,1)
+   if(campana){
+    if(reloj<5)return
+    const segundos=Math.floor(reloj);reloj-=segundos
+    juego.accion('vivero',{orden:{tipo:'tiempo',segundos},lugares:lugares.libres()})
+    return
+   }
    if(reloj<1)return
    const seg=Math.floor(reloj);reloj-=seg
    adelantar(s,seg);pendiente+=seg

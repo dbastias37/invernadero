@@ -74,5 +74,5 @@ export function instalarBanco(ctrl,meson,canvas){
   else abrir()
  },true)
  new MutationObserver(()=>btn.hidden=meson.abierto).observe(document.getElementById('abrirMeson'),{attributeFilter:['hidden']})
- return {get abierto(){return !!modal}}
+ return {abrir,salir,get abierto(){return !!modal}}
 }

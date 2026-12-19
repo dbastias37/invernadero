@@ -8,7 +8,7 @@ try{
  const errors=[]
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
  p.on('request',r=>{if(r.url().startsWith('http'))errors.push(r.url())})
- await p.goto(pathToFileURL(resolve('dist/test.html')).href)
+ await p.goto(pathToFileURL(resolve('dist/test.html')).href+'#recorrido')
  await p.waitForFunction(()=>window.lab)
  const key=k=>p.keyboard.press(k)
  async function photo(id){
@@ -48,7 +48,7 @@ try{
  await key('Escape')
  assert.ok(await p.evaluate(()=>!lab.meson.abierto))
  await p.goto(pathToFileURL(resolve('dist/Invernadero.html')).href)
- await p.click('#abrirMeson')
+ await p.click('[data-id=libre]');await p.waitForSelector('#germinando',{state:'hidden'});await p.keyboard.press('f')
  await p.waitForFunction(()=>document.querySelector('#avance').style.width==='100%')
  await p.selectOption('#accion','tijera')
  await p.click('#exterior')
