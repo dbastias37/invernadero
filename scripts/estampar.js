@@ -11,8 +11,14 @@ const N=840,M=N*N,d=new Float32Array(M),rgb=Buffer.alloc(M*3)
 const {max,min,sin,cos,sqrt,pow}=Math
 function grabado(e,V){
  let t=[6,6.55,6,7,7,7,6.36,6.2,6.65,+e.clave.slice(1)>=38?4.55:6.3][e.familia]
+ const n=+e.clave.slice(1)
+ if(e.familia>=10)t=[7,n===67||n===73?5.95:n>=74?6.3:7,6.55,n>=45&&n<=48?4.55:6.34,6.5,6,7][e.familia-10]
+ if(e.familia===15&&[81,87,91,93].includes(n))t=7
  let {m,parte}=tejer(e,t,V,0),arr=[m,parte]
  let el=[.63,.72,.45,.39,.33,.28,.46,.39,.58,.71][e.familia],a=.36
+ if(e.familia>=10)el=[.33,n>=74?.43:.35,.27,n>=45&&n<=48?.65:.34,n<=60?.65:.39,.31,.55][e.familia-10]
+ if(e.familia===15)el=n>=89&&n<=92?.43:.27
+ if(e.clave==='O101')a=.28
  if(e.familia===1&&+e.clave.slice(1)<14)el=.98
  if(e.familia===2&&+e.clave.slice(1)>78)el=.26
  let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity
@@ -23,7 +29,7 @@ function grabado(e,V){
  }
  const zoom=N*(e.familia===0?.94:.96)/max(xmax-xmin,ymax-ymin)
  d.fill(-1e7)
- const palette=[[252,224,160],[213,231,196],[249,211,145],[197,217,153],[255,216,164],[225,231,177],[254,212,167],[249,231,193],[213,235,207],[251,215,176]][e.familia]
+ const palette=[[252,224,160],[213,231,196],[249,211,145],[197,217,153],[255,216,164],[225,231,177],[254,212,167],[249,231,193],[213,235,207],[251,215,176],[227,233,188],[242,218,164],[245,220,196],[243,216,159],[227,232,185],[238,213,162],[246,224,169]][e.familia]
  for(let k=0;k<M;k++){
   let x=(k%N)/N-.44,y=(k/N|0)/N-.39,q=1.04-.43*(x*x+y*y)
   if(Math.floor(Math.atan2(x,y)*6.37)&1)q-=.027
@@ -60,13 +66,13 @@ function grabado(e,V){
  for(let k=N+1;k<M-N;k++)if(d[k]>-1e6&&(d[k]-d[k-1]>13||d[k]-d[k-N]>13||d[k]-d[k+1]>27||d[k]-d[k+N]>27)){
   for(let i=0;i<3;i++)rgb[k*3+i]*=.57
  }
- const b=spawnSync('convert',['-size',N+'x'+N,'-depth','8','rgb:-','-resize','448x448','-quality','86','webp:-'],{input:rgb})
+ const b=spawnSync('convert',['-size',N+'x'+N,'-depth','8','rgb:-','-resize',process.env.IMPRENTA_HD?'448x448':'368x368','-quality',process.env.IMPRENTA_HD?'86':'82','webp:-'],{input:rgb})
  if(b.status!==0)throw Error(b.stderr)
  return 'data:image/webp;base64,'+b.stdout.toString('base64')
 }
 for(const e of cien){
  if(process.argv[2]&&!process.argv.slice(2).includes(e.clave)&&!process.argv.slice(2).includes(String(e.familia)))continue
- modelar=(await import('../src/estudio/'+['flores','crasas','cactus','huerta','reservas','frutales','jardin','bulbos','interior','espirales'][e.familia]+(e.familia<5?'100.js':'200.js'))).modelar
+ modelar=(await import('../src/estudio/'+['flores','crasas','cactus','huerta','reservas','frutales','jardin','bulbos','interior','espirales','fruta','chile','passiflora','sucus','piedras','cactaceas','hoja'][e.familia]+(e.familia<5?'100.js':e.familia<10?'200.js':'300.js'))).modelar
  atlas[e.clave]=[grabado(e,0),grabado(e,1)]
  console.log(e.clave,atlas[e.clave][0].length)
 }

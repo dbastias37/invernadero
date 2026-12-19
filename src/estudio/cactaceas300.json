@@ -1,0 +1,357 @@
+[
+ {
+  "clave": "X081",
+  "normal": "Copao verde",
+  "variante": "Copao dorado",
+  "mm": [
+   86,
+   44,
+   44
+  ],
+  "color": 16776175,
+  "otro": 16770015,
+  "semilla": "Plantín con aréolas claras sobre costillas bajas. Una espina central sobresale en cada grupo.",
+  "adulta": "La columna se abre en ramas ascendentes. Las espinas jóvenes son oscuras y las viejas se tornan grises.",
+  "flor": "Tépalos blancos con nervio rosado cerca de la punta. La baya es esférica, con escamas y pelos cortos.",
+  "producto": "Copao",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2019/10/Eulychniaacida_P06R3_RCE.pdf#page=1"
+  ],
+  "muestra": "Semilla",
+  "pipa": [
+   2.4,
+   1.6,
+   1.3
+  ]
+ },
+ {
+  "clave": "X082",
+  "normal": "Gris oliva",
+  "variante": "Verde ceniza",
+  "mm": [
+   116,
+   58,
+   58
+  ],
+  "color": 16774359,
+  "otro": 16776430,
+  "semilla": "Plantín con costillas finas y haces densos de espinas largas.",
+  "adulta": "Del tronco espinoso nacen brazos altos y curvados. El crecimiento superior pierde las espinas largas.",
+  "flor": "Flores claras sobre las ramas superiores. El fruto carnoso conserva el extremo floral seco.",
+  "producto": "Fruto de candelabro",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.mhnv.gob.cl/sites/www.mhnv.gob.cl/files/images/articles-96119_archivo_01.pdf#page=15",
+   "https://catalogoplantas.udec.cl/?q=node%2F3167"
+  ],
+  "muestra": "Semilla",
+  "pipa": [
+   3.4,
+   2.5,
+   2
+  ]
+ },
+ {
+  "clave": "X083",
+  "normal": "Verde jade",
+  "variante": "Verde glauco",
+  "mm": [
+   116,
+   66,
+   66
+  ],
+  "color": 16777204,
+  "otro": 16773583,
+  "semilla": "Plantín erguido con costillas anchas, ápice redondeado y espinas cortas.",
+  "adulta": "Los nuevos ejes crecen cerca del pie de la columna. Hay pequeñas hendiduras junto a las aréolas.",
+  "flor": "La flor blanca de tubo largo se abre de noche en un costado próximo al ápice.",
+  "producto": "Fruto de San Pedro",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/112878/echinopsis-pachanoi/details"
+  ],
+  "muestra": "Semilla",
+  "pipa": [
+   1.7,
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "clave": "X084",
+  "normal": "Cabellera blanca",
+  "variante": "Cabellera crema",
+  "mm": [
+   84,
+   40,
+   40
+  ],
+  "color": 16772561,
+  "otro": 16773101,
+  "semilla": "Plantín cubierto de pelos blancos que parten de aréolas dispuestas en hileras.",
+  "adulta": "Bajo los pelos flexibles hay espinas más rígidas. En la parte alta se forma una zona fértil lanosa.",
+  "flor": "Solo en ejemplares de mucha edad aparecen flores pálidas entre los pelos de la zona fértil.",
+  "producto": "Fruto de viejito",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://conservatory.cals.cornell.edu/plants/cephalocereus-senilis/",
+   "https://plants.ces.ncsu.edu/plants/cephalocereus-senilis/"
+  ],
+  "muestra": "Semilla",
+  "pipa": [
+   2.3,
+   1.7,
+   1.1
+  ]
+ },
+ {
+  "clave": "X085",
+  "normal": "Tubo carmín",
+  "variante": "Tubo bermellón",
+  "mm": [
+   106,
+   31,
+   31
+  ],
+  "color": 11800888,
+  "otro": 15679784,
+  "semilla": "Plantín delgado con espinas radiales blancas y centrales más oscuras.",
+  "adulta": "Las columnas estrechas nacen cerca de la base y forman un grupo de puntas plateadas.",
+  "flor": "Los tubos laterales rojos apenas se abren. Sobresalen los estambres y el estilo. Tras el cuaje aparecen bayas rojas.",
+  "producto": "Baya de antorcha",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://apps.cals.arizona.edu/arboretum/taxon.aspx?id=29"
+  ],
+  "muestra": "Semilla",
+  "pipa": [
+   1.4,
+   1,
+   0.82
+  ]
+ },
+ {
+  "clave": "X086",
+  "normal": "Azul cerúleo",
+  "variante": "Azul grisáceo",
+  "mm": [
+   111,
+   55,
+   55
+  ],
+  "color": 16775665,
+  "otro": 16772556,
+  "semilla": "Plantín con costillas azuladas y pequeños haces de espinas doradas.",
+  "adulta": "La pruina acentúa el color azul de los tallos. Las costillas y las aréolas se prolongan en los brazos laterales.",
+  "flor": "Flor en embudo, blanca en el interior y rojiza en los tépalos externos.",
+  "producto": "Fruto de cactus azul",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.nparks.gov.sg/florafaunaweb/flora/6/2/6252",
+   "https://www.rhs.org.uk/plants/250738/pilosocereus-pachycladus/details"
+  ],
+  "muestra": "Semilla",
+  "pipa": [
+   1.8,
+   1.3,
+   1.1
+  ]
+ },
+ {
+  "clave": "X087",
+  "normal": "Tuna amarilla",
+  "variante": "Tuna roja",
+  "mm": [
+   145,
+   95,
+   24
+  ],
+  "color": 16761111,
+  "otro": 16745004,
+  "semilla": "Penca joven enraizada. Las aréolas se distribuyen por ambas caras y el borde.",
+  "adulta": "Las pencas son tallos aplanados. Cada pala nueva se orienta desde una aréola de la anterior.",
+  "flor": "Flores en copa sobre el borde superior. El ovario engrosa y forma una tuna con pequeños haces de gloquidios.",
+  "producto": "Tuna",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://ucanr.edu/sites/default/files/2025-04/FactSheet_FruitVeg_Prickly%20Pear_2021.08.09.pdf#page=1",
+   "https://umaine.edu/littlefieldgarden/home/plants-in-the-greenhouse/opuntia-ficus-indica/"
+  ],
+  "muestra": "Semilla",
+  "pipa": [
+   4.8,
+   4,
+   2.1
+  ]
+ },
+ {
+  "clave": "X088",
+  "normal": "Puntos de oro",
+  "variante": "Puntos marfil",
+  "mm": [
+   79,
+   54,
+   12
+  ],
+  "color": 16768851,
+  "otro": 16772509,
+  "semilla": "Pala pequeña con lunares de gloquidios finos.",
+  "adulta": "Las palas ovaladas tienden a crecer en parejas. La superficie muestra almohadillas amarillas o claras.",
+  "flor": "En un ejemplar adulto pueden abrirse flores amarillas en los bordes altos. La floración en maceta es poco frecuente.",
+  "producto": "Fruto de Opuntia",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/opuntia-microdasys/common-name/polka-dot-cactus/"
+  ],
+  "muestra": "Semilla",
+  "pipa": [
+   3.6,
+   3,
+   1.6
+  ]
+ },
+ {
+  "clave": "X089",
+  "normal": "Fucsia",
+  "variante": "Salmón",
+  "mm": [
+   48,
+   24,
+   5
+  ],
+  "color": 15212668,
+  "otro": 16745561,
+  "semilla": "Esqueje de tallo aplanado con dientes agudos a ambos lados.",
+  "adulta": "Los segmentos se encadenan por el extremo truncado. Al alargarse, las ramas se arquean hacia afuera.",
+  "flor": "Flor terminal oblicua. Los tépalos retroceden en capas y dejan visibles el estilo largo y los estambres.",
+  "producto": "Flor de Navidad",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://yardandgarden.extension.iastate.edu/how-to/all-about-holiday-cacti"
+  ],
+  "muestra": "Semilla",
+  "pipa": [
+   1.4,
+   1.05,
+   0.77
+  ]
+ },
+ {
+  "clave": "X090",
+  "normal": "Rojo escarlata",
+  "variante": "Rosa intenso",
+  "mm": [
+   47,
+   23,
+   5
+  ],
+  "color": 15087152,
+  "otro": 15490710,
+  "semilla": "Esqueje con margen festoneado y una pequeña mata de cerdas en el extremo.",
+  "adulta": "Los artejos planos de bordes suaves se ramifican en las puntas.",
+  "flor": "Flor radial en forma de estrella con varias hileras de tépalos estrechos y agudos.",
+  "producto": "Flor de Pascua",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/rhipsalidopsis-gaertneri/common-name/easter-cactus/"
+  ],
+  "muestra": "Semilla",
+  "pipa": [
+   1.5,
+   1.08,
+   0.83
+  ]
+ },
+ {
+  "clave": "X091",
+  "normal": "Perla blanca",
+  "variante": "Perla rosada",
+  "mm": [
+   85,
+   5,
+   5
+  ],
+  "color": 16776941,
+  "otro": 16775647,
+  "semilla": "Esqueje verde, cilíndrico y estrecho, con aréolas diminutas.",
+  "adulta": "Los tallos finos se dividen en el extremo y se arquean en cascada.",
+  "flor": "Pequeñas flores laterales claras dan paso a bayas redondas, blancas o levemente rosadas.",
+  "producto": "Baya de muérdago",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/rhipsalis-baccifera/common-name/mistletoe-cactus/"
+  ],
+  "muestra": "Semilla",
+  "pipa": [
+   1.1,
+   0.81,
+   0.57
+  ]
+ },
+ {
+  "clave": "X092",
+  "normal": "Marfil nocturno",
+  "variante": "Blanco crema",
+  "mm": [
+   168,
+   47,
+   6
+  ],
+  "color": 16777207,
+  "otro": 16774093,
+  "semilla": "Esqueje plano y alargado con un nervio central prominente.",
+  "adulta": "Las ramas nuevas se ensanchan en láminas flexibles de bordes ondulados. Son tallos fotosintéticos.",
+  "flor": "El tubo nace en una hendidura lateral. Durante una noche se abren los tépalos blancos sobre una corona de sépalos estrechos.",
+  "producto": "Flor nocturna",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/epiphyllum-oxypetalum/common-name/dutchmans-pipe-cactus/"
+  ],
+  "muestra": "Semilla",
+  "pipa": [
+   2.1,
+   1.6,
+   1.2
+  ]
+ },
+ {
+  "clave": "X093",
+  "normal": "Rosa intenso",
+  "variante": "Rojo carmín",
+  "mm": [
+   227,
+   56,
+   51
+  ],
+  "color": 16776944,
+  "otro": 16774618,
+  "semilla": "Esqueje carnoso con tres alas onduladas y aréolas en los cantos.",
+  "adulta": "El tallo trepador emite raíces aéreas junto al soporte. Las ramas largas se arquean al rebasarlo.",
+  "flor": "Gran flor blanca nocturna de sépalos verdes. El ovario desarrolla brácteas carnosas de puntas verdes al formarse la pitahaya.",
+  "producto": "Pitahaya",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/selenicereus-undatus/common-name/dragon-fruit/"
+  ],
+  "muestra": "Semilla",
+  "pipa": [
+   2.8,
+   1.8,
+   1.3
+  ]
+ }
+]

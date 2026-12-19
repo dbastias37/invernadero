@@ -1,0 +1,275 @@
+[
+ {
+  "clave": "X055",
+  "normal": "Oliva moteado",
+  "variante": "Arena pálida",
+  "mm": [
+   13,
+   13,
+   14
+  ],
+  "color": 11966828,
+  "otro": 13351823,
+  "inicio": "Plantín",
+  "raiz": "pivotante",
+  "semilla": "Un par joven y carnoso emerge sobre un cuello corto.",
+  "adulta": "Los extremos aplanados muestran pequeñas ventanas oliva. La pareja nueva ocupa la hendidura y agota la anterior.",
+  "flor": "Una flor amarilla o blanca se abre entre las dos hojas.",
+  "producto": "Flor",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/10367/lithops-lesliei/details"
+  ]
+ },
+ {
+  "clave": "X056",
+  "normal": "Mármol gris",
+  "variante": "Gris perla",
+  "mm": [
+   14,
+   13,
+   13
+  ],
+  "color": 10004894,
+  "otro": 12503228,
+  "inicio": "Plantín",
+  "raiz": "pivotante",
+  "semilla": "Dos hojas unidas en la base forman una piedra pequeña.",
+  "adulta": "Un dibujo claro y ramificado recorre los extremos redondeados de color gris verdoso.",
+  "flor": "Pétalos finos blancos en torno a estambres amarillos.",
+  "producto": "Flor",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/150765/lithops-marmorata/details"
+  ]
+ },
+ {
+  "clave": "X057",
+  "normal": "Ocre",
+  "variante": "Cobre",
+  "mm": [
+   17,
+   18,
+   19
+  ],
+  "color": 12086849,
+  "otro": 10245700,
+  "inicio": "Plantín",
+  "raiz": "pivotante",
+  "semilla": "El primer par visible presenta una hendidura central estrecha.",
+  "adulta": "Las ventanas pardas se interrumpen en islas de color ocre. Las hojas viejas se vuelven delgadas.",
+  "flor": "Flor de numerosas piezas amarillas sobre la fisura del par.",
+  "producto": "Flor",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/10357/lithops-aucampiae/details"
+  ]
+ },
+ {
+  "clave": "X058",
+  "normal": "Verde agua",
+  "variante": "Verde lima",
+  "mm": [
+   15,
+   8,
+   11
+  ],
+  "color": 7514509,
+  "otro": 10600044,
+  "inicio": "Plantín",
+  "raiz": "pivotante",
+  "semilla": "Los dos lóbulos de cada cuerpo comparten una base ancha.",
+  "adulta": "El par fusionado se abre en dos puntas. Al renovarse, la envoltura anterior se seca alrededor del cuerpo.",
+  "flor": "Flor diurna amarilla o de color rosa claro.",
+  "producto": "Flor",
+  "fuentes": [
+   "https://biodiversityadvisor.sanbi.org/search/detail/a2f7df55-2ede-4f2f-8bb8-9f81aa4c49cc?index=bodatsa&province=&year=%7C2013"
+  ]
+ },
+ {
+  "clave": "X059",
+  "normal": "Granito",
+  "variante": "Ciruela",
+  "mm": [
+   23,
+   29,
+   36
+  ],
+  "color": 8885624,
+  "otro": 10772082,
+  "inicio": "Plantín",
+  "raiz": "pivotante",
+  "semilla": "Un par moteado asoma en la base carnosa de un ejemplar joven.",
+  "adulta": "Las hojas opuestas se engrosan y se cubren de puntos oscuros. El par siguiente crece cruzado.",
+  "flor": "Una flor anaranjada con base pálida se abre en el centro.",
+  "producto": "Flor",
+  "fuentes": [
+   "https://pza.sanbi.org/pleiospilos-nelii"
+  ]
+ },
+ {
+  "clave": "X060",
+  "normal": "Jade moteado",
+  "variante": "Oliva moteado",
+  "mm": [
+   15,
+   33,
+   27
+  ],
+  "color": 5215072,
+  "otro": 8363102,
+  "inicio": "Hijuelo",
+  "raiz": "fasciculada",
+  "semilla": "Un brote basal conserva dos pares cortos de hojas carnosas.",
+  "adulta": "La roseta cruza las hojas por pares. Cada margen triangular se prolonga en dientes blandos con cerdas claras.",
+  "flor": "Flor amarilla de pétalos estrechos sobre la roseta.",
+  "producto": "Flor",
+  "fuentes": [
+   "https://pza.sanbi.org/faucaria-tigrina"
+  ]
+ },
+ {
+  "clave": "X094",
+  "normal": "Escarlata",
+  "variante": "Naranja",
+  "mm": [
+   50,
+   146,
+   133
+  ],
+  "color": 3505727,
+  "otro": 5543486,
+  "inicio": "Hijuelo",
+  "raiz": "adventicia",
+  "semilla": "Roseta pequeña ya separada de la planta madre.",
+  "adulta": "Las bases solapadas de las hojas forman un depósito. Los brotes laterales siguen creciendo tras la floración.",
+  "flor": "Las piezas de color son brácteas. Las flores blancas son mucho más pequeñas.",
+  "producto": "Hijuelo",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/guzmania-lingulata/"
+  ]
+ },
+ {
+  "clave": "X095",
+  "normal": "Rosado",
+  "variante": "Rosa intenso",
+  "mm": [
+   90,
+   204,
+   200
+  ],
+  "color": 6001013,
+  "otro": 4813412,
+  "inicio": "Hijuelo",
+  "raiz": "adventicia",
+  "semilla": "La roseta hija conserva las primeras bandas plateadas.",
+  "adulta": "Las hojas anchas y arqueadas presentan escamas claras en bandas transversales y dientes marginales.",
+  "flor": "Flores pequeñas azul violáceo entre brácteas rosadas persistentes.",
+  "producto": "Hijuelo",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/aechmea-fasciata/"
+  ]
+ },
+ {
+  "clave": "X096",
+  "normal": "Coral",
+  "variante": "Rubí",
+  "mm": [
+   15,
+   39,
+   38
+  ],
+  "color": 8694409,
+  "otro": 7969163,
+  "inicio": "Hijuelo",
+  "raiz": "adventicia",
+  "semilla": "El brote se sujeta al soporte sin enterrar la roseta.",
+  "adulta": "Las escamas claras recubren las hojas finas. Las raíces de fijación se curvan bajo la base.",
+  "flor": "Las hojas centrales enrojecen al asomar las flores tubulares violetas.",
+  "producto": "Hijuelo",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/tillandsia-ionantha/"
+  ]
+ },
+ {
+  "clave": "X097",
+  "normal": "Interior carmín",
+  "variante": "Verde lima",
+  "mm": [
+   22,
+   41,
+   39
+  ],
+  "color": 9288763,
+  "otro": 10344512,
+  "inicio": "Plantín",
+  "raiz": "fasciculada",
+  "semilla": "Una roseta compacta ya lleva trampas en el extremo de los pecíolos.",
+  "adulta": "Las dos mitades giran sobre la nervadura común. Los cilios marginales se entrecruzan al cerrar.",
+  "flor": "La vara floral se eleva por encima de las trampas y termina en flores blancas de cinco pétalos.",
+  "producto": "Vara floral",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/dionaea-muscipula/"
+  ]
+ },
+ {
+  "clave": "X098",
+  "normal": "Tentáculo rojo",
+  "variante": "Alba",
+  "mm": [
+   11,
+   54,
+   51
+  ],
+  "color": 8435250,
+  "otro": 10996309,
+  "inicio": "Plantín",
+  "raiz": "fasciculada",
+  "semilla": "Las primeras hojas pegajosas se despliegan desde el centro.",
+  "adulta": "La lámina alargada lleva tentáculos rematados en gotas. Una hoja se curva progresivamente hacia su extremo.",
+  "flor": "Flores rosadas o blancas que se abren en sucesión a lo largo de una vara curvada.",
+  "producto": "Vara floral",
+  "fuentes": [
+   "https://pza.sanbi.org/drosera-capensis"
+  ]
+ },
+ {
+  "clave": "X099",
+  "normal": "Venas púrpura",
+  "variante": "Verde con nervaduras",
+  "mm": [
+   62,
+   80,
+   87
+  ],
+  "color": 9980006,
+  "otro": 10336322,
+  "inicio": "Plantín",
+  "raiz": "fasciculada",
+  "semilla": "Una roseta de jarros jóvenes se extiende desde el rizoma.",
+  "adulta": "Los jarros anchos y ascendentes mantienen la entrada abierta. La capucha ondulada tiene venas contrastadas.",
+  "flor": "Una flor colgante de color vino luce un estilo ancho en forma de sombrilla.",
+  "producto": "Flor con pedúnculo",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/sarracenia-purpurea/"
+  ]
+ },
+ {
+  "clave": "X100",
+  "normal": "Jarra moteada",
+  "variante": "Jarra rojiza",
+  "mm": [
+   70,
+   157,
+   157
+  ],
+  "color": 5279295,
+  "otro": 6068035,
+  "inicio": "Esqueje",
+  "raiz": "adventicia",
+  "semilla": "Un tramo de tallo conserva hojas alternas con un zarcillo en el extremo.",
+  "adulta": "Cada jarra cuelga del zarcillo de una hoja. La tapa se eleva al madurar y se mantiene abierta.",
+  "flor": "Un racimo erguido reúne flores pequeñas. Las jarras colgantes son hojas modificadas.",
+  "producto": "Racimo floral",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/76432/nepenthes-alata/details"
+  ]
+ }
+]

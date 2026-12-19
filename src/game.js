@@ -1,3 +1,5 @@
+import {instalarVivero} from './vivero/notebook.js'
+import atlas from './estudio/estampas.json' with {type:'json'}
 import {instalarBanco} from './banco.js'
 import {instalarMeson} from './meson.js'
 import {T} from './art.js'
@@ -24,24 +26,26 @@ function start(){
  const ctrl=controls(canvas,scene,camera,building,objects,clock)
  const meson=instalarMeson(renderer,ctrl,objects)
  const banco=instalarBanco(ctrl,meson,canvas)
+ globalThis.segundaHojaGrabados=atlas
+ const vivero=instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,renderer})
  const due=createFrameLimiter()
  let last=0,acc=0
  function draw(){
-  ctrl.update();light(clock.hour,camera);renderer.render(scene,camera)
+  ctrl.update();vivero.indicar();light(clock.hour,camera);renderer.render(scene,camera)
   if(ctrl.inHand){
    renderer.autoClear=false;renderer.clearDepth()
    renderer.render(ctrl.arms.scene,ctrl.arms.eye);renderer.autoClear=true
   }
  }
- if(__TEST__)window.lab={meson,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false}
+ if(__TEST__)window.lab={vivero,meson,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false}
  function frame(now){
   requestAnimationFrame(frame)
   if(__TEST__&&window.lab.paused){last=now;return}
-  if(banco.abierto){last=now;acc=0;return}
+  if(banco.abierto||vivero.abierto){last=now;acc=0;return}
   if(!due(now,60))return
   const delta=last?(now-last)/1000:0;last=now
   if(meson.dibujar(now)){acc=0;return}
-  if(!ctrl.turning)clock.step(delta)
+  if(!ctrl.turning){clock.step(delta);vivero.paso(delta)}
   acc+=Math.min(.5,delta)
   while(acc>=dt){ctrl.step();acc-=dt}
   draw()

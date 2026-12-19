@@ -3,15 +3,15 @@
 const key='invernadero.segunda-hoja.t1.instalacion.v1'
 export function installation(objects,scene){
  const sink=objects.get('agua')
- const items=[...objects.values()]
+ const items=[...objects.values()],provisional=key+'.vivero'
  function save(){
-  if(!sink.fixed)return
+  if(!sink.fixed&&!items.some(o=>o.sembrado))return
   const layout=items.map(({id,node,parent,level})=>[id,parent?.id??null,level,...node.position.toArray(),node.rotation.y])
-  try{localStorage.setItem(key,JSON.stringify(layout))}catch{/* Archivo local sin almacenamiento. Se mantiene durante la sesión. */}
+  try{localStorage.setItem(sink.fixed?key:provisional,JSON.stringify(layout));if(sink.fixed)localStorage.removeItem(provisional)}catch{/* Archivo local sin almacenamiento. Se mantiene durante la sesión. */}
  }
  function restore(){
-  let data
-  try{data=JSON.parse(localStorage.getItem(key))}catch{return}
+  let data,fija
+  try{const previa=localStorage.getItem(key);fija=!!previa;data=JSON.parse(previa||localStorage.getItem(provisional))}catch{return}
   if(!Array.isArray(data)||data.length!==items.length||data.some(a=>!Array.isArray(a)||a.length!==7))return
   const graph=new Map(data.map(([id,parent])=>[id,parent]))
   if(graph.size!==items.length)return
@@ -34,7 +34,7 @@ export function installation(objects,scene){
    ;(o.parent?.node||scene).add(o.node)
    o.node.position.set(x,y,z);o.node.rotation.y=angle
   }
-  sink.fixed=true
+  sink.fixed=fija
   scene.updateMatrixWorld(true)
  }
  restore()

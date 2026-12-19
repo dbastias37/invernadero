@@ -5,8 +5,8 @@ import assert from 'node:assert/strict'
 const out='tests/estudio/doscientas/'
 mkdirSync(out,{recursive:true})
 const informes=[],resumen={nudos:0,desvioMax:0,ciclos:0,productos:0,gestos:0,estres:0}
-assert.equal(cultivos.length,226)
-const lote=cultivos.slice(26)
+assert.equal(cultivos.length,296)
+const lote=cultivos.slice(26,226)
 assert.equal(new Set(lote.map(e=>e.latin)).size,200)
 function ensayo(e,op){
  const m=crearRaiz(e,{corte:false,...op})

@@ -1,0 +1,420 @@
+[
+ {
+  "clave": "F060",
+  "normal": "Verde limón",
+  "variante": "Borde dorado",
+  "mm": [
+   48,
+   44,
+   28
+  ],
+  "color": 7448386,
+  "otro": 9287237,
+  "perfil": [
+   315,
+   157,
+   8,
+   48,
+   20,
+   0,
+   0,
+   5804861
+  ],
+  "semilla": "División de una mata. Los pares de hojas nacen enfrentados sobre tallos de sección cuadrada.",
+  "adulta": "La lámina acorazonada tiene relieve entre nervios y dientes redondeados. Cada nuevo par gira un cuarto de vuelta.",
+  "flor": "Pequeñas flores de dos labios rodean los nudos superiores. En la base de cada cáliz pueden madurar cuatro núculas.",
+  "producto": "punta de tallo con hojas",
+  "raiz": "fasciculada",
+  "inicio": "Corona",
+  "muestra": "Núcula",
+  "grano": [
+   1.85,
+   1.02,
+   0.79,
+   4138777
+  ],
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/melissa-officinalis/"
+  ]
+ },
+ {
+  "clave": "F091",
+  "normal": "Caqui achatado",
+  "variante": "Caqui alargado",
+  "mm": [
+   214,
+   164,
+   186
+  ],
+  "color": 16023328,
+  "otro": 14174478,
+  "perfil": [
+   870,
+   343,
+   7,
+   121,
+   39,
+   41,
+   33,
+   4355899
+  ],
+  "semilla": "Plantín injertado. Brota por encima de la unión engrosada del patrón.",
+  "adulta": "Las hojas alternas y ovales adquieren tonos rojizos antes de caer. El fruto puede seguir en la rama desnuda.",
+  "flor": "La flor femenina de color crema lleva un cáliz de cuatro lóbulos que persiste sobre el fruto.",
+  "producto": "caqui con cáliz",
+  "raiz": "pivotante",
+  "inicio": "Plantín",
+  "muestra": "Semilla",
+  "grano": [
+   19,
+   11,
+   5,
+   7750698
+  ],
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/diospyros-kaki/"
+  ]
+ },
+ {
+  "clave": "F092",
+  "normal": "Higo morado",
+  "variante": "Higo verde",
+  "mm": [
+   151,
+   17,
+   19
+  ],
+  "color": 5449033,
+  "otro": 11321684,
+  "perfil": [
+   682,
+   354,
+   6,
+   132,
+   68,
+   27,
+   35,
+   5408068
+  ],
+  "semilla": "Esqueje leñoso. Las hojas surgen de las yemas de la vara mientras enraíza.",
+  "adulta": "Hojas grandes de tres a cinco lóbulos con nervios en abanico. Los higos se ensanchan desde un cuello corto.",
+  "flor": "Las flores se alojan en el interior del sicono. En la base opuesta al pedúnculo queda una abertura pequeña, el ostíolo.",
+  "producto": "higo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "muestra": "Aquenio",
+  "grano": [
+   1.6,
+   1.1,
+   0.85,
+   12291143
+  ],
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/ficus-carica/"
+  ]
+ },
+ {
+  "clave": "F093",
+  "normal": "Granada rubí",
+  "variante": "Granada bicolor",
+  "mm": [
+   146,
+   101,
+   122
+  ],
+  "color": 12135978,
+  "otro": 14658386,
+  "perfil": [
+   662,
+   321,
+   7,
+   52,
+   10,
+   46,
+   44,
+   4748084
+  ],
+  "semilla": "Esqueje enraizado. Los tallos laterales aparecen cerca del cuello.",
+  "adulta": "Arbusto de hojas brillantes en pares y ramillas finas. La piel del fruto se va coloreando hacia la madurez.",
+  "flor": "Los pétalos escarlata son arrugados. La parte externa de la flor persiste como una corona en el extremo de la granada.",
+  "producto": "granada coronada",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "muestra": "Semilla sin arilo",
+  "grano": [
+   7,
+   3.7,
+   2.8,
+   13478002
+  ],
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/punica-granatum/"
+  ]
+ },
+ {
+  "clave": "F094",
+  "normal": "Aceituna morada",
+  "variante": "Aceituna verde",
+  "mm": [
+   170,
+   77,
+   87
+  ],
+  "color": 3483192,
+  "otro": 10332484,
+  "perfil": [
+   735,
+   336,
+   7,
+   53,
+   8,
+   11,
+   15,
+   7373906
+  ],
+  "semilla": "Esqueje enraizado de hojas estrechas en pares opuestos.",
+  "adulta": "Ramas de tonos ceniza y hojas lanceoladas, con un matiz plateado a lo largo de los bordes.",
+  "flor": "Las panículas cortas nacen en las axilas. Las florecitas blancas de cuatro lóbulos dan paso a las drupas.",
+  "producto": "aceituna con pedicelo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "muestra": "Carozo",
+  "grano": [
+   18,
+   8.5,
+   7.1,
+   10381880
+  ],
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/olea-europaea/"
+  ]
+ },
+ {
+  "clave": "F095",
+  "normal": "Uva tinta",
+  "variante": "Uva blanca",
+  "mm": [
+   174,
+   151,
+   130
+  ],
+  "color": 4598102,
+  "otro": 11648856,
+  "perfil": [
+   740,
+   420,
+   2,
+   124,
+   59,
+   11,
+   12,
+   5407291
+  ],
+  "semilla": "Sarmiento enraizado. Los brotes jóvenes se alargan a partir de las yemas.",
+  "adulta": "Hojas alternas, palmeadas y dentadas. Los zarcillos se curvan frente a las hojas. El color de las bayas cambia en el envero.",
+  "flor": "Las inflorescencias ramificadas tienen muchas flores pequeñas. El eje del racimo sostiene cada baya por un pedicelo.",
+  "producto": "racimo de uvas",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "muestra": "Pepita",
+  "grano": [
+   5.7,
+   3.8,
+   2.8,
+   7951405
+  ],
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/vitis-vinifera/"
+  ]
+ },
+ {
+  "clave": "F096",
+  "normal": "Hass rugosa",
+  "variante": "Negra de la Cruz",
+  "mm": [
+   229,
+   223,
+   231
+  ],
+  "color": 4279851,
+  "otro": 3154482,
+  "perfil": [
+   903,
+   350,
+   6,
+   165,
+   37,
+   40,
+   58,
+   3630132
+  ],
+  "semilla": "Plantín injertado. El brote continúa por encima del injerto y las hojas se alternan sobre las ramillas.",
+  "adulta": "Hojas simples, elípticas y de punta marcada. Los frutos colgantes se ensanchan desde la inserción del pedúnculo.",
+  "flor": "Panículas ramificadas de flores verde amarillentas con seis tépalos. El fruto engorda después del cuaje.",
+  "producto": "palta",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "muestra": "Semilla",
+  "grano": [
+   52,
+   44,
+   43,
+   9850922
+  ],
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/persea-americana/"
+  ]
+ },
+ {
+  "clave": "F097",
+  "normal": "Chirimoya impresa",
+  "variante": "Chirimoya con relieve",
+  "mm": [
+   195,
+   181,
+   183
+  ],
+  "color": 9546583,
+  "otro": 7904067,
+  "perfil": [
+   765,
+   325,
+   6,
+   134,
+   43,
+   52,
+   58,
+   6325061
+  ],
+  "semilla": "Plantín injertado de hojas alternas y brotes de tono claro.",
+  "adulta": "Las hojas son ovales y el fruto acorazonado conserva el dibujo de los carpelos unidos.",
+  "flor": "Tres pétalos externos gruesos y alargados se entreabren alrededor del centro de la flor.",
+  "producto": "chirimoya",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "muestra": "Semilla",
+  "grano": [
+   17,
+   9,
+   6.5,
+   2169624
+  ],
+  "fuentes": [
+   "https://ucanr.edu/county/cooperative-extension-ventura-county/cherimoya"
+  ]
+ },
+ {
+  "clave": "F098",
+  "normal": "Níspero anaranjado",
+  "variante": "Níspero amarillo",
+  "mm": [
+   199,
+   222,
+   226
+  ],
+  "color": 16161062,
+  "otro": 16042307,
+  "perfil": [
+   804,
+   314,
+   6,
+   169,
+   32,
+   18,
+   23,
+   3629882
+  ],
+  "semilla": "Plantín de vivero. Las hojas coriáceas se concentran hacia el extremo de los brotes.",
+  "adulta": "Nervios laterales marcados y bordes dentados. Los pomos en grupo conservan un cáliz oscuro en la punta.",
+  "flor": "Panículas terminales de flores blancas con cinco pétalos. Los pedicelos tienen un tono pardo claro.",
+  "producto": "grupo de nísperos",
+  "raiz": "pivotante",
+  "inicio": "Plantín",
+  "muestra": "Semilla",
+  "grano": [
+   22,
+   15,
+   13,
+   7815974
+  ],
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/eriobotrya-japonica/"
+  ]
+ },
+ {
+  "clave": "F099",
+  "normal": "Mango de rubor rojo",
+  "variante": "Mango dorado",
+  "mm": [
+   221,
+   256,
+   263
+  ],
+  "color": 14854961,
+  "otro": 15973683,
+  "perfil": [
+   890,
+   328,
+   6,
+   186,
+   26,
+   45,
+   68,
+   3695162
+  ],
+  "semilla": "Plantín injertado. Las hojas tiernas son cobrizas y cuelgan antes de endurecerse.",
+  "adulta": "Hojas largas y estrechas con borde entero. Fruto de hombros desiguales y ápice descentrado.",
+  "flor": "Panículas terminales ramificadas de flores pequeñas entre crema y rosado. Tras el cuaje se inclina el pedúnculo.",
+  "producto": "mango",
+  "raiz": "pivotante",
+  "inicio": "Plantín",
+  "muestra": "Carozo fibroso",
+  "grano": [
+   83,
+   47,
+   21,
+   13938030
+  ],
+  "fuentes": [
+   "https://edis.ifas.ufl.edu/publication/ST404/pdf"
+  ]
+ },
+ {
+  "clave": "F100",
+  "normal": "Kiwi oval",
+  "variante": "Kiwi redondeado",
+  "mm": [
+   178,
+   147,
+   115
+  ],
+  "color": 8938298,
+  "otro": 10122564,
+  "perfil": [
+   752,
+   428,
+   2,
+   116,
+   55,
+   29,
+   39,
+   5734467
+  ],
+  "semilla": "Guía de vivero. El tallo voluble rodea el apoyo mientras avanza, sin formar zarcillos.",
+  "adulta": "Las hojas de base acorazonada cuelgan de pecíolos largos. Fruto oval de piel con vellosidad parda.",
+  "flor": "Flor femenina color marfil con estigmas radiales. Esta representación del cuaje presupone polinización compatible.",
+  "producto": "kiwi",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "muestra": "Semilla",
+  "grano": [
+   2.2,
+   1.45,
+   0.95,
+   2299926
+  ],
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/actinidia-deliciosa/"
+  ]
+ }
+]

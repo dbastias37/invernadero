@@ -1,0 +1,275 @@
+[
+ {
+  "clave": "X042",
+  "normal": "Verde bosque",
+  "variante": "Centro dorado",
+  "mm": [
+   232,
+   249,
+   231
+  ],
+  "color": 5469237,
+  "otro": 5272630,
+  "semilla": "Tronco joven de pie ensanchado y penacho de cintas flexibles.",
+  "adulta": "Las hojas arqueadas salen en espiral del extremo de cada rama. Quedan anillos en la corteza.",
+  "flor": "Una panícula terminal sostiene campanas marfil. Se muestra el porte de floración adulto.",
+  "producto": "Brote del tronco",
+  "raiz": "fasciculada",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/yucca-gigantea/"
+  ]
+ },
+ {
+  "clave": "X043",
+  "normal": "Jaspe verde",
+  "variante": "Borde amarillo",
+  "mm": [
+   118,
+   58,
+   42
+  ],
+  "color": 2840376,
+  "otro": 3628345,
+  "semilla": "Brote con pocas hojas y una porción corta de rizoma.",
+  "adulta": "Espadas carnosas con franjas transversales irregulares. La división conserva los márgenes amarillos.",
+  "flor": "Ramilletes de flores crema con tépalos que se curvan hacia atrás.",
+  "producto": "Hijuelo con rizoma",
+  "raiz": "adventicia",
+  "inicio": "Hijuelo",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/dracaena-trifasciata/common-name/golden-birds-nest/"
+  ]
+ },
+ {
+  "clave": "X044",
+  "normal": "Gris azulado",
+  "variante": "Verde profundo",
+  "mm": [
+   128,
+   84,
+   29
+  ],
+  "color": 5997427,
+  "otro": 3429691,
+  "semilla": "Abanico pequeño unido a un tramo de rizoma horizontal.",
+  "adulta": "Lanzas redondas, recorridas por estrías y rematadas en punta. Las nuevas nacen entre las anteriores.",
+  "flor": "Flores tubulares pálidas distribuidas en grupos a lo largo de una vara.",
+  "producto": "Abanico lateral",
+  "raiz": "adventicia",
+  "inicio": "Hijuelo",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/dracaena-angolensis/"
+  ]
+ },
+ {
+  "clave": "X045",
+  "normal": "Cebra fina",
+  "variante": "Bandas anchas",
+  "mm": [
+   29,
+   42,
+   41
+  ],
+  "color": 2707764,
+  "otro": 3626279,
+  "semilla": "Roseta lateral con hojas triangulares firmes y base corta.",
+  "adulta": "Las bandas claras sobresalen del envés. Los brotes jóvenes se levantan en el centro de la roseta.",
+  "flor": "Vara delgada con flores blancas y líneas verdes.",
+  "producto": "Roseta lateral",
+  "raiz": "fasciculada",
+  "inicio": "Hijuelo",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/haworthiopsis-attenuata/common-name/zebra-haworthia/"
+  ]
+ },
+ {
+  "clave": "X046",
+  "normal": "Verde agua",
+  "variante": "Azul glaciar",
+  "mm": [
+   18,
+   28,
+   28
+  ],
+  "color": 5543511,
+  "otro": 4425079,
+  "semilla": "Roseta pequeña ya formada con pocas hojas abultadas.",
+  "adulta": "Ventanas luminosas y estrías verdes en los ápices redondeados. Las hojas centrales son más cortas.",
+  "flor": "Flores estrechas con bandas verdosas en un eje fino.",
+  "producto": "Roseta lateral",
+  "raiz": "fasciculada",
+  "inicio": "Hijuelo",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/155369/haworthia-cooperi/details"
+  ]
+ },
+ {
+  "clave": "X047",
+  "normal": "Oliva",
+  "variante": "Gris pizarra",
+  "mm": [
+   22,
+   35,
+   19
+  ],
+  "color": 4216368,
+  "otro": 4216402,
+  "semilla": "Hojas cortas y opuestas unidas a la base de la división.",
+  "adulta": "Dos filas de hojas carnosas, en abanico y de ápice plano con una ventana de tejido claro.",
+  "flor": "Una vara fina eleva flores tubulares blancas por sobre el abanico.",
+  "producto": "Abanico lateral",
+  "raiz": "fasciculada",
+  "inicio": "Hijuelo",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/140947/haworthia-truncata/details"
+  ]
+ },
+ {
+  "clave": "X048",
+  "normal": "Moteado fino",
+  "variante": "Salpicado marfil",
+  "mm": [
+   49,
+   86,
+   32
+  ],
+  "color": 2377771,
+  "otro": 3690805,
+  "semilla": "Pequeño brote lateral de hojas opuestas con manchas claras.",
+  "adulta": "Las lenguas carnosas se curvan hacia fuera. El extremo redondeado conserva una pequeña punta.",
+  "flor": "Flores colgantes con base rosada abultada y boca verde.",
+  "producto": "Hijuelo basal",
+  "raiz": "fasciculada",
+  "inicio": "Hijuelo",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/7621/gasteria-bicolor/details"
+  ]
+ },
+ {
+  "clave": "X049",
+  "normal": "Esmeralda",
+  "variante": "Ébano",
+  "mm": [
+   151,
+   122,
+   93
+  ],
+  "color": 2514994,
+  "otro": 2170668,
+  "semilla": "División con rizoma abultado y hojas compuestas de distinto largo.",
+  "adulta": "Los folíolos pares nacen en un raquis grueso y arqueado. El verde de los brotes se oscurece al madurar.",
+  "flor": "Espádice claro y espata verde muy cerca del rizoma.",
+  "producto": "Hoja compuesta",
+  "raiz": "adventicia",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/"
+  ]
+ },
+ {
+  "clave": "X050",
+  "normal": "Verde guisante",
+  "variante": "Perla crema",
+  "mm": [
+   54,
+   17,
+   15
+  ],
+  "color": 6792522,
+  "otro": 7973214,
+  "semilla": "Porción de guía con un nudo basal y hojas esféricas alternas.",
+  "adulta": "Cada esfera lleva una estrecha ventana longitudinal y una pequeña punta. La guía se descuelga al pasar el borde.",
+  "flor": "Pequeños capítulos blancos con estilos curvados emergen de un pedúnculo.",
+  "producto": "Esqueje de guía",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/curio-rowleyanus/common-name/senecio-rowleyanus/"
+  ]
+ },
+ {
+  "clave": "X051",
+  "normal": "Lima",
+  "variante": "Verde oliva",
+  "mm": [
+   65,
+   31,
+   26
+  ],
+  "color": 8038974,
+  "otro": 5080123,
+  "semilla": "Fragmento de guía con varios nudos y hojas curvadas.",
+  "adulta": "Hojas alternas en forma de banana, con una línea longitudinal y extremo agudo.",
+  "flor": "Capítulos blancos pequeños nacen al extremo de pedúnculos finos.",
+  "producto": "Esqueje de guía",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/377094/curio-radicans/details"
+  ]
+ },
+ {
+  "clave": "X052",
+  "normal": "Plata",
+  "variante": "Borde rosado",
+  "mm": [
+   80,
+   39,
+   23
+  ],
+  "color": 2710336,
+  "otro": 4744777,
+  "semilla": "Tramo con nudo y un par de hojitas opuestas.",
+  "adulta": "Pares de corazones jaspeados, envés violáceo y pequeños tubérculos aéreos en los nudos.",
+  "flor": "Tubo rosado ensanchado en la base y cinco lóbulos oscuros unidos en el ápice.",
+  "producto": "Esqueje con nudo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/3451/ceropegia-woodii/details"
+  ]
+ },
+ {
+  "clave": "X053",
+  "normal": "Cera rosa",
+  "variante": "Margen crema",
+  "mm": [
+   157,
+   112,
+   61
+  ],
+  "color": 2382134,
+  "otro": 3367481,
+  "semilla": "Guía corta con hojas opuestas y una yema en el nudo.",
+  "adulta": "Hojas elípticas gruesas y lustrosas. El esqueje se toma lejos del pedúnculo floral persistente.",
+  "flor": "Umbela redondeada de estrellas de cinco puntas con corona central.",
+  "producto": "Esqueje con nudo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/hoya-carnosa/common-name/wax-plant/"
+  ]
+ },
+ {
+  "clave": "X054",
+  "normal": "Jade",
+  "variante": "Contorno marfil",
+  "mm": [
+   141,
+   92,
+   68
+  ],
+  "color": 4489285,
+  "otro": 6393928,
+  "semilla": "Fragmento de tallo con un nudo. La yema del nudo permite formar una guía nueva.",
+  "adulta": "Pares de corazones gruesos con la hendidura en el extremo opuesto al pecíolo.",
+  "flor": "Racimo abovedado de estrellas blancas con centros púrpura.",
+  "producto": "Esqueje con nudo",
+  "raiz": "adventicia",
+  "inicio": "Esqueje",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/83016/hoya-kerrii/details"
+  ]
+ }
+]

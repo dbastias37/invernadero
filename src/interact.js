@@ -19,7 +19,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
  const all=[...objects.values()]
  for(let o of all)o.node.userData.part=o.id
  const kids=o=>all.filter(p=>p.parent===o)
- const size=o=>Math.max(o.h,...kids(o).map(p=>p.node.position.y+size(p)))
+ const size=o=>Math.max(o.h,o.alturaCultivo||0,...kids(o).map(p=>p.node.position.y+size(p)))
  const root=o=>o?.parent?root(o.parent):o
  const blocks=except=>all.filter(o=>!o.parent&&o!==except).map(footprint)
  const solidForMove=o=>[...blocks(o),...leaves.map(l=>l.rect)]
@@ -128,7 +128,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
    if(!validGround(b,blocks(o),player,footprint(sink)))return null
    return {point:v(b.x,0,b.z),angle:rotation,level:0,parent:null}
   }
-  if(!parent.shelves.length)return null
+  if(!parent.shelves.length||parent.sembrado||o.sembrado&&parent.pot==="greda")return null
   let q=parent.node.worldToLocal(h.hit.point.clone())
   const level=parent.shelves.reduce((j,s,i)=>Math.abs(s.y-q.y)<Math.abs(parent.shelves[j].y-q.y)?i:j,0)
   const base=parent.shelves[level]
@@ -343,5 +343,5 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(travel)travel.reach=T.MathUtils.clamp(travel.reach+Math.sign(e.deltaY)*.09,.63,3.25)
   else dist=T.MathUtils.clamp(dist+Math.sign(e.deltaY)*.039,-.075,.32)
  }
- return {suspender,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
+ return {guardarDistribucion:save,suspender,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
 }

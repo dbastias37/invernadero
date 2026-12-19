@@ -1,3 +1,10 @@
+import {modelar as fruta,muestra300} from './fruta300.js'
+import {modelar as chile} from './chile300.js'
+import {modelar as passiflora} from './passiflora300.js'
+import {modelar as sucus} from './sucus300.js'
+import {modelar as piedras} from './piedras300.js'
+import {modelar as cactaceas,muestraCactus} from './cactaceas300.js'
+import {modelar as hoja} from './hoja300.js'
 import {dibujarMuestra} from './carozo.js'
 import {modelar as frutales} from './frutales200.js'
 import {modelar as jardin} from './jardin200.js'
@@ -16,7 +23,7 @@ import {suelo} from './subterraneo.js'
 import {mano20} from '../qx/manos.js'
 import {dedos} from './gestos.js'
 import {papelRaiz} from './papelRaiz.js'
-const modulo=[flores,crasas,cactus,huerta,reservas,frutales,jardin,bulbos,interior,espirales]
+const modulo=[flores,crasas,cactus,huerta,reservas,frutales,jardin,bulbos,interior,espirales,fruta,chile,passiflora,sucus,piedras,cactaceas,hoja]
 export function tejer(e,t,variante,lod,key=7481,estres=0){
  const r=k=>azar(key+e.i*199,k)
  const b={m:new Malla(lod),parte:new Malla(lod),e,t,variante,r,estres,base:v(),ancla:v(),color:variante?e.otro:e.color}
@@ -74,15 +81,17 @@ export function planta100(e,f){
  const g=new T.Group(),pieza=new T.Group(),id=e.clave+'-'+variante+'-'+key
  g.name=id;pieza.name='cosecha.'+id;g.userData.organos={}
  let avanzar=null
- if(modo==='muestra'&&e.familia===5)dibujarMuestra(g,e,f)
+ if(modo==='muestra'&&e.familia===10)muestra300(g,e,f)
+ else if(modo==='muestra'&&e.familia===15)muestraCactus(g,e,f)
+ else if(modo==='muestra'&&e.familia===5)dibujarMuestra(g,e,f)
  else if(modo==='sobre')papelRaiz(g,e,f)
  else{
   const b=tejer(e,t,variante,lod,key,estres)
   if(!prod){
-   radicula(b)
+   if(e.clave!=='X096'&&!f.macetaReal)radicula(b)
    b.m.montar(g,e.nombre)
    g.userData.organos=b.m.organos
-   if(corte&&t>2.45){
+   if(corte&&e.clave!=='X096'&&t>2.45){
     const k=curva(t,2.45,3.72),terron=suelo(e,t,variante,key).montar(g,'Perfil del suelo')
     terron.scale.set(k*(e.roca?.76:1),k*(e.l+.045)/(e.l+.102),k)
    }

@@ -2,9 +2,9 @@
 
 Banco de revisión de María Paz y Diego. En el archivo del juego usa **B** desde el recorrido, o el botón **Banco botánico**. **Esc** cierra el panel y reanuda el local. El visor también funciona como documento independiente.
 
-## 233 plantas
+## 303 fichas de cultivo
 
-El buscador reúne 226 fichas. Pulsa **7 iniciales** para visitar la primera colección, con sus macetas, síntomas y gestos. **Catálogo** permite regresar. El banco se carga al abrirlo. Los ensayos y las muestras guardadas no modifican existencias, pedidos ni cultivos de la partida.
+El buscador reúne 296 fichas. Pulsa **7 iniciales** para visitar la primera colección, con sus macetas, síntomas y gestos. **Catálogo** permite regresar. El banco se carga al abrirlo. Los ensayos y las muestras guardadas no modifican existencias, pedidos ni cultivos de la partida.
 
 | Colección incorporada | Códigos | Qué comprobar |
 | --- | --- | --- |
@@ -13,6 +13,13 @@ El buscador reúne 226 fichas. Pulsa **7 iniciales** para visitar la primera col
 | Bulbos y flora de Chile | O044–O063 | Alternar el suelo y acercarse al arranque de las raíces. |
 | Plantas de interior | O076–O095 | Comparar la posición de las hojas nuevas y la forma de las maduras. |
 | Crasas y agaves | X022–X041 | Revisar el solapamiento de hojas y la salida de hijuelos. En X033, partir de la semilla. |
+| Frutales y melisa | F060 y F091–F100 | Comparar las semillas y las unidades de vivero. |
+| Flora nativa | O064–O075 | Examinar hojas de quillay, palma chilena y chagual. |
+| Helechos, orquídeas y pasiflora | O096–O101 | En los helechos se distinguen frondas y soros. En O101 seguir la corona floral y la aparición de los frutos. |
+| Suculentas y colgantes | X042–X054 | Seguir la inserción de las hojas en roseta o a lo largo de las guías. |
+| Piedras vivas, bromelias y carnívoras | X055–X060 y X094–X100 | Comparar fisuras, trampas y raíces aéreas. |
+| Cactus columnares y epífitos | X081–X093 | Ver las aréolas, el inicio por esqueje o plantín y la vista de semilla. |
+| Hortalizas de hoja | F101 y F102 | Acelga y mizuna conservan sus rasgos propios. F003 y F005 siguen apuntando a betarraga y nabo. |
 
 En **Ciclo completo**, arrastra el control de edad. **Ver raíz** acerca el órgano subterráneo. **Sin suelo** permite inspeccionar su unión con el tallo. Para comparar las bases redondeadas del cebollín y el puerro busca F010 y F018. Cambia la variante y vuelve al inicio. En **Sobres y etiquetas**, revisa ambos diseños, el dorso y el perfil. Los sobres son de papel con volumen, sellos y pliegues. Las unidades de vivero llevan marbete.
 
@@ -29,12 +36,19 @@ node --test tests/core.test.js tests/estudio/*.test.js tests/manos/*.test.js
 node tests/estudio/bancoJuego.js
 node tests/estudio/verificar.js
 node tests/estudio/doscientas.js
+node tests/estudio/cierre.js
+node --test tests/vivero/*.test.js
+node tests/vivero/recorrido.js
 node tests/estudio/vitrina.js
 ```
 
-La prueba de integración entra desde el local, cambia de colección, vuelve al recorrido y abre el mesón. La [medición geométrica](../../tests/estudio/doscientas/geometria.json) recorre dos lotes de cien especies en doce edades, dos variantes y tres niveles de detalle. Comprueba que las uniones registradas caigan sobre los segmentos dibujados. La inspección artística de las siluetas y el comportamiento en cada GPU se revisan por separado. La prueba de vitrina recorre 904 combinaciones de diseño y variante en las 226 fichas.
+La prueba de integración entra desde el local, cambia de colección, vuelve al recorrido y abre el mesón. La [medición geométrica](../../tests/estudio/doscientas/geometria.json) recorre dos lotes de cien especies en doce edades, dos variantes y tres niveles de detalle. Comprueba que las uniones registradas caigan sobre los segmentos dibujados. La inspección artística de las siluetas y el comportamiento en cada GPU se revisan por separado. La prueba de vitrina recorre 1.184 combinaciones de diseño y variante en las 296 fichas.
 
 ![Echeveria en Pliegue](../../assets/estudio/capturas/roseta.jpg)
+
+La [prueba de cierre](../../tests/estudio/cierre/geometria.json) cubre 70 fichas, dos variantes, tres niveles de detalle y doce edades. La prueba de vivero recorre todas las presentaciones comerciales y verifica las dos rutas de venta en memoria. En navegador comprueba pasiflora y lechuga.
+
+El archivo del juego comparte las ilustraciones entre el banco y la tienda. Para regenerar los impresos desde las mallas, con ImageMagick disponible, ejecuta `node scripts/estampar.js`. Admite una o varias claves. La opción de entorno `IMPRENTA_HD=1` prepara arte de 448 px para revisión en lugar de los 368 px de la edición jugable.
 
 ## Abrir el estudio
 
@@ -44,9 +58,9 @@ Con Node 22.12 o posterior y las dependencias de la raíz instaladas, ejecutar d
 node src/estudio/build.js
 ```
 
-Abrir `assets/estudio/Segunda_Hoja_233.html` en Chrome o Edge con WebGL 2. El archivo incluye Three, las texturas y las fotos. Funciona desde el disco y se puede copiar solo. El compilado es un producto local que Git ignora. En una copia nueva instalar primero con `npm ci` o `npm ci --offline` si existe la caché. Se verificó con Node 24.24.0.
+Abrir `assets/estudio/Segunda_Hoja_303.html` en Chrome o Edge con WebGL 2. El archivo incluye Three, las texturas y las fotos. Funciona desde el disco y se puede copiar solo. El compilado es un producto local que Git ignora. En una copia nueva instalar primero con `npm ci` o `npm ci --offline` si existe la caché. Se verificó con Node 24.24.0.
 
-Para ir directo a una pieza, añadir su SKU a la dirección local al abrir el archivo, por ejemplo `Segunda_Hoja_233.html#macetero.basalto.1000ml`, `Segunda_Hoja_233.html#grano.echeveria_elegans` o `Segunda_Hoja_233.html#planta.solanum_tuberosum_tps`. También se aceptan los alias comerciales del manifiesto.
+Para ir directo a una pieza, añadir su SKU a la dirección local al abrir el archivo, por ejemplo `Segunda_Hoja_303.html#macetero.basalto.1000ml`, `Segunda_Hoja_303.html#grano.echeveria_elegans` o `Segunda_Hoja_303.html#planta.solanum_tuberosum_tps`. También se aceptan los alias comerciales del manifiesto.
 
 ## Recorrido de cinco minutos por las siete iniciales
 

@@ -19,15 +19,17 @@ export async function iniciarHuerta(){
  }
  // La cámara en órbita no altera la luz ni la geometría.
  vista.render.shadowMap.autoUpdate=false
- let f={modo:'ciclo',apertura:0,pose:7,corte:true,serie:0,variante:0,semillaVisual:7481,estres:0,lod:0},idx=__PRUEBAS__?0:186,obj,play=false,giro=false,vel=1,dirty=true,back=false,first=false,macro=false,guardado
+ let f={modo:'ciclo',apertura:0,pose:7,corte:true,serie:0,variante:0,semillaVisual:7481,estres:0,lod:0},idx=__PRUEBAS__?0:cultivos.findIndex(e=>e.clave==='O101'),obj,play=false,giro=false,vel=1,dirty=true,back=false,first=false,macro=false,guardado
  const antiguas=['Semilla','Radícula','Brote','Roseta','Hojas','Engorde','Reserva','Madurez','Floración']
  function nombres(e){
+  if(['O096','O097'].includes(e.clave))return [e.inicio,'Raíz','Brote','Juvenil','Desarrollo','Báculo','Fronda','Madurez','Soros']
+  if(e.clave==='O101')return ['Esqueje','Raíz','Brote','Zarcillos','Desarrollo','Botón','Flor','Madurez','Fruto']
   if(e.familia!==undefined)return [e.inicio,'Raíz','Brote','Juvenil','Desarrollo',e.roca||e.familia===0?'Botón':'Expansión',e.familia===4?'Producción':e.familia===8?'Despliegue':'Flor','Madurez','Final']
   if(e.j===undefined)return antiguas
   const a=e.j,fr=a>=12
   return ['Semilla','Radícula','Brote',a<8?'Roseta':a<12?'Hojas':'Tallo',a>=12?'Botón':'Follaje',fr?'Flor':a===10?'Bulbo':a===1||a===3?'Cierre':'Expansión',fr?a>=16?'Vaina':'Fruto':'Desarrollo','Cosecha',fr?'Maduración':'Floración']
  }
- const pos=()=>f.modo==='sobre'?[back?PI+.31:.42,.126]:f.modo==='extraccion'&&first?[.52,.91]:[.26,cultivos[idx].familia===1?.66:cultivos[idx].roca?.41:cultivos[idx].familia===0?.42:cultivos[idx].j<9?.37:.19]
+ const pos=()=>f.modo==='sobre'?[back?PI+.31:.42,.126]:f.modo==='extraccion'&&first?[.52,.91]:[.26,cultivos[idx].familia===12?.28:cultivos[idx].familia===14&&cultivos[idx].roca?.65:cultivos[idx].familia===1?.66:cultivos[idx].roca?.41:cultivos[idx].familia===0?.42:cultivos[idx].j<9?.37:.19]
  const ruta=()=>f.modo==='extraccion'?[7,8]:f.modo==='ciclo'?[0,7]:f.modo==='semillero'?[0,8]:[7,7]
  const parar=()=>{if(play)sombra(1536);play=false;text('playR','Reproducir')}
  const msg=s=>text('msgR',s)
@@ -92,7 +94,7 @@ export async function iniciarHuerta(){
    if(ex||prod)desc=(ex?'Separación de la pieza':'Vista de detalle')+' · '+e.producto+'. '+e.rasgo+'.'
    if(!sobre&&!ex&&!prod)desc=f.pose<2.35?e.semilla:f.pose>=5.3&&f.pose<6.84?e.flor:e.adulta
   }
-  if(modo==='muestra')desc=(e.clave>='F082'&&e.clave<='F088'?'El exterior duro protege la semilla. ':'')+'Muestra ampliada. El ciclo de esta ficha comienza con un ejemplar de vivero. El tamaño y el relieve son aproximados.'
+  if(modo==='muestra')desc=(e.clave>='F082'&&e.clave<='F088'?'El exterior duro protege la semilla. ':'')+'Muestra ampliada. El cultivo se inicia por separado a partir de la unidad indicada en la ficha. El tamaño y el relieve son aproximados.'
   if($('infoR').dataset.actual!==label+desc){
    $('infoR').dataset.actual=label+desc
    $('infoR').innerHTML='<h3>'+label+'</h3><p>'+desc+'</p>'
@@ -114,6 +116,7 @@ export async function iniciarHuerta(){
   document.querySelector('[data-mode=producto]').textContent=nuevo?'Ver producto':'Cosecha limpia'
   document.querySelector('[data-mode=semillero]').textContent=e.j>=12?'Flor y fruto':'Flor y semilla'
   text('cancelarR',nuevo?'Reiniciar gesto':'Cancelar extracción')
+  document.body.dataset.clave=e.clave;document.body.dataset.variante=String(f.variante)
   text('nombreR',e.nombre);text('latinR',e.latin);text('claveR',e.clave+'    /    '+(f.variante?e.variante:e.normal))
   for(let [i,k] of [...$('menuR').children].entries())k.classList.toggle('act',idx===i)
   for(let k of $('modos').children)k.classList.toggle('act',k.dataset.mode===f.modo)
@@ -136,9 +139,10 @@ export async function iniciarHuerta(){
    $('careR').innerHTML='<b>'+e.tipo+'</b><p>'+e.suelo+'</p><b>Raíz '+e.raiz+'</b><p>'+e.rasgo+'</p><b>Vigilar</b><p>'+e.riesgo+'</p>'
    $('fuentesR').innerHTML='<p>'+e.inicio+' · '+e.mm.join(' × ')+' mm estimados. Etapas ilustrativas sin calendario regional.</p>'+e.fuentes.map((s,i)=>'<a target="_blank" rel="noopener" href="'+s+'">'+(i+1)+' · '+new URL(s).hostname+'</a>').join('')
   }
-  $('semillaR').hidden=e.familia!==5
-  if(e.familia===5){
-   text('semillaR',f.modo==='muestra'?'Volver al frutal':'Examinar · '+tipoMuestra(e).toLowerCase())
+  if(e.clave==='X096')$('aislarR').hidden=$('macroR').hidden=true
+  $('semillaR').hidden=e.familia!==5&&!e.muestra
+  if(e.familia===5||e.muestra){
+   text('semillaR',f.modo==='muestra'?'Volver a la planta':'Examinar · '+tipoMuestra(e).toLowerCase())
    if(f.modo==='muestra')$('aislarR').hidden=$('macroR').hidden=$('stressR').hidden=true
   }
   $('firstR').classList.toggle('act',first);$('thirdR').classList.toggle('act',!first)
@@ -156,7 +160,7 @@ export async function iniciarHuerta(){
   panel()
  }
  const miniaturas=new Map()
- const orden=[...cultivos.keys()].sort((a,b)=>Number(a<126)-Number(b<126)||Number(a<26)-Number(b<26)||Number(a<6)-Number(b<6))
+ const orden=[...cultivos.keys()].sort((a,b)=>Number(cultivos[a].clave!=='O101')-Number(cultivos[b].clave!=='O101')||Number(a<226)-Number(b<226)||Number(a<126)-Number(b<126)||Number(a<26)-Number(b<26)||Number(a<6)-Number(b<6))
  const lazy=new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.isIntersecting){
    const img=entry.target;lazy.unobserve(img);img.producir()
@@ -180,7 +184,7 @@ export async function iniciarHuerta(){
   let b=document.createElement('button')
   b.style.order=orden.indexOf(j)
   b.innerHTML='<img alt=""><span><b>'+e.nombre+'</b><small>'+e.clave+' · '+e.normal+'</small></span>'
-  b.onclick=()=>{parar();idx=j;if(f.modo==='muestra'&&e.familia!==5)f.modo='ciclo';f.variante=0;f.apertura=0;macro=false;back=false;if(f.modo==='semillero')f.pose=idx>=26?6:e.j>=12?5.29:7.74;msg('');panel()}
+  b.onclick=()=>{parar();idx=j;if(f.modo==='muestra'&&e.familia!==5&&!e.muestra)f.modo='ciclo';f.variante=0;f.apertura=0;macro=false;back=false;if(f.modo==='semillero')f.pose=idx>=26?6:e.j>=12?5.29:7.74;msg('');panel()}
   $('menuR').append(b);imprimir(b.firstChild,e,0,0)
  }
  const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -189,7 +193,7 @@ export async function iniciarHuerta(){
  function filtra(){
   let total=0,primero=-1
   cultivos.forEach((e,i)=>{
-   const ok=(!$('grupoR').selectedIndex||e.grupo===$('grupoR').value)&&normalize([e.clave,e.latin,e.nombre,e.normal,e.variante].join(' ')).includes(normalize($('filtroR').value.trim()))
+   const ok=(!$('grupoR').selectedIndex||e.grupo===$('grupoR').value)&&normalize([e.clave,e.latin,e.nombre,e.normal,e.variante,e.clave==="O101"?"flor de la pasión pasionaria passiflora":""].join(' ')).includes(normalize($('filtroR').value.trim()))
    $('menuR').children[i].hidden=!ok
    if(ok){total++;if(primero<0||orden.indexOf(i)<orden.indexOf(primero))primero=i}
   })

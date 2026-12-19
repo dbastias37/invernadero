@@ -109,6 +109,8 @@ function enlace(s){
 function panel(){
  $('visor').classList.toggle('impreso',modo==='catalogo'&&sku.startsWith('semilla.'))
  const o=porSku.get(sku),gesto=modo==='gestos',salud=modo==='salud',obj=modo==='catalogo'
+ document.body.dataset.clave=obj?'':['F001','O001','F019','F030','X001','O021','O002'][e.i]
+ document.body.dataset.variante=String(cultivar)
  for(let id of ['botanica','catalogo','salud','gestos'])on(id,modo===id)
  for(let i=0;i<fichas.length;i++)on('especie'+i,i===e.i&&!obj)
  txt('titulo',obj&&o.familia==='Sobres'?o.nombre.replace('Tomate cherry compacto','Tomate cherry'):gesto?clip.nombre:esPlanta()&&e.i===4?'Echeveria':o.nombre)

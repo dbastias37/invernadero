@@ -9,6 +9,7 @@ const muestras=[
  [33,23,17,0xac6434],[22,17,9,0xc8884b],[10,8,6.6,0xcd8d52],[9,8.2,7,0xbc733b],[22,12,7.8,0xb5753b],
  [32,19,12,0xca9153],[38,32,31,0xb48151],[19,16,14,0x854826],[28,31,21,0x79381f]]
 export function tipoMuestra(e){
+ if(e.muestra)return e.muestra
  const k=Number(e.clave.slice(1))
  return k<82?'Semilla':k<=86?'Carozo':k===87?'Almendra con cáscara':k===88?'Nuez con cáscara':k===89?'Avellana':'Castaña'
 }

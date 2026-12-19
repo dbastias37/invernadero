@@ -36,7 +36,7 @@ try{
  })
  console.log(prueba)
  await p.click('#abrirSobres')
- assert.equal(await p.locator('#papelesR button').count(),226)
+ assert.equal(await p.locator('#papelesR button').count(),296)
  await p.selectOption('#sGrupo',{label:'Sobres de semillas'})
  assert.equal(await p.locator('#papelesR button').count(),prueba.abiertos)
  await p.selectOption('#sGrupo',{label:'Cactus'})

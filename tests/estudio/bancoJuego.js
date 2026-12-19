@@ -5,6 +5,7 @@ import {mkdir} from 'node:fs/promises'
 const b=await chromium.launch({executablePath:process.env.BROWSER||undefined,args:['--enable-unsafe-swiftshader']})
 try{
  const p=await b.newPage({viewport:{width:1340,height:810},offline:true})
+ p.setDefaultTimeout(65000)
  const errors=[]
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message.slice(0,240))})
  await p.goto(pathToFileURL('dist/Invernadero.html').href)
@@ -13,7 +14,7 @@ try{
  const f=p.frameLocator('#bancoJuego iframe')
  await f.locator('#nombreR').waitFor()
  console.log('Banco',await f.locator('#nombreR').innerText(),await f.locator('#menuR button').count())
- assert.equal(await f.locator('#menuR button').count(),226)
+ assert.equal(await f.locator('#menuR button').count(),296)
  await mkdir('tests/estudio/doscientas',{recursive:true})
  const foto=async n=>{await p.waitForTimeout(440);await p.screenshot({path:'tests/estudio/doscientas/'+n+'.jpg',quality:92})}
  await foto('Banco')
@@ -36,7 +37,10 @@ try{
  await p.keyboard.press('Escape')
  await p.click('#abrirBanco')
  await f.locator('#varR').waitFor()
- await p.click('#bancoJuego button')
+ await p.click('#aVivero')
+ await p.waitForSelector('#vivero[open]')
+ assert.equal(await p.innerText('#vNombre'),'Pasiflora azul')
+ await p.click('#vSalir')
  await p.waitForSelector('#bancoJuego',{state:'detached'})
  assert.deepEqual(errors,[]);console.log('Entrada, inspección y regreso OK')
 }finally{await b.close()}

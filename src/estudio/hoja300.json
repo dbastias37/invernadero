@@ -1,0 +1,44 @@
+[
+ {
+  "clave": "F101",
+  "normal": "Penca blanca",
+  "variante": "Penca rubí",
+  "mm": [
+   4.8,
+   4.1,
+   3.7
+  ],
+  "color": 13949881,
+  "otro": 13513814,
+  "semilla": "Glomérulo irregular de superficie acorchada. Se sigue una plántula entre las que pueden emerger.",
+  "adulta": "Roseta de hojas abullonadas. La penca se prolonga en una nervadura que se estrecha hacia la punta.",
+  "flor": "Tras el frío se alarga el eje y aparecen grupos discretos de flores verdes.",
+  "producto": "Hoja con penca",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://hort.extension.wisc.edu/articles/swiss-chard/"
+  ]
+ },
+ {
+  "clave": "F102",
+  "normal": "Verde claro",
+  "variante": "Morada",
+  "mm": [
+   1.85,
+   1.7,
+   1.58
+  ],
+  "color": 7052853,
+  "otro": 8731744,
+  "semilla": "Semilla redondeada de testa parda y finamente reticulada. Se abre en la salida de la radícula.",
+  "adulta": "Hojas de pecíolos delgados y claros. Los lóbulos laterales se recortan a ambos lados del nervio central.",
+  "flor": "Al espigar emergen pequeñas flores amarillas de cuatro pétalos, seguidas de silicuas.",
+  "producto": "Hoja recortada",
+  "raiz": "pivotante",
+  "inicio": "Semilla",
+  "fuentes": [
+   "https://extension.psu.edu/mizuna-an-asian-green"
+  ]
+ }
+]

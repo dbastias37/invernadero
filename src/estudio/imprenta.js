@@ -130,7 +130,7 @@ export function imprimir(g,o,w,h,z,yy,atras=false,extra=''){
 }
 // Arte de imprenta original. Impresión plana proyectada sobre el troquel de papel.
 const cachePapel=new Map()
-function lamina(o,dorso){
+export function lamina(o,dorso){
  const key=o.sku+dorso
  if(cachePapel.has(key))return cachePapel.get(key)
  const e=fichas.find(x=>x.id===o.especie),i=e.i,p=o.linea==='seleccion'

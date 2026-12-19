@@ -1,0 +1,132 @@
+[
+ {
+  "clave": "O096",
+  "normal": "Espada verde",
+  "variante": "Arqueado",
+  "color": 3633978,
+  "otro": 5735983,
+  "mm": [
+   53,
+   35,
+   27
+  ],
+  "inicio": "Rizoma",
+  "raiz": "adventicia",
+  "semilla": "División de rizoma corto con escamas pardas. Se distingue un báculo enrollado.",
+  "adulta": "Las pinnas estrechas se abren desde la base de la fronda hacia la punta. El raquis se arquea al ganar peso.",
+  "flor": "Helecho sin flores. Los soros redondeados se forman en el envés de las pinnas.",
+  "producto": "Fronda de corte",
+  "fuentes": [
+   "https://hort.extension.wisc.edu/articles/boston-fern-nephrolepis-exaltata-bostoniensis/",
+   "https://plant-directory.ifas.ufl.edu/plant-directory/nephrolepis-exaltata/"
+  ]
+ },
+ {
+  "clave": "O097",
+  "normal": "Verde claro",
+  "variante": "Verde profundo",
+  "color": 6592825,
+  "otro": 3306315,
+  "mm": [
+   43,
+   34,
+   21
+  ],
+  "inicio": "Rizoma",
+  "raiz": "adventicia",
+  "semilla": "Pequeño segmento de rizoma con brote curvado en el extremo.",
+  "adulta": "Una red de ejes oscuros sostiene pínnulas libres en forma de abanico. Sus venas se abren hacia el margen lobulado.",
+  "flor": "Helecho sin flores. Los soros quedan protegidos por los bordes replegados de las pínnulas.",
+  "producto": "Fronda de corte",
+  "fuentes": [
+   "https://plants.ces.ncsu.edu/plants/adiantum-capillus-veneris/common-name/venus-maidenhair-fern/"
+  ]
+ },
+ {
+  "clave": "O098",
+  "normal": "Blanco marfil",
+  "variante": "Blanco cálido",
+  "color": 16776436,
+  "otro": 16773070,
+  "mm": [
+   94,
+   59,
+   41
+  ],
+  "inicio": "Plantín",
+  "raiz": "adventicia",
+  "semilla": "Dos hojas gruesas nacen de una corona corta. Las raíces aéreas muestran velamen plateado y puntas verdes.",
+  "adulta": "Hojas carnosas alternas en dos filas. La vara floral sale de una axila y se arquea.",
+  "flor": "Los pétalos anchos rodean el labelo trilobulado de garganta dorada. La floración recorre la vara desde la base.",
+  "producto": "Flor con pedicelo",
+  "fuentes": [
+   "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A650501-1/general-information"
+  ]
+ },
+ {
+  "clave": "O099",
+  "normal": "Amarillo oro",
+  "variante": "Amarillo limón",
+  "color": 16762653,
+  "otro": 16770640,
+  "mm": [
+   97,
+   48,
+   32
+  ],
+  "inicio": "Plantín",
+  "raiz": "adventicia",
+  "semilla": "Pseudobulbo comprimido de extremo estrecho con hojas apicales.",
+  "adulta": "Hojas largas y plegadas salen de pseudobulbos unidos por el rizoma. La vara se ramifica por encima del follaje.",
+  "flor": "El labelo amarillo se expande como una falda bajo segmentos moteados de castaño.",
+  "producto": "Ramilla floral",
+  "fuentes": [
+   "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A323062-2",
+   "https://www.orchids.org/grexes/oncidium-sphacelatum"
+  ]
+ },
+ {
+  "clave": "O100",
+  "normal": "Lila",
+  "variante": "Rosa malva",
+  "color": 12873927,
+  "otro": 15309256,
+  "mm": [
+   87,
+   52,
+   34
+  ],
+  "inicio": "Plantín",
+  "raiz": "adventicia",
+  "semilla": "Caña joven segmentada. Cada hoja envaina un nudo.",
+  "adulta": "Las cañas antiguas pierden follaje y exponen las yemas. Las más jóvenes conservan hojas alternas.",
+  "flor": "Los nudos maduros sostienen grupos de flores de puntas lilas y garganta oscura.",
+  "producto": "Par de flores",
+  "fuentes": [
+   "https://gardens.si.edu/collections/plants/orchids/orchid-care-sheets/dendrobium/"
+  ]
+ },
+ {
+  "clave": "O101",
+  "normal": "Corona azul",
+  "variante": "Constance Eliott",
+  "color": 4605403,
+  "otro": 16776947,
+  "mm": [
+   79,
+   66,
+   55
+  ],
+  "inicio": "Esqueje",
+  "raiz": "adventicia",
+  "semilla": "Esqueje de tallo con hoja y yema axilar. El brote se alarga y emite zarcillos.",
+  "adulta": "Las hojas alternas se dividen en lóbulos profundos. Cada zarcillo prolonga una espiral desde el nudo.",
+  "flor": "Cinco sépalos y cinco pétalos rodean la corona de filamentos. Los cinco estambres se disponen bajo tres estigmas. Tras el cuaje, el fruto ovoide toma un tono naranja.",
+  "producto": "Flor con pedúnculo",
+  "fuentes": [
+   "https://www.rhs.org.uk/plants/12356/passiflora-caerulea/details",
+   "https://www.rhs.org.uk/plants/305875/passiflora-caerulea-constance-eliott/details",
+   "https://www.arboretum.purdue.edu/explorer/plants/21181/"
+  ]
+ }
+]

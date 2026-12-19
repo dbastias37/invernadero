@@ -1,0 +1,96 @@
+#vivero{--hoja:#173f35;--paper:#fffdf5;--oliva:#647657;--tinta:#294b41;--oro:#f6da94;--linea:#d9ddcc;--rojo:#9e492b;background:#f5f4e9;color:var(--tinta);padding:0;width:min(1460px,96vw);height:min(925px,94dvh);max-height:96dvh;max-width:98vw;border:0;border-radius:18px;box-shadow:0 24px 85px #0c251f85;font:15px/1.42 Arial,sans-serif}
+#vivero::backdrop{background:#0d2b27aa;backdrop-filter:blur(6px)}
+#vivero *{box-sizing:border-box}
+#vivero [hidden]{display:none!important}
+#vivero header,#vivero nav,#vivero footer,#vivero .linea,#vivero .centro{display:flex;align-items:center;gap:10px}
+#vivero header{height:71px;background:#113e32;color:#fffbdc;padding:0 23px}
+#vivero strong{font:bold 20px/1.26 Georgia,serif}
+#vivero .marca{font:28px Georgia;color:#f9e7ac;letter-spacing:-.8px}
+#vivero .emblema{width:36px;flex-shrink:0}
+#vivero .division{border-left:1px solid #97ae94;padding:3px 0 3px 15px;margin-left:9px;color:#dde9c9}
+#vivero button,#vivero select,#vivero input{font:600 14px/1.3 Arial;color:var(--hoja);border:1px solid #cbd4c2;background:var(--paper);border-radius:9px;padding:10px 12px;cursor:pointer;max-width:100%}
+#vivero input{cursor:text;font-weight:400}
+#vivero select,#vivero input{width:100%}
+#vivero button:hover:not(:disabled),#vivero button.elegido{background:#e5edd5;border-color:#a9bb8d;color:#18351c}
+#vivero button:disabled{cursor:default;opacity:.53}
+#vivero button.principal,#vivero nav button.elegido{color:var(--paper);background:#225442;border-color:#225442}
+#vivero button.principal:hover:not(:disabled){background:#336b55;color:white}
+#vivero button.dorado{background:#f6da94;border-color:#edcc80;color:#173f35}
+#vivero .saldo{margin-left:auto;text-align:right;color:#fff8d5;padding:0 13px}
+#vivero .saldo small{color:#c4d3bb;display:block}
+#vivero nav{height:61px;border-bottom:1px solid var(--linea);padding:0 20px;gap:6px}
+#vivero nav button{background:none;border-color:transparent;padding:9px 13px}
+#vivero #vTierra{margin-left:auto;border-color:#d7d9c3}
+#vivero main{display:grid;grid-template-columns:minmax(265px,23%) 1fr minmax(305px,26%);height:calc(100% - 184px);min-height:390px}
+#vivero aside{padding:20px 17px;min-height:0;overflow:auto;scrollbar-width:thin}
+#vivero .izq{border-right:1px solid var(--linea);display:flex;flex-direction:column;gap:10px;padding-bottom:0}
+#vivero .der{border-left:1px solid var(--linea);background:var(--paper);padding:22px;scrollbar-width:thin}
+#vivero #vLista{overflow:auto;scrollbar-width:thin;min-height:0;padding-bottom:14px}
+#vivero #vLista button{background:none;color:var(--hoja);display:flex;width:100%;text-align:left;align-items:center;gap:12px;padding:9px;border:1px solid transparent}
+#vivero #vLista button:hover,#vivero #vLista button.elegido{background:#e7ecd8;border-color:#c7d1b2}
+#vivero #vLista img{display:block;flex:0 0 42px;width:42px;height:58px;object-fit:cover;border-radius:2px;box-shadow:0 2px 3px #12332226;background:#ebe8ce}
+#vivero small{font:13px/1.38 Arial;color:#5e705e}
+#vivero #vLista small{display:block;margin-top:4px;font-size:12px}
+#vivero #vLista i{font:italic 14px Georgia}
+#vivero .etiqueta{font:700 11px/1.4 Arial;text-transform:uppercase;letter-spacing:1.65px;color:#6c765c}
+#vivero .ficha{display:flex;flex-direction:column;min-width:0;min-height:0;background:radial-gradient(ellipse at 52% 46%,#fffef0 15%,#f1eed7 70%,#e4e4ca)}
+#vivero .titulo{padding:22px 27px 0}
+#vivero h1,#vivero h2,#vivero p{margin:0}
+#vivero h1{font:clamp(27px,2.55vw,41px)/1.03 Georgia;letter-spacing:-1px;margin:7px 0;color:#163e31}
+#vivero h2{font:25px/1.16 Georgia;color:#1c4637;margin:5px 0 10px}
+#vivero .titulo i{font:italic 16px/1.15 Georgia;color:#58705e}
+#vivero .modelo{min-height:165px;flex:1;position:relative}
+#vivero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#vivero .centro{justify-content:center;gap:6px;padding:11px 6px 17px;flex-wrap:wrap}
+#vivero .centro button{font-size:13px;background:#fffdf5a8}
+#vivero .centro button.elegido{background:#234c3f;color:#f8f8ed}
+#vivero .der button{width:100%;margin-top:8px}
+#vivero .der .linea>*{flex:1}
+#vivero .der label{display:block;margin:11px 0 6px;font-size:13px;font-weight:bold}
+#vivero .der p{margin-top:8px;font-size:14px;color:#415d4e}
+#vivero .der .precio{margin:15px 0 1px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#vivero .der .precio strong{font-size:23px}
+#vivero .separar{margin-top:18px;padding-top:16px;border-top:1px solid var(--linea)}
+#vivero .dato{background:#eff0df;padding:10px 12px;border-radius:8px;margin-top:11px;font-size:13px}
+#vivero .dato.alerta{background:#fbe6c7;color:#874221}
+#vivero .der progress{display:block;appearance:none;border:none;width:100%;height:7px;border-radius:4px;overflow:hidden;margin:8px 0 12px}
+#vivero progress::-webkit-progress-bar{background:#ebe9db}
+#vivero progress::-webkit-progress-value{background:#749759}
+#vivero progress.agua::-webkit-progress-value{background:#57989c}
+#vivero footer{background:#e7ecdb;min-height:52px;padding:8px 21px;border-top:1px solid #d0d6c4;font-size:14px}
+#vivero #vMensaje{flex:1}
+#vivero .vacio{padding:17px 4px;font-size:14px}
+#vivero .apunte{border-bottom:1px solid var(--linea);padding:10px 0}
+#vivero .apunte b{float:right}
+#vivero button:focus-visible,#vivero select:focus-visible,#vivero input:focus-visible{outline:3px solid #d4924c;outline-offset:-2px}
+@media(max-width:1070px){
+ #vivero{width:99vw;max-width:100vw;height:98dvh;max-height:98dvh}
+ #vivero main{grid-template-columns:225px 1fr 275px}
+ #vivero .der,#vivero aside,#vivero .titulo{padding:14px}
+ #vivero nav{padding:0 7px;gap:1px}
+ #vivero nav button{padding:9px 8px}
+ #vivero .division{display:none}
+}
+@media(max-width:840px){
+ #vivero{overflow:auto}
+ #vivero main{height:auto;display:flex;flex-direction:column}
+ #vivero .izq{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--linea)}
+ #vivero #vLista,#vivero #vTotal{grid-column:1/-1}
+ #vivero #vLista{display:flex;padding:0;max-height:122px}
+ #vivero #vLista button{min-width:180px}
+ #vivero .ficha{height:440px}
+ #vivero .marca{font-size:21px}
+ #vivero header{padding:0 10px;height:58px;gap:6px}
+ #vivero .saldo{padding:0 6px}
+ #vivero .saldo strong{font-size:16px}
+ #vivero nav{overflow-x:auto;white-space:nowrap;min-height:51px}
+ #vivero footer{position:sticky;bottom:0;font-size:12px}
+ #vivero .emblema,#vivero footer small{display:none}
+}
+#vivero>#vMirador{display:none}
+#vivero.acercamiento{box-shadow:none;background:transparent;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0}
+#vivero.acercamiento::backdrop{background:none;backdrop-filter:none}
+#vivero.acercamiento>:not(#vMirador){display:none}
+#vivero.acercamiento>#vMirador{display:flex;gap:9px;align-items:center;justify-content:center;position:absolute;bottom:4%;left:50%;transform:translateX(-50%);flex-wrap:wrap;border-radius:16px;background:#113e32f2;color:#fff7de;padding:13px 17px;width:max-content;max-width:97vw}
+#vivero #vPie{max-width:38vw}
+body:has(#vivero.acercamiento) #practica{visibility:hidden}

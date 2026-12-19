@@ -1,0 +1,388 @@
+[
+ {
+  "clave": "O064",
+  "normal": "Caoba",
+  "variante": "Rojo oscuro",
+  "mm": [
+   172,
+   156,
+   141
+  ],
+  "color": 7354403,
+  "otro": 8595494,
+  "perfil": [
+   620,
+   223,
+   6,
+   3,
+   40,
+   14,
+   13,
+   2577976,
+   7426111
+  ],
+  "semilla": "Guía con hojas compuestas y pecíolos rojizos. El foliolo terminal prolonga el raquis.",
+  "adulta": "Los folíolos brillantes tienen dientes marcados. La cubierta verde de la avellana pasa por el rojo hasta el pardo.",
+  "flor": "Las flores estrechas y blancas se reúnen en racimos alargados. Pueden coincidir con frutos de la temporada anterior.",
+  "producto": "avellana chilena",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.investigacion.patrimoniocultural.gob.cl/sites/www.investigacion.patrimoniocultural.gob.cl/files/2021-11/Reverdecer_y_colorear_santiago.pdf#page=92"
+  ]
+ },
+ {
+  "clave": "O065",
+  "normal": "Violeta",
+  "variante": "Negro azulado",
+  "mm": [
+   143,
+   158,
+   147
+  ],
+  "color": 3416133,
+  "otro": 2630456,
+  "perfil": [
+   435,
+   224,
+   7,
+   5,
+   64,
+   19,
+   5,
+   2975289,
+   8404017
+  ],
+  "semilla": "Plantín de pie femenino. Las primeras hojas forman pares en nudos rojizos.",
+  "adulta": "Tronco ramificado desde la base y ramillas flexibles. Los bordes aserrados convergen en una punta aguda.",
+  "flor": "Las flores pálidas se agrupan en racimos axilares. El modelo supone polinización para que las bayas lleguen a morado oscuro.",
+  "producto": "racimo de maqui",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://biologia.utalca.cl/icb/?page_id=2177"
+  ]
+ },
+ {
+  "clave": "O066",
+  "normal": "Verde profundo",
+  "variante": "Verde azulado",
+  "mm": [
+   186,
+   119,
+   105
+  ],
+  "color": 9528387,
+  "otro": 11040844,
+  "perfil": [
+   763,
+   269,
+   12,
+   10,
+   31,
+   9,
+   6,
+   2577723,
+   6642770
+  ],
+  "semilla": "Guía central delgada con hojas pequeñas dispuestas en dos hileras.",
+  "adulta": "Ramas extendidas casi en horizontal. Las hojas alternas, firmes y puntiagudas tienen el margen dentado.",
+  "flor": "Las flores carecen de pétalos. Una cúpula de cuatro segmentos rodea las tres nueces aladas.",
+  "producto": "cúpula de coigüe",
+  "raiz": "superficial",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://biologia.utalca.cl/icb/?page_id=2269"
+  ]
+ },
+ {
+  "clave": "O067",
+  "normal": "Ocre",
+  "variante": "Castaño",
+  "mm": [
+   162,
+   124,
+   131
+  ],
+  "color": 10117941,
+  "otro": 8341804,
+  "perfil": [
+   581,
+   218,
+   8,
+   7,
+   47,
+   15,
+   15,
+   4810807,
+   7493187
+  ],
+  "semilla": "Tallo joven de vivero con pequeñas láminas rígidas y brillantes.",
+  "adulta": "Las hojas alternas llevan pocos dientes espaciados. Cinco folículos leñosos forman una estrella al secarse.",
+  "flor": "Cinco pétalos claros rodean un disco lobulado. Del centro de la flor se desarrollan los folículos con semillas aladas.",
+  "producto": "estrella de cinco folículos",
+  "raiz": "pivotante",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://biblioteca.inia.cl/bitstreams/cb0196e4-3758-461d-b08e-05a22d75adb0/download#page=1"
+  ]
+ },
+ {
+  "clave": "O068",
+  "normal": "Amarillo verdoso",
+  "variante": "Ámbar suave",
+  "mm": [
+   127,
+   110,
+   103
+  ],
+  "color": 11971915,
+  "otro": 13543755,
+  "perfil": [
+   414,
+   202,
+   7,
+   5,
+   43,
+   17,
+   5,
+   5664062,
+   6640707
+  ],
+  "semilla": "Plantín femenino de tallo corto y hojas opuestas casi sin pecíolo.",
+  "adulta": "Copa compacta con hojas ovaladas de superficie rugosa y bordes algo doblados hacia el envés.",
+  "flor": "Pequeños racimos de flores crema. Tras la polinización del pie femenino maduran las drupas.",
+  "producto": "grupo de drupas de boldo",
+  "raiz": "pivotante",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://biologia.utalca.cl/icb/?page_id=2209"
+  ]
+ },
+ {
+  "clave": "O069",
+  "normal": "Carmesí",
+  "variante": "Rojo rosado",
+  "mm": [
+   155,
+   138,
+   123
+  ],
+  "color": 11611958,
+  "otro": 13653085,
+  "perfil": [
+   567,
+   221,
+   8,
+   8,
+   55,
+   20,
+   9,
+   3299389,
+   7033149
+  ],
+  "semilla": "Plantín de ramillas verdes con láminas ovaladas de borde entero.",
+  "adulta": "La copa perenne tiene hojas densas de margen ondulado. El fruto liso y rojo destaca entre el follaje.",
+  "flor": "Flores pequeñas, amarillo verdosas, reunidas junto al inicio de las hojas.",
+  "producto": "drupa de peumo",
+  "raiz": "pivotante",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://biblioteca.inia.cl/bitstreams/a01dbbe0-291f-492a-87f0-e7182be801a3/download#page=1"
+  ]
+ },
+ {
+  "clave": "O070",
+  "normal": "Dorado",
+  "variante": "Amarillo limón",
+  "mm": [
+   192,
+   204,
+   207
+  ],
+  "color": 15314226,
+  "otro": 15584081,
+  "perfil": [
+   617,
+   458,
+   15,
+   14,
+   106,
+   7,
+   14,
+   4614457,
+   8812396
+  ],
+  "semilla": "Palma juvenil de hojas largas y plegadas que se abren en folíolos al avanzar el desarrollo.",
+  "adulta": "Estípite grueso, gris y anillado, coronado por frondas con folíolos a ambos lados. La escala del adulto está reducida.",
+  "flor": "Después de décadas aparecen inflorescencias entre las bases de las frondas. La drupa amarilla envuelve el coquito leñoso.",
+  "producto": "drupa con coquito",
+  "raiz": "fasciculada",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://www.corma.cl/wp-content/uploads/2024/04/Guia-de-Campo-Arboles-de-Santiago-2023-para-PDF-baja-1.pdf#page=87",
+   "https://www.nature.org/es-us/sobre-tnc/donde-trabajamos/tnc-en-latinoamerica/chile/historias-en-chile/guia-flora-nativa-chile-central/"
+  ]
+ },
+ {
+  "clave": "O071",
+  "normal": "Jaspe verde",
+  "variante": "Jaspe pardo",
+  "mm": [
+   171,
+   164,
+   148
+  ],
+  "color": 9732155,
+  "otro": 7821878,
+  "perfil": [
+   610,
+   211,
+   8,
+   5,
+   85,
+   26,
+   15,
+   2313783,
+   7688252
+  ],
+  "semilla": "Plantín de vivero con brotes cobrizos. La guía sostiene hojas grandes y coriáceas.",
+  "adulta": "Copa globosa de hojas lustrosas con una red marcada de nervaduras. La drupa ovalada presenta jaspeado.",
+  "flor": "Pequeñas panojas de flores amarillo verdosas cerca del extremo de las ramillas.",
+  "producto": "drupa de belloto de vivero",
+  "raiz": "pivotante",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2019/10/Beilschmedia_miersii.pdf#page=1"
+  ]
+ },
+ {
+  "clave": "O072",
+  "normal": "Marfil",
+  "variante": "Crema",
+  "mm": [
+   146,
+   119,
+   122
+  ],
+  "color": 14932152,
+  "otro": 14731667,
+  "perfil": [
+   468,
+   231,
+   7,
+   7,
+   52,
+   16,
+   5,
+   4545851,
+   9135949
+  ],
+  "semilla": "Ejemplar de vivero con hojas alternas y nervio claro. Especie de observación ornamental.",
+  "adulta": "Copa redondeada. El contraste de las venas amarillas sobre el verde grisáceo permite reconocer el follaje.",
+  "flor": "En el pie femenino polinizado, los grupos de flores amarillentas dan lugar a pequeñas drupas blanquecinas.",
+  "producto": "muestra ornamental de litre",
+  "raiz": "pivotante",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://biologia.utalca.cl/icb/?page_id=2193"
+  ]
+ },
+ {
+  "clave": "O073",
+  "normal": "Pardo oscuro",
+  "variante": "Pardo rojizo",
+  "mm": [
+   159,
+   116,
+   130
+  ],
+  "color": 3679262,
+  "otro": 5846827,
+  "perfil": [
+   465,
+   297,
+   7,
+   4,
+   62,
+   4,
+   12,
+   5863221,
+   6112052
+  ],
+  "semilla": "Guía espinosa con hojas que vuelven a dividirse en pares de pequeños folíolos.",
+  "adulta": "Ramas abiertas con espinas en pares. El follaje fino deja ver vainas gruesas y oscuras al final de la temporada.",
+  "flor": "Los numerosos estambres forman pompones amarillos. Las vainas se alargan al caer las flores.",
+  "producto": "vaina de espino",
+  "raiz": "pivotante",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://biblioteca.inia.cl/server/api/core/bitstreams/0394d5e9-5b4c-4fd5-b621-76aee9d98e9e/content#page=1"
+  ]
+ },
+ {
+  "clave": "O074",
+  "normal": "Fucsia",
+  "variante": "Rosa",
+  "mm": [
+   60,
+   101,
+   97
+  ],
+  "color": 14096764,
+  "otro": 15753369,
+  "perfil": [
+   337,
+   182,
+   5,
+   0,
+   107,
+   29,
+   33,
+   5409143,
+   8800068
+  ],
+  "semilla": "Roseta de hojas carnosas, anchas en la punta y estrechas al llegar a la base.",
+  "adulta": "La roseta verde grisácea contrasta con las varas rojizas. Los botones se abren de manera escalonada.",
+  "flor": "Cinco pétalos anchos se despliegan alrededor de estambres largos de anteras amarillas.",
+  "producto": "flor de pata de guanaco",
+  "raiz": "pivotante",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://biodiversidadrm.mma.gob.cl/wp-content/uploads/2024/01/Ficha-pata-de-guanaco.pdf#page=1"
+  ]
+ },
+ {
+  "clave": "O075",
+  "normal": "Lima",
+  "variante": "Amarillo verdoso",
+  "mm": [
+   119,
+   152,
+   148
+  ],
+  "color": 12766269,
+  "otro": 14865997,
+  "perfil": [
+   826,
+   351,
+   24,
+   0,
+   360,
+   13,
+   37,
+   5273705,
+   11116616
+  ],
+  "semilla": "Roseta juvenil con hojas estrechas que se superponen sobre el eje basal.",
+  "adulta": "Largas hojas acanaladas, con ganchos a los lados, rodean un escapo alto y ramificado. Representación a escala reducida.",
+  "flor": "Flores amarillo verdosas con tres pétalos. Las ramas laterales se prolongan por encima de sus flores.",
+  "producto": "ramilla floral de chagual",
+  "raiz": "adventicia",
+  "inicio": "Plantín",
+  "fuentes": [
+   "https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2019/10/Puya_chilensis_P07.pdf#page=1",
+   "https://www.nature.org/es-us/sobre-tnc/donde-trabajamos/tnc-en-latinoamerica/chile/historias-en-chile/guia-flora-nativa-chile-central/"
+  ]
+ }
+]

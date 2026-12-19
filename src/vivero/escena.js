@@ -1,0 +1,144 @@
+import * as T from 'three'
+import {planta} from '../estudio/botanica.js'
+import {crearRaiz} from '../estudio/herbario.js'
+import {limpiar,limitesVisibles} from '../estudio/malla.js'
+import {cargar} from '../estudio/marbetes.js'
+import {artePlano} from '../estudio/papelRaiz.js'
+import {lamina,sobre} from '../estudio/imprenta.js'
+import {porClave} from './catalogo.js'
+import {celda} from './motor.js'
+import {visor} from '../estudio/visor.js'
+
+const recipiente=o=>o.pot&&!['trenza','plato','balde'].includes(o.pot)
+export function ubicaciones(objetos){
+ const espacios=new Map()
+ let n=1
+ for(const o of objetos.values())if(recipiente(o))espacios.set(o.id,{o,y:o.bodyH-.013,x:0,z:0,r:o.w*.408,n:n++})
+ const o=objetos.get('almaciguero')
+ for(let i=0;i<12;i++)espacios.set('celda-'+i,{o,y:.084,x:((i%4)-1.5)*.089,z:(Math.floor(i/4)-1)*.089,r:.038,n:i+1})
+ function libres(){
+  return [...espacios].filter(([k,{o}])=>!recipiente(o.parent||{})&&![...objetos.values()].some(p=>p.parent===o)).map(([k])=>k)
+ }
+ function nombre(lugar){
+  const x=espacios.get(lugar)
+  if(!x)return 'Recipiente'
+  const {n,o}=x
+  const id=o.parent?.id??'suelo'
+  let sitio=id.startsWith('repisa')?'Repisa':id.startsWith('vitrina')?'Vitrina':({meson:'Mesón negro',mostrador:'Mostrador',suelo:'Suelo',plato:'Plato',escritorio:'Escritorio','isla-1':'Isla central','isla-2':'Isla lateral'})[id]||id
+  return (celda(lugar)?'Bandeja '+n:'Maceta '+n)+' · '+sitio
+ }
+ return {espacios,libres,nombre}
+}
+export function tejido(e,f,enMundo=false){
+ if(e.inicial){
+  const raiz=new T.Group()
+  planta(raiz,e,{...f,cultivar:f.variante,contexto:'estudio',corte:!enMundo})
+  return raiz
+ }
+ return crearRaiz(e,{modo:'ciclo',...f,corte:false,macetaReal:enMundo}).raiz
+}
+// Quitar únicamente el tejido que quedaría visible por debajo del recipiente.
+// Las hojas colgantes conservan su caída al exterior.
+function recortar(g,r,escala){
+ g.traverse(o=>{
+  if(!o.isMesh)return
+  const geo=o.geometry,a=geo.attributes.position,ix=geo.index
+  if(!ix)return
+  const quedan=[]
+  const fuera=i=>a.getY(i)<-.001/escala&&Math.hypot(a.getX(i),a.getZ(i))<r/escala
+  for(let i=0;i<ix.count;i+=3){
+   let a=ix.getX(i),b=ix.getX(i+1),c=ix.getX(i+2)
+   if(!(fuera(a)&&fuera(b)&&fuera(c)))quedan.push(a,b,c)
+  }
+  geo.setIndex(quedan)
+ })
+}
+export function huerto(lugares){
+ const vistos=new Map()
+ function quitar(k){
+  const u=vistos.get(k)
+  if(u){u.g.removeFromParent();limpiar(u.g);vistos.delete(k)}
+ }
+ function sembrar(k,p){
+  const x=lugares.espacios.get(k)
+  if(!x)return
+  const e=porClave.get(p.clave),estres=p.agua<e.humedad[0]? .63:0
+  const pose=Math.floor(p.edad*10)*.1
+  const firma=[p.id,pose,estres,p.plaga,x.o.parent?.id,x.o.level].join('/')
+  if(vistos.get(k)?.firma===firma)return
+  quitar(k)
+  const {o,y,r}=x,g=new T.Group()
+  g.name='Cultivo '+e.clave+' · '+p.id
+  const base=new T.Mesh(e.aerea?new T.DodecahedronGeometry(r*.78,1):new T.CylinderGeometry(r,r*.95,.014,celda(k)?4:36),new T.MeshStandardMaterial({color:e.aerea?0x977048:estres?0x825239:0x503522,roughness:1}))
+  if(e.aerea){base.scale.y=.45;base.position.y=-r*.33}
+  else if(celda(k)){base.rotation.y=Math.PI/4;base.scale.set(1.36,1,1.36)}
+  if(!e.aerea)base.position.y=-.007
+  g.add(base)
+  const raiz=tejido(e,{pose,variante:p.variante,semillaVisual:p.semillaVisual,estres,lod:2},true)
+  const limites=limitesVisibles(raiz),size=limites.getSize(new T.Vector3())
+  const alto=Math.max(.063,(o.parent?.shelves[o.level]?.clear||1.25)-y-.022)
+  const escala=Math.min(1,alto/Math.max(e.clave==='O101'?.46:.001,limites.max.y),r*(celda(k)?2.05:3.65)/Math.max(.001,size.x,size.z))
+  recortar(raiz,r,escala)
+  raiz.scale.setScalar(escala)
+  if(e.clave==='O101'){
+   // Tutor de bambú que acompaña al esqueje, detrás del eje de los nudos.
+   const alto=.46,radio=.0031
+   const palo=new T.Mesh(new T.CylinderGeometry(radio*.83,radio,alto,8),new T.MeshStandardMaterial({color:0xb78d52,roughness:.94}))
+   palo.position.set(.011,alto*.5,-.048)
+   raiz.add(palo)
+   raiz.rotation.y=-Math.PI*.5
+  }
+  g.add(raiz)
+  // Las uniones permanecen en coordenadas del recipiente al girar y transportar.
+  g.position.set(x.x,y,x.z)
+  o.node.add(g)
+  g.updateWorldMatrix(true,true)
+  vistos.set(k,{g,firma,altura:y+Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala})
+ }
+ return {vistos,sincronizar(s){
+  for(const k of vistos.keys())if(!s.plantas[k])quitar(k)
+  for(const [k,p]of Object.entries(s.plantas))sembrar(k,p)
+  for(const {o}of lugares.espacios.values()){o.alturaCultivo=0;o.sembrado=false}
+  for(const [k,{altura}]of vistos){
+   const {o}=lugares.espacios.get(k)
+   o.alturaCultivo=Math.max(altura,o.alturaCultivo);o.sembrado=true
+  }
+ }}
+}
+const papel=(e,v)=>({sku:e.id+'-'+v,linea:v?'seleccion':'temporada',especie:e.id})
+export async function miniatura(e,v=0){
+ if(!e.inicial)await cargar(e,v)
+ const hoja=e.inicial?lamina(papel(e,v),false):artePlano(e,v,v?1:0)
+ const a=document.createElement('canvas');a.width=136;a.height=187
+ a.getContext('2d').drawImage(hoja,0,0,a.width,a.height)
+ return a.toDataURL('image/webp',.89)
+}
+export function vitrina(canvas){
+ const v=visor(canvas)
+ v.render.setPixelRatio(Math.min(1.65,devicePixelRatio))
+ v.render.shadowMap.autoUpdate=false
+ let anterior,seq=0,ultimo=null
+ function dibujar(){if(anterior)v.dibujar()}
+ function ajustar(){if(canvas.clientWidth&&canvas.clientHeight){v.ajustar(canvas.clientWidth,canvas.clientHeight);dibujar()}}
+ const obs=new ResizeObserver(ajustar);obs.observe(canvas)
+ let repintado=0
+ v.orbit.addEventListener('change',()=>{if(!repintado)repintado=requestAnimationFrame(()=>{repintado=0;dibujar()})})
+ function quitar(){if(anterior){anterior.removeFromParent();limpiar(anterior);anterior=null}ultimo=null}
+ async function mostrar(e,variante,modo,p){
+  const ticket=++seq
+  const pose=p?p.edad:e.clave==='O101'?6.55:7
+  const key=[e.clave,variante,modo,p?.id,pose,p?.agua<e.humedad[0],p?.plaga].join('-')
+  if(key===ultimo)return
+  if(modo==='sobre'&&!e.inicial)await cargar(e,variante)
+  if(ticket!==seq)return
+  quitar()
+  const f={modo,pose,variante,serie:variante?1:0,lod:0,semillaVisual:p?.semillaVisual||7481,estres:p&&p.agua<e.humedad[0]?.63:0}
+  let raiz
+  if(modo==='sobre'&&e.inicial){raiz=new T.Group();sobre(raiz,papel(e,variante),{abertura:0})}
+  else raiz=tejido(e,f)
+  ajustar();anterior=raiz;ultimo=key
+  v.montar(raiz,modo==='sobre'?.3:.27,modo==='sobre'?.101:e.roca?.54:.28,true,1.02)
+  v.render.shadowMap.needsUpdate=true;dibujar()
+ }
+ return {mostrar,quitar(){seq++;quitar()},frente(){v.direccion(.27,.28);dibujar()}}
+}
