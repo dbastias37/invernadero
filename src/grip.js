@@ -202,3 +202,6 @@ export function handsLayer(){
  }
  return {scene,eye,grip,spin,update,hands}
 }
+
+// Poses compartidas por el recorrido y el estudio de animación.
+export {power, under, cradle, barGrip}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Segunda Hoja · Estudio de manos 02D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ee;color:#203e32;font:14px Arial,sans-serif;--verde:#194637;--line:#d8ddd1;--muted:#607268}
+header,footer,.row,.tabs,.toolbar,.tabs button,.brand{display:flex;align-items:center;gap:10px}
+header{height:66px;padding:0 24px;background:#163e31;color:#fff9e9;gap:24px}
+.brand{font:26px Georgia,serif;white-space:nowrap;letter-spacing:-.7px}header small{color:#bfd2bd;border-left:1px solid #ffffff38;padding-left:22px}
+small,h3,.eyebrow{font:bold 11px Arial;letter-spacing:1.6px;text-transform:uppercase}
+button,select,.file,input{cursor:pointer;color:inherit;font:inherit;accent-color:var(--verde)}
+button,select,.file{background:#fffdf6;border:1px solid var(--line);padding:9px 13px;border-radius:9px;font-weight:550;font-size:13px}
+button:hover,select:hover,.file:hover{background:#e8eddc;color:#183b2a}
+button[aria-pressed=true],.primary{background:var(--verde);color:white;border-color:var(--verde)}
+.file{margin-left:auto;color:#e6efd6;background:#ffffff0a;border-color:#ffffff38}
+main{display:grid;grid-template-columns:266px 1fr;height:calc(100dvh - 66px);min-height:624px}
+aside{background:#fcfbf6;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+aside .row{justify-content:space-between;padding:21px 20px 15px;border-bottom:1px solid var(--line);font-size:16px}
+#count{font:bold 13px Arial;background:#ebedde;border-radius:20px;padding:4px 10px}
+nav{overflow:auto;scrollbar-width:thin;padding:0 10px 24px}
+nav button{text-align:left;border:0;padding:10px;width:100%;background:none;font-weight:500;display:flex;align-items:center;gap:12px}
+nav button span{font:12px Arial;opacity:.66}nav button[aria-pressed=true]{background:#dbe8d5;color:#173f30;font-weight:680}
+nav h3{color:#79856e;margin:24px 10px 7px;font-size:10px}
+article{display:flex;flex-direction:column;min-width:0;padding:19px 24px 14px;gap:13px}
+h1{font:normal clamp(23px,2.25vw,38px) Georgia,serif;margin:0;letter-spacing:-.8px}
+#info{color:var(--muted);margin-top:6px;line-height:1.45;font-size:13px}
+.tabs{margin-left:auto;background:#e8ebdf;border-radius:11px;padding:4px;gap:2px}
+.tabs button{background:none;white-space:nowrap;border:0;padding:9px 12px}
+.tabs button[aria-pressed=true]{background:white;color:#163e31;box-shadow:0 1px 4px #17352920}
+#stage{flex:auto;min-height:254px;position:relative;border-radius:17px;overflow:hidden;background:#d8dec9}
+canvas{display:block;position:absolute;width:100%;height:100%;touch-action:none}
+#badge,#hint,.zoom,#foto{position:absolute}
+#badge,#hint{color:white;background:#163528db;padding:8px 13px;border-radius:20px;left:14px;font-size:12px}
+#badge{top:14px;font-weight:bold;letter-spacing:.45px}#hint{bottom:14px;max-width:65%}
+.zoom{bottom:13px;right:14px;display:flex;gap:5px}.zoom button:not([aria-pressed=true]){background:#fffef5f0}
+#foto{right:13px;top:13px;width:clamp(140px,23%,270px);padding:7px;border-radius:12px;background:#fffdf6;box-shadow:0 4px 15px #16291a26}
+#foto img{width:100%;max-height:29vh;object-fit:contain;background:#202c27;border-radius:6px}
+#foto select{width:100%;padding:4px;font-size:11px}#pie{font-size:12px;padding:5px}
+#track{position:relative;flex:1;height:32px;display:flex;align-items:center}
+#cursor{margin:0;width:100%;z-index:2;background:transparent}
+#marks{position:absolute;inset:0 8px;pointer-events:none}
+#marks b{position:absolute;background:#d16b35;top:0;height:8px;width:3px;border-radius:3px}#marks i{position:absolute;background:#8d9787;bottom:0;height:4px;width:1px}
+time{font:13px Arial;white-space:nowrap}#time{font-weight:bold}
+#play{min-width:113px}.toolbar{flex-wrap:wrap;gap:7px}.spacer{flex:1}footer{border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap;color:#526659;font-size:13px}
+#cancel{color:#a4452d}label{display:flex;align-items:center;gap:4px}#choose{display:none}
+[hidden]{display:none!important}
+@media(max-width:1060px){main{grid-template-columns:228px 1fr}article{padding:14px;gap:10px}.tabs button{padding:8px}.toolbar button,.toolbar select{padding:8px 9px}}
+@media(max-width:920px){aside,header small{display:none}#choose{display:block;width:100%}main{display:block;min-height:0}article{min-height:100%;padding:12px}header{padding:0 12px;gap:4px}.brand{font-size:21px}.file{font-size:11px;padding:8px}#stage{min-height:42dvh}.title{flex-wrap:wrap}.tabs{margin:0}h1{display:none}#info{margin:0}.spacer{display:none}#hint{max-width:50%}.zoom button{font-size:12px;padding:7px}}
+</style>
+<header><div class="brand"><svg width="35" height="36" viewBox="0 0 40 40" fill="#c4de8e"><path d="M19 25Q0 25 3 6Q22 6 19 25M21 19Q17 1 37 3Q37 20 21 19"/><path d="M20 37Q20 21 29 12M20 32Q17 22 10 15" stroke="#f5e6ae" fill="none" stroke-width="2"/></svg>Segunda Hoja</div><small>Estudio de manos · 02D</small>
+<label class="file">+ Comparar con fotos<input type="file" id="file" accept=".html,image/jpeg,image/png,image/webp" hidden></label></header>
+<main><aside><div class="row"><strong>Animaciones</strong><span id="count"></span></div><nav></nav></aside>
+<article><select id="choose" aria-label="Animación"></select>
+<div><div class="row title"><h1></h1><div class="tabs"><button data-v="1">1ª persona</button><button data-v="2">3ª persona</button><button data-v="3">Cámara libre</button></div></div><div id="info"></div></div>
+<div id="stage"><canvas></canvas><div id="badge">Preparando el mesón…</div><div id="hint"></div>
+<div class="zoom"><button id="clear" hidden>Ocultar mesón</button><button id="minus" title="Alejar">-</button><button id="reset">Recentrar</button><button id="plus" title="Acercar">+</button></div>
+<div id="foto" hidden><div class="row"><select id="angle" aria-label="Toma"></select><button id="close" aria-label="Ocultar foto">×</button></div><img alt="Referencia privada"><div id="pie"></div></div></div>
+<div class="row"><time id="time"></time><div id="track"><div id="marks"></div><input id="cursor" aria-label="Tiempo" type="range" min="0" step="any"></div><time id="end"></time></div>
+<div class="toolbar"><button class="primary" id="play">Reproducir</button><button id="back" title="Retroceder 1/60 s">-1 f</button><button id="next" title="Avanzar 1/60 s">+1 f</button><button id="loop">Repetir</button>
+<select id="speed" aria-label="Velocidad"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option></select>
+<div class="spacer"></div><select id="size" aria-label="Tamaño de mano"><option value="0.88">Mano pequeña</option><option value="1" selected>Mano media</option><option value="1.12">Mano grande</option></select><label><input id="dots" type="checkbox">Anclajes</label></div>
+<footer><strong>Ensayo</strong><select id="mode" aria-label="Simular respuesta"><option value="si">Aceptar</option><option value="delay">Esperar 1 s</option><option value="no">Rechazar</option><option value="last">Rechazar al final</option></select><button id="start">Desde el inicio</button><button id="cancel">Cancelar</button><span class="spacer"></span><label id="tiny" hidden><input type="checkbox" id="mini">Echeveria · 0,22 mm</label><button id="lupa" hidden>Lupa</button><span id="status"></span></footer>
+</article></main>
+<script>/*BUNDLE*/</script></html>
