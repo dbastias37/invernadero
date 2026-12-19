@@ -1,0 +1,26 @@
+# Procedencia técnica de Segunda Hoja
+
+## Q-Express
+
+Revisión consultada en modo de lectura [eae83e8e8151b4e5b3261be614f35866dfe047c9](https://github.com/dbastias37/q-express/tree/eae83e8e8151b4e5b3261be614f35866dfe047c9). Adaptación para este repositorio privado a solicitud de sus creadores. La consulta de `LICENSE` en la raíz de esa revisión devolvió 404. Se conserva la procedencia y no se atribuye una licencia pública a ese material. Verificar permisos de distribución antes de una publicación pública.
+
+| Ruta original dentro de esa revisión | Uso aquí |
+| --- | --- |
+| `dist/qbits/frame-clock.js` | `src/qx/reloj.js` conserva el limitador de presentación y los 60 pasos por segundo. Exportaciones ESM, sin la clave de preferencias |
+| `dist/js/movimiento.js` | `src/physics.js` y `src/interact.js` adaptan la marcha normalizada, oscilación por distancia, contacto de la cápsula, cámara y barrido de hojas. Nivel plano y colisión analítica en vez de cargar un mundo de cuerpos rígidos |
+| `dist/js/accion.js` | `src/interact.js` adapta el puntaje por proyección, distancia y separación angular. Añade prueba contra malla, visibilidad, altura y espacio libre por balda |
+| `tools/npc22/forma.js` | `src/qx/forma.js` contiene las utilidades de forma, color de vértices y empaquetado para la mano |
+| `tools/npc22/molde20.js` | `src/qx/molde20.js` conserva el molde continuo de palma y falanges y su deformación |
+| `tools/npc22/poses20.js` | `src/qx/poses20.js` conserva el banco de poses. El ensamblado usa los agarres de esquina y de mango |
+| `tools/npc22/manosEstudio.js` y `guantes.js` | `src/qx/manos.js` extrae el rig, puño y manga, retira la insignia anterior y adapta los colores. `src/interact.js` usa puntos de contacto por familia, soporte con dos manos y una cámara de examen |
+| `dist/index.html`, `dist/js/render.js`, `dist/js/mano06.js`, `pruebas/agarre-tienda.cjs` | Referencias de arquitectura y de pruebas. El escenario original verifica la firma del mapa antes de aplicar iluminación precalculada. Las mallas nuevas de la florería carecen de ese mapa. Toda la luz y las sombras se calculan para este edificio |
+
+La vereda, fachada, lettering de canal, vidrieras, salón, invernadero, barrio, objetos, materiales, cielo y luces se construyen aquí a partir de geometría y texturas procedurales. El nivel lee `Invernadero_Nivel.json`. La puesta de prueba selecciona los muebles no opcionales y reparte la repisa frontal en cuatro tramos con una junta de 12 mm. Los artículos de prueba se definen en `src/objects.js`. No se transfirieron campañas, clientes especiales, logos, audios, servicios de red ni partidas de Q-Express.
+
+## Dependencias
+
+- Three.js 0.175.0, licencia MIT. El HTML incluye el aviso completo de Three.js. El motor gestiona WebGL 2 y la construcción y unión de mallas.
+- esbuild 0.25.4, licencia MIT. Solo se usa para compilar.
+- Playwright 1.55.1, Apache-2.0. Solo se usa para validar el navegador y obtener capturas.
+
+Las versiones exactas quedan fijadas en `package-lock.json`. El HTML jugable funciona por sí solo y no descarga recursos.

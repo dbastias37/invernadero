@@ -1,24 +1,75 @@
-# Invernadero · Fuera de oficina
+# Invernadero · Segunda Hoja
 
-Proyecto de María Paz y Diego. Simulador de jardinería y comercio en primera persona ambientado en una antigua florería chilena. El título es provisional.
+Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio. **Segunda Hoja** es la primera sucursal del simulador de jardinería que están creando María Paz y Diego.
 
-**Estado actual** · Diseño de juego 0.2 y primer encargo de desarrollo visual. Esta entrega contiene la documentación y el plano. La implementación jugable empieza con el prompt 01.
+![Fachada de Segunda Hoja desde la vereda](capturas/floreria.jpg)
 
-## Empezar aquí
+## Jugar en el PC
 
-1. Abrir [Invernadero_Prompt_01_Escenario.md](Invernadero_Prompt_01_Escenario.md) para construir el primer escenario. El encargo abarca exterior, interior, puertas, apoyos, maceteros vacíos, objetos y sol de ensayo. La escena empieza sin menús.
-2. Consultar [Invernadero_Diseno_y_Desarrollo.md](Invernadero_Diseno_y_Desarrollo.md) para los sistemas completos y el plan de producción. Los capítulos 03, 04, 09, 10, 18, 19 y 21 son los más relevantes para esta fase.
-3. Usar [Invernadero_Nivel.json](Invernadero_Nivel.json) para las medidas en centímetros. El origen es la esquina superior izquierda del salón. El [plano editable](Invernadero_Plano.svg) conserva la distribución de referencia.
+1. Abre [Invernadero.html](jugar/Invernadero.html) en GitHub y pulsa **Download raw file**. Si ya tienes el archivo, ábrelo con doble clic en Chrome o Edge de escritorio con WebGL 2 y aceleración gráfica activa. Funciona sin internet.
+2. Haz clic dentro del local para capturar el mouse. Si el navegador restringe la captura, mantén el botón izquierdo y arrastra para mirar. El juego empieza en la vereda a las 08:00.
+3. Mira al centro de la puerta y toca **E**. Cruza el salón, pasa por la derecha del mostrador y abre la puerta junto al extremo derecho del vidrio. El mesón negro queda a tu izquierda. Elige una maceta, mira su base y prueba dejarla en la tabla intermedia de la repisa que está junto al ventanal.
+4. Mantén **E** en la repisa. Retrocede para separarla del muro. Cuando tenga espacio, prueba girarla. La carga debe viajar completa. Confirma con **E** o vuelve atrás con **Esc**.
 
-![Planta de Segunda Hoja con el salón a la izquierda y el invernadero a la derecha](Invernadero_Plano.png)
+| Control | Acción |
+| --- | --- |
+| WASD y mouse | Desplazarse y mirar. Apunta con el centro de la vista |
+| E breve | Abrir o cerrar, tomar y dejar. La huella clara señala el apoyo disponible |
+| E durante 0,4 s | Mover el mueble, incluso si tiene objetos. Suelta la tecla y camina. Otro toque confirma |
+| Botón derecho y movimiento del mouse | Examinar el objeto por todos sus lados. Al soltar, vuelve a la mano |
+| Q / R | Girar la colocación 15°. Con Mayús, girar 90° |
+| Rueda | Acercar o alejar la pieza |
+| Esc | Cancelar y liberar el cursor. Otro clic retoma el control |
+| T | Detener el sol en una copia de ensayo. Pulsa T de nuevo para recuperar la hora natural |
+| 1 a 5 durante el ensayo | 06:30, 09:00, 13:30, 18:00 y 22:00 |
+| ← / → durante el ensayo | Mover el sol en pasos de 15 minutos |
+| Y durante el ensayo | Iniciar o detener un día visual de 60 segundos |
 
-## Decisiones de ritmo
+Un día natural dura 48 minutos reales. El ensayo solar afecta exclusivamente la presentación. En esta prueba **recargar restablece la distribución inicial**. La versión T1 se concentra en el recorrido, la escala, la manipulación y la luz. La campaña, la siembra, el riego, el comercio y los menús se desarrollan después. Los utensilios, el notebook, la caja y el cajón sirven para ensayar la distribución.
 
-En la partida el tiempo corre a ritmo fijo. Para el escenario hay un reloj auxiliar que permite evaluar la incidencia de luz sin alterar el cultivo. En la campaña, una planta joven tarda entre 6 y 22 minutos de cultivo de referencia en quedar lista para la venta. La atención se concentra en una sola sucursal a la vez.
+## Cuatro horas desde el mismo punto
 
-## Primera prueba de escena
+| 09:00 | 13:30 |
+| --- | --- |
+| ![Mañana](capturas/manana.jpg) | ![Mediodía](capturas/mediodia.jpg) |
+| **18:00** | **22:00** |
+| ![Tarde](capturas/tarde.jpg) | ![Noche](capturas/noche.jpg) |
 
-Entrar desde la vereda, cruzar la mampara por la puerta de servicio, tomar una maceta y dejarla sobre una repisa. Mover el mueble con su carga y observar cómo cambia la sombra sobre la madera. El primer hito termina ahí.
+[Salón](capturas/salon.jpg) · [Agarre de la maceta](capturas/manos.jpg) · [Fachada nocturna](capturas/vereda.jpg)
 
-La base técnica de referencia es [Q-Express](https://github.com/dbastias37/q-express/tree/eae83e8e8151b4e5b3261be614f35866dfe047c9). Los dos proyectos se mantienen separados.
+## Desarrollo paralelo
 
+Usar una copia de trabajo por encargo. Los tres parten de la misma versión. Las interfaces comunes y los ejemplos ya están acordados en [el contrato](prompts/00_Contrato.md) y [los casos de prueba](prompts/casos.json).
+
+| Prompt | Resultado que debe entregar esa rama |
+| --- | --- |
+| [02A · Logística](prompts/02A_Logistica.md) | Compras, regalo de Cata, recepción, inventario, kits, reservas, caja y persistencia |
+| [02B · Estudio 3D](prompts/02B_Estudio_3D.md) | Modelos individuales por especie y por artículo, variantes, poses, procesos, síntomas y control de calidad |
+| [02C · Cultivo e interfaz](prompts/02C_Cultivo_e_Interfaz.md) | Desarrollo, agua, nutrición, plagas, ausencias, tienda online y menús de campaña |
+
+## Compilar y verificar
+
+Usa Node 22.12 o posterior y npm. La preparación inicial descarga las dependencias. La compilación posterior es local y no requiere servir la carpeta por HTTP.
+
+```sh
+npm ci
+npm test
+npm run build
+```
+
+El artefacto se genera en `dist/Invernadero.html`. La copia distribuida con esta revisión está en `jugar/Invernadero.html`. Para repetir las pruebas de navegador, instala Chromium de Playwright una vez o indica la ruta de un Chromium ya instalado en la variable de entorno `BROWSER`.
+
+```sh
+npx playwright install chromium
+npm run smoke
+node tests/browser.js --photos
+node tests/browser.js --bench
+```
+
+El modo de capturas regenera los ocho JPEG de este documento. La compilación de prueba es independiente de la jugable. Consulta [pruebas y límites](PRUEBAS.md) y [procedencia del código](ORIGEN.md).
+
+## Diseño y plano
+
+[Diseño de juego y desarrollo](Invernadero_Diseno_y_Desarrollo.md) · [Prompt 01](Invernadero_Prompt_01_Escenario.md) · [Medidas en centímetros](Invernadero_Nivel.json) · [Plano vectorial](Invernadero_Plano.svg)
+
+![Tienda e invernadero de Segunda Hoja](Invernadero_Plano.png)

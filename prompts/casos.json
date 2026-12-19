@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "sede": "segunda-hoja",
+  "saldoInicialCLP": 12000000,
+  "semilla": 74129,
+  "especies": [
+    {
+      "id": "lactuca_sativa_hoja",
+      "fasesSeg": [
+        30,
+        30,
+        90,
+        150,
+        60
+      ],
+      "precioVivoCLP": 2190,
+      "semillasPorSobre": 20,
+      "temporadaCLP": 1990,
+      "seleccionCLP": 3490
+    },
+    {
+      "id": "tagetes_patula",
+      "fasesSeg": [
+        45,
+        60,
+        105,
+        240,
+        90
+      ],
+      "precioVivoCLP": 3490,
+      "semillasPorSobre": 20,
+      "temporadaCLP": 1990,
+      "seleccionCLP": 3490
+    },
+    {
+      "id": "solanum_tuberosum_tps",
+      "fasesSeg": [
+        60,
+        90,
+        150,
+        300,
+        120
+      ],
+      "precioVivoCLP": 4990,
+      "semillasPorSobre": 10,
+      "temporadaCLP": 3990,
+      "seleccionCLP": 6990
+    },
+    {
+      "id": "solanum_lycopersicum_cherry",
+      "fasesSeg": [
+        90,
+        90,
+        180,
+        390,
+        150
+      ],
+      "precioVivoCLP": 5990,
+      "semillasPorSobre": 12,
+      "temporadaCLP": 2490,
+      "seleccionCLP": 4490
+    },
+    {
+      "id": "echeveria_elegans",
+      "fasesSeg": [
+        120,
+        150,
+        180,
+        450,
+        180
+      ],
+      "precioVivoCLP": 6990,
+      "semillasPorSobre": 10,
+      "temporadaCLP": 3490,
+      "seleccionCLP": 6490
+    },
+    {
+      "id": "lavandula_angustifolia",
+      "fasesSeg": [
+        150,
+        180,
+        210,
+        570,
+        210
+      ],
+      "precioVivoCLP": 7990,
+      "semillasPorSobre": 12,
+      "temporadaCLP": 2990,
+      "seleccionCLP": 5490
+    }
+  ],
+  "ejemplos": [
+    {
+      "version": 1,
+      "opId": "op-01",
+      "revision": 0,
+      "sede": "segunda-hoja",
+      "actor": "local",
+      "tipo": "comprar",
+      "payload": {
+        "renglones": [
+          {
+            "sku": "semilla.lactuca_sativa_hoja.temporada",
+            "cantidad": 1
+          }
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "opId": "op-02",
+      "revision": 1,
+      "sede": "segunda-hoja",
+      "actor": "local",
+      "tipo": "recibir",
+      "payload": {
+        "pedido": "pedido-01"
+      }
+    },
+    {
+      "version": 1,
+      "opId": "op-03",
+      "revision": 2,
+      "sede": "segunda-hoja",
+      "actor": "local",
+      "tipo": "sembrar",
+      "payload": {
+        "id": "planta-0007",
+        "lote": "lote-01",
+        "destino": {
+          "sede": "segunda-hoja",
+          "soporte": "bandeja-01",
+          "columna": 0,
+          "fila": 1
+        }
+      }
+    }
+  ],
+  "precondiciones": "Una bandeja humedecida, celda vacía, pedido-01 ya disponible al recibir y lote-01 de viabilidad y vigor 1. Unidades en CLP y segundos.",
+  "esperado": {
+    "saldoTrasRepetirCompra": 11998010,
+    "semillasTrasRepetirSiembra": 19,
+    "esperaTras360Seg": "lista_para_cajon",
+    "desarrolloSeg": 150
+  },
+  "visual": {
+    "id": "planta-0007",
+    "sku": "planta.lactuca_sativa_hoja",
+    "especie": "lactuca_sativa_hoja",
+    "semillaVisual": 74129,
+    "fase": "lista_para_cajon",
+    "progreso01": 1,
+    "salud": 98,
+    "humedad01": 0.64,
+    "sintomas": [],
+    "organos": [],
+    "variante": {
+      "acabado": "viva"
+    }
+  },
+  "maceta": "macetero.greda.1000ml",
+  "sintomas": [
+    "pulgon",
+    "acaros",
+    "oidio",
+    "hipoxia",
+    "nitrogeno_bajo",
+    "hierro_inaccesible",
+    "exceso_luz",
+    "falta_luz",
+    "maleza"
+  ]
+}

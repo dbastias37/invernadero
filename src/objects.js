@@ -1,0 +1,224 @@
+import {T,geom,group,batch,pi,rand,cyl,box,ring,tube,ball,beam,contact,standard,wood,lime,iron,green,pine,copper,clay,ivory,sign,writing} from './art.js'
+import {testFurniture} from './level.js'
+const honey=wood(0xcd9564), oak=wood(0xaa774d), black=0x303634
+function faucet(g){
+ for(let s of [-1,1])for(let t of [-1,1])box(g,green,s*.4,.34,t*.25,.06,.68,.06)
+ box(g,ivory,0,.63,0,.96,.13,.66,.04)
+ for(let s of [-1,1]){
+  box(g,ivory,s*.457,.755,0,.086,.237,.699,.022)
+  box(g,ivory,0,.755,.31*s,.856,.237,.08,.022)
+ }
+ cyl(g,iron,0,.697,0,.061,.012);ring(g,copper,0,.7,0,.064,.008)
+ tube(g,copper,[[0,.676,-.317],[0,1.23,-.317],[0,1.3,-.19],[0,1.205,-.035]],.024)
+ cyl(g,iron,0,1.18,-.035,.031,.047)
+ for(let s of [-1,1]){
+  cyl(g,copper,s*.204,.934,-.311,.031,.14)
+  box(g,s<0?0x558b94:clay,s*.204,1.01,-.31,.139,.041,.065,.016)
+ }
+ tube(g,iron,[[0,.62,0],[0,.24,0],[0,.13,.12],[0,.22,.23],[0,0,.29]],.05)
+}
+function fixture(o,type){
+ const {node:g,w,d,id}=o,W=w/2,D=d/2
+ const top=(height,mat=oak,t=.047)=>{box(g,mat,0,height-t/2,0,w,t,d,.008);o.h=height;o.shelves.push({y:height,clear:1.45,w:w-.02,d:d-.02})}
+ if(type==='pileta'){o.fixed=true;o.h=1.35;faucet(g);g.rotation.y=pi;return}
+ if(type==='cultivo'){
+  box(g,0x593728,0,.024,0,w-.048,.042,d-.05)
+  for(let j=0;j<7;j++)box(g,oak,0,.052,(j-3)*.102,w-.063,.021,.098)
+  for(let s of [-1,1])for(let j=0;j<2;j++){
+   let y=.083+j*.146
+   box(g,honey,0,y,s*(D-.017),w,.142,.034,.005)
+   box(g,oak,s*(W-.017),y,0,.034,.142,d-.072,.005)
+   for(let t of [-1,1]){
+    box(g,iron,t*(W-.051),y,s*(D-.049),.043,.144,.046)
+    ball(g,iron,t*(W-.05),y,s*D,.011)
+   }
+  }
+  o.h=.31;o.shelves.push({y:.063,clear:1,w:w-.16,d:d-.16});return
+ }
+ if(type==='caja'||type==='exhibidor'||type==='vitrina'){
+  const h=type==='caja'?1.04:type==='vitrina'?.67:.79
+  let mat=type==='vitrina'?0x9c5841:green
+  box(g,iron,0,.065,0,w-.145,.13,d-.15,.009)
+  box(g,mat,0,h/2,0,w-.082,h-.108,d-.082,.017)
+  for(let s of [-1,1]){
+   for(let j=0;j<Math.floor(w/.164);j++)box(g,pine,j*.164-W+.123,h*.49,s*(D-.036),.03,h-.26,.019,.005)
+   for(let j=0;j<Math.floor(d/.164);j++)box(g,mat,s*(W-.036),h*.49,j*.164-D+.123,.019,h-.26,.115,.005)
+   for(let y of [.134,h-.128]){
+    box(g,copper,0,y,s*(D-.029),w-.062,.016,.018)
+    box(g,copper,s*(W-.029),y,0,.018,.016,d-.062)
+   }
+  }
+  top(h,honey,.085)
+  if(type==='caja'){
+   box(g,wood(0xe7b67d),-W+.015,h-.046,0,.043,.064,d-.012,.018)
+   // Panel de latón del frente.
+   sign(g,-W+.015,.52,0,1.07,.183,-pi/2,writing('SEGUNDA HOJA'))
+  }
+  return
+ }
+ let metal=type==='mesa'?black:type==='repisa'?green:oak
+ const shelf=type==='repisa',back=id==='repisa-fondo'
+ const heights=shelf?(back?[.205,.72,1.235]:[.21,.65,1.09,1.53]):[type==='mesa'?.85:.76]
+ const H=heights.at(-1)
+ for(let s of [-1,1])for(let t of [-1,1]){
+  let x=s*(W-.054),z=t*(D-.05)
+  box(g,metal,x,H*.5,z,.051,H-.026,.051,.004)
+  box(g,metal,x,.012,z,.089,.024,.089,.003)
+  contact(g,x,0,z,.37,.37)
+ }
+ for(let s of [-1,1]){
+  box(g,metal,s*(W-.054),.23,0,.044,.044,d-.11)
+  box(g,metal,0,H-.074,s*(D-.052),w-.10,.06,.045)
+ }
+ if(shelf){
+  beam(g,metal,[-W+.06,.18,-D+.034],[W-.06,H-.065,-D+.034],.025)
+  beam(g,metal,[W-.06,.18,-D+.04],[-W+.06,H-.065,-D+.04],.025)
+ }else box(g,metal,0,.23,0,w-.11,.045,.045)
+ for(let [i,h] of heights.entries()){
+  top(h,type==='mesa'?black:honey)
+  let p=o.shelves.at(-1)
+  if(shelf){p.clear=heights[i+1]?heights[i+1]-h-.08:1.29;p.w=w-.18;p.d=d-.102}
+  if(i===heights.length-1&&shelf)o.shelves.at(-1).clear=1.24
+ }
+}
+function lathe(g,c,profile,segments=40){
+ let geo=new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),segments)
+ let mat=c.isMaterial?c:standard(c)
+ mat.side=T.DoubleSide
+ return geom(g,geo,mat)
+}
+// Fondo sólido con perforaciones pasantes, separado del perfil hueco.
+function base(g,c,r,n){
+ let plate=new T.Shape()
+ plate.absarc(0,0,r,0,2*pi,false)
+ for(let i=0;i<n;i++){
+  const a=i*2*pi/n,p=new T.Path(),t=n>1?r*.62:0
+  p.absarc(t*Math.sin(a),t*Math.cos(a),r*(n>1?.13:.15),0,2*pi,true);plate.holes.push(p)
+ }
+ const disk=geom(g,new T.ExtrudeGeometry(plate,{depth:.005,bevelEnabled:false,curveSegments:18}),c,0,.003,0)
+ disk.rotation.x=-pi/2
+}
+function pot(o,line){
+ const {node:g,w,h}=o,r=w/2
+ let c={greda:0xc65c34,basalto:0x333534,trenza:0xd4a46c,pliegue:0xfffcf3,surco:0xf7e7cc,cacao:0x75513e,patio:0x536356,plato:0x353836,balde:0x508581}[line]
+ let b=r*({greda:.68,pliegue:.71,patio:.76,cacao:.68}[line]||.84)
+ let lip=line==='greda'?.91:.97
+ let section=[[b,0],[r*lip,h*.85],[r,h*.89],[r,h*.979],[r*.97,h],[r*.911,h],[r*.89,h*.974],[r*lip-.005,h*.85],[b-.005,.005],[b,0]]
+ if(line==='pliegue')section=[[b,.002],[r,h*.51],[r*.85,h],[r*.785,h],[r*.92,h*.51],[b-.01,.003],[b,.002]]
+ if(line==='cacao'||line==='surco')section=[[b,0],[.87*r,.021],[.959*r,h*.43],[r,h*.96],[r*.982,h],[r*.905,h],[r*.898,h*.44],[b-.009,.005],[b,0]]
+ lathe(g,standard(c,{flatShading:line==='pliegue',roughness:line==='cacao'?.39:.79}),section,line==='pliegue'?9:40)
+ base(g,c,b,line==='greda'?8:['plato','trenza','balde'].includes(line)?0:line==='patio'?6:1)
+ if(line==='surco')for(let i=1;i<18;i++)ring(g,c,0,i*h/18,0,r*(.86+.13*Math.min(1,i/9)),.0044)
+ if(line==='trenza'){
+  for(let i=1;i<17;i++)ring(g,i%2?0xc59257:0xd9ae75,0,i*h/17,0,r*(.85+.009*i),.009)
+  for(let j=0;j<72;j++){
+   let a=j*pi/36
+   tube(g,j%2?0xad7844:0xe3ba83,Array.from({length:9},(_,k)=>{
+    let rad=r*(.846+.02*k)+.007
+    return [Math.cos(a+.063*k)*rad,.012+(h-.02)*k/8,Math.sin(a+.063*k)*rad]}),.0037,10)
+  }
+ }
+ if(['trenza','patio'].includes(line))for(let s of [-1,1])
+  tube(g,c,[[s*r,h*.8,-.053],[s*r,h+.055,-.045],[s*r,h+.064,.04],[s*r,h*.8,.06]],.009)
+ if(line==='balde')tube(g,iron,[[-r,h-.06,0],[-r,h+.105,0],[0,h+.155,0],[r,h+.105,0],[r,h-.06,0]],.006)
+ if(line==='plato'||line==='trenza'||line==='greda')o.shelves.push({y:line==='greda'?h*.24:.008,clear:.55,w:w*.91,d:w*.91,mode:line})
+ o.pot=line;o.bodyH=h
+ if(['trenza','patio'].includes(line)){o.h+=.074;o.w+=.022}
+ if(line==='balde')o.h+=.17
+}
+function item(o,type){
+ const g=o.node
+ if(type==='notebook'){
+  box(g,0x293937,0,.011,0,.259,.022,.367,.008)
+  box(g,0x76847e,0,.026,0,.258,.013,.365,.006)
+  ball(g,ivory,0,.033,0,.017,.002,.011)
+ }else if(type==='registro'){
+  box(g,iron,0,.062,0,.39,.124,.41,.026)
+  box(g,0x799280,0,.17,0,.313,.16,.34,.032)
+  box(g,green,-.103,.27,0,.1,.146,.34,.022)
+  box(g,0x263136,-.155,.28,0,.01,.08,.261)
+  for(let j=0;j<5;j++)for(let k=0;k<3;k++)box(g,j===4?clay:ivory,.018+k*.045,.254,.056*(j-2),.036,.017,.044,.006)
+  cyl(g,ivory,-.1,.339,0,.043,.214).rotation.x=pi/2
+ }else if(type==='regadera'){
+  lathe(g,pine,[[0,0],[.107,0],[.111,.18],[.102,.216],[.082,.225],[.08,.216],[.102,.182],[.10,.013],[0,.013]])
+  for(let y of [.019,.167,.204])ring(g,green,0,y,0,.108,.005)
+  tube(g,pine,[[.076,.04,0],[.136,.07,0],[.257,.233,0]],.019)
+  cyl(g,copper,.261,.237,0,.045,.041,.022).rotation.z=-.62
+  tube(g,green,[[-.09,.18,0],[-.12,.315,0],[.035,.325,0],[.072,.19,0]],.013)
+  tube(g,green,[[-.098,.04,0],[-.198,.05,0],[-.187,.16,0],[-.10,.17,0]],.015)
+  box(g,honey,-.036,.331,0,.102,.028,.031,.012)
+ }else if(type==='martillo'||type==='pala'){
+  cyl(g,honey,-.067,.032,0,.021,.232,.025).rotation.z=pi/2
+  cyl(g,iron,.058,.033,0,.014,.087).rotation.z=pi/2
+  if(type==='pala'){
+   ball(g,0x83918a,.106,.018,0,.112,.013,.061)
+   for(let s of [-1,1])tube(g,0x95a39c,[[.043,.014,0],[.082,.032,s*.052],[.154,.021,s*.043],[.21,.016,0]],.006)
+  }else{
+   box(g,iron,.088,.033,0,.057,.061,.118,.011)
+   cyl(g,iron,.088,.032,.061,.03,.045).rotation.x=pi/2
+   box(g,iron,.097,.025,-.075,.042,.027,.068,.006).rotation.y=-.24
+  }
+ }else if(type==='aspersor'){
+  lathe(g,0xe8cf9a,[[0,0],[.055,0],[.057,.119],[.026,.175],[.024,.209],[0,.209]])
+  cyl(g,green,0,.192,0,.031,.026)
+  box(g,clay,.011,.222,0,.108,.044,.042,.011)
+  box(g,iron,.072,.22,0,.024,.028,.028,.006)
+  box(g,green,.036,.183,0,.013,.056,.023,.005).rotation.z=.29
+ }else if(type==='bandeja'){
+  for(let j=0;j<4;j++)for(let k=0;k<3;k++){
+   let a=group(g,(j-1.5)*.089,0,(k-1)*.089)
+   lathe(a,black,[[0,0],[.038,0],[.059,.087],[.063,.091],[.061,.095],[.055,.095],[.034,.006],[0,.006]],4).rotation.y=pi/4
+  }
+ }else if(type==='saco'){
+  box(g,lime(0xe4c38e),0,.157,0,.36,.31,.18,.062)
+  box(g,green,0,.306,0,.337,.053,.06,.019)
+  sign(g,0,.182,.091,.275,.108,0,writing('Rama y Clavo','#224739','italic Georgia'))
+  box(g,clay,0,.076,0,.354,.049,.18,.012)
+  sign(g,0,.076,.091,.194,.042,0,writing('SUSTRATO  ·  5 L'))
+ }else pot(o,type)
+}
+export function objects(scene){
+ const all=new Map
+ function make(id,parent,w,h,d,x,z,kind,type,level=0){
+  const node=group(parent?.node||scene,x,parent?.shelves[level].y||0,z)
+  const o={id,node,parent,level,w,h,d,kind,type,shelves:[]};all.set(id,o);node.name=id
+  if(kind==='large')fixture(o,type);else item(o,type)
+  batch(node)
+  o.shade=contact(node,0,0,0,w*1.72,d*1.72,kind==='large'?.59:.87)
+  return o
+ }
+ for(let f of testFurniture)make(f.id,null,f.anchoX,0,f.fondoZ,f.x+f.anchoX/2,f.z+f.fondoZ/2,'large',f.tipo)
+ const add=(id,type,parent,x,z,w,h,d=w,level=0)=>make(id,all.get(parent),w,h,d,x,z,'small',type,level)
+ add('pc','notebook','escritorio',0,.24,.26,.033,.37)
+ add('caja','registro','mostrador',0,.42,.39,.39,.41)
+ for(let i=0;i<4;i++)add('vivero-'+i,'greda','meson',i<2?-.11:.115,(i%2?-.03:.21),.171,.153)
+ add('almaciguero','bandeja','meson',0,-.336,.36,.095,.27).node.rotation.y=pi/2
+ add('saco','saco','repisa-fondo',-.62,0,.36,.34,.18,0)
+ add('spray','aspersor','repisa-fondo',.64,0,.175,.246,.121,2)
+ add('pala','pala','repisa-fondo',-.57,0,.44,.063,.128,2)
+ add('martillo','martillo','escritorio',0,-.35,.39,.066,.22)
+ add('regadera','regadera','repisa-fondo',0,0,.589,.355,.235,0)
+ add('balde','balde','repisa-fondo',.625,0,.315,.27,.315,0)
+ add('patio','patio',null,10.48,1.21,.401,.419)
+ add('plato','plato','isla-1',-.51,.18,.306,.028)
+ add('negra','basalto','plato',0,0,.23,.203)
+ add('funda','trenza','isla-1',.36,-.08,.325,.238)
+ add('surco','surco','vitrina-1',0,.32,.274,.25)
+ add('pliegue','pliegue','vitrina-2',0,-.35,.279,.155)
+ for(let j=0;j<3;j++)add('cacao-'+j,'cacao','repisa-frontal-1',-.325+j*.298,0,.19,.158,.19,1)
+ add('surco-mini','surco','repisa-frontal-2',-.27,0,.179,.162,.179,2)
+ add('vivero-4','greda','mostrador',-.12,-.78,.171,.153)
+ for(let j=0;j<3;j++){
+  add('arcilla-'+j,'greda','vitrina-1',.03,-.72+.21*j,.151,.146)
+  add('marron-'+j,'cacao','vitrina-2',0,.06+j*.26,.175,.16)
+ }
+ add('marfil','surco','repisa-frontal-3',.196,0,.249,.235,.249,1)
+ add('crema','surco','repisa-frontal-3',-.127,0,.199,.18,.199,1)
+ add('grafito','basalto','repisa-frontal-0',.18,0,.21,.18,.21,2)
+ add('canasto','trenza','isla-1',.737,-.154,.241,.186)
+ const wear=all.get('isla-1').node
+ for(let i=0;i<3;i++)ring(wear,0x9a6c49,.31-i*.264,.79,.31-i*.19,.088+i*.012,.0019)
+ let tag=box(wear,ivory,.735,.792,.267,.222,.002,.103);tag.rotation.y=.26
+ let t=sign(wear,.735,.794,.267,.218,.081,.26,writing('reservada','#563f36','italic Georgia'));t.rotation.order='YXZ';t.rotation.x=-pi/2
+ return all
+}
