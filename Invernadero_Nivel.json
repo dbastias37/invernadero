@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "nombre": "Segunda Hoja",
+  "tipo": "Propuesta de distribución para prototipo 3D",
+  "unidad": "cm",
+  "origen": "Esquina superior izquierda de la planta interior. X al fondo, Z hacia abajo en la lámina, Y altura.",
+  "tienda": {
+    "x": 0,
+    "z": 0,
+    "anchoX": 840,
+    "fondoZ": 960,
+    "altura": 310
+  },
+  "invernadero": {
+    "x": 840,
+    "z": 0,
+    "anchoXinicial": 1200,
+    "fondoZ": 960,
+    "alero": 300,
+    "cumbreraY": 480,
+    "cumbreraZ": 480,
+    "largoModuloX": 240,
+    "modulosIniciales": 5,
+    "ampliacionesMaximas": 4,
+    "panosTestero": 4,
+    "preciosAmpliacionCLP": [
+      1150000,
+      1450000,
+      1850000,
+      2350000
+    ]
+  },
+  "celdaCultivo": {
+    "origenX": 840,
+    "origenZ": 0,
+    "lado": 40,
+    "altoUtil": 25,
+    "altoMarco": 30,
+    "plantasMax": 1
+  },
+  "puertas": [
+    {
+      "id": "calle",
+      "x": 0,
+      "zInicio": 390,
+      "zFin": 570,
+      "hojas": 2,
+      "abrirHacia": "+X",
+      "bisagrasZ": [
+        390,
+        570
+      ]
+    },
+    {
+      "id": "servicio",
+      "x": 840,
+      "zInicio": 795,
+      "zFin": 925,
+      "hojas": 1,
+      "abrirHacia": "+X",
+      "bisagrasZ": [
+        795
+      ]
+    }
+  ],
+  "ventanas": [
+    {
+      "x": 0,
+      "desdeZ": 42,
+      "hastaZ": 346
+    },
+    {
+      "x": 0,
+      "desdeZ": 614,
+      "hastaZ": 918
+    },
+    {
+      "x": 840,
+      "desdeZ": 60,
+      "hastaZ": 395
+    },
+    {
+      "x": 840,
+      "desdeZ": 445,
+      "hastaZ": 760
+    }
+  ],
+  "bandaServicio": {
+    "desdeX": 840,
+    "desdeZ": 800,
+    "hastaZ": 960,
+    "hastaX": "testeroMovil"
+  },
+  "mobiliario": [
+    {
+      "id": "repisa-frontal",
+      "x": 94,
+      "z": 36,
+      "anchoX": 650,
+      "fondoZ": 50,
+      "tipo": "repisa",
+      "estado": "recuperable"
+    },
+    {
+      "id": "vitrina-1",
+      "x": 54,
+      "z": 124,
+      "anchoX": 54,
+      "fondoZ": 205,
+      "tipo": "vitrina",
+      "estado": "recuperable"
+    },
+    {
+      "id": "vitrina-2",
+      "x": 54,
+      "z": 630,
+      "anchoX": 54,
+      "fondoZ": 205,
+      "tipo": "vitrina",
+      "estado": "recuperable"
+    },
+    {
+      "id": "isla-1",
+      "x": 265,
+      "z": 214,
+      "anchoX": 212,
+      "fondoZ": 106,
+      "tipo": "exhibidor",
+      "estado": "recuperable"
+    },
+    {
+      "id": "isla-2",
+      "x": 265,
+      "z": 633,
+      "anchoX": 212,
+      "fondoZ": 106,
+      "tipo": "exhibidor",
+      "estado": "opcional"
+    },
+    {
+      "id": "mostrador",
+      "x": 628,
+      "z": 346,
+      "anchoX": 78,
+      "fondoZ": 278,
+      "tipo": "caja",
+      "estado": "recuperable"
+    },
+    {
+      "id": "escritorio",
+      "x": 900,
+      "z": 120,
+      "anchoX": 80,
+      "fondoZ": 180,
+      "tipo": "notebook",
+      "estado": "inicial"
+    },
+    {
+      "id": "meson",
+      "x": 900,
+      "z": 550,
+      "anchoX": 60,
+      "fondoZ": 120,
+      "tipo": "mesa",
+      "estado": "sugerido"
+    },
+    {
+      "id": "repisa-fondo",
+      "x": 1080,
+      "z": 35,
+      "anchoX": 200,
+      "fondoZ": 60,
+      "tipo": "repisa",
+      "estado": "sugerido"
+    },
+    {
+      "id": "agua",
+      "x": 1120,
+      "z": 680,
+      "anchoX": 100,
+      "fondoZ": 70,
+      "tipo": "pileta",
+      "estado": "inicial"
+    },
+    {
+      "id": "cajon-01",
+      "x": 1120,
+      "z": 320,
+      "anchoX": 120,
+      "fondoZ": 80,
+      "tipo": "cultivo",
+      "estado": "sugerido"
+    },
+    {
+      "id": "cajon-02",
+      "x": 1400,
+      "z": 120,
+      "anchoX": 160,
+      "fondoZ": 160,
+      "tipo": "cultivo",
+      "estado": "opcional"
+    },
+    {
+      "id": "cajon-03",
+      "x": 1400,
+      "z": 440,
+      "anchoX": 160,
+      "fondoZ": 160,
+      "tipo": "cultivo",
+      "estado": "opcional"
+    },
+    {
+      "id": "cajon-04",
+      "x": 1720,
+      "z": 120,
+      "anchoX": 160,
+      "fondoZ": 160,
+      "tipo": "cultivo",
+      "estado": "opcional"
+    },
+    {
+      "id": "cajon-05",
+      "x": 1720,
+      "z": 440,
+      "anchoX": 160,
+      "fondoZ": 160,
+      "tipo": "cultivo",
+      "estado": "opcional"
+    },
+    {
+      "id": "aislamiento",
+      "x": 1840,
+      "z": 720,
+      "anchoX": 120,
+      "fondoZ": 80,
+      "tipo": "aislamiento",
+      "estado": "opcional"
+    }
+  ]
+}
