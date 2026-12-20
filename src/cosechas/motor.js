@@ -148,6 +148,7 @@ export function trabajarCosecha(ctx,d){
   return 'Listo para caja · '+lote.nombre+' · '+peso(lote.monto)
  }
  validar(p&&p.id===d.id&&!a.mercado?.acuerdo?.lote.some(x=>x.id===p.id),'La planta cambió o está reservada.')
+ validar(!p.acompanante,'Separa las rosetas con la pala antes de cosechar.')
  validar(!restringida(p),'Cultivo en observación.')
  if(d.pedido==='collar'){
   validar(p.clave==='F019'&&sector(p.lugar)&&!p.collar&&p.edad>=4,'El collar necesita una papa establecida en un sector.')

@@ -1,3 +1,4 @@
+import {nombrePareja} from '../bancales/rosetas.js'
 import {pizarra} from './pizarra.js'
 import {fichaMercado} from './fichas.js'
 import {compatible,requisitos,clp} from '../barrio/jornada.js'
@@ -22,6 +23,7 @@ export function crearVentas(ctx){
  const caja=objects.get('caja'),mesa=objects.get('meson')
  const telefono=telefonoFeria(caja)
  const leer=()=>juego.leer()
+ const nombreMaceta=p=>p.acompanante?.clave?nombrePareja(p):fichaMercado(p.clave).nombre
  const plantas=()=>Object.values(leer().vivero.plantas)
  const senalada=()=>leer().vivero.plantas[ctrl.moving?.id||ctrl.hover]
  const enMostrador=p=>soporte(objects.get(p.lugar))?.id==='mostrador'
@@ -126,10 +128,10 @@ export function crearVentas(ctx){
  function ofrecer(q,lote){
   if(!lote.length){terminar('encargar');return}
   const p=lote[0],f=fichaMercado(p.clave)
-  const contexto={planta:q.id?fichaMercado(q.id).nombre:'',ofrecida:f.nombre,cantidad:q.n,
+  const contexto={planta:q.id?fichaMercado(q.id).nombre:'',ofrecida:nombreMaceta(p),cantidad:q.n,
    presupuesto:clp(q.tope),rasgos:requisitos(q)}
   if(!compatible(f,q)){
-   decir(frase(q.id?'equivocada':'rasgos',contexto,q.npc+preguntas++),'Tú · ¿Te sirve '+f.nombre+'?')
+   decir(frase(q.id?'equivocada':'rasgos',contexto,q.npc+preguntas++),'Tú · ¿Te sirve '+nombreMaceta(p)+'?')
    return
   }
   if(lote.length<q.n){
@@ -139,7 +141,7 @@ export function crearVentas(ctx){
   const d=evaluarLote(q,lote)
   trato={lote,total:d.acepta?d.total:d.limite,acepta:d.acepta}
   decir(d.texto+(d.acepta?' ¿Cerramos en '+clp(d.total)+'?':' ¿Me lo dejas en '+clp(d.limite)+'?'),
-    'Tú · '+f.nombre+' por '+clp(d.total)+'.',60)
+    'Tú · '+nombreMaceta(p)+' por '+clp(d.total)+'.',60)
  }
  function terminar(tipo){
   const nombre=leer().cliente.nombre
@@ -243,7 +245,7 @@ export function crearVentas(ctx){
   if(etiqueta){
    const p=e.vivero.plantas[etiqueta.lugar]
    if(p?.id!==etiqueta.id){etiqueta=null;voz.ocultar();return}
-   voz.mostrar('Marbete · '+fichaMercado(p.clave).nombre,clp(etiqueta.valor),
+   voz.mostrar('Marbete · '+nombreMaceta(p),clp(etiqueta.valor),
     [['±','Rueda o + / −'],['T','Cancelar']], 'Referencia del barrio · '+clp(etiqueta.ref))
    return
   }
@@ -264,13 +266,13 @@ export function crearVentas(ctx){
   if(s.acuerdo){
    opciones=[['1','Cuidados'],['2','Otra oferta'],['3','Cancelar']]
    mensaje=(s.acuerdo.anticipo?'Abono '+clp(s.acuerdo.anticipo)+' · Saldo '+clp(s.acuerdo.total-s.acuerdo.anticipo):'Quedamos en '+clp(s.acuerdo.total))+'. '+(barrio.listo?'¿Me das la boleta?':'Voy a la caja.')
-   tu=cantidad(q.n,'maceta')+' · '+fichaMercado(s.acuerdo.lote[0].clave).nombre
+   tu=cantidad(q.n,'maceta')+' · '+nombreMaceta(e.vivero.plantas[s.acuerdo.lote[0].lugar]||s.acuerdo.lote[0])
   }else if(trato){
    opciones=[['1','De acuerdo · '+clp(trato.total)],['2','Otra opción'],['3','No me conviene']]
   }else{
    const lote=buscar(q),p=lote[0]
    const oferta=p&&(lote.length===q.n||!compatible(fichaMercado(p.clave),q))
-   opciones=[['1',detalle(q)[0]],['2',oferta?'Ofrecer '+fichaMercado(p.clave).nombre:
+   opciones=[['1',detalle(q)[0]],['2',oferta?'Ofrecer '+nombreMaceta(p):
     q.retiro?'Reagendar':q.id?'Reservar · 25 %':'¿Para mañana?'],['3',q.anticipo?'Devolver abono':'Hoy no será']]
    if(barrio.mirando&&p&&lote.length===q.n)tu=evaluarLote(q,lote).texto
   }
@@ -359,7 +361,7 @@ export function crearVentas(ctx){
   if(ctx.util)return null
   const p=senalada()
   if(p&&apta(p)){
-   const nombre=fichaMercado(p.clave).nombre
+   const nombre=nombreMaceta(p)
    const etiqueta=p.precio?clp(p.precio)+' · T · Cambiar precio':'T · Atar precio'
    const reservada=s.acuerdo?.lote.some(x=>x.id===p.id)
    return {id:'precio-'+p.id,prioridad:51,texto:nombre+' · '+(reservada?'Reservada para '+(e.cliente?.nombre||'retiro'):etiqueta)+

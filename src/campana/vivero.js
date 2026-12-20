@@ -11,11 +11,16 @@ export function sincronizar(e){
  const s=e.vivero??=nueva()
  exigir(s.version===1&&s.plantas&&s.lotes&&Array.isArray(s.cosecha)&&Array.isArray(s.ventas),'VERSION')
  s.saldo=e.logistica.disponibleCLP
+ // El riego automático y la protección durante la ausencia también actúan
+ // sobre el único depósito del cuenco, incluso en una sede en reposo.
+ for(const p of Object.values(s.plantas))if(p.acompanante)p.acompanante.agua=p.agua
 }
 export function existencias(e){
  const stock=[...e.campana.stock]
  for(const p of Object.values(e.vivero.plantas)){
   const f=porClave.get(p.clave)
+  const q=p.acompanante
+  if(q&&(q.edad<(q.cortes?6:5)||q.plaga||q.tratada||q.cuarentena||q.muerta||p.agua<porClave.get(q.clave).humedad[0]||p.agua>porClave.get(q.clave).humedad[1]))continue
   if(f&&p.edad>=5&&!p.plaga&&p.agua>=f.humedad[0]&&(!p.manual||
     !p.cuarentena&&!p.tratada&&!p.recogida&&p.agua<=f.humedad[1]&&!/^(sector|celda)-/.test(p.lugar))){
    stock.push({id:'vivero-'+p.id,especie:f.id,origen:'vivero',lugar:p.lugar,
@@ -46,6 +51,12 @@ export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null,enCaja
  const {e}=ctx,s=e.vivero
  exigir(orden&&typeof orden.tipo==='string'&&Array.isArray(lugares),'INCOMPATIBLE','Revisa la acción del cuaderno.')
  if(e.campana.fisica&&e.campana.mercado){
+  if(['unirRosetas','separarRosetas','trasplantar'].includes(orden.tipo)){
+   const reservadas=e.campana.mercado.acuerdo?.lote||[]
+   exigir(!reservadas.some(x=>x.lugar===orden.lugar||x.lugar===orden.destino),'RESERVA','Deshaz el acuerdo antes de modificar la maceta.')
+  }
+  if(orden.tipo==='vender'&&s.plantas[orden.lugar]?.acompanante)
+   exigir(false,'RESERVA','Vende la composición como una sola maceta en el mostrador.')
   if(orden.tipo==='cobrar'&&s.cosecha.some(l=>l.id===orden.id&&l.origen!=null))
    exigir(enCaja,'ETAPA','Lleva el canasto al mostrador y retira la boleta.')
   if(orden.tipo==='cosechar'&&s.plantas[orden.lugar]?.manual)

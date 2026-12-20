@@ -1,5 +1,7 @@
 // La florería, el cultivo y la visita en curso cambian juntos en la misma
 // revisión que el depósito. Solo la sede activa se publica al renderizador.
+import {parte,floresAlSalir,resumen as resumenParte} from '../barrios/parte.js'
+import {alveolo,sector} from '../huerto/medio.js'
 import {asiento,exigir,local} from '../logistica/base.js'
 import {nuevaSede} from '../logistica/sedes.js'
 import {fundar} from '../logistica/espacio.js'
@@ -79,13 +81,6 @@ export function registrar(e,antes,tipo){
   if(l.margenes[k]!=null)(l.cierres??={})[k]=true
  }
 }
-const resumir=({campana:a,vivero:s})=>{
- const pp=Object.values(s.plantas),listas=pp.filter(p=>p.lugar.startsWith('celda-')&&p.edad>=3).length
- const flores=pp.filter(p=>p.clave[0]==='O'&&p.edad>=7).length
- const riego=((s.cuidados?.ml||0)-(a.mlSalida||0))/1000
- const encargos=(a.mercado?.encargos?.length||0)+(a.mercado?.retiros?.length||0)+Number(!!(a.mercado?.actual?.retiro&&!a.mercado.fin))
- return listas+' para trasplantar · '+flores+' en flor · '+riego.toFixed(1)+' L de goteo · '+encargos+' encargos'
-}
 function espacio(s,lugar){
  // Intercambio con una maceta vacía de la misma línea. No se pisa una
  // siembra ni se deja tierra preparada debajo de un cepellón que viaja.
@@ -99,14 +94,28 @@ export function destino(e,k,lugar){
  const actual=e.sede===claves[k],alquilada=!!l.sedes[claves[k]],precio=alquilada?0:2500000
  const p=e.vivero.plantas[lugar],j=dias(e)
  const riego=e.vivero.riego||dormidas(e).some(d=>d.vivero.riego)
- const pendiente=actual?'Estás aquí.':!a.restaurada?'Termina de restaurar la tienda.':
-  a.abierta||a.mercado?.acuerdo?'Finaliza el cobro y cierra el letrero.':
-  !alquilada&&j<3?'Cierra 3 jornadas con margen positivo · '+j+'/3':
-  !alquilada&&!riego?'Instala el goteo en la estación de cuidados.':
-  precio>l.disponibleCLP?'Falta dinero para el depósito.':
-  lugar&&(!p||/^(celda|sector)-/.test(lugar)||p.reserva||restringida(p))?'Solo se trasladan macetas sanas y sin reserva.':
-  lugar&&!espacio(s?.vivero,lugar)?'Libera una maceta igual en el destino.':''
- return {nombre:nombres[k],actual,alquilada,precio,pendiente,resumen:s?resumir(s):actual?resumir(e):k==='placita'?'Feria y pedidos por lote':'Balcones y regalos'}
+ const faltas=[]
+ if(!actual){
+  if(!a.restaurada)faltas.push('Termina de restaurar la tienda.')
+  if(a.mercado?.acuerdo)faltas.push('Finaliza el cobro pendiente.')
+  if(a.abierta)faltas.push('Cierra el letrero de la tienda.')
+  if(!alquilada&&j<3)faltas.push('Cierra 3 jornadas con margen positivo · '+j+'/3')
+  if(!alquilada&&!riego)faltas.push('Instala el goteo en la estación de cuidados.')
+  if(precio>l.disponibleCLP)faltas.push('Falta dinero para el depósito.')
+  if(lugar){
+   const protegida=q=>q.reserva||restringida(q)
+   if(!p||alveolo(lugar)||sector(lugar)||protegida(p)||p.acompanante&&protegida(p.acompanante)){
+    faltas.push('Solo se trasladan macetas sanas y sin reserva.')
+   }else if(!espacio(s?.vivero,lugar))faltas.push('Libera una maceta igual en el destino.')
+  }
+ }
+ const estado=actual?parte(e):s?parte(s):null
+ const vecina=!actual&&!alquilada&&!dormidas(e).length?
+  'Yo cuido la primera tienda. '+(lugar?'¡Esa maceta te acompaña!':'¿Te llevas la primera maceta o la dejo en su estante?'):''
+ return {nombre:nombres[k],actual,alquilada,precio,faltas,pendiente:actual?'Estás aquí.':faltas[0]||'',
+  resumen:estado?resumenParte(estado):k==='placita'?'Feria y pedidos por lote':'Balcones y regalos',
+  jornadas:j,riego:!!riego,faltante:Math.max(0,precio-l.disponibleCLP),estado,vecina,
+  informe:actual?a.regreso:null}
 }
 function instalar(e,k){
  const {id,nombre,fuente,dia,mundo,mercado}=e.campana
@@ -129,7 +138,9 @@ export function viajar(ctx,{destino:k,lugar,hora}){
  const red=e.red??={reposo:{}}
  if(d.precio)asiento(ctx,'deposito',-d.precio,claves[k])
  const siguiente=red.reposo[k]||instalar(e,k),b=siguiente.campana,t=siguiente.vivero
- const resumen=d.alquilada?resumir(siguiente):'El mesón y los primeros sobres ya están instalados.'
+ // Se mide antes de descargar la maceta. Lo traído no creció durante la ausencia.
+ const regreso=d.alquilada?{...d.estado,dia:a.dia}:null
+ const resumen=regreso?resumenParte(regreso)+' · Parte junto a las llaves.':'El mesón y los primeros sobres ya están instalados.'
  let llegada=''
  if(lugar){
   const p=s.plantas[lugar],hasta=espacio(t,lugar)
@@ -141,12 +152,18 @@ export function viajar(ctx,{destino:k,lugar,hora}){
    }
   }
   delete s.plantas[lugar];p.lugar=hasta;delete p.pos;t.plantas[hasta]=p
-  if(a.mercado)a.mercado.expuestas=a.mercado.expuestas?.filter(id=>id!==p.id)||[]
+  if(p.acompanante){
+   p.acompanante.lugar=hasta
+   delete p.acompanante.pos
+  }
+  if(a.mercado)a.mercado.expuestas=a.mercado.expuestas?.filter(id=>id!==p.id&&id!==p.acompanante?.id)||[]
   s.revision++;t.revision++
-  llegada=' · '+porClave.get(p.clave).nombre+' en '+hasta
+  llegada=' · '+porClave.get(p.clave).nombre+(p.acompanante?' y '+porClave.get(p.acompanante.clave).nombre:'')+' en '+hasta
  }
  t.serie=Math.max(t.serie,s.serie)
+ a.floresSalida=floresAlSalir(s)
  a.mlSalida=s.cuidados?.ml||0
+ b.regreso=regreso
  red.reposo[sedeActual(e)]={campana:a,vivero:s}
  delete red.reposo[k]
  local(e).protegida=true

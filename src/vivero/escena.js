@@ -69,7 +69,8 @@ export function huerto(lugares){
   const e=porClave.get(p.clave),estres=p.agua<e.humedad[0]? .63:0
   const pose=Math.floor(p.edad*10)*.1
   const cortes=p.recogida?.unidades.filter(u=>u.extraida&&u.organo).map(u=>u.organo)||[]
-  const firma=[p.id,cortes.join(','),p.clave,p.variante,pose,estres,p.plaga,x.o.parent?.id,x.o.level].join('/')
+  const q=p.acompanante
+  const firma=[p.id,q?.id,q?.clave,q?.variante,q&&Math.floor(q.edad*10),cortes.join(','),p.clave,p.variante,pose,estres,p.plaga,x.o.parent?.id,x.o.level].join('/')
   const previa=vistos.get(k)
   if(previa?.firma===firma){
    if(previa.tierra)teñir(previa.tierra,p.agua)
@@ -88,7 +89,7 @@ export function huerto(lugares){
   const raiz=tejido(e,{pose,organos:cortes.map(id=>({id,cosechado:true})),variante:p.variante,semillaVisual:p.semillaVisual,estres,lod,sintomas},true)
   const limites=limitesVisibles(raiz),size=limites.getSize(new T.Vector3())
   const alto=Math.max(.063,(o.parent?.shelves[o.level]?.clear||1.25)-y-.022)
-  const escala=Math.min(1,alto/Math.max(e.clave==='O101'?.46:.001,limites.max.y),r*(celda(k)?2.05:3.65)/Math.max(.001,size.x,size.z))
+  const escala=Math.min(1,alto/Math.max(e.clave==='O101'?.46:.001,limites.max.y),r*(q?1.03:celda(k)?2.05:3.65)/Math.max(.001,size.x,size.z))
   recortar(raiz,r,escala)
   raiz.scale.setScalar(escala)
   if(e.clave==='O101'){
@@ -100,6 +101,23 @@ export function huerto(lugares){
    raiz.rotation.y=-Math.PI*.5
   }
   g.add(raiz)
+  raiz.userData.ejemplarId=p.id
+  const ejemplares=new Map([[p.id,raiz]])
+  let altoPareja=0
+  if(q){
+   raiz.position.x=-r*.49
+   const ficha=porClave.get(q.clave)
+   const segunda=tejido(ficha,{pose:Math.floor(q.edad*10)*.1,variante:q.variante,semillaVisual:q.semillaVisual,
+    estres,lod:q.manual&&ficha.inicial?1:2,sintomas},true)
+   const caja=limitesVisibles(segunda),tam=caja.getSize(new T.Vector3())
+   const factor=Math.min(1,alto/Math.max(.001,caja.max.y),r*1.03/Math.max(.001,tam.x,tam.z))
+   recortar(segunda,r*.5,factor)
+   segunda.scale.setScalar(factor)
+   segunda.position.x=r*.49;segunda.rotation.y=Math.PI*.68
+   segunda.userData.ejemplarId=q.id
+   altoPareja=caja.max.y*factor
+   ejemplares.set(q.id,segunda);g.add(segunda)
+  }
   let tierra
   if(p.manual&&!e.aerea){
    tierra=terreno(g,k,r,p.semillaVisual)
@@ -118,7 +136,7 @@ export function huerto(lugares){
   g.position.set(x.x,y,x.z)
   o.node.add(g)
   g.updateWorldMatrix(true,true)
-  vistos.set(k,{g,firma,tierra,altura:y+Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala})
+  vistos.set(k,{g,firma,tierra,ejemplares,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
  }
  return {vistos,sincronizar(s){
   for(const k of vistos.keys())if(!s.plantas[k])quitar(k)

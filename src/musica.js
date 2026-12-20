@@ -1,3 +1,6 @@
+import {temas,temaDelMomento,material} from './audio/partituras.js'
+import {trabajar,intervalo} from './audio/taller.js'
+import {pulsos} from './audio/pulsos.js'
 // Partitura original para Invernadero. Cada fila es un compás de 4/4.
 // Bajo, cuatro voces de acompañamiento y pares [corchea, nota MIDI].
 // Las frases se tocan en el reloj de audio, independiente de la cámara.
@@ -58,7 +61,72 @@ export function crearMusica(){
  let ctx,master,aire,ruido,bus,mezcla,envio,timer
  let modoActual='menu',zonaActual='calle',pista,ave=0,ultimoPaso=0
  const niveles={musica:.66,efectos:.68,ambiente:.55}
- const limites=new Map()
+ const limites=new Map(),capas=new Map()
+ const instrumentos={tono,roce,azar}
+ let puerta=0,dialogo=false,tema='lunes',candidato='',desde=0,lectura=0,lluvia=0
+ let actividad=0,inicioLabor=0,ultimoGesto=-1,labor='',ultimoPasoCaja=0,brotaron=false,regreso=false
+ let cola,brillo,cata,vecino
+ const pistas={lunes,hojas}
+ // Los Ogg contienen un compás de percusión. El primer compás queda
+ // acústico si todavía se decodifica o si el dispositivo solo admite PCM.
+ function cargar(k){
+  if(capas.has(k)||!ctx.decodeAudioData)return
+  const actual=ctx
+  capas.set(k,null)
+  try{
+   const datos=Uint8Array.from(atob(pulsos[k]),c=>c.charCodeAt(0))
+   const listo=buffer=>{if(actual===ctx)capas.set(k,buffer)}
+   actual.decodeAudioData(datos.buffer,listo,()=>{})?.catch(()=>{})
+  }catch{/* El acompañamiento de Web Audio sigue disponible. */}
+ }
+ function mezclaLocal(){
+  const pausa=modoActual==='pausa',juego=modoActual==='juego'
+  const locucion=juego&&dialogo
+  const nivel=pausa?.29:juego?(pista?.tema==='vidrio'?.48:.61):.89
+  cambiar(bus.musica,nivel*(locucion?.37:1),locucion?.14:.49)
+  cambiar(bus.efectos,locucion?.48:.93,locucion?.11:.33)
+ }
+ function escena(hora,e,mundo,apertura=0){
+  if(!ctx||!bus||modoActual!=='juego')return
+  const t=ctx.currentTime
+  const puertaNueva=Math.round(volumen(apertura)*5)/5
+  if(puerta!==puertaNueva){puerta=puertaNueva;zona(zonaActual,true)}
+  if(t<lectura)return
+  lectura=t+.135
+  const prologo=mundo?.ctx?.datos?.prologo
+  const paso=prologo?.paso||0
+  if(paso===1&&ultimoPasoCaja===0&&mundo?.prologo?.modal==='caja')efecto('cinta')
+  ultimoPasoCaja=paso
+  cata??=document.querySelector('.cata-tel')
+  vecino??=document.getElementById('vozVecinal')
+  const voz=!!((cata&&!cata.hidden)||(vecino&&!vecino.hidden&&!vecino.classList.contains('pensar'))||globalThis.speechSynthesis?.speaking)
+  if(voz!==dialogo){dialogo=voz;mezclaLocal()}
+  regreso=!!e?.mercado?.actual?.recuerdo
+  if(!brotaron&&e?.vivero?.plantas)brotaron=Object.values(e.vivero.plantas).some(p=>p.edad>=2)
+  const correo=mundo?.prologo?.modal==='pc'&&!prologo?.correo
+  const deseado=temaDelMomento(hora,e,zonaActual,correo)
+  if(deseado!==candidato){candidato=deseado;desde=t}
+  if(deseado!==tema&&(correo||t-desde>.96)){tema=deseado;comenzar();mezclaLocal()}
+ }
+ function gesto(id,util,dx=0,dy=0){
+  if(!ctx||!niveles.efectos||modoActual!=='juego')return
+  const k=material(id,util)
+  if(!k)return
+  const ahora=ctx.currentTime
+  if(labor!==id||ahora-ultimoGesto>.28){labor=id;inicioLabor=ahora}
+  ultimoGesto=ahora
+  // El agua y el sustrato fluyen con la mano quieta. Una pasada de
+  // escoba, en cambio, necesita recorrido. Evitar repetir tras terminar.
+  if(!dx&&!dy){
+   const continuo=k==='llenado'||k==='riego'||k==='granel'
+   const unico=k==='semillas'||id.startsWith('trasplantar-')
+   if(!continuo&&!unico)return
+   if(ahora-inicioLabor>(continuo?2.3:.1))return
+  }
+  actividad=ahora
+  efecto(k)
+ }
+
  function canal(destino,n=1){
   const g=ctx.createGain()
   g.gain.value=n
@@ -88,8 +156,11 @@ export function crearMusica(){
   if(!aire)return
   const calle=modoActual==='menu'||zonaActual==='calle'
   const vidrio=zonaActual==='invernadero'
-  aire.frequency.setTargetAtTime(calle?6400:vidrio?3400:1450,ctx.currentTime,.36)
-  cambiar(bus.ambiente,calle?1:vidrio?.72:.43,.65)
+  const claridad=calle?6400:vidrio?2800+260*puerta:1250+2850*puerta
+  aire.frequency.setTargetAtTime(claridad,ctx.currentTime,.24)
+  brillo.frequency.setTargetAtTime(vidrio?5100:1820,ctx.currentTime,.29)
+  cambiar(cola,calle?.016:vidrio?.154:.074,.42)
+  cambiar(bus.ambiente,calle?.88:vidrio?.48:.32+puerta*.34,.65)
   cambiar(envio,calle?.17:vidrio?.28:.21,.55)
  }
  function posicion(destino,x){
@@ -142,35 +213,51 @@ export function crearMusica(){
   roce(salida,t,nylon?1580:560,v*.32,.093,.004,1.2)
  }
  function compas(p,i,t){
-  const {juego,izq,der,centro}=p
-  const parte=juego?hojas:lunes
+  const {tema:k,izq,der,centro}=p
+  const juego=k!=='lunes',noche=k==='patio',obra=k==='vidrio'
+  const parte=pistas[k]||temas[k].compases
   const [clave,...melodia]=parte[i%parte.length]
   const [bajo,...voces]=acordes[clave]
-  const c=30/(juego?92:82)
+  const c=30/temas[k].bpm
+  if(noche&&i%4===3)return c*8
+  const buffer=capas.get(k)
+  if(buffer&&i%8!==7){
+   const pulso=ctx.createBufferSource()
+   pulso.buffer=buffer
+   pulso.connect(canal(centro,noche?.047:.097))
+   pulso.start(t);pulso.stop(t+c*8)
+  }
   const final=i%8===7
   const variacion=Math.floor(i/parte.length)%2
   const lugar=j=>t+(j+(j%2?.066:0))*c+azar(0,.009)
-  tecla(centro,t,bajo,.084,6.4*c)
-  const patron=juego?[0,2,4,1,5,3,7,2]:[1,0,2,1,3,3,5,2]
+  tecla(centro,t,bajo,noche?.051:.078,(obra?2.9:6.4)*c)
+  if(k==='visita'&&!final)tecla(centro,lugar(4),bajo+12,.042,2*c,true)
+  const patron=obra?[1,1,1,2,3,3,6,2]:noche?[1,1,2,3]:juego?[0,2,4,1,5,3,7,2]:[1,0,2,1,3,3,5,2]
   for(let k=0;k<patron.length;k+=2){
    const j=patron[k]
    if(final&&j>=4)continue
    const voz=voces[patron[k+1]]
-   tecla(izq,lugar(j),voz,azar(.038,.052),c*(juego?4.9:6.6),juego)
+   tecla(izq,lugar(j),voz,azar(.038,.052),c*(obra?1.48:juego?4.9:6.6),juego&&!noche)
   }
   for(let k=0;k<melodia.length;k+=2){
    const j=melodia[k],nota=melodia[k+1]
    const corcheas=(melodia[k+2]??8)-j
    const acento=(j===0||j===4)?1:.84
-   tecla(der,lugar(j),nota,azar(.102,.118)*acento,c*(4+Math.min(5,corcheas)),false)
+   if(noche){
+    const f=frecuencia(nota),inicio=lugar(j)
+    tono(der,inicio,f,.071,7*c,.016,f,true)
+    tono(der,inicio,f*1.005,.031,6.7*c,.016)
+    tono(der,inicio,f*3.986,.012,2*c,.004)
+   }else tecla(der,lugar(j),nota,azar(.096,.11)*acento,c*(obra?2.4:4+Math.min(5,corcheas)),false)
   }
   // La segunda voz contesta a la melodía durante las respiraciones.
-  if((i%8===3||i%8===7||variacion&&i%4===1)&&i%32!==31){
+  const respuesta=k==='hojas'&&brotaron||k==='visita'&&regreso
+  if(respuesta&&(i%4===3||variacion&&i%4===1)&&i%32!==31){
    for(const [j,n] of [[5,2],[6,1],[7,0]])tecla(izq,lugar(j),voces[n]+12,.035,4.2*c,true)
   }
-  if(i%8>=1&&!final){
+  if(!noche&&i%8>=1&&!final){
    // Lápiz y escobilla sobre la madera del mesón.
-   for(const j of [2,6]){
+   for(const j of obra?[0,2,4,6]:[2,6]){
     const a=lugar(j)
     roce(centro,a,juego?2900:1650,.018,juego?.22:.104)
     tono(centro,a,520,.009,.052,.002,340)
@@ -185,10 +272,10 @@ export function crearMusica(){
    cambiar(anterior,0,1.4)
    setTimeout(()=>anterior.disconnect(),1600)
   }
-  const juego=modoActual==='juego'
+  cargar(tema)
   const salida=canal(bus.musica,0)
   cambiar(salida,1,pista?1.1:.04)
-  pista={juego,salida,izq:posicion(salida,-.28),der:posicion(salida,.22),
+  pista={tema,salida,izq:posicion(salida,-.28),der:posicion(salida,.22),
    centro:salida,i:0,siguiente:ahora+.053}
  }
  function modo(m){
@@ -196,8 +283,12 @@ export function crearMusica(){
   if(modoActual===m&&pista)return
   modoActual=m
   if(!bus)return
-  if(!pista||m!=='pausa'&&(m==='juego')!==pista.juego)comenzar()
-  cambiar(bus.musica,m==='pausa'?.33:m==='juego'?.68:1,.55)
+  if(m==='menu'){
+   tema='lunes';dialogo=false;regreso=false;brotaron=false
+   candidato='';ultimoPasoCaja=0;puerta=0
+  }
+  if(!pista||pista.tema!==tema)comenzar()
+  mezclaLocal()
   zona(zonaActual,true)
  }
  function reloj(){
@@ -206,6 +297,19 @@ export function crearMusica(){
   // Si se durmió el dispositivo, retomar sin disparar los compases omitidos.
   if(pista.siguiente<ahora-.025)pista.siguiente=ahora+.035
   if(pista.siguiente<ahora+.8)pista.siguiente+=compas(pista,pista.i++,pista.siguiente)
+  if(modoActual==='pausa'||!niveles.ambiente)return
+  if(tema==='patio'){
+   if(lluvia<ahora+.15){
+    const lado=posicion(bus.ambiente,azar(-.8,.8))
+    roce(lado,ahora+.09,3200,.022,2.21,.4,1.1,1800)
+    for(let i=0;i<4;i++){
+     const f=azar(520,1430)
+     tono(lado,ahora+.095+i*.183,f,.009,.087,.004,f*1.33)
+    }
+    lluvia=ahora+azar(.81,1.67)
+   }
+   return
+  }
   if(ave<ahora+.6){
    const lado=posicion(bus.ambiente,azar(-.83,.83))
    const f=azar(1730,2580),t=Math.max(ahora+.1,ave)
@@ -225,7 +329,14 @@ export function crearMusica(){
   aire=ctx.createBiquadFilter()
   aire.type='lowpass'
   aire.connect(mezcla.ambiente)
-  bus={musica:canal(mezcla.musica),efectos:mezcla.efectos,ambiente:canal(aire)}
+  bus={musica:canal(mezcla.musica),efectos:canal(mezcla.efectos),ambiente:canal(aire)}
+  // Reflexión lateral filtrada. La voz de Cata mantiene su propio canal.
+  const rebote=ctx.createDelay(.15)
+  rebote.delayTime.value=.061
+  brillo=ctx.createBiquadFilter()
+  brillo.type='lowpass'
+  cola=canal(mezcla.efectos,.02)
+  bus.efectos.connect(rebote).connect(brillo).connect(cola)
   const sala=ctx.createConvolver()
   const tasa=ctx.sampleRate
   const impulso=ctx.createBuffer(2,Math.round(1.65*tasa),tasa)
@@ -276,11 +387,20 @@ export function crearMusica(){
   else reloj()
  }
  function efecto(nombre){
-  if(!bus||ctx.state==='closed'||!niveles.efectos)return
+  if(!bus||ctx.state==='closed'||document.hidden||!niveles.efectos)return
   const t=ctx.currentTime+.008
   if((limites.get(nombre)??0)>t)return
-  limites.set(nombre,t+(nombre==='pasos'?.22:nombre==='hover'?.075:.052))
+  // Los módulos anteriores usaban el roce de una hoja como confirmación.
+  // Cuando ya suena el material, conservar solo el sonido específico.
+  if(labor&&t-actividad<.35&&['hoja','pasos','agua','elegir'].includes(nombre))return
+  const espera=intervalo[nombre]??({pasos:.18,hover:.075,monedas:.52,puerta:.6,agua:.59,error:.28,hoja:.19}[nombre]??.085)
+  limites.set(nombre,t+espera)
   const out=bus.efectos
+  if(intervalo[nombre]){
+   trabajar(nombre,out,t,instrumentos)
+   if(nombre==='llenado'&&(limites.get('balde')||0)<t)efecto('balde')
+   return
+  }
   switch(nombre){
    case 'hover': tono(out,t,659,.028,.12);roce(out,t,1200,.013,.08);break
    case 'elegir': case 'volver':{
@@ -321,9 +441,11 @@ export function crearMusica(){
     tono(out,t+.125,224,.042,.24,.009,184)
     break
    case 'pasos':{
-    const madera=zonaActual==='salon'
+    const madera=zonaActual==='salon',baldosa=zonaActual==='invernadero' 
     const pie=posicion(out,(++ultimoPaso%2?1:-1)*.12)
-    tono(pie,t,azar(111,149),.058,.168,.008,madera?64:82)
+    tono(pie,t,azar(111,149),.048,.168,.008,madera?64:82)
+    if(baldosa)tono(pie,t+.033,258,.016,.108,.004,203)
+    if(zonaActual==='calle')roce(pie,t+.048,2510,.038,.12,.015,.92,1600)
     roce(pie,t,azar(234,354),.118,.171,.008)
     roce(pie,t+.047,madera?680:1420,.047,.163,.012,.9,515)
     break
@@ -332,10 +454,12 @@ export function crearMusica(){
  }
  function destruir(){
   clearInterval(timer)
-  document.removeEventListener('visibilitychange',visibilidad)
+  if(ctx)document.removeEventListener('visibilitychange',visibilidad)
   if(ctx)ctx.close().catch(()=>{})
+  capas.clear();labor='';lectura=actividad=lluvia=0
   ctx=bus=mezcla=aire=pista=null
   limites.clear()
  }
- return {iniciar,ajustar,modo,zona,efecto,destruir}
+ efecto.gesto=gesto
+ return {iniciar,ajustar,modo,zona,escena,efecto,destruir,get pista(){return temas[tema].nombre}}
 }

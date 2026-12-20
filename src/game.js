@@ -260,6 +260,7 @@ function start(){
   if(!mundo.enModal)ctrl.update()
   if(mundo.activo&&!ocupado)mundo.paso(delta)
   light(clock.hour,camera);renderer.render(scene,camera)
+  if(mundo.activo)mundo.camara.revelar()
   if(ctrl.inHand&&!mundo.enModal){
    renderer.autoClear=false;renderer.clearDepth()
    renderer.render(ctrl.arms.scene,ctrl.arms.eye);renderer.autoClear=true
@@ -307,6 +308,7 @@ function start(){
   hud.visible(!mundo.enModal)
   const p=ctrl.player
   musica.zona(p.x<0?'calle':p.x<8.4?'salon':'invernadero')
+  musica.escena?.(clock.hour,e,mundo,ctrl.actuators.calle.t)
   if(p.gait>.5&&now-ultimoPaso>(ctrl.corriendo?213:290)&&!ctrl.turning){ultimoPaso=now;sonido('pasos')}
   const d=ctrl.actuators.calle.target
   if(d!==ultimaPuerta&&d)sonido('puerta')

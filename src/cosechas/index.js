@@ -147,7 +147,7 @@ export function crearCosechas(ctx){
   if(!mano&&mesa.g.visible&&incluye(h.hit,mesa.g))return modulo(e,h)
   if(ctx.util)return null
   const k=ctx.huerto.zona(h),p=e.vivero.plantas[k]
-  if(!p||p.edad<4||restringida(p)||e.mercado?.acuerdo?.lote.some(x=>x.id===p.id))return null
+  if(!p||p.acompanante||p.edad<4||restringida(p)||e.mercado?.acuerdo?.lote.some(x=>x.id===p.id))return null
   const d={lugar:k,id:p.id},pto=h.hit.point,id='recolectar-'+p.id
   const esPapa=p.clave==='F019',sector=k.startsWith('sector-')
   if(esPapa&&sector&&!p.aporcada){

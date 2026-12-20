@@ -184,12 +184,12 @@ export function tarjetero(repisa){
   salir(){caja.removeFromParent();limpiarPapel()}
  }
 }
-export function semillaEnMano(o,p,g){
+export function semillaEnMano(o,p,g,ejemplar=g.children[1]){
  const grupo=new T.Group()
  grupo.position.set(.125,.033,0)
  const cepellon=new T.Mesh(new T.CylinderGeometry(.051,.039,.055,12),new T.MeshStandardMaterial({color:0x583821}))
  grupo.add(cepellon);cepellon.position.y=.028
- const raiz=g.children[1].clone()
+ const raiz=ejemplar.clone()
  // Al trasladar no se copia el estado lógico ni se saca la etiqueta de venta.
  const alto=new T.Box3().setFromObject(raiz).getSize(v()).y
  raiz.scale.multiplyScalar(Math.min(1,.23/Math.max(.001,alto)))

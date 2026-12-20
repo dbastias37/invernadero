@@ -1,3 +1,4 @@
+import {crearCamara} from './campana/camara.js'
 import {crearAcceso} from './acceso.js'
 import {crearRespaldo} from './respaldo.js'
 import {crearLibreta} from './campana/libreta.js'
@@ -37,7 +38,8 @@ export function crearTurno(base){
  const expansion=crearExpansion(ctx),barrios=crearBarrios(ctx),bancales=crearBancales(ctx)
  const cuidados=crearCuidados(ctx),fotones=crearFotones(ctx),cosechas=crearCosechas(ctx)
  const auxilio=crearAuxilio(ctx),libreta=crearLibreta(ctx),respaldo=crearRespaldo(ctx),acceso=crearAcceso(ctx)
- const modulos=[respaldo,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
+ const camara=crearCamara(ctx,libreta)
+ const modulos=[camara,respaldo,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
  function mirar(x,y,z){
   const p=ctrl.player
   p.yaw=Math.atan2(p.x-x,p.z-z);p.pitch=Math.atan2(y-1.62,Math.hypot(p.x-x,p.z-z))
@@ -191,6 +193,7 @@ export function crearTurno(base){
  function buscar(){
   hitActual=null
   ray.setFromCamera(centro,camera)
+  if(util==='objetivo'){focos=[camara.foco()];return}
   focos=ctrl.turning?[]:[...modulos.map(m=>m.foco?.()),cartel(),ropa()].filter(Boolean).sort((a,b)=>(b.prioridad||0)-(a.prioridad||0))
  }
  function soltar(){
@@ -199,6 +202,8 @@ export function crearTurno(base){
  }
  function tecla(k,e){
   if(!activo||suspendido||enModal)return false
+  if(libreta.escribir(k,e))return true
+  if(ctx.util==='objetivo'&&(e.repeat&&k==='KeyF'||camara.tecla(k))){soltar();return true}
   if(k==='KeyQ'){
    if(!e.repeat){
     soltar()
@@ -242,6 +247,7 @@ export function crearTurno(base){
    const ultimo=previo||focos.find(f=>f.gesto)
    if(ultimo){
     const inicio=!previo;previo=ultimo
+    sonido.gesto?.(ultimo.id,util,dx,dy)
     ultimo.gesto({dt:0,dx,dy,inicio})
    }
   }
@@ -260,6 +266,7 @@ export function crearTurno(base){
   }
   if(actual){
    const inicio=!previo;previo=actual
+   sonido.gesto?.(actual.id,util,dx,dy)
    actual.gesto({dt,dx,dy,inicio})
   }
   dx=dy=0
@@ -268,14 +275,15 @@ export function crearTurno(base){
  function pista(){
   if(!activo||enModal)return {}
   const foco=previo||focos[0],e=juego.leer()
+  const foto=!ctrl.moving&&!util&&e.vivero.regalo&&e.vivero.plantas[huerto.zona(ctx.hit())]?' · F Cámara':''
   const inicial=respaldo.objetivo?.()||auxilio.objetivo?.()||prologo.objetivo?.()
   const cultivos=huerto.objetivo?.()
   const tienda=obras.objetivo?.()
   const objetivo=inicial||barrios.objetivo?.()||expansion.objetivo?.()||fotones.objetivo?.()||cuidados.objetivo?.()||cosechas.objetivo?.()||(e.abierta?ventas.objetivo?.():null)||
    (ctrl.player.x<8.4?tienda||ventas.objetivo?.()||cultivos:cultivos||tienda||ventas.objetivo?.())||
    (e.abierta?'Atiende en el mostrador':'Gira el letrero junto a la entrada')
-  return {texto:foco?.texto||'',progreso:foco?.progreso,objetivo,util}
+  return {texto:(foco?.texto||'')+foto,progreso:foco?.progreso,objetivo,util}
  }
- return {ctx,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
+ return {ctx,camara,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
   prologo,huerto,ventas,obras,barrios,expansion,bancales,cuidados,cosechas,fotones,get activo(){return activo},get enModal(){return enModal}}
 }

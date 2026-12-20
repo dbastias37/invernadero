@@ -12,6 +12,7 @@ const bundle=await build({
  import {T} from './src/art.js'
  const estado={sede:'hoja',dia:4,hitos:{jornadas:3},mercado:{fisica:true},vivero:{plantas:{greda:{}}}}
  const scene=new T.Scene(),ray=new T.Raycaster(),ctrl={player:{x:-2.1,z:8.2}},viajes=[],avisos=[]
+ const parte={dia:5,semillero:3,macetas:4,flores:2,nuevas:1,cosechas:2,secas:3,revision:1,encargos:3,ml:1220}
  const ids=['hoja','placita','pasaje'],alquiladas=new Set(['hoja'])
  let pendiente='',falla=false
  const ctx={scene,ray,ctrl,juego:{leer:()=>estado,accion:(tipo,d)=>{
@@ -19,7 +20,7 @@ const bundle=await build({
   estado.mercado.carta={...d,dia:estado.dia}
   return {ok:true,mensaje:'Respuesta'}
  }},avisar:m=>avisos.push(m),
- destino:id=>({actual:id===estado.sede,nombre:['Segunda Hoja','La Placita','Pasaje Claro'][ids.indexOf(id)],
+ destino:id=>({estado:parte,informe:viajes.length?parte:null,jornadas:3,riego:true,vecina:'¡Yo cuido la primera tienda!',actual:id===estado.sede,nombre:['Segunda Hoja','La Placita','Pasaje Claro'][ids.indexOf(id)],
  alquilada:alquiladas.has(id),precio:alquiladas.has(id)?0:2500000,pendiente,resumen:'Está cerrada'}),
  viajar:(id,lugar)=>{
   if(falla)return {ok:false,mensaje:'No hay espacio en el destino'}
@@ -73,7 +74,25 @@ try{
  if(process.env.VISTAS){
   await page.evaluate(()=>{render();mostrar([-2.1,1.62,8.25],[-2.1,1.62,10])})
   await page.screenshot({path:'/tmp/llaves.png'})
+  await page.evaluate(()=>mostrar([-3.74,1.62,8.67],[-3.74,1.62,10]))
+  await page.screenshot({path:'/tmp/requisitos-viaje.png'})
  }
+ const paginas=await page.evaluate(()=>{
+  ctx.ray.ray.origin.set(-3.74,1.62,8.67)
+  ctx.ray.ray.direction.set(0,0,1)
+  const vistas=[barrios.foco().texto]
+  for(const dx of [43,98,-113]){
+   const foco=barrios.foco()
+   foco.gesto({inicio:true,dx,dy:0})
+   foco.soltar()
+   vistas.push(barrios.foco().texto)
+  }
+  return vistas
+ })
+ assert.match(paginas[0],/Ver el parte/)
+ assert.equal(paginas[0],paginas[1])
+ assert.match(paginas[2],/Antes de salir hacia La Placita/)
+ assert.equal(paginas[0],paginas[3])
  assert.equal(await page.evaluate(()=>responder(0,-103)),null)
  if(process.env.VISTAS){
   await page.evaluate(()=>mostrar([-.53,1.62,8.91],[-.53,1.62,10]))
@@ -97,6 +116,10 @@ try{
  if(process.env.VISTAS){
   await page.evaluate(()=>mostrar([-2,1.62,4.8],[-10,2,4.8]))
   await page.screenshot({path:'/tmp/feria.png'})
+  await page.evaluate(()=>mostrar([-4.6,1.62,4.8],[0,2.25,4.8]))
+  await page.screenshot({path:'/tmp/feria-local.png'})
+  await page.evaluate(()=>mostrar([-3.74,1.62,8.67],[-3.74,1.62,10]))
+  await page.screenshot({path:'/tmp/parte-viaje.png'})
  }
  assert.deepEqual(await page.evaluate(()=>{
   ctx.ctrl.moving={id:'caja'}
@@ -110,7 +133,7 @@ try{
  if(process.env.VISTAS){
   await page.evaluate(()=>mostrar([-2,1.62,4.8],[-10,3,4.8]))
   await page.screenshot({path:'/tmp/pasaje.png'})
-  await page.evaluate(()=>mostrar([-4.6,1.62,4.8],[0,1.8,4.8]))
+  await page.evaluate(()=>mostrar([-4.6,1.62,4.8],[0,2.26,4.8]))
   await page.screenshot({path:'/tmp/pasaje-local.png'})
   await page.evaluate(()=>mostrar([.73,1.62,4.8],[5,1.83,4.8]))
   await page.screenshot({path:'/tmp/pasaje-dentro.png'})
@@ -122,5 +145,5 @@ try{
   return avisos.filter(m=>m.includes('No hay espacio'))
  }),['No hay espacio en el destino'])
  assert.deepEqual(errores,[])
- console.log('Llaves, arriendo, distancia, traslado y reversión comprobados')
+ console.log('Parte de viaje, carta, llaves, arriendo, distancia, traslado y reversión comprobados')
 }finally{await browser.close()}

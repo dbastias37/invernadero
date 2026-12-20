@@ -119,8 +119,65 @@ function balcones(g){
  }
 }
 
+function frente(g,plaza,c){
+ // El rótulo registrado y las lámparas originales quedan delante de la cenefa.
+ box(g,c,-.208,2.846,4.8,.012,.64,9.61)
+ for(const z of [.2,3.68,5.92,9.4]){
+  box(g,c,-.202,1.28,z,.013,1.85,.165)
+ }
+ for(const z of [1.94,7.66]){
+  const tono=plaza?azafran:laguna
+  for(let i=0;i<14;i++){
+   const t=z+(i-6.5)*.23
+   box(g,i%2?ivory:tono,-.448,2.418,t,.78,.021,.23).rotation.z=.245
+   if(!plaza){
+    cyl(g,i%2?ivory:laguna,-.827,2.091,t,.109,.02,.109,14).rotation.z=pi/2
+   }
+  }
+  if(plaza){
+   banderines(g,-.849,2.112,z-1.55,z+1.55,.058,14,.161)
+   for(const lado of [-1,1]){
+    // Ristras de ají en las esquinas, sin tapar el horario ni las vitrinas.
+    const t=z+lado*1.409
+    cyl(g,copper,-.34,1.878,t,.007,.56)
+    for(let i=0;i<8;i++){
+     const d=i%2?1:-1
+     const p=group(g,-.34,2.079-i*.061,t+d*.042)
+     p.rotation.x=-d*.62
+     cyl(p,i%3?rojo:0xde6828,0,-.055,0,.035,.113,.004,8)
+     ball(p,green,0,.002,0,.034,.016,.034,7)
+    }
+   }
+  }
+ }
+ if(plaza){
+  for(const z of [.28,9.32])cyl(g,iron,-.15,3.732,z,.021,1.02)
+  banderines(g,-.15,4.199,.28,9.32,.369,25,.277)
+  return
+ }
+ // Departamentos sobre el salón del pasaje. El invernadero queda despejado.
+ box(g,0xf5ddbd,3.94,4.765,4.8,7.81,2.98,9.584)
+ box(g,marino,3.91,6.28,4.8,8.26,.156,9.86)
+ for(const z of [1.98,7.62]){
+  const a=group(g,-.016,3.394,z)
+  a.rotation.y=-pi/2
+  box(a,laguna,0,1.31,0,2.37,2.327,.14)
+  box(a,0x435e6d,0,1.3,.08,2.172,2.16,.062)
+  for(const j of [-1,1]){
+   box(a,ivory,j*.93,1.3,.129,.257,2.15,.036)
+   box(a,ivory,j*.397,1.29,.131,.042,2.186,.032)
+  }
+  box(a,marino,0,.11,.365,2.966,.133,.777)
+  for(let j=-7;j<=7;j++)box(a,iron,j*.194,.615,.697,.025,.936,.025)
+  box(a,iron,0,1.082,.697,2.785,.061,.055)
+  for(const lado of [-1,1])box(a,iron,lado*1.357,1.082,.36,.045,.061,.687)
+  for(const t of [-.896,-.414,.908])enredadera(a,t,.542,.414,1.8,t>0?clay:marino)
+ }
+}
+
 function rotulos(g,plaza){
  const c=plaza?0x9c432d:marino
+ frente(g,plaza,c)
  const nombre=plaza?'La Placita':'Pasaje Claro',oficio=plaza?'Huerta y frutales':'Balcones y regalos'
  for(const [z,texto] of [[1.94,nombre],[7.66,oficio]]){
   const a=group(g,-.842,2.21,z);a.rotation.y=-pi/2

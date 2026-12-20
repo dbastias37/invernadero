@@ -1,4 +1,5 @@
-import {observar} from './herbario.js'
+import {actualizarSellos,devolver} from '../auxilio/devolver.js'
+import {observar,fotografiar,jpegValido} from './herbario.js'
 import {recibirCarta} from '../barrios/carta.js'
 import {atenderLocal,apta} from './ventas.js'
 import {hitos,destino,viajar,registrar,ventasRed,sedeActual} from './red.js'
@@ -37,7 +38,10 @@ function comenzar(datos){
  return e
 }
 function comprobar(e,cargar=false){
- if(cargar)registrar(e)
+ if(cargar){
+  registrar(e)
+  if(e.album)exigir(Array.isArray(e.album)&&e.album.length<=20&&e.album.every(v=>jpegValido(v?.jpeg)),'FOTO')
+ }
  verificar(e)
  sincronizar(e)
  observar(e)
@@ -58,7 +62,7 @@ function publicar(e){
  const {id,nombre,fuente,cliente,dia,abierta,restaurada,ventas,pedidos}=e.campana
  return congelar(structuredClone({id,nombre,fuente,cliente,dia,abierta,restaurada,stock:existencias(e),ventas,vivero:e.vivero,
   mundo:e.campana.mundo,mercado:e.campana.mercado,fisica:e.campana.fisica,ausente:e.campana.ausente,
-  sede:sedeActual(e),hitos:hitos(e),herbario:e.herbario,saldo:e.logistica.disponibleCLP,revision:e.revision,
+  sede:sedeActual(e),hitos:hitos(e),herbario:e.herbario,album:e.album,saldo:e.logistica.disponibleCLP,revision:e.revision,
   pedidos:pedidos.map(({ciclo,...resto})=>({...resto,etapa:ciclo?.cultivo.plantas[ciclo.id]?.fase??null}))}))
 }
 function actuar(ctx,tipo,datos){
@@ -68,9 +72,15 @@ function actuar(ctx,tipo,datos){
  const terminar=()=>{a.ultimaVisita=cliente.nombre;a.turno++;a.visita=null}
  const retirar=()=>{a.pedidos=a.pedidos.filter(p=>p!==pedido)}
  if(tipo==='nueva')return 'Bienvenido a '+a.nombre+'.'
+ if(tipo==='fotografiar')return fotografiar(e,datos)
  if(tipo==='carta')return recibirCarta(ctx,datos)
  if(tipo==='viajar')return viajar(ctx,datos)
- if(tipo==='vivero')return gestionar(ctx,datos)
+ if(tipo==='devolverSobre')return devolver(ctx,datos)
+ if(tipo==='vivero'){
+  const mensaje=gestionar(ctx,datos)
+  if(a.fisica&&['comprar','plantar'].includes(datos.orden.tipo))actualizarSellos(ctx,datos.orden)
+  return mensaje
+ }
  if(tipo==='local')return atenderLocal(ctx,datos)
  if(tipo==='bitacora'||tipo==='equipo'){
   const msg=bitacora(ctx,datos,tipo==='equipo')
@@ -220,7 +230,10 @@ export function crearCampana({almacen=almacenamiento()}={}){
      const texto=JSON.stringify(e)
      almacen.setItem(clave,texto)
      anterior=texto
-    }catch{persistente=false}
+    }catch{
+     if(tipo==='fotografiar')return {ok:false,codigo:'ESPACIO',mensaje:'No hay espacio para esta foto. La partida sigue intacta.'}
+     persistente=false
+    }
    }
    actual=e
    notificar()

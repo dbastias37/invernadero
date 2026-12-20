@@ -93,11 +93,28 @@ export function crearAuxilio(ctx){
   avance=0;antes=null;actualizar()
  }
  function foco(){
-  if(!modelo.g.visible||ctx.enModal||ctx.ctrl.moving||ctx.util||ctx.ctrl.player.x>-.23)return
+  if(!modelo.g.visible||ctx.enModal||ctx.ctrl.moving||(ctx.util&&ctx.util!=='huerto-sobre')||ctx.ctrl.player.x>-.23)return
   const impacto=ctx.ray.intersectObject(modelo.g,true).find(h=>h.object.visible&&h.object.parent.visible)
   if(!impacto||impacto.distance>2.28)return
   const base={id:'buzon-cata',prioridad:97}
-  if(!disponible&&!pendiente)return {...base,texto:'Buzón de Cata · Si no te alcanza para reponer insumos, escríbeme.'}
+  if(ctx.util==='huerto-sobre'){
+   const k=ctx.huerto.sobreEnMano,numero=ctx.juego.leer().vivero.sellos?.[k]?.at(-1)
+   if(!numero)return {...base,texto:'Rama y Clavo · Solo recibimos sobres comprados y sin abrir.'}
+   return {...base,id:'retorno-'+numero,progreso:avance,fijar:true,soltar,
+    texto:'Rama y Clavo · Arrastra el sobre hacia abajo para devolverlo y recuperar el pago.',
+    gesto({dy}){
+     if(bloqueado||ctx.huerto.sobreEnMano!==k)return
+     avance=Math.max(0,Math.min(1,avance+dy/130))
+     modelo.dibujar(disponible,pendiente,avance)
+     if(avance<1)return
+     bloqueado=true
+     const r=ctx.juego.accion('devolverSobre',{k,numero})
+     if(r.ok)ctx.equipar(null)
+     ctx.sonido(r.ok?'monedas':'error')
+     ctx.avisar(r.mensaje)
+    }}
+  }
+  if(!disponible&&!pendiente)return {...base,texto:'Buzón de Cata · Ayuda de emergencia y devolución de sobres cerrados.'}
   return {...base,progreso:avance,fijar:true,soltar,
    texto:pendiente?'Cata · Clic y arrastra ↑ para retirar el lote sin costo':'Cata · Clic y arrastra la carta → para pedir insumos sin costo',
    gesto({dx=0,dy=0}){

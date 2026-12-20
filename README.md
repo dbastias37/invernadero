@@ -60,7 +60,11 @@ Si reservas una especie concreta, se aparta un anticipo del 25 % sobre la refere
 
 ## Cultivar después de la primera venta
 
-En la pared junto al delantal, pasa las páginas de *Lo que creció aquí* con la rueda o un arrastre lateral. La primera hoja lleva la guía, la segunda lleva los hitos de la tienda y las siguientes guardan observaciones de las especies descubiertas. **E** cambia la muestra 3D para ver el brote y las raíces.
+En la pared junto al delantal, pasa las páginas de *Lo que creció aquí* con la rueda o un arrastre lateral. La primera hoja lleva la guía, la segunda lleva los hitos de la tienda y las siguientes guardan observaciones de las especies descubiertas. **E** alterna entre la muestra completa, el corte de las raíces y las fotos disponibles. Al ver las raíces de una especie de Cata, la página de la izquierda muestra su ejercicio. Los seis se pueden hacer en cualquier orden. Para buscar por especie, luz, uso o síntoma, apunta al libro, pulsa **B**, escribe y recorre las coincidencias con la rueda. Pulsa **Enter** para quedarte en la página.
+
+- **Fotos del cultivo**. Con las manos libres, mira una planta, pulsa **F**, ajusta el aumento con la rueda y arrastra hacia abajo para disparar. Cierra la cámara con **F** o **Q**. La página del libro queda abierta en el ejemplar. Las dos últimas fotos de esa planta se comparan con día, etapa, agua y avisos. El álbum compartido tiene espacio para hasta 20 fotos y 280.000 caracteres de imagen comprimida. Al llenarse se retiran las más antiguas. El disquete azul incluye las fotos.
+- **Componer un cuenco**. Elige con la rueda la Pliegue de 1,5 L en el muestrario. Prepara tierra y coloca una roseta. Lleva otra con la pala y arrastra hacia abajo sobre la primera. Necesitan rangos compatibles de luz, riego y espacio. Viajan y se venden juntas con una sola etiqueta. Para separarlas, apunta a una de las rosetas, levántala con la pala y pásala a tierra preparada. Sepáralas antes de cosechar.
+- **Devoluciones**. Si compraste un sobre y sigue cerrado, tómalo de la repisa del fondo y arrástralo hacia abajo frente al buzón verde en la vereda. Rama y Clavo devuelve el importe pagado. Al sembrar se usan primero las unidades sueltas o de regalo. No se reembolsan los regalos ni los sobres abiertos. Se requiere un comprobante de compra de esta versión.
 
 - **Cuidados**. Toma la sonda y deslízala hacia abajo sobre la planta. Revisa agua, nutrientes, acidez y aireación antes de elegir un frasco. Aplica N, P, K o micronutrientes con un arrastre y usa la horquilla para remover la mezcla. El goteo se instala y se abre girando la rueda roja. Cuesta $89.990 una sola vez por local.
 - **Aislamiento**. Hay un tagete de rescate para practicar. Diagnostica con la sonda, baja el aro, pasa el rociador violeta sobre el oídio y lávalo en la pileta azul. Haz dos revisiones con la sonda, sube el aro y prepara una maceta para la planta. La rueda cambia el alcance del tratamiento.
@@ -81,6 +85,8 @@ Apunta al plano del muro del fondo. Mide con un arrastre a la derecha y baja la 
 | Cuarta | Ventas en seis subgrupos y riego instalado | $2.350.000 |
 
 Con tres jornadas distintas cerradas con margen positivo y el goteo instalado puedes arrendar **La Placita**, junto a la feria, o **Pasaje Claro**, con balcones y encargos para poco espacio. Cierra el local y busca las llaves al extremo de la vereda. Baja la llave y firma hacia la derecha para dejar un depósito de $2.500.000 por local nuevo. En los viajes siguientes solo baja la llave. Puedes llevar una planta sana en maceta si hay espacio compatible.
+
+La libreta a la derecha del llavero indica qué falta para cada arriendo. Arrastra de lado para leer el parte de la última ausencia con el agua de goteo, los trasplantes pendientes, las flores, la salud y los retiros.
 
 El dinero, la experiencia y el libro viajan contigo. Cada local conserva los encargos, muebles, plantas y equipos. Los cultivos de las otras sedes siguen su ciclo protegido. Las visitas esperan a la próxima apertura. Junto al llavero puede aparecer una carta de tu antigua oficina. Sube la solapa y desliza a la derecha para aceptar el pedido, a la izquierda para invitarles a elegir o hacia abajo para dejar la respuesta para mañana.
 

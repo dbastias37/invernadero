@@ -1,3 +1,4 @@
+import {cuenco,asociado,impedimento,roseta,nombrePareja,humedad as humedadComun} from '../bancales/rosetas.js'
 import {prepararTurba,turbaVacia} from './discos.js'
 import {clave,porId} from '../bancales/catalogo.js'
 import * as T from 'three'
@@ -58,9 +59,21 @@ export function crearHuerto(ctx){
   const a=mezcla.get(k)
   if(a){a.raiz.removeFromParent();limpiar(a.raiz);mezcla.delete(k)}
  }
+ function ejemplar(h){
+  const k=zona(h),p=s().plantas[k]
+  if(!p?.acompanante)return p
+  for(let n=h.hit.object;n;n=n.parent){
+   if(n.userData.ejemplarId)return asociado(p,n.userData.ejemplarId)||p
+  }
+  return h.o.node.worldToLocal(h.hit.point.clone()).x>0?p.acompanante:p
+ }
+ function vistaPan(){
+  if(!pan)return null
+  return pan.pareja?vivero.mundo.vistos.get(pan.origen)?.ejemplares?.get(pan.id):vista(pan.origen)
+ }
  function soltarPan(){
   if(!pan)return
-  const g=vista(pan.origen)
+  const g=vistaPan()
   if(g)g.visible=true
   pan.salir();pan=null
  }
@@ -83,8 +96,8 @@ export function crearHuerto(ctx){
    mezcla.get(k).pintar(t,gesto?.id==='alisar-'+k?gesto.fraccion:0)
   }
   if(pan){
-   if(ctrl.moving?.id!=='pala'||s().plantas[pan.origen]?.id!==pan.id)soltarPan()
-   else if(vista(pan.origen))vista(pan.origen).visible=false
+   if(ctrl.moving?.id!=='pala'||!asociado(s().plantas[pan.origen],pan.id))soltarPan()
+   else if(vistaPan())vistaPan().visible=false
   }
   if(sobres.elegido&&ctx.util!==claveSobre)sobres.devolver()
  }
@@ -186,7 +199,7 @@ export function crearHuerto(ctx){
     const modelo=sobres.tomar(c)
     if(modelo){
      ctx.equipar(claveSobre,modelo);sonido('hoja')
-     avisar(e.nombre+' · '+(e.siembra||e.inicio)+' · Apunta al sustrato')
+     avisar(e.nombre+' · '+(s().sellos?.[c]?.length?'Siembra o devuelve el sobre cerrado en el buzón de la vereda.':(e.siembra||e.inicio)+' · Apunta al sustrato'))
     }
    }}
  }
@@ -225,7 +238,7 @@ export function crearHuerto(ctx){
  function regar(k,p,pto,mano){
   const m=medio(),agua=m.agua[mano]
   if(!agua)return texto('Sin agua · Mantén clic en el lavadero para recargar',66)
-  const limite=p?porClave.get(p.clave).humedad[1]-2:74
+  const limite=p?humedadComun(p)[1]-2:74
   const humedad=p?.agua??m.suelos[k]?.agua
   if(humedad==null)return texto('Agrega sustrato antes de regar',66)
   if(humedad>=limite)return texto('Ya está húmeda · Quedan '+litros(agua),66)
@@ -237,10 +250,20 @@ export function crearHuerto(ctx){
  function pala(k,p,pto){
   if(pan){
    if(pan.origen===k)return {...texto('Cepellón en la pala · E para devolverlo',66),usar:soltarPan}
-   if(p||alveolo(k))return texto('Busca un lugar libre en el cajón o una maceta',66)
-   const f=porClave.get(s().plantas[pan.origen]?.clave)
+   const origen=s().plantas[pan.origen],planta=asociado(origen,pan.id),f=porClave.get(planta?.clave)
    if(!f)return null
+   if(p&&cuenco(k)&&!pan.pareja){
+    const aviso=impedimento(p,planta)
+    if(aviso)return texto(aviso,70)
+    return herramienta('unirRosetas',k,'Arrastra hacia abajo · Acomodar '+f.nombre+' junto a '+porClave.get(p.clave).nombre,.75,pto,()=>{
+     if(pan&&ejecutar({tipo:'unirRosetas',id:pan.id,lugar:pan.origen,destino:k,titular:p.id}))soltarPan()
+    },{arrastre:34,eje:'golpe',prioridad:73})
+   }
+   if(p||alveolo(k))return texto('Busca un lugar libre en el cajón o una maceta',66)
    if(!f.aerea&&!listo(medio(),k))return texto('Llena y aplana el destino · Q devuelve el cepellón',66)
+   if(pan.pareja)return herramienta('separarRosetas',k,'Arrastra hacia abajo · Asentar '+f.nombre+' por separado',.75,pto,()=>{
+    if(pan&&ejecutar({tipo:'separarRosetas',id:pan.id,lugar:pan.origen,destino:k,titular:origen.id}))soltarPan()
+   },{arrastre:34,eje:'golpe',prioridad:73})
    return herramienta('trasplantar',k,'Mantén clic · Bajar y asentar '+f.nombre,.86,pto,()=>{
     if(!pan)return
     if(ejecutar({tipo:'trasplantar',id:pan.id,lugar:pan.origen,destino:k},false)){
@@ -249,12 +272,27 @@ export function crearHuerto(ctx){
    })
   }
   if(!p||p.recogida?.paso>0||p.collar)return null
+  if(p.acompanante){
+   if(p.plaga||p.cuarentena||p.tratada)return texto('Completa el cuidado de ambas rosetas antes de separarlas.',70)
+   const elegida=ejemplar(ctx.hit())
+   if(!elegida)return null
+   const id=elegida.id
+   const malla=vivero.mundo.vistos.get(k)?.ejemplares?.get(id)
+   if(!malla)return null
+   const base=malla.getWorldPosition(v())
+   efecto.apuntar(base,.034)
+   return herramienta('extraerRoseta',k+'-'+id,'Clic y arrastre · Separar '+porClave.get(elegida.clave).nombre,.53,base,()=>{
+    if(!vista(k)||!asociado(s().plantas[k],id))return
+    pan=semillaEnMano(ctrl.moving,elegida,vista(k),malla);pan.pareja=true
+    malla.visible=false;avisar('Llévala a tierra nivelada · Q para devolverla al cuenco')
+   },{arrastre:20,prioridad:73})
+  }
   if(p.edad<(alveolo(k)?3:sector(k)?4:2))return texto(nota(p),66)
   return herramienta('extraer',k,'Clic + arrastre · Rodear y levantar el cepellón',.53,pto,()=>{
    if(!vista(k)||s().plantas[k]?.id!==p.id)return
    pan=semillaEnMano(ctrl.moving,p,vista(k))
    vista(k).visible=false
-   avisar('Cepellón en la pala · Llévalo a un lugar preparado')
+   avisar(roseta(p)?'Prueba una Pliegue de 1,5 L con otra roseta compatible.':'Cepellón en la pala · Llévalo a un lugar preparado')
   },{arrastre:13})
  }
  function foco(){
@@ -311,6 +349,11 @@ export function crearHuerto(ctx){
    if(ctx.util||mano)return texto(nota(p),50)
    if(p.plaga)return herramienta('revisar',k,'Clic + arrastre · Revisar y limpiar hojas · '+porClave.get(p.clave).riesgo,.65,pto,
     ()=>ejecutar({tipo:'revisar',manual:false,lugar:k,id:p.id}),{arrastre:17})
+   if(p.acompanante){
+    const arraigo=Math.min(p.edad,p.acompanante.edad)>=5
+    return texto(nombrePareja(p)+' · '+Math.round(p.agua)+' % · Pala para separar'+(arraigo?' · T para etiquetar el par':' · En desarrollo'),p.precio?48:52)
+   }
+   if(cuenco(k)&&roseta(p)&&p.edad>=2&&!p.precio)return texto(nota(p)+' · Añade otra roseta con la pala',49)
    return texto(nota(p)+(libre(k)&&p.edad>=5?' · T para etiquetar':''),42)
   }
   if(t?.disco&&!t.llano)return texto('Disco de turba · Usa el aspersor para hincharlo · '+t.ml+' %',66)
@@ -370,6 +413,6 @@ export function crearHuerto(ctx){
   if(instalado&&instalado.edad>=4)return 'Saca el cepellón con la pala y asiéntalo en la maceta.'
   return null
  }
- return {iniciar,salir,paso,foco,zona,efecto,animar:efecto.animar,objetivo,pausa(on){if(on){gesto=null;efecto.parar()}},
+ return {get sobreEnMano(){return sobres.elegido},iniciar,salir,paso,foco,zona,ejemplar,efecto,animar:efecto.animar,objetivo,pausa(on){if(on){gesto=null;efecto.parar()}},
   rueda(dy){return activo&&!ctrl.moving&&!ctx.util&&sobres.detectar(ctx.ray,ctx.hit().hit)&&sobres.rueda(dy)}}
 }

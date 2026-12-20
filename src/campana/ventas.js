@@ -1,3 +1,4 @@
+import {nombrePareja} from '../bancales/rosetas.js'
 // Una única transacción para la conversación, el ejemplar y el libro de caja.
 // Las decisiones sobreviven a guardar/cargar. Ni la cámara ni el render cobran.
 import {asiento,exigir,idNuevo,local} from '../logistica/base.js'
@@ -12,11 +13,12 @@ import {gestionar} from './vivero.js'
 
 export function apta(p){
  const f=p&&porClave.get(p.clave)
+ if(p?.acompanante&&!apta({...p.acompanante,agua:p.agua}))return false
  return !!f&&!/^(?:celda|sector)-/.test(p.lugar)&&p.edad>=(p.cortes?6:5)&&!restringida(p)&&!p.recogida&&p.agua>=f.humedad[0]&&p.agua<=f.humedad[1]
 }
-const firma=p=>({id:p.id,lugar:p.lugar,clave:p.clave,precio:p.precio})
-const misma=(p,f)=>p&&p.id===f.id&&p.lugar===f.lugar&&p.clave===f.clave&&p.precio===f.precio
-export const referencia=p=>fichaMercado(p.clave).precio+(p.variante?700:0)
+const firma=p=>({id:p.id,lugar:p.lugar,clave:p.clave,precio:p.precio,...(p.acompanante?{acompanante:p.acompanante.id}:{})})
+const misma=(p,f)=>p&&p.id===f.id&&p.lugar===f.lugar&&p.clave===f.clave&&p.precio===f.precio&&p.acompanante?.id===f.acompanante
+export const referencia=p=>fichaMercado(p.clave).precio+(p.variante?700:0)+(p.acompanante?referencia(p.acompanante):0)
 export function evaluarLote(q,lote){
  const p=lote[0],f=fichaMercado(p.clave),total=lote.reduce((s,p)=>s+p.precio,0)
  const persona={...perfil(q.npc),presupuesto:q.tope}
@@ -109,7 +111,10 @@ function liquidar(ctx,s,lote,total,cliente){
   resto-=precioCLP
   r.s.ventas[0].monto=precioCLP
   e.vivero=r.s
-  productos.push({id:'vivero-'+p.id,sku:'planta.'+porClave.get(p.clave).id,lote:null,precioCLP,costoCLP:p.costoCLP||0,
+  const integrantes=p.acompanante?[p,p.acompanante]:[p]
+  const costoCLP=integrantes.reduce((sum,ejemplar)=>sum+(ejemplar.costoCLP||0),0)
+  productos.push({id:'vivero-'+p.id,sku:'planta.'+porClave.get(p.clave).id,lote:null,precioCLP,costoCLP,
+   ...(p.acompanante?{ejemplares:integrantes.map(({id,clave,variante})=>({id,clave,variante}))}:{}),
    margenCLP:precioCLP,cantidad:1,unidad:'u',variante:p.variante,exposicionSeg:0})
  }
  l.ventas[id]={id,sede:e.sede,cliente,reserva:null,origen:'vivero',productos,totalCLP:total,
@@ -151,7 +156,7 @@ export function atenderLocal(ctx,d){
   exigir(precioValido(d.precio)&&Number.isFinite(d.angulo),'PRECIO','Revisa el precio de la etiqueta.')
   exigir(!s.acuerdo?.lote.some(x=>x.id===p.id),'RESERVA','Ya acordaste el precio de este ejemplar.')
   p.precio=d.precio;p.angulo=d.angulo;v.revision++
-  return fichaMercado(p.clave).nombre+' · '+clp(p.precio)
+  return (p.acompanante?nombrePareja(p):fichaMercado(p.clave).nombre)+' · '+clp(p.precio)
  }
  if(d.tipo==='cosecha'||d.tipo==='feria'){
   exigir(a.restaurada,'ETAPA','Primero habilita la caja del local.')

@@ -230,4 +230,52 @@ try{
  assert.equal(turba.medio.discosUsados,1)
  assert.equal(turba.plantas['celda-6'].clave,'F001')
  console.log('Discos sin saco · Retiro, colocación, absorción y siembra con mira física OK')
+ await page.reload()
+ await page.setContent('<canvas></canvas>')
+ await page.addScriptTag({content:outputFiles[0].text})
+ const arreglo=await page.evaluate(()=>{
+  const {ctx,tomar,frame,apuntar,hacer,leer,taller,sistema}=window.t
+  const mesa=[10.08,5.76],tallerPos=[19.25,1.79],d='pliegue-extra-1500-0',k='vivero-3'
+  ctx.comprar('maceta.'+d,6490)
+  taller.salir();taller.iniciar()
+  const act=(tipo,lugar,extras={})=>{
+   const r=ctx.viveroAccion({manual:true,tipo,lugar,...extras})
+   if(!r.ok)throw Error(tipo+' · '+r.mensaje)
+  }
+  act('abrirSaco')
+  for(const lugar of [k,d,'vivero-2']){
+   act('verterTierra',lugar,{ml:2000});act('alisar',lugar)
+   if(lugar==='vivero-2')continue
+   act('plantar',lugar,{clave:'X001'})
+   act('verterAgua',lugar,{herramienta:'spray',id:leer().plantas[lugar].id,ml:300})
+  }
+  act('tiempo',null,{segundos:464,manual:false})
+  tomar('pala')
+  apuntar(mesa,k);hacer('extraer')
+  apuntar(tallerPos,d);hacer('unirRosetas')
+  tomar()
+  const unido=leer().plantas[d]
+  if(!unido.acompanante)throw Error('No se asentó la segunda roseta')
+  sistema.salir();taller.salir()
+  taller.iniciar();sistema.iniciar()
+  const mallas=ctx.vivero.mundo.vistos.get(d).ejemplares
+  if(mallas.size!==2)throw Error('Faltan las dos mallas')
+  const elegidas=[]
+  for(const [id,malla]of mallas){
+   apuntar(tallerPos,d,[malla.position.x,.132,0])
+   const elegida=ctx.huerto.ejemplar(ctx.hit())
+   if(elegida.id!==id)throw Error('La mira no seleccionó la roseta '+id+' · '+elegida.id)
+   elegidas.push(id)
+  }
+  tomar('pala')
+  apuntar(tallerPos,d,[.04,.132,0]);hacer('extraerRoseta')
+  tomar()
+  if(![...mallas.values()].every(g=>g.visible))throw Error('Al soltar la pala se perdió una malla')
+  tomar('pala')
+  apuntar(tallerPos,d,[.04,.132,0]);hacer('extraerRoseta')
+  apuntar(mesa,'vivero-2');hacer('separarRosetas')
+  return {elegidas,queda:leer().plantas[d].id,sale:leer().plantas['vivero-2'].id,n:Object.keys(leer().plantas).length}
+ })
+ assert.deepEqual(arreglo,{elegidas:[2,1],queda:2,sale:1,n:2})
+ console.log('Pliegue · Dos ejemplares, dos mallas, selección, recarga, cancelación y separación con pala OK')
 }finally{await browser.close()}

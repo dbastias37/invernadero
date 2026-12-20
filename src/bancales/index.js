@@ -209,7 +209,7 @@ export function crearBancales(ctx){
    if(grupo.some(adquirido))return pista('Juego Cacao incompleto · Rueda para comprar por unidad')
    return arrastre('cacao-9','Juego Cacao × 9 · '+peso(9990)+' · Arrastra hacia abajo para comprar · Rueda por unidad','abajo',()=>juegoCacao(grupo))
   }
-  const texto=modelo.nombre+' '+tam+(grupo.length===9?' · Rueda para juego de 9':' · Rueda cambia tamaño')
+  const texto=modelo.nombre+' '+tam+(modelo.tipo==='pliegue'&&modelo.ml===1500?' · Dos rosetas compatibles':'')+(grupo.length===9?' · Rueda para juego de 9':' · Rueda cambia tamaño')
   if(!p)return pista(texto+' · Agotado en esta sede')
   return arrastre('comprar-'+p.id,texto+' · '+peso(p.precio)+' · Arrastra hacia abajo para comprar','abajo',()=>comprar(p))
  }

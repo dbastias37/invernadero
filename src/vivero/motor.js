@@ -1,3 +1,4 @@
+import {componer,humedad,nombrePareja} from '../bancales/rosetas.js'
 // La lógica del vivero no depende de Three, del DOM ni del reloj del navegador.
 import {faseCosecha,limiteCosecha} from '../cosechas/motor.js'
 import {cambioSuelo} from '../cuidados/motor.js'
@@ -19,7 +20,7 @@ export function adelantar(s,seg){
  if(!Number.isFinite(seg)||seg<=0||seg>3600)return
  s.segundos+=seg
  for(const p of Object.values(s.plantas)){
-  const e=porClave.get(p.clave),[min,max]=e.humedad
+  const e=porClave.get(p.clave),[min,max]=humedad(p)
   const dur=e.segundos/5
   const dificultad=p.manual?1+.2*(comercial(e).dificultad-1):1
   const secado=(max-min)*.55*dificultad/(p.manual?Math.max(celda(p.lugar)?900:3000,dur*3):dur*2.9)
@@ -27,14 +28,19 @@ export function adelantar(s,seg){
   p.agua=Math.max(0,p.agua-demora/.75)
   const activos=Math.max(0,Math.min(seg-demora,(p.agua-min)/secado))
   p.agua=Math.max(0,p.agua-(seg-demora)*secado)
-  const limit=celda(p.lugar)?3:p.manual?limiteCosecha(p):7
   const paso=activos*(p.plaga?.32:1)*(p.manual?Math.min(p.factorLuz??1,p.factorCuidados??1):1)
-  let resta=paso
-  while(resta>1e-7&&p.edad<limit){
-   const i=Math.floor(p.edad),tiempo=p.manual&&i>=5?faseCosecha(p,i)||dur:e.fasesSeg?.[i]||dur
-   const falta=(i+1-p.edad)*tiempo
-   if(resta+1e-7>=falta){p.edad=i+1;resta-=falta}
-   else{p.edad+=resta/tiempo;break}
+  for(const planta of p.acompanante?[p,p.acompanante]:[p]){
+   // Una raíz por ejemplar. El agua, luz y limitaciones del cuenco son comunes.
+   const especie=porClave.get(planta.clave),duracion=especie.segundos/5
+   const limit=celda(planta.lugar)?3:planta.manual?limiteCosecha(planta):7
+   planta.agua=p.agua
+   let resta=paso
+   while(resta>1e-7&&planta.edad<limit){
+    const i=Math.floor(planta.edad),tiempo=planta.manual&&i>=5?faseCosecha(planta,i)||duracion:especie.fasesSeg?.[i]||duracion
+    const falta=(i+1-planta.edad)*tiempo
+    if(resta+1e-7>=falta){planta.edad=i+1;resta-=falta}
+    else{planta.edad+=resta/tiempo;break}
+   }
   }
   if(!p.revisada&&!p.plaga&&p.edad>=(p.manual?4:3.5)&&(p.semillaVisual%5===0||p.agua<min*.34))p.plaga=true
   
@@ -57,12 +63,20 @@ export function operar(original,orden,lugares){
  if(tipo==='comprar'||tipo==='plantar'){
   if(!e||!Number.isInteger(variante)||!e.formas[variante])return rechazar('Elige una variedad.')
  }
+ if(tipo==='unirRosetas'||tipo==='separarRosetas'){
+  const r=componer(s,orden,lugares)
+  if(r.error)return rechazar(r.error)
+  s.revision++
+  return {ok:true,s,mensaje:r.mensaje}
+ }
+ if(p?.acompanante&&['trasplantar','cosechar'].includes(tipo))return rechazar('Separa las dos rosetas con la pala.')
  if(p?.cuarentena&&['vender','cosechar','revisar','trasplantar'].includes(tipo))return rechazar('Completa el aislamiento y los dos controles en Cuidados.')
  let gesto
  if(orden.manual){
-  gesto=trabajar(s,orden,lugares,tipo==='plantar'?e:f)
+  gesto=trabajar(s,orden,lugares,tipo==='plantar'?e:p?.acompanante&&tipo==='verterAgua'?{...f,humedad:humedad(p)}:f)
   if(gesto.error)return rechazar(gesto.error)
   if(gesto.mensaje){
+   if(p?.acompanante)p.acompanante.agua=p.agua
    if(tipo==='verterTierra')cambioSuelo(s,orden,original)
    s.revision++
    return {ok:true,s,mensaje:gesto.mensaje}
@@ -100,9 +114,10 @@ export function operar(original,orden,lugares){
   mensaje=e.nombre+' en su lugar. '+(e.aerea?'Pulveriza':'Riega')+' para iniciar el crecimiento.';break
  }
  case 'regar':{
-  const [min,max]=f.humedad
+  const [min,max]=humedad(p)
   if(p.agua>=(min+max)/2)return rechazar('Aún tiene humedad suficiente.')
-  p.agua=max-3;mensaje=f.aerea?'Hojas pulverizadas.':'Riego completado.';break
+  p.agua=max-3;if(p.acompanante)p.acompanante.agua=p.agua
+  mensaje=f.aerea?'Hojas pulverizadas.':'Riego completado.';break
  }
  case 'revisar':
   if(!p.plaga)return rechazar('El follaje está sano.')
@@ -120,10 +135,18 @@ export function operar(original,orden,lugares){
   mensaje='Trasplante completado. Se mantuvieron el cepellón y la humedad.';break
  }
  case 'vender':case 'cosechar':{
+  if(p.acompanante){
+   const q=p.acompanante,[min,max]=humedad(p)
+   if(q.edad<(q.cortes?6:5)||q.plaga||q.cuarentena||q.tratada||q.muerta||p.agua<min||p.agua>max)return rechazar('Revisa las dos plantas del arreglo.')
+  }
   if(tipo==='vender'&&sector(p.lugar))return rechazar('Enmaceta la planta antes de venderla.')
   if(p.edad<(tipo==='vender'?5:7)||p.plaga||p.agua<f.humedad[0])return rechazar('Revisa la madurez, el agua y el follaje.')
   delete s.plantas[lugar]
-  if(tipo==='vender')mensaje=cobrar(p,f.nombre,venta(f,p.variante))
+  if(tipo==='vender'){
+   const q=p.acompanante
+   mensaje=cobrar(p,nombrePareja(p),venta(f,p.variante)+(q?venta(porClave.get(q.clave),q.variante):0))
+   if(q)s.ventas[0].ejemplares=[p.id,q.id]
+  }
   else{
    if(p.manual&&!f.aerea)s.medio.suelos[lugar]={ml:sector(lugar)?39650:850,agua:p.agua,llano:false}
    s.cosecha.push({id:p.id,clave:p.clave,variante:p.variante,semillaVisual:p.semillaVisual,nombre:f.producto,monto:Math.round(venta(f,p.variante)*1.28/10)*10})

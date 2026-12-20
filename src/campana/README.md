@@ -17,8 +17,11 @@ El punto de entrada es `src/game.js`. En la portada se registra la florería y s
 | `campana/tiempo.js`, `cuidados/` y `fotones/` | Reloj compartido, agua, suelo, diagnóstico, exposición y consumo |
 | `expansion/` y `bancales/` | Volumen de la nave, carpintería, techo, muestrario y obras |
 | `cosechas/` | Separación de órganos, identidad, preparación y pesaje de lotes |
-| `campana/herbario.js` y `campana/libreta.js` | Historia botánica compartida y reconstrucción de muestras 3D |
-| `respaldo.js` y `auxilio/` | Exportación, ensayo del día 4, copia anterior y reposición por Cata |
+| `campana/herbario.js` y `campana/libreta.js` | Historia botánica compartida y reconstrucción de muestras 3D, búsqueda y ejercicios |
+| `campana/camara.js` | Encuadre del mundo antes de dibujar la mano, zoom, disparo y comparación en el libro |
+| `bancales/rosetas.js` | Composición de dos plantas en un cuenco compatible, precio de conjunto y separación |
+| `musica.js` y `audio/` | Cinco temas con percusión OGG integrada y síntesis de ambiente y labores |
+| `respaldo.js` y `auxilio/` | Exportación, ensayo del día 4, copia anterior y reposición por Cata y validación del pago para devolver sobres |
 | `site.js` | Distribución de objetos, relaciones de apoyo y anclaje del lavadero por partida |
 
 Cada cambio de campaña se aplica a una copia. Si otra pestaña guardó una revisión distinta, la operación se descarta. Se simula el crecimiento de todas las sedes y solo se dibuja la visitada. Una planta en la pala mantiene reservada su posición anterior hasta que se deposita en el destino. En una interrupción vuelve al origen. La caja de Cata guarda cada gesto terminado y la cobertura de las paredes se conserva como una máscara por superficie.
