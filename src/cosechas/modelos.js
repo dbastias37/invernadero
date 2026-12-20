@@ -1,4 +1,4 @@
-import {group,box,cyl,ball,ring,batch,sign,writing,tube,green,pine,ivory,iron} from '../art.js'
+import {T,group,box,cyl,ball,ring,batch,sign,writing,tube,green,pine,ivory,iron} from '../art.js'
 
 export function papa(g,x,y,z,n=0){
  const a=group(g,x,y,z)
@@ -86,12 +86,10 @@ export function prepararMesa(o){
  cyl(balanza,metal,0,.096,.177,.14,.014)
  ring(balanza,0x7f938d,0,.106,.177,.137,.006)
  batch(balanza)
- const oferta=group(g)
- box(oferta,0xd5a573,0,.02,0,.32,.042,.23,.012)
- box(oferta,green,0,.123,0,.34,.19,.036,.012).rotation.x=-.15
- sign(oferta,0,.144,.018,.304,.066,0,writing('MÓDULO LAVABLE')).rotation.x=-.15
- sign(oferta,0,.079,.028,.261,.061,0,writing('$69.990')).rotation.x=-.15
- batch(oferta)
+ // Antes del montaje, la pileta descansa en dos tacos de embalaje.
+ const tacos=group(g)
+ for(const x of [-.214,.214])box(tacos,0xd5a573,x,.04,0,.07,.096,.61,.006)
+ batch(tacos)
  const agua=group(g)
  cyl(agua,0x84dbe4,-.126,.11,-.143,.008,.17)
  for(let n=0;n<13;n++)ball(agua,0x9bd8e4,Math.cos(n)*.11,.039+.003*n,-.124+Math.sin(n)*.071,.011)
@@ -100,13 +98,17 @@ export function prepararMesa(o){
  bulto.scale.setScalar(.72)
  for(const tipo of tipos)contenido(bulto,tipo)
  let lectura,valor
- function mostrar(e,enMano,lavando=false){
+ function mostrar(e,enMano,gesto){
   const l=e.vivero.cosecha[0],p=e.vivero.preparacion||{}
-  g.visible=!!e.ventas
-  oferta.visible=!p.lavable
-  lavable.visible=!!p.lavable
-  balanza.visible=!!p.balanza
-  agua.visible=lavando
+  g.visible=!!(e.ventas&&(p.lavable||e.mundo?.compras?.lavable))
+  const progreso=k=>p[k]?1:gesto?.pedido===k?gesto.n:0
+  tacos.visible=!p.lavable
+  tacos.scale.y=Math.max(.001,1-progreso('lavable'))
+  lavable.position.y=.094*(1-progreso('lavable'))
+  balanza.visible=!!p.lavable&&!!(p.balanza||e.mundo?.compras?.balanza)
+  balanza.position.x=-.092*(1-progreso('balanza'))
+  balanza.rotation.y=.17*(1-progreso('balanza'))
+  agua.visible=gesto?.pedido==='limpiar'&&gesto.n>0&&!gesto.hecho
   bulto.visible=!!(enMano&&l?.alimento&&l.limpio&&!l.cerrado)
   bulto.position.set(0,l?.pesado ? .036 : -.028,l?.pesado ? .176 : -.123)
   for(const a of bulto.children)a.visible=a.name==='producto-'+(l?.cerrado?'paquete':l?.tipo)
@@ -123,15 +125,30 @@ export function prepararMesa(o){
  return {g,mostrar}
 }
 
+function collar(g){
+ for(const lado of [-1,1]){
+  box(g,0xa6623f,lado*.166,.074,0,.018,.15,.349,.004)
+  box(g,0xb67751,0,.074,lado*.166,.314,.15,.018,.004)
+  for(const z of [-.143,.143])box(g,green,lado*.166,.082,z,.021,.144,.023,.003)
+ }
+}
+export function mostrarCollar(){
+ const g=new T.Group()
+ collar(g);batch(g)
+ g.traverse(n=>n.raycast=()=>{})
+ return {presentar(x,t){
+  if(!x)return
+  if(g.parent!==x.o.node)x.o.node.add(g)
+  g.position.set(x.x,x.y+.21*(1-t),x.z)
+  g.rotation.y=.09*(1-t)
+ },quitar:()=>g.removeFromParent()}
+}
+
 export function prepararCultivo(x,p){
  const g=group(x.o.node,x.x,x.y,x.z)
  const unidades=new Map()
  if(p.collar){
-  for(const lado of [-1,1]){
-   box(g,0xa6623f,lado*.166,.074,0,.018,.15,.349,.004)
-   box(g,0xb67751,0,.074,lado*.166,.314,.15,.018,.004)
-   for(const z of [-.143,.143])box(g,green,lado*.166,.082,z,.021,.144,.023,.003)
-  }
+  collar(g)
   if(p.aporcada){
    box(g,0x654125,0,.063,0,.317,.122,.317)
    for(let n=0;n<70;n++)ball(g,n%2?0x835533:0x493021,Math.sin(n*31)*.143,.123,Math.cos(n*7.2)*.145,.007,.004,.007,6)

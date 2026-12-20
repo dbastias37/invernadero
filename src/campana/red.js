@@ -1,3 +1,6 @@
+import {claves,nombres,sedeActual,costoBase,anotar} from './caja.js'
+export {sedeActual} from './caja.js'
+import {iniciarGuardia} from './delegacion.js'
 // La florería, el cultivo y la visita en curso cambian juntos en la misma
 // revisión que el depósito. Solo la sede activa se publica al renderizador.
 import {parte,floresAlSalir,resumen as resumenParte} from '../barrios/parte.js'
@@ -6,26 +9,11 @@ import {asiento,exigir,local} from '../logistica/base.js'
 import {nuevaSede} from '../logistica/sedes.js'
 import {fundar} from '../logistica/espacio.js'
 import {labores} from '../logistica/ventas.js'
-import {catalogo,porClave,comercial} from '../vivero/catalogo.js'
+import {porClave} from '../vivero/catalogo.js'
 import {nueva} from '../vivero/motor.js'
 import {restringida} from '../cosechas/motor.js'
 import {iniciar,tendencias} from '../barrio/jornada.js'
 
-const claves={hoja:'segunda-hoja',placita:'la-placita',pasaje:'pasaje-claro'}
-const nombres={hoja:'Segunda Hoja',placita:'La Placita',pasaje:'Pasaje Claro'}
-const fichas=new Map(catalogo.map(f=>[f.id,f]))
-const costos={F001:1557,O001:1557,F019:1897,F030:1680,X001:1940,O021:1794}
-const categoria=f=>{
- if(f.clave[0]==='F'){
-  if(f.clave==='F019'||/Raíces|Cebollas|Tubérculo/.test(f.grupo)||/tubérculo|rizoma|bulbo/i.test(f.producto))return 'Tubérculos'
-  if(f.clave==='F030'||f.frutal||/Frut|Legumbre/i.test(f.grupo))return 'Frutos'
-  return 'Hortalizas'
- }
- if(f.clave[0]==='X')return 'Suculentas'
- return f.clave==='O021'||/arbusto|arbolito|arbórea/i.test(f.rasgo||f.adulta||'')?'Arbustos':'Flores'
-}
-const costoBase=f=>costos[f.clave]??comercial(f)?.costo??0
-export const sedeActual=e=>Object.keys(claves).find(k=>claves[k]===e.sede)
 const dormidas=e=>Object.values(e.red?.reposo||{})
 export const ventasRed=e=>dormidas(e).reduce((n,s)=>n+s.campana.ventas,e.campana.ventas)
 const dias=e=>new Set(Object.values(e.logistica.sedes).flatMap(l=>Object.keys(l.cierres||{}).filter(k=>l.margenes[k]>0))).size
@@ -36,25 +24,6 @@ export function hitos(e){
   aislamiento:!!s.aislamiento,subgrupos:Object.keys(l.subgrupos).length,riego:!!s.riego,
   vendidos:Object.keys(l.subgrupos),jornadas:dias(e),margen:l.margenes[e.campana.dia-1]||0,
   red:1+dormidas(e).length}
-}
-function anotar(l,v,actualizar=false){
- let costo=0
- for(const p of v.productos){
-  const f=fichas.get(p.sku.replace(/^(planta|cosecha)\./,''))||porClave.get(p.clave)
-  if(!f)continue
-  l.hitos[f.clave[0]==='F'?'comestible':'ornamental']=true
-  l.subgrupos[categoria(f)]=true
-  // Coste de referencia, no un segundo egreso de caja.
-  const valor=p.costoCLP||costoBase(f)
-  if(actualizar){
-   p.costoCLP=valor
-   p.margenCLP=p.precioCLP-valor
-  }
-  costo+=valor
- }
- if(actualizar){v.costoCLP=costo;v.margenCLP=v.totalCLP-costo}
- if(v.productos.length>1)l.hitos.encargo_multiple=true
- return costo
 }
 export function registrar(e,antes,tipo){
  const a=e.campana,l=local(e)
@@ -94,13 +63,14 @@ export function destino(e,k,lugar){
  const actual=e.sede===claves[k],alquilada=!!l.sedes[claves[k]],precio=alquilada?0:2500000
  const p=e.vivero.plantas[lugar],j=dias(e)
  const riego=e.vivero.riego||dormidas(e).some(d=>d.vivero.riego)
+ const apoyo=['cuidar','vender'].includes(a.delegacion?.modo)
  const faltas=[]
  if(!actual){
   if(!a.restaurada)faltas.push('Termina de restaurar la tienda.')
   if(a.mercado?.acuerdo)faltas.push('Finaliza el cobro pendiente.')
   if(a.abierta)faltas.push('Cierra el letrero de la tienda.')
   if(!alquilada&&j<3)faltas.push('Cierra 3 jornadas con margen positivo · '+j+'/3')
-  if(!alquilada&&!riego)faltas.push('Instala el goteo en la estación de cuidados.')
+  if(!alquilada&&!riego&&!apoyo)faltas.push('Instala goteo o encarga el cuidado antes de viajar.')
   if(precio>l.disponibleCLP)faltas.push('Falta dinero para el depósito.')
   if(lugar){
    const protegida=q=>q.reserva||restringida(q)
@@ -140,7 +110,7 @@ export function viajar(ctx,{destino:k,lugar,hora}){
  const siguiente=red.reposo[k]||instalar(e,k),b=siguiente.campana,t=siguiente.vivero
  // Se mide antes de descargar la maceta. Lo traído no creció durante la ausencia.
  const regreso=d.alquilada?{...d.estado,dia:a.dia}:null
- const resumen=regreso?resumenParte(regreso)+' · Parte junto a las llaves.':'El mesón y los primeros sobres ya están instalados.'
+ const resumen=regreso?resumenParte(regreso)+' · Informe en el notebook.':'El mesón y los primeros sobres ya están instalados.'
  let llegada=''
  if(lugar){
   const p=s.plantas[lugar],hasta=espacio(t,lugar)
@@ -160,10 +130,13 @@ export function viajar(ctx,{destino:k,lugar,hora}){
   s.revision++;t.revision++
   llegada=' · '+porClave.get(p.clave).nombre+(p.acompanante?' y '+porClave.get(p.acompanante.clave).nombre:'')+' en '+hasta
  }
+ iniciarGuardia(e)
  t.serie=Math.max(t.serie,s.serie)
  a.floresSalida=floresAlSalir(s)
  a.mlSalida=s.cuidados?.ml||0
  b.regreso=regreso
+ // Al regresar se recupera el mostrador. El próximo viaje requiere un nuevo encargo.
+ delete b.delegacion
  red.reposo[sedeActual(e)]={campana:a,vivero:s}
  delete red.reposo[k]
  local(e).protegida=true

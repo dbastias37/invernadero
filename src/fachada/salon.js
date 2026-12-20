@@ -65,7 +65,7 @@ function alfombra(){
 }
 export function salonRestaurado(scene){
  const g=group(scene),cuadros=group(scene)
- const mat=geom(g,new T.PlaneGeometry(1.67,.835),alfombra(),1.602,.0012,4.8)
+ const mat=geom(g,new T.PlaneGeometry(1.67,.835),alfombra(),1.602,.0048,4.8)
  mat.rotation.set(-pi/2,-pi/2,0,'YXZ')
  mat.castShadow=false
  for(const [i,[x,z,s,w]] of [[3.77,.012,1,.98],[2.1,9.588,-1,1.1],[5.63,9.588,-1,1.62]].entries()){

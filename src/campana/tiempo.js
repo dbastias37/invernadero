@@ -1,3 +1,4 @@
+import {cuidarLocal,turnoDelegado,intervalo} from './delegacion.js'
 import {avanzarLuz} from '../fotones/motor.js'
 import {avanzarCuidados} from '../cuidados/motor.js'
 import {porClave} from '../vivero/catalogo.js'
@@ -42,9 +43,26 @@ export function transcurrir(ctx,{segundos,hora,posiciones},ausente=false){
  const inicio=Number.isFinite(hora)?hora:e.campana.mundo?.visita?.hora??(8+e.reloj.cultivoSeg/120)%24
  for(const [k,pos] of Object.entries(posiciones||{}))if(e.vivero.plantas[k])e.vivero.plantas[k].pos=pos
  let {costo,cambios}=simular(e,segundos,inicio,ausente,ausente)
- for(const sucursal of Object.values(e.red?.reposo||{})){
-  const r=simular(sucursal,segundos,inicio,true,ausente)
-  costo+=r.costo;cambios+=r.cambios
+ for(const [k,sucursal] of Object.entries(e.red?.reposo||{})){
+  const d=sucursal.campana.delegacion
+  if(ausente||!d||d.modo==='cerrar'){
+   const r=simular(sucursal,segundos,inicio,true,ausente)
+   costo+=r.costo;cambios+=r.cambios
+   continue
+  }
+  // Aun con pasos largos, se calcula la siguiente visita antes de avanzar
+  // la planta. Un ejemplar vendido deja de consumir agua a partir de entonces.
+  let n=0
+  while(n<segundos){
+   const h=(inicio+n/120)%24
+   const siguiente=d.modo==='vender'?intervalo-(d.transcurrido||0):60
+   const dt=Math.min(60,segundos-n,Math.max(1,siguiente))
+   cuidarLocal(sucursal)
+   const r=simular(sucursal,dt,h,true,false)
+   costo+=r.costo;cambios+=r.cambios
+   turnoDelegado(ctx,k,sucursal,dt,h,e.reloj.cultivoSeg+n)
+   n+=dt
+  }
  }
  if(!ausente&&costo>0)pagar(ctx,costo)
  if(e.campana.fisica||ausente)e.reloj.cultivoSeg+=segundos

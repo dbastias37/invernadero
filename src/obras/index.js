@@ -1,8 +1,10 @@
+import {crearCompost} from './compost.js'
+import {rect,overlap,footprint,validGround,touches} from '../physics.js'
 import {group,pi,box,cyl,ball,batch,wood,contact,iron,copper} from '../art.js'
-import {equipo,herramienta,colores,acabados,etiquetas,contenedor,bolsa,trastos,decoracion} from './modelos.js'
+import {equipo,herramienta,colores,acabados,etiquetas,contenedor,bolsa,trastos,decoracion,caballete} from './modelos.js'
 import {superficies} from './superficies.js'
 
-const nombres={escoba:'Barre las hojas y arrastra cada montón al recogedor',llave:'Ajusta el mostrador, las dos vitrinas y sus cristales',plumilla:'Rocía y limpia cada vidrio por dentro y por fuera',rodillo:'Elige un tarro del taller y pinta ambas paredes',cuadro:'Acerca el cuadro a una pared y deslízalo al gancho',adorno:'Acerca la repisa a una pared y deslízala al gancho',raices:'Cuelga la lámina de raíces de Miga de Monte',drenaje:'Cuelga la lámina de drenaje de Miga de Monte'}
+const nombres={escoba:'Barre las hojas y arrastra cada montón al recogedor',llave:'Ajusta el mostrador, las dos vitrinas y sus cristales',plumilla:'Rocía y limpia cada vidrio por dentro y por fuera',rodillo:'Elige un tarro del taller y pinta ambas paredes',cuadro:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',adorno:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',raices:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',drenaje:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete'}
 const coloresPared=p=>colores[p[0]][0]+' · '+acabados[p[1]]
 const zonas=['frente a la isla','junto a la pared sin estantes','al lado de las repisas']
 const esBolsa=id=>id?.startsWith('bolsa')
@@ -14,7 +16,7 @@ export function crearObras(ctx){
  const {scene,objects,ctrl,fachada,avisar,sonido}=ctx
  const mundo=group(scene)
  mundo.name='Taller y restauración';mundo.visible=false
- const taller=equipo(mundo),cubo=contenedor(mundo)
+ const taller=equipo(mundo),cubo=contenedor(mundo),compost=crearCompost(ctx,mundo)
  const {vidrios,suelos,paredes,tablones}=superficies(mundo)
  const paneles=[...vidrios,...suelos,...paredes],utiles=new Map()
  const pedazos=trastos(group(mundo,2.24,0,7.85))
@@ -53,7 +55,7 @@ export function crearObras(ctx){
   v.traverse(n=>{if(n.isMesh)n.raycast=()=>{}})
   return {id,o,g,v,texto:caja?'Caja':'Vitrina '+(i+1)}
  })
- const galeria=group(mundo),previas=Object.fromEntries(['cuadro','adorno','raices','drenaje'].map(tipo=>[tipo,decoracion(tipo)]))
+ const galeria=group(mundo),previas=Object.fromEntries(['cuadro','adorno','raices','drenaje'].map(tipo=>[tipo,caballete(tipo)]))
  for(const n of Object.values(previas)){
   mundo.add(n);n.visible=false
   n.traverse(o=>{
@@ -92,8 +94,13 @@ export function crearObras(ctx){
   }
  }
  function montar(t){
-  const m=decoracion(t.tipo)
-  galeria.add(m);m.position.set(t.x,t.y,t.z);m.rotation.y=t.s>0?0:pi
+  const m=caballete(t.tipo)
+  if(t.y!==0){
+   // Las láminas de las versiones anteriores se recuperan en un trípode.
+   t.z=t.s>0?.69:8.23;t.y=0;t.giro=t.s>0?0:pi
+  }
+  galeria.add(m);m.position.set(t.x,0,t.z);m.rotation.y=t.giro||0
+  m.updateWorldMatrix(true,true)
  }
  function iniciar(){
   d=ctx.datos.obras
@@ -113,7 +120,7 @@ export function crearObras(ctx){
    p.m.cargar(d.mascaras[p.id]);p.refrescar()
   }
   for(const t of d.decoracion)montar(t)
-  mundo.visible=true;fachada.obra(true)
+  mundo.visible=true;fachada.obra(true);compost.dibujar()
   actualizar();mundo.updateWorldMatrix(true,true)
  }
  function salir(){
@@ -144,7 +151,7 @@ export function crearObras(ctx){
  function objetivo(){
   if(!d)return null
   const id=ctx.util
-  if(esBolsa(id))return 'Lleva la bolsa al contenedor de la vereda, al lado de la puerta.'
+  if(esBolsa(id))return 'Lleva la bolsa al basurero del fondo del invernadero.'
   if(id==='escoba'){
    const i=suelos.findIndex(p=>!listo(p.id))
    if(i>=0)return 'Escoba · Barre '+zonas[i]+' y arrastra el montón al recogedor.'
@@ -171,7 +178,7 @@ export function crearObras(ctx){
   ctx.equipar(id,modelo);anim=arrastre=0;ultimo=null
   actualizar();mover(0)
   sonido('hoja')
-  avisar(nombres[id]||'Lleva esta bolsa al contenedor de la vereda.')
+  avisar(nombres[id]||'Lleva esta bolsa al basurero del fondo.')
  }
  function mover(dt){
   if(!modelo||modelo.name!==ctx.util)return
@@ -192,10 +199,10 @@ export function crearObras(ctx){
  function paso(dt){
   if(!d)return
   tiempo+=dt
-  mover(dt)
+  mover(dt);compost.dibujar()
   if(!d.avisoMiga&&ctx.juego.leer().ventas>0&&!ctx.enModal&&ctrl.player.x>2.6&&ctrl.player.x<7.92&&ctrl.player.z>6.65){
    d.avisoMiga=true
-   avisar('Miga de Monte · Nos dieron presupuesto para hacer un póster. Lo gastamos en que se entendiera. Si cuelgas uno, te regalamos 10 L de sustrato.')
+   avisar('Miga de Monte · Nos dieron presupuesto para hacer un póster. Lo gastamos en que se entendiera. Si exhibes uno, te regalamos 10 L de sustrato.')
    ctx.guardar()
   }
   for(const [id,t] of Object.entries(taller.objetos))if(esDeco(id))t.n.visible=restantes(id)>Number(ctx.util===id)
@@ -216,7 +223,7 @@ export function crearObras(ctx){
  function herramientaDeTaller(){
   const {origin:o,direction:v}=ctx.ray.ray
   if(v.z<=0||o.x>8.4||o.z>9.47)return null
-  const t=(9.383-o.z)/v.z
+  const t=(9.265-o.z)/v.z
   if(t<0||t>2.96)return null
   const x=7.3-o.x-t*v.x,y=o.y+t*v.y
   // Los tarros están delante del panel, en el borde de la tabla.
@@ -233,7 +240,7 @@ export function crearObras(ctx){
    }
    if(lamina(id)){
     if(!restantes(id))continue
-    return {id,prioridad:89,texto:'E · Lámina de '+etiquetas[id].toLowerCase()+' · Miga de Monte'+(d.convenio?'':' · 10 L al colgarla'),usar:()=>tomar(id)}
+    return {id,prioridad:89,texto:'E · Lámina de '+etiquetas[id].toLowerCase()+' · Miga de Monte'+(d.convenio?'':' · 10 L al exhibirla'),usar:()=>tomar(id)}
    }
    if(esDeco(id)&&!restantes(id))return {id,prioridad:52,texto:etiquetas[id]+' · Se compra en el notebook'}
    return {id,prioridad:89,texto:'E · '+(ctx.util===id?'Devolver ':'Tomar ')+etiquetas[id].toLowerCase(),usar:()=>{
@@ -337,17 +344,22 @@ export function crearObras(ctx){
   if(Math.abs(x)>p.ancho*.5+borde||Math.abs(y)>p.alto*.5+borde)return
   return {x:limite(x+p.ancho/2,0,p.ancho),y:limite(y+p.alto/2,0,p.alto),t}
  }
- function colgar(p,xy){
-  const tipo=ctx.util,s=p.signo
-  const nueva={tipo,s,x:limite(p.x+(xy.x-p.ancho/2)*s,.58,7.82),y:limite(p.y+p.alto/2-xy.y,1.518,2.416),z:p.z+.071*s}
-  const choca=d.decoracion.some(t=>t.s===s&&Math.abs(t.x-nueva.x)<.68&&Math.abs(t.y-nueva.y)<.78)
-   ||(s===-1&&nueva.x>6.03&&nueva.y<2.1)
+ function montarEnPiso(){
+  const tipo=ctx.util,{origin:o,direction:v}=ctx.ray.ray
+  const ayuda=texto=>({id:'caballete',texto,prioridad:81})
+  if(v.y>=-.29)return ayuda('Mira el piso del salón para desplegar el caballete.')
+  const paso=-o.y/v.y,x=o.x+paso*v.x,z=o.z+paso*v.z
+  if(paso>3.84||x<.5||x>7.96||z<.52||z>9.08)return ayuda('Busca un lugar libre en el piso del salón.')
+  const giro=Math.atan2(o.x-x,o.z-z),nueva={tipo,x,y:0,z,giro}
+  const b=rect(x,z,.66,.46,giro)
+  const obstaculos=[...objects.values()].filter(n=>!n.parent&&n.node.visible&&n.node.position.x<8.4).map(footprint)
+  const libre=validGround(b,obstaculos,ctrl.player)&&!touches(b,o.x,o.z)&&!d.decoracion.some(t=>overlap(b,rect(t.x,t.z,.66,.46,t.giro)))
   const m=previas[tipo]
-  m.visible=true;m.position.set(nueva.x,nueva.y,nueva.z);m.rotation.y=s===1?0:pi
-  if(choca)return {id:'ocupado',texto:'Deja libre el soporte y separa las piezas',prioridad:81}
-  return {id:'colgar'+p.id,prioridad:81,fijar:true,texto:'Arrastra hacia abajo para encajar el gancho',progreso:arrastre,gesto:g=>{
+  if(!libre)return ayuda('Deja libre el acceso y separa el caballete de los muebles.')
+  m.visible=true;m.position.set(x,0,z);m.rotation.y=giro
+  return {id:'caballete-'+tipo,prioridad:81,fijar:true,texto:'Arrastra hacia abajo para desplegar el caballete',progreso:arrastre,gesto:g=>{
    if(g.inicio)arrastre=0
-   arrastre=limite(arrastre+Math.min(28,g.dy)/63,0,1)
+   arrastre=limite(arrastre+g.dy/63,0,1)
    if(arrastre<1||restantes(tipo)<=0)return
    let mensaje=etiquetas[tipo]+' en su lugar.'
    if(lamina(tipo)&&!d.convenio){
@@ -361,27 +373,35 @@ export function crearObras(ctx){
  }
  function foco(){
   for(const n of Object.values(previas))n.visible=false
-  if(!d||ctrl.moving||ctrl.player.x>8.43||ctx.enModal)return null
+  if(!d||ctrl.moving||ctx.enModal)return null
   const r=ctx.ray,util=ctx.util
+  const abono=compost.foco()
+  if(abono)return abono
   if(esBolsa(util)){
-   if(ctrl.player.x>=0||!r.intersectObject(cubo,true).length)return {id:util,prioridad:17,texto:'Lleva la bolsa al contenedor de la vereda'}
-   const x=cubo.worldToLocal(r.intersectObject(cubo,true)[0].point.clone()).x
-   const hojas=util==='bolsa0'
-   if((x<0)!==hojas)return {id:util+'lado',prioridad:77,texto:'Usa el compartimento '+(hojas?'HOJAS':'RESTOS')}
+   if(ctrl.player.x<16.9||!r.intersectObject(cubo,true).length)return {id:util,prioridad:17,texto:'Lleva la bolsa al basurero del fondo del invernadero'}
    return arrastrar(util,'Desliza la bolsa hacia el contenedor',()=>{
     ctx.equipar(null);avisar('Residuos retirados.')
    },{longitud:52})
   }
-  if(util&&!nombres[util])return null
+  if(ctrl.player.x>8.43||util&&!nombres[util])return null
+  if(esDeco(util))return montarEnPiso()
+  if(!util){
+   const i=galeria.children.findIndex(n=>r.intersectObject(n,true).some(h=>h.distance<2.53))
+   if(i>=0)return {id:'recuperar'+i,prioridad:64,texto:'E · Recoger '+etiquetas[d.decoracion[i].tipo].toLowerCase(),usar:()=>{
+    const [t]=d.decoracion.splice(i,1)
+    galeria.children[i].removeFromParent()
+    tomar(t.tipo);ctx.guardar()
+   }}
+  }
   if(ctrl.player.x>0){
    const soporte=herramientaDeTaller()
-   if(soporte&&!(util==='rodillo'&&punto(paredes[1])?.y<paredes[1].alto))return soporte
+   if(soporte&&!(util==='rodillo'&&!paredes[1].m.lista()&&punto(paredes[1])?.y<paredes[1].alto))return soporte
    for(const [i,b] of bolsas.entries()){
     if(!b.visible||!r.intersectObject(b,true).length)continue
     const id=i?'bolsa3':'bolsa0'
-    return {id:'tomar'+id,prioridad:73,texto:'E · Llevar bolsa de '+(i?'greda':'hojas')+' a la vereda',usar:()=>tomar(id)}
+    return {id:'tomar'+id,prioridad:73,texto:'E · Llevar bolsa de '+(i?'greda':'hojas')+' al fondo del invernadero',usar:()=>tomar(id)}
    }
-   if(pedazos.visible&&r.intersectObject(pedazos,true).length)return arrastrar('recoger','Arrastra para juntar la greda rota en una bolsa',()=>avisar('E · Lleva la bolsa a la vereda.'),{longitud:68})
+   if(pedazos.visible&&r.intersectObject(pedazos,true).length)return arrastrar('recoger','Arrastra para juntar la greda rota en una bolsa',()=>avisar('E · Lleva la bolsa al fondo del invernadero.'),{longitud:68})
    if(!util||util==='llave'){
     const hit=ctx.hit()
     const t=escaparates.find(v=>!listo(v.id)&&(v.id===hit.o?.id||v.id==='caja'&&hit.o?.id==='mostrador'||v.o===hit.o?.parent))
@@ -399,16 +419,7 @@ export function crearObras(ctx){
   }
   if(!mejor)return null
   const {p,xy}=mejor
-  if(!util&&p.tipo==='pared'){
-   const i=d.decoracion.findIndex(t=>t.s===p.signo&&Math.abs(t.x-(p.x+(xy.x-p.ancho/2)*p.signo))<.34&&Math.abs(t.y-(p.y+p.alto/2-xy.y))<.395)
-   if(i>=0)return {id:'descolgar'+i,prioridad:64,texto:'E · Descolgar '+etiquetas[d.decoracion[i].tipo].toLowerCase(),usar:()=>{
-    const [t]=d.decoracion.splice(i,1),n=galeria.children[i]
-    n.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})
-    n.removeFromParent()
-    tomar(t.tipo);ctx.guardar()
-   }}
-  }
-  return esDeco(util)?colgar(p,xy):limpiar(p,xy)
+  return limpiar(p,xy)
  }
  return {iniciar,salir,foco,paso,objetivo,faltas,rueda}
 }

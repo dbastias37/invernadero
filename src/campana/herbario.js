@@ -44,7 +44,7 @@ export function fotografiar(e,{lugar,id,jpeg}){
  if(previa)anteriores.push(previa)
  e.album=anteriores.concat(foto).slice(-20)
  while(e.album.reduce((s,v)=>s+v.jpeg.length,0)>280000)e.album.shift()
- return 'Foto de '+porClave.get(p.clave).nombre+' · Busca el libro junto al delantal.'
+ return 'Foto de '+porClave.get(p.clave).nombre+' · Libro del escritorio · B.'
 }
 export const mismaPlanta=(a,b)=>a.clave===b.clave&&a.id===b.id&&a.semilla===b.semilla
 export const jpegValido=s=>typeof s==='string'&&s.length<32000&&s.startsWith('data:image/jpeg;base64,/9j/')&&/^[A-Za-z0-9+/=]+$/.test(s.slice(23))

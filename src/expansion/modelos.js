@@ -1,0 +1,13 @@
+// La ficha y la entrega usan exactamente el mismo equipo.
+import {T} from '../art.js'
+import {montar,maquina,repuesto} from '../cuidados/puesto.js'
+import {muestra} from '../fotones/equipo.js'
+export function modeloEquipo(id){
+ const escena=new T.Group()
+ if(id==='salud.carro')montar(escena)
+ else if(id==='salud.goteo')maquina(escena).marcar(false)
+ else if(id?.startsWith('salud.recarga.'))return repuesto(id.split('.')[2])
+ else if(/^foco\.(regleta|panel|hps|fotometro)$/.test(id))return muestra(id.split('.')[1])
+ else return null
+ return escena
+}

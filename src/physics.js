@@ -1,8 +1,16 @@
+import {locales,servicios} from './barrios/plantas.js'
 import {simulationHz} from './qx/reloj.js'
 import {doors,house,end} from './level.js'
 export const dt=1/simulationHz
 export const rect=(x,z,w,d,a=0)=>({x,z,w,d,a,cos:Math.cos(a),sin:Math.sin(a)})
 export const footprint=o=>rect(o.node.position.x,o.node.position.z,o.w,o.d,o.node.rotation.y)
+// La mesa de lavado sigue el extremo local −Z del mostrador. La base de
+// los objetos y el punto de atención conservan su centro de referencia.
+export function conAnexo(o,b){
+ if(o.id!=='mostrador'||!o.moduloLavado?.visible)return b
+ return rect(b.x-.29*b.sin,b.z-.29*b.cos,b.w,b.d+.58,b.a)
+}
+export function huellaMueble(o){return conAnexo(o,footprint(o))}
 export function local(b,x,z){
  const dx=x-b.x,dz=z-b.z
  return [dx*b.cos-dz*b.sin,dx*b.sin+dz*b.cos]
@@ -24,6 +32,35 @@ export let testero=end
 export const walls=[rect(end,4.8,.174,9.6),rect(end/2,0,end,.165),rect(end/2,9.6,end,.165)]
 for(const d of doors){
  walls.push(rect(d.x,d.zInicio/2,.17,d.zInicio+.07),rect(d.x,(d.zFin+9.6)/2,.17,9.6-d.zFin+.07))
+}
+// Los mismos rectángulos gobiernan la cámara, el arrastre de objetos,
+// los caminos del público y el plano de bolsillo. Los bancos adquiridos
+// tienen su propio ciclo de vida y no se quitan al cambiar de barrio.
+export let sedeActiva='hoja',fijos=[]
+export function cambiarLocal(sede,campana){
+ for(const b of fijos){
+  const i=walls.indexOf(b)
+  if(i>=0)walls.splice(i,1)
+ }
+ sedeActiva=sede
+ fijos=campana?[...locales[sede].fijos,...Object.values(servicios)].map(a=>rect(...a)):[]
+ walls.push(...fijos)
+}
+// En una partida anterior la visita podía terminar donde ahora hay una
+// medianera o un equipo fijo. Volver al punto libre más cercano del mismo
+// recinto antes de colocar la cámara, sin cruzar vitrinas o la mampara.
+export function despejarVisita(p,obstaculos){
+ if(!fijos.some(b=>touches(b,p.x,p.z)))return
+ const zona=x=>x<0?0:x<8.4?1:2
+ const recinto=zona(p.x)
+ const bases=[...walls,...obstaculos()]
+ for(let i=1;i<=60;i++)for(let j=0;j<32;j++){
+  const t=j*Math.PI/16
+  const x=p.x+.1*i*Math.cos(t),z=p.z+.1*i*Math.sin(t)
+  if(z<.34||z>9.26||zona(x)!==recinto||bases.some(b=>touches(b,x,z,.27)))continue
+  p.x=x;p.z=z
+  return
+ }
 }
 // El barrido de los batientes queda libre incluso con la puerta cerrada.
 // Las rutas de servicio solo se reservan al soltar, para dejar deslizar la carga.

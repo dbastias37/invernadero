@@ -1,24 +1,17 @@
 import {nombrePareja} from '../bancales/rosetas.js'
+import {apta,referencia,firma,misma,liquidar} from './caja.js'
+export {apta,referencia} from './caja.js'
 // Una única transacción para la conversación, el ejemplar y el libro de caja.
 // Las decisiones sobreviven a guardar/cargar. Ni la cámara ni el render cobran.
-import {asiento,exigir,idNuevo,local} from '../logistica/base.js'
-import {operar} from '../vivero/motor.js'
+import {asiento,exigir} from '../logistica/base.js'
 import {catalogo,porClave} from '../vivero/catalogo.js'
 import {iniciar,abrir,continuar,tendencias,etapa,siguienteDia,agregar,anotar,despedir,ofrecer,compatible,clp} from '../barrio/jornada.js'
 import {vecino} from '../barrio/retratos.js'
 import {perfil,evaluar,precioValido,pensamiento,porCodigo} from '../precios/mercado.js'
 import {fichaMercado} from '../ventas/fichas.js'
-import {trabajarCosecha,restringida} from '../cosechas/motor.js'
+import {trabajarCosecha} from '../cosechas/motor.js'
 import {gestionar} from './vivero.js'
 
-export function apta(p){
- const f=p&&porClave.get(p.clave)
- if(p?.acompanante&&!apta({...p.acompanante,agua:p.agua}))return false
- return !!f&&!/^(?:celda|sector)-/.test(p.lugar)&&p.edad>=(p.cortes?6:5)&&!restringida(p)&&!p.recogida&&p.agua>=f.humedad[0]&&p.agua<=f.humedad[1]
-}
-const firma=p=>({id:p.id,lugar:p.lugar,clave:p.clave,precio:p.precio,...(p.acompanante?{acompanante:p.acompanante.id}:{})})
-const misma=(p,f)=>p&&p.id===f.id&&p.lugar===f.lugar&&p.clave===f.clave&&p.precio===f.precio&&p.acompanante?.id===f.acompanante
-export const referencia=p=>fichaMercado(p.clave).precio+(p.variante?700:0)+(p.acompanante?referencia(p.acompanante):0)
 export function evaluarLote(q,lote){
  const p=lote[0],f=fichaMercado(p.clave),total=lote.reduce((s,p)=>s+p.precio,0)
  const persona={...perfil(q.npc),presupuesto:q.tope}
@@ -98,40 +91,6 @@ function migrarVitrina(e,ubicaciones){
   a.stock=a.stock.filter(x=>x.id!==art.id)
   v.revision++
  }
-}
-function liquidar(ctx,s,lote,total,cliente){
- const {e}=ctx,l=e.logistica,tienda=local(e)
- const id=idNuevo(l,'venta'),productos=[]
- let resto=total
- for(const [i,p] of lote.entries()){
-  // El motor libera el recipiente y su tierra sólo al confirmar el cobro.
-  const r=operar(e.vivero,{tipo:'vender',lugar:p.lugar,id:p.id},[])
-  exigir(r.ok,'VIVERO',r.mensaje)
-  const precioCLP=i===lote.length-1?resto:Math.floor(total/lote.length)
-  resto-=precioCLP
-  r.s.ventas[0].monto=precioCLP
-  e.vivero=r.s
-  const integrantes=p.acompanante?[p,p.acompanante]:[p]
-  const costoCLP=integrantes.reduce((sum,ejemplar)=>sum+(ejemplar.costoCLP||0),0)
-  productos.push({id:'vivero-'+p.id,sku:'planta.'+porClave.get(p.clave).id,lote:null,precioCLP,costoCLP,
-   ...(p.acompanante?{ejemplares:integrantes.map(({id,clave,variante})=>({id,clave,variante}))}:{}),
-   margenCLP:precioCLP,cantidad:1,unidad:'u',variante:p.variante,exposicionSeg:0})
- }
- l.ventas[id]={id,sede:e.sede,cliente,reserva:null,origen:'vivero',productos,totalCLP:total,
-  abonoCLP:total-(s.actual.anticipo||0),costoCLP:0,margenCLP:total,seg:e.reloj.cultivoSeg}
- const previo=s.actual.anticipo||0
- if(previo){
-  l.anticiposCLP-=previo
-  l.ventas[id].anticipoCLP=previo
-  if(previo>total)asiento(ctx,'reintegro',total-previo,id)
- }
- if(total>=previo)asiento(ctx,'venta',total-previo,id)
- e.campana.ventas++
- tienda.hitos.primera_venta=true
- const dia=e.campana.dia-1
- tienda.margenes[dia]=(tienda.margenes[dia]||0)+total
- s.entrega={...firma(lote[0]),semillaVisual:lote[0].semillaVisual,variante:lote[0].variante,cliente,
-  especie:porClave.get(lote[0].clave).id,cantidad:lote.length}
 }
 export function atenderLocal(ctx,d){
  const {e}=ctx,a=e.campana,v=e.vivero

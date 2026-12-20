@@ -4,13 +4,14 @@ import {capacidad} from '../huerto/medio.js'
 import {medioDe} from '../cuidados/motor.js'
 import {especies,azar} from '../cultivo/especies.js'
 import {porClave,venta,peso} from '../vivero/catalogo.js'
-import {asiento,exigir} from '../logistica/base.js'
+import {exigir} from '../logistica/base.js'
+import {libres} from './tienda.js'
 
 const inicial={F001:1490,F019:4490,F030:2490}
 const sector=k=>k?.startsWith('sector-')
 const profundo=k=>sector(k)||k?.startsWith('patio')
 export const restringida=p=>!!(p.cuarentena||p.tratada||p.plaga||p.muerta)
-export const precios={lavable:69990,balanza:29990,collar:3490}
+export {precios} from './tienda.js'
 export function limiteCosecha(p){
  if(p.clave==='F019'&&!p.aporcada&&!p.lugar.startsWith('patio'))return 5
  if(p.clave==='F030'&&!profundo(p.lugar))return 5
@@ -89,6 +90,8 @@ function recoger(s,p){
   alimento:p.clave[0]==='F',monto,apta:true,calidad:Math.round(p.calidad??100)}
  p.cortes=(p.cortes||0)+1
  s.cosechado=true
+ // Los restos de tallos y raíces van al compost, nunca las piezas vendibles.
+ s.restosOrganicos=(s.restosOrganicos||0)+1
  s.historialCosecha??=[]
  s.historialCosecha.unshift({id,origen:p.id,clave:p.clave,tipo,seg:s.segundos,gramos:lote.gramos,apta:lote.apta})
  s.historialCosecha.length=Math.min(s.historialCosecha.length,48)
@@ -125,9 +128,9 @@ export function trabajarCosecha(ctx,d){
   const k=d.pedido
   validar(a.ventas>0,'Haz tu primera venta de planta viva para habilitar el módulo.')
   validar(!t[k]&&(k==='lavable'||t.lavable),'Revisa las conexiones del módulo.')
-  asiento(ctx,'equipo',-precios[k],k)
+  validar(a.mundo?.compras?.[k]>0,'Recibe el envío de Rama y Clavo antes de montar el equipo.')
   t[k]=true
-  return (k==='lavable'?'Módulo lavable conectado. Monta ahora la balanza.':'Balanza calibrada. Trae el canasto de cosecha.')+'  −'+peso(precios[k])
+  return k==='lavable'?'Módulo lavable conectado. Monta ahora la balanza.':'Balanza calibrada. Trae el canasto de cosecha.'
  }
  if(d.pedido==='limpiar'||d.pedido==='pesar'||d.pedido==='cerrar'){
   const lote=s.cosecha[0]
@@ -152,18 +155,32 @@ export function trabajarCosecha(ctx,d){
  validar(!restringida(p),'Cultivo en observación.')
  if(d.pedido==='collar'){
   validar(p.clave==='F019'&&sector(p.lugar)&&!p.collar&&p.edad>=4,'El collar necesita una papa establecida en un sector.')
-  asiento(ctx,'equipo',-precios.collar,'collar')
+  validar(libres(e)>0,'Compra el collar adicional en Rama y Clavo o libera uno instalado.')
   p.collar=true
   return 'Collar de aporca instalado. Añade 24 L con el saco.'
+ }
+ if(d.pedido==='desmontar'){
+  validar(p.clave==='F019'&&p.collar&&!p.recogida,'Revisa el collar del cajón.')
+  validar(!p.aporcada||p.edad<=5,'Ya se formaron los tubérculos. Usa la pala cuando maduren.')
+  if(p.aporcada){
+   const a=p.baseAporca??24000
+   s.medio.mezcla+=a
+   s.sustrato+=24000-a
+  }
+  delete p.aporcada;delete p.collar;delete p.baseAporca
+  return 'Collar guardado. Usa la pala para llevar el plantín a una maceta.'
  }
  if(d.pedido==='aporcar'){
   validar(p.clave==='F019'&&sector(p.lugar)&&p.collar&&!p.aporcada,'Falta el collar de aporca.')
   validar(s.medio?.apertura,'Abre primero la costura del saco.')
   const disponible=s.medio?.mezcla||0
-  validar(disponible+s.sustrato>=24000,'La aporca requiere 24 L. Repón mezcla en el notebook.')
+  const c=a.mundo?.compras||{}
+  const reservado=c.discos&&!c.tierra?10000:0
+  validar(disponible+Math.max(0,s.sustrato-reservado)>=24000,'La aporca requiere 24 L. Repón mezcla en el notebook.')
   const usado=Math.min(24000,disponible)
   if(usado)s.medio.mezcla-=usado
   s.sustrato-=24000-usado
+  p.baseAporca=usado
   p.aporcada=true
   return 'Aporca lista · 24 L. Protegiste los tubérculos de la luz.'
  }

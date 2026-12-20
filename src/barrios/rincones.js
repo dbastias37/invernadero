@@ -45,7 +45,7 @@ function feria(g){
  }
  banderines(g,-8.94,4.19,-3.6,13.2,1.2,25,.45)
  for(const z of [-3.6,13.2])cyl(g,iron,-8.94,2,z,.043,4.36)
- banderines(g,2.95,3.066,.026,9.574,.432,25,.253)
+ banderines(g,2.22,3.066,.026,9.574,.432,25,.253)
  banderines(g,5.59,3.066,.026,9.574,.391,25,.22)
 }
 
@@ -125,10 +125,10 @@ function frente(g,plaza,c){
  for(const z of [.2,3.68,5.92,9.4]){
   box(g,c,-.202,1.28,z,.013,1.85,.165)
  }
- for(const z of [1.94,7.66]){
-  const tono=plaza?azafran:laguna
-  for(let i=0;i<14;i++){
-   const t=z+(i-6.5)*.23
+ for(const z of plaza?[1.94,7.66]:[2.54,7.06]){
+  const tono=plaza?azafran:laguna,n=plaza?14:8
+  for(let i=0;i<n;i++){
+   const t=z+(i-(n-1)*.5)*.23
    box(g,i%2?ivory:tono,-.448,2.418,t,.78,.021,.23).rotation.z=.245
    if(!plaza){
     cyl(g,i%2?ivory:laguna,-.827,2.091,t,.109,.02,.109,14).rotation.z=pi/2
@@ -179,12 +179,13 @@ function rotulos(g,plaza){
  const c=plaza?0x9c432d:marino
  frente(g,plaza,c)
  const nombre=plaza?'La Placita':'Pasaje Claro',oficio=plaza?'Huerta y frutales':'Balcones y regalos'
- for(const [z,texto] of [[1.94,nombre],[7.66,oficio]]){
+ for(const [z,texto] of [[plaza?1.94:2.54,nombre],[plaza?7.66:7.06,oficio]]){
   const a=group(g,-.842,2.21,z);a.rotation.y=-pi/2
-  box(a,c,0,0,0,3.24,.236,.043,.011)
-  for(const y of [-.099,.099])box(a,azafran,0,y,.023,3.2,.008,.005)
-  sign(a,0,0,.026,2.68,.217,0,writing(texto))
-  for(const x of [-1.45,1.45])box(a,ivory,x,0,.024,.069,.069,.008).rotation.z=.78
+  const w=plaza?3.24:1.86
+  box(a,c,0,0,0,w,.236,.043,.011)
+  for(const y of [-.099,.099])box(a,azafran,0,y,.023,w-.04,.008,.005)
+  sign(a,0,0,.026,w-.32,.217,0,writing(texto))
+  for(const s of [-1,1])box(a,ivory,s*(w/2-.084),0,.024,.062,.062,.008).rotation.z=.78
  }
  const a=group(g,3.05,2.53,4.8)
  a.rotation.y=pi/2

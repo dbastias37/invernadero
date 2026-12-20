@@ -75,7 +75,7 @@ export function crearAuxilio(ctx){
  function salir(){soltar();modelo.g.visible=false;antes=null}
  function objetivo(){
   if(pendiente)return 'Buzón de Cata · Retira el paquete junto a la puerta, en la vereda.'
-  if(disponible)return 'Cata puede ayudarte · Busca el buzón verde junto al contenedor de la vereda.'
+  if(disponible)return 'Cata puede ayudarte · Busca el buzón verde junto a la puerta de la tienda.'
  }
  function enviar(){
   ctx.guardar()

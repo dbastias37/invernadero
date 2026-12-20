@@ -1,3 +1,4 @@
+import {prepararMostrador} from './barrios/arquitectura.js'
 import {macetas,maxBancales} from './bancales/catalogo.js'
 import {sacoFlexible} from './sacos.js'
 import {T,geom,group,batch,pi,rand,cyl,box,ring,tube,ball,beam,contact,standard,wood,lime,iron,green,pine,copper,clay,ivory,sign,writing} from './art.js'
@@ -278,6 +279,7 @@ export function objects(scene){
   }
   all.set(o.id,o)
  }
+ prepararMostrador(all.get('mostrador'))
  const wear=all.get('isla-1').node
  for(let i=0;i<3;i++)ring(wear,0x9a6c49,.31-i*.264,.79,.31-i*.19,.088+i*.012,.0019)
  let tag=box(wear,ivory,.735,.792,.267,.222,.002,.103);tag.rotation.y=.26

@@ -21,7 +21,7 @@ const ray=new T.Raycaster(),v=(...p)=>new T.Vector3(...p)
 ray.far=3.48
 const precios=[]
 const ctx={scene,camera,clock,ctrl,objects,vivero,juego,ray,hit:ctrl.pick,
- datos:{compras:{kit:1}},avisar:console.log,sonido:()=>{},util:null,guardar(){},
+ datos:{compras:{kit:1,'foco.panel':1,'foco.fotometro':1,'foco.hps':1}},avisar:console.log,sonido:()=>{},util:null,guardar(){},
  comprar(k,n){precios.push(n);ctx.datos.compras[k]=(ctx.datos.compras[k]||0)+1;return {ok:true}},
  equipar(u,m){ctx.util=u;ctx.modelo=m},
  viveroAccion:orden=>juego.accion('vivero',{orden,lugares:[...lugares.espacios.keys()]})}
@@ -45,8 +45,8 @@ function apuntar(x,z,q){
  return f
 }
 function taller(i){
- const x=16.3-.84+.56*i
- const f=apuntar(x,1.57,v(x,1.414,.3))
+ const x=16.3+(i%2?1:-1)*.376
+ const f=apuntar(x,1.92,v(x,i>1?1.186:1.085,i>1?.598:.797))
  if(!f.usar)throw Error('Sin muestra · '+f.texto)
  f.usar()
 }
@@ -107,7 +107,7 @@ try{
  await page.addScriptTag({content:outputFiles[0].text})
  const r=await page.evaluate(()=>window.probar())
  assert.match(r.lectura,/DLI previsto/)
- assert.deepEqual(r.precios,[109990])
+ assert.deepEqual(r.precios,[])
  assert.deepEqual(r.l,{equipo:'panel',celdas:['sector-0','sector-3'],nivel:'alta',inicio:9,fin:19,altura:.85})
  console.log('Taller, fotómetro, HPS bloqueado, anclaje por arrastre, altura, reloj, nivel, carga y reutilización verificados.')
 }finally{await browser.close()}

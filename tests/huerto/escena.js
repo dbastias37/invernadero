@@ -29,6 +29,20 @@ juego.suscribir(e=>mundo.sincronizar(e.vivero))
 ctx.viveroAccion({tipo:'regalo'})
 const sistema=crearHuerto(ctx),taller=crearBancales(ctx)
 ctx.huerto=sistema
+ctx.guardar=()=>juego.accion('bitacora',{id:juego.leer().id,mundo:ctx.datos})
+ctx.encargo=(id,precio)=>{
+ ctx.guardar()
+ const r=juego.accion('encargarInsumos',{lineas:[{id,precio}],revision:juego.leer().revision})
+ if(!r.ok)throw Error(id+' '+r.mensaje)
+ const q=juego.leer().envios.at(-1)
+ ctx.viveroAccion({tipo:'tiempo',segundos:120})
+ for(let paso=0;paso<4;paso++){
+  const a=juego.accion('recibirEnvio',{numero:q.numero,paso})
+  if(!a.ok)throw Error(a.mensaje)
+ }
+ Object.assign(ctx.datos,structuredClone(juego.leer().mundo))
+ taller.recibir()
+}
 ctx.comprar=(sku,precio)=>{
  const r=juego.accion('equipo',{id:juego.leer().id,sku,precio,cantidad:1,mundo:ctx.datos})
  if(r.ok)ctx.datos.compras[sku]=1
@@ -124,7 +138,7 @@ try{
   apuntar(cama,'sector-0');hacer('trasplantar')
   esperar(150)
   tomar()
-  apuntar(cama,'sector-0');hacer('revisar')
+  apuntar(cama,'sector-0');if(leer().plantas['sector-0'].plaga)hacer('revisar')
   tomar('pala')
   apuntar(cama,'sector-0');hacer('extraer')
   apuntar(mesa,'vivero-3');hacer('trasplantar')
@@ -153,14 +167,9 @@ try{
    f.gesto({inicio:true,dt:.05,dx,dy});f.soltar();frame()
   }
   const inicial=leer().saldo
-  const m=dirigir(19.063,1.4,.39,19.1,1.84)
-  if(!m?.texto.includes('Greda')||!taller.rueda(1))throw Error('No se encontró la línea Greda · '+m?.texto)
-  arrastrar(frame(),0,68)
-  const maceta=ctrl.moving.id
-  tomar()
-  const cacao=dirigir(19.435,.91,.39,19.43,1.91)
-  if(!cacao?.texto.includes('Cacao')||!taller.rueda(1))throw Error('No se encontró el juego Cacao · '+cacao?.texto)
-  arrastrar(frame(),0,72)
+  const maceta='greda-extra-1000-0'
+  ctx.encargo('maceta.'+maceta,1000)
+  ctx.encargo('maceta.cacao.9u',9990)
   if(!ctx.objects.get('cacao-extra-1000-8').node.visible)throw Error('No se entregaron las nueve macetas')
   const cinta=dirigir(18.69,1.409,.39,18.7,1.84)
   if(!cinta?.usar)throw Error('No se encontró la huincha · '+cinta?.texto)
@@ -175,6 +184,10 @@ try{
   taller.tecla('KeyR')
   frame().usar()
   arrastrar(frame(),55,0)
+  if(!ctx.datos.trazado)throw Error('No hay plano para el notebook')
+  ctx.encargo('bancal.medida',14*1800+3*1800+12*2700+13*9990+8500)
+  dirigir(18.69,1.409,.39,18.7,1.84).usar()
+  arrastrar(dirigir(15.6,0,4.4,15.6,5.6),60,0)
   if(!leer().medio.bancales?.length)throw Error('No se registró el bancal · '+frame()?.texto)
   tomar('martillo')
   for(let i=0;i<6;i++){
@@ -203,7 +216,7 @@ try{
  assert.equal(bancada.sector.ml,40000)
  assert.equal(bancada.paso,6)
  assert.equal(bancada.gasto,1000+9990+14*1800+3*1800+12*2700+13*9990+8500)
- console.log('Muestrario, Greda y Cacao × 9, trazado, rotación, cobro, reanudación y tierra del bancal 4 × 3 OK')
+ console.log('Despachos de Greda y Cacao × 9, trazado, rotación, cobro, reanudación y tierra del bancal 4 × 3 OK')
  await page.reload()
  await page.setContent('<canvas></canvas>')
  await page.addScriptTag({content:outputFiles[0].text})
@@ -236,7 +249,7 @@ try{
  const arreglo=await page.evaluate(()=>{
   const {ctx,tomar,frame,apuntar,hacer,leer,taller,sistema}=window.t
   const mesa=[10.08,5.76],tallerPos=[19.25,1.79],d='pliegue-extra-1500-0',k='vivero-3'
-  ctx.comprar('maceta.'+d,6490)
+  ctx.encargo('maceta.'+d,6490)
   taller.salir();taller.iniciar()
   const act=(tipo,lugar,extras={})=>{
    const r=ctx.viveroAccion({manual:true,tipo,lugar,...extras})

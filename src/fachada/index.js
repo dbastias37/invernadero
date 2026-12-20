@@ -19,8 +19,9 @@ export function crearFachada(scene,building){
   vieja.visible=!terminada&&!activa
   for(const panel of cristales)panel.visible=!terminada
  }
- function actualizar({restaurada,abierta,nombre,fuente,mercado}){
-  rotular(nombre,fuente,restaurada)
+ function actualizar({restaurada,abierta,nombre,fuente,mercado,sede}){
+  horario.g.position.z=sede==='pasaje'?7.066:7.66
+  rotular(nombre,fuente,restaurada,sede)
   terminada=restaurada;obra(enObra)
   building.toldo?.color.set(restaurada?0xffffff:0xb5aa89)
   jardin.visible=salon.visible=!!restaurada

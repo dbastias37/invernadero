@@ -1,83 +1,76 @@
-// Construye con node build.js --test y ejecuta BROWSER=/tmp/chromium node tests/cuidados/campana.js.
-// Simula los movimientos relativos del mouse con el bucle gráfico pausado.
+// Usa la partida de Día 4 y la misma mira de la campaña.
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
-
+import ejemplo from '../../src/campana/ejemplo.json' with {type:'json'}
 const b=await chromium.launch({executablePath:process.env.BROWSER||undefined,args:['--enable-unsafe-swiftshader','--no-sandbox']})
 try{
- const p=await b.newPage({viewport:{width:1152,height:648},offline:true,reducedMotion:'reduce'})
- const errores=[]
- p.on('pageerror',e=>errores.push(e.message))
- await p.addInitScript(()=>{
-  requestAnimationFrame(function pausa(){
-   if(!window.lab){requestAnimationFrame(pausa);return}
-   lab.paused=true
-   lab.renderer.shadowMap.enabled=false
-  })
-  localStorage.setItem('invernadero.preferencias.v2',JSON.stringify({calidad:50,teclas:{},quieto:true}))
- })
- const esperar=()=>p.locator('#germinando').waitFor({state:'hidden'})
+ const p=await b.newPage({offline:true,reducedMotion:'reduce',viewport:{width:1152,height:648}}),errores=[]
+ p.on('pageerror',e=>{errores.push(e.message);console.error(e.stack)})
+ await p.addInitScript(({estado,planos})=>{
+  localStorage.setItem('invernadero.campana.v1',JSON.stringify(estado))
+  localStorage.setItem('invernadero.segunda-hoja.local.'+estado.campana.id,JSON.stringify(planos.hoja))
+  localStorage.setItem('invernadero.preferencias.v2',JSON.stringify({teclas:{},quieto:true,calidad:85}))
+  requestAnimationFrame(function inicio(){if(!window.lab){requestAnimationFrame(inicio);return}lab.paused=true})
+ },ejemplo)
  await p.goto(pathToFileURL('dist/test.html').href)
  await p.waitForFunction(()=>window.lab)
- await esperar()
- const tecla=k=>p.keyboard.press(k)
- const menu=k=>p.locator('#portada [data-id="'+k+'"]').click()
- await menu('nueva')
- await p.fill('#nombreLocal','Taller del tagete')
- await menu('tiporomance')
- await menu('firma')
- await menu('confirmar')
- await p.fill('#vestidor input[name=nombre]','Catalina Paz')
- await p.locator('#vestidor [data-persona="confirmar"]').click()
- await esperar()
- await p.waitForFunction(()=>lab.mundo.ctx.enModal)
- await tecla('r')
- await tecla('Enter')
- await p.waitForFunction(()=>!lab.mundo.ctx.enModal)
- await tecla('e')
- await p.waitForFunction(()=>lab.mundo.ctx.enModal)
- await tecla('a')
- await tecla('2')
- await p.locator('.cata-tel [data-elige="1"]').click()
- await tecla('Enter')
- await p.waitForFunction(()=>!lab.mundo.ctx.enModal)
- const apuntar=async(x,y)=>p.evaluate(([x,y])=>{
-  const {ctrl,mundo,scene}=lab
-  Object.assign(ctrl.player,{x:13.79,z:2.04,bob:0,side:0})
-  mundo.ctx.mirar(13.79+x,y,.325)
-  scene.updateMatrixWorld(true);ctrl.update();mundo.paso(1/60)
-  return mundo.pista().texto
- },[x,y])
- const tomar=async x=>{assert.match(await apuntar(x,1.31),/^E/);await tecla('e')}
- const aplicar=async(dx,dy,x=-.62)=>{
-  await apuntar(x,.88)
-  await p.evaluate(([dx,dy])=>{
-   const c=document.querySelector('canvas')
-   c.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}))
-   for(let i=0;i<5;i++)window.dispatchEvent(new MouseEvent('mousemove',{movementX:dx/5,movementY:dy/5,bubbles:true}))
-   lab.mundo.paso(.016)
-   window.dispatchEvent(new MouseEvent('mouseup',{button:0,bubbles:true}))
-  },[dx,dy])
+ const espera=()=>p.locator('#germinando').waitFor({state:'hidden'})
+ await espera();await p.evaluate(()=>lab.ir('continuar'));await espera()
+ const foto=async id=>{
+  if(!process.env.CAPTURAS)return
+  await p.evaluate(()=>lab.draw())
+  await p.screenshot({path:process.env.CAPTURAS+'/'+id+'.jpg',quality:95})
  }
- await tomar(-.706)
- await aplicar(0,85)
- await tomar(-.353)
- await aplicar(0,85)
- await tomar(.706)
- await aplicar(130,0)
- await aplicar(110,0,0)
- await tomar(-.706)
- await aplicar(0,85)
- await aplicar(0,85)
- await tomar(-.353)
- await aplicar(0,-85)
- await tecla('q')
- await aplicar(140,0,.62)
- const v=await p.evaluate(()=>lab.juego.leer().vivero)
- assert.equal(v.aislamiento,true)
- assert.equal(v.riego,true)
- assert.equal(v.cuidados.stock.oidio,11)
+ const r=await p.evaluate(()=>{
+  const {ctrl,mundo,scene,juego,vivero}=lab,{ctx}=mundo
+  const antes=juego.leer().saldo
+  const goteo=!!juego.leer().vivero.cuidados?.abierto
+  function mirar(x,z,a,b,c){
+   Object.assign(ctrl.player,{x,z,bob:0,side:0})
+   ctx.mirar(a,b,c)
+   scene.updateMatrixWorld(true);ctrl.update();mundo.paso(.026)
+   return mundo.pista().texto
+  }
+  function deslizar(dx,dy){
+   ctx.canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}));mundo.paso(.02)
+   for(let i=0;i<5;i++){
+    window.dispatchEvent(new MouseEvent('mousemove',{movementX:dx/5,movementY:dy/5}))
+    mundo.paso(.024)
+   }
+   window.dispatchEvent(new MouseEvent('mouseup',{button:0}));mundo.paso(.02)
+  }
+  function tomar(i,esperada){
+   const t=mirar(19,8.95,19+(i%5-2)*.219,i<5?1.313:1.009,i<5?7.33:7.56)
+   mundo.tecla('KeyE',{})
+   if(ctx.util!=='cuidados-'+esperada)throw Error('Herramienta '+i+' · '+t+' · '+ctx.util)
+  }
+  function aplicar(x,dx,dy){
+   mirar(19,8.95,19+x,.838,7.85);deslizar(dx,dy)
+  }
+  const q=vivero.posicion('sector-3')
+  tomar(0,'N');mirar(q.x,q.z+.84,q.x,q.y+.09,q.z);deslizar(0,84)
+  const n=juego.leer().vivero.plantas['sector-3'].cuidados.N
+  tomar(5,'sonda');aplicar(-.343,0,85)
+  tomar(6,'aro');aplicar(-.343,0,85)
+  tomar(9,'oidio');aplicar(-.343,130,0)
+  aplicar(.343,110,0)
+  tomar(5,'sonda');aplicar(-.343,0,85);aplicar(-.343,0,85)
+  tomar(6,'aro');aplicar(-.343,0,-85)
+  mundo.tecla('KeyQ',{})
+  mirar(12.77,8.83,12.805,.485,7.426);deslizar(110,0)
+  if(!!juego.leer().vivero.cuidados.abierto===goteo)throw Error('La válvula no giró · '+mundo.pista().texto)
+  deslizar(110,0)
+  window.equipo={mirar,deslizar,tomar,aplicar}
+  const e=juego.leer(),s=e.vivero
+  return {n,aislado:s.aislamiento,costo:antes-e.saldo,oidio:s.cuidados.stock.oidio,riego:s.riego,restaurado:!!s.cuidados.abierto===goteo}
+ })
+ assert.deepEqual(r,{n:33,aislado:true,costo:0,oidio:11,riego:true,restaurado:true})
+ await foto('goteo')
+ await p.evaluate(()=>equipo.mirar(19,9.13,19,.87,7.61))
+ await foto('carro')
+ await p.evaluate(()=>equipo.mirar(16.3,2.38,16.3,.89,.68))
+ await foto('luces')
  assert.deepEqual(errores,[])
- console.log('Cuidados en campaña · Tagete aislado, tratado y liberado · Goteo activo')
-} finally {await b.close()}
+ console.log('Día 4 · Nutrición, diagnóstico, aislamiento, tratamiento, alta y máquina de goteo sin segundo cargo.')
+}finally{await b.close()}

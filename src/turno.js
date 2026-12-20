@@ -1,6 +1,6 @@
 import {crearCamara} from './campana/camara.js'
 import {crearAcceso} from './acceso.js'
-import {crearRespaldo} from './respaldo.js'
+import {crearMuelle} from './proveedor/muelle.js'
 import {crearLibreta} from './campana/libreta.js'
 import {crearAuxilio} from './auxilio/index.js'
 import {crearExpansion} from './expansion/index.js'
@@ -23,7 +23,7 @@ export function crearTurno(base){
  const {canvas,ctrl,camera,clock,juego,vivero,avisar,fachada,objects,sonido,renderer}=base
  const ray=new T.Raycaster(),centro=new T.Vector2()
  ray.far=3.48
- let activo=false,suspendido=false,enModal=false,util=null,modelo=null,id,ultima='',ultimaHora=0
+ let activo=false,suspendido=false,enModal=false,util=null,modelo=null,id,sede,ultima='',ultimaHora=0
  let pulsado=false,dx=0,dy=0,previo=null,focos=[],hitActual
  const mano=new T.Scene(),ojo=new T.PerspectiveCamera(68,1,.008,8)
  const sol=new T.DirectionalLight(0xfff3de,2)
@@ -37,9 +37,10 @@ export function crearTurno(base){
  ctx.huerto=huerto;ctx.recibirEquipo=()=>prologo.recibir()
  const expansion=crearExpansion(ctx),barrios=crearBarrios(ctx),bancales=crearBancales(ctx)
  const cuidados=crearCuidados(ctx),fotones=crearFotones(ctx),cosechas=crearCosechas(ctx)
- const auxilio=crearAuxilio(ctx),libreta=crearLibreta(ctx),respaldo=crearRespaldo(ctx),acceso=crearAcceso(ctx)
+ Object.assign(ctx,{ventas,expansion,bancales,cuidados,prologo,obras})
+ const auxilio=crearAuxilio(ctx),libreta=crearLibreta(ctx),muelle=crearMuelle(ctx),acceso=crearAcceso(ctx)
  const camara=crearCamara(ctx,libreta)
- const modulos=[camara,respaldo,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
+ const modulos=[camara,muelle,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
  function mirar(x,y,z){
   const p=ctrl.player
   p.yaw=Math.atan2(p.x-x,p.z-z);p.pitch=Math.atan2(y-1.62,Math.hypot(p.x-x,p.z-z))
@@ -75,7 +76,7 @@ export function crearTurno(base){
   return r
  }
  function guardar(salir=false){
-  if(!activo||juego.leer()?.id!==id)return
+  if(!activo||juego.leer()?.id!==id||juego.leer()?.sede!==sede)return
   const {x,z,pitch,yaw}=ctrl.player
   datos.visita={x,z,pitch,yaw,hora:clock.natural,dia:juego.leer().dia}
   // Saltar las escrituras ociosas. En un cierre sí se guarda la hora UTC.
@@ -89,7 +90,7 @@ export function crearTurno(base){
   activo=true;suspendido=enModal=false;ctrl.ajustes.campana=true
   for(const k in datos)delete datos[k]
   const e=juego.leer()
-  id=e.id;ultima='';ultimaHora=0
+  id=e.id;sede=e.sede;ultima='';ultimaHora=0
   if(e.ausente){
    const r=juego.accion('reanudar',{ahora:Date.now()})
    if(r.mensaje)avisar(r.mensaje)
@@ -101,7 +102,7 @@ export function crearTurno(base){
    const {x,z,yaw,pitch}=v;Object.assign(ctrl.player,{x,z,yaw,pitch});clock.natural=v.hora
   }
   ctrl.look()
-  for(const m of [expansion,ventas,obras,prologo,bancales,huerto,cuidados,fotones,cosechas,barrios,auxilio,libreta,respaldo,acceso])m.iniciar?.()
+  for(const m of [expansion,ventas,obras,prologo,bancales,huerto,cuidados,fotones,cosechas,barrios,auxilio,libreta,muelle,acceso])m.iniciar?.()
   guardar()
  }
  function salir(traslado=false){
@@ -276,7 +277,7 @@ export function crearTurno(base){
   if(!activo||enModal)return {}
   const foco=previo||focos[0],e=juego.leer()
   const foto=!ctrl.moving&&!util&&e.vivero.regalo&&e.vivero.plantas[huerto.zona(ctx.hit())]?' · F Cámara':''
-  const inicial=respaldo.objetivo?.()||auxilio.objetivo?.()||prologo.objetivo?.()
+  const inicial=prologo.objetivo?.()||muelle.objetivo()||auxilio.objetivo?.()
   const cultivos=huerto.objetivo?.()
   const tienda=obras.objetivo?.()
   const objetivo=inicial||barrios.objetivo?.()||expansion.objetivo?.()||fotones.objetivo?.()||cuidados.objetivo?.()||cosechas.objetivo?.()||(e.abierta?ventas.objetivo?.():null)||

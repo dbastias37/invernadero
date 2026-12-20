@@ -26,7 +26,8 @@ export function crearPrologo(ctx){
   if(!listo(c()))return
   if(!p().llamada&&!entregada())tel.llamar()
   if(!p().instalado)avisar('El mesón negro llegó. Acércate y elige dónde instalarlo con E.')
-  else avisar('Despacho recibido. Revisa la ubicación de cada artículo en Recibos.')
+  else if(ctx.ultimoPedido)avisar(ctx.ultimoPedido)
+  ctx.ultimoPedido=''
  }
  function terminar(){
   cerrar();sincronizar()
@@ -38,7 +39,7 @@ export function crearPrologo(ctx){
   tel.voz.callar()
   const correo=modal==='pc'&&catalogo.correo
   if(modal==='caja')caja.cerrar()
-  if(modal==='pc')pc.reflejar()
+  if(modal==='pc'){catalogo.ocultar?.();pc.reflejar()}
   modal='';canvas.style.cursor='';ctx.modal(false);ctrl.look();ctx.guardar()
   if(correo)avisar('Ahí está la primera gotera. Vuelve al notebook con E para pedir tus insumos.')
  }
@@ -92,7 +93,7 @@ export function crearPrologo(ctx){
  }
  function paso(dt){
   tel.paso(dt)
-  if(modal==='pc')pc.acercar(camera,tel.visible)
+  if(modal==='pc'){pc.acercar(camera,tel.visible);catalogo.paso?.(dt)}
   if(modal==='caja')caja.paso(dt)
   if(pendiente&&!modal&&!ctrl.moving){pendiente=false;tel.entrega()}
  }
@@ -137,12 +138,12 @@ export function crearPrologo(ctx){
  },true)
  window.addEventListener('wheel',e=>{
   if(!modal)return
-  if(modal==='pc')catalogo.mover(Math.sign(e.deltaY))
+  if(modal==='pc')catalogo.mover(Math.sign(e.deltaY),e)
   capturar(e)
  },{capture:true,passive:false})
  window.addEventListener('blur',()=>{
   tel.voz.callar()
   if(modal==='caja'){caja.tecla('');caja.puntero({type:'pointercancel'})}
  })
- return {iniciar,salir,foco,paso,tecla,objetivo,recibir,pausa:tel.pausa,get modal(){return modal}}
+ return {iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa:tel.pausa,get modal(){return modal}}
 }

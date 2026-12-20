@@ -64,7 +64,7 @@ try{
  if(process.env.FOTO_OBRAS){
   for(const [nombre,pos] of [['Taller',[6.7,7.6,6.74,1.12,9.42]],['Sala',[6.19,6.95,.3,1.03,3.25]],['Escoba',[3.22,4.6,2.05,.09,3.42]]]){
    await p.evaluate(({nombre,pos})=>{
-    if(nombre==='Escoba')taller.usar('escoba',7.3,7.84,7.98,1.13,9.38)
+    if(nombre==='Escoba')taller.usar('escoba',7.3,7.84,7.98,1.13,9.265)
     taller.mirar(...pos);lab.draw()
    },{nombre,pos})
    await p.screenshot({path:process.env.FOTO_OBRAS+'/'+nombre+'.jpg',quality:89})
@@ -73,7 +73,7 @@ try{
  }
  const result=await p.evaluate(()=>{
   const {usar,mirar,aplicar,obras,ctx}=window.taller
-  const equipo=(id,x,y)=>usar(id,7.3,7.84,x,y,9.38)
+  const equipo=(id,x,y)=>usar(id,7.3,7.84,x,y,9.265)
   const progreso=()=>ctx.datos.obras
   const inicio=obras.faltas()
   equipo('escoba',7.98,1.13)
@@ -82,10 +82,10 @@ try{
    aplicar(mirar(x,z+1.34,x,.035,z),5)
   }
   usar('tomarbolsa0',2.34,5.41,1.66,.133,5.93)
-  aplicar(mirar(-1.31,5,-1.38,.54,3.24),4)
+  aplicar(mirar(18.48,5.36,19.76,.5,5.75),4)
   aplicar(mirar(2,6.9,2.24,.112,7.85),5)
   usar('tomarbolsa3',2,6.9,2.24,.143,7.85)
-  aplicar(mirar(-1.31,5,-.93,.54,3.49),4)
+  aplicar(mirar(18.48,5.36,19.76,.5,5.75),4)
   equipo('llave',7.53,1.12)
   for(const z of [2.27,7.33])aplicar(mirar(2.13,z,.81,.4,z),7)
   aplicar(mirar(5.64,5.22,6.68,1.22,5.28),7)
@@ -106,10 +106,10 @@ try{
     if(f?.gesto)aplicar(f)
    }
   }
-  equipo('cuadro',5.97,.74)
-  aplicar(mirar(3,7.62,3,2,9.58),6)
-  equipo('adorno',5.29,.74)
-  aplicar(mirar(4.63,7.62,4.63,2,9.58),6)
+  equipo('cuadro',7.972,1.913)
+  aplicar(mirar(2.91,5.53,2.91,0,6.96),6)
+  equipo('adorno',7.524,1.913)
+  aplicar(mirar(4.63,6.3,4.63,0,7.59),6)
   window.dispatchEvent(new MouseEvent('mouseup',{button:0}))
   lab.mundo.salir();lab.mundo.iniciar({nombre:'Macarena'})
   return {inicio,restan:obras.faltas(),galeria:progreso().decoracion,capas:progreso().capas}

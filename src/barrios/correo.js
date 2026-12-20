@@ -1,7 +1,7 @@
 import {group,box,pi,sign,batch,copper,ivory,green,ball} from '../art.js'
 import {disponible} from './carta.js'
 
-const x=-.53,y=1.62,z=10.012
+const x=5.25,y=1.39,z=9.04
 const tinta='#173e39',lacre='#993e2a',papel='#fff3d3'
 const mensaje=['¡Hola! Tu escritorio sigue junto a','la ventana. Queremos darle vida','a la recepción. ¿Nos cotizas dos','Echeveria elegans por un máximo','de $15.000? También podemos ir','a elegir una planta compacta.']
 function sobre(b,w,h){
@@ -37,7 +37,7 @@ function buzon(raiz){
  return {g,carta,funda}
 }
 function apuntando({origin:o,direction:d}){
- if(o.x>=0||d.z<=0)return false
+ if(o.x<0||o.x>8.4||d.z<=0)return false
  const t=(z-.117-o.z)/d.z
  return t>.02&&t<3.1&&Math.abs(o.x+d.x*t-x)<.433&&Math.abs(o.y+d.y*t-y)<.527
 }
@@ -67,7 +67,7 @@ export function crearCorreo(ctx,raiz){
   if(!pendiente)return
   if(!anuncio&&!e.abierta&&!ctx.enModal&&!ctx.util&&!ctx.ctrl.moving){
    anuncio=true
-   ctx.avisar('Llegó una carta de tu antigua oficina. Está junto al llavero de la vereda.')
+   ctx.avisar('Llegó una carta de tu antigua oficina. Está en el atril del muelle de entregas.')
   }
  }
  function foco(){

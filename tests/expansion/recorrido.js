@@ -9,6 +9,9 @@ const {outputFiles}=await build({bundle:true,write:false,stdin:{resolveDir:proce
  import {street} from './src/street.js'
  import {objects} from './src/objects.js'
  import {installation} from './src/site.js'
+ import {equipos,recibirEquipo} from './src/expansion/tienda.js'
+ import ejemplo from './src/campana/ejemplo.json'
+ import {hitos} from './src/campana/red.js'
  import {crearExpansion} from './src/expansion/index.js'
  import * as fisica from './src/physics.js'
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(68,16/9,.025,115),ray=new T.Raycaster()
@@ -23,15 +26,22 @@ const {outputFiles}=await build({bundle:true,write:false,stdin:{resolveDir:proce
  renderer.setSize(960,540)
  document.body.appendChild(renderer.domElement)
  const avisos=[],compras=[],player={}
- let saldo=0,h={}
- const ctx={scene,building,ray,ctrl:{player},datos:{},hitos:()=>h,
+ let saldo=0;const e=ejemplo.estado;const l=e.logistica.sedes[e.sede]
+ const ctx={scene,building,ray,ctrl:{player},datos:e.campana.mundo,
   hit:()=>({hit:ray.intersectObject(building.g,true)[0]}),avisar:s=>avisos.push(s),sonido(){},guardar(){},
   comprar(sku,precio){
    if(precio>saldo)return {ok:false,mensaje:'Saldo insuficiente'}
    saldo-=precio;compras.push([sku,precio]);return {ok:true}
   }}
  const exp=crearExpansion(ctx),galeria=building.galeria
- const maxH={grupos:2,cajon:true,cosecha:true,floracion:true,encargoMultiple:true,aislamiento:true,subgrupos:6,riego:true}
+ function pedir(id){
+  const f=equipos({mundo:ctx.datos,hitos:hitos(e),vivero:e.vivero}).find(v=>v.id===id)
+  if(!f||f.bloqueada)return false
+  const r=ctx.comprar(id,f.precio)
+  if(!r.ok){avisos.push(r.mensaje);return false}
+  recibirEquipo(e,id);exp.paso(0)
+  return true
+ }
  function mirar(x,z,a,y,b){
   Object.assign(player,{x,z})
   camera.position.set(x,1.62,z);camera.lookAt(a,y,b);camera.updateMatrixWorld(true)
@@ -64,10 +74,14 @@ const {outputFiles}=await build({bundle:true,write:false,stdin:{resolveDir:proce
   sitio.seleccionar('central')
   return {otro,central:cosas.get('bancal-1').node.position.x,maceta:opcional.at(-1).node.position.x}
  }
- window.lab={exp,ctx,estado,probarSitio,dibujar,gesto,
-  habilitar(){h=maxH},pagar(){saldo=8000000},
+ window.lab={exp,ctx,estado,probarSitio,dibujar,gesto,pedir,
+  habilitar(){
+   Object.assign(e.vivero,{cosechado:true,aislamiento:true,riego:true})
+   l.hitos.encargo_multiple=l.hitos.floracion=true
+   for(let i=0;i<6;i++)l.subgrupos['grupo'+i]=true
+  },pagar(){saldo=8000000},
   fondo(){const x=fisica.testero;mirar(x-1.25,8.34,x-.16,1.51,8.34)},
-  mando(j){mirar(28.8,8.64,28.8+(1-j)*.286,1.635,9.45)},
+  mando(){mirar(28.8,7.64,28.8,1.69,8.95)},
   vista(){mirar(18.8,8.34,25,2.08,5.05)}
  }
  exp.iniciar()
@@ -86,30 +100,30 @@ try{
   if(process.env.CAPTURAS)await p.screenshot({path:process.env.CAPTURAS+'/'+nombre+'.jpg',quality:95})
  }
  const estado=()=>p.evaluate(()=>lab.estado())
- const medir=()=>p.evaluate(()=>{lab.fondo();lab.gesto(190,0)})
- const pagar=()=>p.evaluate(()=>lab.gesto(0,190))
+ const pedir=k=>p.evaluate(id=>lab.pedir(id),k)
  assert.deepEqual(await p.evaluate(()=>lab.probarSitio()),{otro:12,central:28,maceta:29.5})
- assert.equal(await p.evaluate(()=>{lab.fondo();return !!lab.exp.foco().gesto}),false)
+ assert.equal(await p.evaluate(()=>{lab.fondo();return !!lab.exp.foco()?.gesto}),false)
  await foto('plano')
  await p.evaluate(()=>lab.habilitar())
- await medir()
  assert.equal((await estado()).fin,20.4)
- await pagar()
+ assert.equal(await pedir('ampliacion.1'),false)
  const fallo=await estado()
  assert.equal(fallo.fin,20.4);assert.equal(fallo.tramos,5)
  assert.equal(fallo.avisos.at(-1),'Saldo insuficiente')
  await p.evaluate(()=>lab.pagar())
  for(const [i,x] of [22.8,25.2,27.6,30].entries()){
-  await medir();await pagar()
+  assert.equal(await pedir('ampliacion.'+(i+1)),true)
   const e=await estado()
   assert.equal(e.fin,x);assert.equal(e.fondo,x);assert.equal(e.patio,x-20.4)
   assert.equal(e.tramos,6+i);assert.equal(e.faldones,(6+i)*2);assert.equal(e.paños,4)
  }
  assert.equal((await estado()).saldo,1200000)
- assert.equal(await p.evaluate(()=>{lab.fondo();return !!lab.exp.foco().gesto}),false)
- await p.evaluate(()=>lab.mando(0))
+ assert.equal(await p.evaluate(()=>{lab.fondo();return !!lab.exp.foco()?.gesto}),false)
+ assert.equal(await pedir('ampliacion.5'),false)
+ for(const id of ['techo.restaurado.9','techo.alta.9','mejora.sombra.9'])assert.equal(await pedir(id),true)
+ assert.equal(await pedir('techo.restaurado.9'),false)
+ await p.evaluate(()=>lab.mando())
  await foto('muestras')
- await p.evaluate(()=>{lab.gesto(0,-201);lab.mando(1);lab.gesto(0,-201);lab.mando(2);lab.gesto(0,201)})
  const techo=await estado()
  assert.equal(techo.saldo,642010)
  assert.equal(techo.d.vidrios[8],.86)

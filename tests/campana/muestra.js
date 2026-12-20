@@ -15,6 +15,7 @@ for(let i=0;i<3;i++){cerrar(i);j.accion('dormir')}
 assert.ok(j.accion('vivero',{orden:{tipo:'cuidar',accion:'riego'}}).ok)
 const estado=JSON.parse(almacen.dato),{vivero:s,campana:a}=estado
 a.nombre='Segunda Hoja'
+Object.assign(a.mundo.compras,{'salud.carro':1,'salud.goteo':1,'foco.fotometro':1,'foco.panel':1})
 a.mundo.perfil=trabajador({base:0,gorro:0},'Sol')
 a.mundo.visita={x:11.87,z:5.32,yaw:.08,pitch:-.44,dia:a.dia,hora:10}
 Object.assign(a.mundo.prologo,{paso:7,llamada:3,instalado:true,foto:4,correo:true})
@@ -57,9 +58,9 @@ try{
  if(process.env.CAPTURAS)await p.screenshot({path:'dist/dia4.jpg',quality:94})
  const r=await p.evaluate(()=>{
   const {mundo,juego,ctrl}=lab,{ctx}=mundo
-  Object.assign(ctrl.player,{x:18.87,z:8.34,bob:0,side:0})
-  ctx.mirar(20.26,1.51,8.34)
+  Object.assign(ctrl.player,{x:5.893,z:7.58,bob:0,side:0})
   function mover(dx,dy){
+   ctx.mirar(5.893,.76,8.77)
    ctrl.update();mundo.paso(.02)
    ctx.canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}))
    mundo.paso(.02)
@@ -67,11 +68,25 @@ try{
    window.dispatchEvent(new MouseEvent('mouseup',{button:0}))
   }
   const antes=juego.leer().saldo
-  mover(180,0);mover(0,180)
-  return {m:juego.leer().mundo.expansion.modulos,pago:antes-juego.leer().saldo,guia:mundo.pista().texto}
+  const pedido=juego.accion('encargarInsumos',{lineas:[{id:'ampliacion.1',precio:1150000}],revision:juego.leer().revision})
+  if(!pedido.ok)throw Error(pedido.mensaje)
+  const paso=()=>juego.leer().envios.at(-1).paso
+  const espera=ctx.viveroAccion({tipo:'tiempo',segundos:359})
+  if(!espera.ok)throw Error(espera.mensaje)
+  mover(0,120)
+  if(paso()!==0)throw Error('Antes del plazo se abrió la caja')
+  ctx.viveroAccion({tipo:'tiempo',segundos:2})
+  const pasos=[]
+  for(const [x,y] of [[0,18],[0,120],[-120,0],[120,0],[0,-120]]){
+   mover(x,y);mundo.paso(.02);pasos.push(paso())
+  }
+  const e=juego.leer()
+  return {m:e.mundo.expansion.modulos,pago:antes-e.saldo,guia:mundo.pista().texto,recibido:e.envios.at(-1).recibido,pasos}
  })
  assert.equal(r.m,6,JSON.stringify(r))
  assert.equal(r.pago,1150000)
+ assert.deepEqual(r.pasos,[0,1,2,3,4])
+ assert.ok(r.recibido)
  assert.deepEqual(errores,[])
- console.log('Partida exportada, día 4, seis cultivos y primera ampliación sobre campaña verificados.')
+ console.log('Día 4 · Seis cultivos, pedido de ampliación, despacho en el plazo, apertura real en el muelle y cobro único verificados.')
 }finally{await b.close()}

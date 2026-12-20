@@ -3,6 +3,17 @@ import assert from 'node:assert/strict'
 import {crearCampana} from '../../src/campana/index.js'
 import {pagar,presupuesto,productos,semillas,listo} from '../../src/prologo/pedido.js'
 
+function abrir(ctx){
+ const r=ctx.viveroAccion({tipo:'tiempo',segundos:180})
+ assert.ok(r.ok,r.mensaje)
+ for(const q of ctx.juego.leer().envios.filter(q=>!q.recibido).sort((a,b)=>a.llega-b.llega)){
+  for(let paso=0;paso<4;paso++){
+   const r=ctx.juego.accion('recibirEnvio',{numero:q.numero,paso})
+   assert.ok(r.ok,r.mensaje)
+  }
+ }
+ Object.assign(ctx.datos.compras,ctx.juego.leer().mundo.compras)
+}
 function local(){
  const almacen={dato:null,getItem(){return this.dato},setItem(_,v){this.dato=v}}
  const juego=crearCampana({almacen})
@@ -33,6 +44,8 @@ test('Rama y Clavo · el trío del prólogo deja una entrega única y el saldo c
  assert.equal(ctx.abrir().saldo,s.saldo)
  assert.equal(pagar(ctx,[productos[2]]),'')
  assert.equal(ctx.abrir().saldo,s.saldo-9990)
+ assert.equal(ctx.abrir().vivero.sustrato,10000)
+ abrir(ctx)
  assert.equal(ctx.abrir().vivero.sustrato,20000)
 })
 
@@ -50,6 +63,8 @@ test('Los sobres respetan la progresión del barrio y la entrega de Cata no se d
  assert.equal(ctx.viveroAccion({tipo:'regalo'}).ok,false)
  assert.deepEqual(ctx.abrir().vivero.lotes,recibido)
  assert.equal(pagar(ctx,[sobre]),'')
+ assert.equal(ctx.abrir().vivero.lotes[sobre.id],recibido[sobre.id])
+ abrir(ctx)
  assert.equal(ctx.abrir().vivero.lotes[sobre.id],recibido[sobre.id]*2)
  assert.equal(ctx.abrir().saldo,12000000-sobre.precio)
 })
@@ -58,6 +73,8 @@ test('El pedido de cajón y decoración conserva cada comprobante, sin volver a 
  const ctx=local()
  const compra=productos.slice(3)
  assert.equal(pagar(ctx,compra),'')
+ assert.deepEqual(ctx.abrir().mundo.compras,{})
+ abrir(ctx)
  const s=ctx.abrir()
  assert.deepEqual(s.mundo.compras,{kit:1,cuadro:1,adorno:1})
  assert.equal(s.saldo,12000000-125220-8990-5490)

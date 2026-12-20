@@ -14,11 +14,9 @@ En la campaña encarnas a quien acaba de dejar la oficina. Elige el nombre y la 
 
 ## Ensayo de la cuarta jornada
 
-Para probar los sistemas avanzados desde el mismo HTML, entra en una campaña y termina el correo del notebook. Camina hasta el soporte **Archivo** en el lado del invernadero de la pared que separa las dos salas. Está entre el escritorio y el paso a la tienda. Mantén **H** para orientarte.
+Tras cerrar el correo inicial, mira el notebook y pulsa **E**. En **G · Archivo** elige **Probar el día 4** y **Confirmar carga**. Cuando se recargue el juego, elige **Continuar**. Encontrarás la florería reparada, seis cultivos maduros, dos macetas y el goteo instalado. Puedes probar la primera ampliación y visitar los otros barrios.
 
-Apunta al disquete amarillo **Día 4**. Arrastra hacia abajo, suelta y arrastra hacia arriba para confirmar. Al recargar, elige **Continuar**. El ensayo tiene su propia licencia, la tienda reparada, un cajón con seis cultivos maduros, dos macetas, una lechuga con falta de nitrógeno y el goteo instalado. Puedes contratar la primera ampliación, revisar el correo de la oficina y visitar los otros barrios. Las siguientes obras conservan sus requisitos.
-
-El soporte guarda la campaña previa. Para regresar, baja y luego sube la pestaña inferior **Recuperar copia anterior**. Para conservar archivos independientes, extrae el disco azul hacia arriba y guarda el JSON. Puedes cargarlo bajando el disco rojo, seleccionando el archivo y subiendo el mismo disco para confirmar. Se necesita espacio libre en el almacenamiento local. Usa **Esc** para cancelar una restauración pendiente.
+El ensayo usa su propia licencia. En **Archivo** puedes **Volver a la anterior** para recuperar la campaña previa. **Guardar una copia** descarga un archivo JSON con las sedes y las fotos. Para restaurarlo, usa **Abrir una copia**, revisa la florería y el día y confirma la carga. Deja espacio libre en el almacenamiento del navegador.
 
 ## El último pendiente
 
@@ -27,6 +25,14 @@ El soporte guarda la campaña previa. Para regresar, baja y luego sube la pesta�
 3. Contesta a Cata con **1** o **2**. Puedes seguir comprando mientras hablan. **V** permite escucharla si el navegador ofrece una voz local en español. El notebook conserva los mensajes y los recibos.
 4. Mira el mesón con **E**, camina hasta dejarlo en una posición cómoda y confirma con **E**. Con la llamada resuelta, encontrarás encima el paquete de Cata. Acércate con las manos libres. Arrastra para cortar la cinta, abrir las cuatro solapas, levantar el papel y sacar el regalo. Puedes volver a la caja si te interrumpen.
 
+## Comprar y recibir pedidos
+
+En la web de **Rama y Clavo** elige un artículo y arrastra el modelo para girarlo. **F** alterna entre la vista 3D y la foto. Prueba el zoom, compara dos artículos o mira cómo queda tu planta en una maceta. **C** abre la cesta. Revisa el importe y confirma con **Enter**.
+
+El primer equipo aparece instalado. Los demás pedidos llegan al **muelle de entregas** del salón, junto al taller. Los artículos con distintos plazos llegan en cajas separadas. Mira la caja con las manos libres. Haz cuatro arrastres, soltando entre uno y otro. Baja la cinta, abre la solapa izquierda hacia la izquierda y la derecha hacia la derecha, y levanta el contenido. Se cobra al comprar. Si interrumpes la apertura, los pasos terminados se conservan.
+
+Para **devolver una caja intacta**, arrástrala hacia arriba antes de quitar la cinta. Suelta y arrastra a la izquierda para confirmar la devolución de todo el paquete o hacia abajo para cancelarla.
+
 ## Del primer sobre a la vitrina
 
 Si partiste con discos, toma la caja verde del centro de la repisa superior. Arrastra hacia abajo en una celda para dejar un disco, suelta la caja y humedécelo con el aspersor hasta que se hinche. La celda ya admite una semilla.
@@ -34,7 +40,7 @@ Si partiste con discos, toma la caja verde del centro de la repisa superior. Arr
 1. Busca el saco en la parte baja de la repisa del invernadero. Tira del hilo con clic y arrastre. Toma el saco, apunta a una celda y mantén el clic para verter. La tierra que cae queda en el recipiente.
 2. Devuelve el saco con **Q**. Arrastra la palma por el montículo. Toma un sobre de la repisa y mantén el clic sobre la mezcla nivelada para sembrar. Comienza con lechuga si quieres ver los primeros cambios pronto.
 3. Guarda el sobre. Toma el aspersor y riega apuntando a la celda. La regadera parte vacía. Para cargarla, mantén el clic sobre el lavadero. Puedes leer la humedad y el tiempo que falta mirando la planta.
-4. Compra el kit de cajón en el notebook. Usa el martillo del escritorio para montar el cajón en seis pasos. Sigue la indicación de cada pieza y levanta el dedo entre pasadas. La mezcla del kit sirve para los seis sectores. Llena y alisa uno.
+4. Compra el kit de cajón en el notebook y abre el envío en el muelle. Usa el martillo del escritorio para montar el cajón en seis pasos. Sigue la indicación de cada pieza y levanta el dedo entre pasadas. La mezcla del kit sirve para los seis sectores. Llena y alisa uno.
 5. Con la pala, rodea y levanta el cepellón de la bandeja. Apunta al sector preparado y mantenlo hasta asentar el brote. Tras el establecimiento, repite el gesto para enmacetar. El ejemplar conserva su identidad. Si aparecen insectos, deja la herramienta y revisa las hojas con un arrastre.
 6. Apunta a la planta sana y arraigada, pulsa **T**, ajusta el precio con la rueda y arrastra de lado para anudar la etiqueta. Lleva la maceta a una vitrina, isla o repisa del salón. Puedes comparar precios, demanda y retiros pasando las hojas de la libreta del mostrador.
 
@@ -42,10 +48,11 @@ Si partiste con discos, toma la caja verde del centro de la repisa superior. Arr
 
 Los útiles están en el taller junto a la puerta que comunica las dos salas. Mira el cartel de la fachada para saber qué te falta. Puedes alternar las obras con el cultivo.
 
-- Barre las tres zonas, arrastra los montones al recogedor y reúne los trozos de greda. Lleva las dos bolsas a los compartimentos de hojas y restos del contenedor en la vereda.
+- Barre las tres zonas, arrastra los montones al recogedor y reúne los trozos de greda. Lleva las dos bolsas a los compartimentos de hojas y restos del **basurero interior, al fondo del invernadero**.
+- Puedes pedir una **compostera** en el notebook. Vacía hacia abajo la bolsa de hojas o los restos de cosecha. Gira la manivela con una pasada lateral, espera que madure la mezcla y tira hacia abajo para recoger 3 L de compost. La greda va al basurero.
 - Usa la llave para retirar los tablones y ajustar vidrios, vitrinas y caja. Con la plumilla rocía y limpia cada paño por dentro y desde la vereda.
 - Carga el rodillo en uno de los seis tarros. Con la rueda elige mate, satinado, rayas o ramas. Pinta ambas paredes. Cada superficie conserva por separado las áreas cubiertas y se completa al 98 %. Una repintada voluntaria de una pared terminada cuesta $1.900.
-- En Decoración del notebook puedes comprar el cuadro botánico y la repisa con jarrón. Recógelos en el taller y arrástralos hacia abajo para encajar el gancho. Tras la primera venta puedes colgar una lámina de Miga de Monte, de raíces o drenaje. Recibirás una sola muestra de 10 L.
+- Compra el cuadro botánico o el jarrón en el notebook. Abre el envío, toma la pieza en el taller, busca un espacio libre en el piso del salón y arrastra hacia abajo para desplegar el soporte. Tras la primera venta puedes exhibir una lámina de Miga de Monte. Recibirás una sola muestra de 10 L.
 - Deja libre la ruta desde la entrada hasta la caja. Con al menos una planta apta y etiquetada, gira de lado el letrero del ventanal para inaugurar.
 
 ## Conversar y cobrar
@@ -60,22 +67,22 @@ Si reservas una especie concreta, se aparta un anticipo del 25 % sobre la refere
 
 ## Cultivar después de la primera venta
 
-En la pared junto al delantal, pasa las páginas de *Lo que creció aquí* con la rueda o un arrastre lateral. La primera hoja lleva la guía, la segunda lleva los hitos de la tienda y las siguientes guardan observaciones de las especies descubiertas. **E** alterna entre la muestra completa, el corte de las raíces y las fotos disponibles. Al ver las raíces de una especie de Cata, la página de la izquierda muestra su ejercicio. Los seis se pueden hacer en cualquier orden. Para buscar por especie, luz, uso o síntoma, apunta al libro, pulsa **B**, escribe y recorre las coincidencias con la rueda. Pulsa **Enter** para quedarte en la página.
+Al abrir el regalo de Cata aparecen dos libros sobre el escritorio. Míralos y pulsa **E** para leerlos. También puedes abrir el **Herbario** con **B** y la **Guía de bolsillo** con **N**. Si miras una planta o llevas un sobre, el herbario busca su ficha. Dentro del libro, **B** abre el buscador. Revisa el modelo, las raíces, los ejercicios, el diario y el álbum. **Esc** o **Q** cierra el libro.
 
-- **Fotos del cultivo**. Con las manos libres, mira una planta, pulsa **F**, ajusta el aumento con la rueda y arrastra hacia abajo para disparar. Cierra la cámara con **F** o **Q**. La página del libro queda abierta en el ejemplar. Las dos últimas fotos de esa planta se comparan con día, etapa, agua y avisos. El álbum compartido tiene espacio para hasta 20 fotos y 280.000 caracteres de imagen comprimida. Al llenarse se retiran las más antiguas. El disquete azul incluye las fotos.
-- **Componer un cuenco**. Elige con la rueda la Pliegue de 1,5 L en el muestrario. Prepara tierra y coloca una roseta. Lleva otra con la pala y arrastra hacia abajo sobre la primera. Necesitan rangos compatibles de luz, riego y espacio. Viajan y se venden juntas con una sola etiqueta. Para separarlas, apunta a una de las rosetas, levántala con la pala y pásala a tierra preparada. Sepáralas antes de cosechar.
+- **Fotos del cultivo**. Con las manos libres, mira una planta, pulsa **F**, ajusta el aumento con la rueda y arrastra hacia abajo para disparar. Cierra la cámara con **F** o **Q**. Pulsa **B** para abrir el álbum en ese ejemplar. Las dos últimas fotos de esa planta se comparan con día, etapa, agua y avisos. El álbum compartido tiene espacio para hasta 20 fotos y 280.000 caracteres de imagen comprimida. Al llenarse se retiran las más antiguas. La copia del notebook incluye las fotos.
+- **Componer un cuenco**. Encarga una Pliegue de 1,5 L en el notebook y abre el paquete. Prepara tierra y coloca una roseta. Lleva otra con la pala y arrastra hacia abajo sobre la primera. Necesitan rangos compatibles de luz, riego y espacio. Viajan y se venden juntas con una sola etiqueta. Para separarlas, apunta a una de las rosetas, levántala con la pala y pásala a tierra preparada. Sepáralas antes de cosechar.
 - **Devoluciones**. Si compraste un sobre y sigue cerrado, tómalo de la repisa del fondo y arrástralo hacia abajo frente al buzón verde en la vereda. Rama y Clavo devuelve el importe pagado. Al sembrar se usan primero las unidades sueltas o de regalo. No se reembolsan los regalos ni los sobres abiertos. Se requiere un comprobante de compra de esta versión.
 
-- **Cuidados**. Toma la sonda y deslízala hacia abajo sobre la planta. Revisa agua, nutrientes, acidez y aireación antes de elegir un frasco. Aplica N, P, K o micronutrientes con un arrastre y usa la horquilla para remover la mezcla. El goteo se instala y se abre girando la rueda roja. Cuesta $89.990 una sola vez por local.
+- **Cuidados**. Compra y recibe el carro de cuidados para disponer del equipo de nutrición y aislamiento. Toma la sonda y deslízala hacia abajo sobre la planta. Revisa agua, nutrientes, acidez y aireación antes de elegir un frasco. Aplica N, P, K o micronutrientes con un arrastre y usa la horquilla para remover la mezcla. Encarga la máquina de goteo por $89.990 por local. Tras recibirla, gira la rueda roja para abrir el circuito.
 - **Aislamiento**. Hay un tagete de rescate para practicar. Diagnostica con la sonda, baja el aro, pasa el rociador violeta sobre el oídio y lávalo en la pileta azul. Haz dos revisiones con la sonda, sube el aro y prepara una maceta para la planta. La rueda cambia el alcance del tratamiento.
-- **Luz**. Toma el fotómetro o una lámpara de la pared. Apunta al cajón y baja el cable para colgarla. La rueda sobre el cuerpo cambia la potencia, sobre la polea cambia la altura y sobre el reloj fija el inicio. Arrastra el reloj de lado para ajustar la duración. Tira de la polea hacia arriba para desmontar. El medidor permite comparar la luz del último día con la prevista.
-- **Más espacio de cultivo**. En el muestrario, usa la rueda para cambiar tamaño de maceta y baja la pieza para comprarla. Con la huincha marca una esquina sobre el piso, camina y fija la otra con **E**. Ajusta el giro con **R** y **E**. Confirma el encargo con un arrastre y monta el bancal en seis pasos con el martillo. Para crecer desde un bancal existente, vacíalo y rodea su superficie con el nuevo trazado.
-- **Cosecha**. Para producir tomates usa una cama profunda o la línea Patio. Gira y tira de cada fruto. Para papas en el cajón instala el collar, cubre la base con 24 L de mezcla, abre la tierra con la pala y extrae cada tubérculo. Las hojas y espigas se cortan. Los hijuelos y esquejes vuelven a la repisa de propagación.
-- **Pedido de la feria**. Tras vender una planta viva, monta el módulo lavable y la balanza en el extremo del mostrador. Toma el canasto del mesón negro, lava los alimentos, pésalos y cierra el lote. En la caja contesta a Rosa con **1**, **2** o **3** para aceptar, negociar o rechazar. Retira la boleta para cobrar.
+- **Luz**. Pide el fotómetro y las lámparas en Iluminación. Tras recibirlos, busca el estuche en el banco de trabajo. Apunta al cajón y baja el cable para colgarla. La rueda sobre el cuerpo cambia la potencia, sobre la polea cambia la altura y sobre el reloj fija el inicio. Arrastra el reloj de lado para ajustar la duración. Tira de la polea hacia arriba para desmontar. El medidor permite comparar la luz del último día con la prevista.
+- **Más espacio de cultivo**. Con la huincha marca una esquina sobre el piso, camina y fija la otra con **E**. Ajusta el giro con **R** y **E**. Arrastra de lado para guardar el trazado. Compra el bancal en Obras del notebook. Abre la caja, vuelve a la huincha, ubica el kit, arrastra de lado y monta el bancal en seis pasos con el martillo. Para crecer desde un bancal existente, vacíalo y rodea su superficie con el nuevo trazado.
+- **Cosecha**. Para producir tomates usa una cama profunda o la línea Patio. Gira y tira de cada fruto. Para cosechar **papas** en el cajón, encaja el collar hacia abajo y cubre la base con 24 L de mezcla. El primer collar viene con el kit. Cuando maduren los tubérculos, arrastra la pala primero de lado y luego hacia abajo. **Suelta la pala con Q**. Apunta a una papa descubierta y arrástrala hacia arriba con la mano. Repite con las otras dos. Las hojas y espigas se cortan. Los hijuelos y esquejes vuelven a la repisa de propagación.
+- **Pedido de la feria**. Tras vender una planta viva, pide el módulo lavable y la balanza en Cosecha. Abre el envío y monta ambas piezas en el extremo del mostrador. Toma el canasto del mesón negro, lava los alimentos, pésalos y cierra el lote. En la caja contesta a Rosa con **1**, **2** o **3** para aceptar, negociar o rechazar. Retira la boleta para cobrar.
 
 ## Crecer y cambiar de barrio
 
-Apunta al plano del muro del fondo. Mide con un arrastre a la derecha y baja la palanca para contratar. Arrástrala hacia arriba para cancelar. Hay muestras de vidrio y cuerdas para dar sombra en los costados. Las obras amplían el invernadero de 115,20 a 207,36 m² y el edificio a 288 m².
+En **Obras** del notebook puedes encargar ampliaciones, vidrios y sombra retráctil por tramo. Abre los envíos en el muelle. La nueva superficie se incorpora al recibir la obra. Las cuatro ampliaciones llevan el invernadero de 115,20 a 207,36 m² y el edificio a 288 m².
 
 | Obra | Requisito | Precio |
 | --- | --- | ---: |
@@ -84,11 +91,18 @@ Apunta al plano del muro del fondo. Mide con un arrastre a la derecha y baja la 
 | Tercera | Varias macetas en un pedido y aislamiento completado | $1.850.000 |
 | Cuarta | Ventas en seis subgrupos y riego instalado | $2.350.000 |
 
-Con tres jornadas distintas cerradas con margen positivo y el goteo instalado puedes arrendar **La Placita**, junto a la feria, o **Pasaje Claro**, con balcones y encargos para poco espacio. Cierra el local y busca las llaves al extremo de la vereda. Baja la llave y firma hacia la derecha para dejar un depósito de $2.500.000 por local nuevo. En los viajes siguientes solo baja la llave. Puedes llevar una planta sana en maceta si hay espacio compatible.
+Mantén **H** para orientarte en cada sede. **Segunda Hoja** tiene el salón de barrio original. **La Placita** tiene el mostrador girado, una alcoba de frutería y pedidos de varias unidades. En **Pasaje Claro** el frente de 6,40 m se abre en dos alas. Allí buscan regalos y plantas de balcón.
 
-La libreta a la derecha del llavero indica qué falta para cada arriendo. Arrastra de lado para leer el parte de la última ausencia con el agua de goteo, los trasplantes pendientes, las flores, la salud y los retiros.
+1. Cierra tres jornadas distintas con margen positivo. En el notebook, abre **L · Locales** y revisa los requisitos del destino. Para arrendar necesitas goteo instalado o dejar encargado el cuidado.
+2. En **Mi ausencia** elige **Cerrar**, **Pedir riego** sin costo o **Delegar ventas**. En esta última opción indica el descuento máximo (0, 5 o 10 %) y cuántas macetas libres deben quedar (0, 1 o 2). Pulsa **Guardar instrucciones**.
+3. Cierra el local. En **Viajes e informe**, elige otra sede. Con las flechas puedes elegir una maceta sana con precio si hay espacio compatible al llegar. Revisa y confirma el viaje. Se descuenta un único depósito de $2.500.000 por local nuevo. Volver es gratis.
+4. Al regresar, revisa el informe de la sede. La autorización termina al volver. El saldo, la experiencia y los libros son compartidos. Los muebles, equipos, encargos y envíos se conservan por local.
 
-El dinero, la experiencia y el libro viajan contigo. Cada local conserva los encargos, muebles, plantas y equipos. Los cultivos de las otras sedes siguen su ciclo protegido. Las visitas esperan a la próxima apertura. Junto al llavero puede aparecer una carta de tu antigua oficina. Sube la solapa y desliza a la derecha para aceptar el pedido, a la izquierda para invitarles a elegir o hacia abajo para dejar la respuesta para mañana.
+Si delegas, deja macetas sanas etiquetadas en vitrina. Tu vecina riega y atiende de 8 a 20 h mientras juegas en otro barrio. Cada 90 segundos puede llegar una visita, hasta agotar el cupo diario. Respeta los retiros pendientes, el mínimo de macetas y el margen. Cobra un **8 %** solo por cada venta conseguida. El ejemplar vendido sale de la vitrina. Fuera de sesión se detienen las ventas.
+
+En **Locales → Balance**, revisa los ingresos y comisiones en **Caja**. Puedes ajustar cuánto dinero prevés para operación y obras. **Cultivos** compara tiempo, costo, precio, margen e interés de seis especies. **Obras** detalla inversiones y depósitos y la parte cubierta con el margen acumulado.
+
+Busca la carta de tu antigua oficina en el atril del muelle de entregas. Sube la solapa y desliza a la derecha para aceptar el pedido, a la izquierda para invitarles a elegir o hacia abajo para dejar la respuesta para mañana.
 
 Si te quedas sin fondos para seguir cultivando, busca el buzón de Cata junto a la entrada. Desliza a la derecha para pedir un paquete de emergencia y hacia arriba para sacarlo.
 
@@ -105,6 +119,9 @@ Si te quedas sin fondos para seguir cultivando, busca el buzón de Cata junto a 
 | Clic derecho | Examinar la pieza que llevas en la mano |
 | Rueda | Acercar, elegir acabado, recorrer sobres o ajustar la etiqueta según la tarea |
 | Espacio o Insert | Fijar o soltar la mano. Las flechas permiten dirigir el gesto |
+| B y N | Abrir el herbario y la guía de bolsillo tras el regalo de Cata |
+| G y L | Abrir Archivo y Locales dentro del notebook |
+| F | Cámara de cultivo en el mundo o cambio de vista en la tienda del notebook |
 | H | Mantener para ver la guía y el plano |
 | Esc o P | Salir de una interacción o pausar |
 

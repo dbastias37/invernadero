@@ -1,3 +1,5 @@
+import {activarDelegacion,balanceCampana} from './delegacion.js'
+import {encargar,devolverEnvio,retirar as recibirEnvio,compostar} from '../proveedor/motor.js'
 import {actualizarSellos,devolver} from '../auxilio/devolver.js'
 import {observar,fotografiar,jpegValido} from './herbario.js'
 import {recibirCarta} from '../barrios/carta.js'
@@ -62,7 +64,7 @@ function publicar(e){
  const {id,nombre,fuente,cliente,dia,abierta,restaurada,ventas,pedidos}=e.campana
  return congelar(structuredClone({id,nombre,fuente,cliente,dia,abierta,restaurada,stock:existencias(e),ventas,vivero:e.vivero,
   mundo:e.campana.mundo,mercado:e.campana.mercado,fisica:e.campana.fisica,ausente:e.campana.ausente,
-  sede:sedeActual(e),hitos:hitos(e),herbario:e.herbario,album:e.album,saldo:e.logistica.disponibleCLP,revision:e.revision,
+  tiempo:e.reloj.cultivoSeg,envios:e.campana.envios||[],balance:balanceCampana(e),sede:sedeActual(e),hitos:hitos(e),herbario:e.herbario,album:e.album,saldo:e.logistica.disponibleCLP,revision:e.revision,
   pedidos:pedidos.map(({ciclo,...resto})=>({...resto,etapa:ciclo?.cultivo.plantas[ciclo.id]?.fase??null}))}))
 }
 function actuar(ctx,tipo,datos){
@@ -73,6 +75,11 @@ function actuar(ctx,tipo,datos){
  const retirar=()=>{a.pedidos=a.pedidos.filter(p=>p!==pedido)}
  if(tipo==='nueva')return 'Bienvenido a '+a.nombre+'.'
  if(tipo==='fotografiar')return fotografiar(e,datos)
+ if(tipo==='delegar')return activarDelegacion(ctx,datos)
+ if(tipo==='encargarInsumos')return encargar(ctx,datos,publicar(e))
+ if(tipo==='devolverEnvio')return devolverEnvio(ctx,datos)
+ if(tipo==='recibirEnvio')return recibirEnvio(ctx,datos)
+ if(tipo==='compostar')return compostar(ctx,datos)
  if(tipo==='carta')return recibirCarta(ctx,datos)
  if(tipo==='viajar')return viajar(ctx,datos)
  if(tipo==='devolverSobre')return devolver(ctx,datos)

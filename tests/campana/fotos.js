@@ -40,28 +40,46 @@ try{
   const cerca=camera.zoom
   foto(112)
   mundo.tecla('KeyQ',{});draw(.02)
-  Object.assign(ctrl.player,{x:10.68,z:1.05,bob:0,side:0})
-  ctx.mirar(10.68,1.55,.166);draw(.02)
+  Object.assign(ctrl.player,{x:10.47,z:1.44,bob:0,side:0})
+  const libro=lab.objects.get('escritorio').node.localToWorld(new lab.T.Vector3(.12,.803,-.656))
+  ctx.mirar(libro.x,libro.y,libro.z);draw(.02)
   return {base,cerca,fin:camera.zoom,pasos,libro:mundo.pista().texto}
  })
  console.log(r)
  assert.equal(r.pasos[2],0);assert.equal(r.pasos[4],1);assert.equal(r.pasos[6],2)
  assert.ok(r.cerca>r.base&&r.fin===1)
- assert.match(r.libro,/Lechuga/)
- await p.evaluate(async()=>{await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));lab.draw()})
+ assert.match(r.libro,/Lo que creció aquí/)
+ await p.keyboard.press('e')
+ const libro=p.locator('#libroBotanico')
+ await libro.waitFor()
+ const imagenes=libro.locator('img')
+ assert.equal(await imagenes.count(),2)
+ await imagenes.evaluateAll(lista=>Promise.all(lista.map(i=>i.decode())))
+ assert.match(await libro.innerText(),/Lechuga/)
  if(process.env.CAPTURAS)await p.screenshot({path:'dist/fotos.jpg',quality:94})
- const indice=await p.evaluate(()=>{
-  const {mundo}=lab
-  mundo.tecla('KeyB',{})
-  for(const key of 'tomáte')mundo.tecla('Key'+key.toUpperCase(),{key})
-  mundo.tecla('Enter',{})
-  lab.draw()
-  const nombre=mundo.pista().texto
-  mundo.tecla('KeyE',{})
-  lab.draw()
-  return nombre
+ await p.keyboard.press('b')
+ const buscar=libro.locator('input')
+ await buscar.fill('tomáte')
+ await p.keyboard.press('Enter')
+ await libro.locator('canvas.impresa').waitFor()
+ assert.match(await libro.locator('.lb-derecha h3').innerText(),/Tomate/)
+ await p.keyboard.press('e')
+ assert.equal(await libro.locator('.raiz').getAttribute('aria-pressed'),'true')
+ await p.keyboard.press('Escape')
+ await libro.waitFor({state:'detached'})
+ await p.evaluate(()=>{
+  const {ctrl,mundo,vivero,draw}=lab,{ctx}=mundo
+  const {x,y,z}=vivero.posicion('sector-3')
+  Object.assign(ctrl.player,{x,z:z+.84,bob:0,side:0})
+  ctx.mirar(x,y+.09,z);draw(.02)
+  ctx.equipar('prueba')
  })
- assert.match(indice,/Tomate/)
+ await p.keyboard.press('n')
+ await libro.waitFor()
+ assert.match(await libro.locator('.lb-derecha h3').innerText(),/Lechuga/)
+ await p.keyboard.press('Escape')
+ assert.equal(await p.evaluate(()=>lab.mundo.ctx.util),'prueba')
+ await p.evaluate(()=>lab.mundo.ctx.equipar(null))
  const correo=await p.evaluate(()=>{
   const {juego,ctrl,scene,T,objects,mundo}=lab,{ctx}=mundo
   const saldo=juego.leer().saldo

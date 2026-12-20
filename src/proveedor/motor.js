@@ -1,0 +1,124 @@
+import {exigir,asiento,disponible} from '../logistica/base.js'
+import {listado,plazo,pendiente} from '../prologo/ofertas.js'
+import {productos,discos,semillas,presupuesto,disponible as seVende} from '../prologo/pedido.js'
+import {porClave,peso} from '../vivero/catalogo.js'
+import {macetas} from '../bancales/catalogo.js'
+import {recibirEquipo as instalar} from '../expansion/tienda.js'
+import {recibirEquipo as cosechar} from '../cosechas/tienda.js'
+
+const base=[...productos,discos]
+const muelle='Muelle de entregas · Salón junto al taller'
+export function encargar(ctx,{lineas,revision},vista){
+ const {e}=ctx,a=e.campana,m=a.mundo
+ exigir(a.fisica&&m?.compras&&revision===e.revision&&Array.isArray(lineas)&&lineas.length>0&&lineas.length<=8,'PEDIDO','Revisa la cesta y vuelve a confirmar.')
+ const extras=listado(vista),opciones=[...base,...extras],elegidos=new Set()
+ const pedido=lineas.map(({id,precio,clave,variante})=>{
+  let p=clave?semillas(vista,clave,{[clave]:variante}).find(q=>q.id===id):opciones.find(q=>q.id===id)
+  if(id==='kit'&&e.vivero.medio?.martillo)p={...p,precio:p.precio-8990}
+  exigir(p&&p.precio===precio&&Number.isSafeInteger(precio)&&precio>0&&!p.bloqueada&&seVende(p,m.compras),'PRECIO',p?.razon||'Revisa la disponibilidad y el precio de cada artículo.')
+  if(!clave&&id!=='discos'&&id!=='tierra'){
+   exigir(!elegidos.has(id)&&!pendiente(vista,id),'DUPLICADO','Ya hay un pedido para '+p.nombre+'.')
+   if(id.startsWith('techo.'))exigir(![...elegidos].some(k=>k.startsWith('techo.')&&k.split('.').at(-1)===id.split('.').at(-1)),'TECHO','Elige un vidrio por tramo.')
+   elegidos.add(id)
+  }
+  return p
+ })
+ exigir(!(elegidos.has('maceta.cacao.9u')&&[...elegidos].some(k=>k.startsWith('maceta.cacao-'))),'DUPLICADO','Elige una maceta Cacao o el juego completo.')
+ const {costo,reserva}=presupuesto(m.compras,pedido)
+ exigir(costo+reserva<=disponible(e.logistica),'FONDOS','Falta saldo para la cesta y los insumos iniciales.')
+ const envios=a.envios??=[],agrupados=new Map()
+ const apertura=!e.vivero.regalo
+ for(const [i,p] of pedido.entries()){
+  const {id,nombre,precio,clave,variante}=p,numero=ctx.c.opId+'-'+i
+  asiento({...ctx,c:{opId:numero}},clave?'vivero.comprar':'proveedor',-precio,clave||id)
+  const donde=clave?'Repisa de semillas del fondo':p.donde
+  const item={id,nombre,precio,donde,clave,variante,numero}
+  if(apertura&&['meson','bandeja','tierra','discos'].includes(id)&&!m.compras[id]){
+   m.compras[id]=1
+   const nota=m.prologo??={}
+   ;(nota.recibos??=[]).unshift({nombre,precio,donde,dia:a.dia})
+   continue
+  }
+  const seg=plazo(p)
+  if(!agrupados.has(seg)){
+   const q={numero,dia:a.dia,llega:e.reloj.cultivoSeg+seg,paso:0,items:[]}
+   agrupados.set(seg,q);envios.push(q)
+  }
+  agrupados.get(seg).items.push(item)
+ }
+ a.envios=envios.filter(q=>!q.recibido||envios.indexOf(q)>=envios.length-32)
+ const primero=Math.min(...agrupados.keys())
+ return !agrupados.size?'Pedido inicial instalado.':primero?muelle+' · Próxima entrega en '+primero/60+' min.':muelle+' · Tienes un paquete listo.'
+}
+function colocar(e,p){
+ const {id,clave,numero}=p,a=e.campana,m=a.mundo,c=m.compras,s=e.vivero
+ if(clave){
+  const f=porClave.get(clave)
+  s.lotes[id]=(s.lotes[id]||0)+f.unidades
+  s.sellos??={};(s.sellos[id]??=[]).push(numero)
+ }else if(id==='maceta.cacao.9u'){
+  for(const x of macetas)if(x.tipo==='cacao')c['maceta.'+x.id]=1
+  c[id]=1
+ }else if(id==='bancal.medida'){
+  exigir(m.trazado,'PLANO','No se encontró el trazado del bancal.')
+  m.trazado.entregado=true
+  s.kitPagado={...m.trazado,precio:p.precio}
+ }else if(id.startsWith('maceta.')||id==='compostera'||base.some(q=>q.id===id)){
+  if(id==='tierra'&&c.tierra)s.sustrato+=10000
+  c[id]=(c[id]||0)+1
+ }else if(['collar','lavable','balanza'].includes(id))cosechar(e,id)
+ else instalar(e,id)
+}
+export const siguiente=(envios,tiempo)=>envios?.filter(q=>!q.recibido&&q.llega<=tiempo).sort((a,b)=>a.llega-b.llega)[0]
+export function retirar(ctx,{numero,paso}){
+ const {e}=ctx
+ const q=siguiente(e.campana.envios,e.reloj.cultivoSeg)
+ exigir(q&&numero===q.numero&&q.paso===paso,'ENTREGA','El paquete cambió. Revisa la etiqueta.')
+ if(++q.paso===4){
+  for(const p of q.items)colocar(e,p)
+  q.recibido=true
+  e.vivero.revision++
+  return 'Recibido · '+q.items.map(p=>p.nombre+' · '+p.donde).join(' / ')
+ }
+ return ['','Cinta retirada. Abre la solapa izquierda.','Abre la solapa derecha.','Levanta el contenido de la caja.'][q.paso]
+}
+export function devolverEnvio(ctx,{numero}){
+ const {e}=ctx,q=siguiente(e.campana.envios,e.reloj.cultivoSeg)
+ exigir(q&&q.numero===numero&&q.paso===0&&q.items.length,'SELLO','Solo se devuelve la caja del muelle con la cinta intacta.')
+ let total=0
+ for(const [i,p] of q.items.entries()){
+  const pago=e.logistica.caja.find(x=>x.opId===p.numero)
+  exigir(pago&&pago.sede===e.sede&&pago.referencia===(p.clave||p.id)&&pago.montoCLP===-p.precio&&p.precio>0&&
+   pago.concepto===(p.clave?'vivero.comprar':'proveedor')&&
+   !e.logistica.caja.some(x=>x.concepto==='devolucion.proveedor'&&x.referencia===p.numero),
+   'SELLO','No queda un pago por devolver.')
+  asiento({...ctx,c:{opId:ctx.c.opId+'-'+i}},'devolucion.proveedor',p.precio,p.numero)
+  total+=p.precio
+ }
+ q.recibido=q.devuelto=true
+ return 'Rama y Clavo · Paquete devuelto · Reintegro de '+peso(total)
+}
+export function compostar(ctx,{paso,hojas}){
+ const {e}=ctx,s=e.vivero,c=s.compost??={paso:0}
+ exigir(e.campana.mundo?.compras?.compostera&&c.paso===paso,'COMPOST','Revisa el estado de la compostera.')
+ const mensajes=['Gira la manivela para airear la mezcla.','Deja reposar la mezcla tres minutos.','Recogiste 3 L de compost para el saco de sustrato.']
+ if(paso===0){
+  if(hojas){
+   const d=e.campana.mundo.obras
+   exigir(d?.avance&&!d.avance.bolsa0,'COMPOST','La bolsa ya se vació.')
+   d.avance.bolsa0=1
+  }else{
+  exigir(s.restosOrganicos>0,'COMPOST','Usa restos vegetales de una cosecha o la bolsa de hojas.')
+  s.restosOrganicos--
+  }
+ }else if(paso===1)c.lista=e.reloj.cultivoSeg+180
+ else{
+  exigir(e.reloj.cultivoSeg>=c.lista,'COMPOST','El compost aún no está maduro.')
+  s.sustrato+=3000
+  const compras=e.campana.mundo.compras
+  if(!compras.tierra){compras.tierra=1;s.sustrato=Math.max(0,s.sustrato-10000)}
+  delete c.lista
+ }
+ c.paso=(paso+1)%3;s.revision++
+ return mensajes[paso]
+}

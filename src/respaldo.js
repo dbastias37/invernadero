@@ -186,58 +186,6 @@ export function restaurarRespaldo(almacen,texto,vista,prefs,objetos){
  }
 }
 
-const x=8.565,y=1.55,z=3.1
-function soporte({T,scene}){
- const g=new T.Group()
- g.name='Archivo de la florería'
- scene.add(g);g.position.set(x,y,z);g.rotation.y=Math.PI/2
- const cubo=(p,color,a,b,c,w,h,d)=>{
-  const o=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color,roughness:.71}))
-  o.position.set(a,b,c);p.add(o);return o
- }
- function letrero(p,texto,a,b,c,w,h,tono='#ffeac6'){
-  const canvas=document.createElement('canvas')
-  canvas.width=512;canvas.height=Math.round(512*h/w)
-  const r=canvas.getContext('2d')
-  r.textAlign='center';r.textBaseline='middle';r.fillStyle=tono
-  r.font='bold '+Math.round(canvas.height*.76)+'px Arial'
-  r.fillText(texto,256,canvas.height*.53,498)
-  const map=new T.CanvasTexture(canvas)
-  map.colorSpace=T.SRGBColorSpace
-  const o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,transparent:true}))
-  o.position.set(a,b,c);p.add(o)
- }
- cubo(g,0x214c42,0,0,-.055,.73,.55,.098)
- for(const u of [-1,1])cubo(g,0xb9905d,0,u*.26,-.005,.75,.027,.137)
- letrero(g,'ARCHIVO   /   PARTIDA',0,.2,0,.57,.064)
- cubo(g,0x173c36,0,-.116,.033,.67,.063,.087)
- cubo(g,0x325451,0,-.197,.007,.66,.068,.038)
- letrero(g,'Recuperar copia anterior',0,-.197,.027,.55,.047)
- // El tercer disquete es una partida local preconfigurada para probar
- // el cultivo avanzado. Usa el mismo proceso de recuperación que una copia.
- cubo(g,0x183e37,.52,0,-.054,.315,.416,.097)
- cubo(g,0xf5b83f,.52,.025,.011,.254,.249,.037)
- cubo(g,0x47534a,.52,.088,.034,.168,.08,.013)
- cubo(g,0xb6bcb3,.505,.088,.043,.105,.08,.013)
- cubo(g,0xfff5d8,.52,-.039,.033,.224,.093,.012)
- letrero(g,'DÍA 4',.52,-.04,.041,.159,.067,'#5d351b')
- letrero(g,'ENSAYO',.52,-.151,.012,.248,.052)
- const discos=[]
- for(const signo of [-1,1]){
-  const d=new T.Group()
-  d.position.set(signo*.161,.021,.029)
-  g.add(d);discos.push(d)
-  cubo(d,signo<0?0x468f90:0xae5c3a,0,0,0,.228,.231,.033)
-  cubo(d,0x20373e,0,.073,.017,.17,.083,.004)
-  cubo(d,0xb3b5ad,-.02,.073,.021,.119,.083,.005)
-  cubo(d,0x213137,.009,.075,.025,.027,.06,.004)
-  cubo(d,0xf0e8ce,0,-.038,.019,.198,.101,.006)
-  cubo(d,0xcc9b4d,0,-.074,.023,.186,.009,.003)
-  letrero(d,signo<0?'EXPORTAR':'IMPORTAR',0,-.028,.024,.187,.039,'#173b3b')
- }
- return {g,discos}
-}
-
 function descargar(texto){
  const url=URL.createObjectURL(new Blob([texto],{type:'application/json'}))
  const a=document.createElement('a')
@@ -246,53 +194,9 @@ function descargar(texto){
  try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 }
 
-export function crearRespaldo(ctx){
- let modelo,pendiente,activo=false,progreso=0,hecho=false,cargando=false,serie=0
- function iniciar(){
-  modelo??=soporte(ctx)
-  modelo.g.visible=activo=true
-  pendiente=null
- }
- function soltar(){
-  progreso=0;hecho=false
-  if(modelo)for(const d of modelo.discos)d.position.y=.021
- }
- function salir(){
-  serie++;activo=false;cargando=false;pendiente=null
-  if(modelo)modelo.g.visible=false
-  soltar()
- }
- function fallo(err){
-  ctx.avisar(errorVisible(err));ctx.sonido('error')
- }
- function preparar(texto,k){
-  const {estado:{campana:a}}=validarRespaldo(texto,ctx.objects)
-  pendiente={texto,k,nombre:a.nombre,dia:a.dia,vence:performance.now()+60000}
-  ctx.avisar('Copia de '+a.nombre+' · Día '+a.dia+' · Arrastra hacia arriba para confirmar o Esc para cancelar.')
- }
- function elegir(){
-  const n=++serie
-  const input=document.createElement('input')
-  input.type='file';input.accept='.json,application/json'
-  input.hidden=true;document.body.append(input)
-  cargando=true
-  ctx.modal(true)
-  function terminar(){
-   input.remove()
-   if(serie!==n||!activo)return false
-   cargando=false;ctx.modal(false);return true
-  }
-  input.oncancel=()=>{if(terminar())ctx.avisar('Importación cancelada.')}
-  input.onchange=async()=>{
-   try{
-    const f=input.files?.[0]
-    exigir(f&&f.size>0&&f.size<=maxBytes)
-    const texto=await f.text()
-    if(terminar())try{preparar(texto,1)}catch(err){fallo(err)}
-   }catch(err){if(terminar())fallo(err)}
-  }
-  try{input.click()}catch(err){terminar();throw err}
- }
+
+export function archivoLocal(ctx,avisar){
+ let pendiente
  function guardar(){
   ctx.guardar()
   exigir(ctx.juego.persistente,sinEspacio)
@@ -302,56 +206,45 @@ export function crearRespaldo(ctx){
   ctx.ctrl.guardarDistribucion()
   return vista
  }
- function ejecutar(k,confirmar){
+ function preparar(texto){
+  const {estado:{campana:a}}=validarRespaldo(texto,ctx.objects)
+  pendiente={texto,nombre:a.nombre,dia:a.dia}
+  avisar('Confirma la carga para continuar con otra partida.')
+ }
+ function elegir(){
+  const input=document.createElement('input')
+  input.type='file';input.accept='.json,application/json'
+  input.hidden=true;document.body.append(input)
+  input.oncancel=()=>input.remove()
+  input.onchange=async()=>{
+   try{
+    const f=input.files?.[0]
+    exigir(f&&f.size>0&&f.size<=maxBytes)
+    preparar(await f.text())
+   }catch(err){avisar(errorVisible(err))}finally{input.remove()}
+  }
+  input.click()
+ }
+ function usar(op){
   try{
-   if(confirmar){
+   if(op==='confirmar'&&pendiente){
     const vista=guardar()
     restaurarRespaldo(localStorage,pendiente.texto,vista,ctx.prefs,ctx.objects)
-    pendiente=null;cargando=true
-    ctx.avisar('Copia restaurada. Elige Continuar en la portada.')
+    pendiente=null
     location.reload()
-   }else if(k===0){
+   }else if(op==='cancelar'){pendiente=null;avisar('Conservas la partida actual.')}
+   else if(op==='exportar'){
     const vista=guardar()
     descargar(exportarRespaldo(localStorage,vista,ctx.prefs,ctx.objects))
-    ctx.avisar('Partida exportada · Busca el archivo JSON en Descargas.')
-   }else if(k===1)elegir()
-   else if(k===3)preparar(JSON.stringify({...ejemplo,preferencias:ajustes(ctx.prefs)}),k)
-   else{
+    avisar('Partida exportada. Guarda el archivo JSON en tu equipo.')
+   }else if(op==='importar')elegir()
+   else if(op==='muestra')preparar(JSON.stringify({...ejemplo,preferencias:ajustes(ctx.prefs)}))
+   else if(op==='recuperar'){
     const texto=localStorage.getItem(retorno(ctx.juego.leer().id))
-    if(texto)preparar(texto,k)
-    else ctx.avisar('Aún no hay una copia anterior en esta licencia.')
+    if(texto)preparar(texto)
+    else avisar('Aún no hay una copia anterior en esta licencia.')
    }
-  }catch(err){fallo(err)}
+  }catch(err){avisar(errorVisible(err))}
  }
- function foco(){
-  if(!activo||ctx.enModal||ctx.util||ctx.ctrl.moving||cargando)return
-  const {origin:o,direction:d}=ctx.ray.ray
-  if(d.x>=-.015||o.x<x+.05)return
-  const t=(x+.044-o.x)/d.x
-  if(t<=0||t>2.65||ctx.hit()?.hit?.distance<t-.2)return
-  const a=z-(o.z+t*d.z),b=o.y+t*d.y-y
-  const demo=Math.abs(a-.52)<.155&&Math.abs(b)<.20
-  if(!demo&&(Math.abs(a)>.341||b<-.246||b>.176))return
-  const k=demo?3:b<-.14?2:a<0?0:1
-  if(pendiente&&performance.now()>pendiente.vence)pendiente=null
-  const confirmar=pendiente?.k===k
-  const texto=confirmar?'↑ Confirmar '+pendiente.nombre+' · Día '+pendiente.dia+' · Se conserva copia previa · Esc cancelar':
-   k===3?'↓ Probar el día 4 · Seis cultivos listos, obras y viajes':
-   k===0?'↑ Extraer disco · Descargar partida JSON':k===1?'↓ Introducir disco · Elegir copia JSON':'↓ Recuperar la partida anterior'
-  return {id:'respaldo-'+k,texto,prioridad:84,fijar:true,progreso,soltar,gesto({dx,dy}){
-   if(hecho||cargando||Math.abs(dy)<Math.abs(dx)*.4)return
-   const arriba=confirmar||k===0
-   progreso=Math.min(1,progreso+Math.max(0,arriba?-dy:dy)/(confirmar?126:76))
-   if(k<2)modelo.discos[k].position.y=.021+(arriba?.13:-.054)*progreso
-   if(progreso<1)return
-   hecho=true
-   ejecutar(k,confirmar)
-  }}
- }
- function tecla(k){
-  if(k!=='Escape'||!pendiente)return false
-  pendiente=null;ctx.avisar('Importación cancelada.');return true
- }
- function paso(){if(pendiente&&performance.now()>pendiente.vence)pendiente=null}
- return {iniciar,salir,foco,tecla,paso,objetivo:()=>pendiente?'Arrastra hacia arriba sobre el mismo disco para restaurar o pulsa Esc para cancelar.':null}
+ return {usar,get pendiente(){return pendiente}}
 }

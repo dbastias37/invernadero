@@ -43,82 +43,64 @@ try{
  await tecla('Enter')
  await p.waitForFunction(()=>!lab.mundo.ctx.enModal)
  const id=await p.evaluate(()=>lab.juego.leer().id)
- const apuntar=async(z,dy)=>p.evaluate(([z,dy])=>{
-  const {ctrl,mundo,scene}=lab
-  Object.assign(ctrl.player,{x:10.05,z:3.10,bob:0,side:0})
-  mundo.ctx.mirar(8.61,1.55,z)
-  scene.updateMatrixWorld(true);ctrl.update();mundo.paso(1/60)
-  const texto=mundo.pista().texto
-  if(dy!==0){
-   const c=document.querySelector('canvas')
-   c.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}))
-   window.dispatchEvent(new MouseEvent('mousemove',{movementY:dy,bubbles:true}))
-   mundo.paso(.016)
-   window.dispatchEvent(new MouseEvent('mouseup',{button:0,bubbles:true}))
-  }
-  return texto
- },[z,dy])
- const descarga=p.waitForEvent('download',{timeout:6000})
- assert.match(await apuntar(3.26,-118),/Descargar/)
- const json=await descarga
- const file=await json.path()
- assert.ok(file)
- const selector=p.waitForEvent('filechooser',{timeout:6000})
- assert.match(await apuntar(2.94,118),/Elegir/)
- const input=await selector
- await input.setFiles(file)
- await p.waitForFunction(()=>!lab.mundo.ctx.enModal)
- const a=await apuntar(2.94,0)
- assert.match(a,/Confirmar/)
- const recarga=p.waitForEvent('load',{timeout:30000})
- await apuntar(2.94,-166).catch(()=>{})
- await recarga
- await p.waitForFunction(()=>window.lab)
- await esperar()
- const resultado=await p.evaluate(()=>lab.juego.leer())
- assert.notEqual(resultado.id,id)
- assert.equal(resultado.nombre,'Archivo del Vivero')
- async function restaurar(z){
-  await p.evaluate(()=>lab.ir('continuar'))
-  await esperar()
-  const mensaje=await apuntar(z,116)
-  if(!mensaje)throw Error('Disco no visible')
-  assert.match(await apuntar(z,0),/Confirmar/)
-  const regreso=p.waitForEvent('load')
-  await apuntar(z,-162).catch(()=>{})
-  await regreso
+
+ const archivo=async()=>{
+  await p.evaluate(()=>{
+   const {ctrl,mundo,draw,T,camera,objects,scene}=lab,{ctx}=mundo
+   const panel=objects.get('pc').node.getObjectByName('Rama y Clavo')
+   const q=panel.localToWorld(new T.Vector3()),lugar=panel.localToWorld(new T.Vector3(0,0,.99))
+   Object.assign(ctrl.player,{x:lugar.x,z:lugar.z,bob:0,side:0})
+   ctx.mirar(q.x,q.y,q.z)
+   scene.updateMatrixWorld(true);ctrl.update();mundo.paso(.02)
+   mundo.tecla('KeyE',{});draw()
+   if(!mundo.enModal)throw Error('No abre el notebook')
+   window.pcArchivo=(x,y)=>{
+    const {width,height}=panel.geometry.parameters
+    const v=panel.localToWorld(new T.Vector3((x/1260-.5)*width,(.5-y/750)*height,0)).project(camera)
+    const r=ctx.canvas.getBoundingClientRect()
+    return [r.left+(v.x+1)*r.width/2,r.top+(1-v.y)*r.height/2]
+   }
+  })
+  await tecla('g')
+ }
+ const clicar=async(x,y)=>{
+  const punto=await p.evaluate(([x,y])=>window.pcArchivo(x,y),[x,y])
+  await p.mouse.click(...punto)
+ }
+ const confirmar=async()=>{
+  const recarga=p.waitForEvent('load',{timeout:30000})
+  await clicar(560,543)
+  await recarga
   await p.waitForFunction(()=>window.lab)
   await esperar()
   return p.evaluate(()=>lab.juego.leer())
  }
- const muestra=await restaurar(2.58)
+ await archivo()
+ const descarga=p.waitForEvent('download',{timeout:10000})
+ await clicar(184,305)
+ const file=await (await descarga).path()
+ assert.ok(file)
+ const selector=p.waitForEvent('filechooser',{timeout:10000})
+ await clicar(184,404)
+ const input=await selector
+ await input.setFiles(file)
+ await p.waitForFunction(()=>!document.querySelector('input[type=file]'))
+ const resultado=await confirmar()
+ assert.notEqual(resultado.id,id)
+ assert.equal(resultado.nombre,'Archivo del Vivero')
+ await p.evaluate(()=>lab.ir('continuar'))
+ await esperar();await archivo()
+ await clicar(184,590)
+ const muestra=await confirmar()
  assert.equal(muestra.dia,4)
  assert.equal(muestra.hitos.grupos,2)
  assert.equal(muestra.hitos.jornadas,3)
  assert.equal(Object.keys(muestra.vivero.plantas).filter(k=>k.startsWith('sector-')).length,6)
- await p.evaluate(()=>lab.ir('continuar'))
- await esperar()
+ await p.evaluate(()=>lab.ir('continuar'));await esperar()
  assert.equal(await p.evaluate(()=>lab.vivero.mundo.vistos.size),8)
- const reponer=()=>p.evaluate(dy=>{
-  const {ctrl,mundo}=lab
-  Object.assign(ctrl.player,{x:10.05,z:3.1,bob:0,side:0})
-  mundo.ctx.mirar(8.61,1.352,3.1);ctrl.update();mundo.paso(.02)
-  const t=mundo.pista().texto
-  mundo.ctx.canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}))
-  window.dispatchEvent(new MouseEvent('mousemove',{movementY:dy}))
-  window.dispatchEvent(new MouseEvent('mouseup',{button:0}))
-  return t
- },116)
- assert.match(await reponer(),/Recuperar/)
- const volver=p.waitForEvent('load')
- await p.evaluate(()=>{
-  const {mundo}=lab
-  mundo.ctx.canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}))
-  window.dispatchEvent(new MouseEvent('mousemove',{movementY:-160}))
-  window.dispatchEvent(new MouseEvent('mouseup',{button:0}))
- }).catch(()=>{})
- await volver;await p.waitForFunction(()=>window.lab)
- assert.equal(await p.evaluate(()=>lab.juego.leer().nombre),resultado.nombre)
+ await archivo();await clicar(184,499)
+ const vuelta=await confirmar()
+ assert.equal(vuelta.nombre,resultado.nombre)
  assert.deepEqual(errores,[])
- console.log('Archivo de campaña · descarga, lectura y restauración superadas')
+ console.log('Archivo del notebook · Descarga, importación, ensayo de día 4 y recuperación superados')
 } finally {await b.close()}

@@ -1,0 +1,66 @@
+/* Extensiones de la encuadernación del herbario original. */
+#libroBotanico .lb-volumen{width:min(67em,96vw);height:min(41em,100%)}
+#libroBotanico .lb-volumen button{font-family:inherit}
+#libroBotanico .lb-tablas{align-items:stretch}
+#libroBotanico .lb-hoja{scrollbar-gutter:stable}
+#libroBotanico .lb-notas p:first-letter{text-transform:none}
+#libroBotanico .lb-notas{line-height:1.28}
+#libroBotanico .lb-ilustracion{touch-action:none;cursor:grab;min-height:9.5em;max-height:17.2em}
+#libroBotanico .lb-ilustracion:active{cursor:grabbing}
+#libroBotanico .lb-ilustracion .lb-girar{position:absolute;right:.2em;bottom:.4em;display:flex;gap:.24em;padding:.42em;border-radius:2em;border:1px solid var(--borde);color:var(--tierra);font-size:.84em}
+#libroBotanico .lb-ilustracion .raiz{left:.2em;right:auto;padding-inline:.75em}
+#libroBotanico .lb-ilustracion .raiz[aria-pressed=true]{background:#ead7a9}
+#libroBotanico .lb-ilustracion canvas{filter:drop-shadow(.18em .27em .13em #49281636)}
+#libroBotanico .lb-ilustracion canvas.impresa{animation:lb-tinta .14s ease-out}
+#libroBotanico .lb-cita{padding:.54em .8em;text-align:left}
+#libroBotanico .lb-cita p{margin-top:.1em;font-size:.96em}
+#libroBotanico .lb-cita em{display:block;text-align:right;font-family:TintaHoja,Georgia,serif;font-size:1.43em;margin-top:.18em;color:var(--tierra)}
+#libroBotanico .lb-linea .elegido{font-weight:bold;color:var(--verde)}
+#libroBotanico .lb-linea .elegido:before{content:'◆ ';font-size:.59em}
+#libroBotanico .lb-lista .lb-fila{min-height:2.65em}
+#libroBotanico .lb-fila .lb-estado{max-width:46%;text-align:right}
+#libroBotanico .lb-pie .lb-lista .lb-fila{padding:.29em .35em;min-height:1.88em}
+#libroBotanico .lb-paginas{position:relative}
+#libroBotanico .lb-paginas button{display:flex;align-items:center}
+#libroBotanico .lb-paginas svg{width:1em}
+#libroBotanico .lb-izquierda .lb-exlibris{margin-top:auto;margin-bottom:0;padding-top:.3em}
+#libroBotanico .lb-linea{font-size:.92em}
+#libroBotanico .lb-lapiz{color:var(--tierra);font-style:italic;font-size:.9em;text-align:left}
+#libroBotanico .lb-cuidado{font-size:.89em;line-height:1.27;text-align:left}
+#libroBotanico .lb-derecha .lb-pie{margin-top:0}
+#libroBotanico .lb-fases{gap:.3em}
+#libroBotanico .lb-fases svg{width:1.32em;height:1.32em}
+#libroBotanico .lb-paginas .lb-marca{font-style:italic;min-width:5em;text-align:center;font-size:.88em}
+#libroBotanico .lb-historia{display:grid;gap:.6em}
+#libroBotanico .lb-historia .lb-linea{padding:.22em 0 .54em;border-bottom:1px dotted var(--borde)}
+#libroBotanico .lb-historia b{color:var(--verde)}
+#libroBotanico .lb-fotografia{background:#fffcf1;border:1px solid #c8b690;position:relative;padding:.66em .66em 1.08em;transform:rotate(-1.3deg);box-shadow:.12em .23em .42em #62432836;margin:1em .4em .35em}
+#libroBotanico .lb-fotografia:before{content:'';position:absolute;top:-.38em;left:32%;width:36%;height:1.16em;background:#d0b880a8;transform:rotate(-4deg)}
+#libroBotanico .lb-fotografia img{width:100%;display:block;max-height:19em;object-fit:contain}
+#libroBotanico .lb-fotografia figcaption{font-family:TintaHoja,Georgia,serif;font-size:1.34em;color:#713721;margin:.36em 0 0;text-align:center}
+#libroBotanico .lb-derecha .lb-fotografia{transform:rotate(1.3deg)}
+#libroBotanico .lb-indicio{font-size:.82em;text-align:center;color:#745732;font-style:italic}
+#libroBotanico .lb-hoja{overflow-wrap:anywhere}
+#libroBotanico .lb-paginas>button:disabled{opacity:.37}
+#libroBotanico :is(.lb-tablas,.lb-linea,.lb-paginas,.lb-lista,.lb-cuidados,.lb-pie) svg{pointer-events:none}
+#libroBotanico .lb-ilustracion:focus-visible{outline:1px solid var(--oro)}
+#libroBotanico .lb-fuente{color:#6b5330;font-size:.77em;text-align:left}
+#libroBotanico .lb-cortes{font-size:.88em;border-top:1px dotted var(--borde);padding-top:.38em}
+#libroBotanico .lb-cortes button[aria-pressed=true]{color:var(--verde);text-decoration:none}
+@media(max-height:620px),(max-width:900px){
+ #libroBotanico .lb-volumen{width:min(72em,97vw);height:100%}
+ #libroBotanico .lb-ilustracion{min-height:7em}
+ #libroBotanico .lb-tablas button{padding-inline:.6em}
+ #libroBotanico .lb-hoja{scrollbar-gutter:auto}
+}
+@media(max-width:730px){
+ #libroBotanico .lb-tablas button{font-size:.86em;padding-inline:.52em}
+ #libroBotanico .lb-saldo{font-size:.79em}
+}
+@media(max-width:560px){
+ #libroBotanico .lb-tablas{top:-2.4em}
+ #libroBotanico .lb-tablas button{font-size:.88em;padding-inline:.5em}
+ #libroBotanico .lb-saldo{bottom:100%;font-size:.96em}
+ #libroBotanico .lb-volumen .lb-volver{display:flex;color:var(--tierra);font-size:.94em;align-items:center}
+ #libroBotanico .lb-volumen .lb-lista .lb-fila{min-height:3.3em}
+}

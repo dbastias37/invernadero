@@ -1,8 +1,8 @@
 import {T,v} from '../art.js'
 import {rect,overlap,touches,footprint,validGround,connected} from '../physics.js'
-import {litros,pasosMarco} from '../huerto/medio.js'
+import {pasosMarco} from '../huerto/medio.js'
 import {peso} from '../vivero/catalogo.js'
-import {clave,macetas,lineas,presupuesto,ampliable} from './catalogo.js'
+import {clave,macetas,presupuesto,ampliable} from './catalogo.js'
 import {huincha,taller,guia,marco} from './modelos.js'
 
 const marca='huincha'
@@ -35,7 +35,7 @@ export function crearBancales(ctx){
  function entrega(o){
   const libres=apoyos().filter(a=>a!==o).map(footprint)
   for(let j=0;j<3;j++)for(const i of [0,-1,1,-2,-3,-4]){
-   const x=19.25+i*.5,z=.81+.49*j,b=rect(x,z,o.w,o.d)
+   const x=19.25+i*.5,z=1.03+.49*j,b=rect(x,z,o.w,o.d)
    if(!touches(b,ctrl.player.x,ctrl.player.z)&&!libres.some(q=>overlap(q,b,.015)))return {x,z}
   }
  }
@@ -128,6 +128,15 @@ export function crearBancales(ctx){
  function pedir(b){
   const error=conflicto(b,true)
   if(error){avisar(error);return}
+  if(!ctx.datos.trazado?.entregado){
+   if(ctx.juego.leer().envios?.some(q=>!q.recibido&&q.items.some(p=>p.id==='bancal.medida'))){
+    avisar('Hay un kit en tránsito. Recíbelo en el muelle del salón.');return
+   }
+   ctx.datos.trazado={...b}
+   ctx.guardar();cancelar();ctx.equipar(null)
+   avisar('Medidas guardadas · Confirma el bancal en Obras del notebook.')
+   return
+  }
   const previo=ampliable(viveroHoy(),b)
   const r=ctx.viveroAccion({...b,tipo:'bancal',tieneMartillo:tieneMartillo(),manual:true})
   if(!r.ok){avisar(r.mensaje);return}
@@ -138,11 +147,17 @@ export function crearBancales(ctx){
    instalar(medio().bancales[previo.n-1])
   }else instalar(medio().bancales.at(-1))
   objects.get('martillo').node.visible=true
-  ctrl.guardarDistribucion();ctx.equipar(null);cancelar()
+  delete ctx.datos.trazado;ctx.guardar();ctrl.guardarDistribucion();ctx.equipar(null);cancelar()
   ctx.sonido('elegir');avisar(r.mensaje)
  }
  function marcar(){
   const fin=rincon()
+  const pendiente=ctx.datos.trazado
+  if(pendiente?.entregado&&!plano&&fin){
+   const w=pendiente.w,d=pendiente.d
+   plano={x:fin.x,w,d,z:fin.z}
+   ancla={x:fin.x-w*.2,z:fin.z-d*.2}
+  }
   if(!ancla){
    if(!fin||fin.x<8.5||fin.z<1.35||fin.z>7.9)return pista('Huincha · Mira el suelo del invernadero · Q para devolver')
    return arrastre('clavar-estaca','Arrastra hacia abajo · Clavar la primera estaca · Q para cancelar','abajo',()=>{ancla=fin;ctx.sonido('pasos')})
@@ -154,36 +169,17 @@ export function crearBancales(ctx){
   if(error)return {...pista(error+' · '+(plano?'R girar · E rectificar':'Q cancelar')),usar(){plano=null;rotando=false}}
   if(!plano)return {...pista(etiqueta+' · Mide caminando · E fija esta esquina · Q cancela'),usar(){plano=b}}
   if(rotando)return {...pista(etiqueta+' · R gira · E confirma el ángulo'),usar(){rotando=false}}
-  const pedido=etiqueta+' · '+kit.sacos+' sacos'+(tieneMartillo()?'':' + martillo')+' · Arrastra de lado para pagar · R girar · E rectificar'
+  const pedido=etiqueta+' · '+kit.sacos+' sacos'+(tieneMartillo()?'':' + martillo')+(pendiente?.entregado?' · Kit pagado · Arrastra de lado para instalar · R girar · E reubicar':' · Arrastra de lado para guardar el plano · R girar · E rectificar')
   return {...arrastre('pedido-bancal',pedido,'lateral',()=>pedir(b)),usar(){plano=null}}
  }
- // El lote se registra mediante una sola compra. Las nueve referencias
- // viajan con la bitácora del cobro y conservan su identidad entre sedes.
- function juegoCacao(grupo){
-  if(grupo.some(adquirido))return
-  const hueco=entrega({w:.61,d:.61})
-  if(!hueco){avisar('Despeja el suelo bajo el muestrario.');return}
-  for(const p of grupo.slice(1))ctx.datos.compras[sku(p)]=1
-  const r=ctx.comprar(sku(grupo[0]),9990)
-  if(!r.ok){
-   for(const p of grupo.slice(1))delete ctx.datos.compras[sku(p)]
-   avisar(r.mensaje);return
-  }
-  grupo.forEach((p,i)=>{
+ function recibir(){
+  for(const p of macetas){
    const o=objects.get(p.id)
-   activar(o)
-   poner(o,{x:hueco.x+(i%3-1)*.194,z:hueco.z+(Math.floor(i/3)-1)*.194})
-  })
-  ctrl.guardarDistribucion();ctx.sonido('elegir')
-  avisar('Nueve macetas Cacao · Recógelas al pie del muestrario con E.')
- }
- function comprar(p){
-  const o=objects.get(p.id),lugar=entrega(o)
-  if(!lugar){avisar('Despeja el suelo bajo el muestrario.');return}
-  const r=ctx.comprar(sku(p),p.precio)
-  if(!r.ok){avisar(r.mensaje);return}
-  activar(o);poner(o,lugar);ctrl.guardarDistribucion();ctrl.begin(o);ctx.sonido('elegir')
-  avisar(p.nombre+' · E para colocar · Q para dejar al pie del muestrario')
+   if(!adquirido(p)||o.node.visible)continue
+   const hueco=entrega(o)
+   activar(o);poner(o,hueco||{x:18.48,z:2.6})
+  }
+  ctrl.guardarDistribucion()
  }
  function foco(){
   if(!activo||ctrl.turning||ctx.enModal)return null
@@ -197,32 +193,18 @@ export function crearBancales(ctx){
   if(ctrl.moving)return null
   const u=estante.leer(ctx)
   if(!u)return null
-  if(u.tipo===marca){
-   return {...pista('E · Tomar huincha · Mide un bancal de 2 × 2 a 4 × 8 celdas'),usar(){
-    cancelar();ctx.equipar(marca,cinta);avisar('Marca una esquina. Si rodeas un bancal vacío, reutilizas sus materiales.')
-   }}
-  }
-  const grupo=macetas.filter(p=>p.tipo===u.tipo&&p.v===u.v)
-  const modelo=grupo[0],p=grupo.find(p=>!adquirido(p))
-  const tam=modelo.ml?litros(modelo.ml):'Ø '+Math.round(modelo.w*100)+' cm · Funda'
-  if(u.tipo==='cacao'&&u.juego){
-   if(grupo.some(adquirido))return pista('Juego Cacao incompleto · Rueda para comprar por unidad')
-   return arrastre('cacao-9','Juego Cacao × 9 · '+peso(9990)+' · Arrastra hacia abajo para comprar · Rueda por unidad','abajo',()=>juegoCacao(grupo))
-  }
-  const texto=modelo.nombre+' '+tam+(modelo.tipo==='pliegue'&&modelo.ml===1500?' · Dos rosetas compatibles':'')+(grupo.length===9?' · Rueda para juego de 9':' · Rueda cambia tamaño')
-  if(!p)return pista(texto+' · Agotado en esta sede')
-  return arrastre('comprar-'+p.id,texto+' · '+peso(p.precio)+' · Arrastra hacia abajo para comprar','abajo',()=>comprar(p))
+  const t=ctx.datos.trazado
+  return {...pista(t?.entregado?'E · Retirar kit de bancal y ubicarlo sobre el trazado':'E · Tomar huincha · Mide un bancal de 2 × 2 a 4 × 8 celdas'),usar(){
+   cancelar();ctx.equipar(marca,cinta)
+   if(t?.entregado){
+    plano={x:t.x,z:t.z,w:t.w,d:t.d}
+    ancla={x:t.x-t.w*.2,z:t.z-t.d*.2}
+    avisar('Kit listo. Revisa el marco y arrastra de lado para instalarlo.')
+   }else avisar('Marca una esquina. Al terminar, envía las medidas al notebook.')
+  }}
  }
- return {iniciar,salir,foco,paso(){
+ return {iniciar,salir,foco,recibir,paso(){
   if(activo&&ctx.util!==marca&&(ancla||silueta.g.visible))cancelar()
- },rueda(dy){
-  if(!activo||ctrl.moving||ctx.util)return false
-  const u=estante.leer(ctx)
-  if(!u||u.tipo===marca)return false
-  if(u.tipo==='cacao')u.juego=!u.juego
-  const n=lineas.find(l=>l[0]===u.tipo).length-2
-  u.v=(u.v+Math.sign(dy)+n)%n;estante.muestra(u)
-  return true
  },tecla(k){
   if(ctx.util!==marca||!plano||k!=='KeyR')return false
   rotando=true

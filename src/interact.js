@@ -1,5 +1,5 @@
 import {T,v,pi} from './art.js'
-import {walls,dt,rect,slide,sweep,footprint,touches,walk,leafRect,validGround,connected,fits,makePlayer} from './physics.js'
+import {walls,dt,rect,slide,sweep,footprint,conAnexo,huellaMueble,despejarVisita,touches,walk,leafRect,validGround,connected,fits,makePlayer} from './physics.js'
 import {handsLayer,triggerAngle,furnitureHands} from './grip.js'
 import {installation} from './site.js'
 export function controls(canvas,scene,camera,building,objects,clock){
@@ -26,7 +26,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
  const kids=o=>all.filter(p=>p.parent===o&&activo(p))
  const size=o=>Math.max(o.h,o.alturaCultivo||0,o.cultivo?.altura||0,...kids(o).map(p=>p.node.position.y+size(p)))
  const root=o=>o?.parent?root(o.parent):o
- const blocks=except=>all.filter(o=>!o.parent&&activo(o)&&o!==except).map(footprint)
+ const blocks=except=>all.filter(o=>!o.parent&&activo(o)&&o!==except).map(huellaMueble)
  const solidForMove=o=>[...blocks(o),...leaves.map(l=>l.rect)]
  const arch=[g,...leaves.map(l=>l.pivot)]
  let moving=null,inspect=false,rx=0,ry=0,dist=0,rotation=0,pressed=null,hot=null,approved=null
@@ -38,6 +38,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
  const footprintEdge=new T.LineSegments(new T.EdgesGeometry(preview.geometry),new T.LineBasicMaterial({color:0xe6f5cc}))
  preview.add(footprintEdge)
  function look(){
+  despejarVisita(player,solidForMove)
   camera.position.set(player.x+Math.cos(player.yaw)*player.side,1.62+player.bob,player.z-Math.sin(player.yaw)*player.side)
   camera.rotation.set(player.pitch,player.yaw,0,'YXZ');camera.updateMatrixWorld()
   ray.setFromCamera(center,camera);ray.far=3.48
@@ -109,7 +110,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(!moving||inspect||turning)return
   const o=moving.o
   if(travel){
-   const b=footprint(o),water=o.once?b:footprint(sink)
+   const b=huellaMueble(o),water=o.once?b:footprint(sink)
    if(!validGround(b,blocks(o),player,water)||!connected(blocks(),player,water)){
     blocked=true;return
    }
@@ -192,8 +193,9 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(!dx)return
   const o=moving.o,others=solidForMove(o),pos=o.node.position
   const delta=-T.MathUtils.clamp(dx,-1440,1440)*pi/360
-  const next=sweep(rotation,delta,Math.hypot(o.w,o.d)/2,a=>travel?
-   validGround(rect(pos.x,pos.z,o.w,o.d,a),others,player,null,true):canTurnAt(o,a))
+  const alcance=o.d/2+(o.moduloLavado?.visible ? .58 : 0)
+  const next=sweep(rotation,delta,Math.hypot(o.w/2,alcance),a=>travel?
+   validGround(conAnexo(o,rect(pos.x,pos.z,o.w,o.d,a)),others,player,null,true):canTurnAt(o,a))
   blocked=Math.abs(rotation+delta-next)>1e-7
   rotation=next
   if(travel){o.node.rotation.y=rotation;o.node.updateMatrixWorld(true)}
@@ -205,15 +207,15 @@ export function controls(canvas,scene,camera,building,objects,clock){
   const x=player.x+Math.cos(t)*travel.reach,z=player.z+Math.sin(t)*travel.reach
   const a=footprint(o),others=solidForMove(o)
   if(Math.hypot(a.x-x,a.z-z)<1e-7)return
-  const result=slide(a,x,z,b=>validGround(b,others,player,null,true))
+  const result=slide(a,x,z,b=>validGround(conAnexo(o,b),others,player,null,true))
   o.node.position.set(result.x,0,result.z);o.node.updateMatrixWorld(true)
   blocked=false
  }
  function drawPlacement(o){
-  const b=footprint(o)
+  const b=huellaMueble(o)
   const valid=validGround(b,blocks(o),player,o.once?b:footprint(sink))
   preview.visible=true;preview.position.set(b.x,.006,b.z)
-  preview.scale.set(o.w,.009,o.d);preview.rotation.y=b.a
+  preview.scale.set(b.w,.009,b.d);preview.rotation.y=b.a
   tint(blocked||!valid)
   if(!turning){
    if(!valid||blocked)tell(o.once?'Deja libre el frente del lavadero y los accesos del invernadero':'Deja espacio para pasar y acceder a la toma de agua')

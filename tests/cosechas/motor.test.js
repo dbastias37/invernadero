@@ -7,10 +7,11 @@ import {adelantar,nueva} from '../../src/vivero/motor.js'
 import {nuevoMedio} from '../../src/huerto/medio.js'
 import {tipoDe,piezas,instruccion,faseCosecha,limiteCosecha,trabajarCosecha} from '../../src/cosechas/motor.js'
 import {balance} from '../../src/logistica/ventas.js'
+import {equipos,recibirEquipo,libres} from '../../src/cosechas/tienda.js'
 
 const lugar='sector-0'
 function entorno(clave='F019',lugar='sector-0'){
- const e={logistica:{saldoCLP:150000,reservadoCLP:0,anticiposCLP:0,caja:[]},campana:{ventas:1},vivero:nueva()}
+ const e={logistica:{saldoCLP:150000,reservadoCLP:0,anticiposCLP:0,caja:[]},campana:{ventas:1,mundo:{compras:{kit:1}}},vivero:nueva()}
  const s=e.vivero
  s.medio=nuevoMedio();s.medio.mezcla=40000;s.medio.apertura=true
  const p=s.plantas[lugar]={id:13,clave,lugar,variante:0,edad:7,agua:porClave.get(clave).humedad[0]+4,semillaVisual:52,manual:true}
@@ -40,7 +41,8 @@ test('El collar y 24 L habilitan tres tubérculos distintos que sólo se pueden 
  assert.equal(limiteCosecha(p),5)
  assert.throws(()=>recoger())
  ejecutar('collar')
- assert.equal(e.logistica.saldoCLP,146510)
+ assert.equal(e.logistica.saldoCLP,150000)
+ assert.equal(libres(e),0)
  assert.throws(()=>ejecutar('collar'))
  ejecutar('aporcar')
  assert.equal(s.medio.mezcla,16000)
@@ -59,6 +61,8 @@ test('El collar y 24 L habilitan tres tubérculos distintos que sólo se pueden 
  assert.equal(s.medio.suelos[lugar].fertilidad.P,25)
  assert.equal(s.medio.suelos[lugar].llano,false)
  assert.ok(s.cosechado)
+ assert.equal(libres(e),1)
+ assert.equal(s.restosOrganicos,1)
  const lote=s.cosecha[0]
  assert.equal(lote.gramos,u.reduce((s,x)=>s+x.gramos,0))
  assert.equal(lote.monto,4490)
@@ -115,6 +119,7 @@ test('Campaña persistente, venta de planta, lavado, balanza, envoltorio y cobro
  // Guardado de una partida con dos lechugas adultas.
  const guardado=JSON.parse(dato)
  const k='vivero-1'
+ guardado.campana.mundo={compras:{meson:1,bandeja:1,tierra:1,kit:1}}
  guardado.vivero.plantas[k]=entorno('F001',k).p
  guardado.vivero.plantas[lugar]={...entorno('F001').p,id:14}
  guardado.vivero.serie=14
@@ -131,7 +136,23 @@ test('Campaña persistente, venta de planta, lavado, balanza, envoltorio y cobro
  const lote=vivero.cosecha[0],{id}=lote
  assert.equal(lote.monto,1490)
  assert.equal(j.accion('local',{tipo:'cosecha',id}).ok,false)
- trabajo('lavable');trabajo('balanza')
+ assert.equal(j.accion('local',{tipo:'huerta',pedido:'lavable'}).ok,false)
+ const comprar=(sku,precio)=>{
+  hacer('encargarInsumos',{revision:j.leer().revision,lineas:[{id:sku,precio}]})
+  const {numero}=j.leer().envios.at(-1)
+  assert.equal(j.accion('recibirEnvio',{numero,paso:0}).ok,false)
+  hacer('vivero',{orden:{tipo:'tiempo',segundos:180},lugares:[k,lugar]})
+  for(let paso=0;paso<4;paso++){
+   assert.equal(j.accion('local',{tipo:'huerta',pedido:sku}).ok,false)
+   hacer('recibirEnvio',{numero,paso})
+  }
+  assert.equal(j.leer().mundo.compras[sku],1)
+ }
+ comprar('lavable',69990)
+ trabajo('lavable')
+ assert.equal(j.accion('local',{tipo:'huerta',pedido:'balanza'}).ok,false)
+ comprar('balanza',29990)
+ trabajo('balanza')
  assert.equal(j.accion('local',{tipo:'huerta',pedido:'pesar',id}).ok,false)
  trabajo('limpiar',{id});trabajo('pesar',{id})
  j=crearCampana({almacen})
@@ -158,4 +179,52 @@ test('Campaña persistente, venta de planta, lavado, balanza, envoltorio y cobro
  assert.equal(cuenta.productos.at(-1).cantidad,lote.gramos)
  assert.equal(cuenta.productos.at(-1).lote,id)
  assert.equal(cuenta.productos.at(-1).unidad,'g')
+})
+
+
+test('La primera papa admite corregir el collar y volver al trasplante sin pagar ni perder tierra',()=>{
+ const {e,s,p,ejecutar}=entorno()
+ p.edad=4
+ ejecutar('collar');ejecutar('desmontar')
+ assert.equal(libres(e),1)
+ s.medio.mezcla=17000
+ ejecutar('collar');ejecutar('aporcar')
+ assert.equal(s.medio.mezcla,0);assert.equal(s.sustrato,3000)
+ ejecutar('desmontar')
+ assert.equal(p.collar,undefined);assert.equal(p.aporcada,undefined)
+ assert.equal(s.medio.mezcla,17000);assert.equal(s.sustrato,10000)
+ assert.throws(()=>ejecutar('desmontar'))
+ ejecutar('collar');ejecutar('aporcar')
+ p.edad=5.4
+ assert.throws(()=>ejecutar('desmontar'))
+ assert.equal(s.medio.mezcla,0);assert.equal(s.sustrato,3000)
+ assert.equal(e.logistica.caja.length,0)
+})
+
+test('Las entregas de cosecha dependen de la primera venta y el montaje no duplica el pago',()=>{
+ const {e,ejecutar}=entorno()
+ const ficha=k=>equipos(e).find(x=>x.id===k)
+ e.campana.ventas=0
+ assert.ok(ficha('lavable').bloqueada&&ficha('balanza').bloqueada)
+ assert.throws(()=>recibirEquipo(e,'lavable'))
+ recibirEquipo(e,'collar')
+ assert.equal(libres(e),2)
+ e.campana.ventas=1
+ recibirEquipo(e,'lavable');recibirEquipo(e,'balanza')
+ assert.throws(()=>recibirEquipo(e,'lavable'))
+ assert.throws(()=>ejecutar('balanza'))
+ ejecutar('lavable');ejecutar('balanza')
+ assert.throws(()=>ejecutar('lavable'))
+ assert.equal(e.logistica.caja.length,0)
+})
+
+test('Los tubérculos ya destapados se pueden retirar después de una pausa larga',()=>{
+ const {s,p,ejecutar,recoger}=entorno()
+ ejecutar('collar');ejecutar('aporcar');recoger();recoger()
+ recoger({unidad:p.recogida.unidades[0].id})
+ const agua=p.agua
+ adelantar(s,3600)
+ assert.equal(p.agua,agua)
+ recoger();recoger()
+ assert.equal(s.cosecha.length,1)
 })

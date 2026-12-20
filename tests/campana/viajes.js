@@ -30,54 +30,81 @@ try{
  await p.goto(pathToFileURL('dist/test.html').href)
  await entrar()
  console.log('Partida',await estado())
- const libro=await p.evaluate(()=>{
-  const {mundo,ctrl,scene,juego}=lab,{ctx}=mundo
-  Object.assign(ctrl.player,{x:10.68,z:1.32,bob:0,side:0})
-  ctx.mirar(10.68,1.55,.16)
-  scene.updateMatrixWorld(true);ctrl.update();mundo.paso(.05)
-  const paginas=[mundo.pista().texto]
-  for(let i=0;i<2;i++){
-   ctx.canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}))
-   mundo.paso(.02)
-   window.dispatchEvent(new MouseEvent('mousemove',{movementX:-114}))
-   window.dispatchEvent(new MouseEvent('mouseup',{button:0}))
-   mundo.paso(.02);paginas.push(mundo.pista().texto)
-  }
-  mundo.tecla('KeyE',{})
-  lab.draw()
-  return paginas
- })
- console.log('Libro de campo',libro)
- assert.match(libro[0],/La primera hoja/)
- assert.match(libro[1],/Diario/)
- assert.match(libro[2],/Lechuga/)
+ await p.keyboard.press('n')
+ const libro=p.locator('#libroBotanico')
+ await libro.waitFor()
+ await libro.locator('canvas.impresa').waitFor()
+ assert.match(await libro.innerText(),/La primera hoja/)
+ await libro.locator('[data-k=diario]').click()
+ assert.match(await libro.innerText(),/Diario de la tienda/)
+ await libro.locator('[data-k=herbario]').click()
+ assert.match(await libro.innerText(),/Lechuga/)
+ await libro.locator('canvas.impresa').waitFor()
  if(process.env.CAPTURAS)await p.screenshot({path:'dist/ficha.jpg',quality:90})
+ await p.keyboard.press('Escape')
+ await libro.waitFor({state:'detached'})
  async function viajar(id,primera,carga){
-  const pista=await p.evaluate(({id,primera,carga})=>{
-   const {scene,mundo,ctrl}=lab,{ctx}=mundo
+  // El punto UV se convierte a pantalla con la cámara y el panel del PC
+  // real. De esta forma se ensayan la selección, la revisión y la firma.
+  const pista=await p.evaluate(({id,carga})=>{
+   const {scene,mundo,ctrl,camera,T,objects,juego,draw}=lab,{ctx}=mundo
+   const panel=objects.get('pc').node.getObjectByName('Rama y Clavo')
    function paso(){
     scene.updateMatrixWorld(true);ctrl.look();ctrl.update();mundo.paso(.02)
    }
-   function deslizar(dx,dy){
-    ctx.canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}))
-    paso()
-    window.dispatchEvent(new MouseEvent('mousemove',{movementX:dx,movementY:dy}))
-    window.dispatchEvent(new MouseEvent('mouseup',{button:0}))
+   function mirar(x,z,q){
+    Object.assign(ctrl.player,{x,z,bob:0,side:0})
+    ctx.mirar(q.x,q.y,q.z)
+    paso();paso()
    }
-   if(carga)ctrl.begin(lab.objects.get(carga))
-   Object.assign(ctrl.player,{x:-2.1,z:8.2,bob:0,side:0})
-   ctx.mirar({hoja:-1.4,placita:-2.1,pasaje:-2.8}[id],1.62,9.91)
-   paso();paso()
+   if(carga){
+    // Llevar una maceta y dejar la otra en el escaparate de la primera sede.
+    ctrl.begin(objects.get('vivero-4'))
+    mirar(3.78,3.5,{x:3.78,y:.79,z:2.54})
+    ctrl.commit();paso()
+    if(!mundo.ventas.exhibidas())throw Error('La segunda planta no está en una vitrina.')
+   }
+   const q=panel.localToWorld(new T.Vector3())
+   const lugar=panel.localToWorld(new T.Vector3(0,0,.99))
+   mirar(lugar.x,lugar.z,q)
    const t=mundo.pista().texto
-   deslizar(0,120)
-   if(primera){paso();deslizar(134,0)}
+   mundo.tecla('KeyE',{})
+   if(!mundo.enModal)throw Error('No abrió el notebook · '+t)
+   draw()
+   function clic(x,y){
+    const {width,height}=panel.geometry.parameters
+    const v=panel.localToWorld(new T.Vector3((x/1260-.5)*width,(.5-y/750)*height,0)).project(camera)
+    const r=ctx.canvas.getBoundingClientRect()
+    const pt={clientX:r.left+(v.x+1)*r.width/2,clientY:r.top+(1-v.y)*r.height/2,bubbles:true,button:0}
+    for(const tipo of ['pointermove','pointerdown','pointerup'])ctx.canvas.dispatchEvent(new PointerEvent(tipo,pt))
+   }
+   window.probarGestion=clic
+   window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyL',key:'l'}))
+   if(carga){
+    clic(770,188)
+    clic(1051,332)
+    clic(1007,622)
+    if(juego.leer().balance.sedes.hoja.modo!=='vender')throw Error('No se encargó la vitrina')
+    clic(1050,190)
+    clic(694,632)
+    clic(1014,632)
+   }
+   clic(170,264+107*['hoja','placita','pasaje'].indexOf(id))
+   if(carga)clic(846,597)
+   const caja=juego.leer().saldo
+   clic(1047,600)
+   if(!mundo.enModal||juego.leer().saldo!==caja)throw Error('Una vista previa inició el arriendo.')
+   draw()
    return t
-  },{id,primera,carga})
+  },{id,carga})
+  if(process.env.CAPTURAS)await p.screenshot({path:'dist/contrato-'+id+'.jpg',quality:90})
+  await p.evaluate(()=>window.probarGestion(1047,600))
   await esperar()
   const s=await estado()
   console.log(pista,s)
   assert.equal(s.sede,id)
   assert.deepEqual(s.pendientes,[])
+  assert.equal(await p.evaluate(()=>lab.mundo.enModal),false)
   if(process.env.CAPTURAS){
    await p.evaluate(()=>{lab.draw();lab.hud.paso(lab.juego.leer(),lab.clock,false,lab.mundo.pista());lab.hud.visible(true)})
    await p.screenshot({path:'dist/'+id+'.jpg',quality:90})
@@ -87,16 +114,25 @@ try{
  const feria=await viajar('placita',true,'vivero-3')
  assert.deepEqual(feria.plantas,['vivero-3'])
  assert.equal(feria.saldo,saldo-2500000)
+ const delegada=await p.evaluate(()=>{
+  const {juego}=lab
+  const r=juego.accion('vivero',{orden:{tipo:'tiempo',segundos:90,hora:10}})
+  if(!r.ok)throw Error(r.mensaje)
+  return juego.leer().balance.sedes.hoja
+ })
+ assert.equal(delegada.delegadas,1)
+ assert.equal(delegada.comision,175)
  await viajar('pasaje',true)
  await p.reload();await entrar()
  assert.equal((await estado()).sede,'pasaje')
  const casa=await viajar('hoja',false)
- assert.equal(casa.saldo,saldo-5000000)
- assert.deepEqual(casa.plantas,['vivero-4'])
- assert.equal(casa.ventas,3)
+ assert.equal(casa.saldo,saldo-5000000+2190-175)
+ assert.deepEqual(casa.plantas,[])
+ assert.equal(casa.ventas,4)
+ assert.equal(await p.evaluate(()=>lab.juego.destino('hoja').informe.delegadas),1)
  const regreso=await viajar('placita',false)
  assert.equal(regreso.saldo,casa.saldo)
  assert.deepEqual(regreso.plantas,feria.plantas)
  assert.deepEqual(errores,[])
- console.log('Dos arriendos con firma, maceta, recarga y dos regresos sin red OK')
+ console.log('Notebook · Delegación, dos arriendos, traslado, recarga e informe verificados sin red.')
 }finally{await b.close()}

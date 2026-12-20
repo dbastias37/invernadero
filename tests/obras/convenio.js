@@ -30,27 +30,27 @@ try{
    if(p().agua<57)orden('regar')
    if(p().plaga)orden('revisar')
    vivero.seleccionar(j.leer());mundo.iniciar(null)
-   const mirar=(x,h)=>{
-    Object.assign(ctrl.player,{x,z:7.42})
-    ctx.mirar(x,h,9.39);mundo.paso(.033)
+   const mirar=(x,h,z=9.265)=>{
+    Object.assign(ctrl.player,{x,z:z-1.65})
+    ctx.mirar(x,h,z);mundo.paso(.033)
     return obras.foco()
    }
-   const x=tipo==='raices'?4.626:3.985
-   if(mirar(x,.74)?.id===tipo)throw Error('La oferta se adelantó a la venta.')
+   const x=tipo==='raices'?7.076:6.628
+   if(mirar(x,1.91)?.id===tipo)throw Error('La oferta se adelantó a la venta.')
    orden('vender')
    const antes=j.leer().vivero.sustrato
-   const cartel=mirar(x,.74)
+   const cartel=mirar(x,1.91)
    if(cartel?.id!==tipo)throw Error('No aparece el convenio de '+tipo)
    cartel.usar()
    const colgar=x=>{
-    const f=mirar(x,2.05)
+    const f=mirar(x,0,6.96)
     for(let i=0;i<3;i++)f.gesto({inicio:i===0,dx:0,dy:24,dt:.033})
     f.soltar()
    }
    colgar(2.25)
    const diferencia=j.leer().vivero.sustrato-antes
    mundo.salir();mundo.iniciar(null)
-   mirar(2.25,2.05).usar();colgar(3.1)
+   mirar(2.25,1.04,6.96).usar();colgar(3.1)
    const extra=j.leer().vivero.sustrato-antes-diferencia
    const segunda=ctx.viveroAccion({tipo:'muestra'}).ok
    const ubicacion=ctx.datos.obras.decoracion[0]

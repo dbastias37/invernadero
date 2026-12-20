@@ -1,9 +1,10 @@
+import {anclar} from '../expansion/huella.js'
 import {mostrarSintomas} from './hojas.js'
 import {T,group} from '../art.js'
 import {niveles,pares} from '../cultivo/luz.js'
 import {apto,sector} from '../huerto/medio.js'
 import {puntos,prevision,encendida,horas,clp} from './motor.js'
-import {taller,luminaria,balizas,enMano,precio,nombres,pesos} from './equipo.js'
+import {taller,luminaria,balizas,enMano,nombres,pesos} from './equipo.js'
 
 const red=n=>Math.round(n*1000)/1000
 const hora=n=>String(n).padStart(2,'0')+':00'
@@ -41,6 +42,7 @@ function sobre({hit,o},ctx){
 export function crearFotones(ctx){
  const root=group(ctx.scene),mostrador=taller(root),marcas=balizas(root)
  const {espacios}=ctx.vivero.lugares
+ const mostrar=anclar(ctx,mostrador.g,16.3,.68,1.64,.62)
  const mano={},activas=new Map(),libres=[]
  const s=()=>ctx.juego.leer().vivero
  const focos=[0,1].map(()=>{
@@ -114,16 +116,16 @@ export function crearFotones(ctx){
   d=ctx.datos.fotones??={lamparas:{},mapa:{},serie:0}
   d.lamparas??={};d.mapa??={};d.serie??=0
   root.visible=true;marcas.g.visible=false
-  refrescar();root.updateMatrixWorld(true)
+  existencias();refrescar();root.updateMatrixWorld(true)
  }
  function salir(){
-  d=null;root.visible=false;lectura=null;reloj=0
+  mostrar(false);d=null;root.visible=false;lectura=null;reloj=0
   for(const m of activas.values()){m.g.visible=false;libres.push(m)}
   activas.clear()
  }
  function paso(dt){
   if(!d)return
-  reloj-=dt
+  existencias();reloj-=dt
   if(reloj<=0){reloj=.25;refrescar();lectura=null}
  }
  function guardar(){
@@ -136,17 +138,28 @@ export function crearFotones(ctx){
   const id=dato(hit.object,'puesto')
   return {id,l:d.lamparas[id],mando:dato(hit.object,'mando')}
  }
- const costeEquipo=t=>{
-  const n=Object.values(d.lamparas).filter(l=>l.equipo===t).length
-  if((ctx.datos.compras['foco.'+t]||0)>(t==='hps'?0:n))return 0
-  return precio(t)
+ function disponibles(t){
+  let n=ctx.datos.compras?.['foco.'+t]||0
+  if(t==='hps')n*=4
+  for(const l of Object.values(d.lamparas))if(l.equipo===t)n--
+  return Math.max(0,n)
+ }
+ function existencias(){
+  let instalado=false
+  for(const equipo of mostrador.equipos){
+   const t=equipo.userData.equipo
+   if(ctx.datos.compras?.['foco.'+t])instalado=true
+   equipo.visible=disponibles(t)>0&&ctx.util!==uso+t
+  }
+  mostrar(instalado)
  }
  function elegir(t){
   const bloqueado=t==='hps'&&(ctx.datos.expansion?.modulos??5)<=5
-  const tarifa=t==='fotometro'?'Uso libre':bloqueado?'Requiere ampliar el invernadero':
-    costeEquipo(t)?pesos(precio(t))+' al instalar':t==='hps'?'Ampliar banco':'Ya comprado'
-  return {id:uso+t,prioridad:85,texto:'E · '+nombres[t]+' · '+tarifa,usar(){
-   if(bloqueado)return ctx.avisar(tarifa)
+  const cantidad=disponibles(t)
+  const texto=t==='fotometro'?'Medir exposición':bloqueado?'Requiere ampliar el invernadero':
+    t==='hps'?cantidad+' salidas disponibles':cantidad+' en el estuche'
+  return {id:uso+t,prioridad:85,texto:'E · '+nombres[t]+' · '+texto,usar(){
+   if(bloqueado||!cantidad)return ctx.avisar(texto)
    const m=mano[t]??=enMano(t)
    ctx.equipar(uso+t,m.g);lectura=null;ctx.sonido('elegir')
   }}
@@ -185,17 +198,14 @@ export function crearFotones(ctx){
   if(instaladas.some(l=>l.celdas.some(i=>celdas.includes(i))))return {...plano,texto:'Ya hay luz · Q y apunta a la polea para desmontar'}
   const hps=instaladas.filter(l=>l.equipo==='hps')
   if(t==='hps'&&hps.length>=4)return {...plano,texto:'Las cuatro salidas HPS están en uso'}
-  const coste=costeEquipo(t)
-  return {...plano,fijar:true,texto:'Arrastra ↓ para anclar · '+nombres[t]+' · '+(coste?pesos(coste):'Sin coste')+(celdas.length===1?' · Media pareja':''),
+  if(!disponibles(t))return {...plano,texto:'Sin existencias · Pide otra lámpara en Rama y Clavo.'}
+  return {...plano,fijar:true,texto:'Arrastra ↓ para anclar · '+nombres[t]+(celdas.length===1?' · Media pareja':''),
    progreso:arrastre/88,soltar,gesto:({dy})=>{
     if(hecho)return
     arrastre=limite(arrastre+dy,0,88)
     if(arrastre<88)return
     hecho=true
-    if(coste){
-     const r=ctx.comprar('foco.'+t,coste)
-     if(!r.ok){ctx.avisar(r.mensaje);ctx.sonido('error');return}
-    }
+    if(!disponibles(t)||Object.values(d.lamparas).some(l=>l.celdas.some(i=>celdas.includes(i))))return
     const base=(t==='hps'&&hps[0])||{nivel:'normal',inicio:8,fin:16}
     d.lamparas['F'+(++d.serie)]={...base,equipo:t,celdas,altura:.9}
     guardar();ctx.equipar(null);ctx.sonido('elegir')
@@ -226,7 +236,7 @@ export function crearFotones(ctx){
     arrastre=limite(arrastre-dy,0,96)
     if(arrastre<96)return
     hecho=true;delete d.lamparas[id];guardar();ctx.sonido('elegir')
-    ctx.avisar('Luz desmontada · Vuelve a buscarla al taller')
+    ctx.avisar('Luz desmontada · Vuelve a buscarla al estuche')
    }}
   const tramo=hora(l.inicio)+'–'+hora(l.fin)
   const efectivo=l.equipo==='panel'||l.nivel==='alta'||l.nivel==='apagada'?'':' · '+(horas(l)*niveles[l.nivel]).toFixed(1)+' h encendida'
@@ -258,8 +268,8 @@ export function crearFotones(ctx){
     return {id:'aviso-luz-'+k,prioridad:43,texto:signo+' · '+p.avisoLuz+' · Agua '+Math.round(p.agua)+' %'}
    }
   }
-  if(Math.abs(ctx.camera.position.x-16.3)>4.75||ctx.camera.position.z>4.1)return
-  const hit=ctx.ray.intersectObjects(mostrador.equipos,true)[0]
+  if(!mostrador.g.visible||mostrador.g.position.distanceTo(ctx.camera.position)>4.6)return
+  const hit=ctx.ray.intersectObjects(mostrador.equipos.filter(o=>o.visible),true)[0]
   if(hit&&!(ctx.hit()?.hit?.distance<hit.distance-.02))return elegir(dato(hit.object,'equipo'))
  }
  function objetivo(){

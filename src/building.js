@@ -1,3 +1,4 @@
+import {prepararSalones} from './barrios/arquitectura.js'
 import {T,pi,geom,group,box,cyl,ring,tube,ball,beam,contact,batch,glass,pane,wood,lime,green,pine,ivory,copper,iron,clay,rand,sign,writing,standard} from './art.js'
 import {pintura,tabla,lona} from './fachada/molduras.js'
 import {shop,panes,doors} from './level.js'
@@ -54,10 +55,6 @@ function salon(g){
   box(g,white,4.2,1.55,z+s*.06,8.4,3.1,.12)
   for(let [y,h] of [[.12,.24],[2.99,.12],[1,.065]])box(g,green,4.2,y,z-s*.04,8.4,h,.09)
   for(let i=0;i<24;i++)box(g,i%2?0x709181:0x759484,.173+.35*i,.57,z-s*.02,.342,.78,.046)
-  for(let [x,w] of s===1?[[2.1,1.1],[5.63,1.62]]:[[3.77,.98]]){
-   box(g,0xfff2db,x,1.96,z-s*.004,w,.85,.008)
-   for(let k of [-1,1])ball(g,0x7f715f,x+k*.24,2.25,z-s*.012,.013)
-  }
  }
  for(let front of [true,false]){
   let x=front?0:shop.anchoX,c=front?green:white,top=front?2.48:2.77
@@ -75,10 +72,7 @@ function salon(g){
   box(g,green,-.193,1.28,z,.03,1.9,.19,.008)
   for(let [y,h] of [[.15,.3],[.36,.07],[2.38,.14],[2.47,.08]])box(g,green,-.125,y,z,.24,h,.4,.009)
  }
- // Tablillas junto al zócalo, ganchos vacíos y vetas de humedad.
- for(let x of [1.77,2.18,2.58,5.15,5.55,5.95]){
-  tube(g,copper,[[x,1.12,9.57],[x,1.085,9.52],[x,1.14,9.484]],.008,7)
- }
+ // Vetas de humedad en el zócalo del local original.
  for(let i=0;i<64;i++){
   let x=.25+rand()*7.9,h=.012+rand()**4*.125
   box(g,0xd5c2a2,x,1.032+h/2,9.597,.008+rand()*.035,h,.003)
@@ -127,7 +121,12 @@ export function makeBuilding(scene){
   box(leaf,copper,0,.075,0,.088,.054,w-.2)
   batch(leaf);leaves.push({pivot,leaf,x:d.x,z,s,w,door:d.id})
  }
- const toldo=g.children.find(o=>o.material?.map===lona)?.material
+ const lonas=g.children.filter(o=>o.material?.map===lona),toldo=lonas[0]?.material
+ const salonActivo=prepararSalones(g)
+ scene.plantaLocal=sede=>{
+  for(const m of lonas)m.visible=sede==='hoja'
+  salonActivo(sede)
+ }
  const galeria=invernadero(g,lamps)
  return {g,leaves,lamps,toldo,galeria}
 }

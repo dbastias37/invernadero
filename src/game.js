@@ -206,6 +206,7 @@ function start(){
   const d=juego.destino(destino,lugar)
   const r=juego.accion('viajar',{destino,lugar,hora:clock.natural})
   if(!r.ok)return r
+  mundo.prologo.cerrar()
   transicion('Próxima parada · '+d.nombre,()=>{
    ctrl.cancel();mundo.salir(true)
    iniciarMundo(false,false,estado.mundo.perfil)

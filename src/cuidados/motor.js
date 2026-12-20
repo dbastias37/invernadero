@@ -251,7 +251,7 @@ export function cuidar(s,{accion,lugar:k,id,producto,alcance}){
  }
  if(accion==='nutrir'){
   if(e.aerea||!nutrientes.includes(producto)||p.cuarentena)return error('Revisa el medio y el estado sanitario.')
-  if(!t.stock[producto])return error('Recarga el frasco en Cuidados.')
+  if(!t.stock[producto])return error('Pide una recarga en Rama y Clavo.')
   t.stock[producto]--
   c[producto]=acotar(c[producto]+22)
   if(c[producto]>82)c.sales=acotar(c.sales+32)
@@ -273,4 +273,17 @@ export function cuidar(s,{accion,lugar:k,id,producto,alcance}){
   return terminar('Foco tratado · Frota el rociador en la pileta azul.')
  }
  return error('Revisa la herramienta.')
+}
+
+// Entrega del proveedor. El costo se cargó al confirmar la orden, de modo
+// que la primera apertura de la válvula y la reposición carecen de cargo.
+export function equiparCuidados(s,sku){
+ const t=iniciar(s)
+ if(sku==='salud.goteo'){s.riego=true;t.abierto=false}
+ else if(sku.startsWith('salud.recarga.')){
+  const producto=sku.split('.').at(-1)
+  if(!stock.includes(producto)||t.stock[producto])throw new RangeError('Recarga no disponible')
+  t.stock[producto]=12
+ }
+ s.revision++
 }

@@ -1,3 +1,4 @@
+import {faldon} from '../personas/delantal.js';
 import * as T from 'three';
 import {v,group,clamp,smooth,mix,cos,sin,abs,sqrt,PI,TAU,min,max,pack} from './forma.js';
 import {reach,expression} from './gestos.js';
@@ -57,7 +58,7 @@ export function cliente(base=0,op={}){
   pack(root);
   root.scale.set(profile.ancho,profile.alto,profile.ancho).multiplyScalar(.957);
 
-  const vestir=detalles(root,profile);
+  const vestir=detalles(root,profile), delantal=faldon(torso,profile);
   function pose({identidad=root,time=0,cycle=0,walk=1,own=0,talk=0,mood=[0,0,0],look=0,pitch=0,emote=null}={}){
     const action=!own&&emote;
     const expr=action&&expression(action);
@@ -130,6 +131,7 @@ export function cliente(base=0,op={}){
       const hip=v(sway+d*.102,hips-.006+d*.01*step*walk,waistYaw*d*.148);
       const knee=hinge(hip,ankle.position,.357,.347,v(.14*d,0,1));
       leg(hip,knee,ankle.position);
+      delantal?.rodilla(d,knee);
       // El objetivo de la muñeca está en coordenadas locales de la carga.
       const shoulder=v(d*(b?.231:.211),.398,.004).applyMatrix4(torso.matrix);
       const swingZ=-d*cos(phi-.36);
@@ -159,6 +161,7 @@ export function cliente(base=0,op={}){
       if(pose)wrist.quaternion.slerp(pose.q,action.w);
       grip(free*(1-gesture*.91),use,pose,pose?action.w:0)
     }
+    delantal?.coser(phi,walk);
     vestir?.(time,identidad,walk,hold,phi);
 
     root.updateMatrixWorld(true);

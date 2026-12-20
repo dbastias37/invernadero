@@ -66,23 +66,34 @@ export function bolsa(g,hojas){
  return batch(g)
 }
 export function contenedor(padre){
- const g=group(padre,-1.16,0,3.36)
- g.rotation.y=-.46
+ const g=group(padre,19.76,0,5.75)
+ g.rotation.y=-pi/2
+ box(g,pine,0,.435,0,.554,.738,.543,.04)
+ box(g,iron,0,.796,0,.54,.021,.513,.018)
+ box(g,green,0,.967,-.283,.599,.519,.058,.016).rotation.x=-.34
  for(const s of [-1,1]){
-  const c=s===1?pine:0x885a3e
-  box(g,c,.248*s,.424,0,.48,.762,.53,.031)
-  box(g,iron,.248*s,.789,0,.478,.021,.512,.007)
-  box(g,c,.248*s,.827,-.263,.495,.518,.065,.017).rotation.x=-.26
-  for(let k of [-1,1]){
-   cyl(g,iron,.248*s+.17*k,.074,-.153,.073,.055).rotation.z=pi/2
-   box(g,oro,.248*s,.815,.25*k,.474,.028,.021)
-   box(g,c,.248*s+.23*k,.813,0,.029,.028,.515)
-  }
-  sign(g,.248*s,.593,.273,.414,.102,0,writing(s===1?'RESTOS':'HOJAS','#fbe6ae','bold Arial'))
-  for(let j=0;j<3;j++)box(g,s===1?green:0x603c2a,.248*s+(j-1)*.126,.306,.265,.025,.316,.027,.009)
+  cyl(g,iron,.249*s,.083,-.15,.08,.055).rotation.z=pi/2
+  box(g,oro,0,.815,.258*s,.574,.027,.025)
+  box(g,green,.277*s,.811,0,.038,.031,.558)
  }
- contact(g,0,0,0,1.79,.98)
+ sign(g,0,.576,.276,.482,.119,0,writing('RESIDUOS','#fbe6ae','bold Arial'))
+ for(let i=0;i<4;i++)box(g,green,(i-1.5)*.116,.297,.268,.033,.27,.028,.009)
+ contact(g,0,0,0,.78,.79)
  return batch(g)
+}
+export function caballete(tipo){
+ const g=new T.Group(),pieza=decoracion(tipo)
+ g.add(pieza)
+ pieza.position.y=1.04
+ for(const s of [-1,1]){
+  beam(g,nogal,[s*.27,.027,.114],[s*.143,1.41,-.052],.036)
+  beam(g,madera,[s*.217,.016,-.249],[s*.145,1.025,-.061],.029)
+ }
+ box(g,nogal,0,.66,.033,.648,.042,.179,.007)
+ box(g,copper,0,.691,.104,.635,.041,.019,.007)
+ box(g,madera,0,1.274,-.046,.379,.064,.033)
+ contact(g,0,0,0,.84,.59)
+ return g
 }
 function ilustracion(b,w,h){
  const r=w/720
@@ -192,7 +203,7 @@ export function decoracion(tipo){
 }
 // El frente local +Z del soporte mira hacia la sala.
 export function equipo(padre){
- const g=group(padre,7.3,0,9.545)
+ const g=group(padre,7.3,0,9.427)
  g.rotation.y=pi
  const objetos={}
  const colocar=(id,n,x,y,z,w,h)=>{
@@ -201,6 +212,11 @@ export function equipo(padre){
  }
  const bastidor=group(g)
  box(bastidor,green,0,.891,0,1.87,1.526,.082,.014)
+ box(bastidor,nogal,0,.16,.083,1.87,.087,.417,.01)
+ for(const s of [-1,1])for(const j of [-.035,.241]){
+  cyl(bastidor,iron,s*.807,.074,j,.074,.059).rotation.z=pi/2
+  cyl(bastidor,copper,s*.807,.074,j,.029,.072).rotation.z=pi/2
+ }
  for(let i=0;i<9;i++)box(bastidor,pine,(i-4)*.203,.83,.044,.194,1.26,.03,.005)
  for(let s of [-1,1])box(bastidor,madera,.913*s,.819,.059,.051,1.64,.119,.005)
  for(let j of [.15,1.529])box(bastidor,madera,0,j,.056,1.85,.041,.132,.006)
@@ -222,19 +238,14 @@ export function equipo(padre){
   for(const y of [-.11,.114])ring(t,iron,0,y,0,.097,.006)
   colocar('tinte'+i,batch(t),x,.412,.218,.226,.278)
  }
- // Los cuadros se retiran a la derecha del soporte.
- for(const [i,tipo] of ['cuadro','adorno'].entries()){
-  const x=1.326+.676*i
-  colocar(tipo,decoracion(tipo),x,.717,.068,.65,.89)
-  box(bastidor,green,x,.276,.105,.648,.094,.211,.012)
-  etiqueta(bastidor,x,.28,.22,.51,etiquetas[tipo])
- }
- for(const [i,tipo] of ['raices','drenaje'].entries()){
-  const x=2.674+i*.641
-  const cartel=decoracion(tipo)
-  colocar(tipo,cartel,x,.72,.068,.61,.8)
-  box(cartel,green,0,-.446,.025,.602,.094,.112,.009)
-  etiqueta(cartel,0,-.446,.083,.51,etiquetas[tipo])
+ // Las piezas se guardan de pie en el estante superior del carro.
+ box(bastidor,nogal,0,1.69,.062,1.838,.042,.262,.007)
+ for(const [i,tipo] of ['cuadro','adorno','raices','drenaje'].entries()){
+  const x=-.672+i*.448
+  const pieza=decoracion(tipo)
+  pieza.scale.setScalar(.54)
+  colocar(tipo,pieza,x,1.912,.083,.418,.471)
+  etiqueta(bastidor,x,1.696,.202,.397,etiquetas[tipo])
  }
  batch(bastidor)
  g.updateWorldMatrix(true,true)

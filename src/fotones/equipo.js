@@ -40,31 +40,52 @@ function carcasa(g,tipo,difusor){
   for(let i=-1;i<=1;i++)ball(g,[0xeec270,0x91d2b6,0xd0dbdc][i+1],i*.042,0,s*.087,.012)
  }
 }
+export function muestra(t){
+ const g=new T.Group()
+ if(t==='fotometro')medidor(g)
+ else carcasa(g,t,new T.MeshStandardMaterial({color:t==='hps'?0xffd483:0xf9f2da}))
+ return batch(g)
+}
 export function taller(padre){
- const g=group(padre,16.3,0,.14),equipos=[]
- g.name='Solar · Luces de cultivo'
- const fijo=group(g)
- for(const d of [-1,1])box(fijo,iron,d*1.07,1.49,0,.084,2.97,.103,.006)
- box(fijo,wood(0x986442),0,1.49,.042,2.36,1.20,.083,.022)
- box(fijo,green,0,1.49,.093,2.31,1.145,.031,.012)
- box(fijo,oro,0,1.792,.112,2.24,.013,.012)
- letrero(fijo,'LUCES DE CULTIVO',0,1.935,.115,1.83,.195)
- letrero(fijo,'PRUEBA LA LUZ   /   ARRASTRA SOBRE EL CULTIVO PARA INSTALAR',0,1.002,.115,2.13,.085)
- const ext=Object.keys(nombres)
- ext.forEach((t,i)=>{
-  const x=-.84+.56*i
-  const placa=group(g,x,1.414,.147)
-  placa.userData.equipo=t
-  box(placa,teal,0,0,-.018,.535,.659,.033,.016)
-  box(placa,ivory,0,-.221,.01,.517,.178,.017,.009)
-  const p=group(placa,0,.077,.1)
-  if(t==='fotometro'){medidor(p);p.scale.setScalar(1.27)}
-  else{carcasa(p,t,new T.MeshBasicMaterial({color:t==='hps'?0xffd483:0xf9f2da}));p.rotation.x=-.95;p.scale.setScalar(.9)}
-  letrero(placa,nombres[t],0,-.183,.029,.482,.094,'#143e37')
-  letrero(placa,t==='fotometro'?'Uso libre':pesos(precio(t)),0,-.267,.029,.47,.082,'#8c4828')
-  batch(placa);equipos.push(placa)
- })
+ const g=group(padre),equipos=[]
+ g.name='Maletín de iluminación'
+ const fijo=group(g),tapa=wood(0xc9a66d)
+ for(const x of [-.71,.71])for(const z of [-.236,.236]){
+  box(fijo,teal,x,.42,z,.051,.82,.051,.007)
+  box(fijo,iron,x,.036,z,.073,.065,.073,.009)
+ }
+ box(fijo,tapa,0,.247,0,1.5,.042,.518,.009)
+ box(fijo,tapa,0,.84,0,1.64,.064,.62,.014)
+ box(fijo,green,0,.71,.231,1.455,.194,.05,.009)
+ for(const s of [-1,1]){
+  box(fijo,pine,s*.35,.706,.271,.653,.154,.046,.01)
+  box(fijo,copper,s*.35,.706,.31,.105,.023,.042,.009)
+ }
+ // Dos bandejas acolchadas y un asa, con bisagras de latón.
+ box(fijo,gris,0,.933,.096,1.566,.126,.388,.016)
+ box(fijo,0x293934,0,.999,.096,1.506,.018,.337,.009)
+ box(fijo,gris,0,1.151,-.184,1.566,.456,.079,.016).rotation.x=-.26
+ box(fijo,0x293934,0,1.168,-.15,1.501,.389,.029,.008).rotation.x=-.26
+ for(const x of [-.586,.586]){
+  box(fijo,copper,x,.935,.295,.074,.066,.021,.009)
+  box(fijo,copper,x,.976,-.11,.086,.041,.072,.009)
+ }
+ for(const x of [-.099,.099])box(fijo,iron,x,.945,.325,.022,.031,.07,.005)
+ box(fijo,copper,0,.945,.357,.214,.032,.028,.005)
  batch(fijo)
+ for(const [i,t] of Object.keys(nombres).entries()){
+  const superior=i>1
+  const x=(i%2?1:-1)*.376,y=superior?1.186:1.085,z=superior?-.082:.117
+  const placa=group(g,x,y,z)
+  placa.userData.equipo=t
+  placa.name='Estuche · '+nombres[t]
+  const p=muestra(t);placa.add(p)
+  p.rotation.x=t==='fotometro'?-.96:superior?-2.59:-2.2
+  if(t==='fotometro')p.position.y=.009
+  box(placa,ivory,0,-.081,.117,.388,.06,.017,.005)
+  letrero(placa,nombres[t],0,-.081,.127,.325,.052,'#143e37')
+  equipos.push(placa)
+ }
  return {g,equipos}
 }
 export function enMano(tipo){

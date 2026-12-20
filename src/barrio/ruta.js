@@ -1,4 +1,4 @@
-import {footprint,touches} from '../physics.js'
+import {footprint,huellaMueble,touches,fijos} from '../physics.js'
 
 // El mostrador tiene un frente local -X, también después de moverlo y girarlo.
 // Quien entra deja 43 cm para los brazos entre su eje y el borde de madera.
@@ -10,7 +10,8 @@ export function frente(objects){
 }
 
 export function camino(objects,desde,hasta){
- const obstaculos=[...objects.values()].filter(o=>!o.parent&&o.node.position.x>.09&&o.node.position.x<8.5).map(footprint)
+ const obstaculos=[...objects.values()].filter(o=>!o.parent&&!o.prologoInactivo&&o.node.visible!==false&&o.node.position.x>.09&&o.node.position.x<8.5).map(huellaMueble)
+ obstaculos.push(...fijos)
  const libre=(x,z)=>x>=.33&&x<=8.07&&z>=.33&&z<=9.27&&!obstaculos.some(o=>touches(o,x,z,.278))
  function tramo(a,b){
   const n=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.07)

@@ -33,6 +33,7 @@ function nota(p){
  if(p.agua>e.humedad[1])return cab+' · Deja escurrir'
  if(p.edad>=7)return cab+' · Madura'
  if(alveolo(p.lugar)&&p.edad>=3)return cab+' · Cepellón listo · Usa la pala'
+ if(p.collar)return cab+(p.aporcada?' · Papas en desarrollo':' · Añade 24 L con el saco')
  if(sector(p.lugar)&&p.edad>=4)return cab+' · Lista para enmacetar con la pala'
  const dur=minutos(p,e)
  return cab+' · '+etapa(e,p)+(dur?' · '+dur:'')
@@ -347,8 +348,8 @@ export function crearHuerto(ctx){
   if(herramientaAgua(mano))return regar(k,p,pto,mano)
   if(p){
    if(ctx.util||mano)return texto(nota(p),50)
-   if(p.plaga)return herramienta('revisar',k,'Clic + arrastre · Revisar y limpiar hojas · '+porClave.get(p.clave).riesgo,.65,pto,
-    ()=>ejecutar({tipo:'revisar',manual:false,lugar:k,id:p.id}),{arrastre:17})
+   if(p.plaga&&!p.cuarentena)return herramienta('revisar',k,'Clic + arrastre · Revisar y limpiar hojas · '+porClave.get(p.clave).riesgo,.65,pto,
+    ()=>ejecutar({tipo:'revisar',manual:false,lugar:k,id:p.id}),{arrastre:17,prioridad:89})
    if(p.acompanante){
     const arraigo=Math.min(p.edad,p.acompanante.edad)>=5
     return texto(nombrePareja(p)+' · '+Math.round(p.agua)+' % · Pala para separar'+(arraigo?' · T para etiquetar el par':' · En desarrollo'),p.precio?48:52)
@@ -383,6 +384,7 @@ export function crearHuerto(ctx){
   const m=medio(),plantas=Object.values(s().plantas)
   if(pan)return 'Con la pala, baja el cepellón sobre tierra preparada.'
   if(!plantas.length){
+   if(s().cosecha.length&&!ctx.util&&!ctrl.moving)return 'Cosecha en el canasto. Cultiva una planta viva en maceta para abrir la florería.'
    const discos=Object.values(m.suelos).filter(t=>t.disco)
    if(discos.some(t=>t.llano))return ctx.util===claveSobre?'Mantén clic para sembrar en el disco húmedo.':'Toma un sobre y siembra en el disco hidratado.'
    if(discos.length)return 'Q para dejar los discos. Riega cada uno con el aspersor hasta que se hinche.'
@@ -397,7 +399,7 @@ export function crearHuerto(ctx){
    if(ctx.util===claveSobre)return 'Mantén clic sobre la tierra nivelada para sembrar.'
    return 'Toma un sobre de la repisa central. La lechuga crece rápido.'
   }
-  const enferma=plantas.find(p=>p.plaga)
+  const enferma=plantas.find(p=>p.plaga&&!p.cuarentena)
   if(enferma)return 'Revisa las hojas de '+porClave.get(enferma.clave).nombre+' con la mano libre.'
   const seca=plantas.find(p=>p.agua<porClave.get(p.clave).humedad[0])
   if(seca)return 'Riega '+porClave.get(seca.clave).nombre+' con el aspersor o llena la regadera en la pileta.'
@@ -408,11 +410,16 @@ export function crearHuerto(ctx){
   if(primer&&m.kit<pasosMarco.length&&!m.bancales?.some(b=>b.paso===6))return 'Toma el martillo del escritorio. Arrastra y suelta en cada etapa del cajón.'
   if(primer&&!Object.keys(m.suelos).some(k=>sector(k)&&listo(m,k)))return 'Llena y aplana un sector del cajón con la mezcla del kit.'
   if(primer&&primer.edad>=3)return 'Toma la pala y levanta el cepellón. Llévalo al cajón.'
-  const instalado=plantas.find(p=>sector(p.lugar))
+  const instalado=plantas.find(p=>sector(p.lugar)&&!p.collar&&!p.recogida&&!p.cuarentena)
   if(instalado&&!Object.keys(m.suelos).some(k=>libre(k)&&listo(m,k)))return 'Prepara una maceta del mesón negro con tierra nivelada.'
   if(instalado&&instalado.edad>=4)return 'Saca el cepellón con la pala y asiéntalo en la maceta.'
+  const papa=plantas.find(p=>p.collar&&!p.cuarentena)
+  if(papa&&!papa.aporcada)return 'Apunta al collar. Añade 24 L con el saco o retíralo arrastrando hacia arriba con la mano.'
+  if(papa&&papa.edad>=7)return 'Con la pala, afloja la tierra de la papa de lado y luego hacia abajo.'
+  if(papa)return 'Las papas maduran en el cajón. Puedes sembrar otra planta para venderla en maceta.'
   return null
  }
- return {get sobreEnMano(){return sobres.elegido},iniciar,salir,paso,foco,zona,ejemplar,efecto,animar:efecto.animar,objetivo,pausa(on){if(on){gesto=null;efecto.parar()}},
+ return {get sobreEnMano(){return sobres.elegido},get llevaCepellon(){return !!pan},
+  iniciar,salir,paso,foco,zona,ejemplar,efecto,animar:efecto.animar,objetivo,pausa(on){if(on){gesto=null;efecto.parar()}},
   rueda(dy){return activo&&!ctrl.moving&&!ctx.util&&sobres.detectar(ctx.ray,ctx.hit().hit)&&sobres.rueda(dy)}}
 }

@@ -10,10 +10,10 @@ import {cuidar} from './src/cuidados/motor.js'
 import {nueva} from './src/vivero/motor.js'
 import {nuevoMedio} from './src/huerto/medio.js'
 const s=nueva()
-s.medio=nuevoMedio()
+s.riego=true;s.medio=nuevoMedio()
 s.medio.suelos.greda={ml:1000,llano:true}
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(52,1.45,.01,50)
-cam.position.set(13.79,1.62,2.04);cam.lookAt(13.79,1.37,.19)
+cam.position.set(19,1.62,8.95);cam.lookAt(19,.826,7.6)
 const renderer=new T.WebGLRenderer({antialias:true})
 renderer.setSize(870,600)
 document.body.append(renderer.domElement)
@@ -22,53 +22,86 @@ scene.add(new T.HemisphereLight(0xfffcf0,0xffeaab,2.55))
 const dir=new T.DirectionalLight(0xffeccd,1.3)
 dir.position.set(-2,2,3)
 scene.add(dir)
-const ctx={scene,ray:new T.Raycaster(),ctrl:{},datos:{},vivero:{lugares:{espacios:new Map()}},avisar(){},sonido(){},
+const ctx={scene,ray:new T.Raycaster(),ctrl:{},datos:{compras:{"salud.carro":1,"salud.goteo":1}},vivero:{lugares:{espacios:new Map()}},avisar(){},sonido(){},
  juego:{leer:()=>({vivero:s})},hit:()=>({}),huerto:{zona:()=>ctx.lugar},
  equipar(k,o){ctx.util=k;ctx.obj=o;return true},
  viveroAccion(orden){const r=cuidar(s,orden);if(r.error)throw Error(r.error);s.revision++;return {ok:true,mensaje:r.mensaje}}
 }
 const cuidados=crearCuidados(ctx)
 cuidados.iniciar()
-function apuntar(x,y){
- ctx.ray.ray.origin.copy(cam.position)
- ctx.ray.ray.direction.set(13.79+x,y,.325).sub(cam.position).normalize()
+const utiles=['N','P','K','micro','horquilla','sonda','aro','pulgon','acaros','oidio']
+const destinos={rescate:[18.657,.838,7.85],aislado:[19,.838,7.85],lavar:[19.343,.838,7.85],bomba:[12.805,.485,7.426],greda:[22,.838,7.85]}
+for(const [i,k] of utiles.entries())destinos[k]=[19+(i%5-2)*.219,i<5?1.313:1.009,i<5?7.33:7.56]
+function apuntar(k){
+ const r=ctx.ray.ray
+ if(k==='bomba')r.origin.set(12.77,1.62,8.83)
+ else r.origin.copy(cam.position)
+ r.direction.set(...destinos[k]).sub(r.origin).normalize()
+ ctx.lugar=k==='greda'?'greda':null
  cuidados.paso(.03)
  return cuidados.foco()
 }
-function equipar(x,y){
- const f=apuntar(x,y)
- if(!f?.usar)throw Error('Falta herramienta en '+[x,y]+' '+JSON.stringify(f))
+function equipar(k){
+ const f=apuntar(k)
+ if(!f?.usar)throw Error('Falta herramienta en '+k+' '+JSON.stringify(f))
  f.usar()
+ if(ctx.util!=='cuidados-'+k)throw Error(ctx.util+' '+k)
 }
-function gesto(x,y,dx,dy){
- const f=apuntar(x,y)
- if(!f?.gesto)throw Error('Falta gesto en '+[x,y]+' '+JSON.stringify(f))
+function gesto(k,dx,dy){
+ const f=apuntar(k)
+ if(!f?.gesto)throw Error('Falta gesto en '+k+' '+JSON.stringify(f))
  for(let i=0;i<10;i++){f.gesto({dx:dx/10,dy:dy/10,dt:.01,inicio:i===0});cuidados.paso(.01)}
  f.soltar()
 }
 renderer.render(scene,cam)
 window.probar=()=>{
  const antes=s.saldo
- for(let y of [1.71,1.31])for(let i=-2;i<=2;i++)equipar(i*.353,y)
- equipar(-.706,1.31)
- gesto(-.62,.88,0,100)
- equipar(-.353,1.31)
- gesto(-.62,.88,0,100)
- equipar(.706,1.31)
- gesto(-.62,.88,120,0)
- gesto(0,.88,100,0)
- equipar(-.706,1.31)
- gesto(-.62,.88,0,100)
- gesto(-.62,.88,0,100)
- equipar(-.353,1.31)
- gesto(-.62,.88,0,-100)
+ for(const k of utiles)equipar(k)
+ equipar('sonda')
+ gesto('rescate',0,100)
+ equipar('aro')
+ gesto('rescate',0,100)
+ equipar('oidio')
+ gesto('rescate',120,0)
+ gesto('lavar',100,0)
+ equipar('sonda')
+ gesto('rescate',0,100)
+ gesto('rescate',0,100)
+ equipar('aro')
+ gesto('rescate',0,-100)
  ctx.equipar(null)
- equipar(-.62,.88)
- ctx.lugar='greda'
- gesto(3,.88,0,120)
- equipar(-.706,1.71)
- gesto(3,.88,0,120)
- gesto(.62,.88,180,0)
+ equipar('rescate')
+ gesto('greda',0,120)
+ equipar('N')
+ gesto('greda',0,120)
+ const g=new T.Group()
+ g.add(new T.Group(),new T.Mesh(new T.SphereGeometry(.2),new T.MeshBasicMaterial()))
+ ctx.vivero.mundo={vistos:new Map([['greda',{g}]])}
+ ctx.vivero.lugares.nombre=k=>k
+ ctx.guardar=()=>{}
+ const p=s.plantas.greda
+ p.agua=90;p.plaga=true
+ equipar('sonda')
+ gesto('greda',0,100)
+ equipar('aro')
+ gesto('greda',0,100)
+ gesto('greda',0,-100)
+ if(ctx.util!=='cuidados-traslado'||g.children[1].visible)throw Error('No levantó el cepellón.')
+ gesto('aislado',0,100)
+ if(ctx.datos.cuidados.observacion?.lugar!=='greda'||g.children[1].visible)throw Error('Se perdió el ejemplar en el traslado.')
+ cuidados.salir();cuidados.iniciar()
+ if(g.children[1].visible)throw Error('Duplicó el cepellón al volver.')
+ equipar('oidio')
+ gesto('aislado',120,0)
+ gesto('lavar',120,0)
+ equipar('sonda')
+ gesto('aislado',0,100)
+ gesto('aislado',0,100)
+ equipar('aro')
+ gesto('aislado',0,-100)
+ gesto('greda',0,100)
+ if(!g.children[1].visible||ctx.datos.cuidados.observacion||p.cuarentena)throw Error('No volvió al cultivo.')
+ gesto('bomba',180,0)
  cuidados.salir()
  return {aislado:s.aislamiento,rescate:s.plantas.greda?.clave,goteo:s.riego,costo:antes-s.saldo,n:s.cuidados.stock.N}
 }
@@ -82,6 +115,6 @@ try{
  assert.deepEqual(errores,[])
  if(process.env.CAPTURA)await page.screenshot({path:process.env.CAPTURA})
  const estado=await page.evaluate(()=>window.probar())
- assert.deepEqual(estado,{aislado:true,rescate:'O001',goteo:true,costo:89990,n:11})
+ assert.deepEqual(estado,{aislado:true,rescate:'O001',goteo:true,costo:0,n:11})
  console.log(estado)
 } finally {await browser.close()}

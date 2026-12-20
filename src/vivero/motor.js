@@ -20,6 +20,8 @@ export function adelantar(s,seg){
  if(!Number.isFinite(seg)||seg<=0||seg>3600)return
  s.segundos+=seg
  for(const p of Object.values(s.plantas)){
+  // El suelo de una mata levantada ya no absorbe agua de los tubérculos.
+  if(p.clave==='F019'&&p.recogida?.paso===2)continue
   const e=porClave.get(p.clave),[min,max]=humedad(p)
   const dur=e.segundos/5
   const dificultad=p.manual?1+.2*(comercial(e).dificultad-1):1
@@ -42,7 +44,9 @@ export function adelantar(s,seg){
     else{planta.edad+=resta/tiempo;break}
    }
   }
-  if(!p.revisada&&!p.plaga&&p.edad>=(p.manual?4:3.5)&&(p.semillaVisual%5===0||p.agua<min*.34))p.plaga=true
+  // La primera semilla visual siempre era múltiplo de cinco. En campaña las
+  // plagas responden al estrés o al contagio, nunca a la forma de las hojas.
+  if(!p.revisada&&!p.plaga&&p.edad>=(p.manual?4:3.5)&&(!p.manual&&p.semillaVisual%5===0||p.agua<min*.34))p.plaga=true
   
  }
 }

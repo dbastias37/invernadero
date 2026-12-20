@@ -86,7 +86,8 @@ export function crearRotulo(scene){
  }
  let actual='',malla,relieve
  const placa=scene.getObjectByName('Placa del mostrador')?.material?.map
- return function rotular(nombre,tipo,restaurada){
+ return function rotular(nombre,tipo,restaurada,sede){
+  cartel.scale.x=sede==='pasaje'?.752:1
   nombre=nombre?.trim().normalize('NFC')
   const antiguo=!restaurada&&!nombre
   if(antiguo)nombre='Florería'

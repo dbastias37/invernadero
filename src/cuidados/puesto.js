@@ -94,54 +94,112 @@ export function enMano(k){
  return g
 }
 
-export const centro=13.79
+export const centro=19
+export function repuesto(k){
+ const g=new T.Group()
+ pieza(g,k,herramientas.find(h=>h[0]===k)?.[2]||green)
+ return batch(g)
+}
 export function montar(scene){
- const raiz=group(scene,centro,0,.19),fijo=group(raiz),madera=wood(0xc59964)
- raiz.name='Cuidados · Nutrición y rescate'
- box(fijo,green,0,1.29,-.125,1.9,1.56,.046,.022)
- for(const x of [-.925,.925])box(fijo,madera,x,1.04,.005,.054,2.08,.32,.009)
- for(const x of [-.82,.82])box(fijo,pine,x,.38,.138,.06,.76,.055)
- for(const y of [.705,1.134,1.552,2.062])box(fijo,madera,0,y,0,1.92,.045,.36,.009)
- for(const y of [.69,1.12,1.54])box(fijo,pine,0,y,.18,1.9,.086,.015,.005)
- box(fijo,0x17382d,0,1.983,.002,1.80,.127,.254,.01)
- sign(fijo,0,1.982,.132,1.52,.091,0,writing('C U I D A D O S    /    vivero'))
- // Los rótulos se leen a la altura del borde, sin tapar los utensilios.
+ const raiz=group(scene),fijo=group(raiz),madera=wood(0xd3a770)
+ raiz.name='Carro de cuidados'
+ for(const x of [-.527,.527])for(const z of [-.317,.317]){
+  const rueda=group(fijo,x,.067,z)
+  cyl(rueda,iron,0,0,0,.065,.046).rotation.z=Math.PI/2
+  cyl(rueda,gris,0,0,0,.036,.053).rotation.z=Math.PI/2
+  box(fijo,pine,x,.429,z,.044,.667,.044,.009)
+  cyl(fijo,copper,x,.15,z,.031,.056)
+ }
+ box(fijo,green,0,.233,0,1.161,.046,.744,.012)
+ box(fijo,madera,0,.244,0,1.11,.029,.686)
+ for(const s of [-1,1]){
+  box(fijo,0x478979,s*.254,.39,.062,.447,.244,.45,.014)
+  box(fijo,green,s*.254,.504,.062,.461,.028,.46,.011)
+  box(fijo,copper,s*.254,.434,.291,.126,.035,.022,.006)
+ }
+ box(fijo,madera,0,.688,0,1.2,.058,.796,.014)
+ box(fijo,green,0,.641,.354,1.163,.075,.046,.009)
+
+ for(const x of [-.53,.53]){
+  box(fijo,green,x,.988,-.283,.042,.566,.069,.008)
+  box(fijo,pine,x,.83,-.041,.042,.259,.051,.007)
+ }
+ for(const [y,z] of [[.903,-.04],[1.207,-.27]]){
+  box(fijo,madera,0,y,z,1.15,.038,.226,.009)
+  box(fijo,pine,0,y-.017,z+.113,1.149,.082,.02,.005)
+ }
  const zonas=[],objetos={}
  for(const [i,[k,nombre,c]] of herramientas.entries()){
-  const superior=i<5,x=(i%5-2)*.353,y=superior?1.716:1.315
-  const g=group(raiz,x,(superior?1.575:1.157)+(k==='sonda'?.131:k==='aro'?.076:rociador(k)?.117:.08),.05)
+  const superior=i<5,x=(i%5-2)*.219,y=superior?1.226:.922,z=superior?-.27:-.04
+  const g=group(raiz,x,y+(k==='sonda'?.131:k==='aro'?.076:rociador(k)?.117:.08),z)
   objetos[k]=g
   pieza(g,k,c);batch(g)
-  box(fijo,c,x-.145,y-.18,.195,.017,.051,.008)
-  sign(fijo,x,y-.18,.196,.262,.063,0,writing(nombre,'#fff4d9','bold Arial'))
-  zonas.push({k,x,y:y-.023,w:.169,h:.201})
+  box(fijo,c,x-.097,y-.035,z+.126,.012,.056,.007)
+  sign(fijo,x+.003,y-.035,z+.124,.17,.05,0,writing(nombre,'#fff4d9','bold Arial'))
+  zonas.push({k,x,y:y+.075,z:z+.054,w:.107,h:.128})
  }
- for(const [x,k,label] of [[-.62,'rescate','Rescate'],[0,'pileta','Enjuague'],[.62,'riego','Goteo']]){
-  zonas.push({k,x,y:.878,w:.28,h:.215})
-  sign(fijo,x,.691,.195,.40,.062,0,writing(label,'#fff4d9','bold Arial'))
+ for(const [x,k,label] of [[-.343,'rescate','Rescate'],[0,'aislado','Observación'],[.336,'pileta','Enjuague']]){
+  zonas.push({k,x,y:.82,z:.272,w:.164,h:.133})
+  box(fijo,green,x,.707,.399,.307,.068,.019,.006)
+  sign(fijo,x,.707,.41,.259,.053,0,writing(label,'#fff4d9','bold Arial'))
  }
- // Lavado de la herramienta entre ejemplares.
- box(fijo,azul,0,.781,.011,.447,.116,.28,.017)
- box(fijo,agua,0,.841,.011,.395,.01,.241,.003)
- tube(fijo,gris,[[.15,.834,-.07],[.15,.994,-.07],[.087,1.027,-.027],[.012,1,0],[.012,.964,0]],.014)
- tube(fijo,azul,[[.61,.81,-.053],[.795,.773,-.008],[.794,.46,.12],[.51,.315,.093],[.47,.848,.021],[.618,.953,0]],.019)
- cyl(fijo,gris,.624,.915,.036,.035,.129).rotation.x=Math.PI/2
- box(fijo,ivory,.615,.781,.132,.246,.081,.038,.014)
- sign(fijo,.615,.78,.153,.21,.054,0,writing('$89.990','#193542','bold Arial'))
+ // Bandeja de observación separada y pileta para lavar sólo el rociador.
+ for(const x of [-.343,0]){
+  box(fijo,0x7c966f,x,.727,.235,.301,.02,.293,.014)
+  for(const s of [-1,1]){
+   box(fijo,ivory,x+s*.149,.739,.235,.012,.032,.299,.003)
+   box(fijo,ivory,x,.739,.235+s*.148,.299,.032,.012,.003)
+  }
+ }
+ box(fijo,azul,.343,.77,.237,.296,.101,.271,.017)
+ box(fijo,agua,.343,.823,.237,.262,.008,.23,.003)
+ tube(fijo,gris,[[.455,.804,.14],[.455,.964,.14],[.416,.982,.185],[.37,.963,.222],[.37,.931,.222]],.009)
  batch(fijo)
- const llave=group(raiz,.624,.918,.12)
- ring(llave,0xdd6443,0,0,0,.086,.012).rotation.x=0
- for(let i=0;i<3;i++)box(llave,0xdd6443,0,0,0,.17,.015,.015).rotation.z=i*Math.PI/3
- ball(llave,ivory,.083,0,.01,.019)
- batch(llave)
- const planta=tagete(group(raiz,-.62,.732,.024))
- const manchas=group(raiz,-.62,.937,.024),barrera=group(raiz,-.62,.915,.03)
+ const planta=tagete(group(raiz,-.343,.74,.239))
+ const manchas=group(raiz,-.343,.945,.239),barrera=group(raiz,-.343,.923,.24)
  for(let i=0;i<10;i++)ball(manchas,0xeee4d7,.079*Math.cos(i*2.4),.013*(i%4),.079*Math.sin(i*2.4),.014,.009,.011)
  batch(manchas);pieza(barrera,'aro',ocre);batch(barrera)
- barrera.scale.set(1.46,2.18,1.46)
- return {raiz,objetos,zonas,llave,planta,manchas,barrera}
+ barrera.scale.set(1.32,2.18,1.32)
+ return {raiz,objetos,zonas,planta,manchas,barrera}
 }
 
+export function maquina(scene){
+ const raiz=group(scene),g=group(raiz)
+ raiz.name='Unidad de goteo'
+ for(const x of [-.221,.221])for(const z of [-.189,.189])
+  cyl(g,iron,x,.053,z,.042,.106)
+ box(g,azul,0,.156,0,.56,.134,.483,.026)
+ cyl(g,0x4c9d9c,0,.562,-.034,.229,.708)
+ for(const y of [.245,.319,.794,.889])ring(g,ivory,0,y,-.034,.23,.013)
+ cyl(g,azul,0,.934,-.034,.245,.07)
+ cyl(g,iron,0,.985,-.034,.082,.043)
+ tube(g,gris,[[0,1,-.034],[.19,1.082,-.04],[.263,.934,-.052],[.253,.411,-.049],[.29,.1,.046],[.25,.019,.247]],.019)
+ tube(g,azul,[[-.097,.166,.186],[-.259,.27,.16],[-.273,.779,.133],[-.11,.843,.16]],.021)
+ cyl(g,copper,-.142,.441,.184,.041,.242)
+ for(const y of [.337,.545])ring(g,iron,-.142,y,.184,.039,.007)
+ box(g,pine,.05,.764,.178,.353,.208,.124,.023)
+ box(g,ivory,.05,.764,.247,.309,.165,.022,.015)
+ sign(g,.05,.807,.261,.265,.055,0,writing('GOTEO','#224c4b','bold Arial'))
+ cyl(g,copper,.035,.485,.224,.046,.084).rotation.x=Math.PI/2
+ const llave=group(raiz,.035,.485,.276)
+ ring(llave,0xe66140,0,0,0,.116,.016).rotation.x=0
+ for(let i=0;i<3;i++)box(llave,0xe66140,0,0,0,.233,.019,.021).rotation.z=i*Math.PI/3
+ ball(llave,ivory,.094,0,.015,.021)
+ const estado=group(raiz,.05,.732,.261)
+ const luz=ball(estado,0x2fb455,-.103,0,0,.016)
+ const rotulo=sign(estado,.018,0,.001,.194,.043,0,()=>{})
+ batch(g);batch(llave)
+ let anterior
+ return {raiz,llave,marcar(abierto){
+  if(anterior===abierto)return
+  anterior=abierto
+  const tex=rotulo.material.map,b=tex.image
+  b.getContext('2d').clearRect(0,0,b.width,b.height)
+  writing(abierto?'En marcha':'Cerrado','#1e4144','bold Arial')(b.getContext('2d'),b.width,b.height)
+  tex.needsUpdate=true
+  luz.visible=abierto
+ }}
+}
 // Se monta en el mismo nodo que la tierra. Si el recipiente gira o se mueve
 // la barrera y el gotero lo acompañan. Ningún accesorio intercepta la mira.
 export function accesorio(tipo){

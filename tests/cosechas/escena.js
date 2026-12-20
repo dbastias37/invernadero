@@ -32,6 +32,7 @@ hacer('restaurar',{fisica:true})
 const local=(tipo,d)=>hacer('local',{tipo,cliente:juego.leer().cliente?.id,...d})
 local('preparar')
 const partida=JSON.parse(dato),s=partida.vivero
+partida.campana.mundo={compras:{meson:1,bandeja:1,tierra:1,kit:1}}
 s.medio={...nuevoMedio(),apertura:true,mezcla:40000,kit:pasosMarco.length}
 for(const [lugar,clave]of [['vivero-4','F001'],['sector-0','F019'],['sector-1','F030']]){
  s.plantas[lugar]={id:++s.serie,lugar,clave,edad:7,variante:0,agua:55,semillaVisual:431,manual:true}
@@ -43,6 +44,11 @@ local('exponer',{expuestas:[1]})
 hacer('abrir')
 local('acordar',{lote:[1],total:2190})
 local('cobrar',{mostrador:[1]})
+const lineas=[{id:'lavable',precio:69990},{id:'balanza',precio:29990}]
+hacer('encargarInsumos',{revision:juego.leer().revision,lineas})
+const {numero}=juego.leer().envios[0]
+hacer('vivero',{orden:{tipo:'tiempo',segundos:180},lugares:['sector-0','sector-1']})
+for(let paso=0;paso<4;paso++)hacer('recibirEnvio',{numero,paso})
 hacer('cerrar')
 const lugares=ubicaciones(objects),mundo=huerto(lugares),vivero={lugares,mundo}
 const ray=new T.Raycaster(),v=(...p)=>new T.Vector3(...p)
@@ -140,7 +146,7 @@ try{
   return {ventas:estado().ventas,monto:estado().saldo-saldo,gramos:l.gramos,restantes}
  })
  assert.equal(resultado.ventas,2)
- assert.equal(resultado.monto,4890-3490-69990-29990)
+ assert.equal(resultado.monto,4890)
  assert.ok(resultado.gramos>=300)
  assert.equal(resultado.restantes,2)
  console.log('Cosecha en primera persona, balanza, cobro y tomate',resultado)

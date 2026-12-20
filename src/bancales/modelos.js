@@ -1,5 +1,4 @@
 import {T,v,group,cyl,box,ring,wood,batch,pine,ivory,iron,green,copper,sign,writing,pi} from '../art.js'
-import {lineas,macetas} from './catalogo.js'
 
 export function huincha(){
  const g=new T.Group()
@@ -13,48 +12,31 @@ export function huincha(){
  box(g,iron,.171,-.081,-.411,.046,.014,.041,.006)
  return batch(g)
 }
-export function taller(scene,objects){
- const g=group(scene,19.25,0,.258)
- box(g,green,0,1.29,-.093,1.61,1.38,.061,.018)
- for(const x of [-.79,.79])box(g,copper,x,1.29,-.058,.024,1.37,.019)
- for(const y of [.758,1.246])box(g,wood(0xd7ad77),0,y,.024,1.58,.053,.31,.01)
- sign(g,0,1.837,-.056,1.42,.143,0,writing('Bancales   /   Macetas'))
- const utiles=[],ancho=.374
- for(let i=0;i<8;i++){
-  const x=(i%4-1.5)*ancho,y=i<4?1.275:.788
-  const [tipo,nombre]=lineas[i-1]||['huincha','Huincha']
-  sign(g,x,y-.077,.182,.337,.068,0,writing(nombre))
-  box(g,pine,x,y-.074,.166,.348,.08,.026,.007)
-  const nodo=group(g,x,y,.024)
-  if(i===0){
-   const h=huincha();h.scale.setScalar(1.57);h.position.set(-.21,.302,.657);nodo.add(h)
-  }
-  utiles.push({tipo,nodo,v:0})
+export function taller(scene){
+ const g=group(scene,19.25,0,.42)
+ const nogal=wood(0x99643f)
+ for(const x of [-.734,.734])for(const z of [-.23,.23]){
+  box(g,pine,x,.433,z,.077,.821,.082,.009)
+  box(g,copper,x,.116,z,.085,.082,.091,.012)
  }
- function muestra(u){
-  const p=macetas.find(m=>m.tipo===u.tipo&&m.v===u.v)
-  const o=objects.get(p.id).muestra()
-  const modelo=new T.Group()
-  if(u.tipo==='cacao'&&u.juego){
-   for(let i=0;i<9;i++){
-    const q=o.node.clone()
-    q.scale.setScalar(.592);q.position.set((i%3-1)*.1,Math.floor(i/3)*.081,0)
-    modelo.add(q)
-   }
-  }else{
-   modelo.add(o.node.clone())
-   modelo.scale.setScalar(Math.min(1.15,.285/o.w,.346/o.h))
-  }
-  u.nodo.clear();u.nodo.add(modelo);u.nodo.updateWorldMatrix(true,true)
+ box(g,nogal,0,.775,0,1.59,.079,.605,.009)
+ for(const x of [-.745,-.367])box(g,pine,x,1.008,-.133,.036,.47,.05)
+ box(g,nogal,-.557,1.196,-.123,.465,.036,.23)
+ const h=huincha()
+ h.scale.setScalar(1.39);h.position.set(-.798,1.279,.492);g.add(h)
+ box(g,green,0,.704,.286,1.48,.116,.034,.009)
+ sign(g,0,.705,.305,1.32,.088,0,writing('HUINCHA     /     MESA  DE  MACETAS'))
+ for(let j=0;j<6;j++)box(g,nogal,0,.222+j*.022,-.03,1.38,.02,.405)
+ for(const x of [.14,.36,.58]){
+  cyl(g,0xcae0bb,x,.85,0,.091,.073,.088,30)
+  cyl(g,0x704836,x,.884,0,.087,.015,.066,30)
+  for(let j=0;j<4;j++)box(g,pine,x-.03+.019*j,.962,.01,.012,.164,.017,.002).rotation.z=(j-2)*.21
  }
- utiles.slice(1).forEach(muestra)
  g.visible=false
- return {g,muestra,leer(ctx){
+ return {g,leer(ctx){
   const q=ctx.ray.ray.intersectPlane(new T.Plane(v(0,0,1),-.432),v())
-  if(!q||ctx.ray.ray.direction.z>=0||Math.abs(q.x-19.25)>=.75||q.y<.66||q.y>1.69)return
-  const dist=q.distanceTo(ctx.ray.ray.origin)
-  if(dist>2.55||ctx.hit()?.hit?.distance<dist-.05)return
-  return utiles[Math.floor((q.x-19.25)/ancho+2)+(q.y<1.16?4:0)]
+  if(!q||ctx.ray.ray.direction.z>=0||Math.abs(q.x-18.69)>.265||q.y<.94||q.y>1.59)return
+  if(q.distanceTo(ctx.ray.ray.origin)<2.6)return {tipo:'huincha'}
  }}
 }
 export function guia(scene){

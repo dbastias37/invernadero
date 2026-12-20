@@ -1,32 +1,40 @@
-import {testero} from '../physics.js'
+import {testero,sedeActiva,fijos,walls,huellaMueble} from '../physics.js'
+import {locales,servicios} from '../barrios/plantas.js'
 // Plano de bolsillo. Los muebles se leen de la escena y los recipientes
 // viajan con su soporte. La guía es solo de consulta y no detiene la marcha.
 export function plano(guia,ctrl,objects){
  const hoja=document.createElement('aside')
  hoja.className='plano'
- hoja.innerHTML='<h3>Plano de la florería</h3><canvas width="880" height="446" aria-label="Plano con tu ubicación, muebles y puertas"></canvas><ol></ol><small>La flecha roja indica hacia dónde miras.</small>'
+ hoja.innerHTML='<h3>Plano de la florería</h3><canvas width="880" height="446" aria-label="Plano con tu ubicación, muebles y puertas"></canvas><ol></ol><small>La flecha indica tu mirada. En gris, lugares para instalar equipos.</small>'
  guia.append(hoja)
  const lista=hoja.querySelector('ol'),b=hoja.querySelector('canvas').getContext('2d')
+ const letrero=['Letrero',.05,7.66]
  const sitios=[
-  ['Notebook','pc'],['Mesón negro','meson'],['Repisa de sobres','repisa-fondo'],['Lavadero','agua'],
-  ['Cajón','cajon-01'],['Taller',7.34,9.32],['Mostrador','mostrador'],['Letrero',.05,7.66],
-  ['Contenedor',-1.18,3.36],['Vestuario',9.58,.23],['Sustrato','saco'],['Pala','pala'],
-  ['Ampliación',20,8.34],['Techo y sombra',14.4,9.42],['Parada de llaves',-2.10,9.62],
-  ['Taller de luz',16.3,.14],['Cuidados',13.79,.2],['Macetas y trazado',18.85,.28],['Archivo y día 4',8.57,3.10],
-  ['Buzón de Cata',-.38,3.68],['Libro de campo',10.72,.14]
+  ['Notebook y libro','pc'],['Mesón negro','meson'],['Repisa de sobres','repisa-fondo'],['Lavadero','agua'],
+  ['Cajón','cajon-01'],['Útiles',...servicios.utiles],['Mostrador','mostrador'],letrero,
+  ['Basurero',...servicios.contenedor],['Vestuario',9.58,.23],['Sustrato','saco'],['Pala','pala'],
+  ['Entregas y carta',...servicios.recepcion],['Compostera',...servicios.compostera],['Buzón de Cata',-.38,3.68],
+  ['Taller de luz',16.3,.68],['Cuidados',19,7.6],['Goteo',12.77,7.15]
  ]
+ const maquinaria=sitios.slice(-3)
+ const titulo=hoja.querySelector('h3')
+ let barrio
  hoja.style.fontSize='clamp(10px,min(1.12vw,2.18vh),18px)'
  hoja.style.maxHeight='94vh'
  lista.style.columnGap='2.3em'
  lista.innerHTML=sitios.map(([nombre])=>'<li>'+nombre+'</li>').join('')
  let cuando=0
  return function dibujar(){
-  if(guia.hidden||performance.now()<cuando)return
+  if(guia.hidden||(barrio===sedeActiva&&performance.now()<cuando))return
+  if(barrio!==sedeActiva){
+   barrio=sedeActiva
+   titulo.textContent='Plano · '+locales[barrio].nombre
+   letrero[2]=barrio==='pasaje'?7.066:7.66
+  }
   cuando=performance.now()+60
   b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,880,446)
   const escala=866/(testero+5),margen=4.85*escala,arriba=223-4.3*escala
   b.setTransform(escala,0,0,escala,margen,arriba)
-  sitios[12][1]=testero-.24
   const zona=(x,z,w,d,color)=>{b.fillStyle=color;b.fillRect(x,z,w,d)}
   const linea=(x1,z1,x2,z2,color='#30594a',grosor=.105)=>{
    b.beginPath();b.moveTo(x1,z1);b.lineTo(x2,z2);b.strokeStyle=color;b.lineWidth=grosor;b.stroke()
@@ -43,20 +51,31 @@ export function plano(guia,ctrl,objects){
    linea(x-.51,z+w/2,x+.51,z+w/2,'#b16332',.066)
    for(const s of [-1,1])for(const t of [-1,1])linea(x+.51*s,z+w/2,x+.32*s,z+w/2+.16*t,'#b16332',.066)
   }
+  for(const {x,z,w,d} of fijos){
+   const vecino=x<3
+   zona(x-w/2,z-d/2,w,d,vecino?'#bcae97':'#b1865a')
+   if(vecino){
+    const lado=z<4.8?1:-1
+    linea(x+w/2,z-d/2,x+w/2,z+d/2)
+    linea(x-w/2,z+lado*d/2,x+w/2,z+lado*d/2)
+   }
+  }
   for(const o of objects.values())if(o.kind==='large'&&o.node.visible){
-   const {position:p,rotation:r}=o.node
-   b.save();b.translate(p.x,p.z);b.rotate(-r.y)
-   zona(-o.w/2,-o.d/2,o.w,o.d,'#8b9c7d')
+   const {x,z,w,d,a}=huellaMueble(o)
+   b.save();b.translate(x,z);b.rotate(-a)
+   zona(-w/2,-d/2,w,d,'#8b9c7d')
    b.restore()
   }
   // Mantener los números legibles aunque crezca el edificio. Si dos
   // piezas están una sobre otra, señalar la segunda con una línea corta.
   const radio=Math.min(17/escala,.527),marcas=[ctrl.player]
   const indices=sitios.map((_,i)=>i)
-  // Priorizar los hitos de pared y rotular luego los útiles transportables.
+  // Priorizar los puntos fijos y rotular luego los útiles transportables.
   indices.sort((a,b)=>Number(typeof sitios[a][1]==='string')-Number(typeof sitios[b][1]==='string'))
   indices.forEach(i=>{
    let [,x,z]=sitios[i]
+   const equipo=walls.find(p=>p.anclaje?.[0]===x&&p.anclaje[1]===z)
+   if(equipo){x=equipo.x;z=equipo.z}
    if(typeof x==='string'){
     const o=objects.get(x)
     if(!o?.node.visible||ctrl.moving===o)return
@@ -72,7 +91,7 @@ export function plano(guia,ctrl,objects){
    }
    marcas.push({x,z})
    linea(destino.x,destino.z,x,z,'#477765',.063)
-   b.beginPath();b.arc(x,z,radio,0,Math.PI*2);b.fillStyle='#215143';b.fill()
+   b.beginPath();b.arc(x,z,radio,0,Math.PI*2);b.fillStyle=maquinaria.includes(sitios[i])&&!equipo?'#63676b':'#215143';b.fill()
    b.fillStyle='#fffae4';b.font='bold '+1.25*radio+'px Arial';b.fillText(String(i+1),x,z+.44*radio)
   })
   const {x,z,yaw}=ctrl.player

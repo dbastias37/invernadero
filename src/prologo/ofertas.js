@@ -1,0 +1,60 @@
+import {macetas,presupuesto} from '../bancales/catalogo.js'
+import {equipos as instalaciones} from '../expansion/tienda.js'
+import {equipos as cosecha} from '../cosechas/tienda.js'
+
+export const pendiente=(e,id)=>(e.envios||[]).some(q=>!q.recibido&&q.items.some(t=>t.id===id))
+export const plazo=p=>{
+ if(p.id==='kit')return 0
+ if(p.id.startsWith('ampliacion.'))return 60*(4+2*Number(p.id.split('.')[1]))
+ if(p.id.startsWith('techo.')||p.id.startsWith('mejora.sombra.'))return 360
+ if(p.id==='bancal.medida')return 120
+ if(p.clave||p.id==='tierra'||p.id==='discos')return 60
+ return p.id.startsWith('maceta.')||p.id==='cuadro'||p.id==='adorno'?120:180
+}
+export function listado(e){
+ const c=e.mundo?.compras||{},opciones=[],juego='maceta.cacao.9u'
+ const grupos=new Map()
+ for(const p of macetas){
+  const key=p.tipo+'-'+p.v
+  if(!grupos.has(key))grupos.set(key,[])
+  grupos.get(key).push(p)
+ }
+ for(const grupo of grupos.values()){
+  const p=grupo.find(p=>!c['maceta.'+p.id]&&!pendiente(e,'maceta.'+p.id))||grupo[0]
+  const ml=p.ml||[1000,3000,6000][p.v]
+  const tam=p.ml?ml/1000+' L':'Ø '+Math.round(p.w*100)+' cm'
+  const id='maceta.'+p.id
+  opciones.push({id,nombre:p.nombre+' · '+tam,precio:p.precio,categoria:'Maceteros',modelo:'macetero.'+p.tipo+'.'+ml+'ml',
+   detalle:p.tipo==='trenza'?'Funda decorativa para una maceta':p.tipo==='pliegue'&&p.ml===1500?'Para dos rosetas compatibles':'Altura '+Math.round(100*p.h)+' cm · Drenaje inferior',
+   donde:'Mesa de macetas del invernadero',unico:true,bloqueada:!!c[id]||p.tipo==='cacao'&&pendiente(e,juego),razon:'Sin más espacio para este tamaño.'})
+ }
+ opciones.push({id:juego,nombre:'Cacao · Juego de 9',precio:9990,categoria:'Maceteros',modelo:'macetero.cacao.9u',unico:true,
+  bloqueada:macetas.some(p=>p.tipo==='cacao'&&(c['maceta.'+p.id]||pendiente(e,'maceta.'+p.id))),razon:'Ya tienes macetas de esta serie.',
+  donde:'Mesa de macetas del invernadero',detalle:'Nueve recipientes de un litro'})
+ opciones.push({id:'compostera',nombre:'Compostera de madera',precio:42990,categoria:'Equipos',unico:true,detalle:'Restos vegetales y hojas secas · 3 L por tanda',donde:'Junto al basurero en el fondo'})
+ const b=e.mundo?.trazado
+ if(b&&!b.entregado){
+  const m=e.vivero.medio
+  const kit=presupuesto(e.vivero,b,!m?.martillo&&!m?.kit&&!c.kit)
+  if(kit)opciones.unshift({id:'bancal.medida',nombre:'Bancal a medida · '+b.w+' × '+b.d,categoria:'Obras',precio:kit.total,
+   unico:true,detalle:kit.n+' celdas · '+kit.sacos+' sacos de mezcla · Fijaciones',donde:'Trazado del invernadero',modelo:'kit.cajon.'+Math.min(b.w,b.d)+'x'+Math.max(b.w,b.d)})
+ }
+ const resultado=[...opciones,...instalaciones(e),...cosecha(e)]
+ return resultado.map(p=>{
+  const otroTecho=p.id.startsWith('techo.')&&e.envios?.some(q=>!q.recibido&&q.items.some(t=>t.id.startsWith('techo.')&&t.id.split('.').at(-1)===p.id.split('.').at(-1)))
+  const viaja=otroTecho||pendiente(e,p.id),tiene=p.unico&&!!c[p.id]
+  const razon=viaja?'Pedido en camino':tiene?'Instalado en esta sucursal':p.bloqueada?p.motivo||p.razon||'Pendiente de requisitos':''
+  return {...p,maximo:1,categoria:p.categoria||'Equipos',bloqueada:!!razon,razon,plazo:plazo(p)/60+' min',extra:true}
+ })
+}
+export const ofertas=ctx=>listado(ctx.juego.leer())
+export function historial(ctx){
+ const e=ctx.juego.leer()
+ const presentes=(e.envios||[]).slice().reverse().flatMap(q=>{
+  const tiempo=Math.max(0,Math.ceil(q.llega-e.tiempo))
+  const estado=q.devuelto?'Devuelto':q.recibido?'Recibido':tiempo?'En ruta':'En el muelle'
+  return q.items.map(p=>({...p,estado,dia:q.dia,donde:q.devuelto?'Reembolso completo · Rama y Clavo':q.recibido?p.donde:'Muelle del salón · '+p.donde,
+   restante:tiempo&&!q.recibido?Math.floor(tiempo/60)+' min '+String(tiempo%60).padStart(2,'0')+' s':''}))
+ })
+ return presentes.concat((ctx.datos.prologo.recibos||[]).map(p=>({...p,estado:'Recibido',restante:''})))
+}

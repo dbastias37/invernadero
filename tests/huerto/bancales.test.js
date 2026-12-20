@@ -57,10 +57,9 @@ test('Primer pedido alternativo con discos de turba, hidratación parcial y siem
  const juego=crearCampana({almacen:null})
  juego.accion('nueva',{nombre:'El helecho',fuente:'tinta',fisica:true})
  const id=juego.leer().id,datos={prologo:{},compras:{}}
- const ctx={juego,datos,guardar(){},comprar(sku,precio){
-  const r=juego.accion('equipo',{id,mundo:datos,sku,precio,cantidad:1})
-  if(r.ok)datos.compras[sku]=juego.leer().mundo.compras[sku]
-  return r
+ const ctx={juego,datos,guardar(){
+  const r=juego.accion('bitacora',{id,mundo:datos})
+  assert.ok(r.ok,r.mensaje)
  }}
  const carro=[productos[0],productos[1],discos]
  assert.deepEqual(presupuesto({},carro),{costo:174490,reserva:0})

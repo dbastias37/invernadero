@@ -24,7 +24,17 @@ function encuadre(e){
 }
 // Reusar las mismas mallas que el estudio. En el catálogo de jardín se muestra
 // el follaje con su fruto o flor y sin la parte oculta bajo el sustrato.
-function ejemplar(e,pose) {
+function ejemplar(e,pose,detalle) {
+ if(detalle){
+  const {corte,semillaVisual,variante}=detalle
+  const fase=corte?(detalle.fase??3.19):(pose??6.89)
+  if(e.clave)return crearRaiz(e,{pose:fase,modo:'ciclo',lod:1,corte,semillaVisual,variante}).raiz
+  const brote=new T.Group()
+  // El estudio produce hasta seis tubérculos. Esta partida cosecha tres.
+  const organos=e.i===2&&corte?[3,4,5].map(i=>({id:'papa'+i,cosechado:true})):[]
+  planta(brote,e,{pose:fase,lod:0,cultivar:variante,semillaVisual,corte,contexto:'libro',organos})
+  return brote
+ }
  const g=new T.Group()
  if(e.familia!==undefined) {
   const {m,parte}=tejer(e,pose,0,e.clave==='O101'?0:1)
@@ -40,16 +50,16 @@ function ejemplar(e,pose) {
 
 // Tomar una lámina con fondo transparente en el contexto del juego. No se
 // conserva la malla, ni se crea otro contexto al abrir cada página.
-function grabado(renderer,e,vuelta) {
+function grabado(renderer,e,vuelta,detalle) {
  const escena=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,30)
  const {pose,altura,giro}=encuadre(e)
- const g=ejemplar(e,pose)
+ const g=ejemplar(e,pose,detalle)
  const luz=new T.DirectionalLight(0xfff1ce,2.23)
  luz.position.set(-3,5,4)
  const filo=new T.DirectionalLight(0xffdfae,1.2)
  filo.position.set(4,2,-3)
  escena.add(g,luz,filo,new T.HemisphereLight(0xfff9ee,0xe4d5c4,1.6))
- g.rotation.set(altura,giro+vuelta*Math.PI*.5,0)
+ g.rotation.set(detalle?.corte?.116:altura,giro+vuelta*Math.PI*.5,0,'XYZ')
  const caja=new T.Box3().setFromObject(g,true)
  const medida=caja.getSize(new T.Vector3()),escala=1.91/Math.max(medida.x,medida.y,.0001)
  g.scale.setScalar(escala)
@@ -79,17 +89,17 @@ export function ilustrador(renderer) {
  const cache=new Map()
  let raf=0
  function cancelar(){cancelAnimationFrame(raf)}
- function pintar(canvas,ficha,vuelta) {
+ function pintar(canvas,ficha,vuelta,detalle) {
   cancelar()
   const e=modelos.get(ficha.id)
   if(!renderer||!e)return
-  const clave=ficha.id+'/'+vuelta
+ const clave=[ficha.id,vuelta,detalle?.corte,detalle?.fase,detalle?.semillaVisual,detalle?.variante].join('/')
   canvas.width=canvas.height=N
   function mostrar(){
    if(!canvas.isConnected)return
    let imagen=cache.get(clave)
    if(!imagen) {
-    imagen=grabado(renderer,e,vuelta)
+    imagen=grabado(renderer,e,vuelta,detalle)
     if(cache.size>=12)cache.delete(cache.keys().next().value)
     cache.set(clave,imagen)
    }

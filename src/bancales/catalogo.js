@@ -48,8 +48,14 @@ export function encargar(s,m,orden){
  const lista=m.bancales??=[]
  if(!kit.amplia&&lista.length>=maxBancales)return {error:'Ya hay dieciséis bancales en esta sede.'}
  if(lista.some(b=>b.n!==kit.amplia&&Math.abs(b.x-x)<.2*(w+b.w)&&Math.abs(b.z-z)<.2*(d+b.d)))return {error:'Ya hay un bancal en ese lugar.'}
- if(s.saldo<kit.total)return {error:'Saldo insuficiente para el kit y el despacho.'}
- s.saldo-=kit.total
+ const pago=s.kitPagado
+ if(pago){
+  if(Math.min(pago.w,pago.d)!==Math.min(w,d)||w*d!==pago.w*pago.d||kit.total>pago.precio)return {error:'El kit no cubre ese plano. Vuelve al trazado original.'}
+  delete s.kitPagado
+ }else{
+  if(s.saldo<kit.total)return {error:'Saldo insuficiente para el kit y el despacho.'}
+  s.saldo-=kit.total
+ }
  const n=kit.amplia||lista.length+1
  lista[n-1]={n,x,z,w,d,paso:0,sacos:kit.sacos}
  m.martillo=true

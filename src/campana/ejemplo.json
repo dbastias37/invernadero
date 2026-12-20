@@ -744,7 +744,11 @@
      "meson": 1,
      "bandeja": 1,
      "tierra": 1,
-     "kit": 1
+     "kit": 1,
+     "salud.carro": 1,
+     "salud.goteo": 1,
+     "foco.fotometro": 1,
+     "foco.panel": 1
     },
     "perfil": {
      "base": 0,
