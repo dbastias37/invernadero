@@ -1,0 +1,65 @@
+import * as T from 'three'
+import {Malla,azar,v} from '../estudio/malla.js'
+import {sector,alveolo,capacidad} from './medio.js'
+
+// La geometría de la superficie sirve tanto antes de sembrar como debajo
+// de las hojas. El contorno cuadrado respeta los bordes de los alvéolos.
+export function terreno(g,k,r,semilla=7){
+ const cuadrado=sector(k)||alveolo(k)
+ const linea=a=>cuadrado?r/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))):r
+ const m=new Malla(2)
+ m.banda(8,32,(u,a,j,i)=>{
+  const d=u*linea(a),t=azar(semilla,j+i*33)
+  m.punto(v(Math.cos(a)*d,(t-.61)*r*.035,Math.sin(a)*d),0xcda684,.58+t*.43)
+ })
+ for(let j=0;j<(sector(k)?138:52);j++){
+  const a=2.39996*j,d=Math.sqrt(azar(semilla,j+24))*.92*linea(a),t=r*(.014+.034*azar(semilla,j+811))
+  m.huevo(v(Math.cos(a)*d,0,Math.sin(a)*d),t,t*.59,t*.69,j%9?0xc09872:0xfff5d9)
+ }
+ const superficie=m.montar(g,'Fibra de sustrato')
+ return superficie
+}
+export function teñir(o,agua){
+ o.material.color.set(0xac764f).lerp(new T.Color(0x523429),Math.min(1,agua/79))
+}
+export function tierraVacia(x,k){
+ const {o,y,r}=x,raiz=new T.Group()
+ raiz.name='Mezcla · '+k
+ raiz.position.set(x.x,y,x.z)
+ const base=sector(k)?.064:.009,altura=y-base
+ o.node.add(raiz)
+ const a=terreno(raiz,k,r,x.n)
+ a.position.y=r*.025
+ const tierra=new T.Mesh(sector(k)?new T.BoxGeometry(r*2,1,r*2):new T.CylinderGeometry(r,r*.77,1,alveolo(k)?4:28),new T.MeshStandardMaterial({color:0x553729,roughness:1}))
+ if(alveolo(k)){tierra.rotation.y=Math.PI/4;tierra.scale.x=tierra.scale.z=1.4}
+ raiz.add(tierra)
+ const monticulo=new T.Mesh(new T.SphereGeometry(1,15,8,0,Math.PI*2,0,Math.PI*.51),new T.MeshStandardMaterial({color:0x714329,flatShading:true,roughness:1}))
+ monticulo.scale.set(r*.98,r*.38,r*.96)
+ raiz.add(monticulo)
+ function pintar(t,plano=0){
+  const llenado=t.ml/capacidad(k)
+  const h=altura*llenado
+  raiz.position.y=base+h
+  tierra.scale.y=h;tierra.position.y=-h*.5
+  if(!sector(k))raiz.scale.x=raiz.scale.z=.75+.25*llenado
+  monticulo.visible=!t.llano
+  monticulo.scale.y=r*.38*(1-plano)
+  teñir(a,t.agua)
+ }
+ return {raiz,pintar}
+}
+export function indicador(g,clave,nombre,r){
+ if(typeof document==='undefined')return
+ const papel=document.createElement('canvas');papel.width=512;papel.height=125
+ const c=papel.getContext('2d')
+ c.fillStyle='#ffefbf';c.fillRect(0,0,512,125)
+ c.fillStyle='#234832';c.textAlign='center';c.font='bold 62px Georgia';c.fillText(nombre,252,84,465)
+ const mapa=new T.CanvasTexture(papel);mapa.colorSpace=T.SRGBColorSpace
+ const w=sector(clave)?.17:.07,alto=sector(clave)?.118:.066
+ const tag=new T.Mesh(new T.PlaneGeometry(w,w*.245),new T.MeshStandardMaterial({map:mapa,side:T.DoubleSide}))
+ const palito=new T.Mesh(new T.BoxGeometry(.005,alto,.003),new T.MeshStandardMaterial({color:0xbd965d}))
+ palito.position.set(-r*.87,alto*.5,0)
+ tag.rotation.set(-.52,alveolo(clave)?0:Math.PI/2,0,'YXZ')
+ tag.position.set(-r*.87+.002,alto,0)
+ g.add(tag,palito)
+}

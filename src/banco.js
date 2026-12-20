@@ -27,8 +27,6 @@ export function instalarBanco(ctrl,meson,canvas){
     if(!boton)return
     e.preventDefault();e.stopImmediatePropagation();ver(!iniciales)
    },true)
-   const activo=()=>{if(nueva===frame)modal.querySelector('#aVivero').hidden=!doc.body.dataset.clave}
-   new MutationObserver(activo).observe(doc.body,{attributeFilter:['data-clave']});activo()
    frame.focus()
   }
   nueva.srcdoc=iniciales?texto.replace('<html lang=', '<html data-iniciales lang='):texto
@@ -43,16 +41,6 @@ export function instalarBanco(ctrl,meson,canvas){
   modal.id='bancoJuego';modal.style.cssText='position:fixed;inset:0;background:#f8f6ed;display:flex;flex-direction:column;z-index:100'
   modal.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 2vw;background:#102f28;font:13px Arial;color:#fff9df"><span>Recorrido en pausa</span><button style="cursor:pointer;border:0;background:#fae3ab;font:600 13px Arial;color:#173d31;padding:7px 14px;border-radius:8px">Volver al local · Esc</button></div>'
   modal.querySelector('button').onclick=salir
-  const comprar=document.createElement('button')
-  comprar.id='aVivero';comprar.textContent='Ver en tienda'
-  comprar.style.cssText='cursor:pointer;border:1px solid #a6b9a6;background:#2f594b;color:white;border-radius:8px;font-weight:600;padding:6px 14px;margin-left:auto;margin-right:8px'
-  comprar.onclick=()=>{
-   const datos=frame?.contentDocument?.body?.dataset
-   if(!datos?.clave)return
-   const detail={clave:datos.clave,variante:Number(datos.variante)||0}
-   salir();document.dispatchEvent(new CustomEvent('vivero:variedad',{detail}))
-  }
-  modal.firstChild.insertBefore(comprar,modal.querySelector('button'))
   document.body.append(modal)
   const panelActual=modal
   try{
@@ -67,6 +55,7 @@ export function instalarBanco(ctrl,meson,canvas){
  }
  btn.onclick=abrir
  window.addEventListener('keydown',e=>{
+  if(ctrl.ajustes.campana)return
   if(!modal&&(e.code!=='KeyB'||document.getElementById('vivero')?.open))return
   e.stopImmediatePropagation()
   if(e.repeat)return

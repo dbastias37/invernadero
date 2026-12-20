@@ -210,10 +210,11 @@ try{
     }
     walk('KeyS',30);tap('KeyR');c.update()
     const frozen=JSON.stringify([p,shelf.node.position])
-    walk('KeyW',13);m('mousemove',124,245);tap()
+    walk('KeyW',13);m('mousemove',124,245)
     check(c.turning&&c.moving===shelf&&c.angle===0&&JSON.stringify([p,shelf.node.position])===frozen,'congelar cámara y posición')
     rotate(180);check(Math.abs(c.angle+Math.PI/2)<1e-6&&JSON.stringify([p,shelf.node.position])===frozen,'rotación con arrastre horizontal')
-    tap('KeyR');c.update()
+    tap('KeyE');c.update()
+    check(!c.turning&&c.moving===shelf,'E fija el ángulo sin soltar')
     check(shelf.node.position.z>1.27,'arrastrar')
     check(Math.abs(shelf.node.rotation.y)>1.5,'girar')
     tap(i===0?'Escape':'KeyE')

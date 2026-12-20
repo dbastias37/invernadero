@@ -1,0 +1,349 @@
+import {pizarra} from './pizarra.js'
+import {fichaMercado} from './fichas.js'
+import {compatible,requisitos,clp} from '../barrio/jornada.js'
+import {frase} from '../barrio/voces.js'
+import {detalles} from '../barrio/detalles.js'
+import {apta,referencia,evaluarLote} from '../campana/ventas.js'
+import {burbujas} from './burbujas.js'
+import {rotulos,acercarse,modeloCesta,impresora,soporte,mostrada,angulo} from './escena.js'
+
+const cestaId='canasto-cosecha'
+const letra=k=>({Digit1:1,Digit2:2,Digit3:3,Numpad1:1,Numpad2:2,Numpad3:3,KeyC:2})[k]
+const cantidad=(n,palabra)=>n+' '+palabra+(n===1?'':'s')
+export function crearVentas(ctx){
+ const {juego,ctrl,barrio,scene,objects,camera,sonido,avisar}=ctx
+ const libreta=pizarra(ctx)
+ const voz=burbujas(),tags=rotulos(objects),boleta=impresora(objects)
+ const cesta=modeloCesta(),enManos=cesta.clone()
+ enManos.position.set(.107,-.33,-.62)
+ enManos.rotation.x=.18
+ cesta.visible=false
+ scene.add(cesta)
+ const caja=objects.get('caja'),mesa=objects.get('meson')
+ const leer=()=>juego.leer()
+ const plantas=()=>Object.values(leer().vivero.plantas)
+ const senalada=()=>leer().vivero.plantas[ctrl.moving?.id||ctrl.hover]
+ const enMostrador=p=>soporte(objects.get(p.lugar))?.id==='mostrador'
+ const expuestas=()=>plantas().filter(p=>apta(p)&&p.precio&&mostrada(objects.get(p.lugar)))
+ const ids=()=>expuestas().map(p=>p.id)
+ const mercado=()=>leer().mercado
+ let visita,etiqueta,cobro,comentario,trato,preguntas,demora=0
+ function orden(tipo,datos={}){
+  const r=juego.accion('local',{tipo,cliente:leer().cliente?.id,...datos})
+  if(!r.ok){sonido('error');avisar(r.mensaje)}
+  return r
+ }
+ function registrar(){
+  return orden('exponer',{expuestas:ids()})
+ }
+ function iniciar(){
+  const ubicaciones={}
+  for(const o of objects.values())if(o.cultivo&&o.pot)ubicaciones[o.cultivo.id]=o.id
+  if(!mercado())orden('preparar',{ubicaciones})
+  tags.actualizar(leer().vivero)
+  visita=etiqueta=cobro=comentario=trato=null
+  preguntas=0
+  barrio.mirarVitrina(c=>{
+   const q=mercado()?.actual
+   if(!q||q.npc!==c.npc||mercado().acuerdo)return null
+   const p=buscar(q,false)[0]||expuestas()[0]
+   return p&&acercarse(objects.get(p.lugar))
+  })
+ }
+ function salir(){
+  voz.ocultar()
+  tags.limpiar()
+  libreta.salir()
+  cesta.visible=false
+  boleta.mostrar(null)
+  barrio.mirarVitrina(null)
+  etiqueta=cobro=null
+ }
+ function precio(p){
+  const o=objects.get(p.lugar)
+  if(!o?.pot||!apta(p)){
+   avisar('Enmaceta y deja arraigar la planta antes de atar la etiqueta. Revisa agua y sanidad.')
+   return
+  }
+  if(mercado().acuerdo?.lote.some(x=>x.id===p.id)){
+   avisar('Ya acordaste el precio con tu cliente.')
+   return
+  }
+  etiqueta={id:p.id,lugar:p.lugar,valor:p.precio||referencia(p),ref:referencia(p),
+   angulo:ctrl.moving?0:angulo(o,camera),progreso:0}
+  sonido('hoja')
+ }
+ function ajustar(paso){
+  etiqueta.valor=Math.max(100,Math.min(999900,etiqueta.valor+paso))
+ }
+ function rueda(dy){
+  if(!etiqueta)return false
+  ajustar(-Math.sign(dy)*100)
+  return true
+ }
+ function atar(g){
+  if(!etiqueta)return
+  etiqueta.progreso=Math.min(1,etiqueta.progreso+Math.hypot(g.dx,g.dy)/88)
+  if(etiqueta.progreso<1)return
+  const r=orden('etiquetar',{id:etiqueta.id,lugar:etiqueta.lugar,precio:etiqueta.valor,angulo:etiqueta.angulo})
+  etiqueta=null
+  if(r.ok){
+   tags.actualizar(leer().vivero)
+   sonido('hoja')
+   avisar(r.mensaje+' · Lleva la maceta a una vitrina, repisa o isla de la tienda.')
+  }
+ }
+ function buscar(q,senalar=true){
+  const p=senalar&&senalada()
+  // El jugador puede señalar una maceta distinta o mostrar la que lleva.
+  // Un pedido de varias unidades siempre conserva una única especie.
+  const vista=expuestas()
+  const escogida=p&&p.precio&&apta(p)&&(ctrl.moving||vista.some(x=>x.id===p.id))?p:null
+  const candidatas=vista.filter(x=>compatible(fichaMercado(x.clave),q))
+  candidatas.sort((a,b)=>Number(enMostrador(b))-Number(enMostrador(a))||a.precio-b.precio)
+  const primera=escogida||candidatas.find(p=>candidatas.filter(v=>v.clave===p.clave).length>=q.n)||candidatas[0]
+  if(!primera)return []
+  return [primera,...vista.filter(x=>x.clave===primera.clave&&x.id!==primera.id)].slice(0,q.n)
+ }
+ function decir(texto,tu='',tiempo=8){
+  comentario={texto,tu};demora=tiempo
+  sonido('hoja')
+ }
+ function detalle(q){
+  if(q.rasgos.length)return detalles[q.rasgos[preguntas%q.rasgos.length]]
+  const f=fichaMercado(q.id)
+  return [
+   ['¿Cuál es tu presupuesto?',q.n>1?'Necesito que sean todas de la misma especie.':'Ando con lo justo para la vuelta.','Vengo de la feria. Me quedó algo para darme un gusto.'],
+   detalles[f.luz],detalles[f.riego]
+  ][preguntas%3]
+ }
+ function acuerdo(lote,total){
+  const r=orden('acordar',{lote:lote.map(p=>p.id),total})
+  trato=null
+  if(r.ok)decir('¡Trato hecho! Te espero junto a la caja.', 'Tú · Te dejo '+cantidad(lote.length,'maceta')+' en '+clp(total)+'.',5)
+ }
+ function ofrecer(q,lote){
+  if(!lote.length){terminar('encargar');return}
+  const p=lote[0],f=fichaMercado(p.clave)
+  const contexto={planta:q.id?fichaMercado(q.id).nombre:'',ofrecida:f.nombre,cantidad:q.n,
+   presupuesto:clp(q.tope),rasgos:requisitos(q)}
+  if(!compatible(f,q)){
+   decir(frase(q.id?'equivocada':'rasgos',contexto,q.npc+preguntas++),'Tú · ¿Te sirve '+f.nombre+'?')
+   return
+  }
+  if(lote.length<q.n){
+   decir(frase('cantidad',contexto,q.npc),'Tú · Me quedan '+cantidad(lote.length,'maceta')+'.')
+   return
+  }
+  const d=evaluarLote(q,lote)
+  trato={lote,total:d.acepta?d.total:d.limite,acepta:d.acepta}
+  decir(d.texto+(d.acepta?' ¿Cerramos en '+clp(d.total)+'?':' ¿Me lo dejas en '+clp(d.limite)+'?'),
+    'Tú · '+f.nombre+' por '+clp(d.total)+'.',60)
+ }
+ function terminar(tipo){
+  const nombre=leer().cliente.nombre
+  const r=orden(tipo,{expuestas:ids()})
+  if(r.ok){
+   avisar(nombre+' · '+r.mensaje)
+   sonido('hoja')
+   trato=comentario=null
+   voz.ocultar()
+   boleta.mostrar(null)
+  }
+ }
+ function charlaPosible(){
+  const e=leer()
+  // Desde que cruza el salón puede responder, sin esperar a la caja.
+  return e.abierta&&e.cliente&&barrio.clienteId===e.cliente.id&&barrio.posicion?.x>.55&&
+   ctrl.player.x>0&&ctrl.player.x<8.5&&Math.hypot(ctrl.player.x-barrio.posicion.x,ctrl.player.z-barrio.posicion.z)<4.5
+ }
+ function responder(n){
+  const {actual:q,acuerdo:r}=mercado()
+  if(n===3){terminar('pasar');return}
+  if(r){
+   if(n===1)decir(fichaMercado(r.lote[0].clave).consejo,'Tú · Te explico cómo cuidarla.')
+   else if(orden('revisar').ok)decir('Bueno, veamos otra opción.')
+   return
+  }
+  if(trato){
+   if(n===1)acuerdo(trato.lote,trato.total)
+   else{trato=null;decir('¿Me muestras otra entonces?')}
+   return
+  }
+  if(n===1){
+   const [pregunta,a,b]=detalle(q)
+   const respuesta=(q.npc+preguntas++)%2?(b||a):a
+   decir(respuesta+' Traje '+clp(q.tope)+'.','Tú · '+pregunta)
+   return
+  }
+  const lote=buscar(q)
+  if(!lote.length||lote.length<q.n&&compatible(fichaMercado(lote[0].clave),q))terminar('encargar')
+  else ofrecer(q,lote)
+ }
+ function tecla(k,e={}){
+  if(ctrl.turning||ctx.enModal)return false
+  if(etiqueta){
+   if(e.repeat&&k==='KeyT')return true
+   if(k==='KeyT'||k==='Escape'){etiqueta=null;voz.ocultar();return true}
+   if(['Minus','NumpadSubtract','ArrowDown'].includes(k)){ajustar(-100);return true}
+   if(['Equal','NumpadAdd','ArrowUp'].includes(k)){ajustar(100);return true}
+   if(k==='KeyE'||letra(k))return true
+  }
+  if(k==='KeyT'&&!ctx.util){
+   const p=senalada()
+   if(!e.repeat&&p)precio(p)
+   else if(!p)avisar('Mira una planta arraigada en maceta para atar su precio.')
+   return true
+  }
+  const n=letra(k)
+  if(!n)return false
+  if(!charlaPosible()){
+   if(k==='KeyC'&&leer().cliente){avisar('Acércate a '+leer().cliente.nombre+' para conversar.');return true}
+   return false
+  }
+  if(!e.repeat)responder(n)
+  return true
+ }
+ function hablar(e){
+  const s=e.mercado,q=s.actual,c=e.cliente
+  if(etiqueta){
+   const p=e.vivero.plantas[etiqueta.lugar]
+   if(p?.id!==etiqueta.id){etiqueta=null;voz.ocultar();return}
+   voz.mostrar('Marbete · '+fichaMercado(p.clave).nombre,clp(etiqueta.valor),
+    [['±','Rueda o + / −'],['T','Cancelar']], 'Referencia del barrio · '+clp(etiqueta.ref))
+   return
+  }
+  if(!c||c.id!==barrio.clienteId){voz.ocultar();return}
+  const punto=barrio.posicion?.clone().setY(1.54).project(camera)
+  const lado=punto&&punto.x>.05&&Math.abs(punto.z)<1
+  if(!charlaPosible()){
+   if(barrio.mirando&&punto&&Math.abs(punto.x)<1&&Math.abs(punto.z)<1){
+    const p=e.vivero.plantas[barrio.mirando.lugar]
+    const texto=p?.precio?evaluarLote(q,[p]).texto:frase('gancho',{},q.npc)
+    voz.mostrar(c.nombre,texto,[],'',lado,true)
+   }else voz.ocultar()
+   return
+  }
+  let opciones,mensaje=q.inicio,tu=q.recuerdo||''
+  if(s.acuerdo){
+   opciones=[['1','Cuidados'],['2','Otra oferta'],['3','Cancelar']]
+   mensaje='Quedamos en '+clp(s.acuerdo.total)+'. '+(barrio.listo?'¿Me das la boleta?':'Voy a la caja.')
+   tu=cantidad(q.n,'maceta')+' · '+fichaMercado(s.acuerdo.lote[0].clave).nombre
+  }else if(trato){
+   opciones=[['1','De acuerdo · '+clp(trato.total)],['2','Otra opción'],['3','No me conviene']]
+  }else{
+   const lote=buscar(q),p=lote[0]
+   const oferta=p&&(lote.length===q.n||!compatible(fichaMercado(p.clave),q))
+   opciones=[['1',detalle(q)[0]],['2',oferta?'Ofrecer '+fichaMercado(p.clave).nombre:
+    q.retiro?'Reagendar':'¿Para mañana?'],['3','Hoy no será']]
+   if(barrio.mirando&&p&&lote.length===q.n)tu=evaluarLote(q,lote).texto
+  }
+  voz.mostrar(c.nombre,comentario?.texto||mensaje,opciones,comentario?.tu||tu,lado)
+ }
+ function paso(dt){
+  const e=leer()
+  if(!e?.mercado||ctx.enModal){voz.ocultar();return}
+  tags.actualizar(e.vivero)
+  libreta.paso(e)
+  if(visita!==e.cliente?.id){
+   visita=e.cliente?.id;trato=comentario=cobro=null;preguntas=0
+  }
+  if(comentario&&!trato&&(demora-=dt)<=0)comentario=null
+  const activa=e.vivero.cosecha.length>0&&ctx.util!==cestaId
+  cesta.visible=activa
+  if(activa){
+   cesta.position.set(mesa.w/2+.32,.01,0)
+   mesa.node.localToWorld(cesta.position)
+   cesta.rotation.y=mesa.node.rotation.y+Math.PI*.5
+   cesta.updateWorldMatrix(true,true)
+  }
+  boleta.mostrar(cobro?.progreso??(e.mercado.acuerdo||ctx.util===cestaId?0:null))
+  hablar(e)
+ }
+ function enCaja(){
+  return plantas().filter(p=>enMostrador(p)||ctrl.moving?.id===p.lugar).map(p=>p.id)
+ }
+ function pagar(g,cosecha){
+  const alInicio=leer()
+  const id=cosecha?.id||alInicio.cliente?.id
+  if(!cobro||cobro.id!==id)cobro={id,progreso:0}
+  // La boleta sale con la mano. Mantener pulsado sin moverla no cobra.
+  cobro.progreso=Math.min(1,cobro.progreso+Math.max(0,-g.dy)/52)
+  if(cobro.progreso<1)return
+  const r=cosecha?orden('cosecha',{id}):orden('cobrar',{mostrador:enCaja(),expuestas:ids()})
+  cobro=null
+  boleta.mostrar(null)
+  if(r.ok){
+   if(cosecha)ctx.equipar(null)
+   else if(ctrl.moving&&alInicio.mercado.acuerdo.lote.some(x=>x.lugar===ctrl.moving.id))ctrl.cancel()
+   tags.actualizar(leer().vivero)
+   avisar(r.mensaje)
+   sonido('monedas')
+   voz.ocultar()
+  }
+ }
+ function foco(){
+  const e=leer(),s=e?.mercado
+  if(!s||ctrl.turning)return null
+  if(etiqueta)return {id:'nudo-'+etiqueta.id,prioridad:130,fijar:true,texto:'Clic y arrastre lateral · Anudar el cordel',
+   progreso:etiqueta.progreso,gesto:atar,usar:()=>avisar('Arrastra con el clic para hacer el nudo.')}
+  const hoja=libreta.foco()
+  if(hoja)return hoja
+  if(cesta.visible&&!ctx.util&&!ctrl.moving){
+   const h=ctx.ray.intersectObject(cesta,true)[0]
+   if(h&&h.distance<(ctx.hit()?.hit?.distance??Infinity)+.03){
+    return {id:'cesta',prioridad:80,texto:'E · Recoger cosecha de '+e.vivero.cosecha[0].nombre,
+     usar(){if(e.vivero.cosecha.length)ctx.equipar(cestaId,enManos)}}
+   }
+  }
+  const cosecha=ctx.util===cestaId&&e.vivero.cosecha[0]
+  if(cosecha||s.acuerdo&&e.cliente){
+   const mira=ctx.hit()?.o
+   if(mira===caja||!ctrl.moving&&ctrl.hover==='caja'){
+    const faltan=cosecha?0:s.acuerdo.lote.filter(x=>!enCaja().includes(x.id)).length
+    const falta=!e.restaurada?'Habilita el local antes de cobrar.':
+      caja.parent?.id!=='mostrador'?'Vuelve a colocar la caja sobre el mostrador.':
+      !cosecha&&!barrio.listo?'Espera a tu cliente junto a la caja.':
+      faltan?'Falta llevar '+cantidad(faltan,'maceta')+' al mostrador.':null
+    if(falta)return {id:'caja',prioridad:100,texto:falta,usar:()=>avisar(falta)}
+    return {id:'cobro-'+(cosecha?.id||e.cliente.id),prioridad:120,fijar:true,
+     texto:'Clic y arrastre hacia arriba · Sacar boleta de '+clp(cosecha?cosecha.monto:s.acuerdo.total),
+     progreso:cobro?.progreso??0,gesto:g=>pagar(g,cosecha),usar:()=>avisar('Tira de la boleta hacia arriba con el clic.')}
+   }
+  }
+  if(ctx.util)return null
+  const p=senalada()
+  if(p&&apta(p)){
+   const nombre=fichaMercado(p.clave).nombre
+   const etiqueta=p.precio?clp(p.precio)+' · T · Cambiar precio':'T · Atar precio'
+   const reservada=s.acuerdo?.lote.some(x=>x.id===p.id)
+   return {id:'precio-'+p.id,prioridad:51,texto:nombre+' · '+(reservada?'Reservada para '+(e.cliente?.nombre||'retiro'):etiqueta)+
+    (ctrl.moving?' · E · Dejar':' · E · Tomar')}
+  }
+  return null
+ }
+ function objetivo(){
+  const e=leer(),s=e?.mercado
+  if(!s)return null
+  if(ctx.util===cestaId)return 'Lleva la cosecha a la caja del salón. Tira de la boleta con clic y arrastre hacia arriba.'
+  if(etiqueta)return 'Ajusta el precio con la rueda y arrastra con clic para atar la etiqueta.'
+  if(e.abierta&&s.acuerdo){
+   const f=fichaMercado(s.acuerdo.lote[0].clave)
+   const n=s.acuerdo.lote.filter(x=>!enCaja().includes(x.id)).length
+   return n?'Lleva al mostrador '+cantidad(n,'maceta')+' de '+f.nombre+'.':
+    'Mira la caja y arrastra la boleta hacia arriba para cobrar '+clp(s.acuerdo.total)+'.'
+  }
+  if(e.cliente)return charlaPosible()?'Responde con 1, 2 o 3. Puedes señalar una planta distinta para ofrecerla.':
+   e.cliente.nombre+' · '+requisitos(s.actual)+' × '+s.actual.n+' · Busca a tu cliente en el salón.'
+  if(e.abierta)return 'Atendiste las visitas de hoy. Cierra la tienda para descansar.'
+  const p=plantas().find(apta)
+  if(!expuestas().length&&p)return p.precio?'Lleva la maceta etiquetada a una repisa o isla del salón.':
+    'Mira la planta en maceta, pulsa T y anuda su precio.'
+  if(s.encargos.length){
+   const q=s.encargos[0]
+   return 'Próximo retiro · '+requisitos(q)+' × '+q.n
+  }
+  return null
+ }
+ return {iniciar,salir,pausa:b=>{if(b)voz.ocultar()},paso,foco,tecla,rueda,objetivo,registrar,exhibidas:()=>expuestas().length}
+}

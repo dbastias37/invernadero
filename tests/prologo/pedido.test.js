@@ -1,0 +1,66 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {crearCampana} from '../../src/campana/index.js'
+import {pagar,presupuesto,productos,semillas,listo} from '../../src/prologo/pedido.js'
+
+function local(){
+ const almacen={dato:null,getItem(){return this.dato},setItem(_,v){this.dato=v}}
+ const juego=crearCampana({almacen})
+ assert.equal(juego.accion('nueva',{nombre:'Patio de prueba',fuente:'tinta',fisica:true}).ok,true)
+ const id=juego.leer().id
+ const datos={prologo:{},compras:{}}
+ return {juego,datos,abrir:()=>crearCampana({almacen}).leer(),
+  guardar(){assert.equal(juego.accion('bitacora',{id,mundo:datos}).ok,true)},
+  comprar(sku,precio,cantidad=1){
+   const r=juego.accion('equipo',{id,mundo:datos,sku,precio,cantidad})
+   if(r.ok)datos.compras[sku]=juego.leer().mundo.compras[sku]
+   return r
+  },
+  viveroAccion:orden=>juego.accion('vivero',{orden,lugares:[]})}
+}
+
+test('Rama y Clavo · el trío del prólogo deja una entrega única y el saldo correcto',()=>{
+ const ctx=local(),carro=productos.slice(0,3)
+ assert.deepEqual(presupuesto({},carro),{costo:181480,reserva:0})
+ assert.equal(pagar(ctx,carro),'')
+ assert.equal(carro.length,0)
+ const s=ctx.abrir()
+ assert.equal(s.saldo,12000000-181480)
+ assert.equal(s.vivero.sustrato,10000)
+ assert.equal(s.mundo.prologo.recibos.length,3)
+ assert.ok(listo(s.mundo.compras))
+ assert.notEqual(pagar(ctx,[productos[0]]),'')
+ assert.equal(ctx.abrir().saldo,s.saldo)
+ assert.equal(pagar(ctx,[productos[2]]),'')
+ assert.equal(ctx.abrir().saldo,s.saldo-9990)
+ assert.equal(ctx.abrir().vivero.sustrato,20000)
+})
+
+test('Los sobres respetan la progresión del barrio y la entrega de Cata no se duplica',()=>{
+ const ctx=local()
+ assert.equal(semillas(ctx.juego.leer()).length,303)
+ const sobre=semillas(ctx.juego.leer(),'lechuga').find(q=>q.clave==='F001')
+ assert.equal(sobre.bloqueada,false)
+ const bloqueada=semillas(ctx.juego.leer()).find(q=>q.bloqueada)
+ assert.notEqual(pagar(ctx,[bloqueada]),'')
+ assert.equal(ctx.juego.leer().saldo,12000000)
+ assert.equal(ctx.viveroAccion({tipo:'regalo'}).ok,true)
+ const recibido=ctx.abrir().vivero.lotes
+ assert.equal(Object.keys(recibido).length,6)
+ assert.equal(ctx.viveroAccion({tipo:'regalo'}).ok,false)
+ assert.deepEqual(ctx.abrir().vivero.lotes,recibido)
+ assert.equal(pagar(ctx,[sobre]),'')
+ assert.equal(ctx.abrir().vivero.lotes[sobre.id],recibido[sobre.id]*2)
+ assert.equal(ctx.abrir().saldo,12000000-sobre.precio)
+})
+
+test('El pedido de cajón y decoración conserva cada comprobante, sin volver a cobrar el kit',()=>{
+ const ctx=local()
+ const compra=productos.slice(3)
+ assert.equal(pagar(ctx,compra),'')
+ const s=ctx.abrir()
+ assert.deepEqual(s.mundo.compras,{kit:1,cuadro:1,adorno:1})
+ assert.equal(s.saldo,12000000-125220-8990-5490)
+ assert.notEqual(pagar(ctx,[productos[3]]),'')
+ assert.equal(ctx.abrir().saldo,s.saldo)
+})

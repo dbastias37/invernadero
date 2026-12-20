@@ -1,6 +1,34 @@
 # Validación de Segunda Hoja
 
-La campaña se verifica con `npm test` y `npm run test:campana`. El segundo comando requiere Chromium de Playwright o la variable de entorno `BROWSER` con la ruta de un ejecutable. La prueba abre el HTML de diagnóstico sin conexión, comprueba el registro del letrero, la compra y siembra del notebook, la venta de lavanda, el encargo y el retiro del girasol tras recargar. También prueba el filtro del copihue, la pasiflora del banco, el cambio de teclas y el tutorial. La simulación adelanta la caminata de los clientes y pone al personaje junto al mostrador.
+## Campaña integrada
+
+El HTML portátil se genera con `npm run build`. Para la compilación de diagnóstico se usa `node build.js --test`. Chromium de Playwright o un ejecutable indicado en `BROWSER` permite repetir los recorridos. Para automatizar las pruebas se usó Chromium de escritorio con WebGL por software. El HTML portátil se abrió directamente desde el disco, sin servidor ni peticiones de red.
+
+| Comprobación | Alcance observado |
+| --- | --- |
+| `npm test` | Pasaron 187 pruebas. Incluyen tanto reglas de la campaña como módulos de simulación independientes. El catálogo recorre 605 presentaciones y ancla los modelos de 303 especies |
+| `node tests/campana/publicada.js` | Registro, personaje, correo, compra inicial por $181.480, llamada, regreso al mundo, marcha y plano de H sobre el archivo distribuido. Sin acceso a la cámara ni al estado interno del juego |
+| `node tests/campana/navegador.js` | Eventos de teclado y mouse en el prólogo. Comprueba que Shift corre por ambos lados, E confirma el ángulo sin soltar y el paquete recupera el gesto tras recargar. El pedido y los seis sobres se registran una vez |
+| `node tests/vivero/recorrido.js` | Comienza con el regalo preparado. Usa las superficies del taller y la mira. Comprueba el rechazo de apertura anticipada, la tierra, el agua, el montaje, los trasplantes, la exposición, el giro del cartel, el diálogo antes de llegar a la caja y el cobro persistente de la misma lechuga |
+| `node tests/huerto/escena.js` | Montaje por arrastres separados, gestos sobre el sustrato, consumo de herramientas, crecimiento y traslado entre recipientes |
+| `node tests/ventas/recorrido.js` | Parte de una tienda restaurada y una planta de prueba. Revisa la libreta, el cordel, la visita, la negociación y el importe. Se observó una oferta de $2.290 que cerró por $2.234 y sumó 17 XP. La decisión depende del perfil |
+| `node tests/obras/convenio.js` | A partir de una primera venta preparada, ambas láminas se pueden mover sin duplicar la muestra de 10 L |
+| `node tests/personas/estudio.js` | Edición de rostro, uniforme, guantes y pelo, cambio de proporción de pantalla, confirmación y animación de vecinos |
+| `node tests/browser.js` | Puertas, giro y apoyo de objetos, carga de repisas, instalación del lavadero y recarga |
+| `node tests/estudio/bancoJuego.js` | Entrada y regreso desde el recorrido libre, comparación de colecciones y consulta de la pasiflora. Sin acceso al antiguo cuaderno de compra |
+
+## Alcance frente al diseño
+
+La primera sucursal permite recorrer la historia hasta cobrar y seguir atendiendo en otras jornadas. El recorrido guiado de venta recoloca la cámara entre estaciones y adelanta tres intervalos de crecimiento. Las comprobaciones del catálogo son automáticas. Quedan por medir los minutos de la primera jornada completa a velocidad natural con jugadores externos y el rendimiento en distintos equipos.
+
+| Sección del diseño | Integrado en primera persona | Pendiente |
+| --- | --- | --- |
+| T0 a T5 | Escenario, agarres, agua, almácigo, cajón de seis sectores, maceta, primera venta, Cata y seis sobres | Trazado libre del cajón, más medidas, variantes de entrega y las seis lecciones completas |
+| T6 | Humedad, inspección de hojas, plaga visible, trasplante, cosecha y canasto | Conectar todos los diagnósticos de nutrición, luz, propagación, cuarentena y la extracción de cada tubérculo a los gestos |
+| T7 y T8 | Reparación, cuatro caras de vidrio, pintura, decoraciones, láminas, vecinos, precios, demanda y encargos | Catálogo completo de contenedores y ampliaciones del taller, devoluciones y balance prolongado. Se atiende una visita a la vez. Los pedidos múltiples se cobran completos y el modelo lleva una maceta representativa |
+| T9 a T11 | Una sede, guardado local y avance protegido durante la ausencia | Cuatro ampliaciones, viajes entre sedes, automatización, controles táctiles y con mando, pruebas de lanzamiento |
+
+La voz depende de disponer de síntesis local en español. El regalo requiere abrir la caja y sacar su contenido. La colocación de los útiles en la repisa es automática. Para evitar conflictos con una partida antigua, conviene abrir la prueba en un perfil nuevo. El registro de encargos de la interfaz antigua todavía carece de una migración completa.
 
 El informe siguiente corresponde al recorrido T1 original. Sus tamaños y mediciones de rendimiento son históricos.
 

@@ -62,12 +62,39 @@ function sleeve(parent,mirror,electric,largo){
 
 
 import {skin20} from './molde20.js';
+// Las manos del recorrido, de traslado y del mesón comparten los tintes.
+// El material con color de vértice también sirve al barrio. Los tintes
+// se aplican a copias locales, conservando los pliegues de cada pieza.
+let vestuario=null
+export function vestirManos(perfil=null){
+ vestuario=perfil
+}
+function colorear(root){
+ const tela=vestuario?.tela||'#365a4d', guantes=vestuario?.guantes||'#1f3649'
+ root.traverse(m=>{
+  if(!m.isMesh)return
+  const mano=m.name==='Guante continuo'
+  if(mano||m.name==='Tela de uniforme'||m.name==='Puño'){
+   const rgb=m.geometry.attributes.color
+   if(!rgb)return
+   const original=m.userData.patron??=rgb.array.slice()
+   const tono=new T.Color(mano?guantes:tela)
+   for(let i=0;i<rgb.count;i++){
+    const x=original[3*i],y=original[3*i+1],z=original[3*i+2]
+    if(!vestuario||!mano&&x>y){rgb.setXYZ(i,x,y,z);continue}
+    const luz=mano?(x+y+z)/.118:y/.102
+    rgb.setXYZ(i,tono.r*luz,tono.g*luz,tono.b*luz)
+   }
+   rgb.needsUpdate=true
+  }
+ })
+}
 export function mano20({electric=false,mirror=false,detalle=2,largo=.53}={}){
  const root=new T.Group(),draw=skin20(root,{mirror,detail:detalle,electric});
  const cuff=sleeve(root,mirror,electric,largo);
  const pt=V(),a=V(),b=V(),m=new T.Matrix4();
  const previous=new Float64Array(69).fill(NaN);
- let lastPose;
+ let lastPose,ultimoVestuario;
  return {root,cuff,update(p){
   // La manga apunta hacia el codo, no se hereda el eje del objeto.
   const sign=mirror?-1:1;
@@ -88,6 +115,7 @@ export function mano20({electric=false,mirror=false,detalle=2,largo=.53}={}){
   check(p.wrist);check(p.arm);check(p.plano||[0,0,0]);
   for(const chain of p.digits)for(const node of chain)check(node);
   if(changed)draw(p);
+  if(ultimoVestuario!==vestuario){colorear(root);ultimoVestuario=vestuario}
   lastPose=p;
   return p
  }}

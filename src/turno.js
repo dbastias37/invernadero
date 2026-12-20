@@ -1,0 +1,261 @@
+import {perchero} from './personas/perchero.js'
+import {T} from './art.js'
+import {crearPrologo} from './prologo/index.js'
+import {crearObras} from './obras/index.js'
+import {crearHuerto} from './huerto/index.js'
+import {crearVentas} from './ventas/index.js'
+import {camino,frente} from './barrio/ruta.js'
+
+const datosIniciales=()=>({prologo:{},huerto:{},obras:{},ventas:{},compras:{},perfil:null})
+const limite=n=>Math.min(1,Math.max(0,n))
+export function crearTurno(base){
+ const {canvas,ctrl,camera,clock,juego,vivero,avisar,fachada,objects,sonido,renderer}=base
+ const ray=new T.Raycaster(),centro=new T.Vector2()
+ ray.far=3.48
+ let activo=false,suspendido=false,enModal=false,util=null,modelo=null,id,ultima='',ultimaHora=0
+ let pulsado=false,dx=0,dy=0,previo=null,focos=[],hitActual
+ const mano=new T.Scene(),ojo=new T.PerspectiveCamera(68,1,.008,8)
+ const sol=new T.DirectionalLight(0xfff3de,2)
+ sol.position.set(-1,3,2);mano.add(sol,new T.HemisphereLight(0xfff8ee,0x987766,1.82))
+ const datos=datosIniciales()
+ const ctx={...base,T,ray,datos,mirar,guardar,equipar,comprar,modal,viveroAccion,
+  get util(){return util},get enModal(){return enModal},
+  hit:()=>hitActual??=ctrl.pick()}
+ const prologo=crearPrologo(ctx),obras=crearObras(ctx),huerto=crearHuerto(ctx),ventas=crearVentas(ctx)
+ const modulos=[prologo,obras,huerto,ventas]
+ function mirar(x,y,z){
+  const p=ctrl.player
+  p.yaw=Math.atan2(p.x-x,p.z-z);p.pitch=Math.atan2(y-1.62,Math.hypot(p.x-x,p.z-z))
+  ctrl.look()
+ }
+ function equipar(nuevo,objeto){
+  if(nuevo&&ctrl.moving)return false
+  modelo?.removeFromParent();util=nuevo||null;modelo=objeto||null
+  if(modelo)mano.add(modelo)
+  return true
+ }
+ function dibujar(){
+  if(!activo||!modelo||enModal)return
+  if(ojo.aspect!==camera.aspect){ojo.aspect=camera.aspect;ojo.updateProjectionMatrix()}
+  renderer.autoClear=false;renderer.clearDepth();renderer.render(mano,ojo);renderer.autoClear=true
+ }
+ function modal(valor){
+  enModal=!!valor
+  if(enModal)avisar('')
+  soltar();ctrl.suspender(enModal||suspendido)
+  if(enModal&&document.pointerLockElement)document.exitPointerLock()
+  else if(!enModal)canvas.focus()
+ }
+ function viveroAccion(orden){
+  const lugares=[...vivero.lugares.espacios].filter(([k,{o}])=>!o.cultivo||!!juego.leer().vivero.plantas[k]).map(([k])=>k)
+  return juego.accion('vivero',{orden,lugares})
+ }
+ function comprar(sku,precio,cantidad=1){
+  const r=juego.accion('equipo',{id,mundo:datos,sku,precio,cantidad})
+  if(r.ok)datos.compras[sku]=juego.leer().mundo.compras[sku]
+  return r
+ }
+ function guardar(salir=false){
+  if(!activo||juego.leer()?.id!==id)return
+  const {x,z,pitch,yaw}=ctrl.player
+  datos.visita={x,z,pitch,yaw,hora:clock.natural,dia:juego.leer().dia}
+  // Saltar las escrituras ociosas. En un cierre sí se guarda la hora UTC.
+  const firma=JSON.stringify(datos)
+  if(salir!==true&&firma===ultima)return
+  const r=juego.accion('bitacora',{id,mundo:datos,salir:salir===true})
+  if(r.ok)ultima=firma
+  else avisar(r.mensaje)
+ }
+ function iniciar(perfil){
+  activo=true;suspendido=enModal=false;ctrl.ajustes.campana=true
+  for(const k in datos)delete datos[k]
+  const e=juego.leer()
+  id=e.id;ultima='';ultimaHora=0
+  if(e.ausente){
+   const r=juego.accion('reanudar',{ahora:Date.now()})
+   if(r.mensaje)avisar(r.mensaje)
+  }
+  Object.assign(datos,datosIniciales(),structuredClone(juego.leer().mundo||{}),{perfil})
+  if(!e.fisica&&!e.mundo)Object.assign(datos.compras,{meson:1,bandeja:1,tierra:1,kit:1})
+  const v=datos.visita
+  if(v&&v.dia===e.dia&&[v.x,v.z,v.yaw,v.pitch,v.hora].every(Number.isFinite)&&v.x>=-4.65&&v.x<20.4&&v.z>=-.25&&v.z<=9.85){
+   const {x,z,yaw,pitch}=v;Object.assign(ctrl.player,{x,z,yaw,pitch});clock.natural=v.hora
+  }
+  ctrl.look()
+  for(const m of [ventas,obras,huerto,prologo])m.iniciar?.()
+  guardar()
+ }
+ function salir(){
+  if(!activo)return
+  soltar();guardar(true);equipar(null)
+  for(const m of modulos)m.salir?.()
+  ctrl.ajustes.campana=false
+  activo=enModal=suspendido=false;focos=[]
+ }
+ function pausa(b){
+  if(!activo)return
+  suspendido=b
+  if(b){soltar();guardar()}
+  for(const m of modulos)m.pausa?.(b)
+ }
+ function visibilidad(oculto){
+  if(!activo)return
+  if(oculto){soltar();guardar(true)}
+  else if(juego.leer().ausente){
+   const r=juego.accion('reanudar',{ahora:Date.now()})
+   if(r.ok&&juego.leer().mundo?.visita)clock.natural=juego.leer().mundo.visita.hora
+   if(r.mensaje)avisar(r.mensaje)
+  }
+ }
+ function pendientes(){
+  const e=juego.leer(),faltas=[...(obras.faltas?.()||[])]
+  if(objects.get('caja').parent?.id!=='mostrador')faltas.push('Devolver la caja al mostrador')
+  if(!e.ventas&&!ventas.exhibidas())faltas.push('Una planta sana y con precio en exhibición')
+  const caja=frente(objects),fin=camino(objects,{x:1.29,z:4.8},caja).at(-1)
+  if(!fin||Math.hypot(fin.x-caja.x,fin.z-caja.z)>.16)faltas.push('Despejar el paso hasta el mostrador')
+  return faltas
+ }
+ const abrigo=perchero(base.scene)
+ function ropa(){
+  if(util||ctrl.moving||camera.position.x<8.51||!ray.intersectObject(abrigo,true).length)return
+  return {id:'delantal',texto:'E · Cambiar de ropa y apariencia',prioridad:79,usar:base.vestirse}
+ }
+ const letrero=fachada.horario.g
+ let giro=0,listo=false,faltan=[],consulta=0
+ function abrir(){
+  const e=juego.leer()
+  if(e.abierta&&e.mercado?.acuerdo){avisar('Termina el cobro o vuelve a conversar antes de cerrar.');return}
+  if(!e.abierta){
+   faltan=pendientes()
+   if(faltan.length){avisar('Pendiente · '+faltan.join(' · '));return}
+   ventas.registrar()
+   if(!e.restaurada){
+    guardar()
+    const r=juego.accion('restaurar',{fisica:true})
+    if(!r.ok){avisar(r.mensaje);return}
+   }
+  }
+  const r=juego.accion(e.abierta?'cerrar':'abrir')
+  if(r.ok)guardar()
+  avisar(r.mensaje)
+ }
+ function cartel(){
+  if(ctrl.moving||util||Math.abs(camera.position.x)>2.9)return
+  const pos=letrero.localToWorld(new T.Vector3(0,-.356,0))
+  const v=ray.ray.direction
+  if(Math.abs(v.x)<.1)return
+  const d=(pos.x-camera.position.x)/v.x
+  if(d<0||d>3.18)return
+  const q=ray.ray.at(d,new T.Vector3())
+  if(Math.abs(q.z-pos.z)>.60||Math.abs(q.y-pos.y)>.32)return
+  const e=juego.leer(),ahora=performance.now()
+  if(!e.abierta&&ahora>consulta){faltan=pendientes();consulta=ahora+450}
+  const texto=e.abierta?'Arrastra de lado para cerrar':faltan.length?'Falta · '+faltan[0]+(faltan.length>1?'  ·  E  Ver todo':''):'Arrastra de lado para abrir'+(e.restaurada?' · Hacia abajo para descansar':'')
+  return {id:'horario',prioridad:32,texto,progreso:giro,usar:()=>{
+   if(!e.abierta&&faltan.length)avisar(faltan.join(' · '))
+   else avisar(texto)
+  },gesto:g=>{
+   if(listo)return
+   if(!e.abierta&&faltan.length){if(g.inicio)avisar(faltan.join(' · '));return}
+   if(g.inicio)descanso=false
+   if(!e.abierta&&e.restaurada&&g.dy>Math.abs(g.dx)*1.4&&giro<.22)descanso=true
+   giro=limite(giro+(descanso?Math.max(0,g.dy):Math.abs(g.dx))/85)
+   letrero.rotation.y=giro*Math.PI
+   if(giro>=1){
+    listo=true
+    if(descanso&&e.restaurada&&!e.abierta)base.dormir()
+    else abrir()
+   }
+  },soltar:()=>{listo=descanso=false;giro=0;letrero.rotation.y=0}}
+ }
+ let descanso=false
+ function buscar(){
+  hitActual=null
+  ray.setFromCamera(centro,camera)
+  focos=ctrl.turning?[]:[...modulos.map(m=>m.foco?.()),cartel(),ropa()].filter(Boolean).sort((a,b)=>(b.prioridad||0)-(a.prioridad||0))
+ }
+ function soltar(){
+  pulsado=false;dx=dy=0
+  const f=previo;previo=null;f?.soltar?.()
+ }
+ function tecla(k,e){
+  if(!activo||suspendido||enModal)return false
+  if(k==='KeyQ'){
+   if(!e.repeat){
+    soltar()
+    if(!ctrl.turning)ventas.tecla('Escape')
+    if(ctrl.moving)ctrl.cancel()
+    if(util)equipar(null)
+   }
+   return true
+  }
+  if(ctrl.turning)return false
+  if(!e.repeat){
+   for(const m of modulos)if(m.tecla?.(k,e))return true
+   if(k==='Escape'&&util){soltar();equipar(null);return true}
+  }
+  if(k==='KeyE'&&!e.repeat){
+   ctrl.look();buscar()
+   const foco=focos.find(f=>f.usar)
+   if(foco){soltar();foco.usar();return true}
+   if(util&&!ctx.hit()?.door){avisar('Q · Devolver herramienta');return true}
+  }
+  return false
+ }
+ const puede=()=>activo&&!suspendido&&!enModal&&!ctrl.turning
+ canvas.addEventListener('mousedown',e=>{
+  if(!puede()||e.button!==0)return
+  ctrl.look();buscar();pulsado=true;dx=dy=0
+ },true)
+ window.addEventListener('mousemove',e=>{
+  if(!pulsado)return
+  dx+=e.movementX;dy+=e.movementY
+  if(previo?.fijar||focos.find(f=>f.gesto)?.fijar||focos[0]?.id==='horario')e.stopImmediatePropagation()
+ },true)
+ canvas.addEventListener('wheel',e=>{
+  if(!puede())return
+  if(modulos.some(m=>m.rueda?.(e.deltaY))){e.preventDefault();e.stopImmediatePropagation()}
+ },{capture:true,passive:false})
+ window.addEventListener('mouseup',e=>{
+  if(e.button!==0)return
+  if(puede()&&pulsado&&(dx||dy)){
+   const ultimo=previo||focos.find(f=>f.gesto)
+   if(ultimo){
+    const inicio=!previo;previo=ultimo
+    ultimo.gesto({dt:0,dx,dy,inicio})
+   }
+  }
+  soltar()
+ },true)
+ window.addEventListener('blur',soltar)
+ function paso(dt){
+  if(!activo||suspendido)return
+  ray.setFromCamera(centro,camera);hitActual=null
+  for(const m of modulos)m.paso?.(dt)
+  if(enModal){focos=[];return}
+  buscar()
+  const actual=pulsado&&focos.find(f=>f.gesto)
+  if(previo&&(!actual||actual.id!==previo.id)){
+   const viejo=previo;previo=null;viejo.soltar?.()
+  }
+  if(actual){
+   const inicio=!previo;previo=actual
+   actual.gesto({dt,dx,dy,inicio})
+  }
+  dx=dy=0
+  if((ultimaHora+=dt)>3){ultimaHora=0;guardar()}
+ }
+ function pista(){
+  if(!activo||enModal)return {}
+  const foco=previo||focos[0],e=juego.leer()
+  const inicial=prologo.objetivo?.()
+  const cultivos=huerto.objetivo?.()
+  const tienda=obras.objetivo?.()
+  const objetivo=inicial||(e.abierta?ventas.objetivo?.():null)||
+   (ctrl.player.x<8.4?tienda||ventas.objetivo?.()||cultivos:cultivos||tienda||ventas.objetivo?.())||
+   (e.abierta?'Atiende en el mostrador':'Gira el letrero junto a la entrada')
+  return {texto:foco?.texto||'',progreso:foco?.progreso,objetivo,util}
+ }
+ return {ctx,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
+  prologo,huerto,ventas,obras,get activo(){return activo},get enModal(){return enModal}}
+}

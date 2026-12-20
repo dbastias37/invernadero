@@ -1,3 +1,5 @@
+import {atenderLocal,apta} from './ventas.js'
+import {bitacora,reanudar} from './jornada.js'
 import {nuevaPartida,verificar} from '../logistica/persistencia.js'
 import {asiento,congelar,exigir,local,idNuevo} from '../logistica/base.js'
 import {cambiarCartel} from '../logistica/ventas.js'
@@ -26,6 +28,7 @@ function comenzar(datos){
   cliente:null,visita:null,turno:0,apertura:0,stock:[],pedidos:[]}
  // Fondo de caja de la florería luego de adquirir el local.
  const l=e.logistica
+ if(datos.fisica){e.campana.fisica=true;return e}
  l.inicialCLP=l.saldoCLP=l.disponibleCLP=35000
  l.sugerencia={operacionCLP:l.saldoCLP,obrasCLP:0}
  return e
@@ -49,6 +52,7 @@ function publicar(e){
  if(!e)return null
  const {id,nombre,fuente,cliente,dia,abierta,restaurada,ventas,pedidos}=e.campana
  return congelar(structuredClone({id,nombre,fuente,cliente,dia,abierta,restaurada,stock:existencias(e),ventas,vivero:e.vivero,
+  mundo:e.campana.mundo,mercado:e.campana.mercado,fisica:e.campana.fisica,ausente:e.campana.ausente,
   saldo:e.logistica.disponibleCLP,revision:e.revision,
   pedidos:pedidos.map(({ciclo,...resto})=>({...resto,etapa:ciclo?.cultivo.plantas[ciclo.id]?.fase??null}))}))
 }
@@ -60,13 +64,27 @@ function actuar(ctx,tipo,datos){
  const retirar=()=>{a.pedidos=a.pedidos.filter(p=>p!==pedido)}
  if(tipo==='nueva')return 'Bienvenido a '+a.nombre+'.'
  if(tipo==='vivero')return gestionar(ctx,datos)
+ if(tipo==='local')return atenderLocal(ctx,datos)
+ if(tipo==='bitacora'||tipo==='equipo'){
+  const msg=bitacora(ctx,datos,tipo==='equipo')
+  if(datos.salir){
+   a.ausente??=Math.max(a.ultimoUTC||0,Date.now())
+   if(a.abierta&&!a.mercado?.acuerdo){
+    cambiarCartel(ctx,{estado:'cerrado'})
+    a.abierta=false
+   }
+  }
+  return msg
+ }
+ if(tipo==='reanudar')return reanudar(e,datos.ahora)
+ if(tipo==='amanecer'){a.dia++;return 'Día '+a.dia}
  if(tipo==='licencia'){
   const nuevo=identidad(datos)
   exigir(nuevo.nombre!==a.nombre||nuevo.fuente!==a.fuente,'IGUAL','El letrero ya está registrado así.')
   asiento(ctx,'licencia',-LICENCIA,nuevo.nombre)
   Object.assign(a,nuevo)
   // Evitar una partida sin salida si se invirtió hasta el último peso.
-  if(a.restaurada&&!existencias(e).length&&!a.pedidos.length&&e.logistica.saldoCLP<porId.get('lactuca_sativa_hoja').costo){
+  if(!a.mercado&&a.restaurada&&!existencias(e).length&&!a.pedidos.length&&e.logistica.saldoCLP<porId.get('lactuca_sativa_hoja').costo){
    ponerEnVitrina(ctx,{planta:idNuevo(e.logistica,'planta'),especie:'lactuca_sativa_hoja',costo:0})
    return 'Licencia registrada. Cata dejó una lechuga para reponer la vitrina.'
   }
@@ -74,18 +92,20 @@ function actuar(ctx,tipo,datos){
  }
  if(tipo==='restaurar'){
   exigir(!a.restaurada,'ETAPA','El local ya está restaurado.')
-  reabrir(ctx)
+  reabrir(ctx,!!datos.fisica)
   return '¡La florería está lista! Ya puedes abrir.'
  }
  exigir(a.restaurada,'ETAPA','Primero restaura la tienda.')
  if(tipo==='abrir'||tipo==='cerrar'||tipo==='dormir'){
   const abrir=tipo==='abrir'
   exigir(tipo==='dormir'||a.abierta!==abrir,'ETAPA','El cartel ya está en esa posición.')
-  cambiarCartel(ctx,{estado:abrir?'abierto':'cerrado'})
+  const fisica=abrir&&a.mercado&&Object.values(e.vivero.plantas).some(p=>apta(p)&&p.precio>0&&a.mercado.expuestas?.includes(p.id))
+  cambiarCartel(ctx,{estado:abrir?'abierto':'cerrado'},fisica)
   a.abierta=abrir
   if(abrir)a.apertura++
   if(tipo!=='dormir')return abrir?'¡Abrimos!':'La tienda está cerrada.'
   a.dia++
+  if(a.fisica)return 'Día '+a.dia+' · Buenos días.'
   e.reloj.cultivoSeg+=2880
   const regados=a.pedidos.filter(p=>p.regada)
   for(const p of regados)crecer(p)

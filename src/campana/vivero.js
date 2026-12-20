@@ -1,3 +1,4 @@
+import {fichaMercado,nivelMercado} from '../ventas/fichas.js'
 import {asiento,exigir,idNuevo,local} from '../logistica/base.js'
 import {porClave} from '../vivero/catalogo.js'
 import {nueva,operar,adelantar} from '../vivero/motor.js'
@@ -41,8 +42,23 @@ export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null){
  if(orden.tipo==='tiempo'){
   exigir(Number.isFinite(orden.segundos)&&orden.segundos>0&&orden.segundos<=3600,'INTERVALO','Intervalo de cultivo inválido.')
   adelantar(s,orden.segundos)
+  if(e.campana.fisica)e.reloj.cultivoSeg+=orden.segundos
   s.revision++
   return ''
+ }
+ if(e.campana.mercado&&orden.tipo==='comprar'){
+  const ficha=fichaMercado(orden.clave)
+  exigir(ficha&&ficha.nivel<=nivelMercado(e.campana),'NIVEL','Esta especie aún no está disponible.')
+ }
+ if(orden.tipo==='muestra'){
+  exigir(e.campana.ventas>0&&!s.muestra,'ETAPA','La muestra de Miga de Monte se entrega una vez tras la primera venta.')
+  s.muestra=true;s.sustrato+=10000;s.revision++
+  return 'Miga de Monte · Recibiste una muestra de 10 L.'
+ }
+ if(e.campana.fisica&&orden.tipo==='sustrato'){
+  asiento(ctx,'sustrato',-9990,'10 L')
+  s.sustrato+=10000;s.revision++
+  return 'Se recibieron 10 L de sustrato.'
  }
  const r=operar(s,orden,lugares)
  exigir(r.ok,'VIVERO',r.mensaje)

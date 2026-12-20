@@ -6,6 +6,8 @@ import {cargar} from '../estudio/marbetes.js'
 import {artePlano} from '../estudio/papelRaiz.js'
 import {lamina,sobre} from '../estudio/imprenta.js'
 import {porClave} from './catalogo.js'
+import {sector} from '../huerto/medio.js'
+import {terreno,teñir,indicador} from '../huerto/terreno.js'
 import {celda} from './motor.js'
 import {visor} from '../estudio/visor.js'
 
@@ -64,17 +66,23 @@ export function huerto(lugares){
   if(!x)return
   const e=porClave.get(p.clave),estres=p.agua<e.humedad[0]? .63:0
   const pose=Math.floor(p.edad*10)*.1
-  const firma=[p.id,pose,estres,p.plaga,x.o.parent?.id,x.o.level].join('/')
-  if(vistos.get(k)?.firma===firma)return
+  const firma=[p.id,p.clave,p.variante,pose,estres,p.plaga,x.o.parent?.id,x.o.level].join('/')
+  const previa=vistos.get(k)
+  if(previa?.firma===firma){
+   if(previa.tierra)teñir(previa.tierra,p.agua)
+   return
+  }
   quitar(k)
   const {o,y,r}=x,g=new T.Group()
   g.name='Cultivo '+e.clave+' · '+p.id
-  const base=new T.Mesh(e.aerea?new T.DodecahedronGeometry(r*.78,1):new T.CylinderGeometry(r,r*.95,.014,celda(k)?4:36),new T.MeshStandardMaterial({color:e.aerea?0x977048:estres?0x825239:0x503522,roughness:1}))
+  const base=new T.Mesh(e.aerea?new T.DodecahedronGeometry(r*.78,1):sector(k)?new T.BoxGeometry(r*2,.205,r*2):new T.CylinderGeometry(r,r*.95,.014,celda(k)?4:36),new T.MeshStandardMaterial({color:e.aerea?0x977048:estres?0x825239:0x503522,roughness:1}))
   if(e.aerea){base.scale.y=.45;base.position.y=-r*.33}
   else if(celda(k)){base.rotation.y=Math.PI/4;base.scale.set(1.36,1,1.36)}
-  if(!e.aerea)base.position.y=-.007
+  if(!e.aerea)base.position.y=sector(k)?-.1025:-.007
   g.add(base)
-  const raiz=tejido(e,{pose,variante:p.variante,semillaVisual:p.semillaVisual,estres,lod:2},true)
+  const lod=p.manual&&e.inicial?1:2
+  const sintomas=p.plaga?[{tipo:e.riesgo.includes('Arañita')?'acaros':'pulgon',severidad01:.64,organo:'brote'}]:[]
+  const raiz=tejido(e,{pose,variante:p.variante,semillaVisual:p.semillaVisual,estres,lod,sintomas},true)
   const limites=limitesVisibles(raiz),size=limites.getSize(new T.Vector3())
   const alto=Math.max(.063,(o.parent?.shelves[o.level]?.clear||1.25)-y-.022)
   const escala=Math.min(1,alto/Math.max(e.clave==='O101'?.46:.001,limites.max.y),r*(celda(k)?2.05:3.65)/Math.max(.001,size.x,size.z))
@@ -89,16 +97,31 @@ export function huerto(lugares){
    raiz.rotation.y=-Math.PI*.5
   }
   g.add(raiz)
+  let tierra
+  if(p.manual&&!e.aerea){
+   tierra=terreno(g,k,r,p.semillaVisual)
+   tierra.position.y=r*.024
+   teñir(tierra,p.agua)
+   if(celda(k)||sector(k))indicador(g,k,e.nombre,r)
+   if(p.plaga){
+    for(let i=0;i<7;i++){
+     const insecto=new T.Mesh(new T.SphereGeometry(.004,5,4),new T.MeshStandardMaterial({color:0x9a4c25}))
+     insecto.position.set(Math.cos(i*3.2)*.012,.02+i*.003,Math.sin(i*3.2)*.012)
+     g.add(insecto)
+    }
+   }
+  }
   // Las uniones permanecen en coordenadas del recipiente al girar y transportar.
   g.position.set(x.x,y,x.z)
   o.node.add(g)
   g.updateWorldMatrix(true,true)
-  vistos.set(k,{g,firma,altura:y+Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala})
+  vistos.set(k,{g,firma,tierra,altura:y+Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala})
  }
  return {vistos,sincronizar(s){
   for(const k of vistos.keys())if(!s.plantas[k])quitar(k)
   for(const [k,p]of Object.entries(s.plantas))sembrar(k,p)
   for(const {o}of lugares.espacios.values()){o.alturaCultivo=0;o.sembrado=false}
+  for(const k of Object.keys(s.medio?.suelos||{})){const x=lugares.espacios.get(k);if(x)x.o.sembrado=true}
   for(const [k,{altura}]of vistos){
    const {o}=lugares.espacios.get(k)
    o.alturaCultivo=Math.max(altura,o.alturaCultivo);o.sembrado=true

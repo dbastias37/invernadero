@@ -11,11 +11,17 @@ export function crearFachada(scene,building){
  const luz=carpinteria(scene),{g:vieja,cristales}=antigua(scene,building),horario=aviso(scene)
  const jardin=vegetacion(scene,false),salon=salonRestaurado(scene)
  vegetacion(vieja,true)
- let t=0
+ let t=0,enObra=false,terminada=false
+ // Al entrar en campaña los tableros y el polvo pasan a ser interactivos.
+ function obra(activa){
+  enObra=activa
+  salon.cuadros.visible=!activa
+  vieja.visible=!terminada&&!activa
+  for(const panel of cristales)panel.visible=!terminada
+ }
  function actualizar({restaurada,abierta,nombre,fuente}){
   rotular(nombre,fuente,restaurada)
-  vieja.visible=!restaurada
-  for(const panel of cristales)panel.visible=!restaurada
+  terminada=restaurada;obra(enObra)
   building.toldo?.color.set(restaurada?0xffffff:0xb5aa89)
   jardin.visible=salon.visible=!!restaurada
   const abierto=restaurada&&abierta
@@ -29,5 +35,5 @@ export function crearFachada(scene,building){
   horario.g.rotation.x=(vieja.visible?.127:.035)+.016*Math.sin(t*1.75)
   horario.g.rotation.z=.023*Math.sin(t*2.43)
  }
- return {actualizar,paso}
+ return {actualizar,paso,obra,horario}
 }

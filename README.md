@@ -6,89 +6,76 @@ Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio.
 
 ## Jugar en el PC
 
-1. Abre [Invernadero.html](jugar/Invernadero.html) en GitHub y pulsa **Download raw file**. Si ya tienes el archivo, ábrelo con doble clic en Chrome o Edge de escritorio con WebGL 2 y aceleración gráfica activa. Funciona sin internet.
-2. En **Nueva campaña**, escribe el nombre de tu florería. Prueba las letras **Jardín**, **Romance** y **Tinta** en el letrero de la fachada. Puedes editar el nombre hasta firmar la licencia gratuita. Tienes $35.000 de caja. Cambiar el nombre o la tipografía cuesta $69.000 del juego y se hace desde **Pausa → Licencia de tienda**.
-3. Pulsa **O** para restaurar la florería y vuelve a pulsar **O** para abrir al público. La portada muestra el estado del local, su letrero y las plantas que quedan. La música comienza con la primera interacción.
-4. Entra por la puerta de vidrio con **E**. Ve al mostrador. Cuando Paula se acerque, pulsa **C** y ofrécele la lavanda de la vitrina. El dinero entra al entregar la planta.
-5. Mateo te pide un girasol. Confirma el encargo, pide la semilla, recíbela, siembra y riega. Termina la jornada con **Z** y abre de nuevo con **O**. Cuando Mateo vuelva a retirar su girasol, usa **C** para atenderlo.
+Descarga [Invernadero.html](jugar/Invernadero.html) con **Download raw file** y ábrelo con doble clic en Chrome o Edge de escritorio con WebGL 2. Incluye la escena, las plantas, el sonido y el código. Se puede jugar sin conexión. **Nueva campaña** inicia la historia. El recorrido libre sirve para practicar sin tocar la partida.
 
-**Continuar** recupera una campaña local para un jugador. Al firmar una nueva se reemplaza la anterior. Conserva el archivo en la misma ruta y abre siempre con el mismo perfil del navegador. Si se bloquea el almacenamiento, el avance solo dura la sesión. No hay salas ni conexión a un servidor.
+En la campaña encarnas a quien acaba de dejar la oficina. Elige el nombre y la tipografía de la florería. Luego crea a tu jardinera o jardinero. El perchero con el delantal y el sombrero, junto al escritorio, te deja volver a probar ropa de trabajo, guantes, pelo, accesorios y rasgos. Las mangas y los guantes se ven en primera persona.
 
-## El libro del mostrador
+**Mantén H** para leer la guía y ver el plano con tu ubicación. El mesón, el lavadero y las herramientas cambian de posición al moverlos. Las indicaciones de la mira dependen de lo que lleves en la mano y del objeto al que apuntes.
 
-Abre el libro con **L**. Si alguien recuerda «una enredadera de campana roja», busca «campana roja» y revisa el copihue. También puedes combinar grupo, luz y riego, comparar las fichas y ofrecer una planta que ya tengas. El libro reconoce tanto las seis plazas de vitrina como los ejemplares aptos del vivero. La planta debe haber crecido, estar hidratada y sin plaga.
+## El último pendiente
 
-Si falta una planta, puedes pedir el material de cultivo para esa persona o reponer la vitrina. Hay seis puestos para encargos. **J** muestra los pedidos y **G** permite atender los cultivos. El material llega en la misma jornada. Los encargos del libro crecen al dormir tras el riego y tardan entre una y tres jornadas. Los clientes con una planta lista tienen prioridad al abrir. El notebook ofrece el cultivo detallado, con su propio reloj, y comparte la caja y la partida con el libro.
+1. Lee el mensaje automático del notebook. **R** cambia la despedida. **Enter** lo guarda. Haz clic en la escena para controlar la mirada con el mouse.
+2. Acércate al notebook y pulsa **E**. En Rama y Clavo, **A** agrega el mesón negro, la bandeja y 10 L de sustrato. Puedes armar el pedido por separado. **Enter** confirma el despacho. Partes con $12.000.000 CLP. Los tres artículos cuestan $181.480 en total.
+3. Contesta a Cata con **1** o **2**. Puedes seguir comprando mientras hablan. **V** permite escucharla si el navegador ofrece una voz local en español. El notebook conserva los mensajes y los recibos.
+4. Mira el mesón con **E**, camina hasta dejarlo en una posición cómoda y confirma con **E**. Con la llamada resuelta, encontrarás encima el paquete de Cata. Acércate con las manos libres. Arrastra para cortar la cinta, abrir las cuatro solapas, levantar el papel y sacar el regalo. Puedes volver a la caja si te interrumpen.
 
-## Recorrido y práctica
+## Del primer sobre a la vitrina
 
-El **Tutorial** ofrece una guía, una visita a la tienda y ejercicios de manos. **Recorrido libre** conserva su propia distribución y su propio vivero. Puedes practicar sin gastar el saldo de la campaña.
+1. Busca el saco en la parte baja de la repisa del invernadero. Tira del hilo con clic y arrastre. Toma el saco, apunta a una celda y mantén el clic para verter. La tierra que cae queda en el recipiente.
+2. Devuelve el saco con **Q**. Arrastra la palma por el montículo. Toma un sobre de la repisa y mantén el clic sobre la mezcla nivelada para sembrar. Comienza con lechuga si quieres ver los primeros cambios pronto.
+3. Guarda el sobre. Toma el aspersor y riega apuntando a la celda. La regadera parte vacía. Para cargarla, mantén el clic sobre el lavadero. Puedes leer la humedad y el tiempo que falta mirando la planta.
+4. Compra el kit de cajón en el notebook. Usa el martillo del escritorio para montar el cajón en seis pasos. Sigue la indicación de cada pieza y levanta el dedo entre pasadas. La mezcla del kit sirve para los seis sectores. Llena y alisa uno.
+5. Con la pala, rodea y levanta el cepellón de la bandeja. Apunta al sector preparado y mantenlo hasta asentar el brote. Tras el establecimiento, repite el gesto para enmacetar. El ejemplar conserva su identidad. Si aparecen insectos, deja la herramienta y revisa las hojas con un arrastre.
+6. Apunta a la planta sana y arraigada, pulsa **T**, ajusta el precio con la rueda y arrastra de lado para anudar la etiqueta. Lleva la maceta a una vitrina, isla o repisa del salón. Puedes comparar precios, demanda y retiros pasando las hojas de la libreta del mostrador.
 
-1. Haz clic dentro del local para capturar el mouse. Si el navegador restringe la captura, mantén el botón izquierdo y arrastra para mirar. El recorrido empieza en la vereda a las 08:00.
-2. Mira al centro de la puerta y toca **E**. Cruza el salón, pasa por la derecha del mostrador y abre la puerta junto al extremo derecho del vidrio. El mesón negro queda a tu izquierda. Elige una maceta, mira su base y prueba dejarla en la tabla intermedia de la repisa que está junto al ventanal.
-3. Mantén **E** en la repisa. Retrocede para separarla del muro. Pulsa **R**, mantén el clic izquierdo y mueve el mouse de lado a lado. Pulsa **R** otra vez para retomar el traslado. La carga debe viajar completa. Confirma con **E** o vuelve atrás con **Esc**.
+## Abrir la florería
 
-## Del vivero a la primera venta
+Los útiles están en el taller junto a la puerta que comunica las dos salas. Mira el cartel de la fachada para saber qué te falta. Puedes alternar las obras con el cultivo.
 
-Pulsa **N** para abrir el cuaderno de cultivo. En **Tienda** puedes buscar las 303 fichas por nombre, variedad o código. Incluyen las 100 entradas de cada lista original, la pasiflora y dos cultivos de hoja que antes compartían código con otras hortalizas. Los nombres comunes y los códigos de los ejemplares existentes se mantienen. Para ir a los detalles de un cultivo, mira su recipiente o tómalo con **E** y pulsa **N**.
+- Barre las tres zonas, arrastra los montones al recogedor y reúne los trozos de greda. Lleva las dos bolsas a los compartimentos de hojas y restos del contenedor en la vereda.
+- Usa la llave para retirar los tablones y ajustar vidrios, vitrinas y caja. Con la plumilla rocía y limpia cada paño por dentro y desde la vereda.
+- Carga el rodillo en uno de los seis tarros. Con la rueda elige mate, satinado, rayas o ramas. Pinta ambas paredes. Cada superficie conserva por separado las áreas cubiertas y se completa al 98 %. Una repintada voluntaria de una pared terminada cuesta $1.900.
+- En Decoración del notebook puedes comprar el cuadro botánico y la repisa con jarrón. Recógelos en el taller y arrástralos hacia abajo para encajar el gancho. Tras la primera venta puedes colgar una lámina de Miga de Monte, de raíces o drenaje. Recibirás una sola muestra de 10 L.
+- Deja libre la ruta desde la entrada hasta la caja. Con al menos una planta apta y etiquetada, gira de lado el letrero del ventanal para inaugurar.
 
-![Pasiflora en el vivero de Segunda Hoja](tests/vivero/Tienda.jpg)
+## Conversar y cobrar
 
-1. Busca **O101**. Gira la pasiflora azul, cambia de variedad y examina el esqueje o la etiqueta. **Comprar y recibir** ingresa el esqueje a existencias y descuenta su precio. Para empezar con semillas puedes abrir una sola vez el regalo de seis sobres de Cata.
-2. Elige una maceta libre del mesón negro, pulsa **Plantar** y luego **Regar**. Cierra con **Esc** para ir al invernadero. El cultivo va unido al recipiente al trasladarlo. También puedes usar **Ver en el local** en la ficha para observarlo en su lugar.
-3. En **Mis cultivos** controla la humedad de cada planta. Puedes adelantar un minuto para todas a la vez. Si la humedad cae por debajo del intervalo, el crecimiento se detiene. Si aparece una alerta de sanidad, revisa el follaje. Cada sobre indica su contenido y se descuenta una sola semilla por siembra.
-4. Para una lechuga, prueba una de las doce celdas de la bandeja. Al formarse el cepellón, pásala a una maceta libre. Se conserva el ejemplar, con su avance, variedad y humedad. Cada celda usa 0,1 L y el trasplante completa el litro con otros 0,9 L. El clavel del aire utiliza un soporte sin sustrato.
-5. La venta de una planta viva abona el valor inmediatamente. Para vender una cosecha espera la madurez, cosecha y cobra en **Caja**. Ambas rutas liberan el recipiente. La cosecha cierra el ciclo del ejemplar en esta versión, también en las perennes.
+Puedes responder en cuanto el vecino entre y se acerque. **1** pregunta por sus necesidades, **2** propone una planta o un encargo y **3** permite despedirse sin vender. Señala la maceta que quieras mostrar. Si te hacen una contraoferta, puedes aceptarla, buscar otra opción o rechazarla. Las respuestas disponibles se muestran durante la conversación.
 
-El vivero tiene saldo, sustrato, existencias, plantas y ventas con guardado local. Usa el mismo archivo y perfil de navegador para continuar. La entrega es inmediata y los tiempos y precios son valores de juego. El desarrollo avanza durante el recorrido y con el control de tiempo del cuaderno. Se pausa al cerrar el archivo, abrir el estudio o practicar un gesto.
+Tras el acuerdo, lleva las macetas al mostrador y espera a que llegue la persona. Mira la registradora y arrastra la boleta hacia arriba. El cobro y la salida de los ejemplares quedan registrados juntos. Cata vuelve a escribir después de la primera venta. Usa **M** para responderle y para fotografiar el espacio que quedó libre cuando te lo pida.
 
-## Banco botánico
-
-Con **B** puedes inspeccionar 296 fichas y cambiar a **7 iniciales**. En el juego, **Ver en tienda** lleva la variedad seleccionada al cuaderno, donde se confirma la compra. Mover la edad en el estudio deja intacto el cultivo real. La edición independiente del banco es para revisión.
-
-Prueba **O076** para comparar las hojas juveniles y adultas de la monstera. En **O044**, pulsa **Ver raíz** para examinar el disco basal del tulipán. En **F082** puedes inspeccionar el carozo del duraznero por separado. Consulta la [guía del banco](src/estudio/README.md) para reproducir las pruebas y compilar el estudio por separado.
+Atiende a una persona a la vez. El barrio tiene seis niveles, de tres a ocho visitas por jornada más los retiros. Los pedidos llegan a seis unidades. Las 303 especies se habilitan por experiencia. Para cerrar, vuelve a girar el letrero. Con la tienda cerrada, arrástralo hacia abajo para iniciar otra jornada.
 
 ## Controles
 
-| Control | Acción |
+| Entrada | En la campaña |
 | --- | --- |
-| O | Restaurar el local y luego abrir o cerrar |
-| C | Atender a la persona que espera en el mostrador |
-| L | Buscar fichas, ofrecer plantas y reponer la vitrina |
-| J / G | Gestionar pedidos y regar los encargos |
-| Z | Terminar la jornada y descansar |
-| P | Abrir la pausa. Configuración permite ajustar sonido, imagen, sensibilidad, ayudas y controles |
-| N | Abrir el vivero, el cultivo apuntado o la caja. Esc cierra el cuaderno |
-| B | Abrir el banco botánico. Esc vuelve al local |
-| F | Abrir el mesón de práctica o volver al recorrido. Si llevas una herramienta, se propone la acción asociada |
-| E o espacio en el mesón | Pausar, continuar o repetir la acción |
-| 1 y 2 en el mesón | Cambiar entre primera y tercera persona sin reiniciar el gesto |
-| Flecha derecha en el mesón | Avanzar al siguiente ejercicio |
-| WASD y mouse | Desplazarse y mirar. Apunta con el centro de la vista |
-| E breve | Abrir o cerrar, tomar y dejar. La huella clara señala el apoyo disponible |
-| E durante 0,4 s | Mover el mueble, incluso si tiene objetos. Suelta la tecla y camina. Otro toque confirma |
-| Botón derecho y movimiento del mouse | Examinar el objeto por todos sus lados. Al soltar, vuelve a la mano |
-| R con algo en las manos o un mueble seleccionado | Entrar y salir del giro. Se detienen la marcha, la cámara, el reloj de la escena y la colocación |
-| Clic izquierdo y arrastre horizontal en giro | Girar de forma continua hasta encontrar un obstáculo. Arrastra al otro lado para volver |
-| Clic izquierdo con el aspersor en la mano | Apretar el gatillo. El índice acompaña la palanca y vuelve al soltar. Es una prueba mecánica en seco |
-| Rueda | Acercar o alejar la pieza |
-| Esc | Cancelar un traslado, salir de una consulta o abrir la pausa |
-| T | Detener el sol en una copia de ensayo. Pulsa T de nuevo para recuperar la hora natural |
-| 1 a 5 durante el ensayo | 06:30, 09:00, 13:30, 18:00 y 22:00 |
-| ← / → durante el ensayo | Mover el sol en pasos de 15 minutos |
-| Y durante el ensayo | Iniciar o detener un día visual de 60 segundos |
+| WASD y mouse | Caminar y mirar. Si la captura del mouse está bloqueada, arrastra para mirar |
+| Shift izquierdo o derecho | Correr. Con muebles pesados se camina despacio |
+| E | Tomar, apoyar, confirmar o abrir la puerta que miras. Mantén E para mover muebles |
+| R, arrastre y E | Orientar un objeto y fijar el ángulo. Vuelve a pulsar E para apoyarlo |
+| Q | Devolver lo que llevas o cancelar un traslado |
+| Clic izquierdo | Arrastrar la herramienta o mantener el flujo mientras apuntas |
+| Clic derecho | Examinar la pieza que llevas en la mano |
+| Rueda | Acercar, elegir acabado, recorrer sobres o ajustar la etiqueta según la tarea |
+| H | Mantener para ver la guía y el plano |
+| Esc o P | Salir de una interacción o pausar |
 
-Un día natural dura 48 minutos reales. El ensayo solar afecta exclusivamente la presentación. Durante las prácticas el recorrido permanece en pausa.
+**Continuar** recupera una partida para un jugador en el perfil local del navegador. Conserva la misma ruta del archivo. Firmar otra campaña sustituye la anterior. El aviso de guardado temporal indica que el navegador impide escribir en disco. En una campaña nueva la primera licencia es gratuita. Cambiar el nombre o la letra después cuesta $69.000 del juego.
+
+## Banco botánico y recorrido libre
+
+En **Recorrido libre**, pulsa **B** para inspeccionar el banco de 296 fichas y las 7 iniciales. Prueba **O076** para comparar las hojas juveniles y adultas de la monstera. En **O044**, usa **Ver raíz** para examinar el tulipán. Las pruebas de edad, producto e iluminación no afectan a la campaña. Consulta la [guía del banco](src/estudio/README.md).
 
 ## Manos y herramientas
 
-Pulsa **F** o el botón **Mesón de práctica**. El selector permite saltar a cualquiera de las 41 pruebas. **Desde la caja** inicia un recorrido guiado de 21 pasos. Al terminar un gesto, pulsa **Siguiente**. Prueba a tomar la pala, el aspersor o la regadera con **E** y entra con **F**. El mismo objeto pasa al mesón y vuelve a la mano al salir. Termina de girar o trasladar un mueble antes de entrar.
+En recorrido libre, pulsa **F** o el botón **Mesón de práctica**. El selector permite saltar a cualquiera de las 41 pruebas. **Desde la caja** inicia un recorrido guiado de 21 pasos. Al terminar un gesto, pulsa **Siguiente**. Prueba a tomar la pala, el aspersor o la regadera con **E** y entra con **F**. El mismo objeto pasa al mesón y vuelve a la mano al salir. Termina de girar o trasladar un mueble antes de entrar.
 
 Toma una maceta con **E** y baja la mirada hacia el mesón. Los brazos se apartan para que puedas buscar dónde apoyarla. El borde sigue horizontal y verás el interior. El plato y la maceta que lleva encima se desplazan juntos. El botón derecho permite inclinar la pieza para examinar su base. Al soltarlo se recupera el agarre de transporte.
 
 En **Cortar la cinta**, la hoja avanza desde la parte de atrás de la caja hacia el personaje. En **Maceta amplia** y **Maceta ajustada**, las yemas acompañan el cepellón hasta el borde y se apartan antes de retirar las manos. Los sacos de sustrato y abono tienen fuelles y costuras. El martillo se sujeta por el mango de goma.
 
-Las prácticas conservan los insumos. Las acciones que afectan al inventario se realizan desde el libro y el cuaderno de cultivo.
+Las prácticas conservan los insumos. El inventario de campaña se modifica al trabajar en la escena y al comprar en el notebook.
 
 Para revisar cuadro por cuadro está disponible el [visor independiente](jugar/Invernadero_02D.html). Consulta [posturas, controles y pruebas](src/estudio/manos/README.md).
 
@@ -96,7 +83,7 @@ Para revisar cuadro por cuadro está disponible el [visor independiente](jugar/I
 
 En el invernadero, apunta a la pileta completa y mantén **E** durante 0,4 segundos. Prueba varias orientaciones. Deja libre un espacio frente a la grifería. **Esc** devuelve la pileta a su posición inicial y permite volver a intentarlo. El primer toque válido de **E** después del traslado conecta la toma permanentemente. La regadera portátil se puede seguir moviendo.
 
-En la campaña se guarda la distribución al confirmar cada traslado. En recorrido libre, desde la instalación se conserva la distribución local al confirmar cada traslado. Antes de instalarla, se conserva una distribución provisional al plantar y al trasladar mobiliario con cultivos activos. La pileta sigue disponible para instalación. El guardado depende del almacenamiento local del navegador para este archivo. Usa el mismo perfil y ruta para retomarlo. Si el navegador impide guardar, el anclaje dura la sesión.
+En la campaña se guarda la distribución al confirmar cada traslado. En recorrido libre, conectar la toma habilita el guardado de la distribución de práctica. La pileta sigue disponible para instalación. El guardado depende del almacenamiento local del navegador para este archivo. Usa el mismo perfil y ruta para retomarlo. Si el navegador impide guardar, el anclaje dura la sesión.
 
 La huella clara indica apoyo disponible, el ámbar señala el giro y el coral advierte un tope o un acceso reservado. Al girar una pieza pequeña sobre una balda apta verás el objeto en su punto de apoyo. Si miras al aire, puedes orientarlo en la mano. Al acercarte a un mueble, las manos se apoyan sobre el canto que alcanzan. Desde más lejos, te guía la huella. La carga se desliza a lo largo de los muros. Los vanos de las puertas deben quedar despejados al confirmar.
 
@@ -140,13 +127,16 @@ node src/estudio/manos/build.js --test
 npm test
 npm run test:campana
 node tests/vivero/recorrido.js
+node tests/ventas/recorrido.js
+node tests/obras/convenio.js
+node tests/campana/publicada.js
 node tests/manos/visor.js
 node tests/manos/recorrido.js
 node tests/browser.js --photos
 node tests/browser.js --bench
 ```
 
-El modo de capturas regenera las vistas del recorrido. La campaña se prueba sin conexión en Chromium. La prueba acerca la cámara a la caja y adelanta la marcha de cada cliente antes de usar los controles del juego. La compilación de prueba es independiente de la jugable. Consulta [pruebas y límites](PRUEBAS.md) y [procedencia del código](ORIGEN.md).
+El modo de capturas regenera las vistas del recorrido. La campaña se prueba sin conexión en Chromium. Los recorridos guiados acercan la cámara a objetos y adelantan el crecimiento. La prueba del archivo distribuido usa el teclado y el mouse sin instrumentar la escena. La compilación de prueba es independiente de la jugable. Consulta [pruebas y límites](PRUEBAS.md) y [procedencia del código](ORIGEN.md).
 
 ## Diseño y plano
 

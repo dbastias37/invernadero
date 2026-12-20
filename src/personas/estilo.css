@@ -1,0 +1,77 @@
+#vestidor{position:fixed;inset:0;z-index:180;display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,41vw,820px);font:500 clamp(14px,min(1.14vw,2vh),26px)/1.2 Arial,sans-serif;color:#1c4033;--tinta:#1c493b;--hoja:#316a52;--borde:#dcd8c2;--papel:#fff8e9;--serif:Georgia,serif;user-select:none}
+#vestidor[hidden]{display:none}
+#vestidor *{box-sizing:border-box}
+#vestidor :is(button,input){font:inherit;color:inherit}
+#vestidor button{border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;gap:.42em;cursor:pointer;touch-action:manipulation}
+#vestidor button:hover{color:#95522a}
+#vestidor :focus-visible{outline:3px solid #db9c44;outline-offset:3px}
+#vestidor svg{width:1.27em;height:1.27em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
+#vestidor .v-escena{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:2em 2.5em;overflow:hidden;touch-action:none;cursor:grab;isolation:isolate}
+#vestidor .v-escena:active{cursor:grabbing}
+#vestidor .v-luz{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 38%,#6b98694a 85%,#3e675c50),linear-gradient(135deg,#fffac850,transparent 32%);pointer-events:none;z-index:-1}
+#vestidor .v-escena header,#vestidor .v-escena header>span,#vestidor .v-pose,#vestidor .v-pose>div,#vestidor .v-pose>span,#vestidor .v-ficha label,#vestidor .v-genero,#vestidor .v-ficha nav,#vestidor .v-atributo>div,#vestidor .v-cambio{display:flex;align-items:center}
+#vestidor .v-escena header,#vestidor .v-pose{justify-content:space-between;gap:1em}
+#vestidor .v-escena header>span{font:italic 1.56em var(--serif);letter-spacing:-.05em;gap:.33em}
+#vestidor .v-escena header>span svg{width:1em;height:1em}
+#vestidor .v-pose>span{gap:.46em;font-size:.91em}
+#vestidor .v-pose>div,#vestidor [data-persona=zoom]{background:#fff9e9d9;border-radius:2em;padding:.24em;box-shadow:0 3px 9px #254c2f13}
+#vestidor .v-pose button{width:2.22em;height:2.22em}
+#vestidor .v-pose [data-persona=repetir]{width:7.4em;font-weight:600}
+#vestidor [data-persona=zoom]{padding:.71em 1em}
+#vestidor .v-ficha{margin:0;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;padding:clamp(1em,5vh,4em) 9% clamp(.9em,4vh,3em);background:var(--papel);box-shadow:-14px 0 45px #3553431a}
+#vestidor .v-ficha h1{font:normal clamp(32px,min(3.7vw,6.6vh),85px)/1.04 JardinHoja,var(--serif);letter-spacing:-.045em;margin:0 0 .6em}
+#vestidor .v-genero{border:1px solid var(--borde);padding:.19em;border-radius:2em;gap:.14em}
+#vestidor .v-genero button{flex:1;padding:.69em;font-weight:600;border-radius:2em}
+#vestidor .v-genero [aria-pressed=true],#vestidor button[type=submit]{background:var(--tinta);color:white}
+#vestidor .v-ficha label{margin:1.1em 0 1.6em;gap:1em;font-weight:600}
+#vestidor input{font-weight:500;min-width:0;flex:1;background:#fffdf7;border-radius:.59em;border:1px solid var(--borde);padding:.76em .9em;color:#1e3628}
+#vestidor .v-ficha nav{border-bottom:1px solid var(--borde)}
+#vestidor .v-ficha nav button{flex:auto;padding:.6em .18em .9em;flex-direction:column;font-size:.91em;border-bottom:3px solid transparent}
+#vestidor .v-ficha nav svg{width:1.65em;height:1.65em}
+#vestidor .v-ficha nav [aria-pressed=true]{color:var(--hoja);font-weight:700;border-bottom-color:var(--hoja)}
+#vestidor .v-opciones{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c2c2a7 transparent;padding:0 .43em 0 .29em;margin-left:-.29em}
+#vestidor .v-atributo{border-bottom:1px solid #e6e0cf;padding:clamp(.6em,1.69vh,1.1em) 0}
+#vestidor .v-atributo:last-child{border-bottom:none}
+#vestidor .v-atributo>div{justify-content:space-between}
+#vestidor .v-atributo strong{font-weight:600;max-width:33%}
+#vestidor .v-cambio{width:64%;justify-content:space-between;text-align:center}
+#vestidor .v-cambio button{width:2.17em;height:2.17em;flex:none;background:#e7ebd8;border-radius:50%}
+#vestidor .v-cambio svg{width:1.11em}
+#vestidor .v-muestras{margin:.86em .29em .14em;gap:.64em;flex-wrap:wrap}
+#vestidor .v-muestras button{width:clamp(20px,1.9vw,2.18em);aspect-ratio:1;border-radius:50%;background:var(--muestra);box-shadow:inset 0 0 0 1px #233e2c1f}
+#vestidor .v-muestras button:is(:hover,[aria-pressed=true]){outline:2px solid var(--tinta);outline-offset:2px}
+#vestidor .v-ficha footer{padding:.68em 0 0}
+#vestidor button[type=submit]{width:100%;border-radius:2em;padding:1.04em;font-weight:600;font-size:1.07em;gap:.91em}
+#vestidor button[type=submit]:hover{background:var(--hoja)}
+@media(max-height:680px){
+ #vestidor .v-ficha{padding:1.1em 7% .9em}
+ #vestidor .v-ficha h1{margin-bottom:.37em}
+ #vestidor .v-ficha label{margin:.54em 0 .55em}
+ #vestidor .v-atributo{padding:.57em 0}
+ #vestidor .v-ficha nav button{flex-direction:row;padding:.46em .11em}
+ #vestidor .v-ficha nav svg{width:1.25em}
+ #vestidor .v-escena{padding:1em}
+ #vestidor .v-pose>span{display:none}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #vestidor{grid-template-columns:1fr;grid-template-rows:40% 60%;font-size:14px}
+ #vestidor .v-escena{padding:.8em}
+ #vestidor .v-ficha{padding:.9em 5%;border-radius:1.7em 1.7em 0 0;margin-top:-.45em}
+ #vestidor .v-ficha h1,#vestidor .v-pose>span{display:none}
+ #vestidor .v-ficha label{margin:.53em 0}
+ #vestidor .v-ficha nav button{padding:.54em .1em;flex-direction:row}
+ #vestidor .v-ficha nav svg{width:1.16em}
+ #vestidor .v-atributo{padding:.57em 0}
+ #vestidor .v-escena header>span{font-size:1.13em}
+ #vestidor .v-muestras{gap:.69em}
+ #vestidor .v-pose>div{font-size:.9em}
+ #vestidor [data-persona=zoom] span{display:none}
+}
+@media(max-width:760px) and (orientation:landscape){
+ #vestidor{grid-template-columns:1fr 52%;font-size:12px}
+ #vestidor .v-ficha h1,#vestidor .v-pose>span,#vestidor .v-escena header>span{display:none}
+ #vestidor .v-ficha{padding:.71em 4%}
+ #vestidor .v-escena header{justify-content:flex-end}
+ #vestidor .v-ficha nav button{padding:.3em .1em}
+ #vestidor button[type=submit]{padding:.67em}
+}

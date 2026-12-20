@@ -15,8 +15,8 @@ try{
  await f.locator('#nombreR').waitFor()
  console.log('Banco',await f.locator('#nombreR').innerText(),await f.locator('#menuR button').count())
  assert.equal(await f.locator('#menuR button').count(),296)
- await mkdir('tests/estudio/doscientas',{recursive:true})
- const foto=async n=>{await p.waitForTimeout(440);await p.screenshot({path:'tests/estudio/doscientas/'+n+'.jpg',quality:92})}
+ await mkdir('tests/estudio/tmp',{recursive:true})
+ const foto=async n=>{await p.waitForTimeout(440);await p.screenshot({path:'tests/estudio/tmp/'+n+'.jpg',quality:92})}
  await foto('Banco')
  async function buscar(x){await f.locator('#filtroR').fill(x);await f.locator('#filtroR').press('Enter')}
  await buscar('F082')
@@ -37,10 +37,10 @@ try{
  await p.keyboard.press('Escape')
  await p.click('[data-tecla=KeyB]')
  await f.locator('#varR').waitFor()
- await p.click('#aVivero')
- await p.waitForSelector('#vivero[open]')
- assert.equal(await p.innerText('#vNombre'),'Pasiflora azul')
- await p.click('#vSalir')
+ assert.equal(await p.locator('#aVivero,#vivero').count(),0)
+ await buscar('O101')
+ assert.match(await f.locator('#nombreR').innerText(),/Pasiflora/i)
+ await p.click('#bancoJuego > div > button')
  await p.waitForSelector('#bancoJuego',{state:'detached'})
  assert.deepEqual(errors,[]);console.log('Entrada, inspección y regreso OK')
 }finally{await b.close()}

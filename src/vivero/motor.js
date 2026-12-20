@@ -1,5 +1,6 @@
 // La lógica del vivero no depende de Three, del DOM ni del reloj del navegador.
-import {catalogo,porClave,codigo,coste,venta,peso} from './catalogo.js'
+import {trabajar,sector} from '../huerto/medio.js'
+import {catalogo,porClave,codigo,coste,venta,peso,comercial} from './catalogo.js'
 import casos from '../../prompts/casos.json' with {type:'json'}
 export const nueva=()=>({version:1,revision:0,serie:0,segundos:0,saldo:casos.saldoInicialCLP,sustrato:10000,lotes:{},plantas:{},cosecha:[],ventas:[],regalo:false})
 export const celda=s=>s.startsWith('celda-')
@@ -18,7 +19,8 @@ export function adelantar(s,seg){
  for(const p of Object.values(s.plantas)){
   const e=porClave.get(p.clave),[min,max]=e.humedad
   const dur=e.segundos/5
-  const secado=(max-min)*.55/(dur*2.9)
+  const dificultad=p.manual?1+.2*(comercial(e).dificultad-1):1
+  const secado=(max-min)*.55*dificultad/(p.manual?Math.max(celda(p.lugar)?900:3000,dur*3):dur*2.9)
   const extra=Math.max(0,p.agua-max),demora=Math.min(seg,extra*.75)
   p.agua=Math.max(0,p.agua-demora/.75)
   const activos=Math.max(0,Math.min(seg-demora,(p.agua-min)/secado))
@@ -53,6 +55,15 @@ export function operar(original,orden,lugares){
  if(tipo==='comprar'||tipo==='plantar'){
   if(!e||!Number.isInteger(variante)||!e.formas[variante])return rechazar('Elige una variedad.')
  }
+ let gesto
+ if(orden.manual){
+  gesto=trabajar(s,orden,lugares,tipo==='plantar'?e:f)
+  if(gesto.error)return rechazar(gesto.error)
+  if(gesto.mensaje){
+   s.revision++
+   return {ok:true,s,mensaje:gesto.mensaje}
+  }
+ }
  if(['regar','revisar','trasplantar','vender','cosechar'].includes(tipo)&&(!p||p.id!==id))return rechazar('El ejemplar cambió de lugar.')
  switch(tipo){
  case 'regalo':
@@ -71,12 +82,17 @@ export function operar(original,orden,lugares){
  case 'plantar':{
   if(!(s.lotes[key]>0))return rechazar('Compra material para esta variedad.')
   if(!libre(lugar)||celda(lugar)&&!e.sobre)return rechazar('Elige un lugar disponible.')
-  const ml=volumen(e,lugar)
+  const ml=gesto?0:volumen(e,lugar)
   if(s.sustrato<ml)return rechazar('Hace falta más sustrato.')
   s.sustrato-=ml
   if(!--s.lotes[key])delete s.lotes[key]
   const id=++s.serie
   s.plantas[lugar]={id,lugar,clave,variante,edad:0,agua:0,plaga:false,revisada:false,semillaVisual:74129+id*131}
+  if(gesto){
+   s.plantas[lugar].agua=gesto.agua
+   s.plantas[lugar].manual=true
+   delete s.medio.suelos[lugar]
+  }
   mensaje=e.nombre+' en su lugar. '+(e.aerea?'Pulveriza':'Riega')+' para iniciar el crecimiento.';break
  }
  case 'regar':{
@@ -89,16 +105,23 @@ export function operar(original,orden,lugares){
   p.plaga=false;p.revisada=true;mensaje='Hojas revisadas y limpias. Vuelve a crecer a ritmo normal.';break
  case 'trasplantar':{
   if(!libre(destino)||celda(destino)||p.edad<2)return rechazar('Elige una maceta libre cuando haya brote.')
-  const ml=volumen(f,destino)-volumen(f,lugar)
+  const ml=gesto?0:volumen(f,destino)-volumen(f,lugar)
   if(s.sustrato<ml)return rechazar('Falta sustrato para el trasplante.')
   s.sustrato-=ml;delete s.plantas[lugar];p.lugar=destino;s.plantas[destino]=p
+  if(gesto){
+   p.agua=gesto.agua
+   p.manual=true
+   delete s.medio.suelos[destino]
+  }
   mensaje='Trasplante completado. Se mantuvieron el cepellón y la humedad.';break
  }
  case 'vender':case 'cosechar':{
+  if(tipo==='vender'&&sector(p.lugar))return rechazar('Enmaceta la planta antes de venderla.')
   if(p.edad<(tipo==='vender'?5:7)||p.plaga||p.agua<f.humedad[0])return rechazar('Revisa la madurez, el agua y el follaje.')
   delete s.plantas[lugar]
   if(tipo==='vender')mensaje=cobrar(p,f.nombre,venta(f,p.variante))
   else{
+   if(p.manual&&!f.aerea)s.medio.suelos[lugar]={ml:sector(lugar)?39650:850,agua:p.agua,llano:false}
    s.cosecha.push({id:p.id,clave:p.clave,variante:p.variante,semillaVisual:p.semillaVisual,nombre:f.producto,monto:Math.round(venta(f,p.variante)*1.28/10)*10})
    mensaje=f.producto+' en Caja. Se terminó el ciclo y quedó libre la maceta.'
   }

@@ -1,3 +1,4 @@
+import {clientesLocal} from './ventas.js'
 import {catalogo as vivero} from '../vivero/catalogo.js'
 import {congelar} from '../logistica/base.js'
 
@@ -86,6 +87,7 @@ function solicitud(turno,stock){
 }
 export function proximaVisita(e,stock=e.campana.stock){
  const a=e.campana
+ if(a.mercado)return clientesLocal(e)
  if(!a.abierta)return null
  const listo=a.pedidos.find(p=>p.cliente&&p.fase==='listo'&&p.pospuesto!==a.apertura)
  if(listo)return {id:'retiro-'+listo.id+'-'+a.apertura,nombre:listo.cliente,especie:listo.especie,pedido:listo.id,

@@ -1,4 +1,4 @@
-export const enlaces={KeyW:'Avanzar',KeyS:'Retroceder',KeyA:'Izquierda',KeyD:'Derecha',KeyE:'Acción',KeyR:'Girar',KeyC:'Atender',KeyO:'Local',KeyL:'Libro',KeyJ:'Pedidos',KeyG:'Cultivos',KeyZ:'Dormir'}
+export const enlaces={KeyW:'Avanzar',KeyS:'Retroceder',KeyA:'Izquierda',KeyD:'Derecha',KeyE:'Acción',KeyR:'Girar',KeyC:'Atender'}
 const clave='invernadero.preferencias.v2'
 export const letra=k=>k==='Space'?'Espacio':k.replace(/^(Key|Digit)/,'')
 export function opciones(){
@@ -11,7 +11,7 @@ export function opciones(){
   tecla:accion=>letra(prefs.teclas[accion]||accion),
   mapa:()=>Object.fromEntries([...Object.keys(enlaces).map(k=>[k,'SinAsignar']),...Object.keys(enlaces).map(k=>[prefs.teclas[k]||k,k])]),
   reasignar(accion,k){
-   if(!/^(Key[A-Z]|Space|Digit[0-9])$/.test(k)||['KeyT','KeyY','KeyF','KeyB','KeyP','KeyN'].includes(k)||/^Digit[1-5]$/.test(k))return false
+   if(!/^(Key[A-Z]|Space|Digit[0-9])$/.test(k)||['KeyH','KeyT','KeyQ','KeyM','KeyY','KeyF','KeyB','KeyP','KeyN'].includes(k)||/^Digit[1-5]$/.test(k))return false
    const anterior=Object.keys(enlaces).find(a=>(prefs.teclas[a]||a)===k)
    if(anterior)prefs.teclas[anterior]=prefs.teclas[accion]||accion
    prefs.teclas[accion]=k

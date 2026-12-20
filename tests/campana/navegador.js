@@ -2,112 +2,238 @@ import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 
-const b=await chromium.launch({executablePath:process.env.BROWSER||undefined,args:['--enable-unsafe-swiftshader','--no-sandbox','--disable-dev-shm-usage']})
-try{
- const p=await b.newPage({viewport:{width:1152,height:648},offline:true})
- p.setDefaultTimeout(90000)
- const errores=[]
- p.on('pageerror',e=>{console.log(e.message);errores.push(e.message)})
- p.on('request',r=>{if(/^https?:/.test(r.url()))errores.push(r.url())})
- const esperar=async()=>p.locator('#germinando').waitFor({state:'hidden'})
- const tecla=k=>p.keyboard.press(k)
- const menu=k=>p.locator('[data-id="'+k+'"]').click()
- const libro=k=>p.locator('#libroBotanico [data-accion="'+k+'"]').first().click()
- const foto=async k=>{
-  console.log(k)
-  if(process.env.CAPTURAS)await p.screenshot({path:'dist/'+k+'.jpg',quality:91})
- }
- const datos=()=>p.evaluate(()=>lab.juego.leer())
- async function iniciar(){
-  await p.goto(pathToFileURL('dist/test.html').href,{waitUntil:'commit'})
-  await p.waitForFunction(()=>window.lab)
-  await p.evaluate(()=>{lab.renderer.shadowMap.autoUpdate=false})
-  await esperar()
-  await p.evaluate(()=>{lab.paused=true})
- }
- async function visita(){
-  // Adelanta el paso de la gente y la física sin esperar el reloj de pared.
-  const id=await p.evaluate(()=>{
-   const {barrio,ctrl,juego}=lab
-   Object.assign(ctrl.player,{x:7.65,z:4.84,yaw:Math.PI/2,pitch:-.12})
-   for(let i=0;i<1800;i++){
-    barrio.paso(1/60,juego.leer());ctrl.step()
-    if(barrio.listo&&barrio.clienteId===juego.leer().cliente?.id)break
-   }
-   lab.draw();lab.hud.paso(juego.leer(),lab.clock);lab.hud.visible(true)
-   return barrio.listo&&barrio.clienteId
-  })
-  assert.equal(id,(await datos()).cliente.id)
- }
- await iniciar()
- assert.ok(await p.locator('[data-id=continuar]').isDisabled())
- await foto('menu')
- await menu('ajustes');await menu('imagen');await foto('imagen')
- await menu('volver');await menu('controles');await foto('controles')
- await menu('teclaKeyL');await tecla('i');await menu('volver');await menu('volver')
- await menu('nueva');await p.fill('#nombreLocal','Rincón de Azucenas')
- await menu('tiporomance')
- await p.waitForTimeout(240)
- await foto('registro')
- await menu('firma');await foto('firma');await menu('confirmar')
+// El navegador está sin red y la interacción usa los mismos eventos que el
+// HTML distribuido. Solo acortamos los desplazamientos entre estaciones.
+const b=await chromium.launch({executablePath:process.env.BROWSER||undefined,
+ args:['--enable-unsafe-swiftshader','--no-sandbox','--disable-dev-shm-usage']})
+const capturas=!!process.env.CAPTURAS
+const responderAlInstalar=!!process.env.CATA_TARDIA
+const p=await b.newPage({viewport:{width:1152,height:648},offline:true,reducedMotion:'reduce'})
+const errores=[]
+p.setDefaultTimeout(90000)
+p.on('pageerror',e=>{errores.push(e.message);console.error(e.stack)})
+p.on('request',r=>{if(/^https?:/.test(r.url()))errores.push(r.url())})
+if(!capturas)await p.addInitScript(()=>{
+ // En entornos sin GPU, en vez de esperar un render completo por cada tecla,
+ // dibujamos el estudio, el mundo y la caja cuando llegamos a cada estación.
+ requestAnimationFrame(function inicio(){
+  if(!window.lab){requestAnimationFrame(inicio);return}
+  lab.paused=true
+  lab.renderer.shadowMap.enabled=false
+ })
+ if(!localStorage.getItem('invernadero.preferencias.v2'))
+  localStorage.setItem('invernadero.preferencias.v2',JSON.stringify({calidad:50,teclas:{},quieto:true}))
+})
+const esperar=()=>p.locator('#germinando').waitFor({state:'hidden'})
+const tecla=k=>p.keyboard.press(k)
+const menu=k=>p.locator('#portada [data-id="'+k+'"]').click()
+const foto=async k=>{
+ console.log(k)
+ if(capturas)await p.screenshot({path:'dist/'+k+'.jpg',quality:92})
+ else if(['Personaje','Correo','Caja'].includes(k))await p.evaluate(()=>{
+  if(lab.personas.abierto)lab.personas.paso(1/60)
+  else lab.draw(1/60)
+ })
+}
+const datos=()=>p.evaluate(()=>lab.juego.leer())
+const historia=()=>p.evaluate(()=>lab.mundo.ctx.datos.prologo)
+const estado=()=>p.evaluate(()=>({
+ menu:window.lab?.menu.pagina,
+ aspecto:window.lab?.mundo?.ctx.datos.perfil,
+ prologo:window.lab?.mundo?.ctx.datos.prologo,
+ modal:window.lab?.mundo?.ctx.enModal,
+ mano:window.lab?.ctrl.moving?.id,objetivo:window.lab?.ctrl.hover,
+ texto:document.body.innerText.slice(-900)
+}))
+async function inicio(){
+ await p.goto(pathToFileURL('dist/test.html').href)
+ await p.waitForFunction(()=>window.lab)
  await esperar()
- assert.equal((await datos()).nombre,'Rincón de Azucenas')
- assert.equal((await datos()).fuente,'romance')
+}
+async function mirarMesa(){
+ await p.evaluate(()=>{
+  const {ctrl,mundo,objects,scene}=lab
+  Object.assign(ctrl.player,{x:10.35,z:6.1,bob:0,side:0})
+  const m=objects.get('meson')
+  mundo.ctx.mirar(m.node.position.x,m.h,m.node.position.z)
+  scene.updateMatrixWorld(true)
+  ctrl.update();mundo.paso(1/60)
+ })
+ await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+}
+async function comprobarMarcha(){
+ const [normal,izquierda,derecha]=await p.evaluate(()=>{
+  const {ctrl}=lab,antes={...ctrl.player}
+  const emitir=(code,tipo)=>window.dispatchEvent(new KeyboardEvent(tipo,{code}))
+  const andar=modificador=>{
+   Object.assign(ctrl.player,{x:15,z:5,yaw:-Math.PI/2,pitch:0})
+   if(modificador)emitir(modificador,'keydown')
+   emitir('KeyW','keydown')
+   for(let i=0;i<30;i++)ctrl.step()
+   emitir('KeyW','keyup')
+   if(modificador)emitir(modificador,'keyup')
+   return ctrl.player.x-15
+  }
+  const medidas=[andar(),andar('ShiftLeft'),andar('ShiftRight')]
+  Object.assign(ctrl.player,antes);ctrl.update()
+  return medidas
+ })
+ assert.ok(normal>1&&izquierda>normal*1.5,'Shift debe acelerar la marcha')
+ assert.equal(izquierda,derecha)
+}
+async function arrastrar(dx,dy){
+ await p.mouse.move(576,324)
+ await p.mouse.down()
+ await p.mouse.move(576+dx,324+dy,{steps:5})
+ await p.mouse.up()
+}
+async function continuar(){
+ await p.reload()
+ await p.waitForFunction(()=>window.lab)
+ await esperar()
+ assert.ok(await p.locator('#portada [data-id=continuar]').isEnabled())
+ await menu('continuar')
+ await esperar()
+}
+try{
+ await inicio()
+ assert.ok(await p.locator('#portada [data-id=continuar]').isDisabled())
+ await foto('Portada')
+ await menu('nueva')
+ await p.fill('#nombreLocal','Rincón de Azucenas')
+ await menu('tiporomance')
+ await menu('firma')
+ await menu('confirmar')
+ const aspecto=k=>p.locator('#vestidor [data-persona="'+k+'"]').click()
+ await p.fill('#vestidor input[name=nombre]','Catalina Paz')
+ await aspecto('jardinero')
+ await aspecto('jardinera')
+ await aspecto('tela:4')
+ await aspecto('rostro')
+ await aspecto('base:+')
+ await aspecto('pelo')
+ await aspecto('peinado:+')
+ await aspecto('tinte:3')
+ await foto('Personaje')
+ await aspecto('confirmar')
+ await esperar()
+ await p.waitForFunction(()=>lab.mundo.ctx.enModal)
+ assert.equal(await p.evaluate(()=>lab.menu.previa),false,'Al entrar, la cámara deja la fachada')
+ const partida=await datos()
+ assert.equal(partida.nombre,'Rincón de Azucenas')
+ assert.equal(partida.fuente,'romance')
+ assert.equal(partida.saldo,12000000)
+ assert.equal(partida.restaurada,false)
+ assert.equal(partida.abierta,false)
+ const perfil=await p.evaluate(()=>lab.mundo.ctx.datos.perfil)
+ assert.equal(perfil.nombre,'Catalina Paz')
+ assert.equal(perfil.base,2)
+ assert.equal(perfil.apariencia.tela,4)
+ assert.equal(perfil.apariencia.peinado,19)
+ assert.equal(perfil.apariencia.tinte,3)
+ await foto('Correo')
+ await tecla('r')
+ await tecla('Enter')
+ await p.waitForFunction(()=>!lab.mundo.ctx.enModal)
+ assert.equal((await historia()).linea,1)
+ assert.equal((await historia()).correo,true)
+ assert.equal(await p.evaluate(()=>lab.objects.get('meson').node.visible),false)
+ await comprobarMarcha()
+ // Los atajos antiguos no pueden restaurar, abrir, comprar, vender ni regar.
+ for(const k of ['o','n','l','j','g','z'])await tecla(k)
+ assert.equal(await p.evaluate(()=>lab.mundo.ctx.enModal||!!document.querySelector('#vivero[open],#libroBotanico[open]')),false)
  assert.equal((await datos()).restaurada,false)
- await tecla('o');await esperar()
- assert.equal((await datos()).stock.length,6)
- const saldo=(await datos()).saldo
- const orden=k=>p.locator('#vivero [data-accion="'+k+'"]').click()
- await tecla('n');await p.locator('#vivero[open]').waitFor()
- assert.equal(await p.locator('#vLista button').count(),303)
- await orden('comprar');assert.ok((await datos()).saldo<saldo)
- await orden('plantar');await orden('regar');await tecla('Escape')
- assert.equal(Object.keys((await datos()).vivero.plantas).length,1)
- await tecla('o');await visita();await foto('mostrador')
- assert.match(await p.locator('#tablero .dialogo:visible').innerText(),/lavanda/)
- await tecla('c');await foto('cliente');await libro('vender')
- assert.equal((await datos()).ventas,1)
- await visita();await tecla('c')
- for(const k of ['confirmar','encargar','recibir','sembrar','regar'])await libro(k)
- const antes=await datos()
- assert.ok(antes.pedidos[0].regada)
- await foto('encargo');await libro('avanzar');await esperar()
- assert.equal((await datos()).dia,2)
- assert.equal((await datos()).pedidos[0].fase,'listo')
- await tecla('Escape');await foto('pausa')
- await menu('inicio')
- await iniciar()
- assert.equal((await datos()).saldo,antes.saldo)
- assert.deepEqual((await datos()).vivero.plantas,antes.vivero.plantas)
- assert.ok(await p.locator('[data-id=continuar]').isEnabled())
- await foto('portadaGuardada')
- await menu('continuar');await esperar();await tecla('o');await visita()
- await tecla('c');await foto('retiro');await libro('entregar')
- assert.equal((await datos()).ventas,2)
- assert.equal((await datos()).pedidos.length,0)
- await tecla('i')
- await p.locator('#libroBotanico input').pressSequentially('campana roja')
- assert.equal(await p.isVisible('#vivero'),false)
- assert.ok(await p.locator('.lb-lista').innerText().then(s=>s.toLowerCase().includes('copihue')))
- await tecla('Escape')
- await tecla('b')
- const f=p.frameLocator('#bancoJuego iframe')
- await f.locator('#nombreR').waitFor()
- assert.ok(await f.locator('#menuR button').count()===296)
- await f.locator('#filtroR').fill('O101');await f.locator('#filtroR').press('Enter')
- assert.equal(await f.locator('#nombreR').innerText(),'Pasiflora azul')
- await p.click('#aVivero');await p.locator('#vivero[open]').waitFor()
- assert.equal(await p.innerText('#vNombre'),'Pasiflora azul')
- await p.click('#vSalir')
- await tecla('Escape');await menu('inicio')
- // La opción enfocada por teclado puede diferir de la resaltada por el mouse.
- await p.locator('#portada [data-id=tutorial]').focus()
- assert.ok(await p.locator('[data-id=tutorial].elegida').count())
- await tecla('Enter');await menu('guiar');await esperar()
- assert.equal((await datos()).ventas,2)
- await tecla('f')
- assert.ok(await p.evaluate(()=>lab.meson.abierto))
- await tecla('Escape')
+ assert.equal((await datos()).dia,1)
+ await tecla('e')
+ await p.waitForFunction(()=>lab.mundo.ctx.enModal)
+ await tecla('a')
+ assert.match(await p.locator('.cata-tel p').innerText(),/Plantas en persona/)
+ assert.equal(await p.locator('.cata-tel img[hidden]').isVisible(),false)
+ await foto('Llamada')
+ assert.equal((await datos()).saldo,partida.saldo)
+ await tecla('2')
+ assert.equal((await historia()).llamada,2)
+ assert.equal((await historia()).duda,true)
+ assert.match(await p.locator('.cata-tel p').innerText(),/¡Revísalo!/)
+ const responderCata=async()=>{
+  await p.locator('.cata-tel [data-elige="1"]').click()
+  assert.equal((await historia()).llamada,3)
+  assert.equal((await historia()).broma,true)
+ }
+ if(!responderAlInstalar)await responderCata()
+ await tecla('Enter')
+ await p.waitForFunction(()=>!lab.mundo.ctx.enModal)
+ const pagado=partida.saldo-181480
+ assert.equal((await datos()).saldo,pagado)
+ assert.equal((await historia()).recibos.length,3)
+ await mirarMesa()
+ await tecla('e')
+ assert.equal(await p.evaluate(()=>lab.ctrl.moving?.id),'meson')
+ await tecla('r')
+ assert.ok(await p.evaluate(()=>lab.ctrl.turning))
+ await arrastrar(44,0)
+ const angulo=await p.evaluate(()=>lab.ctrl.angle)
+ assert.ok(Math.abs(angulo)>.2)
+ await tecla('e')
+ assert.equal(await p.evaluate(()=>lab.ctrl.turning),false)
+ assert.equal(await p.evaluate(()=>lab.ctrl.moving?.id),'meson','Fijar el ángulo no debe soltar la carga')
+ await tecla('e')
+ await p.waitForFunction(()=>!lab.ctrl.moving&&lab.mundo.ctx.datos.prologo.instalado)
+ assert.ok(Math.abs(await p.evaluate(()=>lab.objects.get('meson').node.rotation.y)-angulo)<.001)
+ await mirarMesa()
+ // Si se compra mientras Cata habla, su respuesta también debe entregar la caja.
+ if(responderAlInstalar){
+  await responderCata()
+  await mirarMesa()
+ }
+ await foto('Meson')
+ await tecla('e')
+ await p.waitForFunction(()=>lab.mundo.ctx.enModal)
+ await p.waitForFunction(()=>document.querySelector('.cata-guia strong')?.textContent.includes('1 / 7'))
+ await foto('Caja')
+ // Un clic sin arrastre o un movimiento en sentido opuesto no abre la caja.
+ await p.mouse.click(576,324)
+ assert.equal((await historia()).paso||0,0)
+ await arrastrar(0,-120)
+ assert.equal((await historia()).paso||0,0)
+ const gestos=[[0,190],[-190,0],[190,0],[0,-190],[0,190],[-190,0],[0,-190]]
+ for(const [i,[x,y]] of gestos.entries()){
+  await arrastrar(x,y)
+  await p.waitForFunction(n=>lab.mundo.ctx.datos.prologo.paso===n,i+1)
+  if(i<6)assert.equal((await datos()).vivero.regalo,false)
+  if(i===2){
+   await tecla('Escape')
+   await p.waitForFunction(()=>!lab.mundo.ctx.enModal)
+   await continuar()
+   assert.equal((await historia()).paso,3)
+   assert.equal((await datos()).vivero.regalo,false)
+   assert.equal((await datos()).saldo,pagado)
+   await mirarMesa()
+   await tecla('e')
+   await p.waitForFunction(()=>lab.mundo.ctx.enModal)
+   await p.waitForFunction(()=>document.querySelector('.cata-guia strong')?.textContent.includes('4 / 7'))
+  }
+ }
+ await p.waitForFunction(()=>lab.juego.leer().vivero.regalo)
+ const entrega=await datos()
+ assert.equal(Object.keys(entrega.vivero.lotes).length,6)
+ assert.equal(entrega.saldo,pagado)
+ assert.equal(entrega.vivero.sustrato,10000)
+ assert.equal(entrega.stock.length,0)
+ assert.equal(entrega.ventas,0)
+ await foto('Regalo')
+ await continuar()
+ const vuelta=await datos()
+ assert.equal(vuelta.id,partida.id)
+ assert.deepEqual(vuelta.vivero.lotes,entrega.vivero.lotes)
+ assert.equal(vuelta.saldo,pagado)
+ assert.equal((await historia()).paso,7)
+ assert.equal((await historia()).llamada,3)
+ assert.deepEqual(await p.evaluate(()=>lab.mundo.ctx.datos.perfil),perfil)
+ assert.ok(Math.abs(await p.evaluate(()=>lab.objects.get('meson').node.rotation.y)-angulo)<.001)
  assert.deepEqual(errores,[])
- console.log('Campaña, pedido, HUD, recarga, teclas, banco y tutorial sin red OK')
+ console.log('Inicio, personaje, correo, movimiento, compra, Cata, giro, apertura manual y recarga sin red OK')
+}catch(error){
+ console.error(await estado().catch(()=>errores))
+ throw error
 }finally{await b.close()}

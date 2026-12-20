@@ -16,14 +16,17 @@ export function controls(canvas,scene,camera,building,objects,clock){
  for(let l of leaves){actuators[l.door]={t:0,target:0};l.rect=leafRect(l,0);l.pivot.userData.door=l.door}
  const brace=furnitureHands(scene)
  const {sink,save,seleccionar}=installation(objects,scene)
- const ajustes={sensibilidad:1,teclas:{}}
+ const ajustes={sensibilidad:1,teclas:{},campana:false}
  const codigo=e=>ajustes.teclas[e.code]||e.code
  const all=[...objects.values()]
  for(let o of all)o.node.userData.part=o.id
- const kids=o=>all.filter(p=>p.parent===o)
+ const activo=o=>!o.prologoInactivo&&o.node.visible&&(!o.parent||activo(o.parent))
+ const visible=n=>!n||n.visible&&visible(n.parent)
+ const primero=hits=>hits.find(h=>visible(h.object))
+ const kids=o=>all.filter(p=>p.parent===o&&activo(p))
  const size=o=>Math.max(o.h,o.alturaCultivo||0,o.cultivo?.altura||0,...kids(o).map(p=>p.node.position.y+size(p)))
  const root=o=>o?.parent?root(o.parent):o
- const blocks=except=>all.filter(o=>!o.parent&&o!==except).map(footprint)
+ const blocks=except=>all.filter(o=>!o.parent&&activo(o)&&o!==except).map(footprint)
  const solidForMove=o=>[...blocks(o),...leaves.map(l=>l.rect)]
  const arch=[g,...leaves.map(l=>l.pivot)]
  let moving=null,inspect=false,rx=0,ry=0,dist=0,rotation=0,pressed=null,hot=null,approved=null
@@ -40,8 +43,8 @@ export function controls(canvas,scene,camera,building,objects,clock){
   ray.setFromCamera(center,camera);ray.far=3.48
  }
  function pick(){
-  let pool=[...arch,...all.filter(o=>!o.parent&&o!==moving?.o).map(o=>o.node)]
-  const hit=ray.intersectObjects(pool,true)[0]
+  let pool=[...arch,...all.filter(o=>!o.parent&&activo(o)&&o!==moving?.o).map(o=>o.node)]
+  const hit=primero(ray.intersectObjects(pool,true))
   // Una tolerancia de 9 mm evita perder la mirada en la junta entre batientes.
   for(let l of leaves){
    if(actuators[l.door].t!==0||Math.abs(ray.ray.direction.x)<1e-6)continue
@@ -63,13 +66,13 @@ export function controls(canvas,scene,camera,building,objects,clock){
   let best=1.1,found=null
   // Ponderación angular de Q-Express, con segunda prueba de visibilidad hasta el centro.
   if(!h.o||h.o.kind==='large')for(const o of all){
-   if(o.kind==='large'||o===moving?.o)continue
+   if(!activo(o)||o.kind==='large'||o===moving?.o)continue
    const p=o.node.localToWorld(v(0,o.h*.5,0)),a=p.clone().sub(camera.position),d=a.length(),proj=a.dot(ray.ray.direction)
    if(d>2.7||proj<.45*d)continue
    const off=Math.sqrt(Math.max(0,d*d-proj*proj)),tol=Math.min(o.w,o.d)*.5+.044*d,score=off/tol+d*.052
    if(off>tol||score>=best)continue
    const check=new T.Raycaster(camera.position,a.normalize(),0,d)
-   const first=check.intersectObjects([...arch,...all.filter(t=>!t.parent).map(t=>t.node)],true)[0]
+   const first=primero(check.intersectObjects([...arch,...all.filter(t=>!t.parent&&activo(t)).map(t=>t.node)],true))
    let n=first?.object
    while(n&&!n.userData.part)n=n.parent
    if(!first||n?.userData.part===o.id){best=score;found=o}
@@ -250,7 +253,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   const closed=leaves.filter(l=>actuators[l.door].t===0).map(l=>l.rect)
   let b=[...walls,...[...closed,...blocks(moving?.o)].filter(a=>!touches(a,player.x,player.z))]
   const key=k=>Number(heldKeys.has('Key'+k))
-  walk(player,key('W')-key('S'),key('D')-key('A'),b,travel?1.57:2.46)
+  walk(player,key('W')-key('S'),key('D')-key('A'),b,travel?1.57:(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))?(moving?3.52:4.62):2.46)
   if(travel)relocate()
  }
  function update(){
@@ -261,7 +264,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(moving){
    const o=moving.o
    hint.visible=false
-   if(turning)tell((blocked?'Sin espacio en esa dirección     ·     ':'')+'Clic izquierdo + arrastre horizontal     ·     R   Volver a mover')
+   if(turning)tell((blocked?'Sin espacio en esa dirección     ·     ':'')+'Arrastra para girar     ·     E   Fijar ángulo')
    else tell()
    if(travel){
     relocate();drawPlacement(o)
@@ -289,7 +292,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
    }
   }
  }
- let enMeson=false
+ let enMeson=false,devuelto=false
  function suspender(valor){
   enMeson=valor
   heldKeys.clear();drag=false;inspect=false;pressed=null;squeezing=false;trigger=0
@@ -299,12 +302,13 @@ export function controls(canvas,scene,camera,building,objects,clock){
  const hold=e=>{
   if(enMeson)return
   if(codigo(e)==='Escape')return
-  if(moving&&codigo(e)==='KeyR'){if(!e.repeat)toggleRotation();return}
+  if(turning&&codigo(e)==='KeyE'){if(!e.repeat)toggleRotation();return}
+  if(moving&&codigo(e)==='KeyR'){if(!e.repeat&&(!turning||!ajustes.campana))toggleRotation();return}
   if(turning)return
   if(codigo(e)==='KeyE'&&!e.repeat&&!pressed){
    look();pressed={start:performance.now(),h:moving?{}:focused()}
   }
-  heldKeys.add(codigo(e));clock.key(codigo(e),e.repeat)
+  heldKeys.add(codigo(e));if(!ajustes.campana)clock.key(codigo(e),e.repeat)
  }
  const release=e=>{
   if(enMeson)return
@@ -328,6 +332,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
  }
  window.onmouseup=e=>{if(enMeson)return;if(e.button===0){drag=false;squeezing=false}if(e.button===2)inspect=false}
  document.onpointerlockchange=()=>{
+  devuelto=!!moving
   if(!enMeson&&locked&&!document.pointerLockElement){drag=false;heldKeys.clear();cancel()}
   locked=!!document.pointerLockElement
  }
@@ -345,5 +350,5 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(travel)travel.reach=T.MathUtils.clamp(travel.reach+Math.sign(e.deltaY)*.09,.63,3.25)
   else dist=T.MathUtils.clamp(dist+Math.sign(e.deltaY)*.039,-.075,.32)
  }
- return {guardarDistribucion:save,suspender,seleccionar,ajustes,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
+ return {get devuelto(){return devuelto},get corriendo(){return !travel&&(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))},pick,guardarDistribucion:save,suspender,seleccionar,ajustes,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
 }

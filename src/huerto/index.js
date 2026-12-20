@@ -1,0 +1,343 @@
+import * as T from 'three'
+import {porClave,etapa,peso} from '../vivero/catalogo.js'
+import {limpiar} from '../estudio/malla.js'
+import {apto,alveolo,sector,capacidad,depositos,nuevoMedio,lleno,listo,litros,pasosMarco} from './medio.js'
+import {tierraVacia} from './terreno.js'
+import {construirCajon,prepararSaco,prepararAgua,tarjetero,semillaEnMano} from './equipo.js'
+import {crearGestos} from './gestos.js'
+
+const v=(...a)=>new T.Vector3(...a)
+const libre=k=>!sector(k)&&!alveolo(k)
+const limitar=x=>Math.max(0,Math.min(1,x))
+const texto=(texto,prioridad=42)=>({texto,prioridad})
+const claveSobre='huerto-sobre'
+const herramientaAgua=k=>Object.hasOwn(depositos,k)
+const alcance=2.86
+const fotos=new Set(['pala','spray','saco','regadera','balde','martillo'])
+const minutos=(p,e)=>{
+ const fin=alveolo(p.lugar)?3:sector(p.lugar)&&p.edad<4?4:5
+ let seg=0
+ for(let i=Math.floor(p.edad);i<fin;i++)seg+=Math.min(1,i+1-p.edad)*(e.fasesSeg?.[i]||e.segundos/5)
+ if(!seg)return ''
+ const restante=Math.ceil(seg)
+ return Math.floor(restante/60)+' min '+String(restante%60).padStart(2,'0')+' s'
+}
+function nota(p){
+ const e=porClave.get(p.clave)
+ const cab=e.nombre+' · '+Math.round(p.agua)+' %'
+ if(p.plaga)return cab+' · '+e.riesgo+' · Revisa el follaje'
+ if(p.agua<e.humedad[0])return cab+' · Falta agua'
+ if(p.agua>e.humedad[1])return cab+' · Deja escurrir'
+ if(p.edad>=7)return cab+' · Madura'
+ if(alveolo(p.lugar)&&p.edad>=3)return cab+' · Cepellón listo · Usa la pala'
+ if(sector(p.lugar)&&p.edad>=4)return cab+' · Lista para enmacetar con la pala'
+ const dur=minutos(p,e)
+ return cab+' · '+etapa(e,p)+(dur?' · '+dur:'')
+}
+export function crearHuerto(ctx){
+ const {ctrl,objects,vivero,sonido,avisar}=ctx
+ const {espacios}=vivero.lugares
+ const cajon=objects.get('cajon-01'),bandeja=objects.get('almaciguero'),bolsa=objects.get('saco')
+ const perfil=nuevoMedio(),piezas=construirCajon(cajon),saco=prepararSaco(bolsa)
+ const sobres=tarjetero(objects.get('repisa-fondo')),efecto=crearGestos(ctx),agua=prepararAgua(objects)
+ const mezcla=new Map(),s=()=>ctx.juego.leer().vivero,medio=()=>s().medio??perfil
+ const listoRegalo=()=>s().regalo
+ let activo=false,pan=null,gesto=null,gestoT=0,señal=0
+ const vista=(k)=>vivero.mundo.vistos.get(k)?.g
+ const punto=k=>{
+  const x=espacios.get(k)
+  return x.o.node.localToWorld(v(x.x,x.y,x.z))
+ }
+ function retirar(k){
+  const a=mezcla.get(k)
+  if(a){a.raiz.removeFromParent();limpiar(a.raiz);mezcla.delete(k)}
+ }
+ function soltarPan(){
+  if(!pan)return
+  const g=vista(pan.origen)
+  if(g)g.visible=true
+  pan.salir();pan=null
+ }
+ function refrescar(){
+  const m=medio()
+  cajon.node.visible=!!ctx.datos.compras.kit
+  if(cajon.node.visible){
+   piezas.etapa(m.kit)
+   piezas.presentar(gesto?.id==='armar-marco'&&!gesto.terminado?gesto.fraccion:0,señal)
+  }
+  agua.pintar(m)
+  if(!gesto?.id.startsWith('abrirSaco'))saco.boca(+m.apertura)
+  sobres.actualizar(s())
+  for(const k of mezcla.keys())if(!m.suelos[k])retirar(k)
+  for(const [k,t]of Object.entries(m.suelos)){
+   if(!espacios.has(k))continue
+   if(!mezcla.has(k))mezcla.set(k,tierraVacia(espacios.get(k),k))
+   mezcla.get(k).pintar(t,gesto?.id==='alisar-'+k?gesto.fraccion:0)
+  }
+  if(pan){
+   if(ctrl.moving?.id!=='pala'||s().plantas[pan.origen]?.id!==pan.id)soltarPan()
+   else if(vista(pan.origen))vista(pan.origen).visible=false
+  }
+  if(sobres.elegido&&ctx.util!==claveSobre)sobres.devolver()
+ }
+ function iniciar(){
+  activo=true
+  for(let n=0;n<6;n++)espacios.set('sector-'+n,{o:cajon,y:.266,x:(n%3-1)*.37,z:(Math.floor(n/3)-.5)*.357,r:.176,n:n+1})
+  vivero.mundo.sincronizar(s())
+  piezas.iniciar();saco.activar();agua.iniciar();sobres.iniciar();refrescar()
+ }
+ function salir(){
+  activo=false;gesto=null;soltarPan()
+  if(ctx.util===claveSobre)ctx.equipar(null)
+  sobres.salir();agua.salir();efecto.parar()
+  saco.reponer();piezas.salir()
+  for(const k of mezcla.keys())retirar(k)
+  vivero.mundo.sincronizar({plantas:{}})
+  for(let n=0;n<6;n++)espacios.delete('sector-'+n)
+ }
+ function paso(dt){
+  if(!activo)return
+  señal+=dt
+  if(gesto&&!gesto.terminado&&señal-gestoT>.45)gesto=null
+  refrescar()
+  efecto.paso(dt)
+  sobres.inclinar(gesto?.id.startsWith('plantar-')?gesto.fraccion:0)
+ }
+ function ejecutar(orden,avisarExito=true){
+  const r=ctx.viveroAccion({manual:true,...orden})
+  if(!r.ok||avisarExito)avisar(r.mensaje)
+  if(!r.ok)sonido('error')
+  if(r.ok)refrescar()
+  return r.ok
+ }
+ // Un golpe, un arrastre o un flujo. Los flujos contabilizan cada fracción
+ // depositada, de modo que cambiar de blanco no abona el resto de la dosis.
+ function herramienta(accion,blanco,rotulo,segundos,fin,confirmar,{arrastre=0,eje=null,flujo=0,nivel=0,origen=null,prioridad=66}={}){
+  const id=accion+'-'+blanco
+  const progreso=flujo?nivel:gesto?.id===id?gesto.fraccion:0
+  function soltar(){if(gesto?.id===id)gesto=null}
+  function usarGesto({dt,dx=0,dy=0,inicio}){
+   if(!gesto||gesto.id!==id||inicio)gesto={id,fraccion:0,tiempo:0,dist:0,vertido:0}
+   const a=gesto
+   gestoT=señal
+   if(a.terminado)return
+   a.tiempo+=Math.min(.18,dt)
+   // En un arrastre manda el recorrido, no los fotogramas. Incluso un
+   // movimiento completo entre dos frames llega por el evento de mouseup.
+   a.dist+=eje==='horizontal'?Math.abs(dx):eje==='golpe'?Math.max(0,dy):Math.hypot(dx,dy)
+   a.fraccion=limitar(arrastre?a.dist/arrastre:a.tiempo/segundos)
+   efecto.animar(accion,fin,a.fraccion,origen)
+   if(accion==='abrirSaco')saco.boca(a.fraccion)
+   if(flujo){
+    const ml=Math.floor(flujo*Math.max(0,a.tiempo-.085))-a.vertido
+    if(ml<Math.min(4,flujo*.052))return
+    if(a.vertido===0)sonido(accion==='verterTierra'?'hoja':'agua')
+    a.vertido+=ml
+    if(!confirmar(ml))a.terminado=true
+   }else if(a.fraccion>=1){
+    a.terminado=true
+    sonido(accion==='armar'?'pasos':'hoja')
+    confirmar()
+   }
+  }
+  return {id,texto:rotulo,prioridad,progreso,gesto:usarGesto,soltar,fijar:arrastre>0}
+ }
+ function zona(h){
+  const {hit,o}=h
+  if(!o||!hit||hit.distance>alcance||!o.node.visible||o.cultivo)return null
+  if(o===bandeja||o===cajon){
+   for(let n=hit.object;n&&n!==o.node;n=n.parent){
+    for(const [k,a]of vivero.mundo.vistos)if(n===a.g)return k
+   }
+   const q=o.node.worldToLocal(hit.point.clone())
+   if(o===bandeja){
+    const x=Math.min(3,Math.max(0,Math.round(q.x/.089+1.5)))
+    const z=Math.min(2,Math.max(0,Math.round(q.z/.089+1)))
+    return 'celda-'+(x+4*z)
+   }
+   const x=Math.min(2,Math.max(0,Math.round(q.x/.37+1)))
+   return 'sector-'+(x+(q.z>0?3:0))
+  }
+  if(espacios.has(o.id)&&!o.parent?.pot?.match(/^(greda|trenza)$/)&&![...objects.values()].some(a=>a.parent===o))return o.id
+  return null
+ }
+ function guardarSobre(){
+  sobres.devolver();ctx.equipar(null)
+ }
+ function tomarSobre(c){
+  const [clave,variante]=c.split('-'),e=porClave.get(clave)
+  return {...texto('E · '+e.nombre+' · '+e.formas[+variante]+' × '+s().lotes[c]+(sobres.pagina?' · Rueda para ver más':''),62),
+   usar(){
+    const modelo=sobres.tomar(c)
+    if(modelo){
+     ctx.equipar(claveSobre,modelo);sonido('hoja')
+     avisar(e.nombre+' · '+(e.siembra||e.inicio)+' · Apunta al sustrato')
+    }
+   }}
+ }
+ function abrir(){
+  const o=ctrl.moving
+  const punto=o?ctx.camera.localToWorld(v(.04,-.104,-.44)):bolsa.node.localToWorld(v(.055,.346,0))
+  return herramienta('abrirSaco','saco','Clic + arrastre · Tira del hilo del saco',.35,punto,
+   ()=>ejecutar({tipo:'abrirSaco'}),{arrastre:32})
+ }
+ function construir(h){
+  const {kit}=medio()
+  if(ctrl.moving?.id!=='martillo')return texto('Cajón · Toma el martillo del escritorio para armarlo')
+  const horizontal=kit===0||kit===4
+  const indicacion=horizontal?'Clic + arrastre lateral':'Clic + arrastre hacia abajo'
+  // El foco es el mismo entre etapas. El último golpe queda cerrado hasta
+  // soltar el botón, aunque la siguiente hilera ya esté en la escena.
+  const terminada=gesto?.id==='armar-marco'&&gesto.terminado
+  const pista=terminada?'Suelta el clic · '+pasosMarco[kit]:indicacion+' · '+pasosMarco[kit]+' · '+(kit+1)+'/6'
+  return herramienta('armar','marco',pista,0,h.hit.point,()=>ejecutar({tipo:'armar',paso:kit}),
+   {arrastre:horizontal?42:32,eje:horizontal?'horizontal':'golpe'})
+ }
+ function plantar(k,pto){
+  const c=sobres.elegido
+  if(!c)return null
+  const [clave,i]=c.split('-'),e=porClave.get(clave)
+  if(alveolo(k)&&!e.sobre)return texto(e.inicio+' · Usa una maceta en vez de la bandeja',66)
+  if(e.aerea&&medio().suelos[k])return texto('El clavel de aire necesita un soporte sin tierra',66)
+  if(!e.aerea&&!listo(medio(),k))return texto('Prepara el sustrato · Q para guardar el sobre',66)
+  return herramienta('plantar',k,'Mantén clic · '+(e.sobre?'Sembrar ':'Plantar ')+e.nombre+' · Quedan '+s().lotes[c],.63,pto,()=>{
+   if(ejecutar({tipo:'plantar',lugar:k,clave,variante:+i},false)){
+    avisar(e.nombre+' · '+(s().plantas[k].agua<e.humedad[0]?'Dale su primer riego':'En tierra, con humedad suficiente'))
+    if(!s().lotes[c])guardarSobre()
+   }
+  })
+ }
+ function regar(k,p,pto,mano){
+  const m=medio(),agua=m.agua[mano]
+  if(!agua)return texto('Sin agua · Mantén clic en el lavadero para recargar',66)
+  const limite=p?porClave.get(p.clave).humedad[1]-2:74
+  const humedad=p?.agua??m.suelos[k]?.agua
+  if(humedad==null)return texto('Agrega sustrato antes de regar',66)
+  if(humedad>=limite)return texto('Ya está húmeda · Quedan '+litros(agua),66)
+  const caudal=sector(k)?830:alveolo(k)?51:233
+  return herramienta('verterAgua',k,'Mantén clic · Regar · '+Math.round(humedad)+' % · Quedan '+litros(agua),1,pto,
+   ml=>ejecutar({tipo:'verterAgua',lugar:k,id:p?.id,ml,herramienta:mano},false),
+   {flujo:caudal*(mano==='spray'?.66:1),nivel:humedad/limite})
+ }
+ function pala(k,p,pto){
+  if(pan){
+   if(pan.origen===k)return {...texto('Cepellón en la pala · E para devolverlo',66),usar:soltarPan}
+   if(p||alveolo(k))return texto('Busca un lugar libre en el cajón o una maceta',66)
+   const f=porClave.get(s().plantas[pan.origen]?.clave)
+   if(!f)return null
+   if(!f.aerea&&!listo(medio(),k))return texto('Llena y aplana el destino · Q devuelve el cepellón',66)
+   return herramienta('trasplantar',k,'Mantén clic · Bajar y asentar '+f.nombre,.86,pto,()=>{
+    if(!pan)return
+    if(ejecutar({tipo:'trasplantar',id:pan.id,lugar:pan.origen,destino:k},false)){
+     soltarPan();avisar('Trasplante listo · '+f.nombre+' conserva su cepellón')
+    }
+   })
+  }
+  if(!p)return null
+  if(p.edad<(alveolo(k)?3:sector(k)?4:2))return texto(nota(p),66)
+  return herramienta('extraer',k,'Clic + arrastre · Rodear y levantar el cepellón',.53,pto,()=>{
+   if(!vista(k)||s().plantas[k]?.id!==p.id)return
+   pan=semillaEnMano(ctrl.moving,p,vista(k))
+   vista(k).visible=false
+   avisar('Cepellón en la pala · Llévalo a un lugar preparado')
+  },{arrastre:13})
+ }
+ function foco(){
+  efecto.apuntar(null)
+  if(!activo||ctrl.turning||ctrl.moving?.kind==='large'||ctx.enModal)return null
+  const h=ctx.hit(),o=h.o,mano=ctrl.moving?.id,m=medio()
+  if(ctx.util&&ctx.util!==claveSobre)return null
+  if(!mano&&!ctx.util){
+   const c=sobres.detectar(ctx.ray,h.hit)
+   if(c)return tomarSobre(c)
+  }
+  if(mano&&!fotos.has(mano))return null
+  if(mano==='saco'&&!m.apertura)return abrir()
+  if(!mano&&!ctx.util&&o===bolsa&&bolsa.node.visible&&h.hit.distance<=alcance){
+   if(!m.apertura)return abrir()
+   return texto('E · Tomar sustrato · Quedan '+litros(s().sustrato)+(m.mezcla?' + '+litros(m.mezcla)+' de cajón':''),52)
+  }
+  if(o===cajon&&cajon.node.visible&&h.hit.distance<=alcance&&!apto(m,'sector-0'))return construir(h)
+  if(herramientaAgua(mano)&&o?.id==='agua'&&h.hit.distance<=alcance){
+   const volumen=m.agua[mano],tope=depositos[mano]
+   if(volumen>=tope)return texto('Lleno · '+litros(tope),66)
+   return herramienta('llenarAgua',mano,'Mantén clic · Recargar '+litros(volumen)+' / '+litros(tope),1,
+    o.node.localToWorld(v(0,.782,-.035)),ml=>ejecutar({tipo:'llenarAgua',ml,herramienta:mano},false),
+    {flujo:2600,nivel:volumen/tope,origen:o.node.localToWorld(v(0,1.159,-.035))})
+  }
+  const k=zona(h)
+  if(!k){
+   if(ctx.util===claveSobre&&sobres.elegido)return texto('Sobre · '+porClave.get(sobres.elegido.split('-')[0]).nombre+' · Q para guardar',26)
+   if(mano==='pala'&&pan)return texto('Busca sustrato ya nivelado · Q devuelve el cepellón',26)
+   if(herramientaAgua(mano))return texto('Agua · '+litros(m.agua[mano])+' · Recarga en el lavadero',26)
+   return null
+  }
+  const x=espacios.get(k),pto=punto(k),p=s().plantas[k],t=m.suelos[k]
+  const etiqueta=sector(k)?'Cajón '+x.n:alveolo(k)?'Celda '+x.n:'Maceta'
+  efecto.apuntar(pto,x.r*.92)
+  if(p&&ctx.juego.leer().mercado?.acuerdo?.lote.some(item=>item.id===p.id))return null
+  if(mano==='pala'){
+   const f=pala(k,p,pto)
+   if(f)return f
+  }
+  if(herramientaAgua(mano))return regar(k,p,pto,mano)
+  if(p){
+   if(ctx.util||mano)return texto(nota(p),50)
+   if(p.plaga)return herramienta('revisar',k,'Clic + arrastre · Revisar y limpiar hojas · '+porClave.get(p.clave).riesgo,.65,pto,
+    ()=>ejecutar({tipo:'revisar',manual:false,lugar:k,id:p.id}),{arrastre:17})
+   if(p.edad>=7&&p.agua>=porClave.get(p.clave).humedad[0])return herramienta('cosechar',k,
+    'Clic + arrastre · Cosechar '+porClave.get(p.clave).producto+(libre(k)?' · T · '+(p.precio?peso(p.precio):'Etiquetar')+' · E · Tomar':''),.7,pto,()=>{
+     if(ejecutar({tipo:'cosechar',manual:false,lugar:k,id:p.id},false))avisar('Cosecha en la cesta junto al mesón negro · Llévala a caja')
+    },{arrastre:19,prioridad:52})
+   return texto(nota(p)+(libre(k)&&p.edad>=5?' · T para etiquetar':''),42)
+  }
+  if(ctx.util===claveSobre)return plantar(k,pto)
+  if(mano==='saco'&&!lleno(m,k)){
+   const stock=s().sustrato+(sector(k)?m.mezcla:0)
+   if(stock<=0)return texto('Sin mezcla · Pide otro saco en el notebook',66)
+   return herramienta('verterTierra',k,'Mantén clic · Llenar '+etiqueta+' · '+litros(t?.ml||0)+' / '+litros(capacidad(k)),1,pto,
+    ml=>ejecutar({tipo:'verterTierra',ml,lugar:k},false),
+    {flujo:capacidad(k)/(sector(k)?1.66:alveolo(k)?.63:.94),nivel:(t?.ml||0)/capacidad(k)})
+  }
+  if(t&&!lleno(m,k))return texto(etiqueta+' · Falta '+litros(capacidad(k)-t.ml)+' de mezcla',43)
+  if(t&&!t.llano){
+   if(mano&&mano!=='pala')return texto('Q para dejar la herramienta · Luego alisa con la mano',66)
+   return herramienta('alisar',k,'Clic + arrastre · Aplanar tierra de '+etiqueta,.43,pto,
+    ()=>ejecutar({tipo:'alisar',lugar:k}),{arrastre:alveolo(k)?10:21})
+  }
+  if(t)return texto(etiqueta+' · Lista · '+Math.round(t.agua)+' % · Usa un sobre o la pala')
+  if(!mano&&ctrl.player.x>8.4)return texto(etiqueta+' · Llena con el saco de la repisa · E para mover',39)
+  return null
+ }
+ function objetivo(){
+  if(!activo||!listoRegalo()||ctx.juego.leer().ventas)return null
+  const m=medio(),plantas=Object.values(s().plantas)
+  if(pan)return 'Con la pala, baja el cepellón sobre tierra preparada.'
+  if(!plantas.length){
+   if(!m.apertura)return 'En la repisa del fondo, arrastra el hilo del saco y tómalo con E.'
+   if(!Object.values(m.suelos).some(a=>a.llano)){
+    if(Object.keys(m.suelos).some(k=>lleno(m,k)))return 'Q para dejar el saco. Arrastra la mano por la tierra.'
+    return 'Con el saco, apunta a una celda del mesón negro y mantén clic.'
+   }
+   if(ctx.util===claveSobre)return 'Mantén clic sobre la tierra nivelada para sembrar.'
+   return 'Toma un sobre de la repisa central. La lechuga crece rápido.'
+  }
+  const enferma=plantas.find(p=>p.plaga)
+  if(enferma)return 'Revisa las hojas de '+porClave.get(enferma.clave).nombre+' con la mano libre.'
+  const seca=plantas.find(p=>p.agua<porClave.get(p.clave).humedad[0])
+  if(seca)return 'Riega '+porClave.get(seca.clave).nombre+' con el aspersor o llena la regadera en la pileta.'
+  const avanzada=plantas.find(p=>p.edad>=5&&libre(p.lugar))
+  if(avanzada)return null
+  const primer=plantas.find(p=>alveolo(p.lugar))
+  if(primer&&!ctx.datos.compras.kit)return 'Pide el kit de cajón en el notebook mientras crece el almácigo.'
+  if(primer&&m.kit<pasosMarco.length)return 'Toma el martillo del escritorio. Arrastra y suelta en cada etapa del cajón.'
+  if(primer&&!Object.keys(m.suelos).some(k=>sector(k)&&listo(m,k)))return 'Llena y aplana un sector del cajón con la mezcla del kit.'
+  if(primer&&primer.edad>=3)return 'Toma la pala y levanta el cepellón. Llévalo al cajón.'
+  const instalado=plantas.find(p=>sector(p.lugar))
+  if(instalado&&!Object.keys(m.suelos).some(k=>libre(k)&&listo(m,k)))return 'Prepara una maceta del mesón negro con tierra nivelada.'
+  if(instalado&&instalado.edad>=4)return 'Saca el cepellón con la pala y asiéntalo en la maceta.'
+  return null
+ }
+ return {iniciar,salir,paso,foco,objetivo,pausa(on){if(on){gesto=null;efecto.parar()}},
+  rueda(dy){return activo&&!ctrl.moving&&!ctx.util&&sobres.detectar(ctx.ray,ctx.hit().hit)&&sobres.rueda(dy)}}
+}

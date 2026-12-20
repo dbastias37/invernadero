@@ -14,13 +14,13 @@ function libre(lista){
  exigir(puesto!==undefined,'SIN_ESPACIO','Ya están ocupados los seis lugares.')
  return puesto
 }
-export function reabrir(ctx){
+export function reabrir(ctx,fisica=false){
  const {e}=ctx
  // La escritura incluye un juego de útiles y seis plantas recuperables.
  for(const material of ['limpieza','pintura','rodillo'])
   crearItem(ctx,'restauracion.'+material,lugar(e,'instalado'),0)
  for(const labor of labores)restaurar(ctx,{labor,milesimas:1000})
- for(const especie of iniciales)ponerEnVitrina(ctx,{planta:idNuevo(e.logistica,'planta'),especie,costo:0})
+ if(!fisica)for(const especie of iniciales)ponerEnVitrina(ctx,{planta:idNuevo(e.logistica,'planta'),especie,costo:0})
  e.campana.restaurada=true
 }
 export function ponerEnVitrina(ctx,p){

@@ -71,12 +71,12 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
   }else if(p.startsWith('guia')){
    const n=+p.at(-1)
    const guia=[
-    ['Las llaves','tienda',`Inscribe tu florería al comenzar la campaña. La primera licencia es gratis. Usa ${tecla('KeyO')} para restaurar y otra vez para abrir. La próxima licencia cuesta ${pesos(LICENCIA)}.`],
-    ['El recorrido','mano',`Camina con ${['W','A','S','D'].map(l=>tecla('Key'+l)).join(' ')}. Mira con el mouse o arrastra. Con ${tecla('KeyE')} abres puertas, tomas y dejas objetos. Mantén esa tecla para mover muebles. Gira con ${tecla('KeyR')} y arrastra.`],
-    ['La primera venta','caja',`Ve hasta el mostrador. Cuando llegue alguien, usa ${tecla('KeyC')} para conversar. En el libro busca una planta que cumpla lo pedido. Si está en vitrina, ofrécela y cobra.`],
-    ['Por encargo','pedidos',`Si no queda, pide la semilla o el material de cultivo en el libro. Revisa los encargos con ${tecla('KeyJ')}. Recibe el pedido y siembra. Usa ${tecla('KeyG')} para regar cada día.`],
-    ['El retiro','hoja',`Con ${tecla('KeyZ')} terminas el día. Solo crecen las plantas regadas. Al abrir, quienes tengan un pedido listo pasan primero. Atiéndelos con ${tecla('KeyC')} para entregar y cobrar.`],
-    ['El vivero','tienda','Con N abres el notebook. Compra sobres, elige una variedad, riega y trasplanta. Si tu planta ya creció, está hidratada y sana, también puedes ofrecerla desde el libro.']
+    ['El lunes','tienda','Firma la licencia, elige a tu jardinero o jardinera y cierra el correo. Mira el notebook y pulsa E. En Rama y Clavo, pide mesón, bandeja y tierra. Contesta la llamada de Cata.'],
+    ['El recorrido','mano','Camina con WASD y corre con Shift. Mira con el mouse. Usa E para tomar, dejar o abrir. Q devuelve lo que llevas. Para mover muebles mantén E. Pulsa R, arrastra y confirma el ángulo con E. Vuelve a pulsar E para apoyar.'],
+    ['El primer brote','hoja','Desembala la caja en el mesón. Busca los sobres y el saco en la repisa del invernadero. Abre la costura, vierte y empareja la tierra con la mano. Siembra y riega con agua del lavadero.'],
+    ['De la raíz a la maceta','mano','Compra el kit de cajón en el notebook. Arma el marco con el martillo, llena y nivela cada espacio. Con la pala traslada el cepellón y deja que eche raíces.'],
+    ['De vuelta al salón','tienda','Los útiles están junto a la puerta de servicio. Recoge la basura, barre, arregla muebles y vidrios, limpia las cuatro caras y pinta los muros. Al mirar el letrero verás lo que falta.'],
+    ['La primera venta','caja','Mira la maceta sana y pulsa T para ajustar la etiqueta. Colócala en exhibición y gira el letrero junto a la puerta. Responde en la conversación, lleva la compra al mostrador y entrega la boleta.']
    ]
    const [t,k,m]=guia[n]
    contenido(titulo(t,'Guía '+(n+1)+' / '+guia.length)+`<div class="hojita">${icono(k)}</div><p class="texto">${m}</p>`+
@@ -90,7 +90,7 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
     '<div class="corta">'+nav(p==='audio'?boton('silenciar',prefs.silencio?'Activar música':'Silenciar música'):boton('ayudas',prefs.ayudas?'Ocultar ayudas':'Mostrar ayudas')+boton('quieto',prefs.quieto?'Activar movimiento':'Reducir movimiento'),volver)+'</div>')
   }else if(p==='controles'){
    contenido(titulo('Controles','Configuración')+`<div class="mandos">${Object.entries(enlaces).map(([k,v])=>opcion('tecla'+k,v+'<kbd>'+tecla(k)+'</kbd>')).join('')}</div>
-   <p class="fina">Elige una acción y pulsa otra tecla.<br>Esc pausa · F práctica · B banco 3D · N vivero</p>`+
+   <p class="fina">Elige una acción y pulsa otra tecla.<br>Shift corre · T precio · H guía · Esc pausa</p>`+
    doble(opcion('reiniciar','Restablecer'),opcion('volver','Volver')))
   }else if(p==='registro'){
    const {nombre,fuente,licencia}=borrador
@@ -151,7 +151,7 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
   }else if(id==='nueva'||id==='licencia'){
    const e=juego.leer(),licencia=id==='licencia'
    if(licencia&&e.saldo<LICENCIA){sonido('error');avisar('Nueva licencia · '+pesos(LICENCIA)+'  ·  Te faltan '+pesos(LICENCIA-e.saldo));return}
-   borrador={licencia,nombre:licencia?e.nombre:'Segunda Hoja',fuente:licencia?e.fuente:'jardin'}
+   borrador={licencia,fisica:true,nombre:licencia?e.nombre:'Segunda Hoja',fuente:licencia?e.fuente:'jardin'}
    panel.classList.remove('pausa');mostrar('registro')
   }else if(id.startsWith('tipo')){
    borrador.fuente=id.slice(4)
@@ -207,5 +207,5 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
   if(b&&!b.disabled)accion(b.dataset.id)
  }
  return {abrir,teclado,activar,ocultar(){clearTimeout(pendiente);panel.hidden=true},
-  get abierto(){return !panel.hidden},get pagina(){return pagina},get previa(){return ['registro','firma'].includes(pagina)}}
+  get abierto(){return !panel.hidden},get pagina(){return pagina},get previa(){return !panel.hidden&&['registro','firma'].includes(pagina)}}
 }

@@ -17,7 +17,7 @@ export function crearBarrio(scene,building,objects,ctrl){
  const raiz=group(scene),visitas=[],reserva=new Map()
  raiz.name='Vecinos'
  const puerta=ctrl?.actuators?.calle||{t:0,target:0}
- let actual=null,reloj=0,automatico=false
+ let actual=null,reloj=0,automatico=false,consulta=null
  function vecino(indice,x,z,rumbo){
   const lote=reserva.get(indice)
   const f=lote?.pop()||figura(indice)
@@ -33,6 +33,15 @@ export function crearBarrio(scene,building,objects,ctrl){
   limpiar(v.f.carga)
   v.nodo.removeFromParent()
   reserva.get(v.indice).push(v.f)
+  // Los visitantes pueden tener 96 identidades. No retener todos los
+  // esqueletos y sus materiales en una partida larga.
+  const guardados=[...reserva.values()].filter(r=>r.length)
+  if(guardados.reduce((n,a)=>n+a.length,0)>5){
+   const viejo=guardados[0].shift()
+   viejo.sombra?.geometry.dispose()
+   viejo.sombra?.material.dispose()
+   viejo.liberar?.()
+  }
  }
  function seguir(v,dt,x,z,angulo,vista,espera=-1,lleva=0){
   const d=hypot(x-v.p.x,z-v.p.z)
@@ -76,7 +85,7 @@ export function crearBarrio(scene,building,objects,ctrl){
   seguir(v,dt,x,z,atan2(dir*pendiente,dir)+dir*.64*atencion,dir*.54*atencion)
  }
  function recibir(cliente){
-  const indice=tipo(cliente.nombre)
+  const indice=cliente.npc??tipo(cliente.nombre)
   const anterior=visitas.find(w=>w.cliente.nombre===cliente.nombre)
   // Si la tienda acaba de reabrir, la misma persona puede darse vuelta.
   // No reaparece junto a su propia figura en la vereda.
@@ -93,13 +102,22 @@ export function crearBarrio(scene,building,objects,ctrl){
    ruta.push(umbral)
   }
   if(afuera||(v.p.x<entrada.x&&abs(v.p.z-4.8)<.2))ruta.push(entrada)
+  const visita=consulta?.(cliente)
+  const desde=ruta.at(-1)??v.p
+  if(visita&&!cliente.retira){
+   const ida=camino(objects,desde,visita),punto=ida.at(-1)
+   if(punto&&separacion(punto,visita)<.36){
+    Object.assign(punto,{visita})
+    ruta.push(...ida)
+   }
+  }
   ruta.push(...camino(objects,ruta.at(-1)??v.p,destino))
   Object.assign(v,{cliente,destino,lado,espera:-1,venta:false,salida:false,demora:0,ruta})
   if(!anterior)visitas.push(v)
   actual=v
  }
  function retirar(v){
-  v.salida=true
+  v.salida=true;v.mirando=null
   v.demora=v.venta?.78:.32
   v.espera=-1
   const {p,lado}=v
@@ -113,7 +131,14 @@ export function crearBarrio(scene,building,objects,ctrl){
  function mover(v,dt,portada){
   const {p,ruta,venta}=v
   let x=p.x,z=p.z,rumbo=v.nodo.rotation.y,vista=0
-  if(v.demora>0)v.demora=max(0,v.demora-dt)
+  if(v.demora>0){
+   v.demora=max(0,v.demora-dt)
+   if(v.mirando){
+    rumbo=v.mirando.angulo
+    vista=.15*sin(reloj*2)
+    if(!v.demora)v.mirando=null
+   }
+  }
   else if(ruta.length){
    const proximo=ruta[0],d=separacion(p,proximo)
    const giro=atan2(proximo.x-x,proximo.z-z)
@@ -127,7 +152,13 @@ export function crearBarrio(scene,building,objects,ctrl){
    const turno=!v.salida&&x<-.56&&x> -1.78&&visitas.some(w=>w!==v&&w.p.x> -1.23)
    if(!cruce&&!turno){
     x+=paso*sin(giro);z+=paso*cos(giro)
-    if(d<=paso+.001)ruta.shift()
+    if(d<=paso+.001){
+     ruta.shift()
+     if(proximo.visita){
+      v.mirando=proximo.visita
+      v.demora=2.7
+     }
+    }
    }
    vista=sin(reloj*1.4)*.18
   }else if(!v.salida){
@@ -197,6 +228,8 @@ export function crearBarrio(scene,building,objects,ctrl){
  }
  return {
   paso,venta,
+  mirarVitrina(fn){consulta=fn},
+  get mirando(){return actual?.mirando},
   get listo(){return !!actual&&actual.espera>=0},
   get posicion(){return actual?.p??null},
   get clienteId(){return actual?.cliente.id??null},

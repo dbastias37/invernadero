@@ -29,16 +29,16 @@ function apta(e,o) {
     (f.arraigada||f.aptaVenta||['lista_para_venta','venta_viva','arraigada'].includes(f.fase))&&
     e.logistica.objetos[o.ubicacion.soporte]?.tipo==='maceta'
 }
-export function pendientes(e) {
+export function pendientes(e,exhibida=false) {
   const s=local(e), faltan=labores.filter(k=>s.restauracion[k]!==1000)
-  if(!s.hitos.primera_venta&&!valores(e.logistica.ofertas).some(a=>a.sede===e.sede&&a.tipo==='viva'&&apta(e,objeto(e,a.id)))) faltan.push('planta_viva')
+  if(!exhibida&&!s.hitos.primera_venta&&!valores(e.logistica.ofertas).some(a=>a.sede===e.sede&&a.tipo==='viva'&&apta(e,objeto(e,a.id)))) faltan.push('planta_viva')
   return faltan
 }
-export function cambiarCartel(ctx,p) {
+export function cambiarCartel(ctx,p,exhibida=false) {
   const {e}=ctx,s=local(e)
   exigir(['abierto','retiros','cerrado'].includes(p.estado))
   if(p.estado!=='cerrado') {
-    const faltan=pendientes(e)
+    const faltan=pendientes(e,exhibida)
     exigir(!faltan.length,'ETAPA',faltan.join(', '))
   }
   s.cartel=p.estado

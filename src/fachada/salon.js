@@ -64,15 +64,15 @@ function alfombra(){
  return standard(0xffffff,{map,bumpMap:map,bumpScale:.005})
 }
 export function salonRestaurado(scene){
- const g=group(scene)
+ const g=group(scene),cuadros=group(scene)
  const mat=geom(g,new T.PlaneGeometry(1.67,.835),alfombra(),1.602,.0012,4.8)
  mat.rotation.set(-pi/2,-pi/2,0,'YXZ')
  mat.castShadow=false
  for(const [i,[x,z,s,w]] of [[3.77,.012,1,.98],[2.1,9.588,-1,1.1],[5.63,9.588,-1,1.62]].entries()){
   // El marco queda dentro del espesor de la moldura de protección.
-  box(g,wood(0x985c38),x,1.96,z+.013*s,w+.075,.928,.048,.013)
-  box(g,0xd6a967,x,1.96,z+.041*s,w+.027,.877,.01)
-  sign(g,x,1.96,z+.048*s,w,.85,s===1?0:pi,lamina(i))
+  box(cuadros,wood(0x985c38),x,1.96,z+.013*s,w+.075,.928,.048,.013)
+  box(cuadros,0xd6a967,x,1.96,z+.041*s,w+.027,.877,.01)
+  sign(cuadros,x,1.96,z+.048*s,w,.85,s===1?0:pi,lamina(i))
  }
  // En la mampara de servicio, fondo y tipografía se leen desde el salón.
  box(g,green,8.315,2.637,8.6,.051,.283,1.42,.021)
@@ -102,6 +102,9 @@ export function salonRestaurado(scene){
    ball(g,bulbo,u,y-.09,z,.037,.048,.037,8)
   }
  }
+ // En campaña se cuelgan piezas individuales con su propia ubicación.
  batch(g)
+ g.cuadros=batch(cuadros)
+ g.add(cuadros)
  return g
 }

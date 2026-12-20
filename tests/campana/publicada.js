@@ -1,0 +1,59 @@
+// Sin instrumentación del juego, movimientos de cámara ni cambios de estado.
+// Abre el HTML entregable, entra en la tienda e interactúa desde el teclado.
+import {chromium} from 'playwright'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+const navegador=await chromium.launch({executablePath:process.env.BROWSER||undefined,
+ args:['--enable-unsafe-swiftshader','--no-sandbox','--disable-dev-shm-usage']})
+try{
+ const p=await navegador.newPage({viewport:{width:1056,height:640},offline:true,reducedMotion:'reduce'})
+ const errores=[]
+ p.setDefaultTimeout(90000)
+ p.on('pageerror',e=>errores.push(e.stack))
+ p.on('request',r=>{if(/^https?:/.test(r.url()))errores.push(r.url())})
+ const menu=clave=>p.locator('#portada [data-id="'+clave+'"]').click()
+ const salirCarga=()=>p.locator('#germinando').waitFor({state:'hidden'})
+ const foto=async k=>{console.log(k);if(process.env.CAPTURAS)await p.screenshot({path:'dist/'+k+'.jpg',quality:90})}
+ const leer=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('invernadero.campana.v1')))
+ await p.goto(pathToFileURL('dist/Invernadero.html').href)
+ await salirCarga()
+ assert.equal(await p.evaluate(()=>typeof window.lab),'undefined')
+ await menu('nueva')
+ await p.fill('#nombreLocal','Raíces del Sur')
+ await menu('firma');await menu('confirmar')
+ await p.fill('#vestidor input[name=nombre]','Antonia')
+ await p.locator('#vestidor [data-persona="confirmar"]').click()
+ await salirCarga()
+ await p.waitForFunction(()=>localStorage.getItem('invernadero.campana.v1')&&JSON.parse(localStorage.getItem('invernadero.campana.v1')).campana.mundo?.perfil)
+ await foto('InicioReal')
+ await p.keyboard.press('Enter')
+ await p.locator('#tablero').waitFor({state:'visible'})
+ const meta=p.locator('#tablero .meta')
+ assert.match(await meta.innerText(),/Notebook/i)
+ await foto('EscritorioReal')
+ await p.keyboard.press('e')
+ await p.locator('#tablero').waitFor({state:'hidden'})
+ await p.keyboard.press('a')
+ await p.locator('.cata-tel p').waitFor({state:'visible'})
+ await foto('TiendaReal')
+ await p.keyboard.press('1');await p.keyboard.press('2')
+ await p.keyboard.press('Enter')
+ await p.waitForFunction(()=>JSON.parse(localStorage.getItem('invernadero.campana.v1')).campana.mundo.compras.tierra)
+ await p.locator('#tablero').waitFor({state:'visible'})
+ const estado=await leer()
+ assert.equal(estado.campana.mundo.prologo.llamada,3)
+ assert.equal(estado.logistica.saldoCLP,12000000-181480)
+ const pos=estado.campana.mundo.visita
+ await p.keyboard.down('s')
+ await p.waitForFunction(([x,z])=>{
+  const v=JSON.parse(localStorage.getItem('invernadero.campana.v1')).campana.mundo.visita
+  return Math.hypot(x-v.x,z-v.z)>.15
+ },[pos.x,pos.z])
+ await p.keyboard.up('s')
+ await p.keyboard.down('h')
+ await p.locator('#tablero .plano').waitFor({state:'visible'})
+ await foto('CaminataReal')
+ await p.keyboard.up('h')
+ assert.deepEqual(errores,[])
+ console.log('Sin red ni instrumentación. Registro, editor, correo, compra, llamada, HUD y marcha con el HTML entregable OK')
+}finally{await navegador.close()}

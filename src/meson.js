@@ -151,6 +151,7 @@ export function instalarMeson(renderer,ctrl,objects){
  $('ojos').onclick=()=>encuadre(1);$('exterior').onclick=()=>encuadre(2)
  window.addEventListener('resize',()=>{if(abierto)encuadre(vista)})
  window.addEventListener('keydown',e=>{
+  if(ctrl.ajustes.campana&&!abierto)return
   if(document.getElementById('vivero')?.open||document.getElementById('bancoJuego'))return
   if(e.code!=='KeyF'&&!abierto)return
   e.stopImmediatePropagation()

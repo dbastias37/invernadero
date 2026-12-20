@@ -1,4 +1,6 @@
-import {instalarVivero} from './vivero/notebook.js'
+import {crearVivero} from './vivero/partida.js'
+import {crearTurno} from './turno.js'
+import {crearPersonas} from './personas/index.js'
 import atlas from './estudio/estampas.json' with {type:'json'}
 import {instalarBanco} from './banco.js'
 import {instalarMeson} from './meson.js'
@@ -15,7 +17,6 @@ import {crearFachada} from './fachada/index.js'
 import {crearVitrina} from './vitrina/index.js'
 import {crearBarrio} from './barrio/index.js'
 import {crearCampana} from './campana/index.js'
-import {crearLibro} from './libro/index.js'
 import {crearMusica} from './musica.js'
 import {opciones} from './menu/opciones.js'
 import {crearMenu} from './menu/index.js'
@@ -48,8 +49,7 @@ function start(){
  const ctrl=controls(canvas,scene,camera,building,objects,clock)
  const barrio=crearBarrio(scene,building,objects,ctrl)
  const pasoLibre=()=>modo==='libre'
- const atender=()=>modo==='campana'&&!!estado?.abierta&&estado.cliente?.id===barrio.clienteId&&barrio.cerca(ctrl.player)
- const hud=crearHUD({accion,camera,opciones:config,ctrl,objects,barrio,atender}),{avisar}=hud
+ const hud=crearHUD({accion,camera,opciones:config,ctrl,objects}),{avisar}=hud
  function actualizar(){
   config.guardar()
   ctrl.ajustes.sensibilidad=prefs.sensibilidad/100;ctrl.ajustes.teclas=config.mapa()
@@ -60,14 +60,12 @@ function start(){
  actualizar()
  const verFachada=e=>fachada.actualizar(e??inicial)
  const menu=crearMenu({juego,sonido,opciones:config,actualizar,verFachada,ir,avisar})
- const libro=crearLibro({juego,renderer,atender,avisar,sonido:()=>sonido('hoja'),
-  cerrar:()=>{if(!ocupado)retomar()},avanzar:dormir,abrirTienda:()=>operar('abrir')})
- // Esta fase precede a los atajos del mesón y del banco. En una búsqueda
- // escrita las letras pertenecen solo al libro, incluso F y B.
+ const personas=crearPersonas({renderer,ctrl,sonido})
+ const vivero=crearVivero(objects,juego)
+ const mundo=crearTurno({prefs,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse})
  window.addEventListener('keydown',teclado,true)
  const meson=instalarMeson(renderer,ctrl,objects),banco=instalarBanco(ctrl,meson,canvas)
  globalThis.segundaHojaGrabados=atlas
- const vivero=instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,renderer,juego,sonido})
  const practica=document.querySelector('#practica')
  const despertar=e=>{
   musica.iniciar()
@@ -82,16 +80,22 @@ function start(){
   acc=0
  }
  function retomar(){
-  pausa=false;menu.ocultar();ctrl.suspender(false)
+  pausa=false;menu.ocultar();mundo.pausa(false);ctrl.suspender(mundo.enModal)
   practica.hidden=false;canvas.focus()
   musica.modo('juego');anterior=performance.now()
  }
+ function vestirse(){
+  mundo.pausa(true);suspender()
+  personas.elegir(mundo.ctx.datos.perfil,perfil=>{
+   mundo.ctx.datos.perfil=perfil;mundo.guardar();retomar()
+  })
+ }
  function pausar(){
-  suspender();avisar('');pausa=true;musica.modo('pausa')
+  mundo.pausa(true);suspender();avisar('');pausa=true;musica.modo('pausa')
   menu.abrir('pausa',!pasoLibre())
  }
  function mostrarPortada(){
-  guardarPosicion();ctrl.cancel();suspender()
+  guardarPosicion();ctrl.cancel();mundo.salir();suspender()
   modo='inicio';pausa=false;practica.hidden=true
   distribuir(estado);musica.modo('menu');menu.abrir()
  }
@@ -114,8 +118,13 @@ function start(){
   const sesion={id:estado.id,dia:estado.dia,x,z,yaw,pitch,hora:clock.natural}
   try{localStorage.setItem('invernadero.visita',JSON.stringify(sesion))}catch{}
  }
- window.addEventListener('pagehide',guardarPosicion)
- function iniciarMundo(libre,practicar=false){
+ window.addEventListener('pagehide',()=>{guardarPosicion();mundo.visibilidad(true)})
+ document.addEventListener('visibilitychange',()=>{
+  if(pausa)return
+  mundo.visibilidad(document.hidden);anterior=performance.now();acc=0
+ })
+ window.addEventListener('pageshow',e=>{if(e.persisted)mundo.visibilidad(false)})
+ function iniciarMundo(libre,practicar=false,perfil=null){
   ctrl.cancel();modo=libre?'libre':'campana'
   distribuir(libre?ensayo:estado)
   Object.assign(ctrl.player,makePlayer());Object.assign(clock,{natural:8,preview:null,playing:false})
@@ -128,7 +137,9 @@ function start(){
     }
    }catch{}
   }
-  hud.reiniciar();retomar()
+  hud.reiniciar();personas.aplicar(perfil)
+  retomar()
+  if(!libre)mundo.iniciar(perfil)
   if(practicar)meson.abrir()
  }
  const due=createFrameLimiter()
@@ -157,26 +168,31 @@ function start(){
   if(pausa&&(id==='practicar'||id==='guiar')){
    if(id==='guiar'){
     guia=true;prefs.ayudas=true;actualizar()
-    avisar(pasoLibre()?'Sigue las pistas de la guía.':'Usa el libro para consultar las plantas y atender los encargos.')
+    avisar(pasoLibre()?'Sigue las pistas de la guía.':'Mira los objetos para ver qué puedes hacer con ellos. Mantén H para orientarte.')
    }
    retomar();if(id==='practicar')meson.abrir();return
   }
   guia=id==='guiar'
   const libre=['libre','guiar','practicar'].includes(id)
-  transicion(id==='nueva'?'Recogiendo las llaves de '+estado.nombre+'…':null,()=>iniciarMundo(libre,id==='practicar')).then(()=>{
+  const entrar=perfil=>transicion(id==='nueva'?'Recogiendo las llaves de '+estado.nombre+'…':null,()=>iniciarMundo(libre,id==='practicar',perfil)).then(()=>{
    if(!libre&&!juego.persistente)avisar('Este navegador solo conservará la partida durante esta sesión.')
   })
+  if(!libre&&!estado.mundo?.perfil){
+   suspender();menu.ocultar();personas.elegir(null,entrar)
+  }else entrar(libre?null:estado.mundo.perfil)
  }
  juego.suscribir(e=>{
   const previo=estado;estado=e
   if(e.id!==previo?.id)return
   if(e.ventas>previo.ventas&&previo.cliente&&previo.cliente.id!==e.cliente?.id){
-   const vendido=previo.stock.find(x=>!e.stock.some(y=>y.id===x.id))||previo.pedidos.find(x=>x.id===previo.cliente?.pedido)
-   barrio.venta(vendido?.especie,vendido?.origen==='vivero'?vendido:vendido?.planta||vendido?.id)
+   const vendido=e.mercado?.entrega?.cliente===previo.cliente.id?e.mercado.entrega:previo.stock.find(x=>!e.stock.some(y=>y.id===x.id))||previo.pedidos.find(x=>x.id===previo.cliente?.pedido)
+   barrio.venta(vendido?.especie,vendido?.semillaVisual!=null?vendido:vendido?.planta||vendido?.id)
    sonido('monedas')
   }else if(e.pedidos.some(p=>p.regada&&!previo.pedidos.find(q=>p.id===q.id)?.regada))sonido('agua')
   else if(e.abierta!==previo.abierta)sonido('puerta')
-  verFachada(e);vitrina.actualizar(e);vivero.seleccionar(e)
+  if(e.nombre!==previo.nombre||e.fuente!==previo.fuente||e.abierta!==previo.abierta||e.restaurada!==previo.restaurada)verFachada(e)
+  if(!e.mercado||previo.stock.some(p=>p.origen!=='vivero')||e.pedidos.length||previo.pedidos.length)vitrina.actualizar(e)
+  if(previo.vivero.revision!==e.vivero.revision||e.saldo!==previo.saldo)vivero.seleccionar(e)
   if(!juego.persistente)avisar('Sin acceso al guardado. Se conserva solo esta sesión.')
  })
  function operar(tipo){
@@ -186,74 +202,56 @@ function start(){
  }
  function dormir(){
   if(ocupado||!estado.restaurada){avisar('Restaura la florería antes de terminar la jornada.');return}
-  if(libro.abierto)libro.cerrar()
   transicion('Dejando descansar el jardín…',()=>{
    if(operar('dormir').ok){
-    clock.natural=8;clock.preview=null;clock.playing=false;guardarPosicion()
+    clock.natural=8;clock.preview=null;clock.playing=false;guardarPosicion();mundo.guardar()
    }
    retomar()
   })
  }
  function accion(k){
-  if(ocupado)return
+  if(ocupado||mundo.enModal||personas.abierto)return
   if(k==='Escape'||k==='KeyP'){pausar();return}
-  if(k==='KeyB'){banco.abrir();return}
-  if(k==='KeyF'){meson.abrir();return}
-  if(k==='KeyN'){vivero.abrir();return}
-  if(pasoLibre())return
-  if(ctrl.turning||ctrl.moving?.kind==='large'){avisar('Termina de mover el mueble antes de continuar.');return}
-  if(k==='KeyO'){
-   if(!estado.restaurada)transicion('Lijando los marcos y recuperando las flores…',()=>{operar('restaurar');retomar()})
-   else operar(estado.abierta?'cerrar':'abrir')
-   return
-  }
-  if(k==='KeyZ'){dormir();return}
-  if(k==='KeyC'&&!atender()){
-   avisar(!estado.abierta?'Primero abre la florería.':barrio.listo?'Acércate a la persona en el mostrador.':'Espera a que llegue al mostrador.')
-   return
-  }
-  const seccion={KeyC:'clientes',KeyL:'catalogo',KeyJ:'pedidos',KeyG:'cultivos'}[k]
-  if(seccion){
-   suspender();sonido('hoja');musica.modo('pausa')
-   const objetivo=ctrl.moving||objects.get(ctrl.hover)
-   const ejemplar=Object.values(estado.vivero.plantas).find(p=>vivero.lugares.espacios.get(p.lugar)?.o===objetivo)
-   libro.abrir(seccion,seccion==='catalogo'?(objetivo?.cultivo?.especie||ejemplar?.clave):null)
-  }
+  if(pasoLibre()&&k==='KeyB')banco.abrir()
+  if(pasoLibre()&&k==='KeyF')meson.abrir()
  }
  function teclado(e){
   despertar(e)
   const bloquear=()=>{e.preventDefault();e.stopImmediatePropagation()}
   if(ocupado){bloquear();return}
-  if(libro.abierto){
-   if(e.code==='Escape'){bloquear();libro.cerrar();return}
-   // El libro captura la escritura en su propio nodo.
-   if(['KeyF','KeyB','KeyN'].includes(e.code))e.stopImmediatePropagation()
-   return
-  }
+  if(personas.abierto){e.stopImmediatePropagation();return}
+  if(mundo.enModal)return
   if(menu.abierto){e.stopImmediatePropagation();menu.teclado(e);return}
-  if(meson.abierto||banco.abierto||vivero.abierto)return
+  if(meson.abierto||banco.abierto)return
   const k=ctrl.ajustes.teclas[e.code]||e.code
+  if(mundo.activo&&mundo.tecla(k,e)){bloquear();return}
   if(k==='Escape'&&ctrl.moving){bloquear();ctrl.cancel();return}
-  if(k==='KeyE'&&!ctrl.moving&&atender()&&['caja','mostrador'].includes(ctrl.hover)){
-   bloquear();if(!e.repeat)accion('KeyC');return
-  }
-  if(k==='KeyP'||k==='Escape'||(!pasoLibre()&&['KeyC','KeyO','KeyZ','KeyL','KeyJ','KeyG'].includes(k))){
-   bloquear();if(!e.repeat)accion(k)
+  if(k==='KeyP'||k==='Escape'){bloquear();if(!e.repeat)accion(k);return}
+  if(mundo.activo&&['KeyN','KeyB','KeyF','KeyO','KeyG','KeyJ','KeyL','KeyZ'].includes(k)){
+   bloquear()
+   if(!e.repeat)avisar(k==='KeyO'||k==='KeyZ'?'Mira el letrero de la vitrina junto a la entrada.':'Mira el objeto para trabajar con él. Mantén H para ver la guía.')
   }
  }
  document.addEventListener('pointerlockchange',()=>{
   if(document.pointerLockElement){capturado=true;return}
-  if(capturado&&modo!=='inicio'&&!pausa&&!ocupado&&!meson.abierto&&!banco.abierto&&!vivero.abierto&&!libro.abierto)pausar()
+  if(capturado&&mundo.activo&&!mundo.enModal&&!personas.abierto&&!pausa&&(ctrl.devuelto||mundo.ctx.util)){
+   if(mundo.ctx.util)mundo.ctx.equipar(null)
+   capturado=false;return
+  }
+  if(capturado&&modo!=='inicio'&&!pausa&&!ocupado&&!meson.abierto&&!banco.abierto&&!mundo.enModal&&!personas.abierto)pausar()
   capturado=false
  })
  let capturado=false
- function draw(){
+ function draw(delta=0){
   if(__TEST__&&window.lab?.paused)renderer.shadowMap.needsUpdate=true
-  ctrl.update();light(clock.hour,camera);renderer.render(scene,camera)
-  if(ctrl.inHand){
+  if(!mundo.enModal)ctrl.update()
+  if(mundo.activo&&!ocupado)mundo.paso(delta)
+  light(clock.hour,camera);renderer.render(scene,camera)
+  if(ctrl.inHand&&!mundo.enModal){
    renderer.autoClear=false;renderer.clearDepth()
    renderer.render(ctrl.arms.scene,ctrl.arms.eye);renderer.autoClear=true
   }
+  mundo.dibujar()
  }
  function portada(delta){
   const mov=prefs.quieto?0:Math.sin(tiempo*.21)
@@ -273,9 +271,10 @@ function start(){
  function frame(now){
   requestAnimationFrame(frame)
   if(__TEST__&&window.lab.paused){anterior=now;return}
-  if(banco.abierto||libro.abierto||vivero.abierto||pausa&&!menu.previa&&!ocupado){anterior=now;acc=0;hud.visible(false);return}
+  if(document.hidden||banco.abierto||pausa&&!menu.previa&&!ocupado){anterior=now;acc=0;hud.visible(false);return}
   if(!due(now,60))return
   const delta=anterior?Math.min(.4,Math.max(0,(now-anterior)/1000)):0;anterior=now
+  if(personas.abierto){personas.paso(delta);return}
   if(meson.dibujar(now)){hud.visible(false);acc=0;return}
   tiempo+=delta
   if(now-sombra>(modo==='inicio'?90:45)){renderer.shadowMap.needsUpdate=true;sombra=now}
@@ -285,22 +284,23 @@ function start(){
   const e=pasoLibre()?null:estado
   if(!ctrl.turning){
    const h=clock.natural;clock.step(delta)
-   if(e?.restaurada&&clock.natural<h){dormir();return}
+   if(e&&clock.natural<h&&!e.abierta)juego.accion('amanecer')
    barrio.paso(delta,e||{});vivero.paso(delta)
   }
   acc+=delta
-  while(acc>=dt){ctrl.step();acc-=dt}
-  draw()
-  hud.paso(e,clock,guia);hud.visible(true)
+  while(acc>=dt){if(!mundo.enModal)ctrl.step();acc-=dt}
+  draw(delta)
+  if(!mundo.enModal)hud.paso(pasoLibre()?null:estado,clock,guia,mundo.pista())
+  hud.visible(!mundo.enModal)
   const p=ctrl.player
   musica.zona(p.x<0?'calle':p.x<8.4?'salon':'invernadero')
-  if(p.gait>.5&&now-ultimoPaso>290&&!ctrl.turning){ultimoPaso=now;sonido('pasos')}
+  if(p.gait>.5&&now-ultimoPaso>(ctrl.corriendo?213:290)&&!ctrl.turning){ultimoPaso=now;sonido('pasos')}
   const d=ctrl.actuators.calle.target
   if(d!==ultimaPuerta&&d)sonido('puerta')
   ultimaPuerta=d
   if(now-guardado>2600){guardarPosicion();guardado=now}
  }
- if(__TEST__)window.lab={vivero,meson,banco,juego,barrio,libro,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
+ if(__TEST__)window.lab={vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
  mostrarPortada()
  requestAnimationFrame(frame)
  if(__TEST__&&location.hash==='#recorrido'){iniciarMundo(true);carga.hidden=true}
