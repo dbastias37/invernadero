@@ -1,0 +1,132 @@
+import css from './rueda.css'
+const trazos={
+ regadera:'M12 16h18v16H12zM16 16C16 1 31 2 29 16M30 18C44 10 42 31 30 27M12 29 3 15l2-2 7 9M2 16l5-5M15 22h12',
+ spray:'M14 6h17v6H21v5l5 5v11Q26 36 23 36H11Q8 36 9 31l6-14v-5H10V8ZM24 13l4 5M33 7l4-2m-4 5h5M12 23h14M14 29h7',
+ balde:'M8 15h24l-3 19H11ZM6 14h28M10 14c0-15 20-15 20 0M17 4h6M12 20h16',
+ pala:'M8 6l7-2 4 6-2 4-4 1ZM16 14l8 11m-6-13 8 11M16 27l11-8q11 8 8 16-9 3-19-8ZM23 25l6 5',
+ saco:'M14 4l6 2 7-2-3 7q13 13 7 23H9Q3 23 16 11ZM14 11h12M19 29q0-9 7-10 0 8-7 8-7-1-6-5 6 0 6 5',
+ martillo:'M8 13l3-7 16 5 8 8-13-4-3 2ZM18 17l-6 17 5 2 7-20M6 12l3-8',
+ huincha:'M5 23V13C5 3 23 3 25 12v14H8Z M25 21h11v5H25M29 22v2M33 22v2M11 15a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
+ escoba:'M28 3 18 22m3-2-9-4-9 11 20 10 3-14ZM9 22l15 7M13 25l-4 5m10-2-2 5',
+ llave:'M12 5q-10 1-6 11 2 4 8 4l14 15q7 2 7-5L20 15q2-8-4-11l-1 8-5-1ZM29 29l1 1',
+ plumilla:'M4 9h32v6H4ZM14 15l4 6v14h4V21l4-6',
+ rodillo:'M4 5h24v10H4ZM28 10h6v9l-15 3v4M16 26h6v10h-6Z',
+ lamina:'M6 5h28v30H6ZM10 9h20v22H10ZM20 26q-1-12 7-12 0 7-7 8-7 0-6-5 6 0 6 6',
+ sobre:'M8 4h24v32H8ZM8 10h24M8 31h24M19 26q-1-10 8-11-1 9-8 9-6-1-6-6 7 0 6 7',
+ turba:'M5 12a15 6 0 1 0 30 0 15 6 0 1 0-30 0M5 12v15a15 6 0 1 0 30 0V12M5 20a15 6 0 1 0 30 0',
+ camara:'M4 12h8l3-5h10l3 5h8v20H4ZM13 22a7 7 0 1 0 14 0 7 7 0 1 0-14 0M30 16h2',
+ libro:'M20 10Q11 4 3 8v23q8-4 17 2 9-6 17-2V8q-8-4-17 2v23M8 14l7 2m-7 4 7 2m10-6 7-2m-7 8 7-2',
+ frasco:'M14 4h12v6H14ZM16 10v5l-6 5v15h20V20l-6-5v-5M10 22h20M10 31h20M17 26h6',
+ horquilla:'M11 5v10q0 5 9 5t9-5V5M20 5v20m-3 0h6v11h-6z',
+ sonda:'M11 4h18v19H11ZM15 8h10v7H15ZM19 19h2m-4 4v13m6-13v13',
+ aro:'M3 20a17 10 0 1 0 34 0 17 10 0 1 0-34 0M8 20a12 6 0 1 0 24 0 12 6 0 1 0-24 0M20 10V4',
+ foco:'M15 25C0 8 23-3 30 12q2 8-5 13ZM15 30h10m-8 5h6M20 24v-9m-4 0 4 3 4-3',
+ mano:'M10 23V10q2-5 5 0v11V6q3-6 5 0v15V7q3-5 5 0v14-9q3-4 5 0v15q-2 13-16 8L4 22q-1-6 6 1Z'
+}
+const mod=(n,m)=>(n%m+m)%m
+export function crearRueda({canvas,ctrl,prefs,sonido,avisar,permitido,opciones,actual,liberar}){
+ const estilo=document.createElement('style'),panel=document.createElement('section')
+ estilo.textContent=css;panel.id='implementos';panel.hidden=true;panel.setAttribute('aria-live','polite')
+ panel.innerHTML='<div class="arco"></div><div class="flechas"><span>‹</span><span>›</span></div><div class="marca"></div><div class="piezas"></div><div class="nombre"></div><div class="pista"></div>'
+ document.body.append(estilo,panel)
+ const el=k=>panel.querySelector('.'+k)
+ let grupos=[],categoria=0,indice=0,pulsado=-1,distancia=0,arrastro=false,espera
+ const memoria=new Map()
+ const items=()=>grupos[categoria][1]
+ const capturar=e=>{e.preventDefault();e.stopImmediatePropagation()}
+ function cerrar(){
+  clearTimeout(espera);panel.hidden=true;pulsado=-1
+  document.body.classList.remove('con-rueda')
+ }
+ function renovar(){
+  clearTimeout(espera)
+  if(pulsado<0)espera=setTimeout(cerrar,5300)
+ }
+ function posicion(n){
+  const a=n*.32
+  return 'translate('+Math.sin(a)*17.5+'em,'+(1-Math.cos(a))*12+'em) rotate('+n*9+'deg) scale('+(n===0?1.17:1-Math.abs(n)*.098)+')'
+ }
+ function pintar(giro=0,salto=0){
+  const lista=items(),n=lista.length,nombre=grupos[categoria][0],obj=lista[indice]
+  memoria.set(nombre,obj[0])
+  el('marca').textContent='↕   '+nombre+'    ·    '+(indice+1)+' / '+n
+  el('nombre').textContent=obj[1]
+  el('pista').innerHTML='<b>Rueda</b> cambiar   ·   <b>Clic central</b> elegir   ·   <b>Arrastra ↕</b> categoría'
+  if(obj[4])el('pista').textContent=obj[4]
+  const fila=el('piezas');fila.replaceChildren()
+  for(let j=-Math.min(2,Math.floor((n-1)/2));j<=Math.min(2,Math.floor(n/2));j++){
+   const a=lista[mod(indice+j,n)],pieza=document.createElement('div')
+   pieza.className='pieza'+(j?'':' elegida')
+   pieza.innerHTML='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+(trazos[a[2]]||trazos.sobre)+'"/></svg>'
+   pieza.style.transform=posicion(j);fila.append(pieza)
+   if(!prefs.quieto&&(giro||salto))pieza.animate([
+    {transform:posicion(j+giro)+' translateY('+salto*2+'em)',opacity:salto||Math.abs(j+giro)>2?.12:.9},
+    {transform:posicion(j),opacity:1}],{duration:235,easing:'cubic-bezier(.19,.76,.21,1)'})
+  }
+  renovar()
+ }
+ function abrir(){
+  if(!permitido())return false
+  grupos=opciones().filter(g=>g[1].length)
+  if(!grupos.length)return false
+  const id=actual()
+  categoria=Math.max(0,grupos.findIndex(g=>g[1].some(a=>a[0]===id)))
+  indice=Math.max(0,items().findIndex(a=>a[0]===id))
+  panel.hidden=false;document.body.classList.add('con-rueda')
+  pintar();return true
+ }
+ function girar(n){
+  if(panel.hidden&&!abrir())return false
+  indice=mod(indice+n,items().length)
+  pintar(n);return true
+ }
+ function cambiar(n){
+  categoria=mod(categoria+n,grupos.length)
+  indice=Math.max(0,items().findIndex(a=>a[0]===memoria.get(grupos[categoria][0])))
+  pintar(0,n)
+ }
+ function elegir(){
+  const id=items()[indice][0]
+  cerrar()
+  if(!permitido())return
+  // La entrega, la cosecha o una recarga pueden haber cambiado mientras se elegía.
+  const item=opciones().flatMap(g=>g[1]).find(a=>a[0]===id)
+  if(!item||item[4])return avisar(item?.[4]||'Este implemento ya no está disponible.')
+  if(item[2]!=='libro')liberar()
+  item[3]()
+  sonido('hoja')
+ }
+ function tecla(k){
+  if(panel.hidden)return false
+  if(k==='ArrowUp'||k==='ArrowDown')cambiar(k==='ArrowUp'?-1:1)
+  else if(k==='ArrowRight'||k==='ArrowLeft')girar(k==='ArrowRight'?1:-1)
+  else if(k==='Enter'||k==='KeyE')elegir()
+  else if(['KeyQ','Escape'].includes(k))cerrar()
+  else{cerrar();return false}
+  return true
+ }
+ window.addEventListener('mousedown',e=>{
+  if(e.target!==canvas||e.button>1)return
+  if(panel.hidden){
+   if(e.button===1&&abrir()){capturar(e);sonido('hoja')}
+   return
+  }
+  capturar(e);pulsado=e.button;distancia=0;arrastro=false;renovar()
+ },true)
+ window.addEventListener('mousemove',e=>{
+  if(pulsado<0)return
+  capturar(e);distancia+=e.movementY
+  if(Math.abs(distancia)<39)return
+  const sentido=Math.sign(distancia)
+  distancia=0;arrastro=true;cambiar(sentido)
+ },true)
+ window.addEventListener('mouseup',e=>{
+  if(e.button!==pulsado)return
+  capturar(e);pulsado=-1;renovar()
+  if(!arrastro&&e.button===1)elegir()
+ },true)
+ canvas.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()})
+ window.addEventListener('blur',cerrar)
+ document.addEventListener('visibilitychange',cerrar)
+ return {cerrar,girar,tecla,get abierta(){return !panel.hidden}}
+}

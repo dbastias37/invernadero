@@ -27,7 +27,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   const a=e.target.closest('button')
   if(a){a.blur();accion(a.dataset.tecla)}
  }
- panel.querySelector('.guia').innerHTML='<h3>La primera hoja</h3><b>En el invernadero</b><p>Clic para mover la vista. Mira el notebook y pulsa E. A pide mezcla o D pide discos. Enter confirma la compra. El mesón negro queda al costado del escritorio. Prueba el día 4 en Archivo del notebook.</p><p>Abre el saco y vierte la mezcla. Deja el saco y pasa la palma por la tierra. Siembra y riega. Trasplanta con la pala. Encarga equipos y mejoras en el notebook. Retira el pedido en el salón. B abre el libro. N abre la guía.</p><b>En el salón</b><p>El taller está junto a la puerta interior. El basurero está dentro, al fondo del invernadero. Repara y lava cada ventana desde ambos lados. Los tarros cambian el color del rodillo.</p><p>Con T pon precio a la maceta y anuda el cordel. Llévala a una vitrina. Letrero de lado para abrir y cerrar, arriba para retiros, abajo para descansar. 1, 2 o 3 para responder. Tira de la boleta al cobrar.</p><small>WASD caminar · Shift correr · R girar · E fijar ángulo · Q devolver · Esc pausar</small>'
+ panel.querySelector('.guia').innerHTML='<h3>La primera hoja</h3><b>En el invernadero</b><p>Gira la rueda para ver herramientas. Arrastra hacia arriba o abajo para cambiar de grupo. Pulsa la rueda para elegir. Mira el notebook y pulsa E. A pide mezcla o D pide discos. Enter confirma la compra. El mesón negro queda al costado del escritorio. Prueba el día 4 en Archivo del notebook.</p><p>Abre el saco y vierte la mezcla. Deja el saco y pasa la palma por la tierra. Siembra y riega. Trasplanta con la pala. Encarga equipos y mejoras en el notebook. Retira el pedido en el salón. B abre el libro. N abre la guía.</p><b>En el salón</b><p>El taller está junto a la puerta interior. El basurero está dentro, al fondo del invernadero. Repara y lava cada ventana desde ambos lados. Los tarros cambian el color del rodillo.</p><p>Con T pon precio a la maceta y anuda el cordel. Llévala a una vitrina. Letrero de lado para abrir y cerrar, arriba para retiros, abajo para descansar. 1, 2 o 3 para responder. Tira de la boleta al cobrar.</p><small>WASD caminar · Shift correr · R girar · E fijar ángulo · Q devolver · Esc pausar</small>'
  const dibujarPlano=plano($('guia'),ctrl,objects)
  window.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!panel.hidden)$('guia').hidden=false})
  window.addEventListener('keyup',e=>{if(e.code==='KeyH')$('guia').hidden=true})
@@ -63,7 +63,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   const h=reloj.hour
   const sub=e?html(e.nombre)+(e.sede==='placita'?' · La Placita':e.sede==='pasaje'?' · Pasaje Claro':'')+' · '+(!e.restaurada?'En obras':e.abierta?e.mercado?.soloRetiros?'Solo retiros':'Abierta':'Cerrada'):guia?'Tutorial':'Recorrido libre'
   panel.style.setProperty('--escala',prefs.hud/100)
-  pintar('estado',icono(h>6&&h<20?'sol':'luna')+'<div><span>'+(e?'Día '+e.dia+' &nbsp;·&nbsp; ':'')+hora(h)+'</span><small>'+sub+(reloj.preview!=null?' · Ensayo solar':'')+'</small></div>')
+  pintar('estado',icono(reloj.clima?.agua>.1?'lluvia':reloj.clima?.nubes>.5?'nube':h>6&&h<20?'sol':'luna')+'<div><span>'+(e?'Día '+e.dia+' &nbsp;·&nbsp; ':'')+hora(h)+(reloj.clima?' · '+(reloj.clima.tipo==='sol'&&(h<6||h>20)?'Despejado':reloj.clima.nombre):'')+'</span><small>'+sub+(reloj.preview!=null?' · Ensayo solar':'')+'</small></div>')
   const nivel=e?.mercado&&etapa(e.mercado)
   pintar('saldo',e?icono('caja')+'<div><span>'+pesos(e.saldo)+'</span>'+(nivel?'<small>Nivel '+nivel.nivel+' · '+e.mercado.xp+' XP</small>':'')+'</div>':'')
   pintar('tarea',prefs.ayudas&&pista.objetivo?icono('hoja')+'<span>'+html(pista.objetivo)+'</span>':'')
@@ -71,7 +71,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   const progreso=pista.progreso
   $('medida').hidden=!Number.isFinite(progreso)||progreso<=0
   if(!$('medida').hidden)$('medida i').style.width=Math.min(100,100*progreso)+'%'
-  pintar('atajos',e?(prefs.ayudas?'<kbd>H</kbd> Mantén para ver guía y plano':''):
+  pintar('atajos',e?(prefs.ayudas?'<kbd>H</kbd> Guía y plano   ·   Rueda para herramientas':''):
     boton('KeyB','Banco botánico','hoja')+boton('KeyF','Mesón de práctica','mano')+boton('Escape','Pausa','pausa'))
   panel.classList.toggle('campana',!!e)
  }

@@ -98,6 +98,8 @@ try{
    const inclinacion=p.pitch,rumbo=p.yaw
    for(const o of objects.values()){
     if(o.kind!=='small')continue
+    // Las macetas de ampliación reservan su lugar hasta recibir el pedido.
+    o.materializar?.()
     c.begin(o);c.update();c.arms.scene.updateMatrixWorld(true)
     const active=c.arms.hands.filter(h=>h.root.visible)
     check(active.length===(['martillo','pala','regadera','balde','aspersor'].includes(o.type)?1:2),'agarre '+o.id)

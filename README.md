@@ -22,6 +22,34 @@ En la campaña encarnas a quien acaba de dejar la oficina. Elige el nombre y la 
 
 **Mantén H** para leer la guía y ver el plano con tu ubicación. El mesón, el lavadero y las herramientas cambian de posición al moverlos. Las indicaciones de la mira dependen de lo que lleves en la mano y del objeto al que apuntes.
 
+## El escritorio y los libros
+
+Mira el notebook y pulsa **E**. El primer correo de la campaña se abre directamente. Cuando vuelvas al equipo, elige **Iniciar sesión** o pulsa **Enter**. El escritorio toma el nombre de tu personaje. Las aplicaciones funcionan sin internet y no piden una contraseña.
+
+| Atajo en el notebook | Aplicación |
+| --- | --- |
+| W | Rama y Clavo, con buscador, comparación en 3D, cesta y entregas |
+| M | Correo y respuesta automática |
+| I | Mensajes de Cata y fotos |
+| L | Sucursales, ausencia y balance |
+| G | Mis archivos y partida de muestra |
+
+Usa la barra inferior para alternar entre aplicaciones. Puedes minimizar una ventana, restaurar su tamaño y arrastrarla por el título. **Esc** deja el notebook. Si estás escribiendo, el primer Esc cierra la búsqueda.
+
+Tras abrir la caja de Cata, **N** abre la guía de bolsillo y **B** el herbario. Pulsa la estrella de una ficha para volver a encontrarla en **Mis fichas**. Los marcadores se guardan en el dispositivo para esa campaña. En **Raíces**, recorre el crecimiento y arrastra la ilustración para girarla.
+
+## La rueda de herramientas
+
+Gira la rueda hacia arriba para avanzar a la derecha y hacia abajo para ir a la izquierda. Luego mantén el botón izquierdo o central y arrastra en vertical para cambiar de categoría. Un clic central corto elige el implemento. También puedes usar las flechas y confirmar con **Enter**. **Q** cierra la rueda o devuelve el objeto si ya está en la mano.
+
+La rueda reúne los útiles del local, el taller y los insumos recibidos. Al elegir otro, el anterior regresa a su lugar. Las categorías de siembra, cuidados, iluminación y biblioteca aparecen cuando tienen elementos disponibles. Para cambiar de herramienta mientras ajustas precios, iluminación, cámara, rodillo o tratamientos, abre la rueda con el botón central. **Mayús + rueda** regula la distancia del objeto.
+
+## Tiempo y crecimiento
+
+La jornada alterna entre cielo despejado, nubes parciales, garúa costera, lluvia y tormenta. Bajo nubosidad parcial, el paso de una nube puede reducir un 35 % la luz solar directa. El fotómetro y los cultivos registran esa variación. Las lámparas conservan su potencia. Con lluvia o tormenta puede aparecer una gotera bajo el techo de vidrio. El charco desaparece al secarse y el siguiente episodio puede comenzar en otro punto. Las macetas siguen necesitando riego.
+
+Las hojas, flores y tallos crecen entre dos mediciones del vivero. Las plantas conservan la misma variedad, edad, humedad y órganos cosechados al cambiar de lugar.
+
 ## Ensayo de la cuarta jornada
 
 Tras cerrar el correo inicial, mira el notebook y pulsa **E**. En **G · Archivo** elige **Probar el día 4** y **Confirmar carga**. Cuando se recargue el juego, elige **Continuar**. Encontrarás la florería reparada, seis cultivos maduros, dos macetas y el goteo instalado. Puedes probar la primera ampliación y visitar los otros barrios.
@@ -127,7 +155,9 @@ Si te quedas sin fondos para seguir cultivando, busca el buzón de Cata junto a 
 | Q | Devolver lo que llevas o cancelar un traslado |
 | Clic izquierdo | Arrastrar la herramienta o mantener el flujo mientras apuntas |
 | Clic derecho | Examinar la pieza que llevas en la mano |
-| Rueda | Acercar, elegir acabado, recorrer sobres o ajustar la etiqueta según la tarea |
+| Rueda | Recorrer herramientas o ajustar el control de la tarea actual |
+| Clic central | Abrir el carrusel o elegir el implemento del centro |
+| Arrastrar arriba o abajo con la rueda abierta | Cambiar de categoría |
 | Espacio o Insert | Fijar o soltar la mano. Las flechas permiten dirigir el gesto |
 | B y N | Abrir el herbario y la guía de bolsillo tras el regalo de Cata |
 | G y L | Abrir Archivo y Locales dentro del notebook |
@@ -202,6 +232,7 @@ Para repetir las pruebas de navegador, instala Chromium de Playwright una vez o 
 ```sh
 npx playwright install chromium
 npm run smoke
+node tests/campana/ambiente.js
 node src/estudio/manos/build.js
 node src/estudio/manos/build.js --test
 npm test

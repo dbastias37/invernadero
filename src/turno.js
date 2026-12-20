@@ -1,3 +1,4 @@
+import {crearRueda} from './menu/rueda.js'
 import {crearCamara} from './campana/camara.js'
 import {crearAcceso} from './acceso.js'
 import {crearMuelle} from './proveedor/muelle.js'
@@ -41,6 +42,41 @@ export function crearTurno(base){
  const auxilio=crearAuxilio(ctx),libreta=crearLibreta(ctx),muelle=crearMuelle(ctx),acceso=crearAcceso(ctx)
  const camara=crearCamara(ctx,libreta)
  const modulos=[camara,muelle,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
+ const fisicos={pala:'Pala',regadera:'Regadera',spray:'Pulverizador',balde:'Balde',saco:'Saco de sustrato',martillo:'Martillo'}
+ const disponible=()=>!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
+  (!ctrl.moving||Object.hasOwn(fisicos,ctrl.moving.id))&&!huerto.llevaCepellon&&
+  !util?.startsWith('bolsa')&&!['cuidados-traslado','cuidados-rescate'].includes(util)
+ function grupos(){
+  const tomar=id=>{
+   const o=objects.get(id)
+   return [id,fisicos[id],id,()=>ctrl.begin(o)]
+  }
+  const herramientas=Object.keys(fisicos).filter(k=>{
+   const o=objects.get(k)
+   return !o.prologoInactivo&&o.node.visible&&!o.fixed&&(!o.parent||o.parent.node.visible)
+  }).map(tomar)
+  const mano=['mano','Manos libres','mano',()=>{}]
+  if(!activo)return [['Herramientas',[mano,...herramientas]]]
+  const biblioteca=juego.leer().vivero.regalo?[
+   ['objetivo','Cámara','camara',()=>camara.tecla('KeyF')],
+   ['guia','La primera hoja','libro',()=>libreta.abrir('guia')],
+   ['herbario','Lo que creció aquí','libro',()=>libreta.abrir('herbario')],
+   ['album','Álbum de fotos','libro',()=>libreta.abrir('album')],
+   ['diario','Diario de la florería','libro',()=>libreta.abrir('diario')]]:[]
+  return [['Herramientas',[mano,...herramientas,...ventas.implementos()]],
+    ['Taller',[...obras.implementos(),['huincha','Huincha de medir','huincha',bancales.medir]]],
+    ['Siembra',huerto.implementos()],['Cuidados',cuidados.implementos()],
+    ['Iluminación',fotones.implementos()],['Biblioteca',biblioteca]]
+ }
+ const rueda=crearRueda({...base,permitido:disponible,opciones:grupos,
+  actual:()=>huerto.sobreEnMano||util||ctrl.moving?.id||'mano',
+  liberar(){
+   soltar()
+   if(ctrl.moving)ctrl.cancel()
+   if(util==='objetivo')camara.tecla('KeyQ')
+   if(util)equipar(null)
+   if(activo)huerto.paso(0)
+  }})
  function mirar(x,y,z){
   const p=ctrl.player
   p.yaw=Math.atan2(p.x-x,p.z-z);p.pitch=Math.atan2(y-1.62,Math.hypot(p.x-x,p.z-z))
@@ -58,7 +94,7 @@ export function crearTurno(base){
   renderer.autoClear=false;renderer.clearDepth();renderer.render(mano,ojo);renderer.autoClear=true
  }
  function modal(valor){
-  enModal=!!valor
+  rueda.cerrar();enModal=!!valor
   acceso.pausa(enModal||suspendido)
   if(enModal)avisar('')
   soltar();ctrl.suspender(enModal||suspendido)
@@ -106,6 +142,7 @@ export function crearTurno(base){
   guardar()
  }
  function salir(traslado=false){
+  rueda.cerrar()
   if(!activo)return
   soltar();if(!traslado)guardar(true);equipar(null)
   for(const m of modulos)m.salir?.()
@@ -113,6 +150,7 @@ export function crearTurno(base){
   activo=enModal=suspendido=false;focos=[]
  }
  function pausa(b){
+  if(b)rueda.cerrar()
   if(!activo)return
   suspendido=b
   if(b){soltar();guardar()}
@@ -239,8 +277,11 @@ export function crearTurno(base){
   if(previo?.fijar||focos.find(f=>f.gesto)?.fijar||focos[0]?.id==='horario')e.stopImmediatePropagation()
  },true)
  canvas.addEventListener('wheel',e=>{
-  if(!puede())return
-  if(modulos.some(m=>m.rueda?.(e.deltaY))){e.preventDefault();e.stopImmediatePropagation()}
+  if(!e.deltaY||e.ctrlKey||e.metaKey||e.shiftKey||(e.buttons&2))return
+  const contextual=!rueda.abierta&&puede()&&modulos.some(m=>m.rueda?.(e.deltaY))
+  if(contextual||disponible()&&rueda.girar(-Math.sign(e.deltaY))){
+   e.preventDefault();e.stopImmediatePropagation()
+  }
  },{capture:true,passive:false})
  window.addEventListener('mouseup',e=>{
   if(e.button!==0)return
@@ -285,6 +326,6 @@ export function crearTurno(base){
    (e.abierta?'Atiende en el mostrador':'Gira el letrero junto a la entrada')
   return {texto:(foco?.texto||'')+foto,progreso:foco?.progreso,objetivo,util}
  }
- return {ctx,camara,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
+ return {ctx,camara,rueda,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
   prologo,huerto,ventas,obras,barrios,expansion,bancales,cuidados,cosechas,fotones,get activo(){return activo},get enModal(){return enModal}}
 }

@@ -3,6 +3,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {v,PI,tau,azar,cos,sin,curva,Malla} from './malla.js'
 import {perfil} from './manifiesto.js'
+import {terminarPieza} from '../ceramica.js'
 import {fondoCerrado} from '../fondos.js'
 
 export const verde=0x20483e,papel=0xf4e6cb,hierro=0x303634,madera=0xba8054,laton=0xc79254,azul=0x538689,arcilla=0xb55236
@@ -65,7 +66,7 @@ export function recipiente(g,o,f){
  if(tipo==='surco')perfilExt=Array.from({length:91},(_,j)=>[b+(r-b)*j/90+.0023*(1-cos(j*tau/5)),j*h/90])
  if(tipo==='patio')perfilExt=[[b,0],[r*.974,h*.88],[r*1.04,h*.9],[r*1.04,h*.97],[r,h]]
  let mat=new T.MeshStandardMaterial({color:c,side:T.DoubleSide,flatShading:tipo==='pliegue',roughness:tipo==='cacao'?.41:.89})
- torno(z,mat,fondoCerrado(perfilExt,[[i,h],[i,h-.009],[i*k,pared]],tipo!=='trenza'),n)
+ terminarPieza(torno(z,mat,fondoCerrado(perfilExt,[[i,h],[i,h-.009],[i*k,pared]],tipo!=='trenza'),n),tipo,h)
  if(tipo==='basalto'){
   let m=new Malla(1)
   for(let j=0;j<(f.lod?40:580);j++){

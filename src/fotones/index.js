@@ -176,7 +176,7 @@ export function crearFotones(ctx){
   if(lectura?.k!==k){
    const total=puntos(s(),ctx.datos),p=s().plantas[k],pt=posicion(a)
    const q=total.find(q=>q.k===k)||{x:pt.x,y:pt.y,z:pt.z,k,r:a.r,techo:1}
-   const r=prevision(q,p,ctx.datos,total,ctx.clock.hour)
+   const r=prevision(q,p,ctx.datos,total,ctx.clock.hour,ctx.clock.clima?.sol)
    const objetivo=p?'Meta '+r.b.toFixed(0)+'–'+r.c.toFixed(0):'Sin plantar'
    const l=Object.values(d.lamparas).find(l=>l.celdas.includes(k))
    const texto='DLI previsto · Sol '+r.natural.toFixed(1)+' + apoyo '+r.extra.toFixed(1)+' · '+r.oscuridad.toFixed(1)+' h de noche'+(p?' · '+r.accion:'')+(l?' · '+coste(l):'')
@@ -276,5 +276,8 @@ export function crearFotones(ctx){
   if(ctx.util===uso+'fotometro')return 'La dosis diaria de luz se mide en mol/m². DLI 24 h muestra lo que recibió la planta.'
   if(ctx.util?.startsWith(uso))return 'Elige dos sectores vecinos y tira del cable hacia abajo.'
  }
- return {iniciar,salir,paso,foco,objetivo,rueda}
+ const implementos=()=>Object.entries(nombres).filter(([k])=>disponibles(k)>0)
+  .map(([k,n])=>[uso+k,n,k==='fotometro'?'sonda':'foco',()=>elegir(k).usar(),
+   k==='hps'&&(ctx.datos.expansion?.modulos??5)<=5?'Primero amplía el invernadero.':''])
+ return {implementos,iniciar,salir,paso,foco,objetivo,rueda}
 }

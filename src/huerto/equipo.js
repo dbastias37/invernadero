@@ -163,6 +163,11 @@ export function tarjetero(repisa){
    return impacto.object.userData.clave
   },
   tomar(clave){
+   const i=claves.indexOf(clave)
+   if(i>=0&&(i<offset||i>=offset+caras.length)){
+    offset=Math.min(i,Math.max(0,claves.length-caras.length))
+    caras.forEach((cara,n)=>imagen(cara,claves[offset+n]));firma=''
+   }
    const cara=caras.find(c=>c.userData.clave===clave)
    if(!cara)return null
    limpiarPapel()

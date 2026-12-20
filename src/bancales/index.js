@@ -193,6 +193,9 @@ export function crearBancales(ctx){
   if(ctrl.moving)return null
   const u=estante.leer(ctx)
   if(!u)return null
+  return cintaDisponible()
+ }
+ function cintaDisponible(){
   const t=ctx.datos.trazado
   return {...pista(t?.entregado?'E · Retirar kit de bancal y ubicarlo sobre el trazado':'E · Tomar huincha · Mide un bancal de 2 × 2 a 4 × 8 celdas'),usar(){
    cancelar();ctx.equipar(marca,cinta)
@@ -203,7 +206,7 @@ export function crearBancales(ctx){
    }else avisar('Marca una esquina. Al terminar, envía las medidas al notebook.')
   }}
  }
- return {iniciar,salir,foco,recibir,paso(){
+ return {iniciar,salir,foco,recibir,medir:()=>cintaDisponible().usar(),paso(){
   if(activo&&ctx.util!==marca&&(ancla||silueta.g.visible))cancelar()
  },tecla(k){
   if(ctx.util!==marca||!plano||k!=='KeyR')return false

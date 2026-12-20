@@ -4,6 +4,7 @@ import {sacoFlexible} from './sacos.js'
 import {T,geom,group,batch,pi,rand,cyl,box,ring,tube,ball,beam,contact,standard,wood,lime,iron,green,pine,copper,clay,ivory,sign,writing} from './art.js'
 import {testFurniture} from './level.js'
 import {martillo} from './martillo.js'
+import {terminarPieza} from './ceramica.js'
 import {fondoCerrado} from './fondos.js'
 const honey=wood(0xcd9564), oak=wood(0xaa774d), black=0x303634
 function faucet(g){
@@ -113,13 +114,21 @@ function pot(o,line){
  let b=r*({greda:.68,pliegue:.71,patio:.76,cacao:.68}[line]||.84)
  let lip=line==='greda'?.91:.97
  let section=fondoCerrado(
-  [[b,0],[r*lip,h*.85],[r,h*.89],[r,h*.979],[r*.97,h]],
-  [[r*.911,h],[r*.89,h*.974],[r*lip-.005,h*.85],[b-.005,.008]],
+  [[b,0],[b+.002,h*.016],[b+.003,h*.042],[b+.002,h*.063],
+   [r*lip,h*.824],[r*lip-.001,h*.836],[r*lip,h*.85],[r*.98,h*.861],[r,h*.887],
+   [r,h*.963],[r*.994,h*.982],[r*.978,h*.996],[r*.956,h]],
+  [[r*.924,h],[r*.906,h*.991],[r*.89,h*.974],[r*lip-.005,h*.85],[b-.005,.008]],
   line!=='balde'&&line!=='trenza')
  if(line==='pliegue')section=fondoCerrado([[b,0],[r,h*.51],[r*.85,h]],[[r*.785,h],[r*.92,h*.51],[b-.01,.008]])
- if(line==='cacao'||line==='surco')section=fondoCerrado([[b,0],[.87*r,.021],[.959*r,h*.43],[r,h*.96],[r*.982,h]],[[r*.905,h],[r*.898,h*.44],[b-.009,.008]])
- lathe(g,standard(c,{flatShading:line==='pliegue',roughness:line==='cacao'?.39:.79}),section,line==='pliegue'?9:40)
- if(line==='surco')for(let i=1;i<18;i++)ring(g,c,0,i*h/18,0,r*(.86+.13*Math.min(1,i/9)),.0044)
+ if(line==='cacao'||line==='surco'){
+  const perfil=Array.from({length:line==='surco'?73:19},(_,i)=>{
+   const u=i/(line==='surco'?72:18),d=1-(1-b/r)*(1-u)**(line==='surco'?1.3:3.8)
+   return [r*(d-(line==='surco'?.016*(1-Math.cos(u*36*pi)):.025*u**6)),u*h*.964]
+  })
+  section=fondoCerrado([...perfil,[r*.997,h*.978],[r*.976,h]],[[r*.923,h],[r*.902,h*.985],[r*.899,h*.46],[b-.009,.008]])
+ }
+ const pieza=lathe(g,standard(c,{flatShading:line==='pliegue'}),section,line==='pliegue'?12:56)
+ terminarPieza(pieza,line,h)
  if(line==='trenza'){
   for(let i=1;i<17;i++)ring(g,i%2?0xc59257:0xd9ae75,0,i*h/17,0,r*(.85+.009*i),Math.min(.009,h/17))
   for(let j=0;j<72;j++){

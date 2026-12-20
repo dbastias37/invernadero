@@ -87,7 +87,16 @@ export function encuadernar(ctx){
  tinta.putImageData(fibra,0,0)
  raiz.style.setProperty('--fibra','url('+grano.toDataURL()+')')
  let e,seccion,clave='F001',fotos=[],num=0,lista=[],ang=0,corte=false,historia=false,arrastre,tab='todos',buscar='',ultimaRueda=0
- let fase=3
+ let fase=3,marcas=new Set()
+ const llave=()=>'invernadero.marcadores.'+e.id
+ function marcar(){
+  if(marcas.has(clave))marcas.delete(clave)
+  else marcas.add(clave)
+  try{localStorage.setItem(llave(),JSON.stringify([...marcas]))}catch{}
+  if(tab==='marcas')filtrar()
+  else indice()
+  ctx.sonido('hoja')
+ }
  const ejemplares=new Map()
  const vivo=k=>ejemplares.get(k)
  function cerrar(){
@@ -97,6 +106,7 @@ export function encuadernar(ctx){
  }
  function abrir(destino,ultima,objetivo){
   e=ctx.juego.leer()
+  try{marcas=new Set(JSON.parse(localStorage.getItem(llave())||'[]'))}catch{marcas=new Set()}
   if(objetivo&&e.herbario?.[objetivo])clave=objetivo
   ejemplares.clear()
   for(const grupo of Object.values(e.vivero.plantas)){
@@ -132,8 +142,23 @@ export function encuadernar(ctx){
    '<div class="lb-cita"><p>Empieza por el sobre que más te guste. Para abrir la florería basta una planta sana en exhibición y el local listo.</p><em>Cata</em></div>'+
    '<div class="lb-pie">'+toque('inicio','Cómo preparar la primera siembra','class="lb-texto"')+
    toque('cuidados','Nutrición, luz y cuidados','class="lb-texto"')+
+   toque('tiempo','Clima, herramientas y notebook','class="lb-texto"')+
    '<p class="lb-indicio">N Guía de bolsillo &nbsp; · &nbsp; B Herbario &nbsp; · &nbsp; Esc Cerrar</p></div>'
   leccion()
+ }
+ function jornada(){
+  arte.cancelar()
+  const c=ctx.clock.clima
+  const temas=[
+   ['En el invernadero','Con nubosidad parcial, una nube puede quitar hasta el 35 % de la luz solar. Mide la luz con el fotómetro antes de ajustar una lámpara.'],
+   ['Días de agua','La garúa deja neblina y pequeñas gotas. Con lluvia o tormenta, busca el goteo bajo el techo. El charco se seca solo y tus macetas aún necesitan riego.'],
+   ['La rueda','Gira hacia arriba para avanzar a la derecha y hacia abajo para ir a la izquierda. Mantén el clic y desliza hacia arriba o abajo para cambiar de categoría. Pulsa la rueda para elegir.'],
+   ['Mientras trabajas','Al ajustar el precio, una lámpara o el zoom, la rueda conserva esa función. Pulsa el botón central para abrir el carrusel y Q para cerrarlo.'],
+   ['En el escritorio','Pulsa E frente al notebook. Entra con tu perfil. W abre la tienda, M el correo, I los mensajes de Cata, L las sucursales y G los archivos.']
+  ]
+  der.innerHTML=volver+sello('Día '+e.dia+' · '+(c?.nombre||'Mi florería'))+'<h3>Notas para hoy</h3>'+
+   '<div class="lb-notas">'+temas.map(([t,s])=>'<p><strong>'+t+'.</strong> '+s+'</p>').join('')+'</div>'
+  der.scrollTop=0
  }
  function inicio(sanidad=false){
   arte.cancelar()
@@ -146,7 +171,7 @@ export function encuadernar(ctx){
   return '<figure class="lb-ilustracion" title="Arrastra para girar"><canvas aria-label="Muestra en 3D"></canvas>'+
    toque('raiz',icono('buscar')+(corte?'Planta':'Raíces'),'class="lb-girar raiz" aria-pressed="'+corte+'"')+
    toque('girar',icono('girar'),'class="lb-girar" aria-label="Girar muestra"')+'</figure>'+
-   (porClave.get(clave).inicial?'<div class="lb-linea lb-cortes" hidden>'+fases.map(([s],i)=>toque('fase',s,'data-k="'+i+'"')).join('')+'</div>':'')
+   '<div class="lb-linea lb-cortes" hidden>'+fases.map(([s],i)=>toque('fase',i===0&&!porClave.get(clave).sobre?'Inicio':s,'data-k="'+i+'"')).join('')+'</div>'
  }
  function imprimir(){
   const f=porClave.get(clave),r=e.herbario?.[clave],canvas=$('.lb-ilustracion canvas')
@@ -174,7 +199,7 @@ export function encuadernar(ctx){
  function herbario(){
   izq.innerHTML=titulo('Lo que creció aquí')+sello('Índice de especies')+
    '<label class="lb-buscar">'+icono('buscar')+'<input type="search" aria-label="Buscar en el herbario" placeholder="Nombre, síntoma, espacio, luz…" maxlength="75" autocomplete="off" spellcheck="false"></label>'+
-   '<div class="lb-linea">'+[['todos','Todas'],['F','Comestibles'],['O','Ornamentales'],['X','Suculentas y exóticas']].map(([k,t])=>toque('grupo',t,'data-k="'+k+'"')).join('')+'</div>'+
+   '<div class="lb-linea">'+[['todos','Todas'],['F','Comestibles'],['O','Ornamentales'],['X','Exóticas'],['marcas','★ Mis fichas']].map(([k,t])=>toque('grupo',t,'data-k="'+k+'"')).join('')+'</div>'+
    '<div class="lb-lista"></div><div class="lb-paginas"></div><p class="lb-indicio">B Buscar &nbsp; · &nbsp; E Raíces &nbsp; · &nbsp; Rueda para pasar hojas</p>'
   $('input').addEventListener('input',ev=>{buscar=ev.target.value;filtrar()})
   filtrar()
@@ -183,7 +208,7 @@ export function encuadernar(ctx){
   const palabras=normal(buscar).split(/\s+/).filter(Boolean)
   lista=Object.keys(e.herbario||{}).filter(k=>{
    const f=porClave.get(k)
-   if(!f||tab!=='todos'&&k[0]!==tab)return false
+   if(!f||(tab==='marcas'?!marcas.has(k):tab!=='todos'&&k[0]!==tab))return false
    if(!palabras.length)return true
    const d=porId.get(f.id),p=vivo(k),dato=especies[f.id]
    const luz=d.luz==='Sol'?'sol directo':d.luz
@@ -204,7 +229,7 @@ export function encuadernar(ctx){
   $('.lb-lista').innerHTML=lista.slice(desde,desde+7).map(k=>{
    const f=porClave.get(k),r=e.herbario[k],p=vivo(k)
    return seleccion('ficha',k,f.nombre,p?etapa(f,p):r.venta?'Vendida':r.cosecha?'Cosechada':'Día '+r.dia,k===clave,!!p)
-  }).join('')||'<p class="lb-ayuda">No hay coincidencias entre tus fichas. Prueba otro término o cambia de grupo.</p>'
+  }).join('')||'<p class="lb-ayuda">'+(tab==='marcas'?'Pulsa la estrella en una ficha para guardarla aquí.':'No hay coincidencias. Prueba otro término o cambia de grupo.')+'</p>'
   $('.lb-paginas').innerHTML=navegar(i,lista.length)
   if(!lista.length){arte.cancelar();der.innerHTML=volver+exlibris(esc(e.nombre))+detalle('La ficha aparece cuando llega el primer sobre de esa especie.');return}
   especie()
@@ -215,7 +240,7 @@ export function encuadernar(ctx){
  }
  function especie(){
   const f=porClave.get(clave),d=porId.get(f.id),r=e.herbario[clave],p=vivo(clave)
-  const cab=volver+sello(d.grupo+' · '+f.clave)+'<h3>'+esc(f.nombre)+'</h3><p class="lb-latin">'+esc(f.latin)+'</p>'
+  const cab=volver+toque('marcar',marcas.has(clave)?'★':'☆','class="lb-cinta" aria-label="Marcar ficha" title="Marcar ficha" aria-pressed="'+marcas.has(clave)+'"')+sello(d.grupo+' · '+f.clave)+'<h3>'+esc(f.nombre)+'</h3><p class="lb-latin">'+esc(f.latin)+'</p>'
   const pie='<div class="lb-pie">'+toque('historia',historia?'Volver a la ilustración':'Mi cultivo y sus fechas','class="lb-texto"')+'</div>'
   if(historia){
    arte.cancelar()
@@ -310,6 +335,8 @@ export function encuadernar(ctx){
     else if(seccion==='album')cambiar('herbario')
     else indice()
     break
+   case 'marcar':marcar();break
+   case 'tiempo':jornada();break
    case 'inicio':inicio();break
    case 'cuidados':inicio(true);break
    case 'girar':girar(1);return

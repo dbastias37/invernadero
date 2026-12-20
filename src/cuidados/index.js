@@ -214,5 +214,12 @@ export function crearCuidados(ctx){
   if(s().cuidados?.sucio)return 'Lava el rociador en la pileta azul de Cuidados.'
   if(h)return nombres[h]+' · Apunta a una planta y arrastra con clic. Q para devolver.'
  }
- return {iniciar,foco,paso,recibir:()=>paso(0),salir,objetivo,rueda}
+ function implementos(){
+  if(!carro())return []
+  return herramientas.map(([k,n])=>{
+   const cantidad=frasco(k)||rociador(k)?s().cuidados?.stock?.[k]??12:null
+   return [marca+k,n+(cantidad!=null?' × '+cantidad:''),frasco(k)?'frasco':rociador(k)?'spray':k,()=>tomar(k),cantidad===0?'Repón este tratamiento desde el notebook.':'']
+  })
+ }
+ return {implementos,iniciar,foco,paso,recibir:()=>paso(0),salir,objetivo,rueda}
 }
