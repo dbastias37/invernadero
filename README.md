@@ -4,6 +4,16 @@ Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio.
 
 ![Fachada de Segunda Hoja desde la vereda](capturas/floreria.jpg)
 
+## Crear Invernadero.exe con Taller de Juegos 1.1
+
+1. En GitHub abre la rama `main` y elige **Code → Download ZIP**. Conserva el ZIP cerrado. También sirve el ZIP compacto de producción que genera `npm run taller`.
+2. En Windows abre **Taller de juegos** y pulsa **Elegir ZIP**. Selecciona el archivo descargado. El Taller detecta `dist/index.html` dentro del repositorio y copia solo el contenido de esa carpeta. En el ZIP compacto encuentra `index.html` en la raíz.
+3. En **Nombre del ejecutable** escribe **Invernadero**, sin la extensión. Selecciona una carpeta de destino. Deja **SteamPipe** desmarcado para probar en tu PC.
+4. Pulsa **Generar juego** y luego **Probar juego**. La primera conversión necesita conexión para descargar el motor de Windows x64. La campaña ya incluye modelos, sonidos e ilustraciones y funciona sin conexión.
+5. Abre la carpeta generada y ejecuta `content/Invernadero.exe`. Si quieres llevar el juego a otro PC, comprime y comparte la carpeta **content** completa. El ejecutable necesita sus archivos y la carpeta `resources`.
+
+**Para seguir con una partida del navegador**, acércate al notebook en la campaña original y pulsa **E → G → Guardar una copia**. En la aplicación de Windows inicia una campaña, termina el correo y usa **E → G → Abrir una copia**. Selecciona el JSON, confirma la carga y elige **Continuar**. La aplicación guarda su progreso por separado. Mantén el mismo nombre del ejecutable al actualizar el juego.
+
 ## Jugar en el PC
 
 Descarga [Invernadero.html](jugar/Invernadero.html) con **Download raw file** y ábrelo con doble clic en Chrome o Edge de escritorio con WebGL 2. Incluye la escena, las plantas, el sonido y el código. Se puede jugar sin conexión. **Nueva campaña** inicia la historia. El recorrido libre sirve para practicar sin tocar la partida.
@@ -183,7 +193,11 @@ npm test
 npm run build
 ```
 
-El artefacto se genera en `dist/Invernadero.html`. La copia distribuida con esta revisión está en `jugar/Invernadero.html`. Para repetir las pruebas de navegador, instala Chromium de Playwright una vez o indica la ruta de un Chromium ya instalado en la variable de entorno `BROWSER`.
+La compilación genera el archivo local `dist/Invernadero.html` y sincroniza las dos entradas publicadas, `jugar/Invernadero.html` y `dist/index.html`. El modo de prueba escribe `dist/test.html` por separado.
+
+Para publicar una versión nueva, ejecuta `npm run taller`. El comando recompila el juego y prepara `exportar/Invernadero.zip` con un único `index.html`. Ejecuta `npm test` y guarda en el mismo commit el código y las dos entradas publicadas. Así, el ZIP de la rama queda listo para el Taller. Solo se versiona `index.html` dentro de `dist/`.
+
+Para repetir las pruebas de navegador, instala Chromium de Playwright una vez o indica la ruta de un Chromium ya instalado en la variable de entorno `BROWSER`.
 
 ```sh
 npx playwright install chromium

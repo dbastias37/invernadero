@@ -1,5 +1,9 @@
 node_modules/
 dist/
+!/dist/
+/dist/*
+!/dist/index.html
+/exportar/
 *.log
 assets/estudio/Segunda_Hoja_*.html
 tests/cultivo/dist/

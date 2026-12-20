@@ -15,7 +15,8 @@ try{
  const salirCarga=()=>p.locator('#germinando').waitFor({state:'hidden'})
  const foto=async k=>{console.log(k);if(process.env.CAPTURAS)await p.screenshot({path:'dist/'+k+'.jpg',quality:90})}
  const leer=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('invernadero.campana.v1')))
- await p.goto(pathToFileURL('dist/Invernadero.html').href)
+ // Se puede pasar también la página extraída del ZIP del Taller.
+ await p.goto(pathToFileURL(process.argv[2]||'dist/index.html').href)
  await salirCarga()
  assert.equal(await p.evaluate(()=>typeof window.lab),'undefined')
  await menu('nueva')
@@ -54,6 +55,16 @@ try{
  await p.locator('#tablero .plano').waitFor({state:'visible'})
  await foto('CaminataReal')
  await p.keyboard.up('h')
+ await p.reload()
+ await salirCarga()
+ assert.equal(await p.locator('#portada [data-id="continuar"]').isEnabled(),true)
+ await menu('continuar')
+ await salirCarga()
+ await p.locator('#tablero').waitFor({state:'visible'})
+ const reanudada=await leer()
+ assert.equal(reanudada.campana.id,estado.campana.id)
+ assert.equal(reanudada.logistica.saldoCLP,estado.logistica.saldoCLP)
+ assert.equal(reanudada.campana.mundo.compras.tierra,1)
  assert.deepEqual(errores,[])
- console.log('Sin red ni instrumentación. Registro, editor, correo, compra, llamada, HUD y marcha con el HTML entregable OK')
+ console.log('Sin red ni instrumentación. Registro, editor, correo, compra, llamada, marcha y reanudación OK')
 }finally{await navegador.close()}

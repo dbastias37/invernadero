@@ -6,8 +6,9 @@ El HTML portátil se genera con `npm run build`. Para la compilación de diagnó
 
 | Comprobación | Alcance observado |
 | --- | --- |
-| `npm test` | Pasaron 276 pruebas. Cubren reglas de la campaña y módulos de simulación independientes. El catálogo recorre 605 presentaciones y ancla los modelos de 303 especies |
-| `node tests/campana/publicada.js` | Registro, personaje, correo, compra inicial por $181.480, llamada, regreso al mundo, marcha y plano de H sobre el archivo distribuido. Sin acceso a la cámara ni al estado interno del juego |
+| `npm test` | Pasaron 278 pruebas. Cubren las reglas de campaña, los módulos de simulación y las dos entradas para el Taller. El catálogo recorre 605 presentaciones y ancla los modelos de 303 especies |
+| `node tests/campana/publicada.js` | Registro, personaje, correo, compra inicial por $181.480, llamada, marcha, plano con H y reanudación tras recargar. Se comprueba que persisten la licencia, el saldo y la compra |
+| `npm run taller` | ZIP de producción con una sola entrada. Se comprobaron la descompresión, el CRC y la igualdad byte por byte con el juego publicado |
 | `node tests/campana/navegador.js` | Eventos de teclado y mouse en el prólogo. Comprueba que Shift corre por ambos lados, E confirma el ángulo sin soltar y el paquete recupera el gesto tras recargar. El pedido y los seis sobres se registran una vez |
 | `node tests/vivero/recorrido.js` | Comienza con el regalo preparado. Usa las superficies del taller y la mira. Comprueba el rechazo de apertura anticipada, la tierra, el agua, el montaje, los trasplantes, la exposición, el giro del cartel, el diálogo antes de llegar a la caja y el cobro persistente de la misma lechuga |
 | `node tests/huerto/escena.js` | Montaje por arrastres separados, gestos sobre el sustrato, consumo de herramientas, crecimiento y traslado entre recipientes. Incluye composición y separación de dos rosetas en una Pliegue |
@@ -44,6 +45,14 @@ La prueba de delegación comienza con cinco macetas listas para vender, sin espe
 | Mixta | 90 s | 3 | 2 | $4.806 |
 
 Estos valores describen una jornada preparada. Para comparar la rentabilidad de un ciclo completo también hay que medir el tiempo de cultivo y el consumo de cada equipo.
+
+## Comprobar la entrega para Windows
+
+1. Ejecuta `npm run taller` y extrae `exportar/Invernadero.zip` en una carpeta vacía.
+2. Ejecuta `node tests/campana/publicada.js ruta/al/index.html` apuntando al archivo extraído. Sin argumentos se prueba `dist/index.html`, la entrada que usa el Taller al importar el ZIP de GitHub.
+3. En Windows x64 importa el ZIP en el Taller 1.1, genera la aplicación y pulsa **Probar juego**. Inicia una campaña, sal y vuelve a abrir el ejecutable desde `content`. Comprueba **Continuar**, el control del mouse y el guardado.
+
+Se verificaron los dos primeros pasos en Linux con Chromium sin conexión. La ejecución nativa del Taller y del EXE requiere Windows y queda pendiente de validación.
 
 ## Alcance frente al diseño
 

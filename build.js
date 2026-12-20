@@ -2,6 +2,8 @@ import {gzipSync} from 'node:zlib'
 import {build} from 'esbuild'
 import {readFile,mkdir,writeFile} from 'node:fs/promises'
 const test=process.argv.includes('--test')
+const taller=process.argv.includes('--taller')
+if(test&&taller)throw new Error('El Taller solo admite la compilación de producción.')
 const leer=ruta=>readFile(ruta,'utf8')
 const {outputFiles}=await build({entryPoints:['src/game.js'],bundle:true,target:'es2021',
   minify:true,write:false,loader:{'.webp':'dataurl','.css':'text'},define:{__TEST__:String(test)}})
@@ -15,4 +17,19 @@ const html=`<!doctype html><html lang="es-CL"><meta charset=utf-8><title>Segunda
 <script type="text/plain" id="bancoHTML">${banco}</script>
 <script>${outputFiles[0].text.replace(/<\/script/gi, '<\\/script')}</script></body></html>`
 await mkdir('dist',{recursive:true})
-await writeFile('dist/'+(test?'test':'Invernadero')+'.html',html)
+if(test){
+  await writeFile('dist/test.html',html)
+}else{
+  // El Taller importa dist/ desde el ZIP de GitHub. Se conserva el enlace
+  // anterior al HTML y la ruta local que usan las pruebas del navegador.
+  await mkdir('jugar',{recursive:true})
+  const archivo=Buffer.from(html)
+  for(const ruta of ['dist/Invernadero.html','jugar/Invernadero.html','dist/index.html'])
+    await writeFile(ruta,archivo)
+  if(taller){
+    const {paqueteTaller}=await import('./scripts/taller.js')
+    await mkdir('exportar',{recursive:true})
+    await writeFile('exportar/Invernadero.zip',paqueteTaller(archivo))
+    console.log('Abre exportar/Invernadero.zip en Taller de Juegos. Entrada: index.html')
+  }
+}
