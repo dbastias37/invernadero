@@ -1,3 +1,5 @@
+import {regadera,trasplantador,empunadura} from './utensilios.js'
+import {banda} from './cuidados/envases.js'
 import {prepararMostrador} from './barrios/arquitectura.js'
 import {macetas,maxBancales} from './bancales/catalogo.js'
 import {sacoFlexible} from './sacos.js'
@@ -138,7 +140,13 @@ function pot(o,line){
    cyl(g,copper,s*(r-.004),h-.05,0,.013,.019).rotation.z=pi/2
    cyl(g,iron,s*.056,y,0,.020,.008).rotation.z=pi/2
   }
-  cyl(g,honey,0,y,0,.0195,.108,.0195,32).rotation.z=pi/2
+  empunadura(g,0,y,.108)
+  for(const [altura,radio] of [[.014,b+.001],[h*.77,r*.96],[h*.966,r]])ring(g,green,0,altura,0,radio,.004,42)
+  ring(g,0xe3ac64,0,h,0,r*.957,.003,42)
+  for(let i=0;i<8;i++){
+   const r0=b-.007+(r*.97-b)*(.095+i*.115)
+   box(g,ivory,0,.024+i*.026,-r0,i%2?.027:.047,.0025,.004)
+  }
  }
  if(line==='trenza'||line==='greda')o.shelves.push({y:line==='greda'?h*.24:.008,clear:.55,w:w*.91,d:w*.91,mode:line})
  o.pot=line;o.bodyH=h
@@ -159,25 +167,20 @@ function item(o,type){
   for(let j=0;j<5;j++)for(let k=0;k<3;k++)box(g,j===4?clay:ivory,.018+k*.045,.254,.056*(j-2),.036,.017,.044,.006)
   cyl(g,ivory,-.1,.339,0,.043,.214).rotation.x=pi/2
  }else if(type==='regadera'){
-  lathe(g,pine,[[0,0],[.107,0],[.111,.18],[.102,.216],[.082,.225],[.08,.216],[.102,.182],[.10,.013],[0,.013]])
-  for(let y of [.019,.167,.204])ring(g,green,0,y,0,.108,.005)
-  tube(g,pine,[[.076,.04,0],[.136,.07,0],[.257,.233,0]],.019)
-  cyl(g,copper,.261,.237,0,.045,.041,.022).rotation.z=-.62
-  tube(g,green,[[-.09,.18,0],[-.123,.308,0],[-.086,.331,0],[.024,.331,0],[.07,.302,0],[.072,.19,0]],.011)
-  tube(g,green,[[-.098,.04,0],[-.198,.05,0],[-.187,.16,0],[-.10,.17,0]],.015)
-  cyl(g,honey,-.035,.331,0,.0195,.111).rotation.z=pi/2
+  regadera(g)
  }else if(type==='martillo'){
   o.mango=martillo(g)
  }else if(type==='pala'){
-  cyl(g,honey,-.067,.032,0,.021,.232,.025).rotation.z=pi/2
-  cyl(g,iron,.058,.033,0,.014,.087).rotation.z=pi/2
-  ball(g,0x83918a,.106,.018,0,.112,.013,.061)
-  for(let s of [-1,1])tube(g,0x95a39c,[[.043,.014,0],[.082,.032,s*.052],[.154,.021,s*.043],[.21,.016,0]],.006)
+  trasplantador(g)
  }else if(type==='aspersor'){
   // Cuello de 36 mm, tope para la palma, boquilla y palanca independiente.
   lathe(g,0xe7d29f,[[0,0],[.046,0],[.053,.006],[.055,.021],[.053,.084],[.046,.099],[.023,.115],
    [.018,.124],[.018,.185],[.021,.201],[.021,.221],[0,.221]])
   ring(g,0xd1b279,0,.012,0,.052,.002)
+  banda(g,'agua',0x346556,.0554,.052,.061)
+  ring(g,copper,0,.193,0,.02,.002)
+  for(let i=0;i<5;i++)ring(g,0xc9aa71,0,.128+i*.012,0,.018,.0012,20)
+  for(let i=0;i<5;i++)box(g,green,0,.032+.011*i,-.0545,i%2?.012:.02,.0015,.002)
   cyl(g,pine,0,.213,0,.025,.016)
   for(let a=0;a<16;a++)cyl(g,green,.024*Math.sin(a*pi/8),.213,.024*Math.cos(a*pi/8),.0015,.014)
   box(g,clay,.007,.237,0,.122,.039,.044,.012)
@@ -194,6 +197,11 @@ function item(o,type){
  }else if(type==='bandeja'){
   // Una sola placa tapa las doce celdas y las uniones entre ellas.
   box(g,black,0,.003,0,o.w,.006,o.d,.002)
+  for(const s of [-1,1]){
+   box(g,green,s*.177,.087,0,.006,.014,.27,.002)
+   box(g,green,0,.087,s*.132,.36,.014,.006,.002)
+   for(let i=0;i<4;i++)box(g,0x77a287,(i-1.5)*.089,.091,s*.135,.028,.005,.002)
+  }
   for(let j=0;j<4;j++)for(let k=0;k<3;k++){
    let a=group(g,(j-1.5)*.089,0,(k-1)*.089)
    lathe(a,black,[[.038,.005],[.059,.087],[.063,.091],[.061,.095],[.055,.095],[.034,.005]],4).rotation.y=pi/4

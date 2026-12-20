@@ -37,6 +37,10 @@ El ensayo usa su propia licencia. En **Archivo** puedes **Volver a la anterior**
 
 ## Comprar y recibir pedidos
 
+La **pizarra de pedidos** cuelga del riel en la pared de vidrio del fondo del invernadero. En campaña, mírala con las manos libres y pulsa **E** para ampliar la lista. Usa las flechas o los botones para cambiar de página. **Esc** cierra la lectura. Con la vista normal, mantén el clic y arrastra la pizarra hacia los lados o en altura. El juego guarda la posición en cada sucursal. El riel acompaña al edificio cuando lo amplías.
+
+La pizarra muestra la visita en curso, los retiros, las reservas con abono y los insumos de Rama y Clavo. Cuando el pedido pasa al muelle, retira la caja en el salón. La libreta del mostrador sigue disponible para revisar la demanda y los precios.
+
 En la web de **Rama y Clavo** elige un artículo y arrastra el modelo para girarlo. **F** alterna entre la vista 3D y la foto. Prueba el zoom, compara dos artículos o mira cómo queda tu planta en una maceta. **C** abre la cesta. Revisa el importe y confirma con **Enter**.
 
 El primer equipo aparece instalado. Los demás pedidos llegan al **muelle de entregas** del salón, junto al taller. Los artículos con distintos plazos llegan en cajas separadas. Mira la caja con las manos libres. Haz cuatro arrastres, soltando entre uno y otro. Baja la cinta, abre la solapa izquierda hacia la izquierda y la derecha hacia la derecha, y levanta el contenido. Se cobra al comprar. Si interrumpes la apertura, los pasos terminados se conservan.
@@ -53,6 +57,10 @@ Si partiste con discos, toma la caja verde del centro de la repisa superior. Arr
 4. Compra el kit de cajón en el notebook y abre el envío en el muelle. Usa el martillo del escritorio para montar el cajón en seis pasos. Sigue la indicación de cada pieza y levanta el dedo entre pasadas. La mezcla del kit sirve para los seis sectores. Llena y alisa uno.
 5. Con la pala, rodea y levanta el cepellón de la bandeja. Apunta al sector preparado y mantenlo hasta asentar el brote. Tras el establecimiento, repite el gesto para enmacetar. El ejemplar conserva su identidad. Si aparecen insectos, deja la herramienta y revisa las hojas con un arrastre.
 6. Apunta a la planta sana y arraigada, pulsa **T**, ajusta el precio con la rueda y arrastra de lado para anudar la etiqueta. Lleva la maceta a una vitrina, isla o repisa del salón. Puedes comparar precios, demanda y retiros pasando las hojas de la libreta del mostrador.
+
+## El jardín exterior
+
+Los árboles y los arbustos del patio se mecen con el viento. Las flores despliegan los pétalos al salir el sol y vuelven a cerrarse al anochecer. Los chubascos afectan al movimiento del follaje y la iluminación exterior. Las plantas del invernadero siguen necesitando su propio riego. Para ver el ciclo en el recorrido libre, pulsa **T**, luego **3** al mediodía o **5** de noche. Con **T** regresas al reloj normal.
 
 ## Abrir la florería
 

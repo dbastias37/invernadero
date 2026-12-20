@@ -27,7 +27,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   const a=e.target.closest('button')
   if(a){a.blur();accion(a.dataset.tecla)}
  }
- panel.querySelector('.guia').innerHTML='<h3>La primera hoja</h3><b>En el invernadero</b><p>Clic para mover la vista. Mira el notebook y pulsa E. A pide mezcla o D pide discos. Enter confirma la compra. El mesón negro queda al costado del escritorio. Prueba el día 4 en Archivo del notebook.</p><p>Abre el saco y vierte la mezcla. Deja el saco y pasa la palma por la tierra. Siembra y riega. Trasplanta con la pala. Encarga equipos y mejoras en el notebook. Retira el pedido en el salón. B abre el libro. N abre la guía.</p><b>En el salón</b><p>El taller está junto a la puerta interior. El basurero está dentro, al fondo del invernadero. Repara y lava cada ventana desde ambos lados. Los tarros cambian el color del rodillo.</p><p>Con T pon precio a la maceta y anuda el cordel. Llévala a una vitrina. Letrero de lado para abrir y cerrar, arriba para retiros, abajo para descansar. 1, 2 o 3 para responder. Tira de la boleta al cobrar.</p><small>WASD caminar · Shift correr · R girar · E fijar ángulo · Q devolver · Esc pausar</small>'
+ panel.querySelector('.guia').innerHTML='<h3>La primera hoja</h3><b>En el invernadero</b><p>Clic para mover la vista. Mira el notebook y pulsa E. A pide mezcla o D pide discos. Enter confirma la compra. El mesón negro queda al costado del escritorio. Prueba el día 4 en Archivo del notebook.</p><p>Abre el saco y vierte la mezcla. Deja el saco y pasa la palma por la tierra. Siembra y riega. Trasplanta con la pala. Encarga equipos y mejoras en el notebook. Mira la pizarra del fondo y pulsa E para leer los pedidos. Arrástrala para moverla. Retira los paquetes en el salón. B abre el libro. N abre la guía.</p><b>En el salón</b><p>El taller está junto a la puerta interior. El basurero está dentro, al fondo del invernadero. Repara y lava cada ventana desde ambos lados. Los tarros cambian el color del rodillo.</p><p>Con T pon precio a la maceta y anuda el cordel. Llévala a una vitrina. Letrero de lado para abrir y cerrar, arriba para retiros, abajo para descansar. 1, 2 o 3 para responder. Tira de la boleta al cobrar.</p><small>WASD caminar · Shift correr · R girar · E fijar ángulo · Q devolver · Esc pausar</small>'
  const dibujarPlano=plano($('guia'),ctrl,objects)
  window.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!panel.hidden)$('guia').hidden=false})
  window.addEventListener('keyup',e=>{if(e.code==='KeyH')$('guia').hidden=true})
@@ -59,7 +59,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   return !e&&p.x<0?'Arrastra para mirar. Camina con WASD.':''
  }
  function paso(e,reloj,guia=false,pista={}){
-  dibujarPlano()
+  dibujarPlano(e)
   const h=reloj.hour
   const sub=e?html(e.nombre)+(e.sede==='placita'?' · La Placita':e.sede==='pasaje'?' · Pasaje Claro':'')+' · '+(!e.restaurada?'En obras':e.abierta?e.mercado?.soloRetiros?'Solo retiros':'Abierta':'Cerrada'):guia?'Tutorial':'Recorrido libre'
   panel.style.setProperty('--escala',prefs.hud/100)

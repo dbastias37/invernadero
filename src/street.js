@@ -1,20 +1,9 @@
+import {crearJardin} from './patio/jardin.js'
 import {T,pi,geom,group,box,cyl,ring,tube,ball,beam,contact,batch,wood,lime,green,pine,ivory,copper,iron,clay,rand,sign,writing,standard} from './art.js'
 const grassy=[0x95ae60,0x527846,0x6a8a4c,0x8aa752,0xacc371]
 function tuft(g,x,y,z,r,c){
  const geo=r>.56?new T.DodecahedronGeometry(1,0):new T.IcosahedronGeometry(1,0)
  const o=geom(g,geo,c,x,y,z);o.castShadow=r>.24;o.scale.set(r,r*(.68+rand()*.4),r*.91);o.rotation.set(rand()*.4,rand()*3,rand()*.4)
-}
-function flowers(g,x,y,z,k){
- const ink=[0xf9b156,0xf6ded0,0xdc826d,0xfaeadb][k%4]
- for(let j=0;j<6;j++){
-  let fx=x+rand()*.43-.21,fz=z+rand()*.36-.18,fy=y+rand()*.29
-  beam(g,0x55753e,[fx-.04,fy-.31,fz+.02],[fx,fy,fz],.008)
-  for(let a=0;a<5;a++){
-   const t=a*1.257
-   tuft(g,fx+.036*Math.cos(t),fy+.035*Math.sin(t),fz,.041,ink)
-  }
-  tuft(g,fx,fy,fz,.035,0xf6bd52)
- }
 }
 function tree(g,x,z,h){
  const brown=0x75503b
@@ -46,7 +35,7 @@ function neighbor(g,x,z,w,h,c,angle){
  }
 }
 export function street(scene,lights){
- const g=group(scene)
+ const g=group(scene),copas=new T.Group()
  box(g,0x9fab63,7,-.32,4.8,95,.3,86)
  box(g,lime(0x686a6a),-8.3,-.19,4,6.7,.12,84)
  for(let j=-5;j<9;j++)box(g,ivory,-8.3,-.126,4*j,.092,.005,1.52)
@@ -58,11 +47,11 @@ export function street(scene,lights){
  for(let j=-2;j<4;j++){
   const z=8*j+1
   neighbor(g,-14.4,z,7.94,3.44+rand()*2.21,[0xb46c46,0xe7bb77,0x96b7aa][(j+3)%3],pi/2)
-  tree(g,-12.21,z+2,4.4+rand())
+  tree(copas,-12.21,z+2,4.4+rand())
  }
  for(let j of [-2,-1,1,2])neighbor(g,.06,4.8+j*9.76,9.65,3.6+rand()*2,j===1?0xe9ba7c:0xd59b86,-pi/2)
  for(let z of [-2,11.6]){
-  tree(g,-3.26,z,5.7)
+  tree(copas,-3.26,z,5.7)
   box(g,0x716651,-3.26,.031,z,1.35,.063,1.38,.023)
   for(let s of [-1,1]){
    box(g,iron,-3.26+s*.7,.074,z,.07,.14,1.48)
@@ -82,8 +71,6 @@ export function street(scene,lights){
  for(let z of [-.8,10.4]){
   box(g,clay,-1.83,.34,z,3.59,.68,.58,.06)
   box(g,0x915637,-1.83,.65,z,3.68,.117,.67,.023)
-  for(let k=0;k<6;k++)flowers(g,-.36-k*.49,1.04,z,k)
-  for(let i=0;i<16;i++)tuft(g,-.19-i*.21,.76,z,.295+rand()*.16,grassy[i%4])
  }
  for(let z of [1.47,8.13]){
   cyl(g,green,-4.65,.39,z,.065,.78,.083);ring(g,copper,-4.65,.66,z,.07,.016)
@@ -98,31 +85,21 @@ export function street(scene,lights){
   box(g,lime(0xe3c599),19,.72,z,30,1.69,.13)
   box(g,clay,19,1.6,z,30,.138,.25)
   for(let i=0;i<7;i++){
-   tree(g,4+i*3.51,z+side*(1.1+rand()*1.8),3.7+rand()*4)
    neighbor(g,6+i*5,z+side*5,4.95,3+rand()*2,i%2?0xd4b289:0xc3cbba,side>0?pi:0)
-  }
-  for(let i=0;i<40;i++){
-   let x=8+i*.38,r=.37+rand()*.69
-   tuft(g,x,.25,z-side*.73,r,grassy[i%5])
-   for(let j=0;j<5;j++)tuft(g,x+rand()*.5,.36+rand()*.47,z-side*(1+rand()*.4),.13+rand()*.25,grassy[(i+j)%5])
-   if(i%3===0)flowers(g,x,.84,z-side*1.55,i)
   }
  }
  // La cerca y la arboleda del patio siguen al testero. Se compactan
  // por separado para no mover la vereda ni los edificios vecinos.
  const patio=new T.Group()
  patio.name='Patio del invernadero'
- box(patio,0xb78355,24,.64,4.8,.15,1.55,16)
- for(let i=0;i<72;i++)box(patio,wood(0xaf7652),23.86,.66,-3.2+i*.226,.091,1.62+rand()*.085,.21)
- for(let i=0;i<7;i++)tree(patio,25+rand()*4,-4+i*3.8,4.6+rand()*4)
- for(let i=0;i<42;i++)tuft(patio,22.7+rand()*.75,.32,-3+i*.37,.58+rand()*.65,grassy[i%5])
- for(let i=0;i<12;i++)flowers(patio,22,1.03,i*.92,i)
  for(let i=0;i<32;i++){
   const a=i*pi/16
   let h=10+rand()*14,x=12+Math.sin(a)*49,z=4.8+Math.cos(a)*49
   cyl(g,i%2?0x738ca0:0x899aa9,x,h/2-1,z,.01,h,15,7)
   if(h>16)cyl(g,0xeaf0ed,x,h*.87-1,z,.02,h*.26,4.02,7)
  }
- batch(g);batch(patio);g.add(patio)
- return g
+ batch(g);batch(copas);g.add(patio,copas)
+ const jardin=crearJardin(g,patio)
+ copas.traverse(m=>{if(m.isMesh)jardin.animar(m)})
+ return jardin
 }

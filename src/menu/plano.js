@@ -17,6 +17,8 @@ export function plano(guia,ctrl,objects){
   ['Taller de luz',16.3,.68],['Cuidados',19,7.6],['Goteo',12.77,7.15]
  ]
  const maquinaria=sitios.slice(-3)
+ const pedidos=['Pizarra',testero-.14,3.6]
+ sitios.push(pedidos)
  const titulo=hoja.querySelector('h3')
  let barrio
  hoja.style.fontSize='clamp(10px,min(1.12vw,2.18vh),18px)'
@@ -24,7 +26,8 @@ export function plano(guia,ctrl,objects){
  lista.style.columnGap='2.3em'
  lista.innerHTML=sitios.map(([nombre])=>'<li>'+nombre+'</li>').join('')
  let cuando=0
- return function dibujar(){
+ return function dibujar(e){
+  pedidos[1]=testero-.14;pedidos[2]=e?.mundo?.ventas?.pizarra?.z??3.6
   if(guia.hidden||(barrio===sedeActiva&&performance.now()<cuando))return
   if(barrio!==sedeActiva){
    barrio=sedeActiva
@@ -73,6 +76,7 @@ export function plano(guia,ctrl,objects){
   // Priorizar los puntos fijos y rotular luego los útiles transportables.
   indices.sort((a,b)=>Number(typeof sitios[a][1]==='string')-Number(typeof sitios[b][1]==='string'))
   indices.forEach(i=>{
+   if(!e&&sitios[i]===pedidos)return
    let [,x,z]=sitios[i]
    const equipo=walls.find(p=>p.anclaje?.[0]===x&&p.anclaje[1]===z)
    if(equipo){x=equipo.x;z=equipo.z}

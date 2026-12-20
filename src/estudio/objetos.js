@@ -122,10 +122,20 @@ export async function objeto(g,o,f){
    aro(g,laton,.049,.011,0,.035,.004)
    cil(g,new T.MeshStandardMaterial({color:0x9fccce,transparent:true,opacity:.43}),.049,.011,0,.034,.004)
    cil(g,verde,-.038,.011,0,.011,.109).rotation.z=PI/2
+   for(const x of [-.088,.005])cil(g,laton,x,.011,0,.011,.006).rotation.z=PI/2
+   for(let j=0;j<6;j++)aro(g,hierro,-.071+j*.011,.011,0,.01,.001).rotation.z=PI/2
+   aro(g,hierro,.049,.011,0,.032,.0015)
+   arco(g,papel,[[.027,.014,-.008],[.033,.014,-.017],[.044,.014,-.023]],.0013,9)
   }else if(s==='regadera.fina.1000ml'){
    torno(g,verde,[[0,0],[.057,0],[.062,.13],[.051,.148],[.044,.148],[.058,.13],[.054,.006],[0,.006]])
    arco(g,laton,[[.048,.031,0],[.118,.105,0],[.173,.157,0],[.195,.162,0]],.007)
    arco(g,verde,[[-.043,.042,0],[-.104,.091,0],[-.084,.198,0],[.042,.145,0]],.009)
+   for(const [y,r] of [[.011,.057],[.119,.062],[.147,.048]])aro(g,laton,0,y,0,r,.002)
+   cil(g,laton,.192,.162,0,.009,.011).rotation.z=PI/2
+   cil(g,hierro,.198,.162,0,.006,.001).rotation.z=PI/2
+   cil(g,laton,0,.067,.061,.023,.004).rotation.x=PI/2
+   cil(g,verde,0,.067,.064,.02,.003).rotation.x=PI/2
+   for(const a of [-1,1])bola(g,papel,.006*a,.067+.004*a,.066,.005,.011,.001).rotation.z=-a*.61
   }else if(s==='mejora.riego'){
    caja(g,verde,0,.074,0,.23,.148,.17,.018)
    for(let i=0;i<5;i++)aro(g,azul,0,.041+i*.016,0,.152,.0075)
@@ -133,15 +143,30 @@ export async function objeto(g,o,f){
    imprimir(g,o,.155,.084,.086,.079)
   }else if(s==='regadera.roseta'){
    cil(g,laton,0,.02,0,.045,.04,.023)
-   for(let j=0;j<26;j++)cil(g,hierro,.034*cos(j*2.4),.041,.034*sin(j*2.4),.002,.002)
+   aro(g,laton,0,.04,0,.043,.002)
+   for(let j=0;j<42;j++){
+    const r=.0059*Math.sqrt(j)
+    cil(g,hierro,r*cos(j*2.4),.041,r*sin(j*2.4),.002,.002,.002,8)
+   }
   }else if(s==='herramienta.huincha'){
    caja(g,laton,0,.046,0,w,h,d,.016);cil(g,hierro,0,.048,d/2,.032,.007).rotation.x=PI/2
    caja(g,papel,.12,.005,0,.17,.003,.016)
+   for(let j=0;j<30;j++)caja(g,hierro,.057+j*.005,.0067,-.004,.0007,.0005,j%5?.004:.008)
+   caja(g,hierro,.204,.006,0,.003,.012,.018)
+   caja(g,laton,.029,.085,0,.018,.017,.026,.004)
+   cil(g,laton,0,.048,d/2+.005,.022,.004).rotation.x=PI/2
   }else if(s==='herramienta.tijera'){
    for(let a of [-1,1]){
-    let p=grupo(g,0,.093,0);p.rotation.z=a*.28
-    cil(p,hierro,0,.039,0,.002,.137,.009)
-    aro(p,arcilla,0,-.059,0,.024,.008).rotation.x=0
+    const p=grupo(g,0,.099,a*.0024);p.rotation.z=a*.18
+    caja(p,hierro,0,-.009,0,.014,.071,.004,.0015)
+    const hoja=cil(p,a===1?0xafc0c5:0x859595,0,.056,0,.001,.111,.009,10)
+    hoja.scale.z=.23
+    const asa=aro(p,arcilla,0,-.062,0,.016,.0065)
+    asa.rotation.x=0;asa.scale.y=1.59
+    const goma=aro(p,verde,0,-.062,0,.011,.002)
+    goma.rotation.x=0;goma.scale.y=1.75
+    cil(g,laton,0,.099,a*.006,.008,.005,.008,12).rotation.x=PI/2
+    caja(g,hierro,0,.099,a*.009,.01,.002,.001)
    }
   }else if(s==='cubeta.mezcla')cubeta(g,azul,w,h,d)
   else envase(g,o,f)
@@ -212,14 +237,24 @@ function envase(g,o,f){
    tono:'#'+c.toString(16).padStart(6,'0')})
  }else{
   let r=d*.5
-  torno(g,c,[[0,0],[r*.89,0],[r,.022],[r,h*.53],[r*.48,h*.7],[r*.47,h*.85],[0,h*.85]])
+  torno(g,c,[[0,0],[r*.87,0],[r*.98,.006],[r,.012],[r,h*.515],[r*.96,h*.556],[r*.86,h*.595],
+   [r*.55,h*.656],[r*.47,h*.69],[r*.47,h*.85],[0,h*.85]])
+  aro(g,laton,0,.012,0,r*.98,.0018)
+  aro(g,papel,0,h*.514,0,r*.991,.0015)
+  aro(g,laton,0,h*.718,0,r*.473,.0015)
   cil(g,hierro,0,h*.807,0,r*.56,h*.118)
   if(agua){
    caja(g,verde,0,h*.915,0,w,h*.164,d*.47,.011)
    caja(g,c,w*.2,h*.74,0,.012,.069,.02).rotation.z=.29
    cil(g,laton,w*.49,h*.92,0,.018,.026).rotation.z=PI/2
    if(s.endsWith('tratamiento'))arco(g,hierro,[[-r,.068,0],[-r*1.56,.103,0],[-r,.184,0]],.009)
-  }else cil(g,papel,0,h*.91+ab*.047,0,r*.637,h*.17)
+  }else{
+   const y=h*.91+ab*.047
+   cil(g,papel,0,y,0,r*.637,h*.17)
+   for(let j=0;j<18;j++)cil(g,papel,r*.633*sin(tau*j/18),y,r*.633*cos(tau*j/18),.0015,h*.151,.0015,6)
+   cil(g,c,0,y+h*.086,0,r*.51,.001)
+   aro(g,laton,0,y-h*.066,0,r*.64,.0014)
+  }
   imprimir(g,o,w*.69,h*.32,r+.001,h*.33)
  }
 }

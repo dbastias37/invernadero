@@ -42,8 +42,8 @@ function start(){
  }
  resize();window.addEventListener('resize',resize)
  const building=makeBuilding(scene),objects=assemble(scene)
- street(scene,building.lamps)
- const fachada=crearFachada(scene,building),vitrina=crearVitrina(scene,objects)
+ const jardin=street(scene,building.lamps)
+ const fachada=crearFachada(scene,building,jardin),vitrina=crearVitrina(scene,objects)
  const light=lighting(scene,renderer,building.lamps),clock=clocks()
  scene.updateMatrixWorld(true)
  const ctrl=controls(canvas,scene,camera,building,objects,clock)
@@ -260,7 +260,8 @@ function start(){
   if(__TEST__&&window.lab?.paused)renderer.shadowMap.needsUpdate=true
   if(!mundo.enModal)ctrl.update()
   if(mundo.activo&&!ocupado)mundo.paso(delta)
-  light(clock.hour,camera);renderer.render(scene,camera)
+  const clima=jardin.paso(delta,clock.hour,mundo.activo?estado:null,prefs.quieto)
+  light(clock.hour,camera,clima.lluvia);renderer.render(scene,camera)
   if(mundo.activo)mundo.camara.revelar()
   if(ctrl.inHand&&!mundo.enModal){
    renderer.autoClear=false;renderer.clearDepth()
@@ -276,7 +277,8 @@ function start(){
   exterior.lookAt(0,1.98+mov*.045,a<1?4.8:2.19+mov*.075)
   const visita=!menu.previa&&estado?.abierta
   barrio.paso(delta,{abierta:visita,cliente:visita?estado.cliente:null,portada:true})
-  light(18.85,exterior);renderer.render(scene,exterior)
+  const clima=jardin.paso(delta,18.85,null,prefs.quieto)
+  light(18.85,exterior,clima.lluvia);renderer.render(scene,exterior)
  }
  let ultimoPaso=0,ultimaPuerta=false
  // Limitar el coste del mapa de sombras, en especial mientras el sol está fijo.
@@ -316,7 +318,7 @@ function start(){
   ultimaPuerta=d
   if(now-guardado>2600){guardarPosicion();guardado=now}
  }
- if(__TEST__)window.lab={vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
+ if(__TEST__)window.lab={jardin,vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
  mostrarPortada()
  requestAnimationFrame(frame)
  if(__TEST__&&location.hash==='#recorrido'){iniciarMundo(true);carga.hidden=true}

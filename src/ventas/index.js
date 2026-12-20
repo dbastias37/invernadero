@@ -1,3 +1,4 @@
+import {crearMural} from './mural.js'
 import {nombrePareja} from '../bancales/rosetas.js'
 import {pizarra} from './pizarra.js'
 import {fichaMercado} from './fichas.js'
@@ -13,7 +14,7 @@ const letra=k=>({Digit1:1,Digit2:2,Digit3:3,Numpad1:1,Numpad2:2,Numpad3:3,KeyC:2
 const cantidad=(n,palabra)=>n+' '+palabra+(n===1?'':'s')
 export function crearVentas(ctx){
  const {juego,ctrl,barrio,scene,objects,camera,sonido,avisar}=ctx
- const libreta=pizarra(ctx)
+ const libreta=pizarra(ctx),mural=crearMural(ctx)
  const voz=burbujas(),tags=rotulos(objects),boleta=impresora(objects)
  const cesta=modeloCesta(),enManos=cesta.clone()
  enManos.position.set(.107,-.33,-.62)
@@ -40,6 +41,7 @@ export function crearVentas(ctx){
   return orden('exponer',{expuestas:ids()})
  }
  function iniciar(){
+  mural.iniciar()
   const ubicaciones={}
   for(const o of objects.values())if(o.cultivo&&o.pot)ubicaciones[o.cultivo.id]=o.id
   if(!mercado())orden('preparar',{ubicaciones})
@@ -56,7 +58,7 @@ export function crearVentas(ctx){
  function salir(){
   voz.ocultar()
   tags.limpiar()
-  libreta.salir()
+  libreta.salir();mural.salir()
   cesta.visible=telefono.visible=false
   boleta.mostrar(null)
   barrio.mirarVitrina(null)
@@ -282,7 +284,7 @@ export function crearVentas(ctx){
   const e=leer()
   if(!e?.mercado||ctx.enModal){voz.ocultar();return}
   tags.actualizar(e.vivero)
-  libreta.paso(e)
+  libreta.paso(e);mural.paso(e)
   if(visita!==e.cliente?.id){
    visita=e.cliente?.id;trato=comentario=cobro=null;preguntas=0
   }
@@ -330,7 +332,7 @@ export function crearVentas(ctx){
   if(!s||ctrl.turning)return null
   if(etiqueta)return {id:'nudo-'+etiqueta.id,prioridad:130,fijar:true,texto:'Clic y arrastre lateral · Anudar el cordel',
    progreso:etiqueta.progreso,gesto:atar,usar:()=>avisar('Arrastra con el clic para hacer el nudo.')}
-  const hoja=libreta.foco()
+  const hoja=mural.foco()||libreta.foco()
   if(hoja)return hoja
   if(cesta.visible&&!ctx.util&&!ctrl.moving){
    const h=ctx.ray.intersectObject(cesta,true)[0]

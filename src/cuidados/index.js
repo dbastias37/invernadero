@@ -198,8 +198,10 @@ export function crearCuidados(ctx){
   delta+=dt
   bomba.marcar(!!v.cuidados?.abierto)
   bomba.llave.rotation.z=(v.cuidados?.abierto?1.57:0)+(progreso&&puntero()==='riego'?progreso*1.57:0)
+  puesto.chorro.visible=!!(rociador(h)&&progreso&&puntero()==='pileta')
   if(h&&h!=='traslado'&&mano){
    const fase=Math.sin(progreso*Math.PI)
+   mano.aplicar?.(fase,progreso)
    mano.rotation.x=-.18-fase*(frasco(h)?1.9:.36)
    mano.position.x=.18-(rociador(h)?.12:.04)*fase
    mano.position.y=-.15+(h==='aro'?.062:-.04)*fase

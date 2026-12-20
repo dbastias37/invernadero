@@ -39,8 +39,8 @@ export function lighting(scene,renderer,lamps){
   let l=new T.PointLight(0xffcd8c,0,9,1.7);l.position.set(x,y,z);scene.add(l);lights.push([l,k])
  }
  const smooth=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
- let prev=-1,fondo=20.4
- return (h,camera)=>{
+ let prev=-1,fondo=20.4,anterior=-1
+ return (h,camera,lluvia=0)=>{
   sky.position.copy(camera.position)
   if(fondo!==testero){
    fondo=testero
@@ -51,18 +51,22 @@ export function lighting(scene,renderer,lamps){
    renderer.shadowMap.needsUpdate=true
    lights[2][0].position.x=17.5+extra
    lights[2][0].distance=9+extra
-  }else if(h===prev)return
+  }else if(h===prev&&lluvia===anterior)return
+  anterior=lluvia
   prev=h
   const dir=solar(h),day=smooth(h,5.6,7.2)*(1-smooth(h,20,21.6)),high=smooth(dir[1],0,.6)
   sun.position.copy(sun.target.position).addScaledVector(v(...dir),36)
-  sun.intensity=3.45*smooth(dir[1],0,.24)
+  sun.intensity=3.45*smooth(dir[1],0,.24)*(1-.69*lluvia)
   sun.color.set(0xff9d56).lerp(color(0xfff2db),high)
   skyLight.intensity=.57+day*1.36
   skyLight.color.set(0x92bde8).lerp(color(0xe7f5ff),day)
   skyLight.groundColor.set(0x697387).lerp(color(0xe3bf9e),day)
   fog.color.set(0x304b68).lerp(color(0xfac096),day).lerp(color(0xc6e5ed),high)
   skyMat.uniforms.zenith.value.set(0x0a1833).lerp(color(0x428cc7),day)
-  skyMat.uniforms.sun.value.set(...dir);skyMat.uniforms.day.value=day
+  fog.density=.017+.014*lluvia
+  fog.color.lerp(color(0x82929b),lluvia*day*.77)
+  skyMat.uniforms.zenith.value.lerp(color(0x87979f),lluvia*day*.93)
+  skyMat.uniforms.sun.value.set(...dir);skyMat.uniforms.day.value=day*(1-.65*lluvia)
   glass.uniforms.day.value=day
   lamps.emissiveIntensity=1.45-day*1.25
   for(const [l,k] of lights)l.intensity=k*(1-day*.91)
