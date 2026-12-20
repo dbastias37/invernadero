@@ -1,3 +1,6 @@
+import {operarFeria,validarFeria} from '../feria/motor.js'
+import {envejecer} from '../feria/producto.js'
+import {resolverFeria} from '../feria/venta.js'
 import {activarDelegacion,balanceCampana} from './delegacion.js'
 import {encargar,devolverEnvio,retirar as recibirEnvio,compostar} from '../proveedor/motor.js'
 import {actualizarSellos,devolver} from '../auxilio/devolver.js'
@@ -46,6 +49,7 @@ function comprobar(e,cargar=false){
  }
  verificar(e)
  sincronizar(e)
+ validarFeria(e.vivero)
  observar(e)
  const a=e.campana
  identidad(a)
@@ -79,6 +83,10 @@ function actuar(ctx,tipo,datos){
  if(tipo==='encargarInsumos')return encargar(ctx,datos,publicar(e))
  if(tipo==='devolverEnvio')return devolverEnvio(ctx,datos)
  if(tipo==='recibirEnvio')return recibirEnvio(ctx,datos)
+ if(tipo==='puesto'){
+  if(['cobrar','pasar'].includes(datos.accion))return resolverFeria(ctx,datos)
+  return operarFeria(ctx,datos)
+ }
  if(tipo==='compostar')return compostar(ctx,datos)
  if(tipo==='carta')return recibirCarta(ctx,datos)
  if(tipo==='viajar')return viajar(ctx,datos)
@@ -136,7 +144,11 @@ function actuar(ctx,tipo,datos){
   if(abrir)a.apertura++
   if(tipo!=='dormir')return retiros?'Abierto solo para retiros.':abrir?'¡Abrimos!':'La tienda está cerrada.'
   a.dia++
-  if(a.fisica)return 'Día '+a.dia+' · Buenos días.'
+  if(a.fisica){
+   const hastaManana=120*((32-(a.mundo?.visita?.hora??20))%24||24)
+   for(const l of [e,...Object.values(e.red?.reposo||{})]){envejecer(l.vivero,hastaManana);l.vivero.revision++}
+   return 'Día '+a.dia+' · Buenos días.'
+  }
   e.reloj.cultivoSeg+=2880
   const regados=a.pedidos.filter(p=>p.regada)
   for(const p of regados)crecer(p)

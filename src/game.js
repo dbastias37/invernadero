@@ -17,7 +17,7 @@ import {createFrameLimiter} from './qx/reloj.js'
 import {crearFachada} from './fachada/index.js'
 import {crearVitrina} from './vitrina/index.js'
 import {crearBarrio} from './barrio/index.js'
-import {crearCampana} from './campana/index.js'
+import {sesiones} from './feria/practica.js'
 import {crearMusica} from './musica.js'
 import {opciones} from './menu/opciones.js'
 import {crearMenu} from './menu/index.js'
@@ -33,7 +33,7 @@ function start(){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(68,1,.025,115),exterior=new T.PerspectiveCamera(41,1,.04,115)
  const config=opciones(),{prefs}=config, musica=crearMusica(),sonido=musica.efecto
- const juego=crearCampana()
+ const juego=sesiones()
  let estado=juego.leer(),modo='inicio',pausa=false,ocupado=false,guia=false,indice=0,anterior=0,acc=0,tiempo=0
  const resize=()=>{
   const escala=Math.min(devicePixelRatio,1.5)*prefs.calidad/100
@@ -98,6 +98,7 @@ function start(){
  function mostrarPortada(){
   guardarPosicion();ctrl.cancel();mundo.salir();suspender()
   modo='inicio';pausa=false;practica.hidden=true
+  if(juego.ensayo)estado=juego.volver()
   distribuir(estado);musica.modo('menu');menu.abrir()
  }
  function distribuir(e){
@@ -114,7 +115,7 @@ function start(){
  function escenaActualizada(){scene.updateMatrixWorld(true)}
  let guardado=0
  function guardarPosicion(){
-  if(modo!=='campana'||!estado||ctrl.moving)return
+  if(juego.ensayo||modo!=='campana'||!estado||ctrl.moving)return
   const {x,z,yaw,pitch}=ctrl.player
   const sesion={id:estado.id,sede:estado.sede,dia:estado.dia,x,z,yaw,pitch,hora:clock.natural}
   try{localStorage.setItem('invernadero.visita',JSON.stringify(sesion))}catch{}
@@ -177,9 +178,11 @@ function start(){
    }
    retomar();if(id==='practicar')meson.abrir();return
   }
+  if(id==='feria')estado=juego.practicar()
   guia=id==='guiar'
   const libre=['libre','guiar','practicar'].includes(id)
   const entrar=perfil=>transicion(id==='nueva'?'Recogiendo las llaves de '+estado.nombre+'…':null,()=>iniciarMundo(libre,id==='practicar',perfil)).then(()=>{
+   if(id==='feria')avisar('Práctica de la feria · Sigue el pedido de arriba. Tu campaña está guardada aparte.')
    if(!libre&&!juego.persistente)avisar('Este navegador solo conservará la partida durante esta sesión.')
   })
   if(!libre&&!estado.mundo?.perfil){
@@ -192,7 +195,7 @@ function start(){
   if(e.vivero.serie!==previo.vivero.serie)mundo.inspeccion.preparar()
   if(e.ventas>previo.ventas&&previo.cliente&&previo.cliente.id!==e.cliente?.id){
    const vendido=e.mercado?.entrega?.cliente===previo.cliente.id?e.mercado.entrega:previo.stock.find(x=>!e.stock.some(y=>y.id===x.id))||previo.pedidos.find(x=>x.id===previo.cliente?.pedido)
-   barrio.venta(vendido?.especie,vendido?.semillaVisual!=null?vendido:vendido?.planta||vendido?.id)
+   barrio.venta(vendido?.especie,vendido?.feria||vendido?.semillaVisual!=null?vendido:vendido?.planta||vendido?.id)
    sonido('monedas')
   }else if(e.pedidos.some(p=>p.regada&&!previo.pedidos.find(q=>p.id===q.id)?.regada))sonido('agua')
   else if(e.abierta!==previo.abierta)sonido('puerta')
@@ -245,7 +248,12 @@ function start(){
   if(meson.abierto||banco.abierto)return
   const k=ctrl.ajustes.teclas[e.code]||e.code
   if(mundo.rueda.tecla(k)){bloquear();return}
-  if(mundo.activo&&mundo.tecla(k,e)){bloquear();return}
+  if(mundo.activo&&mundo.tecla(k,e)){
+   // Los mandos y el panel táctil disparan directamente sobre window.
+   // Una E contextual consumida no debe levantar otro objeto al soltarla.
+   if(k==='KeyE')ctrl.consumirE()
+   bloquear();return
+  }
   if(k==='Escape'&&ctrl.moving){bloquear();ctrl.cancel();return}
   if(k==='KeyP'||k==='Escape'){bloquear();if(!e.repeat)accion(k);return}
   if(mundo.activo&&['KeyN','KeyB','KeyF','KeyO','KeyG','KeyJ','KeyL','KeyZ'].includes(k)){

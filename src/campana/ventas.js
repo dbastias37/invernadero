@@ -1,3 +1,4 @@
+import {atraer} from '../feria/venta.js'
 import {nombrePareja} from '../bancales/rosetas.js'
 import {apta,referencia,firma,misma,liquidar} from './caja.js'
 export {apta,referencia} from './caja.js'
@@ -56,6 +57,8 @@ export function clientesLocal(e){
   s.stock=[]
  }
  if(s.fin)return null
+ const feria=atraer(e)
+ if(feria)return feria
  const q=s.actual,nombre=vecino(q.npc).nombre
  return {id:'barrio-'+s.dia+'-'+s.numero+'-'+q.npc,npc:q.npc,nombre,texto:q.inicio,retira:!!q.retiro}
 }
@@ -152,6 +155,7 @@ export function atenderLocal(ctx,d){
   s.xp+=6
   return mensaje+'  +6 XP'
  }
+ exigir(!a.cliente?.feria,'ETAPA','Atiende la bolsa de feria o despide al cliente con 3.')
  exigir(a.abierta&&a.cliente&&d.cliente===a.cliente.id&&!s.fin,'CLIENTE','Esa visita terminó.')
  const q=s.actual
  if(d.tipo==='encargar'||d.tipo==='pasar'){

@@ -1,3 +1,4 @@
+import {ofertasFeria} from '../feria/catalogo.js'
 import {macetas,maxBancales} from '../bancales/catalogo.js'
 import {BANCAL,cotizacion,valido} from '../bancales/planos.js'
 import {equipos as instalaciones} from '../expansion/tienda.js'
@@ -41,12 +42,12 @@ export function listado(e){
    unico:true,bloqueada:!kit.amplia&&m?.bancales?.length>=maxBancales,razon:'No quedan espacios para bancales nuevos.',
    detalle:kit.n+' celdas · '+kit.sacos+' sacos de mezcla · Fijaciones',donde:'Trazado del invernadero',modelo:'kit.cajon.'+Math.min(b.w,b.d)+'x'+Math.max(b.w,b.d)})
  }
- const resultado=[...opciones,...instalaciones(e),...cosecha(e)]
+ const resultado=[...opciones,...instalaciones(e),...cosecha(e),...ofertasFeria(e)]
  return resultado.map(p=>{
   const otroTecho=p.id.startsWith('techo.')&&e.envios?.some(q=>!q.recibido&&q.items.some(t=>t.id.startsWith('techo.')&&t.id.split('.').at(-1)===p.id.split('.').at(-1)))
   const viaja=otroTecho||pendiente(e,p.id),tiene=p.unico&&!!c[p.id]
   const razon=viaja?'Pedido en camino':tiene?'Instalado en esta sucursal':p.bloqueada?p.motivo||p.razon||'Pendiente de requisitos':''
-  return {...p,maximo:1,categoria:p.categoria||'Equipos',bloqueada:!!razon,razon,plazo:plazo(p)/60+' min',extra:true}
+  return {...p,maximo:p.maximo||1,categoria:p.categoria||'Equipos',bloqueada:!!razon,razon,plazo:plazo(p)/60+' min',extra:true}
  })
 }
 export const ofertas=ctx=>listado(ctx.juego.leer())

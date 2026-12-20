@@ -1,3 +1,4 @@
+import {hayPerecederos} from '../feria/producto.js'
 import {Vector3} from 'three'
 import {huerto,ubicaciones} from './escena.js'
 
@@ -23,7 +24,7 @@ export function crearVivero(objects,juego,clock,ctrl){
   if(!partida||document.hidden)return
   mundo.paso(dt)
   const claves=Object.keys(partida.vivero.plantas)
-  if(!claves.length&&!partida.envios?.some(q=>!q.recibido)&&partida.vivero.compost?.paso!==2&&!Object.keys(partida.mundo?.fotones?.lamparas||{}).length&&!(partida.hitos?.red>1))return
+  if(!claves.length&&!hayPerecederos(partida.vivero)&&!partida.envios?.some(q=>!q.recibido)&&partida.vivero.compost?.paso!==2&&!Object.keys(partida.mundo?.fotones?.lamparas||{}).length&&!(partida.hitos?.red>1))return
   acumulado+=dt
   if(acumulado<1)return
   const segundos=Math.floor(acumulado);acumulado-=segundos
@@ -33,7 +34,9 @@ export function crearVivero(objects,juego,clock,ctrl){
    const p=posicion(k)
    if(p)posiciones[k]=p
   }
-  juego.accion('vivero',{orden:{tipo:'tiempo',segundos,posiciones,hora}})
+  const carga=ctrl?.moving?.type==='cosechera'?ctrl.moving.id:ctrl?.ajustes?.llevaBolsa?'bolsa':null
+  const transporte=carga?{id:carga,dentro:ctrl.player.x>0}:undefined
+  juego.accion('vivero',{orden:{tipo:'tiempo',segundos,posiciones,hora,transporte}})
  }
  return {seleccionar,lugares,mundo,paso,posicion,get estado(){return partida?.vivero}}
 }

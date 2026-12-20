@@ -1,3 +1,5 @@
+import {obstaculos,senda,parada} from '../feria/visita.js'
+import {bolsaPapel} from '../feria/modelos.js'
 import {T,contact,group} from '../art.js'
 import {leafRect} from '../physics.js'
 import {limpiar} from '../estudio/malla.js'
@@ -16,6 +18,7 @@ const separacion=(a,b)=>hypot(a.x-b.x,a.z-b.z)
 export function crearBarrio(scene,building,objects,ctrl){
  const raiz=group(scene),visitas=[],reserva=new Map()
  raiz.name='Vecinos'
+ let calle=[]
  const puerta=ctrl?.actuators?.calle||{t:0,target:0}
  let actual=null,reloj=0,automatico=false,consulta=null
  function vecino(indice,x,z,rumbo){
@@ -82,6 +85,13 @@ export function crearBarrio(scene,building,objects,ctrl){
    const lado=carril?1:-1
    x+=lado*max(0,.66-abs(x-otro.p.x))*espacio
   }
+  if(calle.length){
+   for(const b of calle){
+    const mitad=(Math.abs(b.cos)*b.w+Math.abs(b.sin)*b.d)/2,alto=(Math.abs(b.sin)*b.w+Math.abs(b.cos)*b.d)/2
+    const borde=b.x-mitad-.39,t=curva((alto+1.55-abs(b.z-z))/1.18)
+    x+=min(0,borde-x)*t
+   }
+  }
   seguir(v,dt,x,z,atan2(dir*pendiente,dir)+dir*.64*atencion,dir*.54*atencion)
  }
  function recibir(cliente){
@@ -91,10 +101,14 @@ export function crearBarrio(scene,building,objects,ctrl){
   // No reaparece junto a su propia figura en la vereda.
   if(anterior?.venta)return
   const lado=visitas.at(-1)?.lado??(indice%2?1:-1)
-  const v=anterior??vecino(indice,-1.98,4.8+lado*2.55,lado>0?PI:0)
+  const v=anterior??vecino(indice,calle.length?-4.21:-1.98,4.8+lado*(calle.length?4.32:2.55),lado>0?PI:0)
   const destino=frente(objects),ruta=[]
   const afuera=v.p.x<umbral.x
-  if(afuera){
+  if(afuera&&calle.length){
+   const puesto=parada(objects,cliente)
+   if(puesto)ruta.push(...senda(calle,v.p,puesto))
+   ruta.push(...senda(calle,ruta.at(-1)||v.p,umbral))
+  }else if(afuera){
    const s=v.p.z<4.8?-1:1
    if(abs(v.p.z-4.8)>4.31)ruta.push({x:-4.23,z:4.8+s*4.31})
    if(abs(v.p.z-4.8)>2.7)ruta.push({x:-2.1,z:4.8+s*2.64})
@@ -102,7 +116,7 @@ export function crearBarrio(scene,building,objects,ctrl){
    ruta.push(umbral)
   }
   if(afuera||(v.p.x<entrada.x&&abs(v.p.z-4.8)<.2))ruta.push(entrada)
-  const visita=consulta?.(cliente)
+  const visita=!cliente.feria&&consulta?.(cliente)
   const desde=ruta.at(-1)??v.p
   if(visita&&!cliente.retira){
    const ida=camino(objects,desde,visita),punto=ida.at(-1)
@@ -121,6 +135,12 @@ export function crearBarrio(scene,building,objects,ctrl){
   v.demora=v.venta?.78:.32
   v.espera=-1
   const {p,lado}=v
+  if(calle.length){
+   const borde={x:-4.24,z:4.8-lado*4.31}
+   v.ruta=[...(p.x>.33?camino(objects,p,entrada):[]),...(p.x>umbral.x?[umbral]:[]),
+    ...senda(calle,p.x>umbral.x?umbral:p,borde),{x:-4.24,z:4.8-lado*15}]
+   return
+  }
   v.ruta=[
    ...(p.x>entrada.x||(p.x>.33&&abs(p.z-4.8)>.2)?camino(objects,p,entrada):[]),
    ...(p.x>umbral.x?[umbral]:[]),
@@ -203,6 +223,7 @@ export function crearBarrio(scene,building,objects,ctrl){
  function paso(segundos,{abierta,cliente,portada=false}={}){
   const dt=max(0,min(.2,segundos))
   reloj+=dt
+  calle=portada?[]:obstaculos(objects)
   for(const p of peatones)pasear(p,dt,portada)
   if(actual&&(!abierta||!cliente||cliente.id!==actual.cliente.id)){
    retirar(actual)
@@ -221,7 +242,7 @@ export function crearBarrio(scene,building,objects,ctrl){
  }
  function venta(especie,id){
   if(!actual||actual.venta)return
-  const compra=plantarVenta(especie??actual.cliente.especie??'lavandula_angustifolia',id??actual.cliente.id)
+  const compra=id?.feria?bolsaPapel(Array.from({length:Math.min(4,id.cantidad)},()=>({clave:id.clave,vida:1,gramos:id.gramos})),id.gramos,id.total):plantarVenta(especie??actual.cliente.especie??'lavandula_angustifolia',id??actual.cliente.id)
   if(compra)actual.f.carga.add(compra)
   actual.venta=true
   actual.f.carga.visible=false

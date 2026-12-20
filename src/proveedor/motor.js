@@ -1,3 +1,5 @@
+import {entregarFeria} from '../feria/motor.js'
+import {maxCajas} from '../feria/catalogo.js'
 import {exigir,asiento,disponible} from '../logistica/base.js'
 import {listado,plazo,pendiente} from '../prologo/ofertas.js'
 import {productos,discos,semillas,presupuesto,disponible as seVende} from '../prologo/pedido.js'
@@ -17,7 +19,7 @@ export function encargar(ctx,{lineas,revision},vista){
   let p=clave?semillas(vista,clave,{[clave]:variante}).find(q=>q.id===id):opciones.find(q=>q.id===id)
   if(id==='kit'&&e.vivero.medio?.martillo)p={...p,precio:p.precio-8990}
   exigir(p&&p.precio===precio&&Number.isSafeInteger(precio)&&precio>0&&!p.bloqueada&&seVende(p,m.compras),'PRECIO',p?.razon||'Revisa la disponibilidad y el precio de cada artículo.')
-  if(!clave&&id!=='discos'&&id!=='tierra'){
+  if(!clave&&id!=='discos'&&id!=='tierra'&&!id.startsWith('cosechera.')){
    exigir(!elegidos.has(id)&&!pendiente(vista,id),'DUPLICADO','Ya hay un pedido para '+p.nombre+'.')
    if(id.startsWith('techo.'))exigir(![...elegidos].some(k=>k.startsWith('techo.')&&k.split('.').at(-1)===id.split('.').at(-1)),'TECHO','Elige un vidrio por tramo.')
    elegidos.add(id)
@@ -25,6 +27,9 @@ export function encargar(ctx,{lineas,revision},vista){
   return p
  })
  exigir(!(elegidos.has('maceta.cacao.9u')&&[...elegidos].some(k=>k.startsWith('maceta.cacao-'))),'DUPLICADO','Elige una maceta Cacao o el juego completo.')
+ const cajas=l=>l.filter(p=>p.id.startsWith('cosechera.')).length
+ const viajan=(a.envios||[]).reduce((n,q)=>n+(q.recibido?0:cajas(q.items)),0)
+ exigir((e.vivero.feria?.bandejas.length||0)+viajan+cajas(pedido)<=maxCajas,'PEDIDO','Hay espacio para doce bandejas por sucursal.')
  const {costo,reserva}=presupuesto(m.compras,pedido)
  exigir(costo+reserva<=disponible(e.logistica),'FONDOS','Falta saldo para la cesta y los insumos iniciales.')
  const envios=a.envios??=[],agrupados=new Map()
@@ -57,7 +62,8 @@ export function encargar(ctx,{lineas,revision},vista){
 }
 function colocar(e,p){
  const {id,clave,numero}=p,a=e.campana,m=a.mundo,c=m.compras,s=e.vivero
- if(clave){
+ if(/^(feria|cosechera)\./.test(id))entregarFeria(e,id)
+ else if(clave){
   const f=porClave.get(clave)
   s.lotes[id]=(s.lotes[id]||0)+f.unidades
   s.sellos??={};(s.sellos[id]??=[]).push(numero)

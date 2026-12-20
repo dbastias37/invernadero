@@ -22,6 +22,28 @@ En la campaña encarnas a quien acaba de dejar la oficina. Elige el nombre y la 
 
 **Mantén H** para leer la guía y ver el plano con tu ubicación. El mesón, el lavadero y las herramientas cambian de posición al moverlos. Las indicaciones de la mira dependen de lo que lleves en la mano y del objeto al que apuntes.
 
+## La feria en la vereda
+
+En **Tutorial → Practicar la feria** empiezas frente a los dos puestos con una balanza instalada y un pedido de cuatro naranjas. La práctica tiene su propia caja y conserva tu campaña aparte.
+
+En campaña, abre **Notebook → Rama y Clavo → Cosecha**. Compra los equipos y abre el despacho en el muelle del salón. Las bandejas llegan junto al muelle y las maderas quedan afuera, al lado de las jardineras.
+
+| Artículo | Precio | Uso |
+| --- | ---: | --- |
+| Bandeja ventilada | $9.990 | 12 espacios en una cuadrícula de 4 × 3. Se ofrece en carbón, verde hoja, azul, rojo coral, amarillo y ciruela. |
+| Mesón inclinado | $54.990 | Dos niveles para encajar bandejas completas. Las bandejas se compran aparte. |
+| Puesto de baldes | $99.990 | Cuatro baldes de madera para producto suelto. Atrae más clientes. |
+
+**Armar el puesto.** Apunta a las maderas y pulsa **E**. Mueve el plano por la vereda y deja libre el acceso a la puerta y al frente del puesto. **R** gira, **E** confirma y **Q** cancela. Puedes volver a elegir el lugar hasta el primer golpe. Toma el martillo en Herramientas y arrastra cuatro veces hacia abajo sobre la madera.
+
+**Llevar macetas.** Apoya la bandeja en plano. Usa **E** para dejar una maceta en la bandeja o retirar la que miras. Con **R** levantas la bandeja junto con sus macetas y plantas. Caben doce pequeñas. Las grandes ocupan más de una posición. Para pasar a alimentos, primero vacía la bandeja.
+
+**Recolectar.** Completa el gesto de cosecha con la bandeja en las manos o usa **E** para pasar una unidad desde el canasto. Separa los productos por especie. **T** toma una pieza, **E** la deposita y **Q** la devuelve. En el mesón inclinado, **E** encaja la bandeja y **R** la recoge. En el puesto de baldes, **E** pasa una unidad y la bandeja sigue en tus manos.
+
+**Vender por kilo.** Tras la primera venta de una planta, pide el módulo lavable y la balanza y móntalos en el mostrador. Abre la tienda con mercadería afuera. Cuando llegue un pedido, mira el producto y pulsa **E** por cada unidad para llenar una bolsa de papel. **R** devuelve una pieza. Entra con la bolsa, pulsa **E** sobre la balanza y otra vez para recogerla. El precio se calcula sobre los gramos netos. Espera al cliente en la caja y tira de la boleta hacia arriba para cobrar. Puedes despedirlo con **3**.
+
+**Frescura y compost.** Cada unidad conserva su peso, origen y edad al cambiar de recipiente. La fruta se mantiene afuera. En el interior pierde frescura seis veces más rápido, incluso en la balanza. Si la fruta se pudre, pulsa **E** en el puesto para separar los descartes. Llévalos al fondo del invernadero y usa **E** sobre la compostera. También puedes llevar el canasto o la bandeja con descartes. Se conservan las unidades sanas. Carga la mezcla y gira la manivela para iniciar el compostaje.
+
 ## Inspeccionar un cultivo
 
 Deja las manos libres con **Q** y haz un clic breve sobre la planta o la celda sembrada. Puedes empezar desde la primera semilla. En una maceta con dos rosetas, apunta a la que quieras revisar. La jornada se detiene mientras observas.
@@ -134,7 +156,7 @@ Al abrir el regalo de Cata aparecen dos libros sobre el escritorio. Míralos y p
 - **Más espacio de cultivo**. Elige un plano en Herramientas. Marca dos esquinas del piso con **E** para guardar un bancal de 2 × 2 a 4 × 8 celdas. La ficha azul indica sus medidas, capacidad, sacos y precio. Para ampliar un bancal existente, vacíalo y rodea su superficie con el nuevo trazado. El presupuesto descuenta las piezas que puedes reutilizar.
 - **Mover e instalar**. Mira el plano con las manos libres y pulsa **E** para moverlo, **R** para girar, **E** para guardar o **Q** para cancelar el cambio. **H** muestra los planos en azul. Antes de pagar, **T** sobre un plano lo retira. Encarga el bancal en **Notebook → Obras** y recoge la caja en el muelle. Puedes cambiar la ubicación incluso durante el envío. El kit conserva sus medidas y, si corresponde, el bancal que amplía. Arrastra de lado sobre el plano para colocar las tablas y usa el martillo.
 - **Cosecha**. Para producir tomates usa una cama profunda o la línea Patio. Gira y tira de cada fruto. Para cosechar **papas** en el cajón, encaja el collar hacia abajo y cubre la base con 24 L de mezcla. El primer collar viene con el kit. Cuando maduren los tubérculos, arrastra la pala primero de lado y luego hacia abajo. **Suelta la pala con Q**. Apunta a una papa descubierta y arrástrala hacia arriba con la mano. Repite con las otras dos. Las hojas y espigas se cortan. Los hijuelos y esquejes vuelven a la repisa de propagación.
-- **Pedido de la feria**. Tras vender una planta viva, pide el módulo lavable y la balanza en Cosecha. Abre el envío y monta ambas piezas en el extremo del mostrador. Toma el canasto del mesón negro, lava los alimentos, pésalos y cierra el lote. En la caja contesta a Rosa con **1**, **2** o **3** para aceptar, negociar o rechazar. Retira la boleta para cobrar.
+- **Pedido de Rosa**. Tras vender una planta viva, pide el módulo lavable y la balanza en Cosecha. Abre el envío y monta ambas piezas en el extremo del mostrador. Toma el canasto del mesón negro, lava los alimentos, pésalos y cierra el lote. En la caja contesta a Rosa con **1**, **2** o **3** para aceptar, negociar o rechazar. Retira la boleta para cobrar.
 
 ## Crecer y cambiar de barrio
 
@@ -265,6 +287,7 @@ node tests/expansion/recorrido.js
 node tests/fotones/escena.js
 node tests/cuidados/campana.js
 node tests/cosechas/escena.js
+node tests/feria/navegador.js
 node tests/auxilio/navegador.js
 node tests/respaldo/campana.js
 node tests/acceso/navegador.js

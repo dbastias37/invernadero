@@ -1,3 +1,4 @@
+import {comestible} from '../feria/producto.js'
 import {v} from '../art.js'
 import {porClave} from '../vivero/catalogo.js'
 import {aptitud,instruccion,limiteCosecha,restringida,piezas} from './motor.js'
@@ -108,6 +109,7 @@ export function crearCosechas(ctx){
   const pedido=!t.lavable?'lavable':!t.balanza?'balanza':null
   if(pedido&&!e.mundo?.compras?.[pedido])return aviso('Rama y Clavo · Pide '+(pedido==='lavable'?'el módulo lavable':'la balanza')+' en Cosecha y recibe el envío.',76)
   if(!pedido&&(!l||ctx.util!==cesta))return aviso('Módulo de preparación · Trae el canasto del mesón negro.',76)
+  if(!pedido&&l.alimento&&!l.apta)return aviso('Lleva el canasto a la compostera para separar los descartes.',85)
   if(!pedido&&(!l.alimento||l.cerrado))return aviso('Lleva el canasto a la caja y responde el pedido de la feria.',76)
   const trabajo=pedido||(!l.limpio?'limpiar':!l.pesado?'pesar':'cerrar')
   const z=mesa.g.worldToLocal(h.hit.point.clone()).z
@@ -148,14 +150,16 @@ export function crearCosechas(ctx){
  function foco(){
   if(!activo||ctx.enModal||ctrl.turning||ctx.huerto.llevaCepellon)return null
   const mano=ctrl.moving?.id
-  if(mano&&mano!=='pala'&&mano!=='saco')return null
+  const caja=ctrl.moving?.type==='cosechera'
+  if(!caja&&mano&&mano!=='pala'&&mano!=='saco')return null
   const e=leer(),h=ctx.hit()
   if(!h?.hit)return null
   if(!mano&&mesa.g.visible&&incluye(h.hit,mesa.g))return modulo(e,h)
   if(ctx.util)return null
   const k=ctx.huerto.zona(h),p=e.vivero.plantas[k]
   if(!p||p.acompanante||p.edad<4||restringida(p)||e.mercado?.acuerdo?.lote.some(x=>x.id===p.id))return null
-  const d={lugar:k,id:p.id},pto=h.hit.point,id='recolectar-'+p.id
+  if(caja&&(!comestible(p.clave)||p.edad<7||instruccion(p).pala))return null
+  const d={lugar:k,id:p.id,...(caja?{bandeja:mano}:{})},pto=h.hit.point,id='recolectar-'+p.id
   const esPapa=p.clave==='F019',sector=enSector(k)
   if(esPapa&&sector&&!p.aporcada){
    if(!p.collar){
@@ -196,7 +200,7 @@ export function crearCosechas(ctx){
    unidad=u.id;punto=u.punto||pto
   }
   const parte=['papas','tomate'].includes(i.tipo)?' · '+i.tomados+'/3':''
-  const rotulo=i.texto+parte+(!p.recogida&&!sector&&!mano?' · T para etiquetar':'')
+  const rotulo=i.texto+parte+(caja?' · A la bandeja':'')+(!p.recogida&&!sector&&!mano?' · T para etiquetar':'')
   return mover(id,i.eje,rotulo,'recoger',{...d,paso:i.paso,tomados:i.tomados,pala:i.pala,unidad},punto,i.pala?'extraer':'cosechar')
  }
  function objetivo(){
@@ -234,5 +238,5 @@ export function crearCosechas(ctx){
   if(l&&!e.abierta&&!ctrl.moving&&!ctx.util)return 'Canasto de '+l.nombre+' junto al mesón negro · E para llevarlo al salón.'
   return null
  }
- return {iniciar,salir,paso,foco,objetivo,pausa(b){if(b){soltar();migas.ocultar()}}}
+ return {mesa,iniciar,salir,paso,foco,objetivo,pausa(b){if(b){soltar();migas.ocultar()}}}
 }

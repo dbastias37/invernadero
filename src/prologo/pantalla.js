@@ -34,7 +34,7 @@ export function tienda(ctx,pc,acciones){
  const productosActivos=()=>!['Cesta','Entregas','Cata','Archivo','Locales','Correo'].includes(seccion)
  const lineas=()=>seccion==='Cesta'?6:5
  const seleccion=()=>lista[elegido]
- const unico=q=>q.extra||q.maximo===1||(!q.clave&&!['tierra','discos'].includes(q.id))
+ const unico=q=>q.id.startsWith('cosechera.')?false:q.extra||q.maximo===1||(!q.clave&&!['tierra','discos'].includes(q.id))
  const enViaje=q=>pendiente(ctx.juego.leer(),q.id)
  const falta=q=>!q?'':q.bloqueada?(q.razon||'Disponible en el nivel '+q.nivel):unico(q)&&enViaje(q)?'Pedido en camino':!q.extra&&!disponible(q,c())?'Ya recibido':''
  const maximo=q=>unico(q)?1:Math.min(q.maximo||8,Math.max(1,8-carro.length))

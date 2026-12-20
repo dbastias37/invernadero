@@ -74,7 +74,8 @@ export function plano(guia,ctrl,objects){
   for(const o of objects.values())if(o.kind==='large'&&o.node.visible){
    const {x,z,w,d,a}=huellaMueble(o)
    b.save();b.translate(x,z);b.rotate(-a)
-   zona(-w/2,-d/2,w,d,'#8b9c7d')
+   zona(-w/2,-d/2,w,d,o.puesto?'#c46c39':'#8b9c7d')
+   if(o.puesto){b.fillStyle='#fff0c8';b.font='bold .48px Arial';b.fillText('F',0,.16)}
    b.restore()
   }
   for(const p of [mundo?.trazado,mundo?.planoCajon])if(p){

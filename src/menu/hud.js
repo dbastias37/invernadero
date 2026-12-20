@@ -35,6 +35,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
  <b>En el salón</b>
  <p>Repara y lava los vidrios por ambos lados. Busca el taller junto a la puerta interior y el basurero al fondo del invernadero. Lee la pizarra con E o arrástrala para moverla.</p>
  <p>Con T pon precio y anuda el cordel. Lleva la maceta a la vitrina. Mueve el letrero de lado para abrir o cerrar, arriba para retiros y abajo para descansar. Responde con 1, 2 o 3 y tira de la boleta para cobrar.</p>
+ <p><b>Feria</b> · Cosecha en Rama y Clavo. E coloca macetas o embolsa. R levanta la bandeja o devuelve una unidad. T toma una pieza. Pesa adentro y cobra en caja. Lleva los descartes a la compostera.</p>
  <small>WASD caminar · Shift correr · Q devolver · Esc pausar</small>`
  const dibujarPlano=plano($('guia'),ctrl,objects)
  window.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!panel.hidden)$('guia').hidden=false})

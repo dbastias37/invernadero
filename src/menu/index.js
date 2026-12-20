@@ -60,14 +60,14 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
   }else if(p==='pausa'){
    contenido(titulo('Pausa',actual?'Día '+e.dia:'Recorrido libre')+nav(boton('seguir','Volver al juego'),
     actual?boton('licencia','Licencia de tienda'):'',
-    boton('tutorial','Tutorial'),boton('ajustes','Configuración'),boton('inicio',actual?'Guardar y salir':'Menú principal')))
+    boton('tutorial','Tutorial'),boton('ajustes','Configuración'),boton('inicio',juego.ensayo?'Salir de la práctica':actual?'Guardar y salir':'Menú principal')))
   }else if(p==='creditos'){
    contenido(titulo('Segunda Hoja','Invernadero')+`<p class="texto">Una florería de barrio creada por</p><p class="manuscrita">María Paz &amp; Diego</p>
    <p class="texto">Música original<br>«Lunes, 9:03»<br>«Dos hojas de verdad»</p>
    <p class="fina">Hecho con Three.js<br>y el trabajo previo de Q-Express.</p>${filo}`+volver)
   }else if(p==='tutorial'){
    contenido(titulo('Tutorial','Primeros pasos')+nav(
-    boton('guiar',actual&&base==='pausa'?'Mostrar la guía':'Practicar en la tienda'),boton('guia0','Cómo jugar'),boton('practicar','Manos y herramientas'),volver))
+    boton('guiar',actual&&base==='pausa'?'Mostrar la guía':'Practicar en la tienda'),boton('guia0','Cómo jugar'),boton('practicar','Manos y herramientas'),base==='inicio'?boton('feria','Practicar la feria'):'',volver))
   }else if(p.startsWith('guia')){
    const n=+p.at(-1)
    const guia=[
@@ -76,7 +76,10 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
     ['El primer brote','hoja','Desembala la caja en el mesón. Busca los sobres y el saco en la repisa del invernadero. Abre la costura, vierte y empareja la tierra con la mano. Siembra y riega con agua del lavadero.'],
     ['De la raíz a la maceta','mano','Compra el kit de cajón en el notebook. Arma el marco con el martillo, llena y nivela cada espacio. Con la pala traslada el cepellón y deja que eche raíces.'],
     ['De vuelta al salón','tienda','Los útiles están junto a la puerta de servicio. Recoge la basura, barre, arregla muebles y vidrios, limpia las cuatro caras y pinta los muros. Al mirar el letrero verás lo que falta.'],
-    ['La primera venta','caja','Mira la maceta sana y pulsa T para ajustar la etiqueta. Colócala en exhibición y gira el letrero junto a la puerta. Responde en la conversación, lleva la compra al mostrador y entrega la boleta.']
+    ['La primera venta','caja','Mira la maceta sana y pulsa T para ajustar la etiqueta. Colócala en exhibición y gira el letrero junto a la puerta. Responde en la conversación, lleva la compra al mostrador y entrega la boleta.'],
+    ['La vereda','tienda','En Rama y Clavo, abre Cosecha. Pide bandejas y un puesto. Desembala en el muelle. Busca las maderas junto a los arbustos. E elige el sitio, R gira y E confirma. Arma con el martillo.'],
+    ['Bandejas','mano','Con E coloca y saca macetas. R levanta la bandeja completa. Cosecha con la bandeja en la mano o pasa productos desde el canasto con E. Usa T para tomar una pieza. El mesón recibe bandejas y los baldes solo alimentos sueltos.'],
+    ['Venta por kilo','caja','Monta el módulo lavable y la balanza. Abre la tienda. E agrega a la bolsa y R devuelve una pieza al puesto. Pesa con E, retira la bolsa y tira de la boleta. La fruta se pudre rápido adentro. E separa los descartes para la compostera.']
    ]
    const [t,k,m]=guia[n]
    contenido(titulo(t,'Guía '+(n+1)+' / '+guia.length)+`<div class="hojita">${icono(k)}</div><p class="texto">${m}</p>`+
@@ -167,7 +170,7 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
    zona.querySelector('[data-id="'+id+'"] kbd').textContent='…'
   }else if(id==='reiniciar'){prefs.teclas={};actualizar();mostrar('controles')}
   else if(['ayudas','quieto'].includes(id)){prefs[id]=!prefs[id];actualizar();mostrar('imagen')}
-  else if(['seguir','continuar','libre','inicio','practicar','guiar'].includes(id))ir(id)
+  else if(['seguir','continuar','libre','inicio','practicar','guiar','feria'].includes(id))ir(id)
   else mostrar(id)
  }
  function teclado(e){

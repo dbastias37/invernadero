@@ -14,7 +14,7 @@ export function leerMando(pad){
  return {teclas,u,v,mano:pulsado(7),rueda:Number(pulsado(5))-Number(pulsado(4)),alternar:pulsado(11)}
 }
 const tactilCSS=`
-#mandosHoja{pointer-events:none;position:fixed;inset:0;z-index:24;color:#fff9dd;--d:clamp(36px,min(7.6vh,9vw),55px);font:600 calc(var(--d)*.4) Arial,sans-serif;user-select:none;-webkit-user-select:none}
+#mandosHoja{pointer-events:none;position:fixed;inset:0;z-index:24;color:#fff9dd;--d:clamp(36px,min(7.6vh,9vw),55px);font:600 calc(var(--d)*.4) Arial,JardinHoja,sans-serif;user-select:none;-webkit-user-select:none}
 #mandosHoja[hidden]{display:none}
 #mandosHoja button,#mandosHoja .palanca{pointer-events:auto;touch-action:none;padding:0;color:inherit;font:inherit;border:1.5px solid #ffe1a7ac;background:#153c33ac;border-radius:50%;width:var(--d);height:var(--d);box-shadow:0 2px 6px #112f2455;-webkit-tap-highlight-color:transparent}
 #mandosHoja button.activo,#mandosHoja .palanca.activo i{background:#f3ce87;color:#173c2f}
@@ -38,7 +38,7 @@ function interfaz(){
   '<nav class="atajos">'+[1,2,3].map(i=>boton('Digit'+i,i,'Respuesta '+i)).join('')+'</nav>'+
   '<nav class="mano"><div>'+boton('retroceder','-','Rueda atrás')+boton('avanzar','+','Rueda adelante')+'</div>'+
   '<div>'+boton('KeyQ','Q','Devolver')+boton('KeyR','R','Girar')+boton('KeyE','E','Tomar o confirmar')+'</div>'+
-  '<div>'+boton('KeyT','T','Precio')+boton('arrastre','Mano','Arrastra para trabajar o girar')+'</div></nav>'+
+  '<div>'+boton('KeyT','T','Precio o tomar una unidad')+boton('arrastre','Mano','Arrastra para trabajar o girar')+'</div></nav>'+
   '<nav class="info">'+boton('KeyM','M','Mensaje de Cata')+boton('KeyH','H','Guía')+boton('Escape','II','Volver o pausar')+'</nav>'
  document.body.append(g)
  return g

@@ -1,3 +1,4 @@
+import {frescura} from '../feria/producto.js'
 import {crearMural} from './mural.js'
 import {nombrePareja} from '../bancales/rosetas.js'
 import {pizarra} from './pizarra.js'
@@ -50,7 +51,7 @@ export function crearVentas(ctx){
   preguntas=0
   barrio.mirarVitrina(c=>{
    const q=mercado()?.actual
-   if(!q||q.npc!==c.npc||mercado().acuerdo)return null
+   if(c.feria||!q||q.npc!==c.npc||mercado().acuerdo)return null
    const p=buscar(q,false)[0]||expuestas()[0]
    return p&&acercarse(objects.get(p.lugar))
   })
@@ -188,7 +189,7 @@ export function crearVentas(ctx){
  function feria(e){
   if(ctx.util!==cestaId||e.mercado?.acuerdo||!e.ventas||!e.restaurada||caja.parent?.id!=='mostrador')return null
   const lote=e.vivero.cosecha[0]
-  return lote&&lote.origen!=null&&(!lote.alimento||lote.cerrado)?lote:null
+  return lote&&lote.origen!=null&&(!lote.alimento||lote.apta&&lote.cerrado)?lote:null
  }
  function enLinea(e){
   const l=feria(e)
@@ -224,6 +225,10 @@ export function crearVentas(ctx){
   }
   const n=letra(k)
   if(!n)return false
+  if(leer().cliente?.feria){
+   if(n===3&&!e.repeat)ctx.feria.despedir()
+   return true
+  }
   const lote=enLinea(leer())
   if(lote){
    if(e.repeat||lote.feria?.acordado||n===2&&lote.feria?.negociado)return true
@@ -249,6 +254,11 @@ export function crearVentas(ctx){
    if(p?.id!==etiqueta.id){etiqueta=null;voz.ocultar();return}
    voz.mostrar('Marbete · '+nombreMaceta(p),clp(etiqueta.valor),
     [['±','Rueda o + / −'],['T','Cancelar']], 'Referencia del barrio · '+clp(etiqueta.ref))
+   return
+  }
+  if(c?.feria){
+   if(!ctx.feria?.enPuesto()&&charlaPosible())voz.mostrar(c.nombre,c.texto,[['3','Hoy no queda']],ctx.feria.resumen())
+   else voz.ocultar()
    return
   }
   const lote=enLinea(e)
@@ -337,7 +347,8 @@ export function crearVentas(ctx){
   if(cesta.visible&&!ctx.util&&!ctrl.moving){
    const h=ctx.ray.intersectObject(cesta,true)[0]
    if(h&&h.distance<(ctx.hit()?.hit?.distance??Infinity)+.03){
-    return {id:'cesta',prioridad:80,texto:'E · Recoger cosecha de '+e.vivero.cosecha[0].nombre,
+    const l=e.vivero.cosecha[0]
+    return {id:'cesta',prioridad:80,texto:'E · Recoger '+l.nombre+(l.alimento?' · '+frescura(l.unidades)+' · Lleva la cosecha afuera':''),
      usar(){if(e.vivero.cosecha.length)ctx.equipar(cestaId,enManos)}}
    }
   }
@@ -350,6 +361,7 @@ export function crearVentas(ctx){
       caja.parent?.id!=='mostrador'?'Vuelve a colocar la caja sobre el mostrador.':
       cosecha&&cosecha.origen!=null&&!e.ventas?'Q · Devuelve el canasto y vende primero una planta viva.':
       cosecha&&cosecha.origen!=null&&s.acuerdo?'Q · Devuelve el canasto y completa la venta acordada.':
+      cosecha?.alimento&&!cosecha.apta?'Lleva el canasto a la compostera.':
       cosecha?.alimento&&!cosecha.cerrado?'Lleva el canasto al módulo de preparación del mostrador.':
       cosecha&&cosecha.origen!=null&&!cosecha.feria?.acordado?'Pedido de la feria · Responde a Rosa antes de cobrar.':
       !cosecha&&!barrio.listo?'Espera a tu cliente junto a la caja.':
@@ -401,5 +413,5 @@ export function crearVentas(ctx){
   return null
  }
  const implementos=()=>leer().vivero.cosecha.length?[[cestaId,'Canasto de cosecha','balde',()=>ctx.equipar(cestaId,enManos)]]:[]
- return {implementos,iniciar,salir,pausa:b=>{if(b)voz.ocultar()},paso,foco,tecla,rueda,objetivo,registrar,exhibidas:()=>expuestas().length}
+ return {cesta,boleta,implementos,iniciar,salir,pausa:b=>{if(b)voz.ocultar()},paso,foco,tecla,rueda,objetivo,registrar,exhibidas:()=>expuestas().length}
 }

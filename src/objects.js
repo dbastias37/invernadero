@@ -1,3 +1,4 @@
+import {registrarSoportes} from './feria/soportes.js'
 import {regadera,trasplantador,empunadura} from './utensilios.js'
 import {banda} from './cuidados/envases.js'
 import {prepararMostrador} from './barrios/arquitectura.js'
@@ -296,6 +297,7 @@ export function objects(scene){
   }
   all.set(o.id,o)
  }
+ registrarSoportes(all,scene)
  prepararMostrador(all.get('mostrador'))
  const wear=all.get('isla-1').node
  for(let i=0;i<3;i++)ring(wear,0x9a6c49,.31-i*.264,.79,.31-i*.19,.088+i*.012,.0019)
