@@ -43,15 +43,15 @@ export function controls(canvas,scene,camera,building,objects,clock){
   camera.rotation.set(player.pitch,player.yaw,0,'YXZ');camera.updateMatrixWorld()
   ray.setFromCamera(center,camera);ray.far=3.48
  }
- function pick(){
+ function pick(rayVista=ray){
   let pool=[...arch,...all.filter(o=>!o.parent&&activo(o)&&o!==moving?.o).map(o=>o.node)]
-  const hit=primero(ray.intersectObjects(pool,true))
+  const hit=primero(rayVista.intersectObjects(pool,true))
   // Una tolerancia de 9 mm evita perder la mirada en la junta entre batientes.
   for(let l of leaves){
-   if(actuators[l.door].t!==0||Math.abs(ray.ray.direction.x)<1e-6)continue
-   const t=(l.x-camera.position.x)/ray.ray.direction.x
-   if(t<0||t>Math.min(ray.far,hit?.distance??Infinity))continue
-   const p=ray.ray.at(t,v())
+   if(actuators[l.door].t!==0||Math.abs(rayVista.ray.direction.x)<1e-6)continue
+   const t=(l.x-camera.position.x)/rayVista.ray.direction.x
+   if(t<0||t>Math.min(rayVista.far,hit?.distance??Infinity))continue
+   const p=rayVista.ray.at(t,v())
    if(p.y>=0&&p.y<2.4&&Math.abs(p.z-l.z-l.w*l.s/2)<l.w/2+.009)return {door:l.door}
   }
   if(!hit)return {}
@@ -89,7 +89,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(moving){
    const {o,parent,level,position,angle}=moving
    ;(parent?.node||scene).add(o.node);o.parent=parent;o.level=level
-   o.node.position.copy(position);o.node.rotation.set(0,angle,0);o.shade.visible=true
+   o.node.position.copy(position);o.node.rotation.set(moving.pitch,angle,0);o.shade.visible=true
    o.node.updateWorldMatrix(true,true)
   }
   clear()
@@ -97,7 +97,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
  function begin(o){
   if(!o||o.fixed||moving)return
   arms.reset()
-  moving={o,parent:o.parent,position:o.node.position.clone(),angle:o.node.rotation.y,level:o.level}
+  moving={o,parent:o.parent,position:o.node.position.clone(),angle:o.node.rotation.y,pitch:o.node.rotation.x,level:o.level}
   dist=rx=ry=0;rotation=o.node.rotation.y
   if(o.kind==='large'){
    const a=footprint(o),f=ray.ray.direction.clone();f.y=0;f.normalize()
@@ -118,14 +118,17 @@ export function controls(canvas,scene,camera,building,objects,clock){
   }else{
    const a=destination(o)
    if(!a)return
-   if(!a.parent&&!connected([...blocks(o),rect(a.point.x,a.point.z,o.w,o.d,a.angle)],player,footprint(sink)))return
+   if(!a.parent&&!a.exterior&&!connected([...blocks(o),rect(a.point.x,a.point.z,o.w,o.d,a.angle)],player,footprint(sink)))return
+   if(ajustes.feria&&!ajustes.feria.confirmar(o,moving,a))return
    ;(a.parent?.node||scene).add(o.node);o.parent=a.parent;o.level=a.level
-   o.node.position.copy(a.point);o.node.rotation.set(0,a.angle,0);o.shade.visible=true
+   o.node.position.copy(a.point);o.node.rotation.set(a.pitch||0,a.angle,0);o.shade.visible=true
   }
   o.node.updateWorldMatrix(true,true);clear();save()
  }
  function destination(o){
   const h=pick()
+  const especial=ajustes.feria?.especial(o,h,ray.ray)
+  if(especial!==undefined)return especial
   if(h.door||!h.hit)return null
   let parent=h.o
   if(!parent){
@@ -155,6 +158,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
  }
  function canTurnAt(o,a){
   if(!pivot)return true
+  if(pivot.parent?.puesto||pivot.parent?.type==='cosechera')return false
   const {point:p,parent,level}=pivot
   const b=rect(p.x,p.z,o.w,o.d,a)
   if(!parent)return validGround(b,blocks(o),player,footprint(sink))
@@ -181,7 +185,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
    scene.add(o.node);o.shade.visible=true
    o.node.position.copy(pivot.point)
    if(pivot.parent)pivot.parent.node.localToWorld(o.node.position)
-   o.node.rotation.y=worldAngle(pivot)
+   o.node.rotation.set(pivot.pitch||0,worldAngle(pivot),0,'YXZ')
   }
  }
  function worldAngle(a){
@@ -215,7 +219,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   const b=huellaMueble(o)
   const valid=validGround(b,blocks(o),player,o.once?b:footprint(sink))
   preview.visible=true;preview.position.set(b.x,.006,b.z)
-  preview.scale.set(b.w,.009,b.d);preview.rotation.y=b.a
+  preview.scale.set(b.w,.009,b.d);preview.rotation.set(0,b.a,0)
   tint(blocked||!valid)
   if(!turning){
    if(!valid||blocked)tell(o.once?'Deja libre el frente del lavadero y los accesos del invernadero':'Deja espacio para pasar y acceder a la toma de agua')
@@ -255,7 +259,9 @@ export function controls(canvas,scene,camera,building,objects,clock){
   const closed=leaves.filter(l=>actuators[l.door].t===0).map(l=>l.rect)
   let b=[...walls,...[...closed,...blocks(moving?.o)].filter(a=>!touches(a,player.x,player.z))]
   const key=k=>Number(heldKeys.has('Key'+k))
+  const antes=player.x
   walk(player,key('W')-key('S'),key('D')-key('A'),b,travel?1.57:(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))?(moving?3.52:4.62):2.46)
+  if(antes<0&&player.x>=0&&ajustes.feria&&!ajustes.feria.permitirEntrada())player.x=antes
   if(travel)relocate()
  }
  function update(){
@@ -283,7 +289,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
     let p=point.clone()
     if(parent)parent.node.localToWorld(p)
     preview.position.copy(p);preview.position.y+=.003
-    preview.scale.set(o.w,.005,o.d);preview.rotation.y=worldAngle(approved)
+    preview.scale.set(o.w,.005,o.d);preview.rotation.set(approved.pitch||0,worldAngle(approved),0,'YXZ')
    }
   }else{
    hot=focused()
@@ -328,7 +334,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(e.button===0&&moving?.o.trigger&&!inspect){squeezing=true;drag=!locked;return}
   if(e.button===0){
    drag=true
-   if(e.isTrusted&&!locked)try{canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{/* Se puede mirar arrastrando. */}
+   if(e.isTrusted&&!locked&&!ajustes.sobrePlanta)try{canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{/* Se puede mirar arrastrando. */}
   }
   if(e.button===2&&moving&&!travel){inspect=true;squeezing=false;rx=.11;ry=0}
  }
@@ -352,5 +358,5 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(travel)travel.reach=T.MathUtils.clamp(travel.reach+Math.sign(e.deltaY)*.09,.63,3.25)
   else dist=T.MathUtils.clamp(dist+Math.sign(e.deltaY)*.039,-.075,.32)
  }
- return {get devuelto(){return devuelto},get corriendo(){return !travel&&(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))},pick,guardarDistribucion:save,suspender,seleccionar,ajustes,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
+ return {get devuelto(){return devuelto},get corriendo(){return !travel&&(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))},pick,consumirE(){pressed=null},guardarDistribucion:save,suspender,seleccionar,ajustes,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
 }

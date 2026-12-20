@@ -8,6 +8,7 @@ const angulo=Math.atan2(cima-e,mitad),tramo=Math.hypot(cima-e,mitad)
 const vidrio=transmision=>{
  const m=glass.clone()
  m.uniforms.day=glass.uniforms.day
+ m.uniforms.lluvia=glass.uniforms.lluvia;m.uniforms.tiempo=glass.uniforms.tiempo
  // El vidrio antiguo dispersa más luz y refleja una película cálida.
  m.fragmentShader=m.fragmentShader.replace('gl_FragColor=vec4(tint,.034+.19*f+edge*(.025+dust*.105)+shine);',
   'gl_FragColor=vec4(mix(tint,vec3(.76,.72,.51),'+((.86-transmision)*1.55).toFixed(3)+'),'+(.024+(.86-transmision)*.32).toFixed(3)+'+.19*f+edge*(.025+dust*.105)+shine);')

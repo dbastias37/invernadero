@@ -1,4 +1,5 @@
-import {T,group,cyl,box,ball,ring,tube,beam,batch,green,ivory,copper,clay,pine,iron,sign,writing,wood} from '../art.js'
+import {nutriente,pulverizador,sonda,horquilla} from './envases.js'
+import {T,group,cyl,box,ball,ring,tube,beam,batch,green,ivory,copper,clay,pine,iron,sign,writing,wood,standard} from '../art.js'
 import {mano20} from '../qx/manos.js'
 import {power} from '../grip.js'
 
@@ -11,51 +12,26 @@ export const herramientas=[
 export const frasco=k=>['N','P','K','micro'].includes(k)
 export const rociador=k=>['acaros','pulgon','oidio'].includes(k)
 function pieza(g,k,c){
- if(frasco(k)){
-  cyl(g,c,0,-.017,0,.047,.126,.047)
-  cyl(g,ivory,0,-.009,0,.0475,.072)
-  cyl(g,c,0,.065,0,.025,.04,.047)
-  cyl(g,iron,0,.088,0,.026,.012)
-  cyl(g,c,0,.105,0,.022,.023)
-  ring(g,ivory,0,-.074,0,.045,.003)
-  sign(g,0,-.006,.048,.064,.041,0,writing(k==='micro'?'µ':k,'#173238','bold Arial'))
- }else if(k==='horquilla'){
-  cyl(g,c,0,-.015,0,.02,.14,.021)
-  ring(g,copper,0,.044,0,.02,.004)
-  cyl(g,gris,0,.08,0,.007,.06)
-  box(g,iron,0,.11,0,.09,.018,.018,.004)
-  for(const x of [-.037,0,.037])tube(g,gris,[[x,.11,0],[x,.148,0],[x,.183,-.018]],.006,6)
- }else if(k==='sonda'){
-  box(g,c,0,.067,0,.101,.128,.044,.016)
-  box(g,iron,0,.086,.023,.08,.055,.009,.004)
-  box(g,0xc0eca6,0,.086,.028,.069,.044,.004)
-  for(let i=-2;i<=2;i++)box(g,green,.011*i,.08+i*.002,.031,.006,.018+i*.004,.002)
-  for(const x of [-.023,.023]){
-   cyl(g,gris,x,-.042,0,.005,.16)
-   cyl(g,copper,x,-.125,0,.005,.012,.001)
-  }
-  cyl(g,ivory,0,.04,.024,.012,.006).rotation.x=Math.PI/2
- }else if(k==='aro'){
+ if(frasco(k))return nutriente(g,k,c)
+ if(rociador(k))return pulverizador(g,k,c)
+ if(k==='horquilla')return horquilla(g)
+ if(k==='sonda')return sonda(g,c)
+ if(k==='aro'){
   for(const y of [-.068,.068])ring(g,c,0,y,0,.105,.008)
   for(let i=0;i<6;i++)cyl(g,i%2?ivory:ocre,.105*Math.sin(i*Math.PI/3),0,.105*Math.cos(i*Math.PI/3),.004,.139)
   box(g,ocre,0,0,.108,.075,.052,.006,.002)
-  sign(g,0,0,.113,.067,.042,0,writing('II','#513319','bold Arial'))
- }else if(rociador(k)){
-  cyl(g,c,0,-.061,0,.044,.112,.052)
-  cyl(g,ivory,0,-.057,0,.05,.055,.052)
-  cyl(g,c,0,.013,0,.021,.036,.044)
-  cyl(g,c,0,.049,0,.021,.04)
-  box(g,ivory,0,.085,-.019,.048,.043,.12,.009)
-  box(g,c,0,.089,-.086,.033,.029,.035,.003)
-  box(g,iron,0,.052,-.054,.016,.063,.014,.005).rotation.x=.43
-  sign(g,0,-.054,.053,.072,.034,0,writing(k==='oidio'?'F-3':k==='pulgon'?'I-1':'A-2','#311d34','bold Arial'))
+  sign(g,0,0,.113,.067,.042,0,writing('AISLAR','#513319','bold Arial'))
+  for(const y of [-.045,.045])ring(g,ivory,0,y,0,.105,.0028)
+  for(const x of [-.03,.03])for(const y of [-.019,.019])ball(g,iron,x,y,.112,.0025)
  }
 }
 
 function tagete(g){
- cyl(g,clay,0,.058,0,.096,.116,.076)
+ cyl(g,clay,0,.058,0,.096,.116,.076,32)
+ ring(g,0xe29a62,0,.092,0,.093,.003)
+ ring(g,0x9c4a33,0,.011,0,.078,.004)
  ring(g,clay,0,.113,0,.094,.008)
- cyl(g,0x56402a,0,.114,0,.092,.004)
+ cyl(g,0x56402a,0,.119,0,.092,.004,.092,32)
  for(let i=0;i<7;i++){
   const b=group(g,0,.115,0)
   b.rotation.y=i*2.4
@@ -76,6 +52,7 @@ function tagete(g){
 export function enMano(k){
  const g=new T.Group(),obj=group(g)
  const c=herramientas.find(h=>h[0]===k)?.[2]
+ let movil
  if(k==='rescate'){
   obj.scale.setScalar(.77)
   obj.position.y=-.065
@@ -83,11 +60,38 @@ export function enMano(k){
  }else{
   if(k==='aro')obj.position.z=-.105
   if(k==='sonda')obj.position.y=.024
+  if(rociador(k))obj.position.y=-.032
+  if(frasco(k))obj.position.y=.031
   pieza(obj,k,c)
+  if(frasco(k)||rociador(k)){
+   movil=obj.getObjectByName(frasco(k)?'Tapa abatible':'Palanca de tratamiento')
+   obj.attach(movil)
+   movil.removeFromParent()
+   batch(movil)
+  }
   batch(obj)
+  if(movil)obj.add(movil)
  }
  const mano=mano20({largo:.335})
- mano.update(power(k==='rescate'?5.6:frasco(k)?4.5:k==='aro'?1:2))
+ const agarre=k==='rescate'?5.6:frasco(k)?4.8:k==='aro'?1:2
+ mano.update(power(agarre,rociador(k)?0:null))
+ if(frasco(k)){
+  const gota=ball(g,c,0,0,0,.006,.009,.006,8)
+  gota.visible=false
+  g.aplicar=(fase,u)=>{
+   movil.rotation.x=-2.44*Math.min(1,fase*1.7)
+   gota.visible=fase>.77
+   gota.position.set(0,.148+(u*4%1)*.094,-.014)
+  }
+ }else if(rociador(k)){
+  let anterior=-1
+  g.aplicar=fase=>{
+   if(fase===anterior)return
+   anterior=fase
+   movil.rotation.x=-.38*fase
+   mano.update(power(agarre,fase))
+  }
+ }
  g.add(mano.root)
  g.position.set(.18,-.15,-.45)
  g.rotation.set(-.18,-.37,-.12,'YXZ')
@@ -102,12 +106,20 @@ export function repuesto(k){
 }
 export function montar(scene){
  const raiz=group(scene),fijo=group(raiz),madera=wood(0xd3a770)
+ const metal=standard(0xe5b568,{metalness:.29,roughness:.36}),oscuro=0x163c36
+ const nogal=wood(0x996045),verde=0x427563
+ const remache=(x,y,z,r=.006)=>cyl(fijo,metal,x,y,z,r,.006,r,12).rotation.x=Math.PI/2
  raiz.name='Carro de cuidados'
  for(const x of [-.527,.527])for(const z of [-.317,.317]){
   const rueda=group(fijo,x,.067,z)
   cyl(rueda,iron,0,0,0,.065,.046).rotation.z=Math.PI/2
   cyl(rueda,gris,0,0,0,.036,.053).rotation.z=Math.PI/2
+  for(const s of [-1,1]){
+   box(rueda,verde,s*.029,.041,0,.008,.101,.045,.003)
+   cyl(rueda,metal,s*.035,0,0,.013,.007).rotation.z=Math.PI/2
+  }
   box(fijo,pine,x,.429,z,.044,.667,.044,.009)
+  for(const y of [.195,.288,.586])box(fijo,metal,x,y,z,.052,.018,.052,.003)
   cyl(fijo,copper,x,.15,z,.031,.056)
  }
  box(fijo,green,0,.233,0,1.161,.046,.744,.012)
@@ -115,52 +127,120 @@ export function montar(scene){
  for(const s of [-1,1]){
   box(fijo,0x478979,s*.254,.39,.062,.447,.244,.45,.014)
   box(fijo,green,s*.254,.504,.062,.461,.028,.46,.011)
-  box(fijo,copper,s*.254,.434,.291,.126,.035,.022,.006)
+  const x=s*.254
+  box(fijo,verde,x,.383,.292,.414,.189,.015,.012)
+  for(let i=0;i<7;i++)box(fijo,0x4d8571,x+(i-3)*.056,.379,.301,.051,.14,.008,.004)
+  for(const a of [-1,1])remache(x+a*.072,.422,.308,.014)
+  tube(fijo,metal,[[x-.072,.422,.301],[x-.065,.422,.334],[x,.416,.34],[x+.065,.422,.334],[x+.072,.422,.301]],.008,14)
+  box(fijo,metal,x,.349,.31,.213,.056,.009,.004)
+  box(fijo,ivory,x,.349,.315,.2,.043,.004)
+  sign(fijo,x,.349,.318,.18,.033,0,writing(s<0?'NUTRICIÓN':'SANIDAD','#245447','bold Arial'))
  }
  box(fijo,madera,0,.688,0,1.2,.058,.796,.014)
  box(fijo,green,0,.641,.354,1.163,.075,.046,.009)
+ box(fijo,nogal,0,.667,.393,1.192,.032,.015,.004)
+ box(fijo,metal,0,.626,.379,1.14,.005,.005)
+ // Respaldo de listones con una cornisa de madera y placa esmaltada.
+ for(let i=0;i<13;i++){
+  const x=(i-6)*.081
+  box(fijo,i%2?0x58917a:0x528873,x,1.186,-.386,.079,.93,.018,.003)
+ }
+ for(const x of [-.536,.536]){
+  box(fijo,nogal,x,1.183,-.371,.046,.935,.054,.006)
+  for(const y of [1.576,1.337,1.116,.839])remache(x,y,-.343,.008)
+  tube(fijo,metal,[[x,1.195,-.281],[x,1.084,-.254],[x,1.02,-.151],[x,.932,-.062]],.008,10)
+ }
+ box(fijo,nogal,0,1.662,-.357,1.148,.035,.094,.008)
+ box(fijo,oscuro,0,1.576,-.36,1.026,.133,.046,.016)
+ for(const y of [1.522,1.63])box(fijo,metal,0,y,-.336,1,.004,.004)
+ sign(fijo,0,1.576,-.334,.726,.099,0,writing('Cuidado de plantas','#ffe8b5','bold Georgia'))
+ for(const s of [-1,1]){
+  const x=s*.428
+  box(fijo,ivory,x,1.576,-.333,.068,.02,.005,.002)
+  box(fijo,ivory,x,1.576,-.333,.02,.068,.005,.002)
+  remache(s*.483,1.576,-.334)
+ }
 
  for(const x of [-.53,.53]){
-  box(fijo,green,x,.988,-.283,.042,.566,.069,.008)
-  box(fijo,pine,x,.83,-.041,.042,.259,.051,.007)
+  box(fijo,green,x,.958,-.283,.042,.506,.069,.008)
+  box(fijo,pine,x,.807,-.041,.042,.202,.051,.007)
  }
  for(const [y,z] of [[.903,-.04],[1.207,-.27]]){
   box(fijo,madera,0,y,z,1.15,.038,.226,.009)
-  box(fijo,pine,0,y-.017,z+.113,1.149,.082,.02,.005)
+  box(fijo,green,0,y-.017,z+.113,1.149,.082,.02,.005)
+  for(const a of [-1,1]){
+   box(fijo,metal,0,y-.017+a*.034,z+.124,1.139,.004,.004)
+   remache(a*.558,y-.017,z+.124)
+  }
  }
  const zonas=[],objetos={}
  for(const [i,[k,nombre,c]] of herramientas.entries()){
   const superior=i<5,x=(i%5-2)*.219,y=superior?1.226:.922,z=superior?-.27:-.04
   const g=group(raiz,x,y+(k==='sonda'?.131:k==='aro'?.076:rociador(k)?.117:.08),z)
-  objetos[k]=g
+  g.name=nombre;objetos[k]=g
+  if(rociador(k))g.rotation.y=-.52
   pieza(g,k,c);batch(g)
-  box(fijo,c,x-.097,y-.035,z+.126,.012,.056,.007)
-  sign(fijo,x+.003,y-.035,z+.124,.17,.05,0,writing(nombre,'#fff4d9','bold Arial'))
+  if(frasco(k)||rociador(k)){
+   cyl(fijo,oscuro,x,y-.001,z,.064,.004)
+   ring(fijo,metal,x,y+.002,z,.061,.0026,24)
+  }else if(k==='horquilla'||k==='sonda'){
+   // Soportes de la herramienta vertical y los electrodos.
+   for(const dx of (k==='sonda'?[-.023,.023]:[0])){
+    const r=k==='sonda'?.013:.026
+    cyl(fijo,green,x+dx,y+.009,z,r,.018,r+.004)
+    ring(fijo,metal,x+dx,y+.018,z,r,.002,16)
+   }
+  }
+  box(fijo,c,x-.097,y-.017,z+.126,.009,.046,.007)
+  sign(fijo,x+.003,y-.024,z+.126,.17,.05,0,writing(nombre,'#fff4d9','bold Arial'))
   zonas.push({k,x,y:y+.075,z:z+.054,w:.107,h:.128})
  }
  for(const [x,k,label] of [[-.343,'rescate','Rescate'],[0,'aislado','Observación'],[.336,'pileta','Enjuague']]){
   zonas.push({k,x,y:.82,z:.272,w:.164,h:.133})
-  box(fijo,green,x,.707,.399,.307,.068,.019,.006)
+  box(fijo,green,x,.707,.399,.314,.068,.019,.006)
+  for(const s of [-1,1])remache(x+s*.145,.707,.41,.004)
   sign(fijo,x,.707,.41,.259,.053,0,writing(label,'#fff4d9','bold Arial'))
  }
  // Bandeja de observación separada y pileta para lavar sólo el rociador.
  for(const x of [-.343,0]){
-  box(fijo,0x7c966f,x,.727,.235,.301,.02,.293,.014)
+  box(fijo,x?0x708957:0x62897d,x,.727,.235,.301,.02,.293,.009)
+  for(let j=-5;j<=5;j++)box(fijo,x?0x9aac75:0x91b49c,x+j*.023,.737,.235,.012,.005,.237,.002)
+  for(let j=-2;j<=2;j++)cyl(fijo,oscuro,x+j*.031,.738,.365,.006,.004,.006,10)
   for(const s of [-1,1]){
    box(fijo,ivory,x+s*.149,.739,.235,.012,.032,.299,.003)
    box(fijo,ivory,x,.739,.235+s*.148,.299,.032,.012,.003)
   }
  }
- box(fijo,azul,.343,.77,.237,.296,.101,.271,.017)
- box(fijo,agua,.343,.823,.237,.262,.008,.23,.003)
- tube(fijo,gris,[[.455,.804,.14],[.455,.964,.14],[.416,.982,.185],[.37,.963,.222],[.37,.931,.222]],.009)
+ // Lavamanos con profundidad, borde esmaltado y rebalse.
+ const aguaClara=standard(0x65c3cd,{roughness:.19,transparent:true,opacity:.66,depthWrite:false})
+ box(fijo,azul,.343,.739,.237,.296,.042,.271,.013)
+ box(fijo,0x70aaa9,.343,.76,.237,.276,.01,.251)
+ for(const s of [-1,1]){
+  for(const [color,alto,h] of [[azul,.787,.067],[ivory,.823,.012]]){
+   box(fijo,color,.343+s*.139,alto,.237,.019,h,.269,.005)
+   box(fijo,color,.343,alto,.237+s*.126,.268,h,.019,.005)
+  }
+ }
+ cyl(fijo,iron,.34,.767,.236,.03,.003)
+ ring(fijo,gris,.34,.769,.236,.03,.004)
+ for(let i=-2;i<=2;i++)box(fijo,gris,.34,.77,.236+i*.009,.05,.002,.003)
+ box(fijo,aguaClara,.343,.801,.237,.26,.002,.234)
+ for(const r of [.026,.043])ring(fijo,0x98d7cf,.356,.802,.232,r,.001,24)
+ cyl(fijo,metal,.45,.837,.111,.019,.047)
+ tube(fijo,metal,[[.45,.829,.111],[.45,.928,.111],[.427,.949,.132],[.36,.935,.212],[.356,.896,.232]],.011)
+ cyl(fijo,metal,.356,.89,.232,.016,.029)
+ ring(fijo,iron,.356,.88,.232,.016,.002)
+ cyl(fijo,metal,.45,.878,.111,.016,.025)
+ box(fijo,azul,.431,.878,.111,.075,.013,.016,.004)
  batch(fijo)
+ const chorro=cyl(raiz,aguaClara,.356,.837,.232,.005,.075,.006,10)
+ chorro.visible=false
  const planta=tagete(group(raiz,-.343,.74,.239))
  const manchas=group(raiz,-.343,.945,.239),barrera=group(raiz,-.343,.923,.24)
  for(let i=0;i<10;i++)ball(manchas,0xeee4d7,.079*Math.cos(i*2.4),.013*(i%4),.079*Math.sin(i*2.4),.014,.009,.011)
  batch(manchas);pieza(barrera,'aro',ocre);batch(barrera)
  barrera.scale.set(1.32,2.18,1.32)
- return {raiz,objetos,zonas,planta,manchas,barrera}
+ return {raiz,objetos,zonas,planta,manchas,barrera,chorro}
 }
 
 export function maquina(scene){

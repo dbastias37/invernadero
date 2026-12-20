@@ -98,6 +98,14 @@ try{
    const inclinacion=p.pitch,rumbo=p.yaw
    for(const o of objects.values()){
     if(o.kind!=='small')continue
+    // En recorrido libre las bandejas de feria están reservadas hasta el despacho.
+    // El agarre con carga se comprueba en tests/feria/navegador.js.
+    if(o.type==='cosechera'){
+     check(!o.node.visible&&!o.caja&&!o.shade,'bandeja sin entregar '+o.id)
+     continue
+    }
+    // Las macetas de ampliación reservan su lugar hasta recibir el pedido.
+    o.materializar?.()
     c.begin(o);c.update();c.arms.scene.updateMatrixWorld(true)
     const active=c.arms.hands.filter(h=>h.root.visible)
     check(active.length===(['martillo','pala','regadera','balde','aspersor'].includes(o.type)?1:2),'agarre '+o.id)

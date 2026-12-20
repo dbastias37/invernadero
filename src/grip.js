@@ -82,6 +82,7 @@ const handling={
  martillo:{right:.152,reach:.469,up:-.127,angle:.58},
  aspersor:{right:.115,reach:.417,up:-.188,angle:2.54},
  plato:{reach:.493,up:-.188,angle:0},
+ cosechera:{reach:.47,up:-.259,angle:0},
  bandeja:{reach:.53,up:-.204,angle:0},
  notebook:{reach:.555,up:-.183,angle:0},
  saco:{reach:.585,up:-.205,angle:0},
@@ -229,7 +230,9 @@ export function handsLayer(){
    if(type==='pala')attach(1,envolver(1,true),-.072,.032,0,yaw(-pi/2))
    else attach(1,power(o.mango.r*100),o.mango.x,o.mango.y,0,punoMartillo)
   }else for(const side of [-1,1]){
-   if(type==='plato'||type==='notebook'||type==='bandeja'){
+   if(type==='cosechera'){
+    attach(side,under(.022,.24),side*(o.w/2-.004),o.h-.021,.011)
+   }else if(type==='plato'||type==='notebook'||type==='bandeja'){
     const tray=type==='bandeja'
     attach(side,under(tray?.016:o.h,tray?.5:0),side*(o.w/2-.003),tray?.079:0,type==='plato'?-.006:o.d*.18)
    }else if(type==='trenza'||type==='patio'){
@@ -272,12 +275,12 @@ export function handsLayer(){
   eye.rotation.x=study?0:pitch+Math.min(.21,Math.max(-pitch,0)*.86)*copa*(1-T.MathUtils.smoothstep(-pitch,.52,1.22))
   // El vaivén de la marcha afecta por igual a toda la figura, sin deformar la mano.
   eye.position.y=-bob
-  eye.position.z=study||altura<=o.h?0:.037+.104*copa
+  eye.position.z=!study&&o.type==='cosechera'?.18:study||altura<=o.h?0:.037+.104*copa
   // Un formato estrecho necesita más campo para las dos asas y menos
   // desplazamiento lateral. El horizonte y el punto de apoyo no cambian.
   const ancho=T.MathUtils.smoothstep(aspect,.72,1.52)
   const margen=study?1:Math.max(1,1.23/aspect)
-  eye.fov=study?64:2*Math.atan(Math.tan((34+13*copa)*pi/180)*margen)*180/pi
+  eye.fov=study?64:o.type==='cosechera'?2*Math.atan(Math.tan(.725)*Math.max(1,1.59/aspect))*180/pi:2*Math.atan(Math.tan((34+13*copa)*pi/180)*margen)*180/pi
   const mirarAbajo=study?0:T.MathUtils.smoothstep(-pitch,.025,1.14)
   const alSuelo=study?0:T.MathUtils.smoothstep(-pitch,.64,1.53)
   const lateral=(profile?.right??.128*copa)*(.86+.14*ancho)
@@ -290,7 +293,7 @@ export function handsLayer(){
    (study?0:(profile?.up??-.186)-.081*copa)-mirarAbajo*.207-alSuelo*.103,
    -alcance+mirarAbajo*.072+alSuelo*Math.max(0,alcance*.66-.19))
   mangas()
-  eye.setViewOffset(aspect,1,0,-.24*(1-1/margen)-.068*copa*(study?0:1-T.MathUtils.smoothstep(-pitch,.18,.68)),aspect,1)
+  eye.setViewOffset(aspect,1,0,(!study&&o.type==='cosechera'?-.185-.248*mirarAbajo:0)-.24*(1-1/margen)-.068*copa*(study?0:1-T.MathUtils.smoothstep(-pitch,.18,.68)),aspect,1)
  }
  return {scene,eye,grip,spin,update,hands,reset(){last=null}}
 }

@@ -1,4 +1,6 @@
-import {macetas,presupuesto} from '../bancales/catalogo.js'
+import {ofertasFeria} from '../feria/catalogo.js'
+import {macetas,maxBancales} from '../bancales/catalogo.js'
+import {BANCAL,cotizacion,valido} from '../bancales/planos.js'
 import {equipos as instalaciones} from '../expansion/tienda.js'
 import {equipos as cosecha} from '../cosechas/tienda.js'
 
@@ -26,25 +28,26 @@ export function listado(e){
   const id='maceta.'+p.id
   opciones.push({id,nombre:p.nombre+' · '+tam,precio:p.precio,categoria:'Maceteros',modelo:'macetero.'+p.tipo+'.'+ml+'ml',
    detalle:p.tipo==='trenza'?'Funda decorativa para una maceta':p.tipo==='pliegue'&&p.ml===1500?'Para dos rosetas compatibles':'Altura '+Math.round(100*p.h)+' cm · Drenaje inferior',
-   donde:'Mesa de macetas del invernadero',unico:true,bloqueada:!!c[id]||p.tipo==='cacao'&&pendiente(e,juego),razon:'Sin más espacio para este tamaño.'})
+   donde:'Al fondo del invernadero, junto al vidrio',unico:true,bloqueada:!!c[id]||p.tipo==='cacao'&&pendiente(e,juego),razon:'Sin más espacio para este tamaño.'})
  }
  opciones.push({id:juego,nombre:'Cacao · Juego de 9',precio:9990,categoria:'Maceteros',modelo:'macetero.cacao.9u',unico:true,
   bloqueada:macetas.some(p=>p.tipo==='cacao'&&(c['maceta.'+p.id]||pendiente(e,'maceta.'+p.id))),razon:'Ya tienes macetas de esta serie.',
-  donde:'Mesa de macetas del invernadero',detalle:'Nueve recipientes de un litro'})
+  donde:'Al fondo del invernadero, junto al vidrio',detalle:'Nueve recipientes de un litro'})
  opciones.push({id:'compostera',nombre:'Compostera de madera',precio:42990,categoria:'Equipos',unico:true,detalle:'Restos vegetales y hojas secas · 3 L por tanda',donde:'Junto al basurero en el fondo'})
  const b=e.mundo?.trazado
- if(b&&!b.entregado){
+ if(valido(b,BANCAL)&&!b.entregado&&!e.vivero.kitPagado){
   const m=e.vivero.medio
-  const kit=presupuesto(e.vivero,b,!m?.martillo&&!m?.kit&&!c.kit)
+  const kit=cotizacion(e,BANCAL,b)
   if(kit)opciones.unshift({id:'bancal.medida',nombre:'Bancal a medida · '+b.w+' × '+b.d,categoria:'Obras',precio:kit.total,
-   unico:true,detalle:kit.n+' celdas · '+kit.sacos+' sacos de mezcla · Fijaciones',donde:'Trazado del invernadero',modelo:'kit.cajon.'+Math.min(b.w,b.d)+'x'+Math.max(b.w,b.d)})
+   unico:true,bloqueada:!kit.amplia&&m?.bancales?.length>=maxBancales,razon:'No quedan espacios para bancales nuevos.',
+   detalle:kit.n+' celdas · '+kit.sacos+' sacos de mezcla · Fijaciones',donde:'Trazado del invernadero',modelo:'kit.cajon.'+Math.min(b.w,b.d)+'x'+Math.max(b.w,b.d)})
  }
- const resultado=[...opciones,...instalaciones(e),...cosecha(e)]
+ const resultado=[...opciones,...instalaciones(e),...cosecha(e),...ofertasFeria(e)]
  return resultado.map(p=>{
   const otroTecho=p.id.startsWith('techo.')&&e.envios?.some(q=>!q.recibido&&q.items.some(t=>t.id.startsWith('techo.')&&t.id.split('.').at(-1)===p.id.split('.').at(-1)))
   const viaja=otroTecho||pendiente(e,p.id),tiene=p.unico&&!!c[p.id]
   const razon=viaja?'Pedido en camino':tiene?'Instalado en esta sucursal':p.bloqueada?p.motivo||p.razon||'Pendiente de requisitos':''
-  return {...p,maximo:1,categoria:p.categoria||'Equipos',bloqueada:!!razon,razon,plazo:plazo(p)/60+' min',extra:true}
+  return {...p,maximo:p.maximo||1,categoria:p.categoria||'Equipos',bloqueada:!!razon,razon,plazo:plazo(p)/60+' min',extra:true}
  })
 }
 export const ofertas=ctx=>listado(ctx.juego.leer())

@@ -10,7 +10,7 @@ import {papelRaiz} from './papelRaiz.js'
 export function nuevaPlanta(e,f){
  const {modo='ciclo',variante=0,semillaVisual:key=7481,estres=0,corte=true,lod=0}=f,j=e.j,extraer=modo==='extraccion',producto=modo==='producto'
  const t=extraer||producto?7:f.pose,all=j>=9&&j<12,hipo=j===17||j===18,leg=j>=16
- const g=new T.Group(),madre=new T.Group(),porcion=new T.Group(),m=new Malla(lod),parte=new Malla(lod)
+ const g=new T.Group(),madre=new T.Group(),porcion=new T.Group(),m=new Malla(lod,f.detalle),parte=new Malla(lod,f.detalle)
  const r=k=>azar(key+j*199,k),id=e.clave+'-'+e.id+'-'+variante+'-'+key
  g.name=id;madre.name='planta.'+id;porcion.name='cosecha.'+id
  const alza=curva(t,.86,2.13),arco=sin(alza*PI),h=alza*(all?0:leg?.051:j>=12?.034:.012)

@@ -13,7 +13,7 @@ export function crearRaiz(e,f){
  if(e.j!==undefined)return nuevaPlanta(e,f)
  const {pose:t,variante=0,semillaVisual:key=7481,modo='ciclo',estres=0,corte=true,lod=0}=f
  let avanzar=null
- const g=new T.Group(),tejido=new T.Group(),m=new Malla(lod),r=k=>azar(key,k),{l,r:R,alto}=perfil(e,variante)
+ const g=new T.Group(),tejido=new T.Group(),m=new Malla(lod,f.detalle),r=k=>azar(key,k),{l,r:R,alto}=perfil(e,variante)
  const id=e.clave+'-'+e.id+'-'+variante+'-'+key
  g.name=id;tejido.name='individuo.'+id;g.add(tejido)
  const origen=v(0,alto*curva(t,3.2,7),0)

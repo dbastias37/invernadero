@@ -1,0 +1,27 @@
+import {requisitos,clp} from '../barrio/jornada.js'
+import {vecino} from '../barrio/retratos.js'
+import {fichaMercado} from './fichas.js'
+
+// Derivar el contenido del turno actual. No mantener otra cola de pedidos.
+export function pendientes(e){
+ const s=e.mercado,lista=[]
+ function pedido(q,estado){
+  lista.push([vecino(q.npc).nombre,requisitos(q),q.n,estado,q.anticipo?'Abono '+clp(q.anticipo):''])
+ }
+ if(s?.actual&&!s.fin&&(s.actual.retiro||e.cliente||s.acuerdo))
+  pedido(s.actual,s.acuerdo?'Por cobrar':s.actual.retiro?'Retiro':'En tienda')
+ for(const q of s?.retiros||[])pedido(q,'Retiro hoy')
+ for(const q of s?.encargos||[])pedido(q,'Agendado')
+ for(const p of e.pedidos||[])lista.push([p.cliente||'Vitrina',fichaMercado(p.especie)?.nombre||p.especie,1,p.fase,''])
+ for(const p of e.vivero?.cosecha||[])if(p.feria)
+  lista.push(['Rosa · Feria',p.nombre,1,p.feria.acordado?'Por cobrar':'Oferta',clp(p.feria.oferta)])
+ for(const q of e.envios||[])if(!q.recibido){
+  const min=Math.ceil((q.llega-e.tiempo)/60)
+  for(const item of q.items)lista.push(['Rama y Clavo',item.nombre,1,min>0?'En camino':'En muelle',min>0?min+' min':'Retirar caja'])
+ }
+ return lista
+}
+export function posicionPizarra({y,z}={}){
+ const limitar=(n,a,b,base)=>Number.isFinite(n)?Math.max(a,Math.min(b,n)):base
+ return {y:limitar(y,1.08,1.72,1.62),z:limitar(z,1.08,8.52,3.6)}
+}

@@ -65,13 +65,13 @@
 #tablero .estado{left:1.65vw;top:2.9vh;display:flex;gap:.67em;align-items:center}
 #tablero .estado svg{width:1.9em;height:1.9em}
 #tablero .estado span{display:block;line-height:1.09;font-size:1.12em}
-#tablero .estado small{display:block;font:normal .62em/1.45 Georgia,serif;letter-spacing:.05em;color:var(--oro);max-width:32ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tablero .estado small{display:block;font:normal .62em/1.45 Georgia,JardinHoja,serif;letter-spacing:.05em;color:var(--oro);max-width:32ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tablero .saldo{right:1.65vw;top:2.9vh;border-radius:1.4em .28em .28em 1.4em;display:flex;align-items:center;gap:.6em}
 #tablero .saldo span{font-size:1.24em;line-height:1.25}
 #tablero .atajos{position:absolute;bottom:3vh;left:50%;transform:translateX(-50%);display:flex;white-space:nowrap;align-items:center;justify-content:center;gap:1.12em;padding:.42em 1.28em;border-radius:2em;max-width:93vw;flex-wrap:wrap;width:max-content;row-gap:.48em;box-sizing:border-box}
 #tablero button{display:flex;align-items:center;gap:.3em;pointer-events:auto;text-shadow:inherit;font-size:.95em}
 #tablero button:focus-visible,#tablero button:hover{color:var(--oro);text-decoration:underline}
-#tablero kbd{display:inline-block;font:600 .63em/1 Arial,sans-serif;padding:.24em .31em;border:1px solid #fff2bb9c;border-radius:.27em;min-width:1em;text-align:center;color:#fff0bf;background:#fff6dc15}
+#tablero kbd{display:inline-block;font:600 .63em/1 Arial,JardinHoja,sans-serif;padding:.24em .31em;border:1px solid #fff2bb9c;border-radius:.27em;min-width:1em;text-align:center;color:#fff0bf;background:#fff6dc15}
 #tablero .mira{position:absolute;left:50%;top:50%;border-radius:50%;background:#fff7db;box-shadow:0 0 .2em 1px #112b20aa;width:.23em;height:.23em;transform:translate(-50%,-50%)}
 #tablero .meta{position:absolute;bottom:max(13vh,4.7em);left:50%;transform:translateX(-50%);color:#fff9e3;display:flex;gap:.6em;align-items:center;justify-content:center;width:max-content;max-width:88vw;background:linear-gradient(90deg,transparent,#0e2821ad 12%,#0c271ead 88%,transparent);padding:.36em 2.1em;font-size:1.1em;text-align:center}
 #tablero .meta button{color:#ffe399}
@@ -89,17 +89,17 @@ body>output{bottom:16%!important;z-index:6;font-family:JardinHoja,Georgia,serif!
 #tablero .dialogo b{display:block;color:#886334;font:normal 1.15em/1.25 RomanceHoja,Georgia,serif;margin-bottom:.15em}
 #tablero .dialogo.izquierda{left:5vw;right:auto;border-radius:1.4em 1.4em .15em 1.4em}
 @media(max-width:740px),(max-aspect-ratio:5/4){#tablero .dialogo{font-size:.84em;max-width:38vw;padding:.6em .9em;right:2vw}#tablero .dialogo.izquierda{left:2vw}#tablero .atajos svg{display:none}#tablero .meta{bottom:max(18vh,5.8em)}}
-#tablero .saldo small{display:block;text-align:right;font:normal .62em/1.3 Georgia,serif;color:#efcf8b}
-#tablero .tarea{position:absolute;left:1.65vw;top:calc(3vh + 4.3em);box-sizing:border-box;display:flex;align-items:flex-start;gap:.65em;max-width:min(26em,35vw);background:linear-gradient(105deg,#10362fe8,#15342eae);border-left:2px solid #dcb970;font:500 .82em/1.4 Arial,sans-serif;border-radius:0 .8em .8em 0;padding:.64em .9em;color:#fffae6;text-shadow:0 1px 2px #162520}
+#tablero .saldo small{display:block;text-align:right;font:normal .62em/1.3 Georgia,JardinHoja,serif;color:#efcf8b}
+#tablero .tarea{position:absolute;left:1.65vw;top:calc(3vh + 4.3em);box-sizing:border-box;display:flex;align-items:flex-start;gap:.65em;max-width:min(26em,35vw);background:linear-gradient(105deg,#10362fe8,#15342eae);border-left:2px solid #dcb970;font:500 .82em/1.4 Arial,JardinHoja,sans-serif;border-radius:0 .8em .8em 0;padding:.64em .9em;color:#fffae6;text-shadow:0 1px 2px #162520}
 #tablero .tarea svg{margin-top:.1em}
-#tablero.campana .meta{bottom:8.2vh;max-width:76vw;background:#0e302bea;border-radius:.45em;border:1px solid #c8ab7066;text-wrap:pretty;padding:.55em 1.15em;font:500 .91em/1.28 Arial,sans-serif}
-#tablero.campana .atajos{bottom:2.3vh;color:#fff4d4;font:500 .66em Arial,sans-serif;gap:.6em;padding:.3em 1em;background:#142b24a3;box-shadow:none;border:none;border-radius:.4em}
+#tablero.campana .meta{bottom:8.2vh;max-width:76vw;background:#0e302bea;border-radius:.45em;border:1px solid #c8ab7066;text-wrap:pretty;padding:.55em 1.15em;font:500 .91em/1.28 Arial,JardinHoja,sans-serif}
+#tablero.campana .atajos{bottom:2.3vh;color:#fff4d4;font:500 .66em Arial,JardinHoja,sans-serif;gap:.6em;padding:.3em 1em;background:#142b24a3;box-shadow:none;border:none;border-radius:.4em}
 #tablero.campana .atajos kbd{font-size:.9em}
 #tablero .medida{position:absolute;left:50%;top:55%;width:min(22vw,235px);height:7px;transform:translateX(-50%);border-radius:8px;background:#0b342cda;overflow:hidden;border:1px solid #fff7d3a1}
 #tablero .medida i{height:100%;display:block;background:#fadb86}
-#tablero .guia{position:absolute;max-width:min(36vw,430px);max-height:80vh;top:50%;left:2.3vw;transform:translateY(-50%);background:#fff7df;color:#173d31;box-shadow:0 12px 48px #0b241f60;border-radius:.2em 1.5em 1.5em .2em;padding:1.3em 1.7em;border-left:.45em solid #a16b44;text-shadow:none;font:normal clamp(12px,min(1.18vw,2.2vh),22px)/1.35 Georgia,serif}
+#tablero .guia{position:absolute;max-width:min(36vw,430px);max-height:92vh;top:50%;left:2.3vw;transform:translateY(-50%);background:#fff7df;color:#173d31;box-shadow:0 12px 48px #0b241f60;border-radius:.2em 1.5em 1.5em .2em;padding:1.3em 1.7em;border-left:.45em solid #a16b44;text-shadow:none;font:normal clamp(10px,min(1.12vw,2.06vh),17px)/1.31 Georgia,JardinHoja,serif}
 #tablero .guia h3{font:normal 2em RomanceHoja,Georgia;margin:0 0 .42em}
-#tablero .guia p{margin:.5em 0 .85em}
+#tablero .guia p{margin:.4em 0 .65em}
 #tablero .guia b,#tablero .guia small{color:#874e29}
 #aviso{width:max-content;max-width:63vw;box-sizing:border-box;text-wrap:balance;top:4vh;font-size:clamp(14px,2.38vh,30px);padding:.5em 2em}
 @media(max-width:800px){#tablero .tarea{max-width:44vw;font-size:.74em;top:13vh}#aviso{top:21vh}#tablero .guia{max-width:65vw}}
@@ -111,3 +111,28 @@ body>output{bottom:16%!important;z-index:6;font-family:JardinHoja,Georgia,serif!
 #tablero .plano li::marker{font:bold .88em Arial;color:#965030}
 #tablero:has(.guia:not([hidden])) :is(.tarea,.meta,.medida,.mira){visibility:hidden}
 @media(max-height:620px){#tablero .guia{font-size:clamp(10px,2.17vh,13px);line-height:1.26}}
+
+/* Reservar el margen central entre el parte meteorológico y la caja. */
+@media(min-width:901px){
+ #tablero .estado{max-width:30vw;box-sizing:border-box}
+ #tablero .estado div{min-width:0}
+ #tablero .estado span{font-size:min(1.05em,1.65vw);text-wrap:balance}
+ #tablero .estado small{max-width:100%}
+ #aviso{left:55%;max-width:44vw;top:3vh}
+}
+@media(max-width:900px){
+ #tablero .estado{max-width:51vw;box-sizing:border-box}
+ #tablero .estado div{min-width:0}
+ #tablero .estado small{max-width:100%}
+ #tablero .estado span{font-size:min(1.05em,3.3vw)}
+ #aviso{top:27vh;max-width:86vw}
+}
+
+#tablero .fichaPlano{position:absolute;top:calc(3vh + 5em);left:1.7vw;display:grid;grid-template-columns:auto auto;gap:.4em 1.15em;align-items:center;padding:.8em 1em;border:1px solid #80caec;border-left:.24em solid #f6d28e;border-radius:.18em .6em .6em .18em;background-color:#103a63ef;background-image:linear-gradient(#a4dbff13 1px,transparent 1px),linear-gradient(90deg,#a4dbff13 1px,transparent 1px);background-size:.91em .91em;color:#f1faff;box-shadow:0 .4em 1em #001a3226;font:500 .81em/1.2 Arial,JardinHoja,sans-serif;text-shadow:0 1px 2px #002c50;font-variant-numeric:tabular-nums}
+#tablero .fichaPlano strong{font:600 1.26em Georgia,JardinHoja,serif}
+#tablero .fichaPlano small{color:#c0e5ff;font-size:.94em}
+#tablero .fichaPlano :is(b,span){text-align:right}
+#tablero .fichaPlano b{color:#ffda91}
+#tablero .fichaPlano.invalido{border-color:#ff957c;background-color:#682d29ee}
+#tablero:has(.guia:not([hidden])) .fichaPlano{visibility:hidden}
+@media(max-width:800px),(max-height:500px){#tablero .fichaPlano{font-size:.68em;gap:.3em .7em;top:calc(3vh + 4.9em);padding:.55em .8em}}

@@ -53,7 +53,7 @@ hacer('cerrar')
 const lugares=ubicaciones(objects),mundo=huerto(lugares),vivero={lugares,mundo}
 const ray=new T.Raycaster(),v=(...p)=>new T.Vector3(...p)
 ray.far=3.48
-const ctx={scene,camera,ctrl,objects,vivero,juego,ray,hit:ctrl.pick,
+const ctx={scene,building,camera,ctrl,objects,vivero,juego,ray,hit:ctrl.pick,
  datos:{compras:{kit:1}},avisar:console.log,sonido:()=>{},util:null,
  equipar(u,m){ctx.util=u;ctx.modelo=m},barrio:{mirarVitrina(){}},
  viveroAccion:orden=>juego.accion('vivero',{orden,lugares:[...lugares.espacios.keys()]})}

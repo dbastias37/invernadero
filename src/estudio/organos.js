@@ -48,7 +48,7 @@ export function lamina(b,m,p,a,L,W,E,B,c,tipo,vein){
   const grosor=min(.0025,W*(plegado?.063:.043))
   const nervio=eje(N,u=>point(u,0))
   m.tallo(nervio.path,grosor,V,grosor*.06,5)
-  if(m.lod===0&&tipo!=='cinta')for(let k=1;k<=5;k++)for(let z of [-1,1]){
+  if((m.lod===0||m.lod===1&&W>.016)&&tipo!=='cinta')for(let k=1;k<=5;k++)for(let z of [-1,1]){
    let u=k*.136
    const ramal=tira(5,s=>point(u+.18*s,z*s*.91))
    ramal[0]=nervio(u)

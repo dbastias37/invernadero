@@ -1,3 +1,5 @@
+import {envejecer} from '../feria/producto.js'
+import {clima} from '../meteorologia.js'
 import {cuidarLocal,turnoDelegado,intervalo} from './delegacion.js'
 import {avanzarLuz} from '../fotones/motor.js'
 import {avanzarCuidados} from '../cuidados/motor.js'
@@ -16,7 +18,8 @@ function pagar(ctx,costo){
   ultimo.saldoCLP=l.saldoCLP-=pago
  }else asiento(ctx,'electricidad',-pago,dia)
 }
-function simular({campana:a,vivero:s},segundos,hora,protegida,ausente){
+function simular({campana:a,vivero:s},segundos,hora,protegida,ausente,transporte){
+ envejecer(s,segundos,transporte)
  const antes=Object.values(s.plantas).map(p=>({p,agua:Math.min(p.agua,porClave.get(p.clave).humedad[0]+1),plaga:p.plaga,edad:p.edad}))
  let costo=0
  if(antes.length||Object.keys(a.mundo?.fotones?.lamparas||{}).length){
@@ -24,7 +27,8 @@ function simular({campana:a,vivero:s},segundos,hora,protegida,ausente){
    const dt=Math.min(segundos-n,60),h=(hora+n/120)%24
    if(a.fisica&&a.mundo){
     const medidor=ausente?{...s.energia,kWh:s.energia?.kWh||0,costoCLP:s.energia?.costoCLP||0}:null
-    costo+=avanzarLuz(s,a.mundo,dt,h)
+    const luz=clima(a.id,a.dia,(h+dt/240)%24)
+    costo+=avanzarLuz(s,a.mundo,dt,h,luz.sol)
     if(ausente)s.energia=medidor
     avanzarCuidados(s,a.mundo,dt,h,protegida)
    }
@@ -38,11 +42,11 @@ function simular({campana:a,vivero:s},segundos,hora,protegida,ausente){
  s.revision++
  return {costo,cambios:antes.filter(({p,edad})=>Math.floor(p.edad)>Math.floor(edad)).length}
 }
-export function transcurrir(ctx,{segundos,hora,posiciones},ausente=false){
+export function transcurrir(ctx,{segundos,hora,posiciones,transporte},ausente=false){
  const {e}=ctx
  const inicio=Number.isFinite(hora)?hora:e.campana.mundo?.visita?.hora??(8+e.reloj.cultivoSeg/120)%24
  for(const [k,pos] of Object.entries(posiciones||{}))if(e.vivero.plantas[k])e.vivero.plantas[k].pos=pos
- let {costo,cambios}=simular(e,segundos,inicio,ausente,ausente)
+ let {costo,cambios}=simular(e,segundos,inicio,ausente,ausente,transporte)
  for(const [k,sucursal] of Object.entries(e.red?.reposo||{})){
   const d=sucursal.campana.delegacion
   if(ausente||!d||d.modo==='cerrar'){

@@ -3,7 +3,7 @@
 import {T,geom,standard,pi} from '../art.js'
 
 function jardin(g,semilla){
- const posiciones=[],colores=[]
+ const posiciones=[],colores=[],corolas=[]
  const azar=()=>((semilla=Math.imul(semilla,1664525)+1013904223>>>0)/4294967296)
  function triangulo(a,b,c,tinta,luz){
   posiciones.push(...a,...b,...c)
@@ -34,15 +34,25 @@ function jardin(g,semilla){
   }
  }
  function flor(x,y,z,r,tono){
-  const a=azar()*2*pi
+  const a=azar()*2*pi,inicio=posiciones.length
   for(let j=0;j<6;j++)lamina(x,y,z,a+j*pi/3,.43+azar()*.34,r,r*.49,tono,-.06)
   for(let j=0;j<3;j++)lamina(x,y+.006,z,j*2.094,.85,r*.54,r*.27,0xfcc259)
+  corolas.push({x,y,z,inicio,fin:posiciones.length})
  }
  function volcar(){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(posiciones,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(colores,3))
   geo.computeVertexNormals()
+  if(corolas.length){
+   const noche=posiciones.slice()
+   for(const {x,y,z,inicio,fin} of corolas)for(let i=inicio;i<fin;i+=3){
+    const dx=noche[i]-x,dz=noche[i+2]-z
+    noche[i]=x+dx*.29;noche[i+2]=z+dz*.29
+    noche[i+1]=y+Math.hypot(dx,noche[i+1]-y,dz)*.94
+   }
+   geo.morphAttributes.position=[new T.Float32BufferAttribute(noche,3)]
+  }
   const planta=geom(g,geo,standard(0xffffff,{vertexColors:true,side:T.DoubleSide}))
   planta.name='Jardineras y glicinas ornamentales'
   // Las hojas de los adornos no interceptan la selección de macetas.

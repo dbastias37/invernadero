@@ -1,3 +1,4 @@
+import {esExterior} from './feria/catalogo.js'
 import {cambiarLocal,fijos,footprint,overlap,rect,validGround} from './physics.js'
 import {locales,nombreSede,ubicar} from './barrios/plantas.js'
 // El recorrido conserva su distribución de prueba. Cada licencia inicial
@@ -13,6 +14,7 @@ export function installation(objects,scene){
   if(!sink.fixed&&!id&&!items.some(o=>o.sembrado))return
   const plano=plantilla()
   memoria=id?{plano,fija:!!sink.fixed,planta:sede}:plano
+  if(id.startsWith('ensayo-feria'))return
   try{
    if(!id&&!sink.fixed)localStorage.setItem(clave+'.vivero',JSON.stringify(memoria))
    else {localStorage.setItem(clave,JSON.stringify(memoria));if(!id)localStorage.removeItem(clave+'.vivero')}
@@ -33,7 +35,7 @@ export function installation(objects,scene){
    const o=objects.get(id),base=objects.get(parent)
    if(!o||![x,y,z,angle].every(Number.isFinite)||!Number.isInteger(level))return false
    if(parent===null){
-    if(y!==0||level!==0||x<=0||x>=30||z<=0||z>=9.6)return false
+    if(y!==0||level!==0||(x<=0&&(!esExterior(id)||x< -4.65))||x>=30||z<=0||z>=9.6)return false
    }else if(o.kind==='large'||!base?.shelves[level]||base.shelves[level].y!==y)return false
    const seen=new Set([id])
    for(let p=parent;p!=null;p=graph.get(p)){
@@ -46,7 +48,7 @@ export function installation(objects,scene){
    const o=objects.get(id)
    o.parent=objects.get(parent)??null;o.level=level
    ;(o.parent?.node||scene).add(o.node)
-   o.node.position.set(x,y,z);o.node.rotation.y=angle
+   o.node.position.set(x,y,z);o.node.rotation.set(0,angle,0)
   }
   sink.fixed=fija;scene.updateMatrixWorld(true)
   return true
@@ -78,7 +80,7 @@ export function installation(objects,scene){
  }
  const copias=new Map()
  function seleccionar(nuevo=''){
-  if(clave&&memoria)copias.set(clave,{memoria,fija:!!sink.fixed})
+  if(clave&&memoria&&!id.startsWith('ensayo-feria'))copias.set(clave,{memoria,fija:!!sink.fixed})
   id=nuevo
   sede=nombreSede(id)
   cambiarLocal(sede,!!id)
@@ -88,7 +90,7 @@ export function installation(objects,scene){
   const copia=copias.get(clave)
   memoria=copia?.memoria
   let fija=copia?.fija
-  if(!memoria)try{
+  if(!memoria&&!id.startsWith('ensayo-feria'))try{
    const previa=localStorage.getItem(clave)
    fija=!!previa
    memoria=JSON.parse(previa||(!id?localStorage.getItem(clave+'.vivero'):null))

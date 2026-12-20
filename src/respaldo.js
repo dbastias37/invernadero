@@ -1,3 +1,6 @@
+import {esExterior} from './feria/catalogo.js'
+import {validarFeria} from './feria/motor.js'
+import {tipos,valido} from './bancales/planos.js'
 import ejemplo from './campana/ejemplo.json' with {type:'json'}
 import {crearCampana} from './campana/index.js'
 import {porClave} from './vivero/catalogo.js'
@@ -45,7 +48,7 @@ function validarPlano(d,objetos){
   const [id,p,n,x,y,z,r]=fila
   exigir(esId(id)&&!padres.has(id)&&(p===null||esId(p)))
   exigir(Number.isInteger(n)&&rango(n,0,80)&&rango(x,-30,30)&&rango(y,0,15)&&rango(z,-15,15)&&Number.isFinite(r))
-  if(p===null)exigir(y===0&&n===0&&x>0&&x<30&&z>0&&z<9.6)
+  if(p===null)exigir(y===0&&n===0&&(x>0||esExterior(id)&&x>=-4.65)&&x<30&&z>0&&z<9.6)
   if(objetos){
    const o=objetos.get(id)
    exigir(o&&(!p||o.kind!=='large'&&objetos.get(p)?.shelves?.[n]?.y===y))
@@ -69,6 +72,7 @@ function validarLocal({campana:a,vivero:s},id){
  exigir(Number.isSafeInteger(a.dia)&&a.dia>0&&typeof a.nombre==='string'&&a.nombre.length<=26)
  exigir(s?.version===1&&registro(s.plantas)&&registro(s.lotes)&&Array.isArray(s.cosecha))
  exigir(Number.isSafeInteger(s.serie)&&s.serie>=0&&Number.isFinite(s.segundos))
+ validarFeria(s)
  const ids=new Set()
  for(const [k,p] of Object.entries(s.plantas)){
   const f=porClave.get(p.clave)
@@ -77,6 +81,7 @@ function validarLocal({campana:a,vivero:s},id){
   ids.add(p.id)
  }
  const m=a.mundo
+ for(const k of tipos)if(m[k]!=null)exigir(valido(m[k],k)&&rango(m[k].x,8.4,30)&&rango(m[k].z,0,9.6))
  if(m.prologo?.album)exigir(typeof m.prologo.album==='string'&&m.prologo.album.startsWith('data:image/jpeg;base64,'))
  if(m.perfil)exigir(typeof m.perfil.nombre==='string'&&m.perfil.nombre.length<=22&&Number.isInteger(m.perfil.base))
  if(m.expansion?.modulos!=null)exigir(Number.isInteger(m.expansion.modulos)&&rango(m.expansion.modulos,5,9))
@@ -198,6 +203,7 @@ function descargar(texto){
 export function archivoLocal(ctx,avisar){
  let pendiente
  function guardar(){
+  if(ctx.juego.ensayo)throw new Error('Sal de la práctica para abrir los archivos de la campaña.')
   ctx.guardar()
   exigir(ctx.juego.persistente,sinEspacio)
   const vista=ctx.juego.leer()

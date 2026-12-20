@@ -6,7 +6,7 @@ Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio.
 
 ## Crear Invernadero.exe con Taller de Juegos 1.1
 
-1. En GitHub abre la rama `main` y elige **Code → Download ZIP**. Conserva el ZIP cerrado. También sirve el ZIP compacto de producción que genera `npm run taller`.
+1. En GitHub abre la rama que quieras probar y elige **Code → Download ZIP**. Conserva el ZIP cerrado. También sirve el ZIP compacto de producción que genera `npm run taller`.
 2. En Windows abre **Taller de juegos** y pulsa **Elegir ZIP**. Selecciona el archivo descargado. El Taller detecta `dist/index.html` dentro del repositorio y copia solo el contenido de esa carpeta. En el ZIP compacto encuentra `index.html` en la raíz.
 3. En **Nombre del ejecutable** escribe **Invernadero**, sin la extensión. Selecciona una carpeta de destino. Deja **SteamPipe** desmarcado para probar en tu PC.
 4. Pulsa **Generar juego** y luego **Probar juego**. La primera conversión necesita conexión para descargar el motor de Windows x64. La campaña ya incluye modelos, sonidos e ilustraciones y funciona sin conexión.
@@ -21,6 +21,65 @@ Descarga [Invernadero.html](jugar/Invernadero.html) con **Download raw file** y 
 En la campaña encarnas a quien acaba de dejar la oficina. Elige el nombre y la tipografía de la florería. Luego crea a tu jardinera o jardinero. El perchero con el delantal y el sombrero, junto al escritorio, te deja volver a probar ropa de trabajo, guantes, pelo, accesorios y rasgos. Las mangas y los guantes se ven en primera persona.
 
 **Mantén H** para leer la guía y ver el plano con tu ubicación. El mesón, el lavadero y las herramientas cambian de posición al moverlos. Las indicaciones de la mira dependen de lo que lleves en la mano y del objeto al que apuntes.
+
+## La feria en la vereda
+
+En **Tutorial → Practicar la feria** empiezas frente a los dos puestos con una balanza instalada y un pedido de cuatro naranjas. La práctica tiene su propia caja y conserva tu campaña aparte.
+
+En campaña, abre **Notebook → Rama y Clavo → Cosecha**. Compra los equipos y abre el despacho en el muelle del salón. Las bandejas llegan junto al muelle y las maderas quedan afuera, al lado de las jardineras.
+
+| Artículo | Precio | Uso |
+| --- | ---: | --- |
+| Bandeja ventilada | $9.990 | 12 espacios en una cuadrícula de 4 × 3. Se ofrece en carbón, verde hoja, azul, rojo coral, amarillo y ciruela. |
+| Mesón inclinado | $54.990 | Dos niveles para encajar bandejas completas. Las bandejas se compran aparte. |
+| Puesto de baldes | $99.990 | Cuatro baldes de madera para producto suelto. Atrae más clientes. |
+
+**Armar el puesto.** Apunta a las maderas y pulsa **E**. Mueve el plano por la vereda y deja libre el acceso a la puerta y al frente del puesto. **R** gira, **E** confirma y **Q** cancela. Puedes volver a elegir el lugar hasta el primer golpe. Toma el martillo en Herramientas y arrastra cuatro veces hacia abajo sobre la madera.
+
+**Llevar macetas.** Apoya la bandeja en plano. Usa **E** para dejar una maceta en la bandeja o retirar la que miras. Con **R** levantas la bandeja junto con sus macetas y plantas. Caben doce pequeñas. Las grandes ocupan más de una posición. Para pasar a alimentos, primero vacía la bandeja.
+
+**Recolectar.** Completa el gesto de cosecha con la bandeja en las manos o usa **E** para pasar una unidad desde el canasto. Separa los productos por especie. **T** toma una pieza, **E** la deposita y **Q** la devuelve. En el mesón inclinado, **E** encaja la bandeja y **R** la recoge. En el puesto de baldes, **E** pasa una unidad y la bandeja sigue en tus manos.
+
+**Vender por kilo.** Tras la primera venta de una planta, pide el módulo lavable y la balanza y móntalos en el mostrador. Abre la tienda con mercadería afuera. Cuando llegue un pedido, mira el producto y pulsa **E** por cada unidad para llenar una bolsa de papel. **R** devuelve una pieza. Entra con la bolsa, pulsa **E** sobre la balanza y otra vez para recogerla. El precio se calcula sobre los gramos netos. Espera al cliente en la caja y tira de la boleta hacia arriba para cobrar. Puedes despedirlo con **3**.
+
+**Frescura y compost.** Cada unidad conserva su peso, origen y edad al cambiar de recipiente. La fruta se mantiene afuera. En el interior pierde frescura seis veces más rápido, incluso en la balanza. Si la fruta se pudre, pulsa **E** en el puesto para separar los descartes. Llévalos al fondo del invernadero y usa **E** sobre la compostera. También puedes llevar el canasto o la bandeja con descartes. Se conservan las unidades sanas. Carga la mezcla y gira la manivela para iniciar el compostaje.
+
+## Inspeccionar un cultivo
+
+Deja las manos libres con **Q** y haz un clic breve sobre la planta o la celda sembrada. Puedes empezar desde la primera semilla. En una maceta con dos rosetas, apunta a la que quieras revisar. La jornada se detiene mientras observas.
+
+- Arrastra para rodearla y mirar desde arriba o desde abajo. La rueda acerca o aleja. Mueve el puntero sobre un detalle para ajustar la profundidad de campo y haz clic para centrarlo.
+- **Haz** y **Envés** muestran ambas caras. **Tierra** aparta el follaje para ver el sustrato y consultar su humedad, aireación y pH. Vuelve al encuadre inicial con el primer botón o **0**.
+- **Indicios** aparece al detectar señales de una plaga o de oídio. Sal para limpiar las hojas con un arrastre o confirmar el diagnóstico con la sonda. Inspeccionar no aplica tratamientos ni suma controles de alta.
+- Para volver a la tienda, usa el clic derecho, **Esc** o **Salir**. En pantalla táctil, toca una planta, arrastra con un dedo y amplía con dos.
+
+## El escritorio y los libros
+
+Mira el notebook y pulsa **E**. El primer correo de la campaña se abre directamente. Cuando vuelvas al equipo, elige **Iniciar sesión** o pulsa **Enter**. El escritorio toma el nombre de tu personaje. Las aplicaciones funcionan sin internet y no piden una contraseña.
+
+| Atajo en el notebook | Aplicación |
+| --- | --- |
+| W | Rama y Clavo, con buscador, comparación en 3D, cesta y entregas |
+| M | Correo y respuesta automática |
+| I | Mensajes de Cata y fotos |
+| L | Sucursales, ausencia y balance |
+| G | Mis archivos y partida de muestra |
+
+Usa la barra inferior para alternar entre aplicaciones. Puedes minimizar una ventana, restaurar su tamaño y arrastrarla por el título. **Esc** deja el notebook. Si estás escribiendo, el primer Esc cierra la búsqueda.
+
+Tras abrir la caja de Cata, **N** abre la guía de bolsillo y **B** el herbario. Pulsa la estrella de una ficha para volver a encontrarla en **Mis fichas**. Los marcadores se guardan en el dispositivo para esa campaña. En **Raíces**, recorre el crecimiento y arrastra la ilustración para girarla.
+
+## La rueda de herramientas
+
+Gira la rueda hacia arriba para avanzar a la derecha y hacia abajo para ir a la izquierda. Luego mantén el botón izquierdo o central y arrastra en vertical para cambiar de categoría. Un clic central corto elige el implemento. También puedes usar las flechas y confirmar con **Enter**. **Q** cierra la rueda o devuelve el objeto si ya está en la mano.
+
+La rueda reúne los útiles del local, el taller y los insumos recibidos. Al elegir otro, el anterior regresa a su lugar. Las categorías de siembra, cuidados, iluminación y biblioteca aparecen cuando tienen elementos disponibles. Para cambiar de herramienta mientras ajustas precios, iluminación, cámara, rodillo o tratamientos, abre la rueda con el botón central. **Mayús + rueda** regula la distancia del objeto.
+
+## Tiempo y crecimiento
+
+La jornada alterna entre cielo despejado, nubes parciales, garúa costera, lluvia y tormenta. Bajo nubosidad parcial, el paso de una nube puede reducir un 35 % la luz solar directa. El fotómetro y los cultivos registran esa variación. Las lámparas conservan su potencia. Con lluvia o tormenta puede aparecer una gotera bajo el techo de vidrio. El charco desaparece al secarse y el siguiente episodio puede comenzar en otro punto. Las macetas siguen necesitando riego.
+
+Las hojas, flores y tallos crecen entre dos mediciones del vivero. Las plantas conservan la misma variedad, edad, humedad y órganos cosechados al cambiar de lugar.
 
 ## Ensayo de la cuarta jornada
 
@@ -37,6 +96,10 @@ El ensayo usa su propia licencia. En **Archivo** puedes **Volver a la anterior**
 
 ## Comprar y recibir pedidos
 
+La **pizarra de pedidos** cuelga del riel en la pared de vidrio del fondo del invernadero. En campaña, mírala con las manos libres y pulsa **E** para ampliar la lista. Usa las flechas o los botones para cambiar de página. **Esc** cierra la lectura. Con la vista normal, mantén el clic y arrastra la pizarra hacia los lados o en altura. El juego guarda la posición en cada sucursal. El riel acompaña al edificio cuando lo amplías.
+
+La pizarra muestra la visita en curso, los retiros, las reservas con abono y los insumos de Rama y Clavo. Cuando el pedido pasa al muelle, retira la caja en el salón. La libreta del mostrador sigue disponible para revisar la demanda y los precios.
+
 En la web de **Rama y Clavo** elige un artículo y arrastra el modelo para girarlo. **F** alterna entre la vista 3D y la foto. Prueba el zoom, compara dos artículos o mira cómo queda tu planta en una maceta. **C** abre la cesta. Revisa el importe y confirma con **Enter**.
 
 El primer equipo aparece instalado. Los demás pedidos llegan al **muelle de entregas** del salón, junto al taller. Los artículos con distintos plazos llegan en cajas separadas. Mira la caja con las manos libres. Haz cuatro arrastres, soltando entre uno y otro. Baja la cinta, abre la solapa izquierda hacia la izquierda y la derecha hacia la derecha, y levanta el contenido. Se cobra al comprar. Si interrumpes la apertura, los pasos terminados se conservan.
@@ -50,9 +113,13 @@ Si partiste con discos, toma la caja verde del centro de la repisa superior. Arr
 1. Busca el saco en la parte baja de la repisa del invernadero. Tira del hilo con clic y arrastre. Toma el saco, apunta a una celda y mantén el clic para verter. La tierra que cae queda en el recipiente.
 2. Devuelve el saco con **Q**. Arrastra la palma por el montículo. Toma un sobre de la repisa y mantén el clic sobre la mezcla nivelada para sembrar. Comienza con lechuga si quieres ver los primeros cambios pronto.
 3. Guarda el sobre. Toma el aspersor y riega apuntando a la celda. La regadera parte vacía. Para cargarla, mantén el clic sobre el lavadero. Puedes leer la humedad y el tiempo que falta mirando la planta.
-4. Compra el kit de cajón en el notebook y abre el envío en el muelle. Usa el martillo del escritorio para montar el cajón en seis pasos. Sigue la indicación de cada pieza y levanta el dedo entre pasadas. La mezcla del kit sirve para los seis sectores. Llena y alisa uno.
+4. En **Herramientas**, elige **Plano azul** o **Dos planos enrollados**. Pulsa **T** para el cajón de 3 × 2, apunta a un espacio libre y guarda con **E**. Compra el kit en **Notebook → Insumos**. Si lo compraste primero, verás el plano al abrir el envío en el muelle. Arrastra de lado sobre el plano con las manos libres. Usa el martillo del escritorio para montar el cajón en seis pasos, soltando el clic entre pasadas. Llena y alisa un sector con la mezcla del kit.
 5. Con la pala, rodea y levanta el cepellón de la bandeja. Apunta al sector preparado y mantenlo hasta asentar el brote. Tras el establecimiento, repite el gesto para enmacetar. El ejemplar conserva su identidad. Si aparecen insectos, deja la herramienta y revisa las hojas con un arrastre.
 6. Apunta a la planta sana y arraigada, pulsa **T**, ajusta el precio con la rueda y arrastra de lado para anudar la etiqueta. Lleva la maceta a una vitrina, isla o repisa del salón. Puedes comparar precios, demanda y retiros pasando las hojas de la libreta del mostrador.
+
+## El jardín exterior
+
+Los árboles y los arbustos del patio se mecen con el viento. Las flores despliegan los pétalos al salir el sol y vuelven a cerrarse al anochecer. Los chubascos afectan al movimiento del follaje y la iluminación exterior. Las plantas del invernadero siguen necesitando su propio riego. Para ver el ciclo en el recorrido libre, pulsa **T**, luego **3** al mediodía o **5** de noche. Con **T** regresas al reloj normal.
 
 ## Abrir la florería
 
@@ -86,9 +153,10 @@ Al abrir el regalo de Cata aparecen dos libros sobre el escritorio. Míralos y p
 - **Cuidados**. Compra y recibe el carro de cuidados para disponer del equipo de nutrición y aislamiento. Toma la sonda y deslízala hacia abajo sobre la planta. Revisa agua, nutrientes, acidez y aireación antes de elegir un frasco. Aplica N, P, K o micronutrientes con un arrastre y usa la horquilla para remover la mezcla. Encarga la máquina de goteo por $89.990 por local. Tras recibirla, gira la rueda roja para abrir el circuito.
 - **Aislamiento**. Hay un tagete de rescate para practicar. Diagnostica con la sonda, baja el aro, pasa el rociador violeta sobre el oídio y lávalo en la pileta azul. Haz dos revisiones con la sonda, sube el aro y prepara una maceta para la planta. La rueda cambia el alcance del tratamiento.
 - **Luz**. Pide el fotómetro y las lámparas en Iluminación. Tras recibirlos, busca el estuche en el banco de trabajo. Apunta al cajón y baja el cable para colgarla. La rueda sobre el cuerpo cambia la potencia, sobre la polea cambia la altura y sobre el reloj fija el inicio. Arrastra el reloj de lado para ajustar la duración. Tira de la polea hacia arriba para desmontar. El medidor permite comparar la luz del último día con la prevista.
-- **Más espacio de cultivo**. Con la huincha marca una esquina sobre el piso, camina y fija la otra con **E**. Ajusta el giro con **R** y **E**. Arrastra de lado para guardar el trazado. Compra el bancal en Obras del notebook. Abre la caja, vuelve a la huincha, ubica el kit, arrastra de lado y monta el bancal en seis pasos con el martillo. Para crecer desde un bancal existente, vacíalo y rodea su superficie con el nuevo trazado.
+- **Más espacio de cultivo**. Elige un plano en Herramientas. Marca dos esquinas del piso con **E** para guardar un bancal de 2 × 2 a 4 × 8 celdas. La ficha azul indica sus medidas, capacidad, sacos y precio. Para ampliar un bancal existente, vacíalo y rodea su superficie con el nuevo trazado. El presupuesto descuenta las piezas que puedes reutilizar.
+- **Mover e instalar**. Mira el plano con las manos libres y pulsa **E** para moverlo, **R** para girar, **E** para guardar o **Q** para cancelar el cambio. **H** muestra los planos en azul. Antes de pagar, **T** sobre un plano lo retira. Encarga el bancal en **Notebook → Obras** y recoge la caja en el muelle. Puedes cambiar la ubicación incluso durante el envío. El kit conserva sus medidas y, si corresponde, el bancal que amplía. Arrastra de lado sobre el plano para colocar las tablas y usa el martillo.
 - **Cosecha**. Para producir tomates usa una cama profunda o la línea Patio. Gira y tira de cada fruto. Para cosechar **papas** en el cajón, encaja el collar hacia abajo y cubre la base con 24 L de mezcla. El primer collar viene con el kit. Cuando maduren los tubérculos, arrastra la pala primero de lado y luego hacia abajo. **Suelta la pala con Q**. Apunta a una papa descubierta y arrástrala hacia arriba con la mano. Repite con las otras dos. Las hojas y espigas se cortan. Los hijuelos y esquejes vuelven a la repisa de propagación.
-- **Pedido de la feria**. Tras vender una planta viva, pide el módulo lavable y la balanza en Cosecha. Abre el envío y monta ambas piezas en el extremo del mostrador. Toma el canasto del mesón negro, lava los alimentos, pésalos y cierra el lote. En la caja contesta a Rosa con **1**, **2** o **3** para aceptar, negociar o rechazar. Retira la boleta para cobrar.
+- **Pedido de Rosa**. Tras vender una planta viva, pide el módulo lavable y la balanza en Cosecha. Abre el envío y monta ambas piezas en el extremo del mostrador. Toma el canasto del mesón negro, lava los alimentos, pésalos y cierra el lote. En la caja contesta a Rosa con **1**, **2** o **3** para aceptar, negociar o rechazar. Retira la boleta para cobrar.
 
 ## Crecer y cambiar de barrio
 
@@ -125,9 +193,11 @@ Si te quedas sin fondos para seguir cultivando, busca el buzón de Cata junto a 
 | E | Tomar, apoyar, confirmar o abrir la puerta que miras. Mantén E para mover muebles |
 | R, arrastre y E | Orientar un objeto y fijar el ángulo. Vuelve a pulsar E para apoyarlo |
 | Q | Devolver lo que llevas o cancelar un traslado |
-| Clic izquierdo | Arrastrar la herramienta o mantener el flujo mientras apuntas |
-| Clic derecho | Examinar la pieza que llevas en la mano |
-| Rueda | Acercar, elegir acabado, recorrer sobres o ajustar la etiqueta según la tarea |
+| Clic izquierdo | Inspeccionar un cultivo con las manos libres, arrastrar una herramienta o mantener el flujo |
+| Clic derecho | Salir de la inspección o examinar la pieza que llevas en la mano |
+| Rueda | Recorrer herramientas o ajustar el control de la tarea actual |
+| Clic central | Abrir el carrusel o elegir el implemento del centro |
+| Arrastrar arriba o abajo con la rueda abierta | Cambiar de categoría |
 | Espacio o Insert | Fijar o soltar la mano. Las flechas permiten dirigir el gesto |
 | B y N | Abrir el herbario y la guía de bolsillo tras el regalo de Cata |
 | G y L | Abrir Archivo y Locales dentro del notebook |
@@ -202,6 +272,7 @@ Para repetir las pruebas de navegador, instala Chromium de Playwright una vez o 
 ```sh
 npx playwright install chromium
 npm run smoke
+node tests/campana/ambiente.js
 node src/estudio/manos/build.js
 node src/estudio/manos/build.js --test
 npm test
@@ -216,6 +287,7 @@ node tests/expansion/recorrido.js
 node tests/fotones/escena.js
 node tests/cuidados/campana.js
 node tests/cosechas/escena.js
+node tests/feria/navegador.js
 node tests/auxilio/navegador.js
 node tests/respaldo/campana.js
 node tests/acceso/navegador.js

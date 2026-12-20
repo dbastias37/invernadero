@@ -1,3 +1,4 @@
+import {inicialCajon} from '../bancales/planos.js'
 import {exigir} from '../logistica/base.js'
 import {productos} from '../prologo/pedido.js'
 import {codigo,porClave,coste} from '../vivero/catalogo.js'
@@ -50,6 +51,10 @@ export function ayudar(ctx,orden){
   mundo.compras??={}
   for(const p of paquete.equipo){
    mundo.compras[p.id]=1
+   if(p.id==='kit'){
+    mundo.planoCajon??=inicialCajon()
+    mundo.planoCajon.entregado=true
+   }
    recibidos.push(p.nombre)
   }
  }

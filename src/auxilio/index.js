@@ -85,6 +85,8 @@ export function crearAuxilio(ctx){
    const compras=ctx.juego.leer().mundo?.compras||{}
    const hayEquipo=Object.keys(compras).some(k=>compras[k]!==ctx.datos.compras[k])
    Object.assign(ctx.datos.compras,compras)
+   const plano=ctx.juego.leer().mundo?.planoCajon
+   if(plano)ctx.datos.planoCajon=structuredClone(plano)
    if(hayEquipo)ctx.recibirEquipo()
    ctx.guardar()
   }

@@ -6,10 +6,11 @@ export {fuentes,patronNombre} from './rotulo.js'
 
 // La portada y el recorrido comparten las mismas mallas. El cambio de estado
 // solo conmuta los acabados exclusivos y el letrero de horario.
-export function crearFachada(scene,building){
+export function crearFachada(scene,building,patio){
  const rotular=crearRotulo(scene)
  const luz=carpinteria(scene),{g:vieja,cristales}=antigua(scene,building),horario=aviso(scene)
  const jardin=vegetacion(scene,false),salon=salonRestaurado(scene)
+ patio?.animar(jardin)
  vegetacion(vieja,true)
  let t=0,enObra=false,terminada=false
  // Al entrar en campaña los tableros y el polvo pasan a ser interactivos.

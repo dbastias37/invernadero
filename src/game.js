@@ -8,6 +8,7 @@ import {T} from './art.js'
 import {makeBuilding} from './building.js'
 import {street} from './street.js'
 import {objects as assemble} from './objects.js'
+import {precipitacion} from './lluvia.js'
 import {lighting} from './light.js'
 import {clocks} from './time.js'
 import {controls} from './interact.js'
@@ -16,7 +17,7 @@ import {createFrameLimiter} from './qx/reloj.js'
 import {crearFachada} from './fachada/index.js'
 import {crearVitrina} from './vitrina/index.js'
 import {crearBarrio} from './barrio/index.js'
-import {crearCampana} from './campana/index.js'
+import {sesiones} from './feria/practica.js'
 import {crearMusica} from './musica.js'
 import {opciones} from './menu/opciones.js'
 import {crearMenu} from './menu/index.js'
@@ -32,7 +33,7 @@ function start(){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(68,1,.025,115),exterior=new T.PerspectiveCamera(41,1,.04,115)
  const config=opciones(),{prefs}=config, musica=crearMusica(),sonido=musica.efecto
- const juego=crearCampana()
+ const juego=sesiones()
  let estado=juego.leer(),modo='inicio',pausa=false,ocupado=false,guia=false,indice=0,anterior=0,acc=0,tiempo=0
  const resize=()=>{
   const escala=Math.min(devicePixelRatio,1.5)*prefs.calidad/100
@@ -42,9 +43,9 @@ function start(){
  }
  resize();window.addEventListener('resize',resize)
  const building=makeBuilding(scene),objects=assemble(scene)
- street(scene,building.lamps)
- const fachada=crearFachada(scene,building),vitrina=crearVitrina(scene,objects)
- const light=lighting(scene,renderer,building.lamps),clock=clocks()
+ const jardin=street(scene,building.lamps)
+ const fachada=crearFachada(scene,building,jardin),vitrina=crearVitrina(scene,objects)
+ const light=lighting(scene,renderer,building.lamps),clock=clocks(),lluvia=precipitacion(scene,objects,clock)
  scene.updateMatrixWorld(true)
  const ctrl=controls(canvas,scene,camera,building,objects,clock)
  const barrio=crearBarrio(scene,building,objects,ctrl)
@@ -62,7 +63,7 @@ function start(){
  const menu=crearMenu({juego,sonido,opciones:config,actualizar,verFachada,ir,avisar})
  const personas=crearPersonas({renderer,ctrl,sonido})
  const vivero=crearVivero(objects,juego,clock,ctrl)
- const mundo=crearTurno({prefs,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar})
+ const mundo=crearTurno({prefs,puedeElegir:()=>modo!=='inicio'&&!pausa&&!ocupado&&!personas.abierto&&!meson.abierto&&!banco.abierto,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar})
  window.addEventListener('keydown',teclado,true)
  const meson=instalarMeson(renderer,ctrl,objects),banco=instalarBanco(ctrl,meson,canvas)
  globalThis.segundaHojaGrabados=atlas
@@ -74,7 +75,7 @@ function start(){
  window.addEventListener('pointerdown',despertar,true)
 
  function suspender(){
-  ctrl.suspender(true)
+  mundo.rueda.cerrar();ctrl.suspender(true)
   if(document.pointerLockElement)document.exitPointerLock()
   hud.visible(false)
   acc=0
@@ -97,6 +98,7 @@ function start(){
  function mostrarPortada(){
   guardarPosicion();ctrl.cancel();mundo.salir();suspender()
   modo='inicio';pausa=false;practica.hidden=true
+  if(juego.ensayo)estado=juego.volver()
   distribuir(estado);musica.modo('menu');menu.abrir()
  }
  function distribuir(e){
@@ -113,7 +115,7 @@ function start(){
  function escenaActualizada(){scene.updateMatrixWorld(true)}
  let guardado=0
  function guardarPosicion(){
-  if(modo!=='campana'||!estado||ctrl.moving)return
+  if(juego.ensayo||modo!=='campana'||!estado||ctrl.moving)return
   const {x,z,yaw,pitch}=ctrl.player
   const sesion={id:estado.id,sede:estado.sede,dia:estado.dia,x,z,yaw,pitch,hora:clock.natural}
   try{localStorage.setItem('invernadero.visita',JSON.stringify(sesion))}catch{}
@@ -121,6 +123,7 @@ function start(){
  window.addEventListener('pagehide',()=>{guardarPosicion();mundo.visibilidad(true)})
  document.addEventListener('visibilitychange',()=>{
   if(pausa)return
+  if(document.hidden)mundo.inspeccion.salir()
   mundo.visibilidad(document.hidden);anterior=performance.now();acc=0
  })
  window.addEventListener('pageshow',e=>{if(e.persisted)mundo.visibilidad(false)})
@@ -139,7 +142,10 @@ function start(){
   }
   hud.reiniciar();personas.aplicar(perfil)
   retomar()
-  if(!libre)mundo.iniciar(perfil)
+  if(!libre){
+   mundo.iniciar(perfil)
+   if(Object.keys(estado.vivero.plantas).length)mundo.inspeccion.preparar()
+  }
   if(practicar)meson.abrir()
  }
  const due=createFrameLimiter()
@@ -172,9 +178,11 @@ function start(){
    }
    retomar();if(id==='practicar')meson.abrir();return
   }
+  if(id==='feria')estado=juego.practicar()
   guia=id==='guiar'
   const libre=['libre','guiar','practicar'].includes(id)
   const entrar=perfil=>transicion(id==='nueva'?'Recogiendo las llaves de '+estado.nombre+'…':null,()=>iniciarMundo(libre,id==='practicar',perfil)).then(()=>{
+   if(id==='feria')avisar('Práctica de la feria · Sigue el pedido de arriba. Tu campaña está guardada aparte.')
    if(!libre&&!juego.persistente)avisar('Este navegador solo conservará la partida durante esta sesión.')
   })
   if(!libre&&!estado.mundo?.perfil){
@@ -184,9 +192,10 @@ function start(){
  juego.suscribir(e=>{
   const previo=estado;estado=e
   if(e.id!==previo?.id||e.sede!==previo.sede)return
+  if(e.vivero.serie!==previo.vivero.serie)mundo.inspeccion.preparar()
   if(e.ventas>previo.ventas&&previo.cliente&&previo.cliente.id!==e.cliente?.id){
    const vendido=e.mercado?.entrega?.cliente===previo.cliente.id?e.mercado.entrega:previo.stock.find(x=>!e.stock.some(y=>y.id===x.id))||previo.pedidos.find(x=>x.id===previo.cliente?.pedido)
-   barrio.venta(vendido?.especie,vendido?.semillaVisual!=null?vendido:vendido?.planta||vendido?.id)
+   barrio.venta(vendido?.especie,vendido?.feria||vendido?.semillaVisual!=null?vendido:vendido?.planta||vendido?.id)
    sonido('monedas')
   }else if(e.pedidos.some(p=>p.regada&&!previo.pedidos.find(q=>p.id===q.id)?.regada))sonido('agua')
   else if(e.abierta!==previo.abierta)sonido('puerta')
@@ -238,7 +247,13 @@ function start(){
   if(menu.abierto){e.stopImmediatePropagation();menu.teclado(e);return}
   if(meson.abierto||banco.abierto)return
   const k=ctrl.ajustes.teclas[e.code]||e.code
-  if(mundo.activo&&mundo.tecla(k,e)){bloquear();return}
+  if(mundo.rueda.tecla(k)){bloquear();return}
+  if(mundo.activo&&mundo.tecla(k,e)){
+   // Los mandos y el panel táctil disparan directamente sobre window.
+   // Una E contextual consumida no debe levantar otro objeto al soltarla.
+   if(k==='KeyE')ctrl.consumirE()
+   bloquear();return
+  }
   if(k==='Escape'&&ctrl.moving){bloquear();ctrl.cancel();return}
   if(k==='KeyP'||k==='Escape'){bloquear();if(!e.repeat)accion(k);return}
   if(mundo.activo&&['KeyN','KeyB','KeyF','KeyO','KeyG','KeyJ','KeyL','KeyZ'].includes(k)){
@@ -247,7 +262,8 @@ function start(){
   }
  }
  document.addEventListener('pointerlockchange',()=>{
-  if(document.pointerLockElement){capturado=true;return}
+  if(document.pointerLockElement){capturado=true;if(mundo.inspeccion.abierta)document.exitPointerLock();return}
+  if(mundo.rueda.abierta){mundo.rueda.cerrar();capturado=false;return}
   if(capturado&&mundo.activo&&!mundo.enModal&&!personas.abierto&&!pausa&&(ctrl.devuelto||mundo.ctx.util)){
    if(mundo.ctx.util)mundo.ctx.equipar(null)
    capturado=false;return
@@ -260,7 +276,9 @@ function start(){
   if(__TEST__&&window.lab?.paused)renderer.shadowMap.needsUpdate=true
   if(!mundo.enModal)ctrl.update()
   if(mundo.activo&&!ocupado)mundo.paso(delta)
-  light(clock.hour,camera);renderer.render(scene,camera)
+  const frente=lluvia.paso(pasoLibre()?null:estado,delta)
+  jardin.paso(delta,clock.hour,frente,prefs.quieto)
+  light(clock.hour,camera,frente);renderer.render(scene,camera)
   if(mundo.activo)mundo.camara.revelar()
   if(ctrl.inHand&&!mundo.enModal){
    renderer.autoClear=false;renderer.clearDepth()
@@ -276,6 +294,7 @@ function start(){
   exterior.lookAt(0,1.98+mov*.045,a<1?4.8:2.19+mov*.075)
   const visita=!menu.previa&&estado?.abierta
   barrio.paso(delta,{abierta:visita,cliente:visita?estado.cliente:null,portada:true})
+  lluvia.paso(null,0,true);jardin.paso(delta,18.85,null,prefs.quieto)
   light(18.85,exterior);renderer.render(scene,exterior)
  }
  let ultimoPaso=0,ultimaPuerta=false
@@ -289,11 +308,12 @@ function start(){
   if(document.hidden||banco.abierto||pausa&&!menu.previa&&!ocupado){anterior=now;acc=0;hud.visible(false);return}
   if(!due(now,60))return
   const delta=anterior?Math.min(.4,Math.max(0,(now-anterior)/1000)):0;anterior=now
+  if(mundo.inspeccion.dibujar(now)){hud.visible(false);acc=0;return}
   if(personas.abierto){personas.paso(delta);return}
   if(meson.dibujar(now)){hud.visible(false);acc=0;return}
   tiempo+=delta
   if(now-sombra>(modo==='inicio'?90:45)){renderer.shadowMap.needsUpdate=true;sombra=now}
-  fachada.paso(prefs.quieto?0:delta);vitrina.paso(prefs.quieto?0:delta)
+  fachada.paso(prefs.quieto?0:delta);vitrina.paso(delta,prefs.quieto)
   if(modo==='inicio'||menu.previa){portada(delta);return}
   if(ocupado){draw();return}
   const e=pasoLibre()?null:estado
@@ -309,14 +329,14 @@ function start(){
   hud.visible(!mundo.enModal)
   const p=ctrl.player
   musica.zona(p.x<0?'calle':p.x<8.4?'salon':'invernadero')
-  musica.escena?.(clock.hour,e,mundo,ctrl.actuators.calle.t)
+  musica.escena?.(clock.hour,e,mundo,ctrl.actuators.calle.t,clock.clima?.agua)
   if(p.gait>.5&&now-ultimoPaso>(ctrl.corriendo?213:290)&&!ctrl.turning){ultimoPaso=now;sonido('pasos')}
   const d=ctrl.actuators.calle.target
   if(d!==ultimaPuerta&&d)sonido('puerta')
   ultimaPuerta=d
   if(now-guardado>2600){guardarPosicion();guardado=now}
  }
- if(__TEST__)window.lab={vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
+ if(__TEST__)window.lab={jardin,lluvia,vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
  mostrarPortada()
  requestAnimationFrame(frame)
  if(__TEST__&&location.hash==='#recorrido'){iniciarMundo(true);carga.hidden=true}

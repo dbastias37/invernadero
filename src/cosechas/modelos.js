@@ -112,17 +112,18 @@ export function prepararMesa(o){
   bulto.visible=!!(enMano&&l?.alimento&&l.limpio&&!l.cerrado)
   bulto.position.set(0,l?.pesado ? .036 : -.028,l?.pesado ? .176 : -.123)
   for(const a of bulto.children)a.visible=a.name==='producto-'+(l?.cerrado?'paquete':l?.tipo)
-  const n=bulto.visible&&l.pesado||0
+  const n=mesa.lecturaBolsa||bulto.visible&&l.pesado||0
   if(valor!==n){
    valor=n
    if(lectura){
     lectura.removeFromParent();lectura.geometry.dispose()
     lectura.material.map.dispose();lectura.material.dispose()
    }
-   lectura=sign(balanza,0,.057,.332,.205,.046,0,writing(n+' g','#a1f5ca','bold monospace'))
+   lectura=sign(balanza,0,.057,.332,.205,.046,0,writing(mesa.lecturaBolsa?(n/1000).toFixed(3).replace('.',',')+' kg':n+' g','#a1f5ca',mesa.lecturaBolsa?'bold JardinHoja, monospace':'bold monospace'))
   }
  }
- return {g,mostrar}
+ const mesa={g,mostrar,lecturaBolsa:0}
+ return mesa
 }
 
 function collar(g){

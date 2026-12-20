@@ -39,9 +39,9 @@ export function crearPrologo(ctx){
   tel.voz.callar()
   const correo=modal==='pc'&&catalogo.correo
   if(modal==='caja')caja.cerrar()
-  if(modal==='pc'){catalogo.ocultar?.();pc.reflejar()}
+  if(modal==='pc'){catalogo.ocultar();catalogo.escritorio.reposo()}
   modal='';canvas.style.cursor='';ctx.modal(false);ctrl.look();ctx.guardar()
-  if(correo)avisar('Ahí está la primera gotera. Vuelve al notebook con E para pedir tus insumos.')
+  if(correo)avisar('Vuelve al notebook con E y abre Rama y Clavo para pedir tus insumos.')
  }
  function abrirPC(correo=false){
   modal='pc';ctx.modal(true)
@@ -56,7 +56,7 @@ export function crearPrologo(ctx){
  function iniciar(){
   activo=true;modal='';pendiente=false;catalogo.reiniciar()
   if(entregada())Object.assign(p(),{correo:true,llamada:3,paso:7,instalado:true,avisada:true})
-  pc.mostrar(true);pc.reflejar();sincronizar();tel.iniciar()
+  pc.mostrar(true);catalogo.escritorio.reposo();sincronizar();tel.iniciar()
   if(!p().correo){
    const punto=pc.pantalla.localToWorld(new T.Vector3())
    const lugar=pc.pantalla.localToWorld(new T.Vector3(0,0,.99))
@@ -84,7 +84,7 @@ export function crearPrologo(ctx){
   }
   const o=ctx.hit()?.o,id=o?.id||ctrl.hover
   if(id==='pc'||id==='escritorio'&&ctrl.hover==='pc')return {
-   id:'notebook',prioridad:100,texto:'E   Notebook   ·   Rama y Clavo',usar:()=>abrirPC()
+   id:'notebook',prioridad:100,texto:'E   Notebook   ·   Escritorio',usar:()=>abrirPC()
   }
   if(!c().meson||!(o===mesa||o?.parent===mesa||ctrl.hover==='meson'))return null
   if(!p().instalado)return {id:'meson',prioridad:112,texto:'E   Ubicar el mesón negro',usar:()=>{ctrl.look();ctrl.begin(mesa)}}
@@ -145,5 +145,5 @@ export function crearPrologo(ctx){
   tel.voz.callar()
   if(modal==='caja'){caja.tecla('');caja.puntero({type:'pointercancel'})}
  })
- return {iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa:tel.pausa,get modal(){return modal}}
+ return {...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa:tel.pausa,get modal(){return modal}}
 }

@@ -1,3 +1,4 @@
+import {muestraFeria} from '../feria/modelos.js'
 // El visor del banco botánico renderiza en una textura del notebook. El mundo
 // conserva su cámara. La segunda toma se prepara con la malla en uso.
 import {Group,Vector3} from 'three'
@@ -16,7 +17,7 @@ import {decoracion} from '../obras/modelos.js'
 
 const modelos={meson:'mueble.meson',bandeja:'bandeja.12',discos:'pellet.12u',tierra:'sustrato.almacigo.10000ml',kit:'kit.cajon.2x3',
  cuadro:'decoracion.cuadro',adorno:'decoracion.estatuilla',lavable:'mueble.lavable',balanza:'balanza',collar:'obra.collar',
- huincha:'herramienta.huincha',compostera:'compostera'}
+ compostera:'compostera'}
 const catalogoMaceta=q=>porId.get(q.id.replace(/^maceta\./,''))
 export function skuModelo(q){
  const mac=catalogoMaceta(q)
@@ -25,6 +26,9 @@ export function skuModelo(q){
  return q.modelo||modelos[q.id]||q.id
 }
 export function medidas(q){
+ if(q.id.startsWith('cosechera.'))return '77 × 59 × 18 cm · 12 unidades'
+ if(q.id==='feria.baldes')return '129 × 104 × 158 cm · 4 baldes'
+ if(q.id==='feria.inclinado')return '95 × 133 × 158 cm · 2 niveles'
  const m=catalogoMaceta(q)
  if(m)return (m.ml?m.ml/1000+' L · ':'')+'Ø '+real(m.w)+' · alto '+real(m.h)
  const o=porSku.get(skuModelo(q))
@@ -79,6 +83,8 @@ async function modelo(q,usoReal,prueba){
    await cargar(e,v)
    g.add(tejido(e,{modo:'sobre',pose:7,serie:v?1:0,variante:v,lod:1,semillaVisual:7481}))
   }
+ }else if(/^(feria|cosechera)\./.test(sku)){
+  g.add(muestraFeria(sku,usoReal))
  }else if(equipo){
   g.add(equipo)
  }else if(sku==='compostera'){
@@ -184,7 +190,7 @@ export function expositor(invalidar){
    }
    g=await modelo(q,false,prueba)
    if(t!==ticket)return
-   if(/^(salud\.|foco\.|compostera|cuadro|adorno)/.test(q.id)){
+   if(/^(salud\.|foco\.|feria\.|cosechera\.|compostera|cuadro|adorno)/.test(q.id)){
     tamanio=limitesVisibles(g).getSize(new Vector3()).toArray().map(real).join(' × ')
    }
    ejemplo=await modelo(q,true)

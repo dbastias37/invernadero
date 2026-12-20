@@ -7,7 +7,7 @@ export const productos=[
  ['meson','Mesón plegable',169000,'Negro mate · 120 × 60 cm','Invernadero, frente al escritorio'],
  ['bandeja','Bandeja de almácigos',2490,'12 celdas · 3 × 4','Sobre el mesón negro'],
  ['tierra','Sustrato de almácigo',9990,'Miga de Monte · 10 L','Repisa del fondo, abajo a la izquierda'],
- ['kit','Kit para cajón',125220,'Tablas, clavos y martillo','Cajón al centro · martillo en el escritorio'],
+ ['kit','Kit para cajón',125220,'Tablas, clavos y martillo','Plano del cajón · martillo en el escritorio'],
  ['cuadro','Cuadro botánico',8990,'Lámina con marco de madera','Soporte de útiles junto a la puerta de servicio'],
  ['adorno','Jarrón de sobremesa',5490,'Cerámica de taller · base de madera','Soporte de útiles junto a la puerta de servicio']
 ].map(([id,nombre,precio,detalle,donde])=>({id,nombre,precio,detalle,donde}))

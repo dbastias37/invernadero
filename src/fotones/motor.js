@@ -118,7 +118,7 @@ function tramos(t,seg,luces,fn){
   resto-=dt;t+=dt
  }
 }
-export function prevision(pt,p,mundo,todas,h){
+export function prevision(pt,p,mundo,todas,h,factor=1){
  const otras=sombras(pt,todas),luces=circuitos(mundo?.fotones)
  let natural=0,extra=0,pico=0,oscuridad=0
  tramos(0,DIA,luces,(momento,dt,{porCelda})=>{
@@ -127,14 +127,14 @@ export function prevision(pt,p,mundo,todas,h){
   pico=Math.max(pico,solar+luz)
   if(!luz&&!solar)oscuridad+=dt/120
  })
- const ppfd=solEn(pt,mundo?.expansion,h,otras)+(iluminar(luces,h,0).porCelda[pt.k]||0)
+ const ppfd=factor*solEn(pt,mundo?.expansion,h,otras)+(iluminar(luces,h,0).porCelda[pt.k]||0)
  const [b,c]=objetivoEtapa(p)
  const total=natural+extra
  const accion=oscuridad<(p?.edad<3?5:6)?'Acorta el horario':pico>(p?.edad<3?510:750)?(extra?'Eleva la lámpara':'Da sombra'):
   total<b?'Aumenta la luz':total>c?'Baja la luz':p?.edad<3?'Suave para el brote':'Dosis adecuada'
  return {ppfd,natural,extra,total,pico,oscuridad,b,c,accion}
 }
-export function avanzarLuz(s,mundo,seg,horaInicio){
+export function avanzarLuz(s,mundo,seg,horaInicio,factor=1){
  if(!mundo||!Number.isFinite(seg)||seg<=0)return 0
  const luces=circuitos(mundo.fotones),t=Number.isFinite(horaInicio)?((horaInicio+16)%24)*120:(s.segundos||0)
  const sitios=puntos(s,mundo)
@@ -157,7 +157,7 @@ export function avanzarLuz(s,mundo,seg,horaInicio){
   medidor.kWh+=kWh
   for(const q of sitios){
    const p=s.plantas[q.k]
-   const solar=solEn(q,mundo.expansion,h,q.vecinas),apoyo=porCelda[q.k]||0
+   const solar=factor*solEn(q,mundo.expansion,h,q.vecinas),apoyo=porCelda[q.k]||0
    luz(p,{sol:0},0,dt,solar+apoyo)
    p.calor=Math.min(4.5,apoyo*(luces.hps?.celdas.includes(q.k)?.012:.002))
    evolucion(p,dt)

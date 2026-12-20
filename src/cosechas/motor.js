@@ -1,3 +1,5 @@
+import {recogerEnBandeja} from '../feria/motor.js'
+import {iniciarVida,comestible,pesoUnitario} from '../feria/producto.js'
 // Una planta de producción conserva sus órganos hasta el último gesto.
 // El lote terminado y la planta viva tienen identificadores distintos.
 import {capacidad} from '../huerto/medio.js'
@@ -65,7 +67,7 @@ export function instruccion(p){
 }
 export function piezas(p){
  const tipo=tipoDe(p),n=tipo==='papas'||tipo==='tomate'?3:1
- const base=tipo==='papas'?148:tipo==='tomate'?33:190
+ const base=pesoUnitario(p.clave)
  const lote='corte-'+p.id+'-'+((p.cortes||0)+1)
  return Array.from({length:n},(_,i)=>{
   const id=lote+'-'+i,a=Math.PI*2*i/n+.37
@@ -78,7 +80,7 @@ export function aptitud(p){
  if(p.agua>porClave.get(p.clave).humedad[1])return 'Deja drenar la mezcla.'
  return ''
 }
-function recoger(s,p){
+function recoger(s,p,bandeja){
  const f=porClave.get(p.clave),tipo=tipoDe(p)
  const recolectado=p.recogida.unidades
  const id='corte-'+p.id+'-'+((p.cortes||0)+1)
@@ -87,7 +89,7 @@ function recoger(s,p){
  const monto=inicial[p.clave]||Math.max(390,Math.round(venta(f,p.variante)*.54/10)*10)
  const lote={id,origen:p.id,lugar:p.lugar,clave:p.clave,variante:p.variante,nombre,semillaVisual:p.semillaVisual,
   tipo,unidades:recolectado,gramos:recolectado.reduce((a,u)=>a+u.gramos,0),seg:s.segundos,
-  alimento:p.clave[0]==='F',monto,apta:true,calidad:Math.round(p.calidad??100)}
+  alimento:comestible(p.clave),monto,apta:true,calidad:Math.round(p.calidad??100)}
  p.cortes=(p.cortes||0)+1
  s.cosechado=true
  // Los restos de tallos y raíces van al compost, nunca las piezas vendibles.
@@ -114,6 +116,10 @@ function recoger(s,p){
   s.lotes[codigo]=(s.lotes[codigo]||0)+(tipo==='semillas'?8:1)
   if(tipo==='semillas')return 'Guardaste ocho semillas en la repisa de sobres. Fin del ciclo.'
   return f.nombre+' · '+(tipo==='hijuelo'?'Hijuelo':'Esqueje')+' en la repisa de sobres. La madre sigue en su sitio.'
+ }
+ if(lote.alimento){
+  for(const u of recolectado)iniciarVida(u,lote)
+  if(bandeja)return recogerEnBandeja(s,lote,bandeja)
  }
  s.cosecha.push(lote)
  return nombre+' · '+lote.gramos+' g en el canasto junto al mesón. '+(final?'Fin del ciclo.':'La planta volverá a producir.')
@@ -208,5 +214,5 @@ export function trabajarCosecha(ctx,d){
   if(tipo==='tomate'){r.paso=0;delete r.enCurso}
   return unidad.gramos+' g · '+(tomados+1)+' de '+r.unidades.length+' piezas'
  }
- return recoger(s,p)
+ return recoger(s,p,d.bandeja)
 }

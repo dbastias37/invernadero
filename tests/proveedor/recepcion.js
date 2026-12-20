@@ -22,7 +22,7 @@ try{
  const inicio=await p.evaluate(()=>{
   const {mundo,ctrl,objects,scene,T,juego,draw}=lab
   scene.updateMatrixWorld(true)
-  const panel=objects.get('pc').node.getObjectByName('Rama y Clavo')
+  const panel=objects.get('pc').node.getObjectByName('Escritorio del notebook')
   const q=panel.localToWorld(new T.Vector3())
   const {x,z}=panel.localToWorld(new T.Vector3(0,0,.99))
   Object.assign(ctrl.player,{x,z,bob:0,side:0})

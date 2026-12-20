@@ -34,6 +34,7 @@ export function compostera(padre){
 }
 export function crearCompost(ctx,padre){
  const p=compostera(padre)
+ ctx.compostera=p.g
  p.g.position.set(19.76,0,6.6);p.g.rotation.y=-pi/2
  const base=group(padre,19.76,0,6.6);base.rotation.y=-pi/2
  box(base,0x857561,0,.029,0,.649,.049,.68,.013)

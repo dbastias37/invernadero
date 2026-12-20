@@ -1,3 +1,6 @@
+import {crearFeria} from './feria/index.js'
+import {crearRueda} from './menu/rueda.js'
+import {crearInspeccion} from './inspeccion/index.js'
 import {crearCamara} from './campana/camara.js'
 import {crearAcceso} from './acceso.js'
 import {crearMuelle} from './proveedor/muelle.js'
@@ -37,10 +40,47 @@ export function crearTurno(base){
  ctx.huerto=huerto;ctx.recibirEquipo=()=>prologo.recibir()
  const expansion=crearExpansion(ctx),barrios=crearBarrios(ctx),bancales=crearBancales(ctx)
  const cuidados=crearCuidados(ctx),fotones=crearFotones(ctx),cosechas=crearCosechas(ctx)
- Object.assign(ctx,{ventas,expansion,bancales,cuidados,prologo,obras})
+ Object.assign(ctx,{ventas,expansion,bancales,cuidados,prologo,obras,cosechas})
+ const feria=ctx.feria=crearFeria(ctx)
  const auxilio=crearAuxilio(ctx),libreta=crearLibreta(ctx),muelle=crearMuelle(ctx),acceso=crearAcceso(ctx)
  const camara=crearCamara(ctx,libreta)
- const modulos=[camara,muelle,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
+ const inspeccion=crearInspeccion(ctx)
+ const modulos=[feria,inspeccion,camara,muelle,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
+ const fisicos={pala:'Pala',regadera:'Regadera',spray:'Pulverizador',balde:'Balde',saco:'Saco de sustrato',martillo:'Martillo'}
+ const disponible=()=>!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
+  (!ctrl.moving||Object.hasOwn(fisicos,ctrl.moving.id))&&!huerto.llevaCepellon&&
+  !util?.startsWith('bolsa')&&!['cuidados-traslado','cuidados-rescate'].includes(util)
+ function grupos(){
+  const tomar=id=>{
+   const o=objects.get(id)
+   return [id,fisicos[id],id,()=>ctrl.begin(o)]
+  }
+  const herramientas=Object.keys(fisicos).filter(k=>{
+   const o=objects.get(k)
+   return !o.prologoInactivo&&o.node.visible&&!o.fixed&&(!o.parent||o.parent.node.visible)
+  }).map(tomar)
+  const mano=['mano','Manos libres','mano',()=>{}]
+  if(!activo)return [['Herramientas',[mano,...herramientas]]]
+  const biblioteca=juego.leer().vivero.regalo?[
+   ['objetivo','Cámara','camara',()=>camara.tecla('KeyF')],
+   ['guia','La primera hoja','libro',()=>libreta.abrir('guia')],
+   ['herbario','Lo que creció aquí','libro',()=>libreta.abrir('herbario')],
+   ['album','Álbum de fotos','libro',()=>libreta.abrir('album')],
+   ['diario','Diario de la florería','libro',()=>libreta.abrir('diario')]]:[]
+  return [['Herramientas',[mano,...bancales.implementos(),...herramientas,...ventas.implementos()]],
+    ['Taller',obras.implementos()],
+    ['Siembra',huerto.implementos()],['Cuidados',cuidados.implementos()],
+    ['Iluminación',fotones.implementos()],['Biblioteca',biblioteca]]
+ }
+ const rueda=crearRueda({...base,permitido:disponible,opciones:grupos,
+  actual:()=>huerto.sobreEnMano||util||ctrl.moving?.id||'mano',
+  liberar(){
+   soltar()
+   if(ctrl.moving)ctrl.cancel()
+   if(util==='objetivo')camara.tecla('KeyQ')
+   if(util)equipar(null)
+   if(activo)huerto.paso(0)
+  }})
  function mirar(x,y,z){
   const p=ctrl.player
   p.yaw=Math.atan2(p.x-x,p.z-z);p.pitch=Math.atan2(y-1.62,Math.hypot(p.x-x,p.z-z))
@@ -58,7 +98,7 @@ export function crearTurno(base){
   renderer.autoClear=false;renderer.clearDepth();renderer.render(mano,ojo);renderer.autoClear=true
  }
  function modal(valor){
-  enModal=!!valor
+  rueda.cerrar();enModal=!!valor
   acceso.pausa(enModal||suspendido)
   if(enModal)avisar('')
   soltar();ctrl.suspender(enModal||suspendido)
@@ -85,6 +125,7 @@ export function crearTurno(base){
   const r=juego.accion('bitacora',{id,mundo:datos,salir:salir===true})
   if(r.ok)ultima=firma
   else avisar(r.mensaje)
+  return r.ok
  }
  function iniciar(perfil){
   activo=true;suspendido=enModal=false;ctrl.ajustes.campana=true
@@ -102,10 +143,11 @@ export function crearTurno(base){
    const {x,z,yaw,pitch}=v;Object.assign(ctrl.player,{x,z,yaw,pitch});clock.natural=v.hora
   }
   ctrl.look()
-  for(const m of [expansion,ventas,obras,prologo,bancales,huerto,cuidados,fotones,cosechas,barrios,auxilio,libreta,muelle,acceso])m.iniciar?.()
+  for(const m of [expansion,ventas,obras,prologo,bancales,huerto,cuidados,fotones,cosechas,feria,barrios,auxilio,libreta,muelle,acceso])m.iniciar?.()
   guardar()
  }
  function salir(traslado=false){
+  rueda.cerrar()
   if(!activo)return
   soltar();if(!traslado)guardar(true);equipar(null)
   for(const m of modulos)m.salir?.()
@@ -113,6 +155,7 @@ export function crearTurno(base){
   activo=enModal=suspendido=false;focos=[]
  }
  function pausa(b){
+  if(b)rueda.cerrar()
   if(!activo)return
   suspendido=b
   if(b){soltar();guardar()}
@@ -195,9 +238,13 @@ export function crearTurno(base){
   hitActual=null
   ray.setFromCamera(centro,camera)
   if(util==='objetivo'){focos=[camara.foco()];return}
+  if(feria.editando){focos=[feria.foco()].filter(Boolean);return}
+  if(bancales.editando){focos=[bancales.foco()].filter(Boolean);return}
   focos=ctrl.turning?[]:[...modulos.map(m=>m.foco?.()),cartel(),ropa()].filter(Boolean).sort((a,b)=>(b.prioridad||0)-(a.prioridad||0))
  }
+ let pendiente=null,recorrido=0
  function soltar(){
+  pendiente=null;recorrido=0;ctrl.ajustes.sobrePlanta=false
   pulsado=false;ctrl.ajustes.gestoFijo=false;dx=dy=0
   const f=previo;previo=null;f?.soltar?.()
  }
@@ -228,22 +275,53 @@ export function crearTurno(base){
   return false
  }
  const puede=()=>activo&&!suspendido&&!enModal&&!ctrl.turning
+ const rayoClick=new T.Raycaster()
+ const seleccionable=()=>puede()&&!rueda.abierta&&!ctrl.moving&&!util&&!focos[0]?.id?.startsWith('nudo-')
+ function seleccionar(x,y){
+  if(!seleccionable())return
+  if(!document.pointerLockElement&&x!=null&&y!=null){
+   const r=canvas.getBoundingClientRect()
+   rayoClick.setFromCamera(new T.Vector2(2*(x-r.left)/r.width-1,1-2*(y-r.top)/r.height),camera)
+   rayoClick.far=ray.far
+   const bajoCursor=inspeccion.elegir(ctrl.pick(rayoClick))
+   if(bajoCursor)return bajoCursor
+  }
+  return inspeccion.elegir()
+ }
+ ctx.tocarPlanta=(x,y)=>{
+  if(!seleccionable())return
+  ctrl.look();buscar()
+  const vista=seleccionar(x,y)
+  if(vista)inspeccion.abrir(vista)
+ }
  canvas.addEventListener('mousedown',e=>{
   if(!puede()||e.button!==0)return
   ctrl.look();buscar();pulsado=true;dx=dy=0
+  pendiente=seleccionar(e.clientX,e.clientY);recorrido=0;ctrl.ajustes.sobrePlanta=!!pendiente
   ctrl.ajustes.gestoFijo=!!focos.find(f=>f.gesto)?.fijar||focos[0]?.id==='horario'
  },true)
  window.addEventListener('mousemove',e=>{
   if(!pulsado)return
+  recorrido+=Math.hypot(e.movementX,e.movementY)
+  if(recorrido>4)pendiente=null
   dx+=e.movementX;dy+=e.movementY
   if(previo?.fijar||focos.find(f=>f.gesto)?.fijar||focos[0]?.id==='horario')e.stopImmediatePropagation()
  },true)
  canvas.addEventListener('wheel',e=>{
-  if(!puede())return
-  if(modulos.some(m=>m.rueda?.(e.deltaY))){e.preventDefault();e.stopImmediatePropagation()}
+  if(!e.deltaY||e.ctrlKey||e.metaKey||e.shiftKey||(e.buttons&2))return
+  const contextual=!rueda.abierta&&puede()&&modulos.some(m=>m.rueda?.(e.deltaY))
+  if(contextual||disponible()&&rueda.girar(-Math.sign(e.deltaY))){
+   e.preventDefault();e.stopImmediatePropagation()
+  }
  },{capture:true,passive:false})
  window.addEventListener('mouseup',e=>{
   if(e.button!==0)return
+  if(pulsado&&pendiente&&seleccionable()){
+   const vista=pendiente
+   soltar()
+   inspeccion.abrir(vista)
+   return
+  }
   if(puede()&&pulsado&&(dx||dy)){
    const ultimo=previo||focos.find(f=>f.gesto)
    if(ultimo){
@@ -276,15 +354,16 @@ export function crearTurno(base){
  function pista(){
   if(!activo||enModal)return {}
   const foco=previo||focos[0],e=juego.leer()
-  const foto=!ctrl.moving&&!util&&e.vivero.regalo&&e.vivero.plantas[huerto.zona(ctx.hit())]?' · F Cámara':''
+  const ver=seleccionable()&&inspeccion.elegir()
+  const foto=(ver?' · Clic para inspeccionar':'')+(!ctrl.moving&&!util&&e.vivero.regalo&&e.vivero.plantas[huerto.zona(ctx.hit())]?' · F Cámara':'')
   const inicial=prologo.objetivo?.()||muelle.objetivo()||auxilio.objetivo?.()
   const cultivos=huerto.objetivo?.()
   const tienda=obras.objetivo?.()
-  const objetivo=inicial||barrios.objetivo?.()||expansion.objetivo?.()||fotones.objetivo?.()||cuidados.objetivo?.()||cosechas.objetivo?.()||(e.abierta?ventas.objetivo?.():null)||
+  const objetivo=feria.objetivo()||inicial||barrios.objetivo?.()||expansion.objetivo?.()||fotones.objetivo?.()||cuidados.objetivo?.()||cosechas.objetivo?.()||(e.abierta?ventas.objetivo?.():null)||
    (ctrl.player.x<8.4?tienda||ventas.objetivo?.()||cultivos:cultivos||tienda||ventas.objetivo?.())||
    (e.abierta?'Atiende en el mostrador':'Gira el letrero junto a la entrada')
-  return {texto:(foco?.texto||'')+foto,progreso:foco?.progreso,objetivo,util}
+  return {texto:((foco?.texto||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,objetivo,util,plano:foco?.plano}
  }
- return {ctx,camara,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
-  prologo,huerto,ventas,obras,barrios,expansion,bancales,cuidados,cosechas,fotones,get activo(){return activo},get enModal(){return enModal}}
+ return {ctx,camara,inspeccion,rueda,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
+  prologo,huerto,ventas,feria,obras,barrios,expansion,bancales,cuidados,cosechas,fotones,get activo(){return activo},get enModal(){return enModal}}
 }

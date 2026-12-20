@@ -41,6 +41,14 @@ export function presupuesto(s,b,agregarMartillo){
  }
  return kit
 }
+export const mismaForma=(b,original)=>b.w*b.d===original.w*original.d&&Math.min(b.w,b.d)===Math.min(original.w,original.d)
+export function compatible(b,compra,kit){
+ if(!compra)return true
+ const original=compra.plano||compra
+ // Los envíos antiguos solo guardaban el precio hasta abrir la caja.
+ return (original.w==null||mismaForma(b,original))&&
+  (original.amplia===undefined||(kit.amplia||0)===original.amplia)&&kit.total<=compra.precio
+}
 export function encargar(s,m,orden){
  const {w,d,x,z}=orden
  const kit=presupuesto(s,orden,!m.martillo&&!m.kit&&!orden.tieneMartillo)
@@ -50,7 +58,7 @@ export function encargar(s,m,orden){
  if(lista.some(b=>b.n!==kit.amplia&&Math.abs(b.x-x)<.2*(w+b.w)&&Math.abs(b.z-z)<.2*(d+b.d)))return {error:'Ya hay un bancal en ese lugar.'}
  const pago=s.kitPagado
  if(pago){
-  if(Math.min(pago.w,pago.d)!==Math.min(w,d)||w*d!==pago.w*pago.d||kit.total>pago.precio)return {error:'El kit no cubre ese plano. Vuelve al trazado original.'}
+  if(!compatible(orden,pago,kit))return {error:'El kit no cubre ese plano. Vuelve al trazado original.'}
   delete s.kitPagado
  }else{
   if(s.saldo<kit.total)return {error:'Saldo insuficiente para el kit y el despacho.'}

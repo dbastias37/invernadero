@@ -86,7 +86,9 @@ export function crearMusica(){
   cambiar(bus.musica,nivel*(locucion?.37:1),locucion?.14:.49)
   cambiar(bus.efectos,locucion?.48:.93,locucion?.11:.33)
  }
- function escena(hora,e,mundo,apertura=0){
+ let aguaExterior=0
+ function escena(hora,e,mundo,apertura=0,agua=0){
+  aguaExterior=agua
   if(!ctx||!bus||modoActual!=='juego')return
   const t=ctx.currentTime
   const puertaNueva=Math.round(volumen(apertura)*5)/5
@@ -298,13 +300,13 @@ export function crearMusica(){
   if(pista.siguiente<ahora-.025)pista.siguiente=ahora+.035
   if(pista.siguiente<ahora+.8)pista.siguiente+=compas(pista,pista.i++,pista.siguiente)
   if(modoActual==='pausa'||!niveles.ambiente)return
-  if(tema==='patio'){
+  if(modoActual==='juego'&&aguaExterior>.01){
    if(lluvia<ahora+.15){
     const lado=posicion(bus.ambiente,azar(-.8,.8))
-    roce(lado,ahora+.09,3200,.022,2.21,.4,1.1,1800)
+    roce(lado,ahora+.09,3200,.032*aguaExterior,2.21,.4,1.1,1800)
     for(let i=0;i<4;i++){
      const f=azar(520,1430)
-     tono(lado,ahora+.095+i*.183,f,.009,.087,.004,f*1.33)
+     tono(lado,ahora+.095+i*.183,f,.01*aguaExterior,.087,.004,f*1.33)
     }
     lluvia=ahora+azar(.81,1.67)
    }

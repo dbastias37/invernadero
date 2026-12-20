@@ -198,8 +198,10 @@ export function crearCuidados(ctx){
   delta+=dt
   bomba.marcar(!!v.cuidados?.abierto)
   bomba.llave.rotation.z=(v.cuidados?.abierto?1.57:0)+(progreso&&puntero()==='riego'?progreso*1.57:0)
+  puesto.chorro.visible=!!(rociador(h)&&progreso&&puntero()==='pileta')
   if(h&&h!=='traslado'&&mano){
    const fase=Math.sin(progreso*Math.PI)
+   mano.aplicar?.(fase,progreso)
    mano.rotation.x=-.18-fase*(frasco(h)?1.9:.36)
    mano.position.x=.18-(rociador(h)?.12:.04)*fase
    mano.position.y=-.15+(h==='aro'?.062:-.04)*fase
@@ -214,5 +216,22 @@ export function crearCuidados(ctx){
   if(s().cuidados?.sucio)return 'Lava el rociador en la pileta azul de Cuidados.'
   if(h)return nombres[h]+' · Apunta a una planta y arrastra con clic. Q para devolver.'
  }
- return {iniciar,foco,paso,recibir:()=>paso(0),salir,objetivo,rueda}
+ function implementos(){
+  if(!carro())return []
+  return herramientas.map(([k,n])=>{
+   const cantidad=frasco(k)||rociador(k)?s().cuidados?.stock?.[k]??12:null
+   return [marca+k,n+(cantidad!=null?' × '+cantidad:''),frasco(k)?'frasco':rociador(k)?'spray':k,()=>tomar(k),cantidad===0?'Repón este tratamiento desde el notebook.':'']
+  })
+ }
+ function ejemplar(){
+  if(!activo||!carro())return
+  const zona=puntero()
+  if(zona==='rescate')return rescate(s())
+  if(zona==='aislado'){
+   const ref=ctx.datos.cuidados.observacion
+   const p=ref&&s().plantas[ref.lugar]
+   if(p&&p.id===ref.id)return p
+  }
+ }
+ return {implementos,iniciar,foco,paso,ejemplar,recibir:()=>paso(0),salir,objetivo,rueda}
 }
