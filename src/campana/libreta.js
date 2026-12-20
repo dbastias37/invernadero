@@ -77,7 +77,7 @@ export function crearLibreta(ctx){
   return true
  }
  guia.visible=libro.visible=false
- return {iniciar(){activo=true;ultimaFoto=null;paso()},paso,foco,escribir,
+ return {abrir,iniciar(){activo=true;ultimaFoto=null;paso()},paso,foco,escribir,
   foto(k){ultimaFoto=k},
   salir(){activo=false;paso();lectura.cerrar()},
   pausa(b){if(b)lectura.cerrar()}}

@@ -1,6 +1,6 @@
 import {T,group,box,cyl,wood,batch} from '../art.js'
 import {Malla,v,offset,polar,tau,sin,cos} from '../estudio/malla.js'
-import {brisa,lluviaExterior} from './brisa.js'
+import {brisa} from './brisa.js'
 import {intemperie} from './tiempo.js'
 
 const corteza=0x76533f
@@ -200,16 +200,9 @@ export function crearJardin(raiz,patio){
   for(let i=0;i<6;i++)calle.mata(-.48-i*.496,4.8+s*5.6,.53,.219,-s*Math.PI/2,Math.floor(i/2),.69)
   calle.montar();arboles.montar()
  }
- const llover=lluviaExterior(raiz,azar)
- let idAnterior,sem=0
- function paso(dt,h,e,quieto){
-  if(idAnterior!==e?.id){
-   idAnterior=e?.id;sem=0
-   for(const c of idAnterior||'')sem=(sem*31+c.charCodeAt(0))>>>0
-  }
-  const clima=intemperie(h,e?.dia,sem)
+ function paso(dt,h,frente,quieto){
+  const clima=intemperie(h,frente)
   viento.paso(dt,clima,quieto)
-  llover(dt,clima.lluvia,patio.position.x,quieto)
   return clima
  }
  return {paso,animar:viento.animar}

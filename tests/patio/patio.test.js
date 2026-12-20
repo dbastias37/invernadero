@@ -5,19 +5,24 @@ import {posicionPizarra,pendientes} from '../../src/ventas/pendientes.js'
 import {semillero} from '../campana/avanzada.js'
 import {requisitos} from '../../src/barrio/jornada.js'
 
+import {clima} from '../../src/meteorologia.js'
+
 test('El jardín amanece de forma continua y la lluvia refuerza las ráfagas',()=>{
- const climas=Array.from({length:2401},(_,i)=>intemperie(i/100,4,38))
+ const climas=Array.from({length:2401},(_,i)=>intemperie(i/100,clima('patio',4,i/100,'sol')))
  assert.equal(climas[550].apertura,0)
  assert.equal(climas[2200].apertura,0)
  assert.ok(climas[675].apertura>0&&climas[675].apertura<1)
- assert.ok(climas[1300].apertura>=.71)
- assert.ok(climas.some(c=>c.lluvia>.98&&c.viento>.9))
- assert.ok(climas.some(c=>c.lluvia===0&&c.viento<.35))
- for(let i=1;i<climas.length;i++){
-  assert.ok(Math.abs(climas[i].apertura-climas[i-1].apertura)<.05)
-  assert.ok(Math.abs(climas[i].viento-climas[i-1].viento)<.08)
+ assert.equal(climas[1300].apertura,1)
+ for(let i=1;i<climas.length;i++)assert.ok(Math.abs(climas[i].apertura-climas[i-1].apertura)<.05)
+ const frentes=['sol','parcial','garua','lluvia','tormenta'].map(t=>clima('patio',4,13,t))
+ const estados=frentes.map(f=>intemperie(13,f))
+ for(const [i,f] of frentes.entries()){
+  assert.equal(estados[i].lluvia,f.agua)
+  if(i)assert.ok(estados[i].viento>estados[i-1].viento)
+  assert.equal(intemperie(22,f).apertura,0)
  }
- assert.deepEqual(intemperie(24,4,38),intemperie(0,5,38))
+ assert.ok(estados[4].apertura<estados[0].apertura)
+ assert.equal(estados[4].viento,1)
 })
 
 test('El riel limita el marco al testero y admite partidas anteriores',()=>{

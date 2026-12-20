@@ -8,6 +8,7 @@ import {T} from './art.js'
 import {makeBuilding} from './building.js'
 import {street} from './street.js'
 import {objects as assemble} from './objects.js'
+import {precipitacion} from './lluvia.js'
 import {lighting} from './light.js'
 import {clocks} from './time.js'
 import {controls} from './interact.js'
@@ -44,7 +45,7 @@ function start(){
  const building=makeBuilding(scene),objects=assemble(scene)
  const jardin=street(scene,building.lamps)
  const fachada=crearFachada(scene,building,jardin),vitrina=crearVitrina(scene,objects)
- const light=lighting(scene,renderer,building.lamps),clock=clocks()
+ const light=lighting(scene,renderer,building.lamps),clock=clocks(),lluvia=precipitacion(scene,objects,clock)
  scene.updateMatrixWorld(true)
  const ctrl=controls(canvas,scene,camera,building,objects,clock)
  const barrio=crearBarrio(scene,building,objects,ctrl)
@@ -62,7 +63,7 @@ function start(){
  const menu=crearMenu({juego,sonido,opciones:config,actualizar,verFachada,ir,avisar})
  const personas=crearPersonas({renderer,ctrl,sonido})
  const vivero=crearVivero(objects,juego,clock,ctrl)
- const mundo=crearTurno({prefs,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar})
+ const mundo=crearTurno({prefs,puedeElegir:()=>modo!=='inicio'&&!pausa&&!ocupado&&!personas.abierto&&!meson.abierto&&!banco.abierto,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar})
  window.addEventListener('keydown',teclado,true)
  const meson=instalarMeson(renderer,ctrl,objects),banco=instalarBanco(ctrl,meson,canvas)
  globalThis.segundaHojaGrabados=atlas
@@ -74,7 +75,7 @@ function start(){
  window.addEventListener('pointerdown',despertar,true)
 
  function suspender(){
-  ctrl.suspender(true)
+  mundo.rueda.cerrar();ctrl.suspender(true)
   if(document.pointerLockElement)document.exitPointerLock()
   hud.visible(false)
   acc=0
@@ -238,6 +239,7 @@ function start(){
   if(menu.abierto){e.stopImmediatePropagation();menu.teclado(e);return}
   if(meson.abierto||banco.abierto)return
   const k=ctrl.ajustes.teclas[e.code]||e.code
+  if(mundo.rueda.tecla(k)){bloquear();return}
   if(mundo.activo&&mundo.tecla(k,e)){bloquear();return}
   if(k==='Escape'&&ctrl.moving){bloquear();ctrl.cancel();return}
   if(k==='KeyP'||k==='Escape'){bloquear();if(!e.repeat)accion(k);return}
@@ -248,6 +250,7 @@ function start(){
  }
  document.addEventListener('pointerlockchange',()=>{
   if(document.pointerLockElement){capturado=true;return}
+  if(mundo.rueda.abierta){mundo.rueda.cerrar();capturado=false;return}
   if(capturado&&mundo.activo&&!mundo.enModal&&!personas.abierto&&!pausa&&(ctrl.devuelto||mundo.ctx.util)){
    if(mundo.ctx.util)mundo.ctx.equipar(null)
    capturado=false;return
@@ -260,8 +263,9 @@ function start(){
   if(__TEST__&&window.lab?.paused)renderer.shadowMap.needsUpdate=true
   if(!mundo.enModal)ctrl.update()
   if(mundo.activo&&!ocupado)mundo.paso(delta)
-  const clima=jardin.paso(delta,clock.hour,mundo.activo?estado:null,prefs.quieto)
-  light(clock.hour,camera,clima.lluvia);renderer.render(scene,camera)
+  const frente=lluvia.paso(pasoLibre()?null:estado,delta)
+  jardin.paso(delta,clock.hour,frente,prefs.quieto)
+  light(clock.hour,camera,frente);renderer.render(scene,camera)
   if(mundo.activo)mundo.camara.revelar()
   if(ctrl.inHand&&!mundo.enModal){
    renderer.autoClear=false;renderer.clearDepth()
@@ -277,8 +281,8 @@ function start(){
   exterior.lookAt(0,1.98+mov*.045,a<1?4.8:2.19+mov*.075)
   const visita=!menu.previa&&estado?.abierta
   barrio.paso(delta,{abierta:visita,cliente:visita?estado.cliente:null,portada:true})
-  const clima=jardin.paso(delta,18.85,null,prefs.quieto)
-  light(18.85,exterior,clima.lluvia);renderer.render(scene,exterior)
+  lluvia.paso(null,0,true);jardin.paso(delta,18.85,null,prefs.quieto)
+  light(18.85,exterior);renderer.render(scene,exterior)
  }
  let ultimoPaso=0,ultimaPuerta=false
  // Limitar el coste del mapa de sombras, en especial mientras el sol está fijo.
@@ -295,7 +299,7 @@ function start(){
   if(meson.dibujar(now)){hud.visible(false);acc=0;return}
   tiempo+=delta
   if(now-sombra>(modo==='inicio'?90:45)){renderer.shadowMap.needsUpdate=true;sombra=now}
-  fachada.paso(prefs.quieto?0:delta);vitrina.paso(prefs.quieto?0:delta)
+  fachada.paso(prefs.quieto?0:delta);vitrina.paso(delta,prefs.quieto)
   if(modo==='inicio'||menu.previa){portada(delta);return}
   if(ocupado){draw();return}
   const e=pasoLibre()?null:estado
@@ -311,14 +315,14 @@ function start(){
   hud.visible(!mundo.enModal)
   const p=ctrl.player
   musica.zona(p.x<0?'calle':p.x<8.4?'salon':'invernadero')
-  musica.escena?.(clock.hour,e,mundo,ctrl.actuators.calle.t)
+  musica.escena?.(clock.hour,e,mundo,ctrl.actuators.calle.t,clock.clima?.agua)
   if(p.gait>.5&&now-ultimoPaso>(ctrl.corriendo?213:290)&&!ctrl.turning){ultimoPaso=now;sonido('pasos')}
   const d=ctrl.actuators.calle.target
   if(d!==ultimaPuerta&&d)sonido('puerta')
   ultimaPuerta=d
   if(now-guardado>2600){guardarPosicion();guardado=now}
  }
- if(__TEST__)window.lab={jardin,vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
+ if(__TEST__)window.lab={jardin,lluvia,vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
  mostrarPortada()
  requestAnimationFrame(frame)
  if(__TEST__&&location.hash==='#recorrido'){iniciarMundo(true);carga.hidden=true}

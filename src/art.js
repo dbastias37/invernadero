@@ -32,9 +32,23 @@ function patina(){
 const specks=patina()
 export const wood=c=>standard(c,{map:grains}),lime=c=>standard(c,{map:specks})
 export const glass=new T.ShaderMaterial({
- side:T.DoubleSide,transparent:true,depthWrite:false,uniforms:{day:{value:1}},
+ side:T.DoubleSide,transparent:true,depthWrite:false,uniforms:{day:{value:1},lluvia:{value:0},tiempo:{value:0}},
  vertexShader:`varying vec3 n,p;varying vec2 q;void main(){q=uv;n=mat3(modelMatrix)*normal;p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
- fragmentShader:`uniform float day;varying vec3 n,p;varying vec2 q;
+ fragmentShader:`uniform float day,lluvia,tiempo;varying vec3 n,p;varying vec2 q;
+ float ruido(vec2 a){return fract(sin(dot(a,vec2(13.714,78.233)))*4375.31);}
+ // Las bandas horizontales se desplazan hacia el alero. El rastro fino
+ // queda encima de la gota que va bajando por el paño.
+ vec2 gotas(vec2 v,float t,float l){
+  float k=ruido(vec2(floor(v.x),1.7));
+  v.y+=k*12.+t*(.31+.57*k);
+  vec2 id=floor(v),a=fract(v)-.5;
+  float seed=ruido(id);
+  a.x+=(seed-.5)*.67+.027*sin(v.y*7.+k);
+  float d=length(a*vec2(1.,3.8));
+  float lomo=(1.-smoothstep(.06,.14,d))*step(seed, .28+.7*l);
+  float hilo=(1.-smoothstep(.005,.036,abs(a.x)))*smoothstep(0.,.05,a.y)*(1.-smoothstep(.04,.48,a.y));
+  return vec2(lomo,.32*hilo*step(seed,l)+lomo*smoothstep(-.022,.018,a.y));
+ }
  void main(){
  vec3 dir=normalize(p-cameraPosition);vec3 r=reflect(dir,normalize(n));
  float edge=1.-smoothstep(.0,.065,min(min(q.x,q.y),min(1.-q.x,1.-q.y)));
@@ -44,6 +58,15 @@ export const glass=new T.ShaderMaterial({
  float shine=.027*smoothstep(.46,.53,t)*(1.-smoothstep(.56,.67,t));
  vec3 tint=mix(vec3(.15,.29,.31),vec3(.55,.84,.88),smoothstep(-.12,.13,r.y))*(.19+.81*day);
  gl_FragColor=vec4(tint,.034+.19*f+edge*(.025+dust*.105)+shine);
+ if(lluvia>.001&&p.x>8.405){
+  vec2 uv=abs(n.y)>.5?vec2(p.x,-abs(p.z-4.8)):vec2(abs(n.x)>.5?p.z:p.x,p.y);
+  vec2 a=gotas(uv*vec2(9.,1.9),tiempo,lluvia);
+  vec2 b=gotas(uv*vec2(23.,6.7),tiempo*.19,lluvia);
+  float brillo=(a.y+b.y*.73)*min(1.,lluvia*3.5);
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.026,.074,.106),min(1.,a.x+b.x));
+  gl_FragColor.rgb+=vec3(.69,.88,1.)*brillo*(.28+day);
+  gl_FragColor.a+=min(.78,(a.x+b.x*.68)*lluvia*.48+brillo*.67);
+ }
  #include <colorspace_fragment>
  }`})
 const mats=new Map()

@@ -1,3 +1,4 @@
+import {clima} from '../meteorologia.js'
 import {cuidarLocal,turnoDelegado,intervalo} from './delegacion.js'
 import {avanzarLuz} from '../fotones/motor.js'
 import {avanzarCuidados} from '../cuidados/motor.js'
@@ -24,7 +25,8 @@ function simular({campana:a,vivero:s},segundos,hora,protegida,ausente){
    const dt=Math.min(segundos-n,60),h=(hora+n/120)%24
    if(a.fisica&&a.mundo){
     const medidor=ausente?{...s.energia,kWh:s.energia?.kWh||0,costoCLP:s.energia?.costoCLP||0}:null
-    costo+=avanzarLuz(s,a.mundo,dt,h)
+    const luz=clima(a.id,a.dia,(h+dt/240)%24)
+    costo+=avanzarLuz(s,a.mundo,dt,h,luz.sol)
     if(ausente)s.energia=medidor
     avanzarCuidados(s,a.mundo,dt,h,protegida)
    }

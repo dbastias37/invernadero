@@ -21,6 +21,7 @@ export function crearVivero(objects,juego,clock,ctrl){
  }
  function paso(dt){
   if(!partida||document.hidden)return
+  mundo.paso(dt)
   const claves=Object.keys(partida.vivero.plantas)
   if(!claves.length&&!partida.envios?.some(q=>!q.recibido)&&partida.vivero.compost?.paso!==2&&!Object.keys(partida.mundo?.fotones?.lamparas||{}).length&&!(partida.hitos?.red>1))return
   acumulado+=dt

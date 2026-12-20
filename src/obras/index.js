@@ -421,5 +421,7 @@ export function crearObras(ctx){
   const {p,xy}=mejor
   return limpiar(p,xy)
  }
- return {iniciar,salir,foco,paso,objetivo,faltas,rueda}
+ const implementos=()=>Object.entries(etiquetas).filter(([id])=>!esDeco(id)||restantes(id)>0)
+  .map(([id,n])=>[id,n,esDeco(id)?'lamina':id,()=>tomar(id)])
+ return {implementos,iniciar,salir,foco,paso,objetivo,faltas,rueda}
 }

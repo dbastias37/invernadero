@@ -400,5 +400,6 @@ export function crearVentas(ctx){
   }
   return null
  }
- return {iniciar,salir,pausa:b=>{if(b)voz.ocultar()},paso,foco,tecla,rueda,objetivo,registrar,exhibidas:()=>expuestas().length}
+ const implementos=()=>leer().vivero.cosecha.length?[[cestaId,'Canasto de cosecha','balde',()=>ctx.equipar(cestaId,enManos)]]:[]
+ return {implementos,iniciar,salir,pausa:b=>{if(b)voz.ocultar()},paso,foco,tecla,rueda,objetivo,registrar,exhibidas:()=>expuestas().length}
 }

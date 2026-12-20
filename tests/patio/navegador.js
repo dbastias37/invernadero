@@ -61,23 +61,22 @@ try{
   const {scene,building,clock,mundo,draw,renderer,jardin,juego}=lab
   const tablero=scene.getObjectByName('Pizarra de pedidos')
   const planta=scene.getObjectByName('Corolas del jardín')
-  const lluvia=scene.getObjectByName('Lluvia exterior')
+  const lluvia=scene.getObjectByName('Precipitación exterior')
   const position=planta.geometry.attributes.position
-  const paso=h=>{
+  const paso=(h,tipo)=>{
+   clock.ensayoClima=tipo
    clock.preview=h;draw(.23)
    return {cierre:planta.morphTargetInfluences[0],llueve:lluvia.visible,triangulos:renderer.info.render.triangles}
   }
-  const dia=paso(13),noche=paso(22)
-  const lluviaDia=Array.from({length:96},(_,i)=>jardin.paso(.02,i*.25,juego.leer(),false).lluvia)
+  const dia=paso(13,"sol"),noche=paso(22,"tormenta")
   building.galeria.aplicar({modulos:9})
-  jardin.paso(.1,22,juego.leer(),false)
-  return {dia,noche,max:Math.max(...lluviaDia),min:Math.min(...lluviaDia),
+  return {dia,noche,
    estable:planta.geometry.attributes.position===position,
-   offset:lluvia.material.uniforms.extra.value,
+   offset:scene.getObjectByName('Patio del invernadero').position.x,
    posicion:tablero.getWorldPosition(new lab.T.Vector3()).toArray()}
  })
  assert.ok(datos.estable&&datos.dia.cierre<.3&&datos.noche.cierre===1)
- assert.ok(datos.max===1&&datos.min===0)
+ assert.ok(datos.noche.llueve&&!datos.dia.llueve)
  assert.ok(Math.abs(datos.offset-9.6)<.001)
  assert.ok(Math.abs(datos.posicion[0]-29.955)<.001)
  assert.equal(datos.posicion[1],retiro.y)

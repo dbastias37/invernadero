@@ -16,9 +16,9 @@ export function lighting(scene,renderer,lamps){
  scene.fog=new T.FogExp2(0xc0dfdf,.017)
  const fog=scene.fog
  const skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,
- uniforms:{sun:{value:v()},day:{value:0},horizon:{value:fog.color},zenith:{value:color(0x548bc3)}},
+ uniforms:{nubosidad:{value:new T.Vector4()},sun:{value:v()},day:{value:0},horizon:{value:fog.color},zenith:{value:color(0x548bc3)}},
  vertexShader:`varying vec3 p;void main(){p=position; gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}`,
- fragmentShader:`varying vec3 p;uniform vec3 sun,zenith,horizon; uniform float day;
+ fragmentShader:`varying vec3 p;uniform vec3 sun,zenith,horizon; uniform float day;uniform vec4 nubosidad;
  float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1.,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
@@ -26,10 +26,16 @@ export function lighting(scene,renderer,lamps){
  vec3 d=normalize(p);float s=max(dot(sun,d),0.);
  vec3 c=mix(horizon,zenith,pow(clamp(d.y*1.55,0.,1.),.65));
  vec2 u=d.xz/(.12+max(d.y,0.))*3.0;
+ vec2 estrellas=u;
+ u+=vec2(nubosidad.x*.23,nubosidad.x*.071);
  float f=noise(u)*.56+noise(u*2.6)*.28+noise(u*5.6)*.12+noise(u*11.)*.04;
- c=mix(c,mix(vec3(.055,.08,.12),vec3(1.,.975,.90),day),.7*smoothstep(.51,.66,f)*smoothstep(.0,.24,d.y));
- c+=day*vec3(1.,.68,.36)*(.35*pow(s,10.)+.45*pow(s,90.)+2.*smoothstep(.99948,.9996,s));
- c+=(1.-day)*step(.999,hash(floor(u*110.)))*.48;
+ float capa=smoothstep(.47,.65,f)*smoothstep(.0,.24,d.y);
+ float tapa=mix(capa,nubosidad.w,smoothstep(.86,.998,s));
+ float cubierta=nubosidad.z;
+ vec3 nube=mix(vec3(.055,.08,.12),vec3(1.,.975,.90),day)*(.64+.46*f)*(1.-cubierta*.47);
+ c=mix(c,nube,min(1.,nubosidad.y*.88*tapa+cubierta));
+ c+=day*(1.-cubierta)*(1.-.92*nubosidad.w)*vec3(1.,.68,.36)*(.35*pow(s,10.)+.45*pow(s,90.)+2.*smoothstep(.99948,.9996,s));
+ c+=(1.-day)*(1.-cubierta)*step(.999,hash(floor(estrellas*110.)))*.48;
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`})
@@ -39,8 +45,8 @@ export function lighting(scene,renderer,lamps){
   let l=new T.PointLight(0xffcd8c,0,9,1.7);l.position.set(x,y,z);scene.add(l);lights.push([l,k])
  }
  const smooth=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
- let prev=-1,fondo=20.4,anterior=-1
- return (h,camera,lluvia=0)=>{
+ let prev=-1,fondo=20.4
+ return (h,camera,c)=>{
   sky.position.copy(camera.position)
   if(fondo!==testero){
    fondo=testero
@@ -51,22 +57,25 @@ export function lighting(scene,renderer,lamps){
    renderer.shadowMap.needsUpdate=true
    lights[2][0].position.x=17.5+extra
    lights[2][0].distance=9+extra
-  }else if(h===prev&&lluvia===anterior)return
-  anterior=lluvia
+  }else if(h===prev&&!c&&skyMat.uniforms.nubosidad.value.x===0)return
   prev=h
   const dir=solar(h),day=smooth(h,5.6,7.2)*(1-smooth(h,20,21.6)),high=smooth(dir[1],0,.6)
   sun.position.copy(sun.target.position).addScaledVector(v(...dir),36)
-  sun.intensity=3.45*smooth(dir[1],0,.24)*(1-.69*lluvia)
+  sun.intensity=3.45*smooth(dir[1],0,.24)
   sun.color.set(0xff9d56).lerp(color(0xfff2db),high)
   skyLight.intensity=.57+day*1.36
   skyLight.color.set(0x92bde8).lerp(color(0xe7f5ff),day)
   skyLight.groundColor.set(0x697387).lerp(color(0xe3bf9e),day)
   fog.color.set(0x304b68).lerp(color(0xfac096),day).lerp(color(0xc6e5ed),high)
   skyMat.uniforms.zenith.value.set(0x0a1833).lerp(color(0x428cc7),day)
-  fog.density=.017+.014*lluvia
-  fog.color.lerp(color(0x82929b),lluvia*day*.77)
-  skyMat.uniforms.zenith.value.lerp(color(0x87979f),lluvia*day*.93)
-  skyMat.uniforms.sun.value.set(...dir);skyMat.uniforms.day.value=day*(1-.65*lluvia)
+  skyMat.uniforms.sun.value.set(...dir);skyMat.uniforms.day.value=day
+  const gris=c?.cubierto||0
+  skyMat.uniforms.nubosidad.value.set(c?.fase||0,c?.nubes||0,gris,c?.velo||0)
+  sun.intensity*=c?.sol??1
+  skyLight.intensity*=1-.22*gris
+  fog.density=.017+.025*gris+.056*(c?.bruma||0)
+  fog.color.lerp(color(0xbacbd1),gris*day)
+  skyMat.uniforms.zenith.value.lerp(color(0x728996),gris*day)
   glass.uniforms.day.value=day
   lamps.emissiveIntensity=1.45-day*1.25
   for(const [l,k] of lights)l.intensity=k*(1-day*.91)

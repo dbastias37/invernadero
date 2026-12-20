@@ -13,7 +13,7 @@ export function escritorio(pc){
  mapa.colorSpace=T.SRGBColorSpace;mapa.anisotropy=4
  const pantalla=geom(tapa,new T.PlaneGeometry(.3528,.21),
   new T.MeshBasicMaterial({map:mapa,toneMapped:false,fog:false}),0,.116,.0084)
- pantalla.name='Rama y Clavo'
+ pantalla.name='Escritorio del notebook'
  pantalla.castShadow=false
  cyl(tapa,green,0,.226,.0085,.0019,.002).rotation.x=pi/2
  box(teclas,0x879a94,0,.033,0,.36,.006,.25,.003)
@@ -52,18 +52,5 @@ export function escritorio(pc){
   const hit=ray.intersectObject(pantalla,false)[0]
   return hit?[hit.uv.x*hoja.width,(1-hit.uv.y)*hoja.height]:null
  }
- function reflejar(){
-  const b=hoja.getContext('2d')
-  const grad=b.createLinearGradient(0,0,420,750)
-  grad.addColorStop(0,'#6b9388');grad.addColorStop(1,'#21443c')
-  b.fillStyle=grad;b.fillRect(0,0,1260,750)
-  b.strokeStyle='#c9dba135';b.lineWidth=16;b.beginPath()
-  for(let i=-1;i<8;i++){b.moveTo(540+300*i,0);b.lineTo(70+200*i,750)}
-  b.moveTo(0,315);b.lineTo(1260,248);b.stroke()
-  b.fillStyle='#fbebcc';b.textAlign='center';b.font='bold 90px Georgia'
-  b.fillText('Rama y Clavo',630,364)
-  b.font='42px Arial';b.fillText('Insumos · Semillas · Decoración',630,449)
-  mapa.needsUpdate=true
- }
- return {hoja,pantalla,acercar,cursor,mostrar,reflejar,actualizar:()=>{mapa.needsUpdate=true}}
+ return {hoja,pantalla,acercar,cursor,mostrar,actualizar:()=>{mapa.needsUpdate=true}}
 }

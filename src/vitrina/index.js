@@ -1,3 +1,4 @@
+import {transicion} from '../vivero/transicion.js'
 import * as T from 'three'
 import {fichas} from '../estudio/fichas.js'
 import {cultivos} from '../estudio/cultivos.js'
@@ -63,7 +64,7 @@ function etiqueta(grupo,nombre,radio,cultivando,bandeja,anchoMaceta){
 
 const colgantes=new Set(['x050','x051','x052','x091','x100','o098','o099','o100'])
 function modelar(ficha,pose,semillaVisual,variante=0){
- const lod=['echeveria_elegans','o076','solanum_lycopersicum_cherry','o101','helianthus_annuus'].includes(ficha.id)?1:2
+ const lod=1
  const f={pose,semillaVisual,variante,cultivar:variante,corte:false,lod}
  const copa=new T.Group()
  if(ficha.familia!=null){
@@ -214,8 +215,10 @@ export function crearVitrina(scene,objects){
      const firma=[especie,puesto,fase,dias,regada].join('/')
      const previa=vistas.get(id)
      if(previa?.firma===firma&&previa.o===o)continue
-     if(previa)quitar(id,previa)
      const vista=montar(o,registro,ficha,pedido)
+     if(previa&&pedido&&vista.copa&&previa.o===o&&previa.datos.pose!==vista.datos.pose)
+      vista.animar=transicion(previa.copa,vista.copa,3.2)
+     if(previa)quitar(id,previa)
      vistas.set(id,{...vista,firma})
     }
    }
@@ -234,9 +237,11 @@ export function crearVitrina(scene,objects){
    }
   }
  }
- function paso(dt){
-  tiempo+=dt
-  for(const {copa,offset} of vistas.values()){
+ function paso(dt,quieto=false){
+  if(!quieto)tiempo+=dt
+  for(const vista of vistas.values()){
+   const {copa,offset}=vista
+   if(vista.animar?.(dt))vista.animar=null
    if(!copa)continue
    copa.rotation.z=Math.sin(tiempo*1.1+offset)*.006+Math.sin(tiempo*.73)*.002
   }

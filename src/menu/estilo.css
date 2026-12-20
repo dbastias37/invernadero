@@ -111,3 +111,19 @@ body>output{bottom:16%!important;z-index:6;font-family:JardinHoja,Georgia,serif!
 #tablero .plano li::marker{font:bold .88em Arial;color:#965030}
 #tablero:has(.guia:not([hidden])) :is(.tarea,.meta,.medida,.mira){visibility:hidden}
 @media(max-height:620px){#tablero .guia{font-size:clamp(10px,2.17vh,13px);line-height:1.26}}
+
+/* Reservar el margen central entre el parte meteorológico y la caja. */
+@media(min-width:901px){
+ #tablero .estado{max-width:30vw;box-sizing:border-box}
+ #tablero .estado div{min-width:0}
+ #tablero .estado span{font-size:min(1.05em,1.65vw);text-wrap:balance}
+ #tablero .estado small{max-width:100%}
+ #aviso{left:55%;max-width:44vw;top:3vh}
+}
+@media(max-width:900px){
+ #tablero .estado{max-width:51vw;box-sizing:border-box}
+ #tablero .estado div{min-width:0}
+ #tablero .estado small{max-width:100%}
+ #tablero .estado span{font-size:min(1.05em,3.3vw)}
+ #aviso{top:27vh;max-width:86vw}
+}

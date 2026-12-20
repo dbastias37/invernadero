@@ -1,0 +1,14 @@
+#implementos{position:fixed;z-index:31;pointer-events:none;bottom:2.8vh;left:50%;transform:translateX(-50%);width:42em;height:14.4em;color:#fffbdf;font:clamp(10px,min(2.1vw,2.15vh),24px)/1.2 Arial,sans-serif;text-align:center;user-select:none;filter:drop-shadow(0 .32em .5em #07191466)}
+#implementos[hidden]{display:none}
+#implementos .arco{position:absolute;inset:2.8em 0 .15em;background:linear-gradient(180deg,#183f38eb,#092f2cf7);border-radius:50% 50% 1.7em 1.7em/38% 38% 1.7em 1.7em;border:1px solid #cfbf89;box-shadow:inset 0 0 0 .22em #264a40}
+#implementos .marca{position:absolute;top:0;left:50%;transform:translateX(-50%);padding:.43em 1.22em;color:#263e31;background:#f3d08c;border-radius:2em;font:bold .93em Arial;letter-spacing:.085em;text-transform:uppercase;white-space:nowrap}
+#implementos .piezas{position:absolute;top:5.55em;left:50%;width:0;height:0}
+#implementos .pieza{position:absolute;left:-2.39em;top:-2.39em;width:4.78em;height:4.78em;display:grid;place-items:center;border:1px solid #f1d9a950;border-radius:50%;background:#416356;color:#ffeac9;box-sizing:border-box;will-change:transform}
+#implementos .pieza svg{width:69%;height:69%;filter:drop-shadow(0 .08em .04em #0d272623)}
+#implementos .elegida{background:linear-gradient(145deg,#fff7d9,#eecc85);color:#113e33;border:.17em solid #f4d89b;box-shadow:0 0 0 .17em #12342f,0 0 0 .25em #f8d090,inset 0 0 0 .1em #bc8a53}
+#implementos .flechas{position:absolute;top:2.3em;left:4%;width:92%;display:flex;justify-content:space-between;color:#e5c18b;font:bold 2.3em Georgia}
+#implementos .nombre{position:absolute;left:5%;width:90%;top:6.2em;font:bold 1.48em Georgia;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#implementos .pista{position:absolute;width:100%;bottom:1.12em;font-size:.96em;color:#d0e2d2}
+#implementos .pista b{color:#f5ce87}
+body.con-rueda #tablero :is(.meta,.medida,.atajos){visibility:hidden}
+@media(max-width:500px){#implementos{font-size:2.24vw}}

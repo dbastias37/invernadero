@@ -19,7 +19,7 @@ export function azar(semilla,clave){
 // Un lote indexado por ejemplar. Los intervalos de vértices permiten localizar
 // el órgano sin reservar un material ni una llamada por cada foliolo.
 export class Malla {
- constructor(lod=0){this.lod=lod;this.pos=[];this.col=[];this.ind=[];this.organos={}}
+ constructor(lod=0){this.lod=lod;this.pos=[];this.col=[];this.ind=[];this.organos={};this.bandas=[]}
  punto(p,c,k=1){
   const color=c.isColor?c:new T.Color(c)
   this.col.push(color.r*k,color.g*k,color.b*k)
@@ -27,6 +27,7 @@ export class Malla {
  }
  banda(n,m,fn,cerrar=true){
   const b=this.pos.length/3
+  this.bandas.push(b,(n+1)*m)
   for(let i=0;i<=n;i++)for(let j=0;j<m;j++){
    fn(i/n,j/m*tau,j,i)
    if(i&&(cerrar||j<m-1)){
@@ -70,7 +71,7 @@ export class Malla {
   if(!this.ind.length)return
   let geo=new T.BufferGeometry()
   for(let [key,array] of [['position',this.pos],['color',this.col]])geo.setAttribute(key,new T.Float32BufferAttribute(array,3))
-  geo.setIndex(this.ind);geo.computeVertexNormals()
+  geo.userData.bandas=this.bandas;geo.setIndex(this.ind);geo.computeVertexNormals()
   let obj=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.81}))
   obj.name=nombre;obj.castShadow=obj.receiveShadow=true;g.add(obj)
   return obj
