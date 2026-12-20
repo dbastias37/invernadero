@@ -90,6 +90,14 @@ export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null,enCaja
   s.sustrato+=10000;s.revision++
   return 'Se recibieron 10 L de sustrato.'
  }
+ if(orden.tipo==='armar'&&e.campana.fisica&&e.campana.mundo?.planoCajon)
+  exigir(false,'PLANO','Coloca primero las tablas sobre el plano del cajón.')
+ if(orden.tipo==='bancal'&&e.campana.fisica){
+  exigir(e.campana.mundo?.trazado?.entregado&&s.kitPagado,'PLANO','Recibe el kit antes de instalar el bancal.')
+  const b=e.campana.mundo.trazado
+  exigir(['x','z','w','d'].every(k=>b[k]===orden[k]),'PLANO','Guarda la nueva ubicación del bancal.')
+  delete e.campana.mundo.trazado
+ }
  const r=operar(s,orden,lugares)
  exigir(r.ok,'VIVERO',r.mensaje)
  const diferencia=r.s.saldo-s.saldo

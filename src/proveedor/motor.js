@@ -2,7 +2,8 @@ import {exigir,asiento,disponible} from '../logistica/base.js'
 import {listado,plazo,pendiente} from '../prologo/ofertas.js'
 import {productos,discos,semillas,presupuesto,disponible as seVende} from '../prologo/pedido.js'
 import {porClave,peso} from '../vivero/catalogo.js'
-import {macetas} from '../bancales/catalogo.js'
+import {macetas,mismaForma} from '../bancales/catalogo.js'
+import {BANCAL,CAJON,cotizacion,inicialCajon} from '../bancales/planos.js'
 import {recibirEquipo as instalar} from '../expansion/tienda.js'
 import {recibirEquipo as cosechar} from '../cosechas/tienda.js'
 
@@ -33,6 +34,10 @@ export function encargar(ctx,{lineas,revision},vista){
   asiento({...ctx,c:{opId:numero}},clave?'vivero.comprar':'proveedor',-precio,clave||id)
   const donde=clave?'Repisa de semillas del fondo':p.donde
   const item={id,nombre,precio,donde,clave,variante,numero}
+  if(id==='bancal.medida'){
+   const {w,d}=m.trazado
+   item.plano={w,d,amplia:cotizacion(vista,BANCAL,m.trazado).amplia||0}
+  }
   if(apertura&&['meson','bandeja','tierra','discos'].includes(id)&&!m.compras[id]){
    m.compras[id]=1
    const nota=m.prologo??={}
@@ -61,8 +66,16 @@ function colocar(e,p){
   c[id]=1
  }else if(id==='bancal.medida'){
   exigir(m.trazado,'PLANO','No se encontró el trazado del bancal.')
+  const {w,d}=m.trazado
+  const dimensiones=p.plano||{w,d}
+  exigir(mismaForma(m.trazado,dimensiones),'PLANO','Las medidas cambiaron durante el envío.')
   m.trazado.entregado=true
-  s.kitPagado={...m.trazado,precio:p.precio}
+  s.kitPagado={...m.trazado,...dimensiones,precio:p.precio}
+ }else if(id==='kit'){
+  c.kit=1
+  // Un pedido directo también permite elegir sitio antes de colocar las tablas.
+  m[CAJON]??=inicialCajon()
+  m[CAJON].entregado=true
  }else if(id.startsWith('maceta.')||id==='compostera'||base.some(q=>q.id===id)){
   if(id==='tierra'&&c.tierra)s.sustrato+=10000
   c[id]=(c[id]||0)+1

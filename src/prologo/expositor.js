@@ -16,7 +16,7 @@ import {decoracion} from '../obras/modelos.js'
 
 const modelos={meson:'mueble.meson',bandeja:'bandeja.12',discos:'pellet.12u',tierra:'sustrato.almacigo.10000ml',kit:'kit.cajon.2x3',
  cuadro:'decoracion.cuadro',adorno:'decoracion.estatuilla',lavable:'mueble.lavable',balanza:'balanza',collar:'obra.collar',
- huincha:'herramienta.huincha',compostera:'compostera'}
+ compostera:'compostera'}
 const catalogoMaceta=q=>porId.get(q.id.replace(/^maceta\./,''))
 export function skuModelo(q){
  const mac=catalogoMaceta(q)

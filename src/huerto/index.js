@@ -82,7 +82,7 @@ export function crearHuerto(ctx){
   const m=medio()
   turba.ver(quedanDiscos())
   if(soloKit()&&m.mezcla)bolsa.node.visible=true
-  cajon.node.visible=!!ctx.datos.compras.kit
+  cajon.node.visible=!!ctx.datos.compras.kit&&!ctx.datos.planoCajon
   if(cajon.node.visible){
    piezas.etapa(m.kit)
    piezas.presentar(gesto?.id==='armar-marco'&&!gesto.terminado?gesto.fraccion:0,señal)
@@ -407,6 +407,7 @@ export function crearHuerto(ctx){
   if(avanzada)return null
   const primer=plantas.find(p=>alveolo(p.lugar))
   if(primer&&!ctx.datos.compras.kit&&!m.bancales?.length)return 'Pide el kit de cajón en el notebook mientras crece el almácigo.'
+  if(primer&&ctx.datos.planoCajon?.entregado)return 'Mira el plano azul del cajón y arrastra de lado para instalarlo.'
   if(primer&&m.kit<pasosMarco.length&&!m.bancales?.some(b=>b.paso===6))return 'Toma el martillo del escritorio. Arrastra y suelta en cada etapa del cajón.'
   if(primer&&!Object.keys(m.suelos).some(k=>sector(k)&&listo(m,k)))return 'Llena y aplana un sector del cajón con la mezcla del kit.'
   if(primer&&primer.edad>=3)return 'Toma la pala y levanta el cepellón. Llévalo al cajón.'

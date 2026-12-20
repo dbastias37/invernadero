@@ -12,3 +12,7 @@
 #implementos .pista b{color:#f5ce87}
 body.con-rueda #tablero :is(.meta,.medida,.atajos){visibility:hidden}
 @media(max-width:500px){#implementos{font-size:2.24vw}}
+
+#implementos .pieza.planos{background:linear-gradient(145deg,#2874a6,#124873);color:#e4f9ff}
+#implementos .pieza.planos.elegida{background:linear-gradient(145deg,#2593ca,#124486);color:white}
+body.con-rueda #tablero .fichaPlano{visibility:hidden}

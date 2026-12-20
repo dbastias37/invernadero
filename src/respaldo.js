@@ -1,3 +1,4 @@
+import {tipos,valido} from './bancales/planos.js'
 import ejemplo from './campana/ejemplo.json' with {type:'json'}
 import {crearCampana} from './campana/index.js'
 import {porClave} from './vivero/catalogo.js'
@@ -77,6 +78,7 @@ function validarLocal({campana:a,vivero:s},id){
   ids.add(p.id)
  }
  const m=a.mundo
+ for(const k of tipos)if(m[k]!=null)exigir(valido(m[k],k)&&rango(m[k].x,8.4,30)&&rango(m[k].z,0,9.6))
  if(m.prologo?.album)exigir(typeof m.prologo.album==='string'&&m.prologo.album.startsWith('data:image/jpeg;base64,'))
  if(m.perfil)exigir(typeof m.perfil.nombre==='string'&&m.perfil.nombre.length<=22&&Number.isInteger(m.perfil.base))
  if(m.expansion?.modulos!=null)exigir(Number.isInteger(m.expansion.modulos)&&rango(m.expansion.modulos,5,9))

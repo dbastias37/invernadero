@@ -6,7 +6,7 @@ const nombre={pc:'Notebook',almaciguero:'Bandeja de almácigos',saco:'Saco de su
 export function crearHUD({accion,opciones,ctrl,objects}){
  const {tecla,prefs}=opciones
  const panel=document.createElement('section');panel.id='tablero';panel.hidden=true
- panel.innerHTML='<div class="cinta estado"></div><div class="cinta saldo"></div><div class="mira"></div><aside class="tarea"></aside><div class="meta"></div><div class="medida" hidden><i></i></div><nav class="cinta atajos"></nav><aside class="guia" hidden></aside>'
+ panel.innerHTML='<div class="cinta estado"></div><div class="cinta saldo"></div><div class="mira"></div><aside class="tarea"></aside><aside class="fichaPlano" hidden></aside><div class="meta"></div><div class="medida" hidden><i></i></div><nav class="cinta atajos"></nav><aside class="guia" hidden></aside>'
  const aviso=document.createElement('div');aviso.id='aviso';aviso.setAttribute('role','status');aviso.hidden=true
  document.body.append(panel,aviso)
  let demora,fase=0
@@ -27,7 +27,15 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   const a=e.target.closest('button')
   if(a){a.blur();accion(a.dataset.tecla)}
  }
- panel.querySelector('.guia').innerHTML='<h3>La primera hoja</h3><b>En el invernadero</b><p>Gira la rueda para ver herramientas. Arrastra hacia arriba o abajo para cambiar de grupo. Pulsa la rueda para elegir. Mira el notebook y pulsa E. A pide mezcla o D pide discos. Enter confirma la compra. El mesón negro queda al costado del escritorio. Prueba el día 4 en Archivo del notebook.</p><p>Abre el saco y vierte la mezcla. Deja el saco y pasa la palma por la tierra. Siembra y riega. Trasplanta con la pala. Encarga equipos y mejoras en el notebook. Mira la pizarra del fondo y pulsa E para leer los pedidos. Arrástrala para moverla. Retira los paquetes en el salón. B abre el libro. N abre la guía.</p><b>En el salón</b><p>El taller está junto a la puerta interior. El basurero está dentro, al fondo del invernadero. Repara y lava cada ventana desde ambos lados. Los tarros cambian el color del rodillo.</p><p>Con T pon precio a la maceta y anuda el cordel. Llévala a una vitrina. Letrero de lado para abrir y cerrar, arriba para retiros, abajo para descansar. 1, 2 o 3 para responder. Tira de la boleta al cobrar.</p><small>WASD caminar · Shift correr · R girar · E fijar ángulo · Q devolver · Esc pausar</small>'
+ panel.querySelector('.guia').innerHTML=`<h3>La primera hoja</h3>
+ <b>En el invernadero</b>
+ <p>Gira la rueda, arrastra en vertical para cambiar de grupo y pulsa la rueda para elegir. Abre el notebook con E. Pide mezcla con A o discos con D y confirma con Enter. En Archivo puedes probar el día 4.</p>
+ <p><b>Planos de cultivo</b> · Elige el plano azul o los rollos en Herramientas. Con E marca dos esquinas o usa T para el cajón. Mira el plano y pulsa E para moverlo, R para girar y E para guardar. Pide el kit y retíralo en el salón. Arrastra de lado sobre el plano para instalar.</p>
+ <p>Vierte la tierra, alisa con la mano, siembra y riega. Trasplanta con la pala. Clic para inspeccionar. B abre el libro y N la guía.</p>
+ <b>En el salón</b>
+ <p>Repara y lava los vidrios por ambos lados. Busca el taller junto a la puerta interior y el basurero al fondo del invernadero. Lee la pizarra con E o arrástrala para moverla.</p>
+ <p>Con T pon precio y anuda el cordel. Lleva la maceta a la vitrina. Mueve el letrero de lado para abrir o cerrar, arriba para retiros y abajo para descansar. Responde con 1, 2 o 3 y tira de la boleta para cobrar.</p>
+ <small>WASD caminar · Shift correr · Q devolver · Esc pausar</small>`
  const dibujarPlano=plano($('guia'),ctrl,objects)
  window.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!panel.hidden)$('guia').hidden=false})
  window.addEventListener('keyup',e=>{if(e.code==='KeyH')$('guia').hidden=true})
@@ -59,14 +67,17 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   return !e&&p.x<0?'Arrastra para mirar. Camina con WASD.':''
  }
  function paso(e,reloj,guia=false,pista={}){
-  dibujarPlano()
+  dibujarPlano(e)
   const h=reloj.hour
   const sub=e?html(e.nombre)+(e.sede==='placita'?' · La Placita':e.sede==='pasaje'?' · Pasaje Claro':'')+' · '+(!e.restaurada?'En obras':e.abierta?e.mercado?.soloRetiros?'Solo retiros':'Abierta':'Cerrada'):guia?'Tutorial':'Recorrido libre'
   panel.style.setProperty('--escala',prefs.hud/100)
   pintar('estado',icono(reloj.clima?.agua>.1?'lluvia':reloj.clima?.nubes>.5?'nube':h>6&&h<20?'sol':'luna')+'<div><span>'+(e?'Día '+e.dia+' &nbsp;·&nbsp; ':'')+hora(h)+(reloj.clima?' · '+(reloj.clima.tipo==='sol'&&(h<6||h>20)?'Despejado':reloj.clima.nombre):'')+'</span><small>'+sub+(reloj.preview!=null?' · Ensayo solar':'')+'</small></div>')
   const nivel=e?.mercado&&etapa(e.mercado)
   pintar('saldo',e?icono('caja')+'<div><span>'+pesos(e.saldo)+'</span>'+(nivel?'<small>Nivel '+nivel.nivel+' · '+e.mercado.xp+' XP</small>':'')+'</div>':'')
-  pintar('tarea',prefs.ayudas&&pista.objetivo?icono('hoja')+'<span>'+html(pista.objetivo)+'</span>':'')
+  const f=pista.plano
+  pintar('fichaPlano',f?'<strong>'+html(f.nombre)+'</strong><span>'+html(f.medidas)+'</span><small>'+html(f.capacidad)+'</small><b>'+html(f.detalle)+'</b>':'')
+  $('fichaPlano').classList.toggle('invalido',!!f?.error)
+  pintar('tarea',!f&&prefs.ayudas&&pista.objetivo?icono('hoja')+'<span>'+html(pista.objetivo)+'</span>':'')
   pintar('meta',meta(e,guia,pista))
   const progreso=pista.progreso
   $('medida').hidden=!Number.isFinite(progreso)||progreso<=0

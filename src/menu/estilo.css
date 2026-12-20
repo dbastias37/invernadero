@@ -97,9 +97,9 @@ body>output{bottom:16%!important;z-index:6;font-family:JardinHoja,Georgia,serif!
 #tablero.campana .atajos kbd{font-size:.9em}
 #tablero .medida{position:absolute;left:50%;top:55%;width:min(22vw,235px);height:7px;transform:translateX(-50%);border-radius:8px;background:#0b342cda;overflow:hidden;border:1px solid #fff7d3a1}
 #tablero .medida i{height:100%;display:block;background:#fadb86}
-#tablero .guia{position:absolute;max-width:min(36vw,430px);max-height:80vh;top:50%;left:2.3vw;transform:translateY(-50%);background:#fff7df;color:#173d31;box-shadow:0 12px 48px #0b241f60;border-radius:.2em 1.5em 1.5em .2em;padding:1.3em 1.7em;border-left:.45em solid #a16b44;text-shadow:none;font:normal clamp(12px,min(1.18vw,2.2vh),22px)/1.35 Georgia,serif}
+#tablero .guia{position:absolute;max-width:min(36vw,430px);max-height:92vh;top:50%;left:2.3vw;transform:translateY(-50%);background:#fff7df;color:#173d31;box-shadow:0 12px 48px #0b241f60;border-radius:.2em 1.5em 1.5em .2em;padding:1.3em 1.7em;border-left:.45em solid #a16b44;text-shadow:none;font:normal clamp(10px,min(1.12vw,2.06vh),17px)/1.31 Georgia,serif}
 #tablero .guia h3{font:normal 2em RomanceHoja,Georgia;margin:0 0 .42em}
-#tablero .guia p{margin:.5em 0 .85em}
+#tablero .guia p{margin:.4em 0 .65em}
 #tablero .guia b,#tablero .guia small{color:#874e29}
 #aviso{width:max-content;max-width:63vw;box-sizing:border-box;text-wrap:balance;top:4vh;font-size:clamp(14px,2.38vh,30px);padding:.5em 2em}
 @media(max-width:800px){#tablero .tarea{max-width:44vw;font-size:.74em;top:13vh}#aviso{top:21vh}#tablero .guia{max-width:65vw}}
@@ -127,3 +127,12 @@ body>output{bottom:16%!important;z-index:6;font-family:JardinHoja,Georgia,serif!
  #tablero .estado span{font-size:min(1.05em,3.3vw)}
  #aviso{top:27vh;max-width:86vw}
 }
+
+#tablero .fichaPlano{position:absolute;top:calc(3vh + 5em);left:1.7vw;display:grid;grid-template-columns:auto auto;gap:.4em 1.15em;align-items:center;padding:.8em 1em;border:1px solid #80caec;border-left:.24em solid #f6d28e;border-radius:.18em .6em .6em .18em;background-color:#103a63ef;background-image:linear-gradient(#a4dbff13 1px,transparent 1px),linear-gradient(90deg,#a4dbff13 1px,transparent 1px);background-size:.91em .91em;color:#f1faff;box-shadow:0 .4em 1em #001a3226;font:500 .81em/1.2 Arial,sans-serif;text-shadow:0 1px 2px #002c50;font-variant-numeric:tabular-nums}
+#tablero .fichaPlano strong{font:600 1.26em Georgia,serif}
+#tablero .fichaPlano small{color:#c0e5ff;font-size:.94em}
+#tablero .fichaPlano :is(b,span){text-align:right}
+#tablero .fichaPlano b{color:#ffda91}
+#tablero .fichaPlano.invalido{border-color:#ff957c;background-color:#682d29ee}
+#tablero:has(.guia:not([hidden])) .fichaPlano{visibility:hidden}
+@media(max-width:800px),(max-height:500px){#tablero .fichaPlano{font-size:.68em;gap:.3em .7em;top:calc(3vh + 4.9em);padding:.55em .8em}}

@@ -5,7 +5,7 @@ import {locales,servicios} from '../barrios/plantas.js'
 export function plano(guia,ctrl,objects){
  const hoja=document.createElement('aside')
  hoja.className='plano'
- hoja.innerHTML='<h3>Plano de la florería</h3><canvas width="880" height="446" aria-label="Plano con tu ubicación, muebles y puertas"></canvas><ol></ol><small>La flecha indica tu mirada. En gris, lugares para instalar equipos.</small>'
+ hoja.innerHTML='<h3>Plano de la florería</h3><canvas width="880" height="446" aria-label="Plano con tu ubicación, muebles y puertas"></canvas><ol></ol><small>La flecha indica tu mirada. En azul, planos de cultivo. En gris, equipos por instalar.</small>'
  guia.append(hoja)
  const lista=hoja.querySelector('ol'),b=hoja.querySelector('canvas').getContext('2d')
  const letrero=['Letrero',.05,7.66]
@@ -27,7 +27,8 @@ export function plano(guia,ctrl,objects){
  lista.innerHTML=sitios.map(([nombre])=>'<li>'+nombre+'</li>').join('')
  let cuando=0
  return function dibujar(e){
-  pedidos[1]=testero-.14;pedidos[2]=e?.mundo?.ventas?.pizarra?.z??3.6
+  const mundo=e?.mundo
+  pedidos[1]=testero-.14;pedidos[2]=mundo?.ventas?.pizarra?.z??3.6
   if(guia.hidden||(barrio===sedeActiva&&performance.now()<cuando))return
   if(barrio!==sedeActiva){
    barrio=sedeActiva
@@ -44,8 +45,15 @@ export function plano(guia,ctrl,objects){
   }
   zona(-4.7,0,4.7,9.6,'#e1d6bd');zona(0,0,8.4,9.6,'#f0d8a6');zona(8.4,0,testero-8.4,9.6,'#d1e3c7')
   for(let x=10.8;x<testero-.1;x+=2.4)linea(x,0,x,9.6,'#b8c8a9',.044)
+  // Rotular a escala de píxeles para que el navegador no redondee las
+  // letras y los números de dos dígitos a tamaños menores de un píxel.
+  function rotular(texto,x,z,alto,color){
+   b.save();b.translate(x,z);b.scale(1/escala,1/escala)
+   b.fillStyle=color;b.textAlign='center';b.font='bold '+Math.round(alto*escala)+'px Arial'
+   b.fillText(texto,0,0);b.restore()
+  }
   for(const [nombre,x] of [['Vereda',-2.35],['Salón',4.2],['Invernadero',(8.4+testero)/2]]){
-   b.fillStyle='#2d5647';b.textAlign='center';b.font='bold .86px Georgia';b.fillText(nombre,x,-.97)
+   rotular(nombre,x,-.97,.86,'#2d5647')
   }
   for(const y of [0,9.6])linea(0,y,testero,y)
   linea(testero,0,testero,9.6)
@@ -67,6 +75,15 @@ export function plano(guia,ctrl,objects){
    const {x,z,w,d,a}=huellaMueble(o)
    b.save();b.translate(x,z);b.rotate(-a)
    zona(-w/2,-d/2,w,d,'#8b9c7d')
+   b.restore()
+  }
+  for(const p of [mundo?.trazado,mundo?.planoCajon])if(p){
+   b.save();b.translate(p.x,p.z)
+   zona(-.2*p.w,-.2*p.d,.4*p.w,.4*p.d,'#1964a5')
+   b.strokeStyle='#b9efff';b.lineWidth=.035
+   b.strokeRect(-.2*p.w,-.2*p.d,.4*p.w,.4*p.d)
+   for(let i=1;i<p.w;i++)linea(i*.4-.2*p.w,-.2*p.d,i*.4-.2*p.w,.2*p.d,'#d2f4ff',.024)
+   for(let i=1;i<p.d;i++)linea(-.2*p.w,i*.4-.2*p.d,.2*p.w,i*.4-.2*p.d,'#d2f4ff',.024)
    b.restore()
   }
   // Mantener los números legibles aunque crezca el edificio. Si dos
@@ -96,7 +113,7 @@ export function plano(guia,ctrl,objects){
    marcas.push({x,z})
    linea(destino.x,destino.z,x,z,'#477765',.063)
    b.beginPath();b.arc(x,z,radio,0,Math.PI*2);b.fillStyle=maquinaria.includes(sitios[i])&&!equipo?'#63676b':'#215143';b.fill()
-   b.fillStyle='#fffae4';b.font='bold '+1.25*radio+'px Arial';b.fillText(String(i+1),x,z+.44*radio)
+   rotular(String(i+1),x,z+.39*radio,i>=9?1.02*radio:1.21*radio,'#fffae4')
   })
   const {x,z,yaw}=ctrl.player
   b.save();b.translate(x,z);b.rotate(-yaw)

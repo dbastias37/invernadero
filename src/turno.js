@@ -65,8 +65,8 @@ export function crearTurno(base){
    ['herbario','Lo que creció aquí','libro',()=>libreta.abrir('herbario')],
    ['album','Álbum de fotos','libro',()=>libreta.abrir('album')],
    ['diario','Diario de la florería','libro',()=>libreta.abrir('diario')]]:[]
-  return [['Herramientas',[mano,...herramientas,...ventas.implementos()]],
-    ['Taller',[...obras.implementos(),['huincha','Huincha de medir','huincha',bancales.medir]]],
+  return [['Herramientas',[mano,...bancales.implementos(),...herramientas,...ventas.implementos()]],
+    ['Taller',obras.implementos()],
     ['Siembra',huerto.implementos()],['Cuidados',cuidados.implementos()],
     ['Iluminación',fotones.implementos()],['Biblioteca',biblioteca]]
  }
@@ -123,6 +123,7 @@ export function crearTurno(base){
   const r=juego.accion('bitacora',{id,mundo:datos,salir:salir===true})
   if(r.ok)ultima=firma
   else avisar(r.mensaje)
+  return r.ok
  }
  function iniciar(perfil){
   activo=true;suspendido=enModal=false;ctrl.ajustes.campana=true
@@ -235,6 +236,7 @@ export function crearTurno(base){
   hitActual=null
   ray.setFromCamera(centro,camera)
   if(util==='objetivo'){focos=[camara.foco()];return}
+  if(bancales.editando){focos=[bancales.foco()].filter(Boolean);return}
   focos=ctrl.turning?[]:[...modulos.map(m=>m.foco?.()),cartel(),ropa()].filter(Boolean).sort((a,b)=>(b.prioridad||0)-(a.prioridad||0))
  }
  let pendiente=null,recorrido=0
@@ -357,7 +359,7 @@ export function crearTurno(base){
   const objetivo=inicial||barrios.objetivo?.()||expansion.objetivo?.()||fotones.objetivo?.()||cuidados.objetivo?.()||cosechas.objetivo?.()||(e.abierta?ventas.objetivo?.():null)||
    (ctrl.player.x<8.4?tienda||ventas.objetivo?.()||cultivos:cultivos||tienda||ventas.objetivo?.())||
    (e.abierta?'Atiende en el mostrador':'Gira el letrero junto a la entrada')
-  return {texto:((foco?.texto||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,objetivo,util}
+  return {texto:((foco?.texto||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,objetivo,util,plano:foco?.plano}
  }
  return {ctx,camara,inspeccion,rueda,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
   prologo,huerto,ventas,obras,barrios,expansion,bancales,cuidados,cosechas,fotones,get activo(){return activo},get enModal(){return enModal}}

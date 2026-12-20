@@ -78,7 +78,7 @@ export function crearMuelle(ctx){
    const m=ctx.juego.leer().mundo
    Object.assign(ctx.datos.compras,m.compras)
    if(m.expansion)ctx.datos.expansion=structuredClone(m.expansion)
-   if(m.trazado)ctx.datos.trazado=structuredClone(m.trazado)
+   for(const k of ['trazado','planoCajon'])if(m[k])ctx.datos[k]=structuredClone(m[k])
    ctx.recibirEquipo()
    ctx.bancales.recibir()
    ctx.expansion.recibir?.()
@@ -144,6 +144,6 @@ export function crearMuelle(ctx){
   if(devolucion)return 'Devolver paquete · Arrastra a la izquierda para confirmar o abajo para conservarlo.'
   if(actual)return 'Pedido listo · En el salón, abre la caja junto al taller. '+leyendas[actual.paso]+'.'
   const e=ctx.juego.leer()
-  if(e.mundo?.trazado?.entregado)return 'Toma la huincha del banco del fondo y vuelve al trazado de tu bancal.'
+  if(e.mundo?.trazado?.entregado||e.mundo?.planoCajon?.entregado)return 'Kit recibido. Mira el plano azul en el suelo y arrastra de lado para instalarlo. Con E puedes moverlo.'
  }}
 }

@@ -6,7 +6,8 @@ const trazos={
  pala:'M8 6l7-2 4 6-2 4-4 1ZM16 14l8 11m-6-13 8 11M16 27l11-8q11 8 8 16-9 3-19-8ZM23 25l6 5',
  saco:'M14 4l6 2 7-2-3 7q13 13 7 23H9Q3 23 16 11ZM14 11h12M19 29q0-9 7-10 0 8-7 8-7-1-6-5 6 0 6 5',
  martillo:'M8 13l3-7 16 5 8 8-13-4-3 2ZM18 17l-6 17 5 2 7-20M6 12l3-8',
- huincha:'M5 23V13C5 3 23 3 25 12v14H8Z M25 21h11v5H25M29 22v2M33 22v2M11 15a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
+ 'plano-azul':'M4 7h32v26H4ZM8 12h16v13H8ZM8 18.5h16M16 12v13M29 12h3m-3 4h3m-3 5h2M9 29h19m3 0h1',
+ 'planos-enrollados':'M7 33 3 29 19 5M7 33l17-22M19 5c4-4 11 2 6 6-4 3-10-3-6-6Zm-4 30-4-5 16-19m-12 24 20-17M27 11c4-5 13 3 8 7s-12-2-8-7ZM10 19l6 5m2-3 5 6',
  escoba:'M28 3 18 22m3-2-9-4-9 11 20 10 3-14ZM9 22l15 7M13 25l-4 5m10-2-2 5',
  llave:'M12 5q-10 1-6 11 2 4 8 4l14 15q7 2 7-5L20 15q2-8-4-11l-1 8-5-1ZM29 29l1 1',
  plumilla:'M4 9h32v6H4ZM14 15l4 6v14h4V21l4-6',
@@ -56,7 +57,7 @@ export function crearRueda({canvas,ctrl,prefs,sonido,avisar,permitido,opciones,a
   const fila=el('piezas');fila.replaceChildren()
   for(let j=-Math.min(2,Math.floor((n-1)/2));j<=Math.min(2,Math.floor(n/2));j++){
    const a=lista[mod(indice+j,n)],pieza=document.createElement('div')
-   pieza.className='pieza'+(j?'':' elegida')
+   pieza.className='pieza'+(j?'':' elegida')+(a[2].startsWith('plano')?' planos':'')
    pieza.innerHTML='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+(trazos[a[2]]||trazos.sobre)+'"/></svg>'
    pieza.style.transform=posicion(j);fila.append(pieza)
    if(!prefs.quieto&&(giro||salto))pieza.animate([
