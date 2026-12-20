@@ -43,15 +43,15 @@ export function controls(canvas,scene,camera,building,objects,clock){
   camera.rotation.set(player.pitch,player.yaw,0,'YXZ');camera.updateMatrixWorld()
   ray.setFromCamera(center,camera);ray.far=3.48
  }
- function pick(){
+ function pick(rayVista=ray){
   let pool=[...arch,...all.filter(o=>!o.parent&&activo(o)&&o!==moving?.o).map(o=>o.node)]
-  const hit=primero(ray.intersectObjects(pool,true))
+  const hit=primero(rayVista.intersectObjects(pool,true))
   // Una tolerancia de 9 mm evita perder la mirada en la junta entre batientes.
   for(let l of leaves){
-   if(actuators[l.door].t!==0||Math.abs(ray.ray.direction.x)<1e-6)continue
-   const t=(l.x-camera.position.x)/ray.ray.direction.x
-   if(t<0||t>Math.min(ray.far,hit?.distance??Infinity))continue
-   const p=ray.ray.at(t,v())
+   if(actuators[l.door].t!==0||Math.abs(rayVista.ray.direction.x)<1e-6)continue
+   const t=(l.x-camera.position.x)/rayVista.ray.direction.x
+   if(t<0||t>Math.min(rayVista.far,hit?.distance??Infinity))continue
+   const p=rayVista.ray.at(t,v())
    if(p.y>=0&&p.y<2.4&&Math.abs(p.z-l.z-l.w*l.s/2)<l.w/2+.009)return {door:l.door}
   }
   if(!hit)return {}
@@ -328,7 +328,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(e.button===0&&moving?.o.trigger&&!inspect){squeezing=true;drag=!locked;return}
   if(e.button===0){
    drag=true
-   if(e.isTrusted&&!locked)try{canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{/* Se puede mirar arrastrando. */}
+   if(e.isTrusted&&!locked&&!ajustes.sobrePlanta)try{canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{/* Se puede mirar arrastrando. */}
   }
   if(e.button===2&&moving&&!travel){inspect=true;squeezing=false;rx=.11;ry=0}
  }

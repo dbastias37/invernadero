@@ -122,6 +122,7 @@ function start(){
  window.addEventListener('pagehide',()=>{guardarPosicion();mundo.visibilidad(true)})
  document.addEventListener('visibilitychange',()=>{
   if(pausa)return
+  if(document.hidden)mundo.inspeccion.salir()
   mundo.visibilidad(document.hidden);anterior=performance.now();acc=0
  })
  window.addEventListener('pageshow',e=>{if(e.persisted)mundo.visibilidad(false)})
@@ -140,7 +141,10 @@ function start(){
   }
   hud.reiniciar();personas.aplicar(perfil)
   retomar()
-  if(!libre)mundo.iniciar(perfil)
+  if(!libre){
+   mundo.iniciar(perfil)
+   if(Object.keys(estado.vivero.plantas).length)mundo.inspeccion.preparar()
+  }
   if(practicar)meson.abrir()
  }
  const due=createFrameLimiter()
@@ -185,6 +189,7 @@ function start(){
  juego.suscribir(e=>{
   const previo=estado;estado=e
   if(e.id!==previo?.id||e.sede!==previo.sede)return
+  if(e.vivero.serie!==previo.vivero.serie)mundo.inspeccion.preparar()
   if(e.ventas>previo.ventas&&previo.cliente&&previo.cliente.id!==e.cliente?.id){
    const vendido=e.mercado?.entrega?.cliente===previo.cliente.id?e.mercado.entrega:previo.stock.find(x=>!e.stock.some(y=>y.id===x.id))||previo.pedidos.find(x=>x.id===previo.cliente?.pedido)
    barrio.venta(vendido?.especie,vendido?.semillaVisual!=null?vendido:vendido?.planta||vendido?.id)
@@ -249,7 +254,7 @@ function start(){
   }
  }
  document.addEventListener('pointerlockchange',()=>{
-  if(document.pointerLockElement){capturado=true;return}
+  if(document.pointerLockElement){capturado=true;if(mundo.inspeccion.abierta)document.exitPointerLock();return}
   if(mundo.rueda.abierta){mundo.rueda.cerrar();capturado=false;return}
   if(capturado&&mundo.activo&&!mundo.enModal&&!personas.abierto&&!pausa&&(ctrl.devuelto||mundo.ctx.util)){
    if(mundo.ctx.util)mundo.ctx.equipar(null)
@@ -295,6 +300,7 @@ function start(){
   if(document.hidden||banco.abierto||pausa&&!menu.previa&&!ocupado){anterior=now;acc=0;hud.visible(false);return}
   if(!due(now,60))return
   const delta=anterior?Math.min(.4,Math.max(0,(now-anterior)/1000)):0;anterior=now
+  if(mundo.inspeccion.dibujar(now)){hud.visible(false);acc=0;return}
   if(personas.abierto){personas.paso(delta);return}
   if(meson.dibujar(now)){hud.visible(false);acc=0;return}
   tiempo+=delta

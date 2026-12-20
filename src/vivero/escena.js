@@ -9,6 +9,7 @@ import {lamina,sobre} from '../estudio/imprenta.js'
 import {porClave} from './catalogo.js'
 import {sector} from '../huerto/medio.js'
 import {terreno,teñir,indicador} from '../huerto/terreno.js'
+import {problema} from '../cuidados/motor.js'
 import {celda} from './motor.js'
 import {visor} from '../estudio/visor.js'
 
@@ -71,7 +72,7 @@ export function huerto(lugares){
   const pose=p.edad
   const cortes=p.recogida?.unidades.filter(u=>u.extraida&&u.organo).map(u=>u.organo)||[]
   const q=p.acompanante
-  const firma=[p.id,q?.id,q?.clave,q?.variante,q&&Math.floor(q.edad*25),cortes.join(','),p.clave,p.variante,Math.floor(pose*25),estres,p.plaga,x.o.parent?.id,x.o.level].join('/')
+  const firma=[p.id,q?.id,q?.clave,q?.variante,q&&Math.floor(q.edad*25),cortes.join(','),p.clave,p.variante,Math.floor(pose*25),estres,p.plaga,p.cuidados?.foco,p.tratada,x.o.parent?.id,x.o.level].join('/')
   const previa=vistos.get(k)
   if(previa?.firma===firma){
    if(previa.tierra)teñir(previa.tierra,p.agua)
@@ -85,7 +86,7 @@ export function huerto(lugares){
   if(!e.aerea)base.position.y=sector(k)?-.1025:-.007
   g.add(base)
   const lod=1
-  const sintomas=p.plaga?[{tipo:e.riesgo.includes('Arañita')?'acaros':'pulgon',severidad01:.64,organo:'brote'}]:[]
+  const sintomas=p.plaga&&!p.tratada?[{tipo:p.cuidados?.foco||problema(p),severidad01:(p.cuidados?.severidad??20)/100,organo:'brote'}]:[]
   const raiz=tejido(e,{pose,organos:cortes.map(id=>({id,cosechado:true})),variante:p.variante,semillaVisual:p.semillaVisual,estres,lod,sintomas},true)
   const limites=limitesVisibles(raiz),size=limites.getSize(new T.Vector3())
   const alto=Math.max(.063,(o.parent?.shelves[o.level]?.clear||1.25)-y-.022)
@@ -124,13 +125,6 @@ export function huerto(lugares){
    tierra.position.y=r*.024
    teñir(tierra,p.agua)
    if(celda(k)||sector(k))indicador(g,k,e.nombre,r)
-   if(p.plaga){
-    for(let i=0;i<7;i++){
-     const insecto=new T.Mesh(new T.SphereGeometry(.004,5,4),new T.MeshStandardMaterial({color:0x9a4c25}))
-     insecto.position.set(Math.cos(i*3.2)*.012,.02+i*.003,Math.sin(i*3.2)*.012)
-     g.add(insecto)
-    }
-   }
   }
   // Las uniones permanecen en coordenadas del recipiente al girar y transportar.
   g.position.set(x.x,y,x.z)

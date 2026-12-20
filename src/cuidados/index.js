@@ -223,5 +223,15 @@ export function crearCuidados(ctx){
    return [marca+k,n+(cantidad!=null?' × '+cantidad:''),frasco(k)?'frasco':rociador(k)?'spray':k,()=>tomar(k),cantidad===0?'Repón este tratamiento desde el notebook.':'']
   })
  }
- return {implementos,iniciar,foco,paso,recibir:()=>paso(0),salir,objetivo,rueda}
+ function ejemplar(){
+  if(!activo||!carro())return
+  const zona=puntero()
+  if(zona==='rescate')return rescate(s())
+  if(zona==='aislado'){
+   const ref=ctx.datos.cuidados.observacion
+   const p=ref&&s().plantas[ref.lugar]
+   if(p&&p.id===ref.id)return p
+  }
+ }
+ return {implementos,iniciar,foco,paso,ejemplar,recibir:()=>paso(0),salir,objetivo,rueda}
 }

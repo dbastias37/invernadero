@@ -1,4 +1,5 @@
 import {crearRueda} from './menu/rueda.js'
+import {crearInspeccion} from './inspeccion/index.js'
 import {crearCamara} from './campana/camara.js'
 import {crearAcceso} from './acceso.js'
 import {crearMuelle} from './proveedor/muelle.js'
@@ -41,7 +42,8 @@ export function crearTurno(base){
  Object.assign(ctx,{ventas,expansion,bancales,cuidados,prologo,obras})
  const auxilio=crearAuxilio(ctx),libreta=crearLibreta(ctx),muelle=crearMuelle(ctx),acceso=crearAcceso(ctx)
  const camara=crearCamara(ctx,libreta)
- const modulos=[camara,muelle,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
+ const inspeccion=crearInspeccion(ctx)
+ const modulos=[inspeccion,camara,muelle,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
  const fisicos={pala:'Pala',regadera:'Regadera',spray:'Pulverizador',balde:'Balde',saco:'Saco de sustrato',martillo:'Martillo'}
  const disponible=()=>!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
   (!ctrl.moving||Object.hasOwn(fisicos,ctrl.moving.id))&&!huerto.llevaCepellon&&
@@ -235,7 +237,9 @@ export function crearTurno(base){
   if(util==='objetivo'){focos=[camara.foco()];return}
   focos=ctrl.turning?[]:[...modulos.map(m=>m.foco?.()),cartel(),ropa()].filter(Boolean).sort((a,b)=>(b.prioridad||0)-(a.prioridad||0))
  }
+ let pendiente=null,recorrido=0
  function soltar(){
+  pendiente=null;recorrido=0;ctrl.ajustes.sobrePlanta=false
   pulsado=false;ctrl.ajustes.gestoFijo=false;dx=dy=0
   const f=previo;previo=null;f?.soltar?.()
  }
@@ -266,13 +270,35 @@ export function crearTurno(base){
   return false
  }
  const puede=()=>activo&&!suspendido&&!enModal&&!ctrl.turning
+ const rayoClick=new T.Raycaster()
+ const seleccionable=()=>puede()&&!rueda.abierta&&!ctrl.moving&&!util&&!focos[0]?.id?.startsWith('nudo-')
+ function seleccionar(x,y){
+  if(!seleccionable())return
+  if(!document.pointerLockElement&&x!=null&&y!=null){
+   const r=canvas.getBoundingClientRect()
+   rayoClick.setFromCamera(new T.Vector2(2*(x-r.left)/r.width-1,1-2*(y-r.top)/r.height),camera)
+   rayoClick.far=ray.far
+   const bajoCursor=inspeccion.elegir(ctrl.pick(rayoClick))
+   if(bajoCursor)return bajoCursor
+  }
+  return inspeccion.elegir()
+ }
+ ctx.tocarPlanta=(x,y)=>{
+  if(!seleccionable())return
+  ctrl.look();buscar()
+  const vista=seleccionar(x,y)
+  if(vista)inspeccion.abrir(vista)
+ }
  canvas.addEventListener('mousedown',e=>{
   if(!puede()||e.button!==0)return
   ctrl.look();buscar();pulsado=true;dx=dy=0
+  pendiente=seleccionar(e.clientX,e.clientY);recorrido=0;ctrl.ajustes.sobrePlanta=!!pendiente
   ctrl.ajustes.gestoFijo=!!focos.find(f=>f.gesto)?.fijar||focos[0]?.id==='horario'
  },true)
  window.addEventListener('mousemove',e=>{
   if(!pulsado)return
+  recorrido+=Math.hypot(e.movementX,e.movementY)
+  if(recorrido>4)pendiente=null
   dx+=e.movementX;dy+=e.movementY
   if(previo?.fijar||focos.find(f=>f.gesto)?.fijar||focos[0]?.id==='horario')e.stopImmediatePropagation()
  },true)
@@ -285,6 +311,12 @@ export function crearTurno(base){
  },{capture:true,passive:false})
  window.addEventListener('mouseup',e=>{
   if(e.button!==0)return
+  if(pulsado&&pendiente&&seleccionable()){
+   const vista=pendiente
+   soltar()
+   inspeccion.abrir(vista)
+   return
+  }
   if(puede()&&pulsado&&(dx||dy)){
    const ultimo=previo||focos.find(f=>f.gesto)
    if(ultimo){
@@ -317,15 +349,16 @@ export function crearTurno(base){
  function pista(){
   if(!activo||enModal)return {}
   const foco=previo||focos[0],e=juego.leer()
-  const foto=!ctrl.moving&&!util&&e.vivero.regalo&&e.vivero.plantas[huerto.zona(ctx.hit())]?' · F Cámara':''
+  const ver=seleccionable()&&inspeccion.elegir()
+  const foto=(ver?' · Clic para inspeccionar':'')+(!ctrl.moving&&!util&&e.vivero.regalo&&e.vivero.plantas[huerto.zona(ctx.hit())]?' · F Cámara':'')
   const inicial=prologo.objetivo?.()||muelle.objetivo()||auxilio.objetivo?.()
   const cultivos=huerto.objetivo?.()
   const tienda=obras.objetivo?.()
   const objetivo=inicial||barrios.objetivo?.()||expansion.objetivo?.()||fotones.objetivo?.()||cuidados.objetivo?.()||cosechas.objetivo?.()||(e.abierta?ventas.objetivo?.():null)||
    (ctrl.player.x<8.4?tienda||ventas.objetivo?.()||cultivos:cultivos||tienda||ventas.objetivo?.())||
    (e.abierta?'Atiende en el mostrador':'Gira el letrero junto a la entrada')
-  return {texto:(foco?.texto||'')+foto,progreso:foco?.progreso,objetivo,util}
+  return {texto:((foco?.texto||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,objetivo,util}
  }
- return {ctx,camara,rueda,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
+ return {ctx,camara,inspeccion,rueda,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
   prologo,huerto,ventas,obras,barrios,expansion,bancales,cuidados,cosechas,fotones,get activo(){return activo},get enModal(){return enModal}}
 }

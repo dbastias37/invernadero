@@ -15,8 +15,8 @@ const nuevo=(p,medio)=>({...fresco(),...medio,edad:p.edad,estres:0,exposicion:{}
 export const medioDe=c=>Object.fromEntries([...deSuelo,'maleza'].map(k=>[k,c[k]]))
 const mezcla=(a,b,r)=>({...b,...Object.fromEntries(deSuelo.map(k=>[k,a[k]*r+b[k]*(1-r)]))})
 const perfil=e=>especies[e.id]||especies[e.roca?'echeveria_elegans':e.frutal?'solanum_lycopersicum_cherry':e.clave.startsWith('O')?'tagetes_patula':'lactuca_sativa_hoja']
-const fase=(e,p)=>perfil(e).fases.at(Math.min(Math.floor(p.edad),perfil(e).fases.length-1))
-const problema=p=>p.agua>84?'oidio':p.semillaVisual%2?'acaros':'pulgon'
+export const fase=(e,p)=>perfil(e).fases.at(Math.min(Math.floor(p.edad),perfil(e).fases.length-1))
+export const problema=p=>p.agua>84?'oidio':p.semillaVisual%2?'acaros':'pulgon'
 export const costoRiego=89990,costoRecarga=6290
 const iniciar=s=>s.cuidados??={tic:0,ml:0,stock:Object.fromEntries(stock.map(k=>[k,12])),rescate:paciente()}
 
@@ -29,7 +29,7 @@ function paciente(){
 export const rescate=s=>s.cuidados?s.cuidados.rescate:paciente()
 
 function infectar(p,k,latente=0){
- Object.assign(p.cuidados,{foco:k,severidad:60,latente,revisiones:0,confirmado:false})
+ Object.assign(p.cuidados,{foco:k,severidad:60,extension:60,latente,revisiones:0,confirmado:false})
  p.plaga=p.cuarentena=true
  p.revisada=false
  delete p.precio
@@ -142,6 +142,12 @@ export function avanzarCuidados(s,mundo,seg,horaInicio,ausente=false){
    if(c.sospecha>=300)infectar(p,problema(p))
   }
   if(!p.plaga)c.sospecha=0
+  // Un foco sin tratar se extiende en tiempo de juego. La barrera
+  // frena su desarrollo y el tratamiento elimina inmediatamente la colonia.
+  if(c.foco&&!ausente&&!c.latente){
+   const favorable=c.foco==='oidio'?p.agua>80:c.foco==='acaros'?p.agua<30:c.estres>45
+   c.extension=acotar((c.extension??c.severidad??60)+seg*(favorable?.038:.022)*(c.barrera?.35:1))
+  }
   if(t.abierto&&!e.aerea&&p.agua<=e.humedad[0]+6){
    const objetivo=e.humedad[1]-5
    const ml=Math.ceil((objetivo-p.agua)*reserva(p.lugar)/100)
@@ -266,7 +272,7 @@ export function cuidar(s,{accion,lugar:k,id,producto,alcance}){
   t.stock[producto]-=compatibles.length
   t.sucio=true
   for(const q of compatibles){
-   Object.assign(q.cuidados,{foco:null,severidad:0,revisiones:0})
+   Object.assign(q.cuidados,{foco:null,severidad:0,extension:0,revisiones:0})
    q.tratada=true
    evaluar(q,porClave.get(q.clave),0,false)
   }

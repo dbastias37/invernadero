@@ -6,7 +6,7 @@ Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio.
 
 ## Crear Invernadero.exe con Taller de Juegos 1.1
 
-1. En GitHub abre la rama `main` y elige **Code → Download ZIP**. Conserva el ZIP cerrado. También sirve el ZIP compacto de producción que genera `npm run taller`.
+1. En GitHub abre la rama que quieras probar y elige **Code → Download ZIP**. Conserva el ZIP cerrado. También sirve el ZIP compacto de producción que genera `npm run taller`.
 2. En Windows abre **Taller de juegos** y pulsa **Elegir ZIP**. Selecciona el archivo descargado. El Taller detecta `dist/index.html` dentro del repositorio y copia solo el contenido de esa carpeta. En el ZIP compacto encuentra `index.html` en la raíz.
 3. En **Nombre del ejecutable** escribe **Invernadero**, sin la extensión. Selecciona una carpeta de destino. Deja **SteamPipe** desmarcado para probar en tu PC.
 4. Pulsa **Generar juego** y luego **Probar juego**. La primera conversión necesita conexión para descargar el motor de Windows x64. La campaña ya incluye modelos, sonidos e ilustraciones y funciona sin conexión.
@@ -21,6 +21,15 @@ Descarga [Invernadero.html](jugar/Invernadero.html) con **Download raw file** y 
 En la campaña encarnas a quien acaba de dejar la oficina. Elige el nombre y la tipografía de la florería. Luego crea a tu jardinera o jardinero. El perchero con el delantal y el sombrero, junto al escritorio, te deja volver a probar ropa de trabajo, guantes, pelo, accesorios y rasgos. Las mangas y los guantes se ven en primera persona.
 
 **Mantén H** para leer la guía y ver el plano con tu ubicación. El mesón, el lavadero y las herramientas cambian de posición al moverlos. Las indicaciones de la mira dependen de lo que lleves en la mano y del objeto al que apuntes.
+
+## Inspeccionar un cultivo
+
+Deja las manos libres con **Q** y haz un clic breve sobre la planta o la celda sembrada. Puedes empezar desde la primera semilla. En una maceta con dos rosetas, apunta a la que quieras revisar. La jornada se detiene mientras observas.
+
+- Arrastra para rodearla y mirar desde arriba o desde abajo. La rueda acerca o aleja. Mueve el puntero sobre un detalle para ajustar la profundidad de campo y haz clic para centrarlo.
+- **Haz** y **Envés** muestran ambas caras. **Tierra** aparta el follaje para ver el sustrato y consultar su humedad, aireación y pH. Vuelve al encuadre inicial con el primer botón o **0**.
+- **Indicios** aparece al detectar señales de una plaga o de oídio. Sal para limpiar las hojas con un arrastre o confirmar el diagnóstico con la sonda. Inspeccionar no aplica tratamientos ni suma controles de alta.
+- Para volver a la tienda, usa el clic derecho, **Esc** o **Salir**. En pantalla táctil, toca una planta, arrastra con un dedo y amplía con dos.
 
 ## El escritorio y los libros
 
@@ -161,8 +170,8 @@ Si te quedas sin fondos para seguir cultivando, busca el buzón de Cata junto a 
 | E | Tomar, apoyar, confirmar o abrir la puerta que miras. Mantén E para mover muebles |
 | R, arrastre y E | Orientar un objeto y fijar el ángulo. Vuelve a pulsar E para apoyarlo |
 | Q | Devolver lo que llevas o cancelar un traslado |
-| Clic izquierdo | Arrastrar la herramienta o mantener el flujo mientras apuntas |
-| Clic derecho | Examinar la pieza que llevas en la mano |
+| Clic izquierdo | Inspeccionar un cultivo con las manos libres, arrastrar una herramienta o mantener el flujo |
+| Clic derecho | Salir de la inspección o examinar la pieza que llevas en la mano |
 | Rueda | Recorrer herramientas o ajustar el control de la tarea actual |
 | Clic central | Abrir el carrusel o elegir el implemento del centro |
 | Arrastrar arriba o abajo con la rueda abierta | Cambiar de categoría |

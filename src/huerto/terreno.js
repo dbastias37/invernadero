@@ -10,17 +10,22 @@ export function terreno(g,k,r,semilla=7){
  const m=new Malla(2)
  m.banda(8,32,(u,a,j,i)=>{
   const d=u*linea(a),t=azar(semilla,j+i*33)
-  m.punto(v(Math.cos(a)*d,(t-.61)*r*.035,Math.sin(a)*d),0xcda684,.58+t*.43)
+  const lomo=Math.sin(a*5+u*11)*Math.sin(a*3-u*7)
+  m.punto(v(Math.cos(a)*d,((t-.55)*.047+.015*lomo)*r*Math.min(u*4,1),Math.sin(a)*d),
+   t<.17?0xa17659:0xd5ad89,.54+t*.54+.08*lomo)
  })
  for(let j=0;j<(sector(k)?138:52);j++){
   const a=2.39996*j,d=Math.sqrt(azar(semilla,j+24))*.92*linea(a),t=r*(.014+.034*azar(semilla,j+811))
-  m.huevo(v(Math.cos(a)*d,0,Math.sin(a)*d),t,t*.59,t*.69,j%9?0xc09872:0xfff5d9)
+  const p=v(Math.cos(a)*d,0,Math.sin(a)*d)
+  if(j%7===1)m.tallo([p,p.clone().add(v(t,.37*t,.7*t)),p.clone().add(v(t*2,0,t*.62))],t*.18,0xe6c095,t*.059,5)
+  else m.huevo(p,t,t*.59,t*.69,j%9?j%4?0xc09872:0x8d6a52:0xfff5d9)
  }
  const superficie=m.montar(g,'Fibra de sustrato')
  return superficie
 }
 export function teñir(o,agua){
- o.material.color.set(0xac764f).lerp(new T.Color(0x523429),Math.min(1,agua/79))
+ o.material.roughness=.99-.43*Math.max(0,Math.min(1,(agua-55)/45))
+ o.material.color.set(0xb87f58).lerp(new T.Color(0x523429),Math.min(1,agua/79))
 }
 export function tierraVacia(x,k){
  const {o,y,r}=x,raiz=new T.Group()

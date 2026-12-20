@@ -197,7 +197,7 @@ export function crearAcceso(ctx){
   const k=el?.dataset.accion||'mirar'
   if(!el&&e.target!==canvas)return
   e.preventDefault()
-  const c={id,el,k,x,y}
+  const c={id,el,k,x,y,distancia:0}
   contactos.set(id,c)
   el?.classList.add('activo')
   e.currentTarget.setPointerCapture?.(id)
@@ -212,6 +212,7 @@ export function crearAcceso(ctx){
   if(!c||!disponible())return
   e.preventDefault()
   const x=e.clientX,y=e.clientY
+  c.distancia+=Math.hypot(x-c.x,y-c.y)
   if(c.k==='andar')andar(c,x,y)
   else if(c.k==='mirar'||manos===c.id)mover((x-c.x)*2.3,(y-c.y)*2.3)
   c.x=x;c.y=y
@@ -220,6 +221,7 @@ export function crearAcceso(ctx){
   const c=contactos.get(e.pointerId)
   if(!c)return
   contactos.delete(c.id)
+  if(c.k==='mirar'&&c.distancia<=5&&e.type==='pointerup'&&!contactos.size&&disponible())ctx.tocarPlanta?.(c.x,c.y)
   if(manos===c.id)terminar()
   if(c.k==='andar')c.el.querySelector('i').style.transform=''
   c.el?.classList.remove('activo')

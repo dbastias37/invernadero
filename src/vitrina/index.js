@@ -126,7 +126,7 @@ function montar(o,registro,ficha,pedido,venta=false){
  const semilla=registro.semillaVisual??Math.floor(azar(registro.planta??id,especie)*999999)
  const raiz=new T.Group()
  raiz.name=ficha.nombre
- raiz.userData={id,especie,fase:pedido?fase:'vitrina',pose}
+ raiz.userData={id,especie,fase:pedido?fase:'vitrina',pose,semillaVisual:semilla,variante:registro.variante||0}
  const radio=bandeja?.039:o.w*(o.type==='pliegue'?.414:.447)
  raiz.position.y=(o.bodyH??o.h)-.009
  if(bandeja){

@@ -20,6 +20,8 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
  const up=offset(v(),y,co,dir,-si)
  const turgencia=(carnosa?.28:lav?.082:.023)*w
  const Nfilas=[lechuga?29:sol?24:carnosa?16:forma==='girasol'?38:16,14,5][m.lod],mitad=[lechuga?9:['petalo','bractea','tagete'].includes(forma)?3:5,6,2][m.lod], M=2*mitad
+ const detalle=m.laminas&&!['bractea','petalo'].includes(forma)
+ if(detalle&&m.lod<2)m.laminas.push({b:ini,n:Nfilas,m:M+2,doble:true,carnosa})
  const arco=(carnosa?.21:lechuga?.33:.13)+curvaExtra
  const base=tinta(tinta(c,0xe1cb64,N*.84),0xf4d74d,Fe)
  function punto(u,k=0,z=1){
@@ -31,8 +33,10 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
   if(sol)an*=.87+.18*sin(7*PI*u)
   let ondeo=sin((borde[forma]||2)*tau*u+k*1.6)
   an*=1+ondeo*(lechuga?.088:sol||forma==='tagete'?.13:.018)
+  if(detalle&&!carnosa)an*=1+.022*k*k*sin((borde[forma]||3)*2*tau*u+k)
   let doblez=arco*sin(PI*u)*.52+.11*u*u+(carnosa?.18*u**6:0)
   let altura=w*an*((.13+pulgon*.36+(1-g)*.5)*k*k+(lechuga?.17:.024)*ondeo*k*k)
+  if(detalle&&!carnosa)altura+=w*an*(.024*cos((u-.15*abs(k))*14*PI)*abs(k)+.035*Math.exp(-22*k*k))
   altura+=z*turgencia*an*(carnosa?.38+sqrtPos(1-k*k):1-.5*k*k)
   let t=torsion*u+giro,ancho=k*w*an
   if(!u)return p.clone()
