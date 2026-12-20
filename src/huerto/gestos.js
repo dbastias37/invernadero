@@ -56,7 +56,7 @@ export function crearGestos({scene,camera,ctrl}){
   const {accion,fin,u,origen}=gesto
   g.visible=true
   palma.root.visible=!ctrl.moving&&accion==='alisar'
-  pinza.root.visible=!ctrl.moving&&(accion==='cosechar'||accion==='abrirSaco'||accion==='revisar')
+  pinza.root.visible=!ctrl.moving&&(accion==='cosechar'||accion==='ponerDisco'||accion==='abrirSaco'||accion==='revisar')
   if(palma.root.visible||pinza.root.visible){
    const mano=palma.root.visible?palma.root:pinza.root
    const angulo=ctrl.player.yaw

@@ -19,12 +19,13 @@ export function ubicaciones(objetos){
  const o=objetos.get('almaciguero')
  for(let i=0;i<12;i++)espacios.set('celda-'+i,{o,y:.084,x:((i%4)-1.5)*.089,z:(Math.floor(i/4)-1)*.089,r:.038,n:i+1})
  function libres(){
-  return [...espacios].filter(([k,{o}])=>!recipiente(o.parent||{})&&![...objetos.values()].some(p=>p.parent===o)).map(([k])=>k)
+  return [...espacios].filter(([k,{o}])=>o.node.visible&&!recipiente(o.parent||{})&&![...objetos.values()].some(p=>p.parent===o)).map(([k])=>k)
  }
  function nombre(lugar){
   const x=espacios.get(lugar)
   if(!x)return 'Recipiente'
   const {n,o}=x
+  if(sector(lugar))return 'Bancal '+(o.indiceBancal||'inicial')+' · Sector '+n
   const id=o.parent?.id??'suelo'
   let sitio=id.startsWith('repisa')?'Repisa':id.startsWith('vitrina')?'Vitrina':({meson:'Mesón negro',mostrador:'Mostrador',suelo:'Suelo',plato:'Plato',escritorio:'Escritorio','isla-1':'Isla central','isla-2':'Isla lateral'})[id]||id
   return (celda(lugar)?'Bandeja '+n:'Maceta '+n)+' · '+sitio
@@ -34,7 +35,8 @@ export function ubicaciones(objetos){
 export function tejido(e,f,enMundo=false){
  if(e.inicial){
   const raiz=new T.Group()
-  planta(raiz,e,{...f,cultivar:f.variante,contexto:'estudio',corte:!enMundo})
+  const datos=planta(raiz,e,{...f,cultivar:f.variante,contexto:'estudio',corte:!enMundo})
+  if(enMundo&&e.clave==='F030')raiz.userData.organos=datos.organos
   return raiz
  }
  return crearRaiz(e,{modo:'ciclo',...f,corte:false,macetaReal:enMundo}).raiz
@@ -66,7 +68,8 @@ export function huerto(lugares){
   if(!x)return
   const e=porClave.get(p.clave),estres=p.agua<e.humedad[0]? .63:0
   const pose=Math.floor(p.edad*10)*.1
-  const firma=[p.id,p.clave,p.variante,pose,estres,p.plaga,x.o.parent?.id,x.o.level].join('/')
+  const cortes=p.recogida?.unidades.filter(u=>u.extraida&&u.organo).map(u=>u.organo)||[]
+  const firma=[p.id,cortes.join(','),p.clave,p.variante,pose,estres,p.plaga,x.o.parent?.id,x.o.level].join('/')
   const previa=vistos.get(k)
   if(previa?.firma===firma){
    if(previa.tierra)teñir(previa.tierra,p.agua)
@@ -82,7 +85,7 @@ export function huerto(lugares){
   g.add(base)
   const lod=p.manual&&e.inicial?1:2
   const sintomas=p.plaga?[{tipo:e.riesgo.includes('Arañita')?'acaros':'pulgon',severidad01:.64,organo:'brote'}]:[]
-  const raiz=tejido(e,{pose,variante:p.variante,semillaVisual:p.semillaVisual,estres,lod,sintomas},true)
+  const raiz=tejido(e,{pose,organos:cortes.map(id=>({id,cosechado:true})),variante:p.variante,semillaVisual:p.semillaVisual,estres,lod,sintomas},true)
   const limites=limitesVisibles(raiz),size=limites.getSize(new T.Vector3())
   const alto=Math.max(.063,(o.parent?.shelves[o.level]?.clear||1.25)-y-.022)
   const escala=Math.min(1,alto/Math.max(e.clave==='O101'?.46:.001,limites.max.y),r*(celda(k)?2.05:3.65)/Math.max(.001,size.x,size.z))

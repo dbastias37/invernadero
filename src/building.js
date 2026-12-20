@@ -1,6 +1,7 @@
 import {T,pi,geom,group,box,cyl,ring,tube,ball,beam,contact,batch,glass,pane,wood,lime,green,pine,ivory,copper,iron,clay,rand,sign,writing,standard} from './art.js'
 import {pintura,tabla,lona} from './fachada/molduras.js'
-import {shop,house,panes,doors,end} from './level.js'
+import {shop,panes,doors} from './level.js'
+import {invernadero} from './expansion/estructura.js'
 // Filete y ramas de esmalte restauradas en los paños de la vitrina.
 function botanical(g,z0,z1){
  const gold=0xf7db9c
@@ -33,56 +34,6 @@ function entry(g,x,z0,z1,front){
   box(g,0x446958,-.071,.213,mid,.024,.246,w-.19,.012)
   box(g,green,-.089,.213,mid,.026,.205,w-.24)
  }
-}
-function greenhouse(g){
- let {x:start,alero:e,cumbreraY:ridge,cumbreraZ:mid,largoModuloX:step,modulosIniciales:count,panosTestero:n,fondoZ:d}=house
- let len=step*count,cx=start+len/2,metal=0x466960,light=0xacc5af
- const angle=Math.atan2(ridge-e,mid),span=Math.hypot(ridge-e,mid)
- box(g,0xbdb8a8,cx,-.075,mid,len,.13,d)
- for(let i=0;i<count*2;i++)for(let j=0;j<8;j++)
-  box(g,lime([0xdbd6c8,0xd8d4c8,0xe2dcce,0xd5d2c7][Math.floor(rand()*4)]),start+.6+1.2*i,-.022,.6+j*1.2,1.197,.044,1.197,.004)
- for(let s of [-1,1]){
-  let z=mid+s*mid
-  box(g,lime(0xb6ab96),cx,.16,z,len,.32,.14)
-  for(let y of [.32,2.34,e])box(g,metal,cx,y,z,len+.08,.066,.085)
-  box(g,light,cx,e-.042,z+s*.087,len+.16,.114,.092)
-  for(let i=0;i<=count;i++){
-   let x=start+step*i
-   box(g,metal,x,e/2,z,.079,e,.079)
-   if(i<count){
-    pane(g,x+step/2,(e+.32)/2,z,step,e-.32)
-    pane(g,x+step/2,(e+ridge)/2,z-s*mid/2,step,span,0,-pi/2+s*angle)
-    box(g,metal,x+step/2,2.67,z,.031,.68,.062)
-   }
-   let r=box(g,metal,x,(e+ridge)/2,z-s*mid/2,.085,.105,span+.12)
-   r.rotation.x=s*angle
-   beam(g,metal,[x,e-.51,z],[x,e+.31,z-s*.83],.052,.048)
-   box(g,light,x,e-.5,z-s*.046,.115,.145,.023)
-   for(let a of [-1,1])ball(g,iron,x,e-.5+a*.043,z-s*.061,.013)
-  }
-  for(let j=1;j<4;j++)box(g,metal,cx,e+(ridge-e)*j/4,z-s*mid*j/4,len,.048,.048)
-  for(let x of [start+.13,end-.16])tube(g,metal,[[x,e,z+s*.09],[x,e-.26,z+s*.15],[x,.25,z+s*.15],[x,.05,z+s*.33]],.047)
- }
- for(let i=0;i<=count;i++){
-  const x=start+i*step
-  box(g,metal,x,e,mid,.065,.072,d)
-  box(g,metal,x,(ridge+e)/2,mid,.043,ridge-e,.05)
-  for(let s of [-1,1])beam(g,metal,[x,e,mid],[x,e+(ridge-e)/2,mid+s*mid/2],.041,.04)
- }
- box(g,metal,cx,ridge+.04,mid,len+.18,.135,.148)
- for(let x of [start,end]){
-  const tri=new T.BufferGeometry()
-  tri.setAttribute('position',new T.Float32BufferAttribute([x,e,0,x,ridge,mid,x,e,d],3))
-  tri.setAttribute('uv',new T.Float32BufferAttribute([0,0,.5,1,1,0],2));tri.computeVertexNormals()
-  geom(g,tri,glass)
-  for(let j of [1,3])box(g,metal,x,e+(ridge-e)/4,j*d/n,.08,(ridge-e)/2,.06)
- }
- box(g,lime(0xb6ab96),end,.16,mid,.14,.32,d)
- for(let j=0;j<n;j++){
-  pane(g,end,(e+.32)/2,(j+.5)*d/n,d/n,e-.32,pi/2)
-  if(j)box(g,metal,end,e/2,j*d/n,.075,e,.083)
- }
- for(let y of [.32,2.34])box(g,metal,end,y,mid,.072,.066,d)
 }
 function salon(g){
  const white=lime(0xf3e4cd),base=wood(0xab805d)
@@ -150,8 +101,8 @@ function salon(g){
 }
 export function makeBuilding(scene){
  let g=group(scene),lamps=standard(0xffeed4,{emissive:0xffda93})
- salon(g);greenhouse(g)
- for(let x of [1.8,4.48,7.1,10.8,15.6,18])for(let z of [2.26,7.34]){
+ salon(g)
+ for(let x of [1.8,4.48,7.1])for(let z of [2.26,7.34]){
   let h=x<8.4?3.09:3.0
   cyl(g,iron,x,h-.19,z,.011,.38)
   cyl(g,green,x,h-.38,z,.055,.108)
@@ -177,5 +128,6 @@ export function makeBuilding(scene){
   batch(leaf);leaves.push({pivot,leaf,x:d.x,z,s,w,door:d.id})
  }
  const toldo=g.children.find(o=>o.material?.map===lona)?.material
- return {g,leaves,lamps,toldo}
+ const galeria=invernadero(g,lamps)
+ return {g,leaves,lamps,toldo,galeria}
 }

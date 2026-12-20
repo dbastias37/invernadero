@@ -39,7 +39,7 @@ export function pizarra(ctx){
   const semana=balance(s)
   lista=[
    tendencias(e).map(f=>[f.nombre,clp(f.precio)]),
-   retiros.map(q=>[vecino(q.npc).nombre+' · '+requisitos(q),'× '+q.n]),
+   retiros.map(q=>[vecino(q.npc).nombre+' · '+requisitos(q)+(q.anticipo?' · Abono '+clp(q.anticipo):''),'× '+q.n]),
    semana.ventas.slice(0,5).map(([id,n])=>[fichaMercado(id).nombre,'× '+n])
   ][pagina]
   c.fillStyle='#fff2d1';c.fillRect(0,0,1024,768)

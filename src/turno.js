@@ -1,3 +1,13 @@
+import {crearAcceso} from './acceso.js'
+import {crearRespaldo} from './respaldo.js'
+import {crearLibreta} from './campana/libreta.js'
+import {crearAuxilio} from './auxilio/index.js'
+import {crearExpansion} from './expansion/index.js'
+import {crearBarrios} from './barrios/index.js'
+import {crearCuidados} from './cuidados/index.js'
+import {crearFotones} from './fotones/index.js'
+import {crearCosechas} from './cosechas/index.js'
+import {crearBancales} from './bancales/index.js'
 import {perchero} from './personas/perchero.js'
 import {T} from './art.js'
 import {crearPrologo} from './prologo/index.js'
@@ -20,9 +30,14 @@ export function crearTurno(base){
  const datos=datosIniciales()
  const ctx={...base,T,ray,datos,mirar,guardar,equipar,comprar,modal,viveroAccion,
   get util(){return util},get enModal(){return enModal},
+  hitos:()=>juego.leer().hitos,destino:juego.destino,
   hit:()=>hitActual??=ctrl.pick()}
  const prologo=crearPrologo(ctx),obras=crearObras(ctx),huerto=crearHuerto(ctx),ventas=crearVentas(ctx)
- const modulos=[prologo,obras,huerto,ventas]
+ ctx.huerto=huerto;ctx.recibirEquipo=()=>prologo.recibir()
+ const expansion=crearExpansion(ctx),barrios=crearBarrios(ctx),bancales=crearBancales(ctx)
+ const cuidados=crearCuidados(ctx),fotones=crearFotones(ctx),cosechas=crearCosechas(ctx)
+ const auxilio=crearAuxilio(ctx),libreta=crearLibreta(ctx),respaldo=crearRespaldo(ctx),acceso=crearAcceso(ctx)
+ const modulos=[respaldo,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
  function mirar(x,y,z){
   const p=ctrl.player
   p.yaw=Math.atan2(p.x-x,p.z-z);p.pitch=Math.atan2(y-1.62,Math.hypot(p.x-x,p.z-z))
@@ -41,6 +56,7 @@ export function crearTurno(base){
  }
  function modal(valor){
   enModal=!!valor
+  acceso.pausa(enModal||suspendido)
   if(enModal)avisar('')
   soltar();ctrl.suspender(enModal||suspendido)
   if(enModal&&document.pointerLockElement)document.exitPointerLock()
@@ -48,7 +64,8 @@ export function crearTurno(base){
  }
  function viveroAccion(orden){
   const lugares=[...vivero.lugares.espacios].filter(([k,{o}])=>!o.cultivo||!!juego.leer().vivero.plantas[k]).map(([k])=>k)
-  return juego.accion('vivero',{orden,lugares})
+  const pos=vivero.posicion(orden.destino||orden.lugar)
+  return juego.accion('vivero',{orden:pos?{...orden,pos}:orden,lugares})
  }
  function comprar(sku,precio,cantidad=1){
   const r=juego.accion('equipo',{id,mundo:datos,sku,precio,cantidad})
@@ -78,16 +95,16 @@ export function crearTurno(base){
   Object.assign(datos,datosIniciales(),structuredClone(juego.leer().mundo||{}),{perfil})
   if(!e.fisica&&!e.mundo)Object.assign(datos.compras,{meson:1,bandeja:1,tierra:1,kit:1})
   const v=datos.visita
-  if(v&&v.dia===e.dia&&[v.x,v.z,v.yaw,v.pitch,v.hora].every(Number.isFinite)&&v.x>=-4.65&&v.x<20.4&&v.z>=-.25&&v.z<=9.85){
+  if(v&&v.dia===e.dia&&[v.x,v.z,v.yaw,v.pitch,v.hora].every(Number.isFinite)&&v.x>=-4.65&&v.x<8.4+2.4*(datos.expansion?.modulos||5)&&v.z>=-.25&&v.z<=9.85){
    const {x,z,yaw,pitch}=v;Object.assign(ctrl.player,{x,z,yaw,pitch});clock.natural=v.hora
   }
   ctrl.look()
-  for(const m of [ventas,obras,huerto,prologo])m.iniciar?.()
+  for(const m of [expansion,ventas,obras,prologo,bancales,huerto,cuidados,fotones,cosechas,barrios,auxilio,libreta,respaldo,acceso])m.iniciar?.()
   guardar()
  }
- function salir(){
+ function salir(traslado=false){
   if(!activo)return
-  soltar();guardar(true);equipar(null)
+  soltar();if(!traslado)guardar(true);equipar(null)
   for(const m of modulos)m.salir?.()
   ctrl.ajustes.campana=false
   activo=enModal=suspendido=false;focos=[]
@@ -122,7 +139,7 @@ export function crearTurno(base){
  }
  const letrero=fachada.horario.g
  let giro=0,listo=false,faltan=[],consulta=0
- function abrir(){
+ function abrir(retiros=false){
   const e=juego.leer()
   if(e.abierta&&e.mercado?.acuerdo){avisar('Termina el cobro o vuelve a conversar antes de cerrar.');return}
   if(!e.abierta){
@@ -135,7 +152,7 @@ export function crearTurno(base){
     if(!r.ok){avisar(r.mensaje);return}
    }
   }
-  const r=juego.accion(e.abierta?'cerrar':'abrir')
+  const r=juego.accion(e.abierta?'cerrar':'abrir',{retiros})
   if(r.ok)guardar()
   avisar(r.mensaje)
  }
@@ -150,32 +167,34 @@ export function crearTurno(base){
   if(Math.abs(q.z-pos.z)>.60||Math.abs(q.y-pos.y)>.32)return
   const e=juego.leer(),ahora=performance.now()
   if(!e.abierta&&ahora>consulta){faltan=pendientes();consulta=ahora+450}
-  const texto=e.abierta?'Arrastra de lado para cerrar':faltan.length?'Falta · '+faltan[0]+(faltan.length>1?'  ·  E  Ver todo':''):'Arrastra de lado para abrir'+(e.restaurada?' · Hacia abajo para descansar':'')
+  const citas=e.mercado&&((e.mercado.jornada==null&&e.mercado.encargos.length)||(e.mercado.actual?.retiro&&!e.mercado.fin))
+  const texto=e.abierta?'Arrastra de lado para cerrar':faltan.length?'Falta · '+faltan[0]+(faltan.length>1?'  ·  E  Ver todo':''):'De lado para abrir'+(e.restaurada?' · Abajo para descansar':'')+(citas?' · Arriba solo retiros':'')
   return {id:'horario',prioridad:32,texto,progreso:giro,usar:()=>{
    if(!e.abierta&&faltan.length)avisar(faltan.join(' · '))
    else avisar(texto)
   },gesto:g=>{
    if(listo)return
    if(!e.abierta&&faltan.length){if(g.inicio)avisar(faltan.join(' · '));return}
-   if(g.inicio)descanso=false
+   if(g.inicio)descanso=retiro=false
+   if(!e.abierta&&citas&&-g.dy>Math.abs(g.dx)*1.4&&giro<.22)retiro=true
    if(!e.abierta&&e.restaurada&&g.dy>Math.abs(g.dx)*1.4&&giro<.22)descanso=true
-   giro=limite(giro+(descanso?Math.max(0,g.dy):Math.abs(g.dx))/85)
+   giro=limite(giro+(descanso?Math.max(0,g.dy):retiro?Math.max(0,-g.dy):Math.abs(g.dx))/85)
    letrero.rotation.y=giro*Math.PI
    if(giro>=1){
     listo=true
     if(descanso&&e.restaurada&&!e.abierta)base.dormir()
-    else abrir()
+    else abrir(retiro)
    }
-  },soltar:()=>{listo=descanso=false;giro=0;letrero.rotation.y=0}}
+  },soltar:()=>{listo=retiro=descanso=false;giro=0;letrero.rotation.y=0}}
  }
- let descanso=false
+ let descanso=false,retiro=false
  function buscar(){
   hitActual=null
   ray.setFromCamera(centro,camera)
   focos=ctrl.turning?[]:[...modulos.map(m=>m.foco?.()),cartel(),ropa()].filter(Boolean).sort((a,b)=>(b.prioridad||0)-(a.prioridad||0))
  }
  function soltar(){
-  pulsado=false;dx=dy=0
+  pulsado=false;ctrl.ajustes.gestoFijo=false;dx=dy=0
   const f=previo;previo=null;f?.soltar?.()
  }
  function tecla(k,e){
@@ -206,6 +225,7 @@ export function crearTurno(base){
  canvas.addEventListener('mousedown',e=>{
   if(!puede()||e.button!==0)return
   ctrl.look();buscar();pulsado=true;dx=dy=0
+  ctrl.ajustes.gestoFijo=!!focos.find(f=>f.gesto)?.fijar||focos[0]?.id==='horario'
  },true)
  window.addEventListener('mousemove',e=>{
   if(!pulsado)return
@@ -248,14 +268,14 @@ export function crearTurno(base){
  function pista(){
   if(!activo||enModal)return {}
   const foco=previo||focos[0],e=juego.leer()
-  const inicial=prologo.objetivo?.()
+  const inicial=respaldo.objetivo?.()||auxilio.objetivo?.()||prologo.objetivo?.()
   const cultivos=huerto.objetivo?.()
   const tienda=obras.objetivo?.()
-  const objetivo=inicial||(e.abierta?ventas.objetivo?.():null)||
+  const objetivo=inicial||barrios.objetivo?.()||expansion.objetivo?.()||fotones.objetivo?.()||cuidados.objetivo?.()||cosechas.objetivo?.()||(e.abierta?ventas.objetivo?.():null)||
    (ctrl.player.x<8.4?tienda||ventas.objetivo?.()||cultivos:cultivos||tienda||ventas.objetivo?.())||
    (e.abierta?'Atiende en el mostrador':'Gira el letrero junto a la entrada')
   return {texto:foco?.texto||'',progreso:foco?.progreso,objetivo,util}
  }
  return {ctx,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
-  prologo,huerto,ventas,obras,get activo(){return activo},get enModal(){return enModal}}
+  prologo,huerto,ventas,obras,barrios,expansion,bancales,cuidados,cosechas,fotones,get activo(){return activo},get enModal(){return enModal}}
 }

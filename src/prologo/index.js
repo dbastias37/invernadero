@@ -15,7 +15,7 @@ export function crearPrologo(ctx){
  const paquetes=['meson','almaciguero','saco','pala','regadera','vivero-0','vivero-1','vivero-2','vivero-3','martillo']
  function sincronizar(){
   const a=c(),recibida=entregada()
-  const visible={meson:a.meson,almaciguero:a.bandeja&&a.meson,saco:a.tierra,martillo:a.kit}
+  const visible={meson:a.meson,almaciguero:a.bandeja&&a.meson,saco:a.tierra||ctx.juego.leer().vivero.medio?.mezcla,martillo:a.kit||ctx.juego.leer().vivero.medio?.martillo}
   for(const id of paquetes)objects.get(id).node.visible=id in visible?!!visible[id]:recibida
   const enMesa=!!(listo(a)&&p().instalado&&p().llamada===3&&!recibida)
   caja.mostrar(enMesa)
@@ -99,7 +99,7 @@ export function crearPrologo(ctx){
  function objetivo(){
   if(entregada())return null
   if(tel.enLlamada)return 'Cata está en línea. Responde con 1 o 2.'
-  if(!listo(c()))return 'Notebook del invernadero · Pide mesón, bandeja y sustrato con E.'
+  if(!listo(c()))return 'Notebook del invernadero · Pide mesón y bandeja con saco o discos de turba.'
   if(!p().instalado)return 'Acércate al mesón negro, a la izquierda del escritorio. E para ubicarlo y E para confirmar.'
   return 'Hay un paquete de Cata sobre el mesón negro. Acércate y usa E.'
  }
@@ -144,5 +144,5 @@ export function crearPrologo(ctx){
   tel.voz.callar()
   if(modal==='caja'){caja.tecla('');caja.puntero({type:'pointercancel'})}
  })
- return {iniciar,salir,foco,paso,tecla,objetivo,pausa:tel.pausa,get modal(){return modal}}
+ return {iniciar,salir,foco,paso,tecla,objetivo,recibir,pausa:tel.pausa,get modal(){return modal}}
 }

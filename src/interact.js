@@ -326,7 +326,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(e.button===0&&moving?.o.trigger&&!inspect){squeezing=true;drag=!locked;return}
   if(e.button===0){
    drag=true
-   if(!locked)try{canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{/* Se puede mirar arrastrando. */}
+   if(e.isTrusted&&!locked)try{canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{/* Se puede mirar arrastrando. */}
   }
   if(e.button===2&&moving&&!travel){inspect=true;squeezing=false;rx=.11;ry=0}
  }
@@ -337,7 +337,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   locked=!!document.pointerLockElement
  }
  window.onblur=()=>{if(enMeson)return;drag=false;heldKeys.clear();cancel()}
- window.onmousemove=e=>{if(enMeson)return;
+ window.onmousemove=e=>{if(enMeson||ajustes.gestoFijo)return;
   if(turning){if(drag)rotate(e.movementX);return}
   if(inspect){rx+=e.movementY*.01;ry+=e.movementX*.01}
   else if(locked||drag){

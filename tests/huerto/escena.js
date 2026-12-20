@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 
 const fuente=`
 import * as T from 'three'
+import {crearBancales} from './src/bancales/index.js'
 import {crearHuerto} from './src/huerto/index.js'
 import {crearCampana} from './src/campana/index.js'
 import {objects as armar} from './src/objects.js'
@@ -26,13 +27,20 @@ const ctx={scene,camera,ctrl,objects,vivero,juego,ray,hit:ctrl.pick,
 juego.accion('nueva',{nombre:'Huerto',fuente:'jardin',fisica:true})
 juego.suscribir(e=>mundo.sincronizar(e.vivero))
 ctx.viveroAccion({tipo:'regalo'})
-const sistema=crearHuerto(ctx)
-sistema.iniciar()
+const sistema=crearHuerto(ctx),taller=crearBancales(ctx)
+ctx.huerto=sistema
+ctx.comprar=(sku,precio)=>{
+ const r=juego.accion('equipo',{id:juego.leer().id,sku,precio,cantidad:1,mundo:ctx.datos})
+ if(r.ok)ctx.datos.compras[sku]=1
+ return r
+}
+taller.iniciar();sistema.iniciar()
 function frame(){
  scene.updateMatrixWorld(true);ctrl.update()
  ray.setFromCamera(new T.Vector2(),camera)
  sistema.paso(1/20)
- return sistema.foco()
+ taller.paso(1/20)
+ return taller.foco()||sistema.foco()
 }
 function apuntar([x,z],n,pt){
  const sitio=lugares.espacios.get(n)
@@ -63,7 +71,7 @@ function tomar(id){
  if(id)ctrl.begin(objects.get(id))
  frame()
 }
-window.t={ctrl,ctx,sistema,apuntar,hacer,tomar,sobre,frame,
+window.t={ctrl,ctx,sistema,taller,apuntar,hacer,tomar,sobre,frame,
  esperar:segundos=>ctx.viveroAccion({tipo:'tiempo',segundos}),leer:()=>juego.leer().vivero}
 `
 const {outputFiles}=await build({stdin:{contents:fuente,resolveDir:process.cwd()},bundle:true,write:false,minify:true,target:'es2021'})
@@ -133,4 +141,93 @@ try{
  assert.equal(resultado.plantas['vivero-3'].clave,'F001')
  assert.equal(resultado.medio.suelos['sector-0'].ml,39650)
  console.log('Mira física · Saco, bandeja, sobre, riego, cajón, dos trasplantes, enmacetado y recarga OK')
+ const bancada=await page.evaluate(()=>{
+  const {taller,frame,ctrl,ctx,sistema,tomar,apuntar,hacer,leer}=window.t
+  const dirigir=(x,y,z,px,pz)=>{
+   const p=ctrl.player
+   Object.assign(p,{x:px,z:pz,yaw:Math.atan2(px-x,pz-z),pitch:Math.atan2(y-1.62,Math.hypot(px-x,pz-z))})
+   frame();return frame()
+  }
+  const arrastrar=(f,dx,dy)=>{
+   if(!f?.gesto)throw Error('No hay gesto disponible · '+f?.texto)
+   f.gesto({inicio:true,dt:.05,dx,dy});f.soltar();frame()
+  }
+  const inicial=leer().saldo
+  const m=dirigir(19.063,1.4,.39,19.1,1.84)
+  if(!m?.texto.includes('Greda')||!taller.rueda(1))throw Error('No se encontró la línea Greda · '+m?.texto)
+  arrastrar(frame(),0,68)
+  const maceta=ctrl.moving.id
+  tomar()
+  const cacao=dirigir(19.435,.91,.39,19.43,1.91)
+  if(!cacao?.texto.includes('Cacao')||!taller.rueda(1))throw Error('No se encontró el juego Cacao · '+cacao?.texto)
+  arrastrar(frame(),0,72)
+  if(!ctx.objects.get('cacao-extra-1000-8').node.visible)throw Error('No se entregaron las nueve macetas')
+  const cinta=dirigir(18.69,1.409,.39,18.7,1.84)
+  if(!cinta?.usar)throw Error('No se encontró la huincha · '+cinta?.texto)
+  cinta.usar()
+  arrastrar(dirigir(14,0,3.2,14,2.2),0,55)
+  const medir=dirigir(15.6,0,4.4,15.6,5.6)
+  if(!medir?.texto.includes('4 × 3'))throw Error('Toma de medidas fallida · '+medir?.texto)
+  medir.usar()
+  taller.tecla('KeyR')
+  taller.tecla('KeyR')
+  taller.tecla('KeyR')
+  taller.tecla('KeyR')
+  frame().usar()
+  arrastrar(frame(),55,0)
+  if(!leer().medio.bancales?.length)throw Error('No se registró el bancal · '+frame()?.texto)
+  tomar('martillo')
+  for(let i=0;i<6;i++){
+   apuntar([14.8,5.6],'bancal-1',[0,.05,0])
+   arrastrar(frame(),i===0||i===4?58:0,i===0||i===4?0:58)
+   if(i===3){
+    tomar()
+    sistema.salir();taller.salir()
+    taller.iniciar();sistema.iniciar()
+    tomar('martillo')
+   }
+  }
+  tomar('saco')
+  apuntar([14.3,5.4],'sector-B1-8')
+  hacer('verterTierra',2.1)
+  tomar()
+  apuntar([14.3,5.4],'sector-B1-8')
+  hacer('alisar')
+  sistema.salir();taller.salir()
+  taller.iniciar();sistema.iniciar()
+  return {maceta,gasto:inicial-leer().saldo,sector:leer().medio.suelos['sector-B1-8'],paso:leer().medio.bancales[0].paso,
+   visible:ctx.objects.get(maceta).node.visible,centro:ctx.vivero.lugares.espacios.has('sector-B1-5')}
+ })
+ assert.equal(bancada.maceta,'greda-extra-1000-0')
+ assert.ok(bancada.visible&&bancada.centro&&bancada.sector.llano)
+ assert.equal(bancada.sector.ml,40000)
+ assert.equal(bancada.paso,6)
+ assert.equal(bancada.gasto,1000+9990+14*1800+3*1800+12*2700+13*9990+8500)
+ console.log('Muestrario, Greda y Cacao × 9, trazado, rotación, cobro, reanudación y tierra del bancal 4 × 3 OK')
+ await page.reload()
+ await page.setContent('<canvas></canvas>')
+ await page.addScriptTag({content:outputFiles[0].text})
+ const turba=await page.evaluate(()=>{
+  const {ctx,tomar,frame,apuntar,hacer,sobre,leer}=window.t
+  ctx.comprar('discos',3000)
+  ctx.objects.get('saco').node.visible=false
+  const mesa=[10.08,5.76],repisa=[11.6,2.14]
+  apuntar(repisa,'repisa-fondo',[0,1.317,.188])
+  sobre()
+  if(ctx.util!=='discos-turba')throw Error('No se encontró la caja de discos')
+  apuntar(mesa,'celda-6')
+  const f=frame()
+  f.gesto({dt:0,dx:0,dy:32,inicio:true})
+  f.soltar()
+  tomar('spray')
+  apuntar(mesa,'celda-6');hacer('verterAgua',2)
+  tomar()
+  apuntar(repisa,'repisa-fondo',[-.5775,.862,.153]);sobre()
+  apuntar(mesa,'celda-6');hacer('plantar')
+  return leer()
+ })
+ assert.equal(turba.medio.apertura,false)
+ assert.equal(turba.medio.discosUsados,1)
+ assert.equal(turba.plantas['celda-6'].clave,'F001')
+ console.log('Discos sin saco · Retiro, colocación, absorción y siembra con mira física OK')
 }finally{await browser.close()}

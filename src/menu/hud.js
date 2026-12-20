@@ -27,7 +27,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   const a=e.target.closest('button')
   if(a){a.blur();accion(a.dataset.tecla)}
  }
- panel.querySelector('.guia').innerHTML='<h3>La primera hoja</h3><b>En el invernadero</b><p>Clic para mover la vista. Mira el notebook y pulsa E. A reúne los tres insumos iniciales. Enter confirma la compra. El mesón negro queda al costado del escritorio. Busca herramientas y sobres en la repisa de madera.</p><p>Abre el saco y vierte la mezcla. Deja el saco y pasa la palma por la tierra. Siembra y riega. Lleva el brote con la pala al cajón o a una maceta preparada.</p><b>En el salón</b><p>El taller está junto a la puerta interior. Repara y lava cada ventana desde ambos lados. Los tarros cambian el color del rodillo.</p><p>Con T pon precio a la maceta y anuda el cordel. Llévala a una vitrina. Gira el letrero de la entrada, responde con 1, 2 o 3 y tira de la boleta al cobrar.</p><small>WASD caminar · Shift correr · R girar · E fijar ángulo · Q devolver · Esc pausar</small>'
+ panel.querySelector('.guia').innerHTML='<h3>La primera hoja</h3><b>En el invernadero</b><p>Clic para mover la vista. Mira el notebook y pulsa E. A pide mezcla o D pide discos. Enter confirma la compra. El mesón negro queda al costado del escritorio. Prueba el día 4 en el disco amarillo del archivo.</p><p>Abre el saco y vierte la mezcla. Deja el saco y pasa la palma por la tierra. Siembra y riega. Trasplanta con la pala. Sobre la pared hay frascos, goteo y luces. Mide el terreno con la huincha.</p><b>En el salón</b><p>El taller está junto a la puerta interior. Repara y lava cada ventana desde ambos lados. Los tarros cambian el color del rodillo.</p><p>Con T pon precio a la maceta y anuda el cordel. Llévala a una vitrina. Letrero de lado para abrir y cerrar, arriba para retiros, abajo para descansar. 1, 2 o 3 para responder. Tira de la boleta al cobrar.</p><small>WASD caminar · Shift correr · R girar · E fijar ángulo · Q devolver · Esc pausar</small>'
  const dibujarPlano=plano($('guia'),ctrl,objects)
  window.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!panel.hidden)$('guia').hidden=false})
  window.addEventListener('keyup',e=>{if(e.code==='KeyH')$('guia').hidden=true})
@@ -61,7 +61,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
  function paso(e,reloj,guia=false,pista={}){
   dibujarPlano()
   const h=reloj.hour
-  const sub=e?html(e.nombre)+' · '+(!e.restaurada?'En obras':e.abierta?'Abierta':'Cerrada'):guia?'Tutorial':'Recorrido libre'
+  const sub=e?html(e.nombre)+(e.sede==='placita'?' · La Placita':e.sede==='pasaje'?' · Pasaje Claro':'')+' · '+(!e.restaurada?'En obras':e.abierta?e.mercado?.soloRetiros?'Solo retiros':'Abierta':'Cerrada'):guia?'Tutorial':'Recorrido libre'
   panel.style.setProperty('--escala',prefs.hud/100)
   pintar('estado',icono(h>6&&h<20?'sol':'luna')+'<div><span>'+(e?'Día '+e.dia+' &nbsp;·&nbsp; ':'')+hora(h)+'</span><small>'+sub+(reloj.preview!=null?' · Ensayo solar':'')+'</small></div>')
   const nivel=e?.mercado&&etapa(e.mercado)

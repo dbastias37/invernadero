@@ -1,6 +1,6 @@
 import {peso} from '../vivero/catalogo.js'
 import {tendencias,nivelMercado} from '../ventas/fichas.js'
-import {productos,semillas,presupuesto,pagar,disponible,listo} from './pedido.js'
+import {productos,discos,semillas,presupuesto,pagar,disponible,listo} from './pedido.js'
 
 const tintas=['#194c3d','#faf5e8','#e9b55e','#b45034','#547761']
 const [tinta,papel,miel,teja,oliva]=tintas
@@ -79,12 +79,18 @@ export function tienda(ctx,pc,acciones){
   else{
    if(carro.length===8){mensaje='Confirma los ocho artículos antes de preparar otro pedido.';dibujar();return}
    carro.push(prod)
-   if(carro.length+Number(!!c().meson)+Number(!!c().bandeja)+Number(!!c().tierra)>=2&&!listo(c()))acciones.llamar()
+   if(carro.length+Number(!!c().meson)+Number(!!c().bandeja)+Number(!!(c().tierra||c().discos))>=2&&!listo(c()))acciones.llamar()
   }
   mensaje='';ctx.sonido('hoja');dibujar()
  }
- function trio(){
-  for(const q of productos.slice(0,3))if(!c()[q.id]&&!carro.includes(q))agregar(q)
+ function trio(conDiscos=false){
+  const medio=conDiscos?discos:productos[2]
+  for(const q of productos.slice(0,2))if(!c()[q.id]&&!carro.includes(q))agregar(q)
+  if(!c().discos&&!c().tierra&&!carro.includes(medio)){
+   const otro=conDiscos?productos[2]:discos
+   if(carro.includes(otro))agregar(otro)
+   agregar(medio)
+  }
  }
  function confirmar(){
   mensaje=pagar(ctx,carro)
@@ -118,8 +124,9 @@ export function tienda(ctx,pc,acciones){
    texto('El carro está vacío.',912,249,22)
    if(!listo(c())){
     texto('Para empezar',912,300,25,tinta,'bold serif')
-    texto('Mesón, bandeja y sustrato',912,333,22)
-    boton('trio','A   Agregar los que faltan',909,367,305,57,trio,miel,tinta,21)
+    texto('Mesón, bandeja y un medio',912,333,22)
+    boton('trio','A   Con saco de sustrato',909,367,305,57,trio,miel,tinta,21)
+    boton('discos','D   Con discos de turba',909,434,305,57,()=>trio(true),tinta,papel,21)
    }
   }
   carro.forEach((q,i)=>{
@@ -133,9 +140,13 @@ export function tienda(ctx,pc,acciones){
   texto(peso(presupuesto(c(),carro).costo),1210,580,27,tinta,'bold',179,'right')
   boton('pagar','Enter   Confirmar pedido',905,609,311,53,confirmar,carro.length?tinta:'#d5d7c8',carro.length?papel:oliva)
   if(seccion===0){
-   lista=productos.slice(0,4)
+   lista=[...productos.slice(0,4),discos]
+   if(e.vivero.medio?.martillo)lista[3]={...lista[3],precio:116230,detalle:'Tablas y clavos · ya tienes martillo'}
    texto('Todo para la primera siembra',33,208,33,tinta,'bold serif')
-   if(!listo(c()))boton('agrupar','A   Completar el trío inicial',554,182,317,50,trio,miel,tinta,21)
+   if(!listo(c())){
+    boton('agrupar','A   Con saco',521,182,163,50,trio,miel,tinta,21)
+    boton('turba','D   Con discos',694,182,176,50,()=>trio(true),miel,tinta,21)
+   }
   }
   if(seccion===1){
    lista=semillas(e,busqueda,variedades)
@@ -193,7 +204,6 @@ export function tienda(ctx,pc,acciones){
    if(bloqueada||!disponible(q,c()))texto(bloqueada?'Nivel '+q.nivel:'Recibido',777,y+40,21,oliva,'bold',144,'center')
    else boton('add'+i,existe?'−   Quitar':'+   Agregar',693,y+15,159,50,()=>agregar(q),existe?'#cfddba':'#e8ecd9',tinta)
   })
-  if(seccion===0)texto('Cada paquete llega a su puesto. Revisa su ubicación en Recibos.',35,634,23,oliva,'italic serif',821)
   if(seccion===2)texto('Retira tus compras en el soporte de útiles, junto a la puerta de servicio.',35,459,24,oliva,'italic serif',825)
   const populares=tendencias(e).slice(0,5).map(f=>f.nombre).join('  ·  ')
   caja(0,696,1260,54,mensaje?'#923a28':'#dce4ce')
@@ -222,6 +232,7 @@ export function tienda(ctx,pc,acciones){
   if(k==='Escape')cerrar()
   if(k==='Tab')cambiar((seccion+(e.shiftKey?4:1))%5)
   if(k==='KeyA')trio()
+  if(k==='KeyD'&&seccion===0)trio(true)
   if(k==='Slash'){cambiar(1);buscar()}
   if(k==='Enter')confirmar()
   if(k==='ArrowDown'||k==='PageDown')mover(5)

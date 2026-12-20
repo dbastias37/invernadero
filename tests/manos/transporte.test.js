@@ -9,7 +9,9 @@ async function piezas(){
  globalThis.document={createElement:()=>({getContext:()=>ctx})}
  try{
   const {objects}=await import('../../src/objects.js')
-  return objects(new Scene())
+  const todos=objects(new Scene())
+  for(const o of todos.values())o.materializar?.()
+  return todos
  }finally{delete globalThis.document}
 }
 const v=(...a)=>new Vector3(...a)

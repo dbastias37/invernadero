@@ -95,8 +95,8 @@ export function street(scene,lights){
  }
  for(let side of [-1,1]){
   const z=4.8+side*8
-  box(g,lime(0xe3c599),15,.72,z,22,1.69,.13)
-  box(g,clay,15,1.6,z,22,.138,.25)
+  box(g,lime(0xe3c599),19,.72,z,30,1.69,.13)
+  box(g,clay,19,1.6,z,30,.138,.25)
   for(let i=0;i<7;i++){
    tree(g,4+i*3.51,z+side*(1.1+rand()*1.8),3.7+rand()*4)
    neighbor(g,6+i*5,z+side*5,4.95,3+rand()*2,i%2?0xd4b289:0xc3cbba,side>0?pi:0)
@@ -108,17 +108,21 @@ export function street(scene,lights){
    if(i%3===0)flowers(g,x,.84,z-side*1.55,i)
   }
  }
- box(g,0xb78355,24,.64,4.8,.15,1.55,16)
- for(let i=0;i<72;i++)box(g,wood(0xaf7652),23.86,.66,-3.2+i*.226,.091,1.62+rand()*.085,.21)
- for(let i=0;i<7;i++)tree(g,25+rand()*4,-4+i*3.8,4.6+rand()*4)
- for(let i=0;i<42;i++)tuft(g,22.7+rand()*.75,.32,-3+i*.37,.58+rand()*.65,grassy[i%5])
- for(let i=0;i<12;i++)flowers(g,22,1.03,i*.92,i)
+ // La cerca y la arboleda del patio siguen al testero. Se compactan
+ // por separado para no mover la vereda ni los edificios vecinos.
+ const patio=new T.Group()
+ patio.name='Patio del invernadero'
+ box(patio,0xb78355,24,.64,4.8,.15,1.55,16)
+ for(let i=0;i<72;i++)box(patio,wood(0xaf7652),23.86,.66,-3.2+i*.226,.091,1.62+rand()*.085,.21)
+ for(let i=0;i<7;i++)tree(patio,25+rand()*4,-4+i*3.8,4.6+rand()*4)
+ for(let i=0;i<42;i++)tuft(patio,22.7+rand()*.75,.32,-3+i*.37,.58+rand()*.65,grassy[i%5])
+ for(let i=0;i<12;i++)flowers(patio,22,1.03,i*.92,i)
  for(let i=0;i<32;i++){
   const a=i*pi/16
   let h=10+rand()*14,x=12+Math.sin(a)*49,z=4.8+Math.cos(a)*49
   cyl(g,i%2?0x738ca0:0x899aa9,x,h/2-1,z,.01,h,15,7)
   if(h>16)cyl(g,0xeaf0ed,x,h*.87-1,z,.02,h*.26,4.02,7)
  }
- batch(g)
+ batch(g);batch(patio);g.add(patio)
  return g
 }

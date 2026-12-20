@@ -1,5 +1,6 @@
 import {T,geom,glass,group,v,color,rand,pi,texture} from './art.js'
 import {solar} from './time.js'
+import {testero} from './physics.js'
 export function lighting(scene,renderer,lamps){
  const sun=new T.DirectionalLight(0xffebce,3.2), skyLight=new T.HemisphereLight(0xfff8e8,0xcead8f,1.65)
  scene.add(sun,sun.target,skyLight)
@@ -38,10 +39,19 @@ export function lighting(scene,renderer,lamps){
   let l=new T.PointLight(0xffcd8c,0,9,1.7);l.position.set(x,y,z);scene.add(l);lights.push([l,k])
  }
  const smooth=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
- let prev=-1
+ let prev=-1,fondo=20.4
  return (h,camera)=>{
   sky.position.copy(camera.position)
-  if(h===prev)return
+  if(fondo!==testero){
+   fondo=testero
+   const extra=(fondo-20.4)/2
+   sun.target.position.x=9+extra
+   Object.assign(sun.shadow.camera,{left:-15-extra,right:15+extra,top:12+extra,bottom:-12-extra})
+   sun.shadow.camera.updateProjectionMatrix()
+   renderer.shadowMap.needsUpdate=true
+   lights[2][0].position.x=17.5+extra
+   lights[2][0].distance=9+extra
+  }else if(h===prev)return
   prev=h
   const dir=solar(h),day=smooth(h,5.6,7.2)*(1-smooth(h,20,21.6)),high=smooth(dir[1],0,.6)
   sun.position.copy(sun.target.position).addScaledVector(v(...dir),36)

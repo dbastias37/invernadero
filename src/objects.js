@@ -1,3 +1,4 @@
+import {macetas,maxBancales} from './bancales/catalogo.js'
 import {sacoFlexible} from './sacos.js'
 import {T,geom,group,batch,pi,rand,cyl,box,ring,tube,ball,beam,contact,standard,wood,lime,iron,green,pine,copper,clay,ivory,sign,writing} from './art.js'
 import {testFurniture} from './level.js'
@@ -119,7 +120,7 @@ function pot(o,line){
  lathe(g,standard(c,{flatShading:line==='pliegue',roughness:line==='cacao'?.39:.79}),section,line==='pliegue'?9:40)
  if(line==='surco')for(let i=1;i<18;i++)ring(g,c,0,i*h/18,0,r*(.86+.13*Math.min(1,i/9)),.0044)
  if(line==='trenza'){
-  for(let i=1;i<17;i++)ring(g,i%2?0xc59257:0xd9ae75,0,i*h/17,0,r*(.85+.009*i),.009)
+  for(let i=1;i<17;i++)ring(g,i%2?0xc59257:0xd9ae75,0,i*h/17,0,r*(.85+.009*i),Math.min(.009,h/17))
   for(let j=0;j<72;j++){
    let a=j*pi/36
    tube(g,j%2?0xad7844:0xe3ba83,Array.from({length:9},(_,k)=>{
@@ -202,6 +203,7 @@ function item(o,type){
 }
 export function objects(scene){
  const all=new Map
+ const modelos=new Map()
  function make(id,parent,w,h,d,x,z,kind,type,level=0){
   const node=group(parent?.node||scene,x,parent?.shelves[level].y||0,z)
   const o={id,node,parent,level,w,h,d,kind,type,shelves:[]};all.set(id,o);node.name=id
@@ -241,6 +243,41 @@ export function objects(scene){
  add('crema','surco','repisa-frontal-3',-.127,0,.199,.18,.199,1)
  add('grafito','basalto','repisa-frontal-0',.18,0,.21,.18,.21,2)
  add('canasto','trenza','isla-1',.737,-.154,.241,.186)
+ // El controlador registra todas las bases una sola vez. Las piezas de
+ // campaña se activan únicamente en su sede y conservan su apoyo al guardar.
+ for(let n=1;n<=maxBancales;n++){
+  const id='bancal-'+n,node=group(scene,12,0,4)
+  node.name=id;node.visible=false
+  all.set(id,{id,node,parent:null,level:0,w:.8,d:.8,h:.31,kind:'large',type:'cultivo',shelves:[],
+   fixed:true,indiceBancal:n,ampliable:true,shade:contact(node,0,0,0,1.1,1.1,.5)})
+ }
+ for(const p of macetas){
+  // Reservar el soporte para el plano. La cerámica, los tejidos y las
+  // asas comparten malla por modelo y nacen al exponerse o comprarse.
+  const node=group(scene,12,0,4)
+  node.visible=false;node.name=p.id
+  const o={id:p.id,node,parent:null,level:0,w:p.w,h:p.h,d:p.w,kind:'small',type:p.tipo,ampliable:true,shelves:[]}
+  if(['trenza','greda'].includes(p.tipo))o.shelves.push({y:p.tipo==='greda'?p.h*.24:.008,
+   clear:.55,w:p.w*.91,d:p.w*.91,mode:p.tipo})
+  o.muestra=()=>{
+   const k=p.tipo+p.v
+   if(!modelos.has(k)){
+    const modelo={node:new T.Group(),w:p.w,h:p.h,shelves:[]}
+    pot(modelo,p.tipo);batch(modelo.node);modelos.set(k,modelo)
+   }
+   return modelos.get(k)
+  }
+  o.materializar=()=>{
+   if(!o.shade){
+    const a=o.muestra()
+    o.w=a.w;o.h=a.h;o.bodyH=a.bodyH
+    node.add(a.node.clone())
+    o.shade=contact(node,0,0,0,p.w*1.72,p.w*1.72,.7)
+   }
+   o.pot=p.tipo
+  }
+  all.set(o.id,o)
+ }
  const wear=all.get('isla-1').node
  for(let i=0;i<3;i++)ring(wear,0x9a6c49,.31-i*.264,.79,.31-i*.19,.088+i*.012,.0019)
  let tag=box(wear,ivory,.735,.792,.267,.222,.002,.103);tag.rotation.y=.26

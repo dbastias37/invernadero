@@ -48,6 +48,7 @@ test('Macetas, balde, regadera y las 12 celdas del recorrido no dejan ver el mes
  try{
   const {objects}=await import('../../src/objects.js')
   const elementos=objects(new Scene())
+  for(const o of elementos.values())if(o.materializar){o.materializar();o.node.visible=true}
   for(const {node} of elementos.values())node.removeFromParent()
   for(const {node,id,type,pot,w} of elementos.values()){
    node.position.set(0,0,0);node.rotation.set(0,0,0)

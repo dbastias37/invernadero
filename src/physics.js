@@ -20,7 +20,8 @@ export function overlap(a,b,pad=.001){
  }
  return true
 }
-export const walls=[rect(end,4.8,.174,9.6),rect(10.2,0,20.4,.165),rect(10.2,9.6,20.4,.165)]
+export let testero=end
+export const walls=[rect(end,4.8,.174,9.6),rect(end/2,0,end,.165),rect(end/2,9.6,end,.165)]
 for(const d of doors){
  walls.push(rect(d.x,d.zInicio/2,.17,d.zInicio+.07),rect(d.x,(d.zFin+9.6)/2,.17,9.6-d.zFin+.07))
 }
@@ -28,18 +29,28 @@ for(const d of doors){
 // Las rutas de servicio solo se reservan al soltar, para dejar deslizar la carga.
 const doorways=[rect(.67,4.8,1.34,2.13),rect(8.45,8.62,2.98,1.72)]
 const routes=[rect(14.4,8.8,12,1.6),rect(10.33,2.18,.80,1.28)]
+// Una sola sala física activa. Las referencias a las paredes y al pasillo
+// permanecen vivas al ampliar la estructura o viajar a una sede más corta.
+export function ajustarTestero(modulos){
+ if(!Number.isInteger(modulos)||modulos<house.modulosIniciales||modulos>house.modulosIniciales+house.ampliacionesMaximas)throw new RangeError('Número de módulos inválido')
+ testero=(Math.round(house.x*100)+Math.round(house.largoModuloX*100)*modulos)/100
+ Object.assign(walls[0],rect(testero,4.8,.174,9.6))
+ for(let i=1;i<=2;i++)Object.assign(walls[i],rect(testero/2,walls[i].z,testero,.165))
+ Object.assign(routes[0],rect((house.x+testero)/2,8.8,testero-house.x,1.6))
+ return testero
+}
 export function servicePoint(sink){
  return sink?rect(sink.x+.89*sink.sin,sink.z+.89*sink.cos,.78,.72,sink.a):rect(11.7,6.26,.78,.72)
 }
 export function validGround(b,others,player,sink=null,transit=false){
  const w=(Math.abs(b.cos)*b.w+Math.abs(b.sin)*b.d)/2,d=(Math.abs(b.sin)*b.w+Math.abs(b.cos)*b.d)/2
- if(b.x-w<=.096||b.x+w>=end-.096||b.z-d<=.095||b.z+d>=house.fondoZ-.095)return false
+ if(b.x-w<=.096||b.x+w>=testero-.096||b.z-d<=.095||b.z+d>=house.fondoZ-.095)return false
  if([...walls,...others].some(a=>overlap(b,a,.008)))return false
  if(transit)return true
  const tap=servicePoint(sink)
  if([...routes,...doorways].some(a=>overlap(b,a,.008)))return false
  if(sink!==b)return !overlap(b,tap,.008)
- return b.x-w>house.x+.095&&tap.x>house.x+.4&&tap.x<end-.4&&tap.z>.4&&tap.z<house.fondoZ-.4&&
+ return b.x-w>house.x+.095&&tap.x>house.x+.4&&tap.x<testero-.4&&tap.z>.4&&tap.z<house.fondoZ-.4&&
   ![...others,...doorways,...walls].some(a=>overlap(tap,a))
 }
 // Movimiento continuo por tramos. Si no cabe una diagonal, conservar la
@@ -68,13 +79,13 @@ export function sweep(angle,delta,radius,accept){
 }
 // Prueba de paso de una cápsula de 50 cm. Los extremos son ambos vanos, pileta, escritorio y jugador.
 export function connected(obstacles,player,sink=null){
- const grid=.16,cols=134,rows=60,flags=new Uint8Array(cols*rows),queue=[2*rows+30]
+ const grid=.16,cols=Math.ceil(testero/.16)+6,rows=60,flags=new Uint8Array(cols*rows),queue=[2*rows+30]
  flags[queue[0]]=1
  const blocks=[...walls,...obstacles]
  for(let i=0;i<queue.length;i++){
   let a=queue[i]
   for(let j of [a+1,a-1,a+rows,a-rows]){
-   if(j<0||j>=flags.length||flags[j])continue
+   if(j<0||j>=flags.length||flags[j]||Math.abs(j%rows-a%rows)>1)continue
    let x=(Math.floor(j/rows)-4)*grid,z=j%rows*grid
    if(blocks.some(o=>touches(o,x,z,.26))){flags[j]=2;continue}
    flags[j]=1;queue.push(j)
@@ -84,7 +95,7 @@ export function connected(obstacles,player,sink=null){
  const tap=servicePoint(sink)
  // Puede terminar el traslado dentro de la huella. La cápsula sale sin empujón.
  const inside=obstacles.some(b=>touches(b,player.x,player.z))
- return access(9.97,8.6)&&access(tap.x,tap.z)&&access(10.3,2.14)&&(inside||player.x<0||access(player.x,player.z))
+ return access(9.97,8.6)&&access(testero-.81,8.6)&&access(tap.x,tap.z)&&access(10.3,2.14)&&(inside||player.x<0||access(player.x,player.z))
 }
 export function fits(item,base,b,neighbors,totalHeight){
  if(totalHeight>base.clear)return false

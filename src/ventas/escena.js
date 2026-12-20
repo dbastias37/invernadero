@@ -1,3 +1,4 @@
+import {tipos,contenido} from '../cosechas/modelos.js'
 import {T,box,group,tube,ball,batch,sign,writing,ivory,green} from '../art.js'
 import {crearEtiqueta} from '../precios/etiqueta.js'
 import {precioValido} from '../precios/mercado.js'
@@ -70,16 +71,16 @@ export function modeloCesta(){
  for(const x of [-.172,.172])for(const z of [-.13,.13])box(g,0x925a34,x,.087,z,.027,.17,.027,.004)
  tube(g,mimbre,[[0,.07,-.14],[0,.28,-.112],[0,.324,0],[0,.28,.112],[0,.07,.14]],.014)
  box(g,0x683c2e,0,.318,0,.032,.038,.126,.014)
- for(const x of [-1,1])for(const z of [-1,1]){
-  const rama=group(g,x*.083,.06,z*.054)
-  for(let i=0;i<9;i++){
-   const a=i*Math.PI*2/9
-   ball(rama,i%2?0x608235:0x95ae41,.034*Math.sin(a),.07,.03*Math.cos(a),.027,.09,.022).rotation.set(.38*Math.cos(a),0,-.38*Math.sin(a))
-  }
- }
  box(g,ivory,0,.102,.15,.183,.055,.01,.004)
  sign(g,0,.102,.156,.164,.039,0,writing('COSECHA','#215243'))
- return batch(g)
+ batch(g)
+ for(const tipo of tipos)contenido(g,tipo)
+ mostrarCesta(g,{})
+ return g
+}
+export function mostrarCesta(g,lote,vacia=false){
+ const nombre='producto-'+(lote.cerrado?'paquete':lote.tipo||'hojas')
+ for(const a of g.children)if(a.name.startsWith('producto-'))a.visible=!vacia&&a.name===nombre
 }
 
 export function impresora(objects){
@@ -98,4 +99,21 @@ export function impresora(objects){
   if(grupo.visible)tira.scale.y=.19+.81*porcentaje
  }
  return {mostrar}
+}
+
+// El indicador se enciende sólo al acercar a la caja un lote preparado.
+export function telefonoFeria(caja){
+ const g=group(caja.node,.058,.015,-.277)
+ g.name='Línea de pedidos de La Placita'
+ g.rotation.y=Math.PI/2
+ box(g,green,0,.026,0,.136,.072,.225,.015)
+ box(g,0x202e33,0,.077,-.021,.112,.056,.081,.008).rotation.x=-.35
+ const pantalla=sign(g,0,.105,-.01,.102,.047,0,writing('FERIA','#b8ff9c','bold Arial'))
+ pantalla.rotation.x=-1.15
+ for(let n=0;n<3;n++)for(let j=0;j<3;j++)box(g,ivory,.029*(j-1),.066,.037+.026*n,.02,.014,.016,.004)
+ tube(g,0x973d26,[[-.047,.083,-.074],[-.047,.115,-.083],[.047,.115,-.083],[.047,.083,-.074]],.014)
+ for(const n of [-1,1])ball(g,0xb04a32,n*.05,.099,-.08,.022,.019,.022)
+ batch(g)
+ g.visible=false
+ return g
 }

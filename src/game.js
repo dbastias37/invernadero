@@ -61,8 +61,8 @@ function start(){
  const verFachada=e=>fachada.actualizar(e??inicial)
  const menu=crearMenu({juego,sonido,opciones:config,actualizar,verFachada,ir,avisar})
  const personas=crearPersonas({renderer,ctrl,sonido})
- const vivero=crearVivero(objects,juego)
- const mundo=crearTurno({prefs,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse})
+ const vivero=crearVivero(objects,juego,clock,ctrl)
+ const mundo=crearTurno({prefs,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar})
  window.addEventListener('keydown',teclado,true)
  const meson=instalarMeson(renderer,ctrl,objects),banco=instalarBanco(ctrl,meson,canvas)
  globalThis.segundaHojaGrabados=atlas
@@ -101,7 +101,7 @@ function start(){
  }
  function distribuir(e){
   vitrina.actualizar(null)
-  ctrl.seleccionar(e?.id||'')
+  ctrl.seleccionar(e?.sede&&e.sede!=='hoja'?e.id+'.'+e.sede:e?.id||'')
   vitrina.actualizar(e);vivero.seleccionar(e?.id?e:null);verFachada(e)
   for(const a of Object.values(ctrl.actuators))a.target=0
   // La entrada de cada copia se reconstruye con las hojas cerradas.
@@ -115,7 +115,7 @@ function start(){
  function guardarPosicion(){
   if(modo!=='campana'||!estado||ctrl.moving)return
   const {x,z,yaw,pitch}=ctrl.player
-  const sesion={id:estado.id,dia:estado.dia,x,z,yaw,pitch,hora:clock.natural}
+  const sesion={id:estado.id,sede:estado.sede,dia:estado.dia,x,z,yaw,pitch,hora:clock.natural}
   try{localStorage.setItem('invernadero.visita',JSON.stringify(sesion))}catch{}
  }
  window.addEventListener('pagehide',()=>{guardarPosicion();mundo.visibilidad(true)})
@@ -131,8 +131,8 @@ function start(){
   if(!libre){
    try{
     const v=JSON.parse(localStorage.getItem('invernadero.visita'))
-    if(v?.id===estado.id&&v.dia===estado.dia&&[v.x,v.z,v.yaw,v.pitch,v.hora].every(Number.isFinite)
-     &&v.x>=-4.65&&v.x<20.4&&v.z>=-.25&&v.z<=9.85&&v.hora>=0&&v.hora<24){
+    if(v?.id===estado.id&&(v.sede||'hoja')===estado.sede&&v.dia===estado.dia&&[v.x,v.z,v.yaw,v.pitch,v.hora].every(Number.isFinite)
+     &&v.x>=-4.65&&v.x<8.4+2.4*(estado.mundo?.expansion?.modulos||5)&&v.z>=-.25&&v.z<=9.85&&v.hora>=0&&v.hora<24){
      const {x,z,yaw,pitch}=v;Object.assign(ctrl.player,{x,z,yaw,pitch});clock.natural=v.hora
     }
    }catch{}
@@ -183,7 +183,7 @@ function start(){
  }
  juego.suscribir(e=>{
   const previo=estado;estado=e
-  if(e.id!==previo?.id)return
+  if(e.id!==previo?.id||e.sede!==previo.sede)return
   if(e.ventas>previo.ventas&&previo.cliente&&previo.cliente.id!==e.cliente?.id){
    const vendido=e.mercado?.entrega?.cliente===previo.cliente.id?e.mercado.entrega:previo.stock.find(x=>!e.stock.some(y=>y.id===x.id))||previo.pedidos.find(x=>x.id===previo.cliente?.pedido)
    barrio.venta(vendido?.especie,vendido?.semillaVisual!=null?vendido:vendido?.planta||vendido?.id)
@@ -192,13 +192,26 @@ function start(){
   else if(e.abierta!==previo.abierta)sonido('puerta')
   if(e.nombre!==previo.nombre||e.fuente!==previo.fuente||e.abierta!==previo.abierta||e.restaurada!==previo.restaurada)verFachada(e)
   if(!e.mercado||previo.stock.some(p=>p.origen!=='vivero')||e.pedidos.length||previo.pedidos.length)vitrina.actualizar(e)
-  if(previo.vivero.revision!==e.vivero.revision||e.saldo!==previo.saldo)vivero.seleccionar(e)
+  if(previo.vivero.revision!==e.vivero.revision||e.saldo!==previo.saldo||!!Object.keys(previo.mundo?.fotones?.lamparas||{}).length!==!!Object.keys(e.mundo?.fotones?.lamparas||{}).length)vivero.seleccionar(e)
   if(!juego.persistente)avisar('Sin acceso al guardado. Se conserva solo esta sesión.')
  })
  function operar(tipo){
   const r=juego.accion(tipo)
   if(!r.ok)sonido('error')
   avisar(r.mensaje);return r
+ }
+ function viajar(destino,lugar){
+  if(ocupado||pausa||!mundo.activo)return {ok:false,mensaje:'Termina el viaje actual.'}
+  mundo.guardar()
+  const d=juego.destino(destino,lugar)
+  const r=juego.accion('viajar',{destino,lugar,hora:clock.natural})
+  if(!r.ok)return r
+  transicion('Próxima parada · '+d.nombre,()=>{
+   ctrl.cancel();mundo.salir(true)
+   iniciarMundo(false,false,estado.mundo.perfil)
+   guardarPosicion()
+  }).then(()=>avisar(r.mensaje))
+  return r
  }
  function dormir(){
   if(ocupado||!estado.restaurada){avisar('Restaura la florería antes de terminar la jornada.');return}

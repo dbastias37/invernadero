@@ -7,11 +7,12 @@ import {iniciar,abrir,continuar,tendencias,etapa,siguienteDia,agregar,anotar,des
 import {vecino} from '../barrio/retratos.js'
 import {perfil,evaluar,precioValido,pensamiento,porCodigo} from '../precios/mercado.js'
 import {fichaMercado} from '../ventas/fichas.js'
+import {trabajarCosecha,restringida} from '../cosechas/motor.js'
 import {gestionar} from './vivero.js'
 
 export function apta(p){
  const f=p&&porClave.get(p.clave)
- return !!f&&!/^(?:celda|sector)-/.test(p.lugar)&&p.edad>=5&&!p.plaga&&p.agua>=f.humedad[0]&&p.agua<=f.humedad[1]
+ return !!f&&!/^(?:celda|sector)-/.test(p.lugar)&&p.edad>=(p.cortes?6:5)&&!restringida(p)&&!p.recogida&&p.agua>=f.humedad[0]&&p.agua<=f.humedad[1]
 }
 const firma=p=>({id:p.id,lugar:p.lugar,clave:p.clave,precio:p.precio})
 const misma=(p,f)=>p&&p.id===f.id&&p.lugar===f.lugar&&p.clave===f.clave&&p.precio===f.precio
@@ -55,6 +56,7 @@ export function clientesLocal(e){
  if(!s.actual){
   stockFisico(s,e.vivero,s.expuestas)
   abrir(s)
+  if(s.soloRetiros)s.cupo=s.citas
   s.jornada=a.dia
   s.stock=[]
  }
@@ -107,12 +109,18 @@ function liquidar(ctx,s,lote,total,cliente){
   resto-=precioCLP
   r.s.ventas[0].monto=precioCLP
   e.vivero=r.s
-  productos.push({id:'vivero-'+p.id,sku:'planta.'+porClave.get(p.clave).id,lote:null,precioCLP,costoCLP:0,
+  productos.push({id:'vivero-'+p.id,sku:'planta.'+porClave.get(p.clave).id,lote:null,precioCLP,costoCLP:p.costoCLP||0,
    margenCLP:precioCLP,cantidad:1,unidad:'u',variante:p.variante,exposicionSeg:0})
  }
  l.ventas[id]={id,sede:e.sede,cliente,reserva:null,origen:'vivero',productos,totalCLP:total,
-  abonoCLP:total,costoCLP:0,margenCLP:total,seg:e.reloj.cultivoSeg}
- asiento(ctx,'venta',total,id)
+  abonoCLP:total-(s.actual.anticipo||0),costoCLP:0,margenCLP:total,seg:e.reloj.cultivoSeg}
+ const previo=s.actual.anticipo||0
+ if(previo){
+  l.anticiposCLP-=previo
+  l.ventas[id].anticipoCLP=previo
+  if(previo>total)asiento(ctx,'reintegro',total-previo,id)
+ }
+ if(total>=previo)asiento(ctx,'venta',total-previo,id)
  e.campana.ventas++
  tienda.hitos.primera_venta=true
  const dia=e.campana.dia-1
@@ -132,6 +140,7 @@ export function atenderLocal(ctx,d){
  }
  const s=a.mercado
  exigir(s,'ETAPA')
+ if(d.tipo==='huerta')return trabajarCosecha(ctx,d)
  if(d.tipo==='exponer'){
   s.expuestas=[...new Set(d.expuestas)]
   return ''
@@ -144,18 +153,65 @@ export function atenderLocal(ctx,d){
   p.precio=d.precio;p.angulo=d.angulo;v.revision++
   return fichaMercado(p.clave).nombre+' · '+clp(p.precio)
  }
- if(d.tipo==='cosecha'){
+ if(d.tipo==='cosecha'||d.tipo==='feria'){
   exigir(a.restaurada,'ETAPA','Primero habilita la caja del local.')
-  const mensaje=gestionar(ctx,{orden:{tipo:'cobrar',id:d.id}})
+  const lote=v.cosecha[0]
+  exigir(lote&&lote.id===d.id,'VIVERO','El canasto cambió. Vuelve a tomarlo.')
+  if(lote.origen!=null){
+   exigir(a.ventas>0,'ETAPA','Primero vende una planta viva.')
+   exigir(!s.acuerdo,'RESERVA','Termina el acuerdo pendiente antes de usar la caja.')
+   exigir(lote.apta&&(!lote.alimento||v.preparacion?.lavable&&v.preparacion.balanza&&lote.limpio&&lote.pesado===lote.gramos&&lote.cerrado),'VIVERO','Prepara, pesa y envuelve el lote antes de cobrar.')
+  }
+  if(d.tipo==='feria'){
+   exigir(lote.origen!=null,'VIVERO','El pedido de la feria requiere un lote identificado.')
+   const feria=lote.feria??={cliente:'feria-la-placita',oferta:lote.monto}
+   exigir(!feria.acordado,'RESERVA','Ya se reservó este lote. Retira la boleta.')
+   v.revision++
+   if(d.respuesta==='rechazar'){
+    delete lote.feria
+    return 'Rosa · Sin compromiso. Me avisas si decides vender.'
+   }
+   if(d.respuesta==='negociar'){
+    exigir(!feria.negociado,'RESERVA','Ya tienes la oferta final.')
+    feria.negociado=true
+    if(lote.calidad>=90)feria.oferta+=Math.max(50,Math.round(lote.monto/1000)*100)
+    return feria.oferta>lote.monto?'Rosa · Te pago un poco más por la calidad.':'Rosa · Ese es mi tope de hoy.'
+   }
+   exigir(d.respuesta==='aceptar','ETAPA','Responde al pedido de la feria.')
+   feria.acordado=true
+   lote.monto=feria.oferta
+   return 'Rosa · Trato hecho. Emite la boleta para La Placita.'
+  }
+  exigir(lote.origen==null||lote.feria?.acordado,'RESERVA','Responde al pedido de la feria antes de cobrar.')
+  const mensaje=gestionar(ctx,{orden:{tipo:'cobrar',id:d.id}},null,null,true)
+  s.ingresos+=lote.monto
   s.xp+=6
   return mensaje+'  +6 XP'
  }
  exigir(a.abierta&&a.cliente&&d.cliente===a.cliente.id&&!s.fin,'CLIENTE','Esa visita terminó.')
  const q=s.actual
  if(d.tipo==='encargar'||d.tipo==='pasar'){
-  if(d.tipo==='encargar')exigir(anotar(s),'ETAPA','Ya hay tres retiros agendados para mañana.')
-  else despedir(s)
-  return siguiente(s,e,d.expuestas)
+  let nota=''
+  if(d.tipo==='encargar'){
+   exigir(s.encargos.length<3,'ETAPA','Ya hay tres retiros agendados para mañana.')
+   if(q.id&&!q.retiro){
+    // El anticipo es una obligación de la sede y queda fuera del efectivo
+    // disponible hasta entregar una planta sana en el mostrador.
+    q.anticipo=Math.floor(Math.min(q.tope,fichaMercado(q.id).precio*q.n)/4)
+    asiento(ctx,'anticipo',q.anticipo,a.cliente.id)
+    e.logistica.anticiposCLP+=q.anticipo
+   }
+   if(q.anticipo)nota=' · Abono reservado '+clp(q.anticipo)
+   exigir(anotar(s),'ETAPA','La visita ya terminó.')
+  }else{
+   if(q.anticipo){
+    e.logistica.anticiposCLP-=q.anticipo
+    asiento(ctx,'reintegro',-q.anticipo,a.cliente.id)
+    nota=' · Abono devuelto '+clp(q.anticipo)
+   }
+   despedir(s)
+  }
+  return siguiente(s,e,d.expuestas)+nota
  }
  if(d.tipo==='revisar'){
   s.acuerdo=null
@@ -168,7 +224,7 @@ export function atenderLocal(ctx,d){
   const decision=evaluarLote(q,lote)
   exigir(decision.adecuada,'INCOMPATIBLE','No es lo que buscaba.')
   exigir(precioValido(d.total)&&d.total<=decision.limite&&d.total<=decision.total,'PRECIO','Ese total supera mi presupuesto.')
-  s.acuerdo={lote:lote.map(firma),total:d.total}
+  s.acuerdo={lote:lote.map(firma),total:d.total,anticipo:q.anticipo||0}
   return 'Trato hecho. ¿La dejamos en el mostrador?'
  }
  if(d.tipo==='cobrar'){

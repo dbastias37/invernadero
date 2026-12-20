@@ -1,7 +1,10 @@
+import {ayudar} from '../auxilio/motor.js'
 import {fichaMercado,nivelMercado} from '../ventas/fichas.js'
 import {asiento,exigir,idNuevo,local} from '../logistica/base.js'
 import {porClave} from '../vivero/catalogo.js'
-import {nueva,operar,adelantar} from '../vivero/motor.js'
+import {transcurrir} from './tiempo.js'
+import {cuidar} from '../cuidados/motor.js'
+import {nueva,operar} from '../vivero/motor.js'
 
 // Una sola caja, incluso al continuar un guardado anterior al cuaderno.
 export function sincronizar(e){
@@ -13,7 +16,8 @@ export function existencias(e){
  const stock=[...e.campana.stock]
  for(const p of Object.values(e.vivero.plantas)){
   const f=porClave.get(p.clave)
-  if(f&&p.edad>=5&&!p.plaga&&p.agua>=f.humedad[0]){
+  if(f&&p.edad>=5&&!p.plaga&&p.agua>=f.humedad[0]&&(!p.manual||
+    !p.cuarentena&&!p.tratada&&!p.recogida&&p.agua<=f.humedad[1]&&!/^(sector|celda)-/.test(p.lugar))){
    stock.push({id:'vivero-'+p.id,especie:f.id,origen:'vivero',lugar:p.lugar,
     ejemplar:p.id,variante:p.variante,semillaVisual:p.semillaVisual})
   }
@@ -28,7 +32,9 @@ function registrarVenta(ctx,tipo,recibo,cliente){
  // distribuye el valor de un sobre entre sus ejemplares.
  const producto={id:'vivero-'+recibo.id,sku,lote:null,precioCLP:totalCLP,costoCLP:0,
   margenCLP:totalCLP,exposicionSeg:0,cantidad:1,unidad:'u',variante:recibo.variante}
- l.ventas[id]={id,sede:e.sede,cliente:cliente?.id??'vivero',reserva:null,origen:'vivero',
+ const lote=tipo==='cobrar'&&e.vivero.cosecha.find(x=>x.id===recibo.id)
+ if(lote&&lote.origen!=null)Object.assign(producto,{lote:lote.id,origen:lote.origen,apta:lote.apta,cantidad:lote.gramos,unidad:'g'})
+ l.ventas[id]={id,sede:e.sede,cliente:cliente?.id??lote?.feria?.cliente??'vivero',reserva:null,origen:'vivero',
   productos:[producto],totalCLP,abonoCLP:totalCLP,costoCLP:0,margenCLP:totalCLP,seg:e.reloj.cultivoSeg}
  asiento(ctx,'venta',totalCLP,id)
  e.campana.ventas++
@@ -36,15 +42,28 @@ function registrarVenta(ctx,tipo,recibo,cliente){
  const dia=e.campana.dia-1
  s.margenes[dia]=(s.margenes[dia]||0)+totalCLP
 }
-export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null){
+export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null,enCaja=false){
  const {e}=ctx,s=e.vivero
  exigir(orden&&typeof orden.tipo==='string'&&Array.isArray(lugares),'INCOMPATIBLE','Revisa la acción del cuaderno.')
+ if(e.campana.fisica&&e.campana.mercado){
+  if(orden.tipo==='cobrar'&&s.cosecha.some(l=>l.id===orden.id&&l.origen!=null))
+   exigir(enCaja,'ETAPA','Lleva el canasto al mostrador y retira la boleta.')
+  if(orden.tipo==='cosechar'&&s.plantas[orden.lugar]?.manual)
+   exigir(false,'ETAPA','Cosecha cada órgano en su lugar.')
+ }
+ if(orden.tipo==='auxilio')return ayudar(ctx,orden)
  if(orden.tipo==='tiempo'){
   exigir(Number.isFinite(orden.segundos)&&orden.segundos>0&&orden.segundos<=3600,'INTERVALO','Intervalo de cultivo inválido.')
-  adelantar(s,orden.segundos)
-  if(e.campana.fisica)e.reloj.cultivoSeg+=orden.segundos
-  s.revision++
+  transcurrir(ctx,orden)
   return ''
+ }
+ if(orden.tipo==='cuidar'){
+  const saldo=s.saldo
+  const r=cuidar(s,orden)
+  exigir(!r.error,'VIVERO',r.error)
+  if(saldo!==s.saldo)asiento(ctx,'cuidados',s.saldo-saldo,orden.accion)
+  s.revision++
+  return r.mensaje
  }
  if(e.campana.mercado&&orden.tipo==='comprar'){
   const ficha=fichaMercado(orden.clave)
@@ -73,6 +92,8 @@ export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null){
   if(cliente)recibo.monto=precio
   registrarVenta(ctx,orden.tipo,recibo,cliente)
  }
+ const actual=r.s.plantas[orden.destino||orden.lugar]
+ if(actual&&orden.pos)actual.pos=orden.pos
  e.vivero=r.s
  return r.mensaje
 }

@@ -11,9 +11,10 @@ export const productos=[
  ['cuadro','Cuadro botánico',8990,'Lámina con marco de madera','Soporte de útiles junto a la puerta de servicio'],
  ['adorno','Repisa con jarrón',5490,'Cerámica de taller · para colgar','Soporte de útiles junto a la puerta de servicio']
 ].map(([id,nombre,precio,detalle,donde])=>({id,nombre,precio,detalle,donde}))
-const iniciales=productos.slice(0,3)
-export const listo=c=>iniciales.every(p=>c[p.id])
-export const disponible=(p,c)=>p.id==='tierra'||!c[p.id]||!!p.clave
+export const discos={id:'discos',nombre:'Discos de turba',precio:3000,detalle:'12 unidades · Solo añade agua',donde:'Repisa del fondo, arriba al centro'}
+const iniciales=productos.slice(0,2)
+export const listo=c=>iniciales.every(p=>c[p.id])&&!!(c.tierra||c.discos)
+export const disponible=(p,c)=>p.id==='tierra'||p.id==='discos'||!c[p.id]||!!p.clave
 export const filtrar=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 export function semillas(estado,busqueda='',v={}){
  const texto=filtrar(busqueda),nivel=nivelMercado(estado)
@@ -27,7 +28,8 @@ export function semillas(estado,busqueda='',v={}){
 }
 export function presupuesto(c,seleccion){
  const costo=seleccion.reduce((n,f)=>n+f.precio,0)
- const reserva=iniciales.filter(p=>!c[p.id]&&!seleccion.includes(p)).reduce((n,p)=>n+p.precio,0)
+ const medio=c.tierra||c.discos||seleccion.some(q=>q.id==='tierra'||q.id==='discos')
+ const reserva=iniciales.filter(p=>!c[p.id]&&!seleccion.some(q=>q.id===p.id)).reduce((n,p)=>n+p.precio,medio?0:discos.precio)
  return {costo,reserva}
 }
 // El carrito solo contiene referencias ya validadas del catálogo. Cada línea

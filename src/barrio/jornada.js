@@ -43,7 +43,17 @@ function vecinoLibre(s){
   const nuevos=opciones.filter(id=>!s.memoria[id])
   // Una fracción del barrio recuerda su última compra. Nunca se repite en
   // las 12 visitas espontáneas siguientes ni se duplica una cita del día.
-  return uno(s,vuelven.length&&(!nuevos.length||azar(s)<.28)?vuelven:nuevos)
+  return uno(s,vuelven.length&&(!nuevos.length||azar(s)<(s.sede==='placita'?.59:.28))?vuelven:nuevos)
+}
+const preferencias={
+  placita:['huerta','fruta','hierba','hojas','baya'],
+  pasaje:['compacta','colgante','suculenta','interior','flores']
+}
+const afinidad=(s,p)=>{
+  const claves=preferencias[s.sede]
+  if(!claves)return 1
+  if(claves.slice(0,2).some(k=>p.rasgos.includes(k)))return 6
+  return claves.some(k=>p.rasgos.includes(k))?3:1
 }
 export function tendencias(s){
   const lista=disponibles(s)
@@ -53,7 +63,7 @@ export function tendencias(s){
     const candidatas=lista.filter(p=>!foco.includes(p.id))
     const nuevas=candidatas.filter(p=>p.nivel===etapa(s).nivel)
     const candidatasHoy=i===0&&nuevas.length?nuevas:candidatas
-    const p=sortear(s,candidatasHoy,p=>p.demanda*(antes.includes(p.id)?.28:1))
+    const p=sortear(s,candidatasHoy,p=>p.demanda*afinidad(s,p)*(antes.includes(p.id)?.28:1))
     foco.push(p.id)
   }
   return foco
@@ -63,15 +73,17 @@ function referencia(s,lista){
   const popular=s.foco.map(id=>porId[id])
   const escaparate=lista.filter(p=>listos(s,p.id,75)>0)
   const u=azar(s)
-  if(u<.52)return sortear(s,popular,p=>(6-s.foco.indexOf(p.id))*Math.sqrt(p.demanda))
-  return sortear(s,u<.78&&escaparate.length?escaparate:lista,p=>p.demanda)
+  if(u<.52)return sortear(s,popular,p=>(6-s.foco.indexOf(p.id))*Math.sqrt(p.demanda*afinidad(s,p)))
+  return sortear(s,u<.78&&escaparate.length?escaparate:lista,p=>p.demanda*afinidad(s,p))
 }
 function buscarRasgos(s,p,cantidad,lista){
   let opciones=[...p.rasgos],elegidos=[],validas=lista
   while(opciones.length&&elegidos.length<cantidad){
     // Favorecer consultas con varias soluciones antes de ajustar el tope.
     const compatibles=opciones.filter(r=>validas.filter(x=>x.rasgos.includes(r)).length>=2)
-    const r=uno(s,compatibles.length?compatibles:opciones)
+    const posibles=compatibles.length?compatibles:opciones
+    const tipicas=posibles.filter(r=>preferencias[s.sede]?.includes(r))
+    const r=uno(s,tipicas.length&&!elegidos.length?tipicas:posibles)
     elegidos.push(r)
     validas=validas.filter(x=>x.rasgos.includes(r))
     opciones=opciones.filter(k=>k!==r)
@@ -82,12 +94,15 @@ function visita(s){
   const nivel=etapa(s),lista=disponibles(s),npc=vecinoLibre(s)
   const i=s.numero-s.citas
   const expuestas=s.fisica?lista.filter(p=>listos(s,p.id,75)>0):[]
-  const p=i===1&&expuestas.length?uno(s,expuestas):s.dia===1&&i===1?catalogo[1]:referencia(s,lista)
+  const feria=s.sede==='placita',pasaje=s.sede==='pasaje'
+  const p=i===1&&expuestas.length?uno(s,expuestas):!feria&&!pasaje&&s.dia===1&&i===1?catalogo[1]:referencia(s,lista)
   const exacta=i===1||(i!==2&&azar(s)<.46)
-  const lote=nivel.cantidad>1&&(i===3||azar(s)<.15+nivel.nivel*.07)
+  // La primera visita del nuevo local puede llevarse una sola maceta expuesta.
+  const lote=nivel.cantidad>1&&(!(feria||pasaje)||i!==1)&&
+    (i===3&&!pasaje||azar(s)<(feria?.71:pasaje?.13:.15+nivel.nivel*.07))
   const n=lote?2+Math.floor(azar(s)*(nivel.cantidad-1)):1
   const claves=exacta?[]:buscarRasgos(s,p,nivel.criterios,lista)
-  if(s.dia===1&&i===2&&nivel.nivel===1)claves.splice(0,claves.length,'poco')
+  if(!feria&&!pasaje&&s.dia===1&&i===2&&nivel.nivel===1)claves.splice(0,claves.length,'poco')
   const q={npc,id:exacta?p.id:null,n,rasgos:claves,salud:60+5*(nivel.nivel-1),intentos:0}
   const opciones=lista.filter(x=>compatible(x,q)).sort((a,b)=>a.precio-b.precio)
   // Siempre existe una ruta con una especie desbloqueada a precio de lista.
@@ -95,7 +110,15 @@ function visita(s){
     opciones.includes(p)?p.precio:0)
   q.tope=Math.ceil(base*n*(1+azar(s)*.24)/100)*100
   q.inicio=decir(s,exacta?(lote?'lote':'exacta'):(lote?'loteConsulta':'consulta'),q)
-  if(s.dia===1&&i===2&&nivel.nivel===1)q.inicio='La última se me murió de cariño. Ahora viajo harto por la pega. ¿Tienes alguna que necesite poco riego?'
+  if(feria&&(lote||claves.includes('huerta'))){
+    const origen=uno(s,['Vengo de la feria de al lado.','Tenemos un puesto en La Placita.','Estamos armando la huerta comunitaria.'])
+    q.inicio=origen+(exacta?' ¿Me preparas '+n+' macetas de '+p.nombre+'?':
+      (lote?' Son '+n+' macetas de una misma planta ':' Necesito una planta ')+describe(claves)+'. ¿Qué me recomiendas?')
+  }else if(pasaje&&!lote&&(claves.includes('compacta')||claves.includes('colgante'))){
+    q.inicio=uno(s,['Me queda un rincón en el balcón. ','Vivo en un departamento chico. ','Es un regalo de casa nueva. '])+
+      '¿Tienes alguna planta '+describe(claves)+'?'
+  }
+  if(!feria&&!pasaje&&s.dia===1&&i===2&&nivel.nivel===1)q.inicio='La última se me murió de cariño. Ahora viajo harto por la pega. ¿Tienes alguna que necesite poco riego?'
   if(s.memoria[npc])q.recuerdo=decir(s,'regreso',q,{anterior:porId[s.memoria[npc]].nombre})
   s.recientes=[...s.recientes,npc].slice(-12)
   s.registro.push({dia:s.dia,id:q.id,rasgos:claves,n})
@@ -108,7 +131,7 @@ function recibir(s){
   const q=s.retiros.shift()
   if(q){
     q.retiro=true
-    q.inicio=decir(s,'retiro',q)+' '+q.resumen
+    q.inicio=q.oficina?q.resumen:decir(s,'retiro',q)+' '+q.resumen
     s.recientes=[...s.recientes,q.npc].slice(-12)
   }
   s.actual=q||visita(s)

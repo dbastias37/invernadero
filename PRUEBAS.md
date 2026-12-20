@@ -6,7 +6,7 @@ El HTML portátil se genera con `npm run build`. Para la compilación de diagnó
 
 | Comprobación | Alcance observado |
 | --- | --- |
-| `npm test` | Pasaron 187 pruebas. Incluyen tanto reglas de la campaña como módulos de simulación independientes. El catálogo recorre 605 presentaciones y ancla los modelos de 303 especies |
+| `npm test` | Pasaron 238 pruebas. Incluyen tanto reglas de la campaña como módulos de simulación independientes. El catálogo recorre 605 presentaciones y ancla los modelos de 303 especies |
 | `node tests/campana/publicada.js` | Registro, personaje, correo, compra inicial por $181.480, llamada, regreso al mundo, marcha y plano de H sobre el archivo distribuido. Sin acceso a la cámara ni al estado interno del juego |
 | `node tests/campana/navegador.js` | Eventos de teclado y mouse en el prólogo. Comprueba que Shift corre por ambos lados, E confirma el ángulo sin soltar y el paquete recupera el gesto tras recargar. El pedido y los seis sobres se registran una vez |
 | `node tests/vivero/recorrido.js` | Comienza con el regalo preparado. Usa las superficies del taller y la mira. Comprueba el rechazo de apertura anticipada, la tierra, el agua, el montaje, los trasplantes, la exposición, el giro del cartel, el diálogo antes de llegar a la caja y el cobro persistente de la misma lechuga |
@@ -16,6 +16,15 @@ El HTML portátil se genera con `npm run build`. Para la compilación de diagnó
 | `node tests/personas/estudio.js` | Edición de rostro, uniforme, guantes y pelo, cambio de proporción de pantalla, confirmación y animación de vecinos |
 | `node tests/browser.js` | Puertas, giro y apoyo de objetos, carga de repisas, instalación del lavadero y recarga |
 | `node tests/estudio/bancoJuego.js` | Entrada y regreso desde el recorrido libre, comparación de colecciones y consulta de la pasiflora. Sin acceso al antiguo cuaderno de compra |
+| `node tests/campana/viajes.js` | Partida preparada con tres cierres. Arrastre de páginas, arriendos con doble gesto, traslado de una maceta, recarga en Pasaje Claro y regreso a los dos locales sin repetir pagos |
+| `node tests/campana/muestra.js` | Generación de una partida del día 4, exportación y primera obra sobre el estado y saldo de la campaña |
+| `node tests/expansion/recorrido.js` | Ensayo aislado con hitos preparados. Valida las cuatro obras hasta 288 m², testero, colisiones, sombra y vidrio por tramo |
+| `node tests/fotones/escena.js` | Fotómetro, luminarias, reloj, altura, anclajes, cobro e instalación posterior |
+| `node tests/cuidados/campana.js` | Tagete enfermo, diagnóstico, aislamiento, tratamiento, lavado, controles, alta y goteo |
+| `node tests/cosechas/escena.js` | Papa, aporca, pala, tres piezas, canasto, pesaje, negociación con la feria y corte de tomate |
+| `node tests/auxilio/navegador.js` | Solicitud al buzón sin fondos, recarga durante el envío y retiro de una única entrega |
+| `node tests/respaldo/campana.js` | Descarga de JSON, selección y confirmación, restauración en licencia independiente, disquete del día 4 y regreso a la partida anterior |
+| `node tests/acceso/navegador.js` | Capa de entrada aislada en Chromium con mando simulado, teclado, gesto fijo y eventos táctiles |
 
 ## Alcance frente al diseño
 
@@ -23,10 +32,11 @@ La primera sucursal permite recorrer la historia hasta cobrar y seguir atendiend
 
 | Sección del diseño | Integrado en primera persona | Pendiente |
 | --- | --- | --- |
-| T0 a T5 | Escenario, agarres, agua, almácigo, cajón de seis sectores, maceta, primera venta, Cata y seis sobres | Trazado libre del cajón, más medidas, variantes de entrega y las seis lecciones completas |
-| T6 | Humedad, inspección de hojas, plaga visible, trasplante, cosecha y canasto | Conectar todos los diagnósticos de nutrición, luz, propagación, cuarentena y la extracción de cada tubérculo a los gestos |
-| T7 y T8 | Reparación, cuatro caras de vidrio, pintura, decoraciones, láminas, vecinos, precios, demanda y encargos | Catálogo completo de contenedores y ampliaciones del taller, devoluciones y balance prolongado. Se atiende una visita a la vez. Los pedidos múltiples se cobran completos y el modelo lleva una maceta representativa |
-| T9 a T11 | Una sede, guardado local y avance protegido durante la ausencia | Cuatro ampliaciones, viajes entre sedes, automatización, controles táctiles y con mando, pruebas de lanzamiento |
+| T0 a T5 | Prólogo, discos o saco, bandeja, cajón base y nuevos bancales, primera venta, Cata, libro con muestras 3D y registro de las seis especies | Fotografías por etapa y ejercicios guiados exclusivos por especie. Las fichas actuales reconstruyen brotes y registran hitos |
+| T6 | Goteo, nutrición, sales, aireación, diagnóstico, contagios, control y rescate, luz, cosecha individual y propagación | Detalle de raíces y síntomas comparable en todas las especies. Las 303 comparten protocolos por tipo de órgano |
+| T7 y T8 | Restauración, pinturas, láminas, muestrario de siete líneas, precios, demanda, negociación de plantas y cosechas, encargos con abono y devolución, retiro exclusivo y reposición de emergencia | Composiciones de varias especies en una maceta, devoluciones generales al proveedor y más variedad de entregas físicas. Una visita activa por local |
+| T9 y T10 | Cuatro ampliaciones, lámparas y vidrios, tres sedes con demanda propia, traslados, riego automático y reservas que esperan | Los tres locales comparten planta de circulación. Los puestos callejeros son ambientales. No hay empleados que vendan en ausencia |
+| T11 | Copia y restauración local, modalidad sin mantener clic, entrada alternativa de mando y táctil | Validación en dispositivos físicos, música final, balance prolongado y pruebas de carga con cientos de plantas. Se recomienda teclado y mouse en escritorio |
 
 La voz depende de disponer de síntesis local en español. El regalo requiere abrir la caja y sacar su contenido. La colocación de los útiles en la repisa es automática. Para evitar conflictos con una partida antigua, conviene abrir la prueba en un perfil nuevo. El registro de encargos de la interfaz antigua todavía carece de una migración completa.
 

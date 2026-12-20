@@ -5,7 +5,7 @@ import {frase} from '../barrio/voces.js'
 import {detalles} from '../barrio/detalles.js'
 import {apta,referencia,evaluarLote} from '../campana/ventas.js'
 import {burbujas} from './burbujas.js'
-import {rotulos,acercarse,modeloCesta,impresora,soporte,mostrada,angulo} from './escena.js'
+import {rotulos,acercarse,modeloCesta,mostrarCesta,telefonoFeria,impresora,soporte,mostrada,angulo} from './escena.js'
 
 const cestaId='canasto-cosecha'
 const letra=k=>({Digit1:1,Digit2:2,Digit3:3,Numpad1:1,Numpad2:2,Numpad3:3,KeyC:2})[k]
@@ -20,6 +20,7 @@ export function crearVentas(ctx){
  cesta.visible=false
  scene.add(cesta)
  const caja=objects.get('caja'),mesa=objects.get('meson')
+ const telefono=telefonoFeria(caja)
  const leer=()=>juego.leer()
  const plantas=()=>Object.values(leer().vivero.plantas)
  const senalada=()=>leer().vivero.plantas[ctrl.moving?.id||ctrl.hover]
@@ -54,7 +55,7 @@ export function crearVentas(ctx){
   voz.ocultar()
   tags.limpiar()
   libreta.salir()
-  cesta.visible=false
+  cesta.visible=telefono.visible=false
   boleta.mostrar(null)
   barrio.mirarVitrina(null)
   etiqueta=cobro=null
@@ -180,6 +181,28 @@ export function crearVentas(ctx){
   if(!lote.length||lote.length<q.n&&compatible(fichaMercado(lote[0].clave),q))terminar('encargar')
   else ofrecer(q,lote)
  }
+ function feria(e){
+  if(ctx.util!==cestaId||e.mercado?.acuerdo||!e.ventas||!e.restaurada||caja.parent?.id!=='mostrador')return null
+  const lote=e.vivero.cosecha[0]
+  return lote&&lote.origen!=null&&(!lote.alimento||lote.cerrado)?lote:null
+ }
+ function enLinea(e){
+  const l=feria(e)
+  return l&&(ctx.hit()?.o===caja||ctrl.hover==='caja')?l:null
+ }
+ function hablarFeria(l){
+  const f=l.feria,nombre='Rosa · Feria La Placita',oferta=clp(f?.oferta??l.monto)
+  const titulo=l.nombre+' · '+l.gramos+' g'
+  if(f?.acordado){
+   voz.mostrar(nombre,'¡Trato hecho! Déjame la boleta de '+oferta+' para el retiro.',[],titulo)
+   return
+  }
+  const texto=f?.negociado?f.oferta>l.monto?'Está impecable. Puedo subir a '+oferta+'. ¿Cerramos?':
+   'No alcanzo a pagar más. ¿Lo dejamos en '+oferta+'?':
+   '¿Me reservas el lote para la feria? Te ofrezco '+oferta+'.'
+  const opciones=[['1','De acuerdo'],...(!f?.negociado?[['2','¿Puedes subir un poco?']]:[]),['3','No me conviene']]
+  voz.mostrar(nombre,texto,opciones,titulo)
+ }
  function tecla(k,e={}){
   if(ctrl.turning||ctx.enModal)return false
   if(etiqueta){
@@ -197,6 +220,17 @@ export function crearVentas(ctx){
   }
   const n=letra(k)
   if(!n)return false
+  const lote=enLinea(leer())
+  if(lote){
+   if(e.repeat||lote.feria?.acordado||n===2&&lote.feria?.negociado)return true
+   const respuesta=['','aceptar','negociar','rechazar'][n]
+   const r=orden('feria',{id:lote.id,respuesta})
+   if(r.ok){
+    sonido('hoja')
+    if(n===3){ctx.equipar(null);avisar(r.mensaje);voz.ocultar()}
+   }
+   return true
+  }
   if(!charlaPosible()){
    if(k==='KeyC'&&leer().cliente){avisar('Acércate a '+leer().cliente.nombre+' para conversar.');return true}
    return false
@@ -213,6 +247,8 @@ export function crearVentas(ctx){
     [['±','Rueda o + / −'],['T','Cancelar']], 'Referencia del barrio · '+clp(etiqueta.ref))
    return
   }
+  const lote=enLinea(e)
+  if(lote){hablarFeria(lote);return}
   if(!c||c.id!==barrio.clienteId){voz.ocultar();return}
   const punto=barrio.posicion?.clone().setY(1.54).project(camera)
   const lado=punto&&punto.x>.05&&Math.abs(punto.z)<1
@@ -227,7 +263,7 @@ export function crearVentas(ctx){
   let opciones,mensaje=q.inicio,tu=q.recuerdo||''
   if(s.acuerdo){
    opciones=[['1','Cuidados'],['2','Otra oferta'],['3','Cancelar']]
-   mensaje='Quedamos en '+clp(s.acuerdo.total)+'. '+(barrio.listo?'¿Me das la boleta?':'Voy a la caja.')
+   mensaje=(s.acuerdo.anticipo?'Abono '+clp(s.acuerdo.anticipo)+' · Saldo '+clp(s.acuerdo.total-s.acuerdo.anticipo):'Quedamos en '+clp(s.acuerdo.total))+'. '+(barrio.listo?'¿Me das la boleta?':'Voy a la caja.')
    tu=cantidad(q.n,'maceta')+' · '+fichaMercado(s.acuerdo.lote[0].clave).nombre
   }else if(trato){
    opciones=[['1','De acuerdo · '+clp(trato.total)],['2','Otra opción'],['3','No me conviene']]
@@ -235,7 +271,7 @@ export function crearVentas(ctx){
    const lote=buscar(q),p=lote[0]
    const oferta=p&&(lote.length===q.n||!compatible(fichaMercado(p.clave),q))
    opciones=[['1',detalle(q)[0]],['2',oferta?'Ofrecer '+fichaMercado(p.clave).nombre:
-    q.retiro?'Reagendar':'¿Para mañana?'],['3','Hoy no será']]
+    q.retiro?'Reagendar':q.id?'Reservar · 25 %':'¿Para mañana?'],['3',q.anticipo?'Devolver abono':'Hoy no será']]
    if(barrio.mirando&&p&&lote.length===q.n)tu=evaluarLote(q,lote).texto
   }
   voz.mostrar(c.nombre,comentario?.texto||mensaje,opciones,comentario?.tu||tu,lado)
@@ -250,6 +286,8 @@ export function crearVentas(ctx){
   }
   if(comentario&&!trato&&(demora-=dt)<=0)comentario=null
   const activa=e.vivero.cosecha.length>0&&ctx.util!==cestaId
+  const lote=e.vivero.cosecha[0]
+  if(lote)mostrarCesta(activa?cesta:enManos,lote,!activa&&lote.limpio&&!lote.cerrado)
   cesta.visible=activa
   if(activa){
    cesta.position.set(mesa.w/2+.32,.01,0)
@@ -257,7 +295,10 @@ export function crearVentas(ctx){
    cesta.rotation.y=mesa.node.rotation.y+Math.PI*.5
    cesta.updateWorldMatrix(true,true)
   }
-  boleta.mostrar(cobro?.progreso??(e.mercado.acuerdo||ctx.util===cestaId?0:null))
+  telefono.visible=!!feria(e)
+  const autorizado=ctx.util===cestaId&&lote&&(lote.origen==null||lote.feria?.acordado)
+  if(!autorizado&&!e.mercado.acuerdo)cobro=null
+  boleta.mostrar(cobro?.progreso??(e.mercado.acuerdo||autorizado?0:null))
   hablar(e)
  }
  function enCaja(){
@@ -303,11 +344,15 @@ export function crearVentas(ctx){
     const faltan=cosecha?0:s.acuerdo.lote.filter(x=>!enCaja().includes(x.id)).length
     const falta=!e.restaurada?'Habilita el local antes de cobrar.':
       caja.parent?.id!=='mostrador'?'Vuelve a colocar la caja sobre el mostrador.':
+      cosecha&&cosecha.origen!=null&&!e.ventas?'Q · Devuelve el canasto y vende primero una planta viva.':
+      cosecha&&cosecha.origen!=null&&s.acuerdo?'Q · Devuelve el canasto y completa la venta acordada.':
+      cosecha?.alimento&&!cosecha.cerrado?'Lleva el canasto al módulo de preparación del mostrador.':
+      cosecha&&cosecha.origen!=null&&!cosecha.feria?.acordado?'Pedido de la feria · Responde a Rosa antes de cobrar.':
       !cosecha&&!barrio.listo?'Espera a tu cliente junto a la caja.':
       faltan?'Falta llevar '+cantidad(faltan,'maceta')+' al mostrador.':null
     if(falta)return {id:'caja',prioridad:100,texto:falta,usar:()=>avisar(falta)}
     return {id:'cobro-'+(cosecha?.id||e.cliente.id),prioridad:120,fijar:true,
-     texto:'Clic y arrastre hacia arriba · Sacar boleta de '+clp(cosecha?cosecha.monto:s.acuerdo.total),
+     texto:'Clic y arrastre hacia arriba · Sacar boleta de '+clp(cosecha?cosecha.monto:s.acuerdo.total-(s.acuerdo.anticipo||0)),
      progreso:cobro?.progreso??0,gesto:g=>pagar(g,cosecha),usar:()=>avisar('Tira de la boleta hacia arriba con el clic.')}
    }
   }
@@ -325,13 +370,19 @@ export function crearVentas(ctx){
  function objetivo(){
   const e=leer(),s=e?.mercado
   if(!s)return null
+  if(ctx.util===cestaId){
+   const lote=e.vivero.cosecha[0]
+   if(lote?.origen!=null&&!e.ventas)return 'Q · Devuelve el canasto y vende una planta viva para habilitar la preparación.'
+   if(lote?.alimento&&!lote.cerrado)return 'Busca la mesa al extremo del mostrador. Prepara, pesa y envuelve el lote.'
+  }
+  if(telefono.visible&&!e.vivero.cosecha[0]?.feria?.acordado)return 'Mira la caja del salón y responde el pedido de la feria.'
   if(ctx.util===cestaId)return 'Lleva la cosecha a la caja del salón. Tira de la boleta con clic y arrastre hacia arriba.'
   if(etiqueta)return 'Ajusta el precio con la rueda y arrastra con clic para atar la etiqueta.'
   if(e.abierta&&s.acuerdo){
    const f=fichaMercado(s.acuerdo.lote[0].clave)
    const n=s.acuerdo.lote.filter(x=>!enCaja().includes(x.id)).length
    return n?'Lleva al mostrador '+cantidad(n,'maceta')+' de '+f.nombre+'.':
-    'Mira la caja y arrastra la boleta hacia arriba para cobrar '+clp(s.acuerdo.total)+'.'
+    'Mira la caja y arrastra la boleta hacia arriba para cobrar '+clp(s.acuerdo.total-(s.acuerdo.anticipo||0))+'.'
   }
   if(e.cliente)return charlaPosible()?'Responde con 1, 2 o 3. Puedes señalar una planta distinta para ofrecerla.':
    e.cliente.nombre+' · '+requisitos(s.actual)+' × '+s.actual.n+' · Busca a tu cliente en el salón.'

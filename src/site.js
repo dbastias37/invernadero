@@ -17,14 +17,21 @@ export function installation(objects,scene){
   }catch{/* Disponible durante esta visita. */}
  }
  function aplicar(data,fija){
-  if(!Array.isArray(data)||data.length!==items.length||data.some(a=>!Array.isArray(a)||a.length!==7))return false
+  if(!Array.isArray(data)||data.some(a=>!Array.isArray(a)||a.length!==7))return false
+  if(data.length<items.length){
+   // Los objetos adquiribles del taller no figuraban en los planos antiguos.
+   // Preservar los apoyos registrados y completar solo las piezas opcionales.
+   const ids=new Set(data.map(a=>a[0]))
+   data=data.concat(inicio.filter(([id])=>objects.get(id).ampliable&&!ids.has(id)))
+  }
+  if(data.length!==items.length)return false
   const graph=new Map(data.map(([id,parent])=>[id,parent]))
   if(graph.size!==items.length)return false
   for(const [id,parent,level,x,y,z,angle] of data){
    const o=objects.get(id),base=objects.get(parent)
    if(!o||![x,y,z,angle].every(Number.isFinite)||!Number.isInteger(level))return false
    if(parent===null){
-    if(y!==0||level!==0||x<=0||x>=20.4||z<=0||z>=9.6)return false
+    if(y!==0||level!==0||x<=0||x>=30||z<=0||z>=9.6)return false
    }else if(o.kind==='large'||!base?.shelves[level]||base.shelves[level].y!==y)return false
    const seen=new Set([id])
    for(let p=parent;p!=null;p=graph.get(p)){

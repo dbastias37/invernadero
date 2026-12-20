@@ -147,7 +147,7 @@ export function aviso(scene){
  box(g,wood(0x885431),0,-.356,0,.093,.356,1.018,.03)
  for(let x of [-.048,.048])box(g,dorado,x,-.356,0,.014,.317,.976,.007)
  batch(g)
- const estados=['Cerrado','Abierto'].map((texto,i)=>{
+ const estados=['Cerrado','Abierto','Solo retiros'].map((texto,i)=>{
   const grupo=group(g)
   const frente=sign(grupo,-.061,-.356,0,.947,.291,-pi/2,(b,w,h)=>{
    b.fillStyle=i?'#164e40':'#7e3831';b.fillRect(0,0,w,h)

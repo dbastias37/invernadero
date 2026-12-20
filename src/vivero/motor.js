@@ -1,4 +1,6 @@
 // La lógica del vivero no depende de Three, del DOM ni del reloj del navegador.
+import {faseCosecha,limiteCosecha} from '../cosechas/motor.js'
+import {cambioSuelo} from '../cuidados/motor.js'
 import {trabajar,sector} from '../huerto/medio.js'
 import {catalogo,porClave,codigo,coste,venta,peso,comercial} from './catalogo.js'
 import casos from '../../prompts/casos.json' with {type:'json'}
@@ -25,16 +27,16 @@ export function adelantar(s,seg){
   p.agua=Math.max(0,p.agua-demora/.75)
   const activos=Math.max(0,Math.min(seg-demora,(p.agua-min)/secado))
   p.agua=Math.max(0,p.agua-(seg-demora)*secado)
-  const limit=celda(p.lugar)?3:7
-  const paso=activos*(p.plaga?.32:1)
+  const limit=celda(p.lugar)?3:p.manual?limiteCosecha(p):7
+  const paso=activos*(p.plaga?.32:1)*(p.manual?Math.min(p.factorLuz??1,p.factorCuidados??1):1)
   let resta=paso
   while(resta>1e-7&&p.edad<limit){
-   const i=Math.floor(p.edad),tiempo=e.fasesSeg?.[i]||dur
+   const i=Math.floor(p.edad),tiempo=p.manual&&i>=5?faseCosecha(p,i)||dur:e.fasesSeg?.[i]||dur
    const falta=(i+1-p.edad)*tiempo
    if(resta+1e-7>=falta){p.edad=i+1;resta-=falta}
    else{p.edad+=resta/tiempo;break}
   }
-  if(!p.revisada&&!p.plaga&&p.edad>=3.5&&(p.semillaVisual%5===0||p.agua<min*.34))p.plaga=true
+  if(!p.revisada&&!p.plaga&&p.edad>=(p.manual?4:3.5)&&(p.semillaVisual%5===0||p.agua<min*.34))p.plaga=true
   
  }
 }
@@ -55,11 +57,13 @@ export function operar(original,orden,lugares){
  if(tipo==='comprar'||tipo==='plantar'){
   if(!e||!Number.isInteger(variante)||!e.formas[variante])return rechazar('Elige una variedad.')
  }
+ if(p?.cuarentena&&['vender','cosechar','revisar','trasplantar'].includes(tipo))return rechazar('Completa el aislamiento y los dos controles en Cuidados.')
  let gesto
  if(orden.manual){
   gesto=trabajar(s,orden,lugares,tipo==='plantar'?e:f)
   if(gesto.error)return rechazar(gesto.error)
   if(gesto.mensaje){
+   if(tipo==='verterTierra')cambioSuelo(s,orden,original)
    s.revision++
    return {ok:true,s,mensaje:gesto.mensaje}
   }
@@ -137,6 +141,7 @@ export function operar(original,orden,lugares){
   adelantar(s,60);mensaje='Pasó un minuto de cultivo en todos los recipientes.';break
  default:return rechazar('Acción no disponible.')
  }
+ if(orden.manual&&['plantar','trasplantar','cosechar'].includes(tipo))cambioSuelo(s,orden,original)
  s.revision++
  return {ok:true,s,mensaje}
 }

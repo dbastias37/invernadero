@@ -1,4 +1,7 @@
+import {observar} from './herbario.js'
+import {recibirCarta} from '../barrios/carta.js'
 import {atenderLocal,apta} from './ventas.js'
+import {hitos,destino,viajar,registrar,ventasRed,sedeActual} from './red.js'
 import {bitacora,reanudar} from './jornada.js'
 import {nuevaPartida,verificar} from '../logistica/persistencia.js'
 import {asiento,congelar,exigir,local,idNuevo} from '../logistica/base.js'
@@ -33,13 +36,15 @@ function comenzar(datos){
  l.sugerencia={operacionCLP:l.saldoCLP,obrasCLP:0}
  return e
 }
-function comprobar(e){
+function comprobar(e,cargar=false){
+ if(cargar)registrar(e)
  verificar(e)
  sincronizar(e)
+ observar(e)
  const a=e.campana
  identidad(a)
- exigir(a.id&&a.dia>0&&a.stock.length<=6&&a.pedidos.length<=6&&a.abierta===(local(e).cartel==='abierto'),'VERSION')
- exigir(a.ventas===Object.keys(e.logistica.ventas).length,'CAJA')
+ exigir(a.id&&a.dia>0&&a.stock.length<=6&&a.pedidos.length<=6&&a.abierta===(local(e).cartel!=='cerrado'),'VERSION')
+ exigir(ventasRed(e)===Object.keys(e.logistica.ventas).length,'CAJA')
  for(const item of a.stock)exigir(porId.has(item.especie)&&e.logistica.ofertas[item.id]?.especie===item.especie,'SIN_STOCK')
  for(const p of a.pedidos){
   exigir(porId.has(p.especie)&&['en camino','recibido','cultivo','listo'].includes(p.fase),'VERSION')
@@ -53,7 +58,7 @@ function publicar(e){
  const {id,nombre,fuente,cliente,dia,abierta,restaurada,ventas,pedidos}=e.campana
  return congelar(structuredClone({id,nombre,fuente,cliente,dia,abierta,restaurada,stock:existencias(e),ventas,vivero:e.vivero,
   mundo:e.campana.mundo,mercado:e.campana.mercado,fisica:e.campana.fisica,ausente:e.campana.ausente,
-  saldo:e.logistica.disponibleCLP,revision:e.revision,
+  sede:sedeActual(e),hitos:hitos(e),herbario:e.herbario,saldo:e.logistica.disponibleCLP,revision:e.revision,
   pedidos:pedidos.map(({ciclo,...resto})=>({...resto,etapa:ciclo?.cultivo.plantas[ciclo.id]?.fase??null}))}))
 }
 function actuar(ctx,tipo,datos){
@@ -63,6 +68,8 @@ function actuar(ctx,tipo,datos){
  const terminar=()=>{a.ultimaVisita=cliente.nombre;a.turno++;a.visita=null}
  const retirar=()=>{a.pedidos=a.pedidos.filter(p=>p!==pedido)}
  if(tipo==='nueva')return 'Bienvenido a '+a.nombre+'.'
+ if(tipo==='carta')return recibirCarta(ctx,datos)
+ if(tipo==='viajar')return viajar(ctx,datos)
  if(tipo==='vivero')return gestionar(ctx,datos)
  if(tipo==='local')return atenderLocal(ctx,datos)
  if(tipo==='bitacora'||tipo==='equipo'){
@@ -76,7 +83,7 @@ function actuar(ctx,tipo,datos){
   }
   return msg
  }
- if(tipo==='reanudar')return reanudar(e,datos.ahora)
+ if(tipo==='reanudar')return reanudar(ctx,datos.ahora)
  if(tipo==='amanecer'){a.dia++;return 'Día '+a.dia}
  if(tipo==='licencia'){
   const nuevo=identidad(datos)
@@ -100,10 +107,17 @@ function actuar(ctx,tipo,datos){
   const abrir=tipo==='abrir'
   exigir(tipo==='dormir'||a.abierta!==abrir,'ETAPA','El cartel ya está en esa posición.')
   const fisica=abrir&&a.mercado&&Object.values(e.vivero.plantas).some(p=>apta(p)&&p.precio>0&&a.mercado.expuestas?.includes(p.id))
-  cambiarCartel(ctx,{estado:abrir?'abierto':'cerrado'},fisica)
+  const retiros=abrir&&!!datos.retiros
+  if(retiros)exigir(a.mercado&&((a.mercado.jornada==null&&a.mercado.encargos.length)||
+   (a.mercado.actual?.retiro&&!a.mercado.fin)),'ETAPA','No hay retiros para esta apertura.')
+  if(a.mercado&&abrir){
+   a.mercado.soloRetiros=retiros
+   if(retiros&&a.mercado.actual)a.mercado.cupo=a.mercado.citas
+  }
+  cambiarCartel(ctx,{estado:retiros?'retiros':abrir?'abierto':'cerrado'},fisica)
   a.abierta=abrir
   if(abrir)a.apertura++
-  if(tipo!=='dormir')return abrir?'¡Abrimos!':'La tienda está cerrada.'
+  if(tipo!=='dormir')return retiros?'Abierto solo para retiros.':abrir?'¡Abrimos!':'La tienda está cerrada.'
   a.dia++
   if(a.fisica)return 'Día '+a.dia+' · Buenos días.'
   e.reloj.cultivoSeg+=2880
@@ -181,7 +195,7 @@ export function crearCampana({almacen=almacenamiento()}={}){
  const vistas=new Set()
  try{anterior=almacen?.getItem(clave)??null}
  catch{persistente=false}
- if(anterior)try{actual=comprobar(JSON.parse(anterior))}catch{actual=null}
+ if(anterior)try{actual=comprobar(JSON.parse(anterior),true)}catch{actual=null}
  let vista=publicar(actual)
  function notificar(){
   vista=publicar(actual)
@@ -193,6 +207,7 @@ export function crearCampana({almacen=almacenamiento()}={}){
    const e=tipo==='nueva'?comenzar(datos):structuredClone(actual)
    const c={opId:'jornada-'+(e.revision+1),tipo}
    const mensaje=actuar({e,c,eventos:[],variedades},tipo,datos)
+   registrar(e,actual,tipo)
    e.revision++
    comprobar(e)
    e.campana.cliente=proximaVisita(e,existencias(e))
@@ -215,6 +230,6 @@ export function crearCampana({almacen=almacenamiento()}={}){
    return {ok:false,codigo:err.codigo,mensaje:err.codigo==='SIN_SALDO'?'Falta dinero en caja.':err.message,persistente,s:vista?.vivero}
   }
  }
- return {accion,leer:()=>vista,get persistente(){return persistente},
+ return {accion,destino:(k,lugar)=>destino(actual,k,lugar),leer:()=>vista,get persistente(){return persistente},
   suscribir(fn){vistas.add(fn);return ()=>vistas.delete(fn)}}
 }

@@ -1,0 +1,2285 @@
+{
+ "formato": "invernadero.partida",
+ "version": 1,
+ "fecha": "2026-12-19T10:00:00-03:00",
+ "revision": 25,
+ "estado": {
+  "version": 1,
+  "revision": 25,
+  "sede": "segunda-hoja",
+  "semilla": 74129,
+  "reloj": {
+   "cultivoSeg": 0,
+   "utcMs": 0
+  },
+  "cultivo": {
+   "plantas": {}
+  },
+  "logistica": {
+   "inicialCLP": 12000000,
+   "saldoCLP": 11916580,
+   "disponibleCLP": 11916580,
+   "reservadoCLP": 0,
+   "anticiposCLP": 0,
+   "sugerencia": {
+    "operacionCLP": 1500000,
+    "obrasCLP": 10500000
+   },
+   "series": {
+    "restauracion": 3,
+    "lote": 3,
+    "venta": 3
+   },
+   "cata": {
+    "articulos": 0,
+    "llamada": "pendiente"
+   },
+   "sedes": {
+    "segunda-hoja": {
+     "id": "segunda-hoja",
+     "edificio": {
+      "modulos": 0,
+      "testeroMm": 20400,
+      "panosLaterales": 5,
+      "panosTestero": 4,
+      "areaTotalM2": 195.84,
+      "areaCultivoM2": 115.2
+     },
+     "techos": {},
+     "cartel": "cerrado",
+     "protegida": false,
+     "atencionSeg": 0,
+     "hitos": {
+      "primera_venta": true,
+      "comestible": true,
+      "ornamental": true,
+      "floracion": true
+     },
+     "restauracion": {
+      "despeje": 1000,
+      "piso": 1000,
+      "montones": 1000,
+      "caja": 1000,
+      "exhibidor": 1000,
+      "pared_1": 1000,
+      "pared_2": 1000,
+      "vidrio_1_interior": 1000,
+      "vidrio_1_vereda": 1000,
+      "vidrio_2_interior": 1000,
+      "vidrio_2_vereda": 1000
+     },
+     "margenes": {
+      "0": 633,
+      "1": 633,
+      "2": 633
+     },
+     "subgrupos": {
+      "Hortalizas": true,
+      "Flores": true
+     },
+     "registroFisico": true,
+     "cierres": {
+      "0": true,
+      "1": true,
+      "2": true
+     }
+    }
+   },
+   "fondos": {},
+   "pedidos": {},
+   "objetos": {
+    "repisa-frontal-0": {
+     "id": "repisa-frontal-0",
+     "sku": "local.repisa",
+     "tipo": "mueble",
+     "fijo": false,
+     "baldas": [
+      {
+       "yMm": 210,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 360
+      },
+      {
+       "yMm": 650,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 360
+      },
+      {
+       "yMm": 1090,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 360
+      },
+      {
+       "yMm": 1530,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 1240
+      }
+     ],
+     "medidasMm": [
+      1613,
+      500,
+      1530
+     ],
+     "exhibidor": true,
+     "cantidad": 1,
+     "unidad": "u",
+     "costoCLP": 0,
+     "ubicacion": {
+      "sede": "segunda-hoja",
+      "soporte": "piso",
+      "xMm": 940,
+      "zMm": 360
+     }
+    },
+    "repisa-frontal-1": {
+     "id": "repisa-frontal-1",
+     "sku": "local.repisa",
+     "tipo": "mueble",
+     "fijo": false,
+     "baldas": [
+      {
+       "yMm": 210,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 360
+      },
+      {
+       "yMm": 650,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 360
+      },
+      {
+       "yMm": 1090,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 360
+      },
+      {
+       "yMm": 1530,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 1240
+      }
+     ],
+     "medidasMm": [
+      1613,
+      500,
+      1530
+     ],
+     "exhibidor": true,
+     "cantidad": 1,
+     "unidad": "u",
+     "costoCLP": 0,
+     "ubicacion": {
+      "sede": "segunda-hoja",
+      "soporte": "piso",
+      "xMm": 2565,
+      "zMm": 360
+     }
+    },
+    "repisa-frontal-2": {
+     "id": "repisa-frontal-2",
+     "sku": "local.repisa",
+     "tipo": "mueble",
+     "fijo": false,
+     "baldas": [
+      {
+       "yMm": 210,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 360
+      },
+      {
+       "yMm": 650,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 360
+      },
+      {
+       "yMm": 1090,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 360
+      },
+      {
+       "yMm": 1530,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 1240
+      }
+     ],
+     "medidasMm": [
+      1613,
+      500,
+      1530
+     ],
+     "exhibidor": true,
+     "cantidad": 1,
+     "unidad": "u",
+     "costoCLP": 0,
+     "ubicacion": {
+      "sede": "segunda-hoja",
+      "soporte": "piso",
+      "xMm": 4190,
+      "zMm": 360
+     }
+    },
+    "repisa-frontal-3": {
+     "id": "repisa-frontal-3",
+     "sku": "local.repisa",
+     "tipo": "mueble",
+     "fijo": false,
+     "baldas": [
+      {
+       "yMm": 210,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 360
+      },
+      {
+       "yMm": 650,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 360
+      },
+      {
+       "yMm": 1090,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 360
+      },
+      {
+       "yMm": 1530,
+       "ancho": 1433,
+       "fondo": 398,
+       "libre": 1240
+      }
+     ],
+     "medidasMm": [
+      1613,
+      500,
+      1530
+     ],
+     "exhibidor": true,
+     "cantidad": 1,
+     "unidad": "u",
+     "costoCLP": 0,
+     "ubicacion": {
+      "sede": "segunda-hoja",
+      "soporte": "piso",
+      "xMm": 5815,
+      "zMm": 360
+     }
+    },
+    "vitrina-1": {
+     "id": "vitrina-1",
+     "sku": "local.vitrina",
+     "tipo": "mueble",
+     "fijo": false,
+     "baldas": [
+      {
+       "yMm": 760,
+       "ancho": 540,
+       "fondo": 2050,
+       "libre": 1240
+      }
+     ],
+     "medidasMm": [
+      540,
+      2050,
+      760
+     ],
+     "exhibidor": true,
+     "cantidad": 1,
+     "unidad": "u",
+     "costoCLP": 0,
+     "ubicacion": {
+      "sede": "segunda-hoja",
+      "soporte": "piso",
+      "xMm": 540,
+      "zMm": 1240
+     }
+    },
+    "vitrina-2": {
+     "id": "vitrina-2",
+     "sku": "local.vitrina",
+     "tipo": "mueble",
+     "fijo": false,
+     "baldas": [
+      {
+       "yMm": 760,
+       "ancho": 540,
+       "fondo": 2050,
+       "libre": 1240
+      }
+     ],
+     "medidasMm": [
+      540,
+      2050,
+      760
+     ],
+     "exhibidor": true,
+     "cantidad": 1,
+     "unidad": "u",
+     "costoCLP": 0,
+     "ubicacion": {
+      "sede": "segunda-hoja",
+      "soporte": "piso",
+      "xMm": 540,
+      "zMm": 6300
+     }
+    },
+    "isla-1": {
+     "id": "isla-1",
+     "sku": "local.exhibidor",
+     "tipo": "mueble",
+     "fijo": false,
+     "baldas": [
+      {
+       "yMm": 760,
+       "ancho": 2120,
+       "fondo": 1060,
+       "libre": 1240
+      }
+     ],
+     "medidasMm": [
+      2120,
+      1060,
+      760
+     ],
+     "exhibidor": true,
+     "cantidad": 1,
+     "unidad": "u",
+     "costoCLP": 0,
+     "ubicacion": {
+      "sede": "segunda-hoja",
+      "soporte": "piso",
+      "xMm": 2650,
+      "zMm": 2140
+     }
+    },
+    "mostrador": {
+     "id": "mostrador",
+     "sku": "local.caja",
+     "tipo": "mueble",
+     "fijo": true,
+     "baldas": [
+      {
+       "yMm": 760,
+       "ancho": 780,
+       "fondo": 2780,
+       "libre": 1240
+      }
+     ],
+     "medidasMm": [
+      780,
+      2780,
+      760
+     ],
+     "exhibidor": false,
+     "cantidad": 1,
+     "unidad": "u",
+     "costoCLP": 0,
+     "ubicacion": {
+      "sede": "segunda-hoja",
+      "soporte": "piso",
+      "xMm": 6280,
+      "zMm": 3460
+     }
+    },
+    "escritorio": {
+     "id": "escritorio",
+     "sku": "local.notebook",
+     "tipo": "mueble",
+     "fijo": true,
+     "baldas": [
+      {
+       "yMm": 760,
+       "ancho": 800,
+       "fondo": 1800,
+       "libre": 1240
+      }
+     ],
+     "medidasMm": [
+      800,
+      1800,
+      760
+     ],
+     "exhibidor": false,
+     "cantidad": 1,
+     "unidad": "u",
+     "costoCLP": 0,
+     "ubicacion": {
+      "sede": "segunda-hoja",
+      "soporte": "piso",
+      "xMm": 9000,
+      "zMm": 1200
+     }
+    },
+    "agua": {
+     "id": "agua",
+     "sku": "local.pileta",
+     "tipo": "mueble",
+     "fijo": true,
+     "baldas": [],
+     "medidasMm": [
+      1000,
+      700,
+      760
+     ],
+     "exhibidor": false,
+     "cantidad": 1,
+     "unidad": "u",
+     "costoCLP": 0,
+     "ubicacion": {
+      "sede": "segunda-hoja",
+      "soporte": "piso",
+      "xMm": 11200,
+      "zMm": 6800
+     }
+    },
+    "restauracion-01": {
+     "id": "restauracion-01",
+     "sku": "restauracion.limpieza",
+     "tipo": "restauracion",
+     "lote": "lote-01",
+     "ubicacion": {
+      "sede": "segunda-hoja",
+      "soporte": "instalado"
+     },
+     "costoCLP": 0,
+     "unidad": "u",
+     "cantidad": 1,
+     "medidasMm": [
+      230,
+      160,
+      1100
+     ],
+     "manos": 1,
+     "volumenUtilMl": 0,
+     "variante": {
+      "acabado": "limpieza",
+      "color": "natural",
+      "estadoEnvase": "abierto"
+     },
+     "semillaVisual": 7919,
+     "abierto": true
+    },
+    "restauracion-02": {
+     "id": "restauracion-02",
+     "sku": "restauracion.pintura",
+     "tipo": "restauracion",
+     "lote": "lote-02",
+     "ubicacion": {
+      "sede": "segunda-hoja",
+      "soporte": "instalado"
+     },
+     "costoCLP": 0,
+     "unidad": "u",
+     "cantidad": 1,
+     "medidasMm": [
+      285,
+      285,
+      310
+     ],
+     "manos": 1,
+     "volumenUtilMl": 0,
+     "variante": {
+      "acabado": "pintura",
+      "color": "natural",
+      "estadoEnvase": "abierto"
+     },
+     "semillaVisual": 15838,
+     "abierto": true
+    },
+    "restauracion-03": {
+     "id": "restauracion-03",
+     "sku": "restauracion.rodillo",
+     "tipo": "restauracion",
+     "lote": "lote-03",
+     "ubicacion": {
+      "sede": "segunda-hoja",
+      "soporte": "instalado"
+     },
+     "costoCLP": 0,
+     "unidad": "u",
+     "cantidad": 1,
+     "medidasMm": [
+      390,
+      280,
+      120
+     ],
+     "manos": 1,
+     "volumenUtilMl": 0,
+     "variante": {
+      "acabado": "rodillo",
+      "color": "natural",
+      "estadoEnvase": "abierto"
+     },
+     "semillaVisual": 23757,
+     "abierto": true
+    }
+   },
+   "lotes": {
+    "lote-01": {
+     "id": "lote-01",
+     "sku": "restauracion.limpieza",
+     "procedencia": "local",
+     "inicial": 1,
+     "unidad": "u"
+    },
+    "lote-02": {
+     "id": "lote-02",
+     "sku": "restauracion.pintura",
+     "procedencia": "local",
+     "inicial": 1,
+     "unidad": "u"
+    },
+    "lote-03": {
+     "id": "lote-03",
+     "sku": "restauracion.rodillo",
+     "procedencia": "local",
+     "inicial": 1,
+     "unidad": "u"
+    }
+   },
+   "gestos": {},
+   "envios": {},
+   "ofertas": {},
+   "encargos": {},
+   "reservas": {},
+   "ventas": {
+    "venta-01": {
+     "id": "venta-01",
+     "sede": "segunda-hoja",
+     "cliente": "barrio-1-1-22",
+     "reserva": null,
+     "origen": "vivero",
+     "productos": [
+      {
+       "id": "vivero-1",
+       "sku": "planta.lactuca_sativa_hoja",
+       "lote": null,
+       "precioCLP": 2190,
+       "costoCLP": 0,
+       "margenCLP": 2190,
+       "cantidad": 1,
+       "unidad": "u",
+       "variante": 0,
+       "exposicionSeg": 0
+      }
+     ],
+     "totalCLP": 2190,
+     "abonoCLP": 2190,
+     "costoCLP": 0,
+     "margenCLP": 2190,
+     "seg": 0
+    },
+    "venta-02": {
+     "id": "venta-02",
+     "sede": "segunda-hoja",
+     "cliente": "barrio-2-1-31",
+     "reserva": null,
+     "origen": "vivero",
+     "productos": [
+      {
+       "id": "vivero-2",
+       "sku": "planta.tagetes_patula",
+       "lote": null,
+       "precioCLP": 2190,
+       "costoCLP": 0,
+       "margenCLP": 2190,
+       "cantidad": 1,
+       "unidad": "u",
+       "variante": 0,
+       "exposicionSeg": 0
+      }
+     ],
+     "totalCLP": 2190,
+     "abonoCLP": 2190,
+     "costoCLP": 0,
+     "margenCLP": 2190,
+     "seg": 0
+    },
+    "venta-03": {
+     "id": "venta-03",
+     "sede": "segunda-hoja",
+     "cliente": "barrio-3-1-94",
+     "reserva": null,
+     "origen": "vivero",
+     "productos": [
+      {
+       "id": "vivero-3",
+       "sku": "planta.lactuca_sativa_hoja",
+       "lote": null,
+       "precioCLP": 2190,
+       "costoCLP": 0,
+       "margenCLP": 2190,
+       "cantidad": 1,
+       "unidad": "u",
+       "variante": 0,
+       "exposicionSeg": 0
+      }
+     ],
+     "totalCLP": 2190,
+     "abonoCLP": 2190,
+     "costoCLP": 0,
+     "margenCLP": 2190,
+     "seg": 0
+    }
+   },
+   "caja": [
+    {
+     "opId": "jornada-9",
+     "sede": "segunda-hoja",
+     "concepto": "venta",
+     "montoCLP": 2190,
+     "referencia": "venta-01",
+     "saldoCLP": 12002190
+    },
+    {
+     "opId": "jornada-15",
+     "sede": "segunda-hoja",
+     "concepto": "venta",
+     "montoCLP": 2190,
+     "referencia": "venta-02",
+     "saldoCLP": 12004380
+    },
+    {
+     "opId": "jornada-21",
+     "sede": "segunda-hoja",
+     "concepto": "venta",
+     "montoCLP": 2190,
+     "referencia": "venta-03",
+     "saldoCLP": 12006570
+    },
+    {
+     "opId": "jornada-24",
+     "sede": "segunda-hoja",
+     "concepto": "cuidados",
+     "montoCLP": -89990,
+     "referencia": "riego",
+     "saldoCLP": 11916580
+    }
+   ],
+   "recibos": {},
+   "diario": []
+  },
+  "campana": {
+   "nombre": "Segunda Hoja",
+   "fuente": "jardin",
+   "id": "ejemplo-dia-cuatro",
+   "dia": 4,
+   "abierta": false,
+   "restaurada": true,
+   "ventas": 3,
+   "cliente": null,
+   "visita": null,
+   "turno": 0,
+   "apertura": 3,
+   "stock": [],
+   "pedidos": [],
+   "fisica": true,
+   "sede": "hoja",
+   "mundo": {
+    "prologo": {
+     "instalado": true,
+     "paso": 7,
+     "llamada": 3,
+     "foto": 4,
+     "correo": true,
+     "avisada": true
+    },
+    "huerto": {},
+    "obras": {
+     "avance": {
+      "vidrio0": 1,
+      "vidrio1": 1,
+      "bolsa0": 1,
+      "bolsa3": 1,
+      "recoger": 1,
+      "vitrina-1": 1,
+      "vitrina-2": 1,
+      "caja": 1,
+      "hojas0": 1,
+      "hojas1": 1,
+      "hojas2": 1
+     },
+     "capas": {
+      "pared0": {
+       "color": [
+        3,
+        0
+       ]
+      },
+      "pared1": {
+       "color": [
+        3,
+        0
+       ]
+      }
+     },
+     "mascaras": {
+      "vidrio0I": "1",
+      "vidrio0V": "1",
+      "vidrio1I": "1",
+      "vidrio1V": "1",
+      "hojas0": "1",
+      "hojas1": "1",
+      "hojas2": "1",
+      "pared0": "1",
+      "pared1": "1"
+     },
+     "decoracion": [],
+     "tinte": 0,
+     "acabado": 0
+    },
+    "ventas": {},
+    "compras": {
+     "meson": 1,
+     "bandeja": 1,
+     "tierra": 1,
+     "kit": 1
+    },
+    "perfil": {
+     "base": 0,
+     "variante": 10,
+     "apariencia": {
+      "variante": 10,
+      "tela": 0,
+      "guantes": 0,
+      "gorro": 0,
+      "base": 0,
+      "piel": 3,
+      "ojos": 1,
+      "cejas": 1,
+      "boca": 2,
+      "peinado": 18,
+      "tinte": 2,
+      "detalle": 0,
+      "barba": 0,
+      "lentes": 0,
+      "aros": 2,
+      "pecas": 0
+     },
+     "nombre": "Sol"
+    },
+    "visita": {
+     "x": 11.87,
+     "z": 5.32,
+     "pitch": -0.44,
+     "yaw": 0.08,
+     "hora": 10,
+     "dia": 4
+    },
+    "expansion": {
+     "modulos": 5,
+     "vidrios": {
+      "0": 0.62,
+      "1": 0.62,
+      "2": 0.62,
+      "3": 0.62,
+      "4": 0.62
+     },
+     "sombras": {}
+    },
+    "cuidados": {
+     "alcance": 0
+    },
+    "fotones": {
+     "lamparas": {},
+     "mapa": {
+      "vivero-3": {
+       "x": 9.415,
+       "y": 0.99,
+       "z": 6.07,
+       "techo": 1
+      },
+      "vivero-4": {
+       "x": 6.55,
+       "y": 1.18,
+       "z": 4.07,
+       "techo": 1
+      },
+      "sector-0": {
+       "x": 11.43,
+       "y": 0.266,
+       "z": 3.422,
+       "techo": 1
+      },
+      "sector-1": {
+       "x": 11.8,
+       "y": 0.266,
+       "z": 3.422,
+       "techo": 1
+      },
+      "sector-2": {
+       "x": 12.17,
+       "y": 0.266,
+       "z": 3.422,
+       "techo": 1
+      },
+      "sector-3": {
+       "x": 11.43,
+       "y": 0.266,
+       "z": 3.779,
+       "techo": 1
+      },
+      "sector-4": {
+       "x": 11.8,
+       "y": 0.266,
+       "z": 3.779,
+       "techo": 1
+      },
+      "sector-5": {
+       "x": 12.17,
+       "y": 0.266,
+       "z": 3.779,
+       "techo": 1
+      }
+     },
+     "serie": 0
+    }
+   },
+   "mercado": {
+    "version": 1,
+    "semilla": 252115098,
+    "dia": 3,
+    "xp": 51,
+    "ventas": 3,
+    "unidades": 3,
+    "ingresos": 6570,
+    "memoria": {
+     "22": "lactuca_sativa_hoja",
+     "31": "tagetes_patula",
+     "94": "lactuca_sativa_hoja"
+    },
+    "recientes": [
+     22,
+     17,
+     31,
+     8,
+     94,
+     88
+    ],
+    "lineas": {
+     "exacta": 15,
+     "acepta": 6,
+     "consejo": 3,
+     "consulta": 7
+    },
+    "registro": [
+     {
+      "dia": 1,
+      "id": "lactuca_sativa_hoja",
+      "rasgos": [],
+      "n": 1
+     },
+     {
+      "dia": 1,
+      "venta": "lactuca_sativa_hoja",
+      "n": 1
+     },
+     {
+      "dia": 1,
+      "id": null,
+      "rasgos": [
+       "poco"
+      ],
+      "n": 1
+     },
+     {
+      "dia": 2,
+      "id": "tagetes_patula",
+      "rasgos": [],
+      "n": 1
+     },
+     {
+      "dia": 2,
+      "venta": "tagetes_patula",
+      "n": 1
+     },
+     {
+      "dia": 2,
+      "id": null,
+      "rasgos": [
+       "suave"
+      ],
+      "n": 1
+     },
+     {
+      "dia": 3,
+      "id": "lactuca_sativa_hoja",
+      "rasgos": [],
+      "n": 1
+     },
+     {
+      "dia": 3,
+      "venta": "lactuca_sativa_hoja",
+      "n": 1
+     },
+     {
+      "dia": 3,
+      "id": null,
+      "rasgos": [
+       "compacta"
+      ],
+      "n": 1
+     }
+    ],
+    "encargos": [],
+    "cultivos": [],
+    "stock": [],
+    "precios": {},
+    "serial": 6,
+    "fisica": true,
+    "foco": [
+     "F010",
+     "F006",
+     "X022",
+     "F056",
+     "tagetes_patula"
+    ],
+    "retiros": [],
+    "sede": "hoja",
+    "expuestas": [
+     3
+    ],
+    "soloRetiros": false,
+    "citas": 0,
+    "cupo": 3,
+    "numero": 2,
+    "fin": null,
+    "respuesta": null,
+    "actual": null,
+    "jornada": null,
+    "acuerdo": null,
+    "album": [
+     {
+      "dia": 3,
+      "npc": 94,
+      "id": "lactuca_sativa_hoja",
+      "n": 1,
+      "peticion": "Hoy sí me decidí. ¿Me muestras una planta de la variedad «Lechuga de hoja»?",
+      "recuerdo": null
+     },
+     {
+      "dia": 2,
+      "npc": 31,
+      "id": "tagetes_patula",
+      "n": 1,
+      "peticion": "Anoté «Tagete francés» al reverso de la boleta. Menos mal que no la boté. ¿Tienes?",
+      "recuerdo": null
+     },
+     {
+      "dia": 1,
+      "npc": 22,
+      "id": "lactuca_sativa_hoja",
+      "n": 1,
+      "peticion": "Hola, ¿vendes Lechuga de hoja? Es la que elegimos anoche con mi hija.",
+      "recuerdo": null
+     }
+    ],
+    "entrega": {
+     "id": 3,
+     "lugar": "vivero-2",
+     "clave": "F001",
+     "precio": 2190,
+     "semillaVisual": 37,
+     "variante": 0,
+     "cliente": "barrio-3-1-94",
+     "especie": "lactuca_sativa_hoja",
+     "cantidad": 1
+    },
+    "anterior": {
+     "tipo": "venta",
+     "id": "lactuca_sativa_hoja",
+     "xp": 17,
+     "total": 2190,
+     "mensaje": "Salí ganando con tu sugerencia. Menos mal que pasé por acá.",
+     "nuevo": true,
+     "pideEtiqueta": null
+    }
+   }
+  },
+  "vivero": {
+   "version": 1,
+   "revision": 5,
+   "serie": 11,
+   "segundos": 0,
+   "saldo": 11916580,
+   "sustrato": 10000,
+   "lotes": {
+    "F001-0": 20,
+    "O001-0": 20,
+    "F019-0": 10,
+    "F030-0": 12,
+    "X001-0": 10,
+    "O021-0": 12
+   },
+   "plantas": {
+    "vivero-3": {
+     "lugar": "vivero-3",
+     "id": 4,
+     "edad": 5,
+     "agua": 68,
+     "revisada": true,
+     "plaga": false,
+     "manual": true,
+     "clave": "F001",
+     "semillaVisual": 38,
+     "variante": 0,
+     "precio": 2190,
+     "angulo": 0,
+     "pos": {
+      "x": 11.6,
+      "y": 0.27,
+      "z": 3.6
+     }
+    },
+    "vivero-4": {
+     "lugar": "vivero-4",
+     "id": 5,
+     "edad": 5,
+     "agua": 68,
+     "revisada": true,
+     "plaga": false,
+     "manual": true,
+     "clave": "F001",
+     "semillaVisual": 39,
+     "variante": 0,
+     "precio": 2190,
+     "angulo": 0,
+     "pos": {
+      "x": 11.6,
+      "y": 0.27,
+      "z": 3.6
+     }
+    },
+    "sector-0": {
+     "id": 6,
+     "lugar": "sector-0",
+     "clave": "F019",
+     "edad": 7,
+     "plaga": false,
+     "manual": true,
+     "revisada": true,
+     "agua": 58,
+     "variante": 0,
+     "semillaVisual": 9021,
+     "collar": true,
+     "aporcada": true
+    },
+    "sector-1": {
+     "id": 7,
+     "lugar": "sector-1",
+     "clave": "F030",
+     "edad": 7,
+     "plaga": false,
+     "manual": true,
+     "revisada": true,
+     "agua": 58,
+     "variante": 0,
+     "semillaVisual": 9022,
+     "collar": false,
+     "aporcada": false
+    },
+    "sector-2": {
+     "id": 8,
+     "lugar": "sector-2",
+     "clave": "O001",
+     "edad": 7,
+     "plaga": false,
+     "manual": true,
+     "revisada": true,
+     "agua": 58,
+     "variante": 0,
+     "semillaVisual": 9023,
+     "collar": false,
+     "aporcada": false
+    },
+    "sector-3": {
+     "id": 9,
+     "lugar": "sector-3",
+     "clave": "F001",
+     "edad": 7,
+     "plaga": false,
+     "manual": true,
+     "revisada": true,
+     "agua": 67,
+     "variante": 0,
+     "semillaVisual": 9024,
+     "collar": false,
+     "aporcada": false,
+     "cuidados": {
+      "N": 11,
+      "P": 50,
+      "K": 53,
+      "micro": 49,
+      "ph": 6.5,
+      "aire": 95,
+      "sales": 0,
+      "maleza": false,
+      "edad": 7,
+      "estres": 0,
+      "exposicion": {},
+      "revisiones": 0
+     },
+     "avisoCuidados": "Falta N · Busca el frasco en Cuidados"
+    },
+    "sector-4": {
+     "id": 10,
+     "lugar": "sector-4",
+     "clave": "X001",
+     "edad": 7,
+     "plaga": false,
+     "manual": true,
+     "revisada": true,
+     "agua": 34,
+     "variante": 0,
+     "semillaVisual": 9025,
+     "collar": false,
+     "aporcada": false
+    },
+    "sector-5": {
+     "id": 11,
+     "lugar": "sector-5",
+     "clave": "O021",
+     "edad": 7,
+     "plaga": false,
+     "manual": true,
+     "revisada": true,
+     "agua": 34,
+     "variante": 0,
+     "semillaVisual": 9026,
+     "collar": false,
+     "aporcada": false
+    }
+   },
+   "cosecha": [],
+   "ventas": [
+    {
+     "id": 3,
+     "clave": "F001",
+     "variante": 0,
+     "nombre": "Lechuga de hoja",
+     "monto": 2190,
+     "seg": 0
+    },
+    {
+     "id": 2,
+     "clave": "O001",
+     "variante": 0,
+     "nombre": "Tagete francés",
+     "monto": 2190,
+     "seg": 0
+    },
+    {
+     "id": 1,
+     "clave": "F001",
+     "variante": 0,
+     "nombre": "Lechuga de hoja",
+     "monto": 2190,
+     "seg": 0
+    }
+   ],
+   "regalo": true,
+   "cuidados": {
+    "tic": 0,
+    "ml": 0,
+    "stock": {
+     "N": 12,
+     "P": 12,
+     "K": 12,
+     "micro": 12,
+     "pulgon": 12,
+     "acaros": 12,
+     "oidio": 12
+    },
+    "rescate": {
+     "id": "rescate",
+     "lugar": "rescate",
+     "clave": "O001",
+     "variante": 0,
+     "edad": 4,
+     "agua": 58,
+     "semillaVisual": 3297,
+     "manual": true,
+     "plaga": true,
+     "revisada": false,
+     "cuarentena": true,
+     "salud": 72,
+     "calidad": 70,
+     "cuidados": {
+      "N": 58,
+      "P": 55,
+      "K": 60,
+      "micro": 50,
+      "ph": 6.5,
+      "aire": 95,
+      "sales": 0,
+      "maleza": false,
+      "edad": 4,
+      "estres": 0,
+      "exposicion": {},
+      "revisiones": 0,
+      "foco": "oidio",
+      "severidad": 60
+     }
+    },
+    "abierto": true
+   },
+   "riego": true,
+   "medio": {
+    "suelos": {},
+    "apertura": true,
+    "kit": 6,
+    "mezcla": 40000,
+    "agua": {
+     "regadera": 4000,
+     "spray": 1000,
+     "balde": 0
+    }
+   }
+  },
+  "herbario": {
+   "F001": {
+    "dia": 1,
+    "variantes": [
+     0
+    ],
+    "siembra": 1,
+    "brote": 1,
+    "trasplante": 1,
+    "edad": 7,
+    "variante": 0,
+    "semilla": 9024,
+    "venta": {
+     "dia": 1,
+     "monto": 2190
+    },
+    "madura": 4
+   },
+   "O001": {
+    "dia": 1,
+    "variantes": [
+     0
+    ],
+    "siembra": 1,
+    "brote": 1,
+    "trasplante": 1,
+    "edad": 7,
+    "variante": 0,
+    "semilla": 9023,
+    "venta": {
+     "dia": 2,
+     "monto": 2190
+    },
+    "madura": 4
+   },
+   "F019": {
+    "dia": 1,
+    "variantes": [
+     0
+    ],
+    "siembra": 4,
+    "brote": 4,
+    "trasplante": 4,
+    "madura": 4,
+    "edad": 7,
+    "variante": 0,
+    "semilla": 9021
+   },
+   "F030": {
+    "dia": 1,
+    "variantes": [
+     0
+    ],
+    "siembra": 4,
+    "brote": 4,
+    "trasplante": 4,
+    "madura": 4,
+    "edad": 7,
+    "variante": 0,
+    "semilla": 9022
+   },
+   "X001": {
+    "dia": 1,
+    "variantes": [
+     0
+    ],
+    "siembra": 4,
+    "brote": 4,
+    "trasplante": 4,
+    "madura": 4,
+    "edad": 7,
+    "variante": 0,
+    "semilla": 9025
+   },
+   "O021": {
+    "dia": 1,
+    "variantes": [
+     0
+    ],
+    "siembra": 4,
+    "brote": 4,
+    "trasplante": 4,
+    "madura": 4,
+    "edad": 7,
+    "variante": 0,
+    "semilla": 9026
+   }
+  }
+ },
+ "planos": {
+  "hoja": {
+   "plano": [
+    [
+     "repisa-frontal-0",
+     null,
+     0,
+     1.7465,
+     0,
+     0.61,
+     0
+    ],
+    [
+     "repisa-frontal-1",
+     null,
+     0,
+     3.3715,
+     0,
+     0.61,
+     0
+    ],
+    [
+     "repisa-frontal-2",
+     null,
+     0,
+     4.996499999999999,
+     0,
+     0.61,
+     0
+    ],
+    [
+     "repisa-frontal-3",
+     null,
+     0,
+     6.621499999999999,
+     0,
+     0.61,
+     0
+    ],
+    [
+     "vitrina-1",
+     null,
+     0,
+     0.81,
+     0,
+     2.2649999999999997,
+     0
+    ],
+    [
+     "vitrina-2",
+     null,
+     0,
+     0.81,
+     0,
+     7.324999999999999,
+     0
+    ],
+    [
+     "isla-1",
+     null,
+     0,
+     3.71,
+     0,
+     2.67,
+     0
+    ],
+    [
+     "mostrador",
+     null,
+     0,
+     6.67,
+     0,
+     4.85,
+     0
+    ],
+    [
+     "escritorio",
+     null,
+     0,
+     9.4,
+     0,
+     2.1,
+     0
+    ],
+    [
+     "meson",
+     null,
+     0,
+     9.3,
+     0,
+     6.1,
+     0
+    ],
+    [
+     "repisa-fondo",
+     null,
+     0,
+     11.8,
+     0,
+     0.6499999999999999,
+     0
+    ],
+    [
+     "agua",
+     null,
+     0,
+     11.7,
+     0,
+     7.1499999999999995,
+     3.141592653589793
+    ],
+    [
+     "cajon-01",
+     null,
+     0,
+     11.799999999999999,
+     0,
+     3.6,
+     0
+    ],
+    [
+     "pc",
+     "escritorio",
+     0,
+     0,
+     0.76,
+     0.24,
+     0
+    ],
+    [
+     "caja",
+     "mostrador",
+     0,
+     0,
+     1.04,
+     0.42,
+     0
+    ],
+    [
+     "vivero-0",
+     "meson",
+     0,
+     -0.11,
+     0.85,
+     0.21,
+     0
+    ],
+    [
+     "vivero-1",
+     "meson",
+     0,
+     -0.11,
+     0.85,
+     -0.03,
+     0
+    ],
+    [
+     "vivero-2",
+     "meson",
+     0,
+     0.115,
+     0.85,
+     0.21,
+     0
+    ],
+    [
+     "vivero-3",
+     "meson",
+     0,
+     0.115,
+     0.85,
+     -0.03,
+     0
+    ],
+    [
+     "almaciguero",
+     "meson",
+     0,
+     0,
+     0.85,
+     -0.336,
+     1.5707963267948966
+    ],
+    [
+     "saco",
+     "repisa-fondo",
+     0,
+     -0.62,
+     0.205,
+     0,
+     0
+    ],
+    [
+     "spray",
+     "repisa-fondo",
+     2,
+     0.64,
+     1.235,
+     0,
+     0
+    ],
+    [
+     "pala",
+     "repisa-fondo",
+     2,
+     -0.57,
+     1.235,
+     0,
+     0
+    ],
+    [
+     "martillo",
+     "escritorio",
+     0,
+     0,
+     0.76,
+     -0.35,
+     0
+    ],
+    [
+     "regadera",
+     "repisa-fondo",
+     0,
+     0,
+     0.205,
+     0,
+     0
+    ],
+    [
+     "balde",
+     "repisa-fondo",
+     0,
+     0.625,
+     0.205,
+     0,
+     0
+    ],
+    [
+     "patio",
+     null,
+     0,
+     10.48,
+     0,
+     1.21,
+     0
+    ],
+    [
+     "plato",
+     "isla-1",
+     0,
+     -0.51,
+     0.79,
+     0.18,
+     0
+    ],
+    [
+     "negra",
+     "plato",
+     0,
+     0,
+     0.008,
+     0,
+     0
+    ],
+    [
+     "funda",
+     "isla-1",
+     0,
+     0.36,
+     0.79,
+     -0.08,
+     0
+    ],
+    [
+     "surco",
+     "vitrina-1",
+     0,
+     0,
+     0.67,
+     0.32,
+     0
+    ],
+    [
+     "pliegue",
+     "vitrina-2",
+     0,
+     0,
+     0.67,
+     -0.35,
+     0
+    ],
+    [
+     "cacao-0",
+     "repisa-frontal-1",
+     1,
+     -0.325,
+     0.65,
+     0,
+     0
+    ],
+    [
+     "cacao-1",
+     "repisa-frontal-1",
+     1,
+     -0.027000000000000024,
+     0.65,
+     0,
+     0
+    ],
+    [
+     "cacao-2",
+     "repisa-frontal-1",
+     1,
+     0.27099999999999996,
+     0.65,
+     0,
+     0
+    ],
+    [
+     "surco-mini",
+     "repisa-frontal-2",
+     2,
+     -0.27,
+     1.09,
+     0,
+     0
+    ],
+    [
+     "vivero-4",
+     "mostrador",
+     0,
+     -0.12,
+     1.04,
+     -0.78,
+     0
+    ],
+    [
+     "arcilla-0",
+     "vitrina-1",
+     0,
+     0.03,
+     0.67,
+     -0.72,
+     0
+    ],
+    [
+     "marron-0",
+     "vitrina-2",
+     0,
+     0,
+     0.67,
+     0.06,
+     0
+    ],
+    [
+     "arcilla-1",
+     "vitrina-1",
+     0,
+     0.03,
+     0.67,
+     -0.51,
+     0
+    ],
+    [
+     "marron-1",
+     "vitrina-2",
+     0,
+     0,
+     0.67,
+     0.32,
+     0
+    ],
+    [
+     "arcilla-2",
+     "vitrina-1",
+     0,
+     0.03,
+     0.67,
+     -0.3,
+     0
+    ],
+    [
+     "marron-2",
+     "vitrina-2",
+     0,
+     0,
+     0.67,
+     0.5800000000000001,
+     0
+    ],
+    [
+     "marfil",
+     "repisa-frontal-3",
+     1,
+     0.196,
+     0.65,
+     0,
+     0
+    ],
+    [
+     "crema",
+     "repisa-frontal-3",
+     1,
+     -0.127,
+     0.65,
+     0,
+     0
+    ],
+    [
+     "grafito",
+     "repisa-frontal-0",
+     2,
+     0.18,
+     1.09,
+     0,
+     0
+    ],
+    [
+     "canasto",
+     "isla-1",
+     0,
+     0.737,
+     0.79,
+     -0.154,
+     0
+    ],
+    [
+     "bancal-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "bancal-2",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "bancal-3",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "bancal-4",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "bancal-5",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "bancal-6",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "bancal-7",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "bancal-8",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "bancal-9",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "bancal-10",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "bancal-11",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "bancal-12",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "bancal-13",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "bancal-14",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "bancal-15",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "bancal-16",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "greda-extra-350-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "greda-extra-350-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "greda-extra-1000-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "greda-extra-1000-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "greda-extra-3000-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "greda-extra-3000-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "basalto-extra-1000-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "basalto-extra-1000-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "basalto-extra-3000-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "basalto-extra-3000-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "basalto-extra-6000-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "basalto-extra-6000-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "trenza-extra-190-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "trenza-extra-190-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "trenza-extra-252-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "trenza-extra-252-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "trenza-extra-322-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "trenza-extra-322-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "pliegue-extra-700-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "pliegue-extra-700-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "pliegue-extra-1500-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "pliegue-extra-1500-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "surco-extra-1000-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "surco-extra-1000-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "surco-extra-3000-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "surco-extra-3000-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "surco-extra-8000-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "surco-extra-8000-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "cacao-extra-1000-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "cacao-extra-1000-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "cacao-extra-1000-2",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "cacao-extra-1000-3",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "cacao-extra-1000-4",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "cacao-extra-1000-5",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "cacao-extra-1000-6",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "cacao-extra-1000-7",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "cacao-extra-1000-8",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "patio-extra-20000-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "patio-extra-20000-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "patio-extra-35000-0",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ],
+    [
+     "patio-extra-35000-1",
+     null,
+     0,
+     12,
+     0,
+     4,
+     0
+    ]
+   ],
+   "fija": false
+  }
+ },
+ "preferencias": {
+  "teclas": {}
+ }
+}
