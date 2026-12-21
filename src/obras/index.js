@@ -1,3 +1,5 @@
+import {chorro} from '../agua/chorros.js'
+import {alMundo} from '../agua/riego.js'
 import {crearCompost} from './compost.js'
 import {rect,overlap,footprint,validGround,touches} from '../physics.js'
 import {T,group,pi,box,cyl,ball,batch,wood,contact,iron,copper} from '../art.js'
@@ -41,11 +43,14 @@ export function crearObras(ctx){
   contact(g,0,-.022,0,.66,.53)
   return batch(g)
  })
- const gotas=group(mundo)
- for(let i=0;i<29;i++){
-  ball(gotas,i%4?0xbde8df:0xf6fff1,0,0,0,.006,.015,.009,6)
- }
- gotas.visible=false
+ const limpiarCristal=chorro(mundo),gotas=group(mundo)
+ const salida=new T.Vector3(),impacto=new T.Vector3()
+ const vidrioMojado=new T.MeshPhongMaterial({color:0xbbefff,transparent:true,opacity:.67,
+  specular:0xffffff,shininess:84,depthWrite:false})
+ const perlas=new T.InstancedMesh(new T.SphereGeometry(1,6,4),vidrioMojado,96)
+ perlas.frustumCulled=false;perlas.raycast=()=>{}
+ gotas.add(perlas);gotas.visible=false
+ const rastro=new T.Object3D()
  const escaparates=['vitrina-1','vitrina-2','caja'].map((id,i)=>{
   const o=objects.get(id),g=group(o.node)
   g.name='Bisagra suelta · '+id
@@ -155,7 +160,7 @@ export function crearObras(ctx){
    n.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})
    n.removeFromParent()
   }
-  gotas.visible=false;mundo.visible=false;fachada.obra(false)
+  limpiarCristal.parar();gotas.visible=false;mundo.visible=false;fachada.obra(false)
   arrastre=anim=rocio=0;ultimo=modelo=d=null
  }
  function faltas(){
@@ -248,8 +253,22 @@ export function crearObras(ctx){
   for(const p of paredes)p.paso(dt)
   if(rocio>0){
    rocio-=dt
-   for(const [i,g] of gotas.children.entries())g.position.y-=dt*(.13+i*.009)
-   gotas.visible=rocio>0
+   const edad=.91-rocio
+   if(modelo&&ctx.ojo&&rocio>.46){
+    ctx.ojo.aspect=ctx.camera.aspect;ctx.ojo.updateProjectionMatrix();ctx.ojo.updateMatrixWorld()
+    alMundo(modelo.localToWorld(salida.set(0,.13,-.039)),ctx.ojo,ctx.camera)
+    limpiarCristal.mostrar('spray',salida,impacto,edad,{emision:.14,ancho:.18})
+   }else limpiarCristal.parar()
+   for(let i=0;i<perlas.count;i++){
+    const a=i*2.4,k=(i*37%97)/97,r=.16*Math.sqrt(i/perlas.count)
+    rastro.position.set(r*Math.cos(a),r*Math.sin(a)-edad*edad*(.04+.23*k),0)
+    const radio=.0013+.0028*k
+    rastro.scale.set(radio,radio*(1+edad*3*k),.0015)
+    rastro.updateMatrix();perlas.setMatrixAt(i,rastro.matrix)
+   }
+   perlas.instanceMatrix.needsUpdate=true
+   vidrioMojado.opacity=.78*Math.min(1,Math.max(0,rocio*3))
+   gotas.visible=rocio>0&&edad>.063
   }
  }
  function rueda(dy){
@@ -349,10 +368,10 @@ export function crearObras(ctx){
    a.gesto=g=>{
     aplicar(g)
     if(!(g.dx||g.dy))return
-    rocio=.91;gotas.visible=true
-    gotas.position.copy(p.placa.localToWorld(new T.Vector3(0,p.alto*.31,.041)))
+    if(rocio<.72)rocio=.91
+    impacto.set(xy.x-p.ancho/2,p.alto/2-xy.y,.008)
+    gotas.position.copy(p.placa.localToWorld(impacto))
     gotas.quaternion.copy(p.placa.getWorldQuaternion(new T.Quaternion()))
-    for(const [i,l] of gotas.children.entries())l.position.set(Math.cos(i*5.14)*p.ancho*.42,Math.sin(i*914)*.29,0)
    }
    return a
   }

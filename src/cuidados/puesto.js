@@ -1,3 +1,4 @@
+import {chorro as caida} from '../agua/chorros.js'
 import {nutriente,pulverizador,sonda,horquilla} from './envases.js'
 import {T,group,cyl,box,ball,ring,tube,beam,batch,green,ivory,copper,clay,pine,iron,sign,writing,wood,standard} from '../art.js'
 import {mano20} from '../qx/manos.js'
@@ -76,12 +77,8 @@ export function enMano(k){
  const agarre=k==='rescate'?5.6:frasco(k)?4.8:k==='aro'?1:2
  mano.update(power(agarre,rociador(k)?0:null))
  if(frasco(k)){
-  const gota=ball(g,c,0,0,0,.006,.009,.006,8)
-  gota.visible=false
   g.aplicar=(fase,u)=>{
    movil.rotation.x=-2.44*Math.min(1,fase*1.7)
-   gota.visible=fase>.77
-   gota.position.set(0,.148+(u*4%1)*.094,-.014)
   }
  }else if(rociador(k)){
   let anterior=-1
@@ -91,6 +88,12 @@ export function enMano(k){
    movil.rotation.x=-.38*fase
    mano.update(power(agarre,fase))
   }
+ }
+ if(obj.contenido){
+  g.contenido=obj.contenido
+  g.colorProducto=c
+  g.salida=frasco(k)?new T.Vector3(0,.115,0):new T.Vector3(0,.078,-.103)
+  g.envase=obj
  }
  g.add(mano.root)
  g.position.set(.18,-.15,-.45)
@@ -233,14 +236,20 @@ export function montar(scene){
  cyl(fijo,metal,.45,.878,.111,.016,.025)
  box(fijo,azul,.431,.878,.111,.075,.013,.016,.004)
  batch(fijo)
- const chorro=cyl(raiz,aguaClara,.356,.837,.232,.005,.075,.006,10)
- chorro.visible=false
+ const caudal=caida(raiz)
+ const boca=new T.Vector3(.356,.876,.232),superficie=new T.Vector3(.356,.802,.232)
+ let tiempoLavado=0
+ function lavar(activo,dt){
+  if(!activo){caudal.parar();tiempoLavado=0;return}
+  tiempoLavado+=dt
+  caudal.mostrar('llave',boca,superficie,tiempoLavado,{ancho:.014,radio:.005})
+ }
  const planta=tagete(group(raiz,-.343,.74,.239))
  const manchas=group(raiz,-.343,.945,.239),barrera=group(raiz,-.343,.923,.24)
  for(let i=0;i<10;i++)ball(manchas,0xeee4d7,.079*Math.cos(i*2.4),.013*(i%4),.079*Math.sin(i*2.4),.014,.009,.011)
  batch(manchas);pieza(barrera,'aro',ocre);batch(barrera)
  barrera.scale.set(1.32,2.18,1.32)
- return {raiz,objetos,zonas,planta,manchas,barrera,chorro}
+ return {raiz,objetos,zonas,planta,manchas,barrera,lavar}
 }
 
 export function maquina(scene){
@@ -288,7 +297,9 @@ export function accesorio(tipo){
   pieza(g,'aro',ocre)
  }else if(tipo==='goteo'){
   tube(g,azul,[[-.105,-.033,0],[-.105,.024,0],[-.08,.049,0],[-.056,.04,0]],.006,9)
-  ball(g,agua,-.056,.026,0,.005,.009,.005)
+  const gota=ball(g,new T.MeshPhongMaterial({color:0xbfeeff,transparent:true,opacity:.69,depthWrite:false,
+   specular:0xffffff,shininess:75}),-.056,.026,0,.003,.005,.003)
+  gota.name='Gota de riego'
  }else if(tipo==='maleza'){
   for(let i=0;i<6;i++){
    const a=group(g,.04,.02,.038);a.rotation.y=i*Math.PI/3

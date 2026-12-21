@@ -115,6 +115,12 @@ Si partiste con discos, toma la caja verde del centro de la repisa superior. Arr
 5. Con la pala, rodea y levanta el cepellón de la bandeja. Apunta al sector preparado y mantenlo hasta asentar el brote. Tras el establecimiento, repite el gesto para enmacetar. El ejemplar conserva su identidad. Si aparecen insectos, deja la herramienta y revisa las hojas con un arrastre.
 6. Apunta a la planta sana y arraigada, pulsa **T**, ajusta el precio con la rueda y arrastra de lado para anudar la etiqueta. Lleva la maceta a una vitrina, isla o repisa del salón. Puedes comparar precios, demanda y retiros pasando las hojas de la libreta del mostrador.
 
+## Riego 2.0
+
+Mantén el clic sobre el sustrato o las hojas para regar. El atomizador de 1 L proyecta microgotas en abanico. La regadera de 4 L reparte el agua por 39 orificios y el balde de 10 L vierte por el borde. A medida que baja el nivel, disminuyen el caudal y la velocidad de salida. El riego se detiene cuando sueltas el botón, se agota el agua o la planta alcanza su límite de humedad.
+
+Para recargar, mantén el clic sobre el lavadero. El recipiente se coloca bajo la llave y el atomizador se abre automáticamente. Puedes soltar antes de llenarlo y conservar la cantidad recibida. Para probar los gestos en cámara lenta, abre el **Mesón de práctica** con **F** en el recorrido libre.
+
 ## El jardín exterior
 
 Los árboles y los arbustos del patio se mecen con el viento. Las flores despliegan los pétalos al salir el sol y vuelven a cerrarse al anochecer. Los chubascos afectan al movimiento del follaje y la iluminación exterior. Las plantas del invernadero siguen necesitando su propio riego. Para ver el ciclo en el recorrido libre, pulsa **T**, luego **3** al mediodía o **5** de noche. Con **T** regresas al reloj normal.

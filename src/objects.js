@@ -181,7 +181,7 @@ function item(o,type){
  }else if(type==='aspersor'){
   const pieza=objetoDetallado(type)
   g.add(pieza.raiz)
-  o.trigger=pieza.gatillo
+  o.trigger=pieza.gatillo;o.cabeza=pieza.cabeza
  }else if(type==='bandeja'){
   // Una sola placa tapa las doce celdas y las uniones entre ellas.
   box(g,black,0,.003,0,o.w,.006,o.d,.002)

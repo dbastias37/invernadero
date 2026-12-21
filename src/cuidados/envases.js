@@ -1,3 +1,4 @@
+import {cristal,liquido} from '../agua/volumen.js'
 import {T,pi,geom,group,box,cyl,ring,tube,ball,wood,standard,texture,green,ivory,iron} from '../art.js'
 
 const laton=standard(0xdba559,{metalness:.28,roughness:.38})
@@ -12,7 +13,9 @@ const rotulos={
 // centrada en +Z, de modo que también se lee al mirar desde un costado.
 function molde(g,c,perfil){
  const forma=new T.LatheGeometry(perfil.map(p=>new T.Vector2(...p)),32)
- return geom(g,forma,c.isMaterial?c:standard(c,{roughness:.39}))
+ const m=geom(g,forma,c.isMaterial?c:standard(c,{roughness:.39}))
+ if(m.material.transparent)m.renderOrder=5
+ return m
 }
 export function banda(g,k,c,radio,y,h,angulo=0){
  const [sigla,titulo]=rotulos[k],tinta='#'+new T.Color(c).getHexString()
@@ -54,11 +57,11 @@ function tapa(g,c,y,r,h){
  cyl(g,c,0,y+h*.53,0,r*.6,.0012)
 }
 export function nutriente(g,k,c){
- molde(g,c,[[0,-.08],[.039,-.08],[.044,-.078],[.047,-.072],[.047,.028],[.046,.038],
+ molde(g,cristal(),[[0,-.08],[.039,-.08],[.044,-.078],[.047,-.072],[.047,.028],[.046,.038],
   [.043,.044],[.031,.053],[.023,.057],[.021,.061],[.021,.081],[0,.081]])
  for(const y of [-.071,.031])ring(g,c,0,y,0,.046,.0017)
- cyl(g,marfil,0,-.02,0,.0473,.083,.0473,40)
- banda(g,k,c,.048,-.02,.083)
+ g.contenido=liquido(g,'nutriente',1,c)
+ banda(g,k,c,.048,-.02,.065)
  ring(g,laton,0,.064,0,.021,.002)
  tapa(g,ivory,.09,.027,.031)
  cyl(g,marfil,0,.11,0,.009,.009,.013)
@@ -72,9 +75,11 @@ export function nutriente(g,k,c){
  for(let i=0;i<6;i++)box(g,green,0,-.05+.012*i,-.0475,i%2?.013:.022,.0017,.0015)
 }
 export function pulverizador(g,k,c){
- molde(g,c,[[0,-.117],[.044,-.117],[.05,-.114],[.052,-.108],[.052,-.099],
+ molde(g,cristal(),[[0,-.117],[.044,-.117],[.05,-.114],[.052,-.108],[.052,-.099],
   [.048,-.091],[.048,-.024],[.047,-.016],[.043,-.007],[.023,.012],
   [.019,.023],[.019,.053],[0,.053]])
+ g.contenido=liquido(g,'tratamiento',1,c)
+ tube(g,marfil,[[0,.038,0],[0,-.048,0],[.016,-.109,0]],.002)
  ring(g,green,0,-.106,0,.051,.002)
  banda(g,k,c,.0486,-.057,.067)
  // Unión del depósito, pistón, gatillo curvado y boquilla concéntrica.

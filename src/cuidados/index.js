@@ -1,3 +1,6 @@
+import {Vector3} from 'three'
+import {chorro} from '../agua/chorros.js'
+import {alMundo} from '../agua/riego.js'
 import {observacion} from './observacion.js'
 import {anclar} from '../expansion/huella.js'
 import {redDeAgua} from './conduccion.js'
@@ -18,6 +21,8 @@ export function crearCuidados(ctx){
  let puesto,activo=false,mano,progreso=0,hecho=false,alcance=0,revision=-1,modelo,delta=0
  let bomba,red,mesa,mostrarCarro,mostrarBomba
  const carro=()=>!!ctx.datos.compras?.['salud.carro']
+ const salida=chorro(ctx.scene),origen=new Vector3(),destino=new Vector3()
+ let tiempo=0,vertiendo=0
  const modelos=new Map(),piezas=new Map(),accesorios=new Map()
  function iniciar(){
   activo=true
@@ -37,7 +42,7 @@ export function crearCuidados(ctx){
   alcance=ctx.datos.cuidados.alcance||0
   revision=-1;paso(0)
  }
- function soltar(){progreso=0;hecho=false}
+ function soltar(){progreso=0;hecho=false;vertiendo=0;salida.parar()}
  function salir(){
   activo=false;soltar()
   mesa?.limpiar();mostrarCarro?.(false);mostrarBomba?.(false);red?.limpiar()
@@ -193,12 +198,25 @@ export function crearCuidados(ctx){
   if(v.revision!==revision||modelo!==ctx.util||delta>1){
    revision=v.revision;modelo=ctx.util;delta=0
    sincronizar();red.trazar(v)
-   for(const [k,obj] of Object.entries(puesto.objetos))obj.visible=h!==k
+   for(const [k,obj] of Object.entries(puesto.objetos)){
+    obj.visible=h!==k
+    obj.contenido?.actualizar((v.cuidados?.stock[k]??12)/12)
+   }
   }
   delta+=dt
   bomba.marcar(!!v.cuidados?.abierto)
   bomba.llave.rotation.z=(v.cuidados?.abierto?1.57:0)+(progreso&&puntero()==='riego'?progreso*1.57:0)
-  puesto.chorro.visible=!!(rociador(h)&&progreso&&puntero()==='pileta')
+  const lavando=rociador(h)&&progreso&&puntero()==='pileta'
+  puesto.lavar(lavando,dt)
+  tiempo+=dt
+  if(v.cuidados?.abierto)for(const [k,g] of piezas){
+   if(!k.endsWith(':goteo'))continue
+   const gota=g.getObjectByName('Gota de riego')
+   const u=(tiempo*1.63+g.position.x*5.6+8)%1
+   gota.position.y=.036-.034*u*u*u*u
+   gota.scale.set(.003*u,.002+.004*u,.003*u)
+  }
+  salida.parar()
   if(h&&h!=='traslado'&&mano){
    const fase=Math.sin(progreso*Math.PI)
    mano.aplicar?.(fase,progreso)
@@ -206,6 +224,17 @@ export function crearCuidados(ctx){
    mano.position.x=.18-(rociador(h)?.12:.04)*fase
    mano.position.y=-.15+(h==='aro'?.062:-.04)*fase
    mano.position.z=-.45-.1*fase
+   mano.contenido?.actualizar((v.cuidados?.stock[h]??12)/12,dt)
+   if(mano.salida&&ctx.ojo&&fase>(frasco(h)?.79:.18)&&!lavando&&(v.cuidados?.stock[h]??12)>0){
+    vertiendo+=dt
+    ctx.ojo.aspect=ctx.camera.aspect;ctx.ojo.updateProjectionMatrix();ctx.ojo.updateMatrixWorld()
+    alMundo(mano.envase.localToWorld(origen.copy(mano.salida)),ctx.ojo,ctx.camera)
+    const p=ctx.hit().hit?.point
+    if(p&&!puntero())destino.copy(p)
+    else ctx.ray.ray.at(Math.max(.36,ctx.ray.ray.origin.distanceTo(puesto.raiz.position)-.54),destino)
+    salida.mostrar(frasco(h)?'dosis':'spray',origen,destino,vertiendo,
+     {ancho:frasco(h)?.012:.128,radio:.003,color:mano.colorProducto})
+   }else vertiendo=0
   }
  }
  function objetivo(){

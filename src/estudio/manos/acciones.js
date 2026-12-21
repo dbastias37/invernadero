@@ -1,3 +1,4 @@
+import {chorro as emitir,salidas,anguloRoseta} from '../../agua/chorros.js'
 import {sacoFlexible} from '../../sacos.js'
 import {rodear,envolver,anillas} from '../../agarres.js'
 import * as T from 'three'
@@ -347,11 +348,15 @@ export async function montaje(clip,opciones={}){
   const lata=es('tomarAgua','regar'),lev=es('tomarAgua','botella'),dejar=es('dejar')
   const jarra=await modelo(lata?'regadera.4000ml':'aspersor.agua.1000ml',g,{llenado01:.63})
   const gatillo=jarra.getObjectByName('Gatillo'),{h}=await maceta(1000,-.148,-.096,!lata)
-  const gotas=granos(g,lata?37:47,es('tratar')?0xd7d850:0x49bfea,lata?.0031:.0017)
+  const agua=emitir(g),gotas=agua.piezas
+  const nivel=jarra.getObjectByName('Líquido · '+(lata?'regadera':'spray'))
+  let anterior=0
   if(es('tratar'))sello(jarra,'CUIDADO',0,.077,-.061,.085,.025,'#ffedc6','#cb532f').rotation.y=pi
   datos={jarra,gatillo,gotas}
   focus=V(.02,lata?.277:.191,-.042)
   anim=(t,u,size)=>{
+   const dt=t>anterior?(t-anterior)/1000:0
+   anterior=t
    const alto=lev?u(lata?410:320,ms):dejar?1-u(0,380):1
    const off=lev?1-u(0,lata?410:320):dejar?u(380,740):0
    if(lata){
@@ -359,13 +364,19 @@ export async function montaje(clip,opciones={}){
     const q=giro(Q(0,pi),Q(0,pi,-.865),k)
     const asa=V(.253-.084*alto-.073*k,.331+.099*alto+.017*k,-.078+.018*alto)
     mover(jarra,asa.clone().sub(V(-.035,.331,0).applyQuaternion(q)),q)
-    chorro(gotas,t,410,lev?410:970,pt(jarra,.272,.252,0),V(-.145,h-.006,-.096),167,.031)
+    nivel.actualizar(.63-(lev?0:.044*u(410,970)),dt)
+    if(!lev)agua.mostrar('regadera',pt(jarra,...salidas.regadera),V(-.145,h-.006,-.096),(t-410)/1000,{
+     emision:.56,presion:.82,ancho:.053,
+     lado:V(Math.cos(anguloRoseta),Math.sin(anguloRoseta),0).applyQuaternion(q),
+     fondo:V(0,0,1).applyQuaternion(q)})
     return [null,anclar(abrir(barGrip(),off),jarra,-.035-.087*off,.331+.061*off,-.108*off,Q(0,pi))]
    }
    const apretar=lev||dejar?0:u(49,240)-u(240,430)
-   if(gatillo)gatillo.rotation.z=triggerAngle(apretar)
+   if(datos.gatillo)datos.gatillo.rotation.z=triggerAngle(apretar)
    mover(jarra,V(.225-.085*alto,.095*alto,.008-.036*alto),Q(0,pi-.19,-.092*alto-.037*apretar))
-   chorro(gotas,t,240,lev||dejar?240:314,pt(jarra,.088,.237,0),V(-.133,.178,-.089),116,.071)
+   nivel.actualizar(.63-(lev||dejar?0:.013*u(240,354)),dt)
+   if(!lev&&!dejar)agua.mostrar('spray',pt(jarra,...salidas.spray),V(-.133,.178,-.089),(t-240)/1000,
+    {emision:.114,ancho:.067,color:es('tratar')?0xffed9a:undefined})
    return [null,anclar(abrir(power(1.8/size,apretar),off),jarra,-.118*off,.1575+.035*off,-.068*off,Q(0,-pi/2))]
   }
  }else if(es('abrazar','enmacetar','ajuste')){

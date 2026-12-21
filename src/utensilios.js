@@ -1,5 +1,6 @@
 import {T,pi,geom,group,standard,wood,box,cyl,ring,ball,tube,green,ivory,pine,iron} from './art.js'
 
+import {roseta,anguloRoseta} from './agua/chorros.js'
 const laton=standard(0xe7ad60,{metalness:.32,roughness:.34})
 const acero=standard(0x95a8a5,{metalness:.31,roughness:.35,side:T.DoubleSide})
 const madera=wood(0xc88646),esmalte=standard(0x377467,{roughness:.41})
@@ -37,15 +38,12 @@ export function regadera(g){
  tube(g,esmalte,[[.085,.045,0],[.139,.072,0],[.256,.233,0]],.017)
  cyl(g,green,.113,.058,0,.024,.031,.032).rotation.z=-1.09
  const boca=group(g,.256,.231,0)
- boca.rotation.z=-.62
+ boca.rotation.z=anguloRoseta
  cyl(boca,green,0,-.014,0,.02,.023)
  cyl(boca,laton,0,.002,0,.042,.037,.019,36)
  ring(boca,laton,0,.021,0,.041,.003,36)
  cyl(boca,0xd18b4d,0,.021,0,.04,.003,.04,36)
- for(let i=0;i<39;i++){
-  const a=i*2.4,r=.0057*Math.sqrt(i)
-  cyl(boca,iron,r*Math.cos(a),.023,r*Math.sin(a),.0019,.001,.0019,6)
- }
+ for(const [x,z] of roseta)cyl(boca,iron,x,.023,z,.0019,.001,.0019,6)
  tube(g,green,[[-.09,.18,0],[-.123,.308,0],[-.086,.331,0],[.024,.331,0],[.07,.302,0],[.082,.21,0]],.011)
  tube(g,green,[[-.098,.04,0],[-.198,.05,0],[-.187,.16,0],[-.10,.17,0]],.015)
  for(const y of [.041,.17])cyl(g,laton,-.11,y,0,.021,.009).rotation.z=pi/2

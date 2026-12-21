@@ -41,7 +41,7 @@ export function crearGestos({scene,camera,ctrl}){
  function puntoSalida(){
   const o=ctrl.moving
   if(!o)return camera.localToWorld(v(.15,-.10,-.41))
-  const pos={regadera:[.27,.248,0],saco:[-.08,.33,0],spray:[.089,.237,0],balde:[-.12,.246,0]}
+  const pos={saco:[-.08,.33,0]}
   const p=o.node.localToWorld(v(...(pos[o.id]||[0,0,0])))
   const {eye}=ctrl.arms
   eye.updateMatrixWorld()
@@ -78,12 +78,12 @@ export function crearGestos({scene,camera,ctrl}){
    h.cuff.scale.y=brazo.length()/(h===palma?.325:.31)
 
   }
-  granos.visible=['verterTierra','verterAgua','llenarAgua','plantar'].includes(accion)
+  granos.visible=['verterTierra','plantar'].includes(accion)
   if(!granos.visible)return
-  const agua=accion==='verterAgua'||accion==='llenarAgua',semilla=accion==='plantar'
+  const semilla=accion==='plantar'
   const ini=origen||puntoSalida()
   granos.count=semilla?1:51
-  granos.material.color.set(agua?0x77d8ec:semilla?0xffdb83:0x9c6843)
+  granos.material.color.set(semilla?0xffdb83:0x9c6843)
   for(let i=0;i<granos.count;i++){
    const x=semilla?limite((u-.12)*1.14):(i*.618+t*2.5)%1
    muestra.position.lerpVectors(ini,fin,x)
@@ -91,8 +91,8 @@ export function crearGestos({scene,camera,ctrl}){
    const d=semilla?0:Math.sin(x*2.9)*(.006+i%7*.0022)
    muestra.position.x+=d*Math.cos(2.4*i)
    muestra.position.z+=d*Math.sin(2.4*i)
-   const r=semilla?.007:agua?.0035:.0047
-   muestra.scale.set(r,agua?r*2.2:r,r)
+   const r=semilla?.007:.0047
+   muestra.scale.setScalar(r)
    muestra.updateMatrix();granos.setMatrixAt(i,muestra.matrix)
   }
   granos.instanceMatrix.needsUpdate=true
@@ -101,7 +101,7 @@ export function crearGestos({scene,camera,ctrl}){
   t+=dt
   if(t-ultimo>.14)gesto=null
   const acc=gesto?.accion
-  const inclinar=acc==='verterTierra'||acc==='verterAgua'
+  const inclinar=acc==='verterTierra'
   const golpe=acc==='armar'||acc==='extraer'||acc==='trasplantar'
   const rebote=limite(1-(t-ultimoGolpe)/.28)
   const objetivo=inclinar?1:Math.max(rebote,golpe?Math.sin(gesto.u*Math.PI):0)
@@ -109,8 +109,9 @@ export function crearGestos({scene,camera,ctrl}){
   const agarre=ctrl.arms.grip
   if(ctrl.moving&&!ctrl.turning){
    const id=ctrl.moving.id
+   agarre.rotation.y=0
    agarre.rotation.x=(id==='saco'?-.78:id==='martillo'?-.62:-.12)*inclinacion
-   agarre.rotation.z=(id==='saco'?.64:id==='regadera'||id==='balde'?.59:.35)*inclinacion
+   agarre.rotation.z=(id==='saco'?.64:.35)*inclinacion
   }else agarre.rotation.set(0,0,0)
   if(!gesto)g.visible=false
   else mostrar()

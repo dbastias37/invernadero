@@ -164,23 +164,24 @@ export function handsLayer(){
   h.brazo.scale.y=brazo
   return h
  })
- const desde=v(),direccion=v(),polo=v(),antebrazo=v()
+ const desde=v(),direccion=v(),polo=v(),antebrazo=v(),inversaAgarre=new T.Quaternion()
  function mangas(){
+  inversaAgarre.copy(grip.quaternion).invert()
   // Una sola corrección para la pieza y las dos manos. También limita la
   // distancia al alejar con la rueda o al levantar un recipiente ancho.
   for(const h of hands){
    if(!h.root.visible)continue
-   desde.addVectors(h.muneca,grip.position)
+   desde.copy(h.muneca).applyQuaternion(grip.quaternion).add(grip.position)
    const x=h.hombro.x-desde.x,y=h.hombro.y-desde.y
    const fondo=Math.sqrt(Math.max(0,alcanceMax**2-x*x-y*y))
-   grip.position.z=Math.max(grip.position.z,h.hombro.z-h.muneca.z-fondo)
+   grip.position.z+=Math.max(0,h.hombro.z-desde.z-fondo)
   }
   for(const h of hands){
    h.brazo.visible=h.root.visible
    if(!h.root.visible)continue
    // Intersección de dos esferas de radio fijo. El codo flexiona hacia
    // abajo y fuera del torso. Los dedos conservan su anclaje en la pieza.
-   desde.addVectors(h.muneca,grip.position)
+   desde.copy(h.muneca).applyQuaternion(grip.quaternion).add(grip.position)
    direccion.subVectors(h.hombro,desde)
    const d=direccion.length()
    direccion.multiplyScalar(1/d)
@@ -190,7 +191,7 @@ export function handsLayer(){
    const radio=Math.sqrt(Math.max(0,largo*largo-avance*avance))
    antebrazo.copy(direccion).multiplyScalar(avance).addScaledVector(polo,radio)
    desde.add(antebrazo)
-   antebrazo.applyQuaternion(h.inversa)
+   antebrazo.applyQuaternion(inversaAgarre).applyQuaternion(h.inversa)
    antebrazo.x*=h.lado
    antebrazo.toArray(h.pose.arm)
    h.update(h.pose)
@@ -295,7 +296,7 @@ export function handsLayer(){
   mangas()
   eye.setViewOffset(aspect,1,0,(!study&&o.type==='cosechera'?-.185-.248*mirarAbajo:0)-.24*(1-1/margen)-.068*copa*(study?0:1-T.MathUtils.smoothstep(-pitch,.18,.68)),aspect,1)
  }
- return {scene,eye,grip,spin,update,hands,reset(){last=null}}
+ return {scene,eye,grip,spin,update,hands,mangas,reset(){last=null;grip.rotation.set(0,0,0)}}
 }
 
 // Poses compartidas por el recorrido y el estudio de animación.

@@ -5,6 +5,13 @@ export const sector=k=>typeof k==='string'&&(/^sector-[0-5]$/.test(k)||!!detecta
 export const alveolo=k=>typeof k==='string'&&k.startsWith('celda-')
 export const capacidad=k=>sector(k)?40000:alveolo(k)?100:k==='patio'?35000:(porId.get(k)?.ml??1000)
 export const depositos={regadera:4000,balde:10000,spray:1000}
+// La altura de la columna determina la velocidad de salida. La bomba
+// manual del atomizador conserva más caudal con el depósito casi vacío.
+export function presion(id,ml){
+ if(!(ml>0)||!Object.hasOwn(depositos,id))return 0
+ const minimo=id==='spray'?.55:.18
+ return minimo+(1-minimo)*Math.sqrt(Math.min(1,ml/depositos[id]))
+}
 export const pasosMarco=['Trazar la base','Asegurar las esquinas','Fijar la primera hilera','Encajar la segunda hilera','Tender la malla de drenaje','Separar los sectores']
 export function nuevoMedio(){
  return {suelos:{},apertura:false,kit:0,mezcla:0,agua:{regadera:0,spray:1000,balde:0}}

@@ -85,7 +85,7 @@ export class Malla {
 export function limpiar(g){
  const recursos=new Set()
  g.traverse(o=>{
-  if(!o.isMesh||o.userData.compartido)return
+  if(!(o.isMesh||o.isPoints)||o.userData.compartido)return
   recursos.add(o.geometry)
   for(let m of [].concat(o.material)){
    if(m.map&&!m.map.userData.compartido)recursos.add(m.map)

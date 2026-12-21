@@ -293,6 +293,7 @@ function start(){
   if(__TEST__&&window.lab?.paused)renderer.shadowMap.needsUpdate=true
   if(!mundo.enModal)ctrl.update()
   if(mundo.activo&&!ocupado)mundo.paso(delta)
+  else if(!mundo.activo)mundo.huerto.aguaLibre(delta)
   const frente=lluvia.paso(pasoLibre()?null:estado,delta)
   jardin.paso(delta,clock.hour,frente,prefs.quieto)
   light(clock.hour,camera,frente);renderer.render(scene,camera)

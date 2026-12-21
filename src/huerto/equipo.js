@@ -5,7 +5,7 @@ import {papel20} from '../qx/poses20.js'
 import {limpiar,v} from '../estudio/malla.js'
 import {miniatura} from '../vivero/escena.js'
 import {porClave} from '../vivero/catalogo.js'
-import {pasosMarco,depositos} from './medio.js'
+import {pasosMarco} from './medio.js'
 
 const cajita=(g,color,x,y,z,w,h,d)=>{
  const o=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color}))
@@ -85,21 +85,6 @@ export function prepararSaco(o){
  const saco=sacoFlexible(copia.grupo,{ancho:o.w,alto:o.h,fondo:o.d,animado:true,
   marca:'Miga de Monte',titulo:'Sustrato',cantidad:'10 L',detalle:'Mezcla para almácigos'})
  return {...copia,boca:saco.boca}
-}
-export function prepararAgua(objects){
- const niveles=['regadera','balde'].map(id=>{
-  const o=objects.get(id)
-  const r=id==='regadera'?.093:.125
-  const lamina=new T.Mesh(new T.CylinderGeometry(r,r,.006,24),new T.MeshStandardMaterial({color:0x51bdd3,transparent:true,opacity:.78,roughness:.18}))
-  lamina.raycast=()=>{}
-  return {lamina,id,o}
- })
- return {iniciar(){for(const {o,lamina} of niveles)o.node.add(lamina)},
-  pintar(m){for(const {id,lamina} of niveles){
-   lamina.visible=m.agua[id]>0
-   lamina.position.y=.016+(id==='regadera'?.17:.223)*m.agua[id]/depositos[id]
-  }},
-  salir(){for(const {lamina} of niveles)lamina.removeFromParent()}}
 }
 export function tarjetero(repisa){
  const caja=new T.Group(),ancho=.165

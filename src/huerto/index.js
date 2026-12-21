@@ -1,3 +1,4 @@
+import {crearAgua} from '../agua/riego.js'
 import {validar} from '../aereas/motor.js'
 import {cuenco,asociado,impedimento,roseta,nombrePareja,humedad as humedadComun} from '../bancales/rosetas.js'
 import {prepararTurba,turbaVacia} from './discos.js'
@@ -5,9 +6,9 @@ import {clave,porId} from '../bancales/catalogo.js'
 import * as T from 'three'
 import {porClave,etapa} from '../vivero/catalogo.js'
 import {limpiar} from '../estudio/malla.js'
-import {apto,alveolo,sector,capacidad,depositos,nuevoMedio,lleno,listo,litros,pasosMarco} from './medio.js'
+import {apto,alveolo,sector,capacidad,depositos,presion,nuevoMedio,lleno,listo,litros,pasosMarco} from './medio.js'
 import {tierraVacia} from './terreno.js'
-import {construirCajon,prepararSaco,prepararAgua,tarjetero,semillaEnMano} from './equipo.js'
+import {construirCajon,prepararSaco,tarjetero,semillaEnMano} from './equipo.js'
 import {crearGestos} from './gestos.js'
 
 const v=(...a)=>new T.Vector3(...a)
@@ -44,7 +45,7 @@ export function crearHuerto(ctx){
  const {espacios}=vivero.lugares
  const cajon=objects.get('cajon-01'),bandeja=objects.get('almaciguero'),bolsa=objects.get('saco')
  const perfil=nuevoMedio(),piezas=construirCajon(cajon),saco=prepararSaco(bolsa)
- const sobres=tarjetero(objects.get('repisa-fondo')),efecto=crearGestos(ctx),agua=prepararAgua(objects)
+ const sobres=tarjetero(objects.get('repisa-fondo')),efecto=crearGestos(ctx),agua=crearAgua(ctx)
  const mezcla=new Map(),s=()=>ctx.juego.leer().vivero,medio=()=>s().medio??perfil
  const turba=prepararTurba(objects.get('repisa-fondo'))
  const quedanDiscos=()=>Math.max(0,(ctx.datos.compras.discos||0)*12-(medio().discosUsados||0))
@@ -88,7 +89,6 @@ export function crearHuerto(ctx){
    piezas.etapa(m.kit)
    piezas.presentar(gesto?.id==='armar-marco'&&!gesto.terminado?gesto.fraccion:0,señal)
   }
-  agua.pintar(m)
   if(!gesto?.id.startsWith('abrirSaco'))saco.boca(+m.apertura)
   sobres.actualizar(s())
   for(const k of mezcla.keys())if(!m.suelos[k])retirar(k)
@@ -107,13 +107,13 @@ export function crearHuerto(ctx){
   activo=true
   for(let n=0;n<6;n++)espacios.set('sector-'+n,{o:cajon,y:.266,x:(n%3-1)*.37,z:(Math.floor(n/3)-.5)*.357,r:.176,n:n+1})
   vivero.mundo.sincronizar(s())
-  piezas.iniciar();saco.activar();agua.iniciar();sobres.iniciar();refrescar()
+  piezas.iniciar();saco.activar();agua.paso(medio(),0);sobres.iniciar();refrescar()
  }
  function salir(){
   activo=false;gesto=null;soltarPan()
   turba.ver(0)
   if(ctx.util===claveSobre||ctx.util===claveTurba)ctx.equipar(null)
-  sobres.salir();agua.salir();efecto.parar()
+  sobres.salir();agua.parar();efecto.parar()
   saco.reponer();piezas.salir()
   for(const k of mezcla.keys())retirar(k)
   vivero.mundo.sincronizar({plantas:{}})
@@ -125,6 +125,7 @@ export function crearHuerto(ctx){
   if(gesto&&!gesto.terminado&&señal-gestoT>.45)gesto=null
   refrescar()
   efecto.paso(dt)
+  agua.paso(medio(),dt)
   sobres.inclinar(gesto?.id.startsWith('plantar-')?gesto.fraccion:0)
  }
  function ejecutar(orden,avisarExito=true){
@@ -136,28 +137,38 @@ export function crearHuerto(ctx){
  }
  // Un golpe, un arrastre o un flujo. Los flujos contabilizan cada fracción
  // depositada, de modo que cambiar de blanco no abona el resto de la dosis.
- function herramienta(accion,blanco,rotulo,segundos,fin,confirmar,{arrastre=0,eje=null,flujo=0,nivel=0,origen=null,prioridad=66}={}){
+ function herramienta(accion,blanco,rotulo,segundos,fin,confirmar,{arrastre=0,eje=null,flujo=0,nivel=0,potencia=1,ancho=.07,prioridad=66}={}){
   const id=accion+'-'+blanco
   const progreso=flujo?nivel:gesto?.id===id?gesto.fraccion:0
-  function soltar(){if(gesto?.id===id)gesto=null}
+  const recarga=accion==='llenarAgua',esAgua=recarga||accion==='verterAgua'
+  function soltar(){
+   if(gesto?.id===id)gesto=null
+   if(esAgua)agua.cortar()
+  }
   function usarGesto({dt,dx=0,dy=0,inicio}){
-   if(!gesto||gesto.id!==id||inicio)gesto={id,fraccion:0,tiempo:0,dist:0,vertido:0}
+   if(!gesto||gesto.id!==id||inicio)gesto={id,fraccion:0,tiempo:0,dist:0,vertido:0,pendiente:0}
    const a=gesto
    gestoT=señal
    if(a.terminado)return
+   const anterior=a.tiempo
    a.tiempo+=Math.min(.18,dt)
    // En un arrastre manda el recorrido, no los fotogramas. Incluso un
    // movimiento completo entre dos frames llega por el evento de mouseup.
    a.dist+=eje==='horizontal'?Math.abs(dx):eje==='golpe'?Math.max(0,dy):Math.hypot(dx,dy)
    a.fraccion=limitar(arrastre?a.dist/arrastre:a.tiempo/segundos)
-   efecto.animar(accion,fin,a.fraccion,origen)
+   if(esAgua)agua.emitir(accion,a.tiempo,fin,potencia,ancho)
+   else efecto.animar(accion,fin,a.fraccion)
    if(accion==='abrirSaco')saco.boca(a.fraccion)
    if(flujo){
-    const ml=Math.floor(flujo*Math.max(0,a.tiempo-.085))-a.vertido
+    // Integrar solo este intervalo: el caudal cambia al bajar el nivel.
+    const desde=recarga?.346:.085
+    a.pendiente+=flujo*Math.max(0,a.tiempo-Math.max(desde,anterior))
+    const ml=Math.floor(a.pendiente)
     if(ml<Math.min(4,flujo*.052))return
+    a.pendiente-=ml
     if(a.vertido===0)sonido(accion==='verterTierra'?'hoja':'agua')
     a.vertido+=ml
-    if(!confirmar(ml))a.terminado=true
+    if(!confirmar(ml)){a.terminado=true;if(esAgua)agua.cortar()}
    }else if(a.fraccion>=1){
     a.terminado=true
     sonido(accion==='armar'?'pasos':'hoja')
@@ -246,10 +257,14 @@ export function crearHuerto(ctx){
   const humedad=p?.agua??m.suelos[k]?.agua
   if(humedad==null)return texto('Agrega sustrato antes de regar',66)
   if(humedad>=limite)return texto('Ya está húmeda · Quedan '+litros(agua),66)
-  const caudal=capacidad(k)>=6000?830:alveolo(k)?51:233
+  const potencia=presion(mano,agua),r=espacios.get(k).r
+  const ancho=mano==='spray'?Math.min(.24,Math.max(.086,r*1.68)):Math.min(.125,r*.81)
+  const caudal=(capacidad(k)>=6000?830:alveolo(k)?51:233)*potencia
+  if(!p&&mezcla.has(k))pto.y=mezcla.get(k).raiz.getWorldPosition(v()).y+.003
+  if(mano==='spray'&&p&&ctx.hit().hit)pto.copy(ctx.hit().hit.point)
   return herramienta('verterAgua',k,'Mantén clic · Regar · '+Math.round(humedad)+' % · Quedan '+litros(agua),1,pto,
    ml=>ejecutar({tipo:'verterAgua',lugar:k,id:p?.id,ml,herramienta:mano},false),
-   {flujo:caudal*(mano==='spray'?.66:1),nivel:humedad/limite})
+   {flujo:caudal*(mano==='spray'?.66:1),potencia,ancho,nivel:humedad/limite})
  }
  function pala(k,p,pto){
   if(pan){
@@ -330,8 +345,8 @@ export function crearHuerto(ctx){
    const volumen=m.agua[mano],tope=depositos[mano]
    if(volumen>=tope)return texto('Lleno · '+litros(tope),66)
    return herramienta('llenarAgua',mano,'Mantén clic · Recargar '+litros(volumen)+' / '+litros(tope),1,
-    o.node.localToWorld(v(0,.782,-.035)),ml=>ejecutar({tipo:'llenarAgua',ml,herramienta:mano},false),
-    {flujo:2600,nivel:volumen/tope,origen:o.node.localToWorld(v(0,1.159,-.035))})
+    o.node.localToWorld(v(0,1.1565,-.035)),ml=>ejecutar({tipo:'llenarAgua',ml,herramienta:mano},false),
+    {flujo:mano==='spray'?940:2600,nivel:volumen/tope})
   }
   const k=zona(h)
   if(!k){
@@ -432,6 +447,6 @@ export function crearHuerto(ctx){
   return sobresDisponibles
  }
  return {implementos,get sobreEnMano(){return sobres.elegido},get llevaCepellon(){return !!pan},
-  iniciar,salir,paso,foco,zona,ejemplar,efecto,animar:efecto.animar,objetivo,pausa(on){if(on){gesto=null;efecto.parar()}},
+  aguaLibre(dt){agua.paso(perfil,dt)},iniciar,salir,paso,foco,zona,ejemplar,efecto,animar:efecto.animar,objetivo,pausa(on){if(on){gesto=null;efecto.parar();agua.parar()}},
   rueda(dy){return activo&&!ctrl.moving&&!ctx.util&&sobres.detectar(ctx.ray,ctx.hit().hit)&&sobres.rueda(dy)}}
 }

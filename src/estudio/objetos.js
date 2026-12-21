@@ -1,3 +1,4 @@
+import {liquido} from '../agua/volumen.js'
 import {modelo as objetoDetallado} from './objetos/modelos.js'
 import {sacoFlexible} from '../sacos.js'
 function restaurar(g,o,f){
@@ -89,9 +90,15 @@ function expansion(g,o){
 const kits={'kit.limpieza':['limpieza.escoba','limpieza.pano','limpieza.plumilla','aspersor.limpieza','limpieza.recogedor'],'kit.pintura':['pintura.cal.mate','pintura.botella.mate'],'kit.rodillo':['pintura.rodillo','pintura.bandeja','pintura.brocha']}
 export async function objeto(g,o,f){
  let s=o.sku,[w,h,d]=o.medidas
+ if(s==='aspersor.limpieza'||s==='aspersor.tratamiento'){
+  await reutilizar(g,'spray')
+  liquido(g,'spray',f.llenado01??.74,s.endsWith('limpieza')?0x7cc5df:0xe9b766)
+  imprimir(g,o,.076,.054,-.056,.032,true)
+  return
+ }
  if(o.t1){
   await reutilizar(g,o.t1)
-  if(o.t1==='regadera'&&f.llenado01>0)cil(g,azul,0,.018+.166*f.llenado01,0,.093,.004)
+  if(['regadera','spray','balde'].includes(o.t1))liquido(g,o.t1,f.llenado01??(o.t1==='spray'?.73:0))
   return
  }
  if(kits[s]){
@@ -129,6 +136,7 @@ export async function objeto(g,o,f){
    aro(g,hierro,.049,.011,0,.032,.0015)
    arco(g,papel,[[.027,.014,-.008],[.033,.014,-.017],[.044,.014,-.023]],.0013,9)
   }else if(s==='regadera.fina.1000ml'){
+   if(f.llenado01)liquido(g,'fina',f.llenado01)
    torno(g,verde,[[0,0],[.057,0],[.062,.13],[.051,.148],[.044,.148],[.058,.13],[.054,.006],[0,.006]])
    arco(g,laton,[[.048,.031,0],[.118,.105,0],[.173,.157,0],[.195,.162,0]],.007)
    arco(g,verde,[[-.043,.042,0],[-.104,.091,0],[-.084,.198,0],[.042,.145,0]],.009)

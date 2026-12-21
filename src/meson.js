@@ -75,10 +75,17 @@ export function instalarMeson(renderer,ctrl,objects){
   const sku={pala:'herramienta.pala',regadera:'regadera.4000ml',aspersor:'aspersor.agua.1000ml'}[o.type]
   if(!pieza||pieza.userData.sku!==sku)return
   const {node}=o,padre=node.parent,pos=node.position.clone(),rot=node.quaternion.clone()
-  const original=pieza.children.find(n=>n.isGroup)
+  const nivel=pieza.getObjectByName('Líquido · '+o.id)
+  const original=(nivel?.parent||pieza).children.find(n=>n.isGroup&&n!==nivel)
   if(!original)return
+  // La silueta viene de la mano. El mesón mantiene su propio nivel
+  // para ensayar sin consumir el agua ni modificar la campaña.
+  const liquido=node.getObjectByName('Líquido · '+o.id)
+  const visible=liquido?.visible
+  if(liquido)liquido.visible=false
+  if(o.trigger)modelo.datos.gatillo=o.trigger
   original.visible=false;pieza.add(node);node.position.set(0,0,0);node.quaternion.identity()
-  soltar=()=>{padre.add(node);node.position.copy(pos);node.quaternion.copy(rot);original.visible=true}
+  soltar=()=>{if(liquido)liquido.visible=visible;if(o.trigger)o.trigger.rotation.z=.31;padre.add(node);node.position.copy(pos);node.quaternion.copy(rot);original.visible=true}
  }
  async function elegir(id,auto=false){
   const ticket=++serial

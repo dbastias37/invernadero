@@ -35,7 +35,7 @@ export function crearTurno(base){
  const sol=new T.DirectionalLight(0xfff3de,2)
  sol.position.set(-1,3,2);mano.add(sol,new T.HemisphereLight(0xfff8ee,0x987766,1.82))
  const datos=datosIniciales()
- const ctx={...base,T,ray,datos,mirar,guardar,equipar,comprar,modal,viveroAccion,
+ const ctx={...base,T,ray,datos,ojo,mirar,guardar,equipar,comprar,modal,viveroAccion,
   get util(){return util},get enModal(){return enModal},
   hitos:()=>juego.leer().hitos,destino:juego.destino,
   hit:()=>hitActual??=ctrl.pick()}

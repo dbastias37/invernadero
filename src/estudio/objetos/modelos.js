@@ -1,6 +1,7 @@
 // Invernadero · piezas métricas, en el eje y origen de su objeto jugable.
 // El modelado se expresa en milímetros. Las mallas terminadas quedan en metros.
 import * as T from 'three'
+import {cristal} from '../../agua/volumen.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 const PI=Math.PI,H=PI/2,TAU=2*PI
@@ -95,7 +96,7 @@ function unir(g){
  const inv=g.matrixWorld.clone().invert(),lotes=new Map()
  function recoger(o){
   if(o!==g&&o.userData.articulacion)return
-  if(o.isMesh){
+  if(o.isMesh&&!o.material.transparent){
    const m=o.material,k=[m.map?.uuid,m.roughness,m.metalness,m.side,m.emissive.getHex(),m.emissiveIntensity].join('/')
    if(!lotes.has(k))lotes.set(k,[])
    lotes.get(k).push(o)
@@ -370,10 +371,12 @@ function rodillo(g,{color='#a8c8a3'}){
  return {partes:[rodar],accion(t){rodar.rotation.x=PI*1.6*t}}
 }
 function aspersor(g){
- torno(g,crema,[[0,0],[44,0],[51,2],[54,9],[55,22],[55,79],[54,90],[49,99],[38,107],[24,114],[18,123],[18,196],[22,200],[22,220],[0,220]],56)
- for(let i=0;i<32;i++){
-  const a=i*PI/16
-  for(const [y,r,h] of [[15,53,12],[88,53,11]])cil(g,0xeacda0,r*Math.sin(a),y,r*Math.cos(a),1.8,h,1.8,7)
+ const botella=torno(g,cristal(),[[0,0],[44,0],[51,2],[54,9],[55,22],[55,79],[54,90],[49,99],[38,107],[24,114],[18,123],[18,196],[19,198],[19,201],[15.5,201],[15.5,191]],56)
+ botella.name='PET transparente';botella.castShadow=false;botella.renderOrder=5
+ const estrias=cristal(0xbce7e7)
+ for(const y of [11,15,86,90]){
+  const aro=anillo(g,estrias,0,y,0,y<18?54:54.5,1.1)
+  aro.castShadow=false;aro.renderOrder=6
  }
  for(let i=0;i<6;i++)anillo(g,0xdab685,0,128+11*i,0,18,1.2)
  for(const [y,r] of [[5,52],[23,55],[80,55],[194,19]])anillo(g,oro,0,y,0,r,1.4)
@@ -392,8 +395,12 @@ function aspersor(g){
    }b.restore()
   }
  })
- malla(g,new T.MeshStandardMaterial({map:etiqueta}),new T.CylinderGeometry(55.4,55.4,54,44,1,true,-1.34,2.68),0,51.5)
- for(let i=0;i<7;i++)caja(g,verde,0,29+i*8,-55,i%2?11:22,1.6,1.5)
+ malla(g,new T.MeshStandardMaterial({map:etiqueta}),new T.CylinderGeometry(55.4,55.4,36,44,1,true,-.88,1.76),0,49)
+ for(let i=0;i<9;i++)caja(g,verde,0,24+i*7,-55,i%2?6:13,1,1)
+ const cabeza=articulacion(g,0,0,0,'Cabezal extraíble')
+ g=cabeza
+ tubo(g,0xd6f2e7,[[0,200,0],[0,127,0],[4,67,0],[23,9,0]],2.15,16)
+ cil(g,verde,23,9,0,3.2,6)
  cil(g,verde,0,210,0,25,22);anillo(g,oro,0,199,0,24,2)
  for(let i=0;i<32;i++)cil(g,menta,25*Math.sin(i*PI/16),210,25*Math.cos(i*PI/16),1.4,16,1.4,6)
  perfil(g,esmalte,[[-57,225],[-49,238],[-25,253],[8,255],[59,250],[60,225],[24,220],[-22,220],[-38,215]],43,4)
@@ -410,7 +417,7 @@ function aspersor(g){
  perfil(gatillo,rojo,[[-7,4],[6,4],[6,-16],[3,-32],[7,-52],[9,-59],[0,-60],[-8,-49],[-10,-34],[-7,-13]],19,2)
  for(let i=0;i<4;i++)caja(gatillo,0xf59656,4,-19-i*6,0,3,2,17,.9)
  disco(g,oro,44,220,0,5,41);gatillo.rotation.z=.31
- return {partes:[gatillo],gatillo,accion(t){gatillo.rotation.z=.31-.49*t}}
+ return {partes:[gatillo,cabeza],gatillo,cabeza,accion(t){gatillo.rotation.z=.31-.49*t}}
 }
 const crear={registro,llave,escoba,plumilla,rodillo,aspersor}
 export function modelo(id,opciones={}){

@@ -9,10 +9,10 @@ export function precipitacion(scene,objects,clock){
  const semilla=String(Math.random())
  const raiz=group(scene),fuga=group(raiz)
  fuga.name='Gotera temporal'
- const reflejo=new T.MeshBasicMaterial({color:0xcbf4ff,transparent:true,depthWrite:false})
+ const reflejo=new T.MeshPhongMaterial({color:0xb2e2f2,specular:0xffffff,shininess:95,transparent:true,depthWrite:false})
  const halo=ring(fuga,reflejo,0,.006,0,.16,.006)
- const gota=ball(fuga,reflejo,0,0,0,.012,.035,.012)
- const agua=new T.MeshPhongMaterial({color:0x41747b,specular:0xc7f1f7,shininess:68,transparent:true,depthWrite:false})
+ const gota=ball(fuga,reflejo,0,0,0,.006,.014,.006)
+ const agua=new T.MeshPhongMaterial({color:0x83c7d6,specular:0xc7f1f7,shininess:68,transparent:true,depthWrite:false})
  const charco=ball(fuga,agua,0,.002,0,.24,.003,.18,22)
  const n=1050,p=new Float32Array(6*n),datos=[]
  for(let j=0;j<n;j++){
@@ -77,10 +77,10 @@ export function precipitacion(scene,objects,clock){
    const caida=Math.max(0,u-espera)/(1-espera)
    gota.visible=halo.visible=c.gotea
    gota.position.y=alto*(1-caida*caida)
-   gota.scale.y=.013+.023*caida
+   gota.scale.y=.008+.014*caida
    halo.scale.setScalar(.06+u)
    reflejo.opacity=(.88-u*.52)*ancho
-   agua.opacity=.65*ancho;charco.scale.set(.24*ancho,.003,.18*ancho)
+   agua.opacity=.44*ancho;charco.scale.set(.24*ancho,.003,.18*ancho)
   }
   return c
  }
