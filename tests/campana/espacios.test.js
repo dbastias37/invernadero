@@ -93,3 +93,20 @@ test('Sin almacenamiento, cada partida temporal se conserva hasta cerrar la pest
  assert.ok(j.abrir(2,id).ok)
  assert.equal(j.persistente,false)
 })
+test('Podar en la práctica y salir conserva los cuatro guardados y permite practicar la feria',()=>{
+ const a=memoria(),j=sesiones(a)
+ for(const n of espacios){
+  assert.ok(nueva(j,n,'Tienda '+n).ok)
+  j.cerrar()
+ }
+ const antes=new Map(a.datos)
+ const e=j.practicar('aereas'),p=e.vivero.plantas['aerea-1-0']
+ assert.equal(e.id,'ensayo-aereas')
+ assert.equal(j.espacio,null)
+ assert.ok(j.accion('vivero',{orden:{tipo:'podar',lugar:p.lugar,id:p.id,rama:0,nudo:5}}).ok)
+ j.cerrar()
+ assert.equal(j.practicar('feria').id,'ensayo-feria')
+ j.cerrar()
+ assert.deepEqual(a.datos,antes)
+ assert.equal(j.listar().filter(x=>x.ocupado).length,4)
+})

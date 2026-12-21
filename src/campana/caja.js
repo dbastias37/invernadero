@@ -1,3 +1,4 @@
+import {hueco,decodificar,macetas} from '../aereas/catalogo.js'
 // Reglas aplicadas tanto por la caja atendida como por la vecina.
 import {asiento,exigir,idNuevo,local} from '../logistica/base.js'
 import {operar} from '../vivero/motor.js'
@@ -59,6 +60,9 @@ export function anotar(l,v,actualizar=false){
 export function liquidar(ctx,s,lote,total,cliente){
  const {e}=ctx,l=e.logistica,tienda=local(e)
  const id=idNuevo(l,'venta'),productos=[]
+ const especial=lote.find(p=>hueco(e.vivero,p.lugar))
+ const h=especial&&hueco(e.vivero,especial.lugar)
+ const aerea=h&&{sku:h.f.sku,i:h.i,p:structuredClone(especial)}
  let resto=total
  for(const [i,p] of lote.entries()){
   // El motor libera el recipiente y su tierra sólo al confirmar el cobro.
@@ -71,7 +75,8 @@ export function liquidar(ctx,s,lote,total,cliente){
   const integrantes=p.acompanante?[p,p.acompanante]:[p]
   // Solo una maceta sale en la composición. La referencia por planta
   // ya incluye una de mil pesos. Las líneas de diseño sustituyen esa base.
-  const costoCLP=costoPresentacion(p)
+  const costoCLP=costoPresentacion(p)+(p===especial?
+   Math.round(decodificar(aerea.sku).precio/h.f.vasos.length)+(decodificar(aerea.sku).u===1?macetas[h.i].precio:0)-1000:0)
   productos.push({id:'vivero-'+p.id,sku:'planta.'+porClave.get(p.clave).id,lote:null,precioCLP,costoCLP,
    ...(p.acompanante?{ejemplares:integrantes.map(({id,clave,variante})=>({id,clave,variante}))}:{}),
    margenCLP:precioCLP,cantidad:1,unidad:'u',variante:p.variante,exposicionSeg:0})
@@ -89,7 +94,7 @@ export function liquidar(ctx,s,lote,total,cliente){
  tienda.hitos.primera_venta=true
  const dia=e.campana.dia-1
  tienda.margenes[dia]=(tienda.margenes[dia]||0)+total
- s.entrega={...firma(lote[0]),semillaVisual:lote[0].semillaVisual,variante:lote[0].variante,cliente,
+ s.entrega={...(aerea?{aerea}:{}),...firma(lote[0]),semillaVisual:lote[0].semillaVisual,variante:lote[0].variante,cliente,
   especie:porClave.get(lote[0].clave).id,cantidad:lote.length}
  return l.ventas[id]
 }

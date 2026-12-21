@@ -1,3 +1,4 @@
+import {decodificar,recibir} from '../aereas/catalogo.js'
 import {entregarFeria} from '../feria/motor.js'
 import {maxCajas} from '../feria/catalogo.js'
 import {exigir,asiento,disponible} from '../logistica/base.js'
@@ -16,10 +17,10 @@ export function encargar(ctx,{lineas,revision},vista){
  exigir(a.fisica&&m?.compras&&revision===e.revision&&Array.isArray(lineas)&&lineas.length>0&&lineas.length<=8,'PEDIDO','Revisa la cesta y vuelve a confirmar.')
  const extras=listado(vista),opciones=[...base,...extras],elegidos=new Set()
  const pedido=lineas.map(({id,precio,clave,variante})=>{
-  let p=clave?semillas(vista,clave,{[clave]:variante}).find(q=>q.id===id):opciones.find(q=>q.id===id)
+  let p=id?.startsWith('aerea.')?decodificar(id):clave?semillas(vista,clave,{[clave]:variante}).find(q=>q.id===id):opciones.find(q=>q.id===id)
   if(id==='kit'&&e.vivero.medio?.martillo)p={...p,precio:p.precio-8990}
   exigir(p&&p.precio===precio&&Number.isSafeInteger(precio)&&precio>0&&!p.bloqueada&&seVende(p,m.compras),'PRECIO',p?.razon||'Revisa la disponibilidad y el precio de cada artículo.')
-  if(!clave&&id!=='discos'&&id!=='tierra'&&!id.startsWith('cosechera.')){
+  if(!clave&&!id.startsWith('aerea.')&&id!=='discos'&&id!=='tierra'&&!id.startsWith('cosechera.')){
    exigir(!elegidos.has(id)&&!pendiente(vista,id),'DUPLICADO','Ya hay un pedido para '+p.nombre+'.')
    if(id.startsWith('techo.'))exigir(![...elegidos].some(k=>k.startsWith('techo.')&&k.split('.').at(-1)===id.split('.').at(-1)),'TECHO','Elige un vidrio por tramo.')
    elegidos.add(id)
@@ -62,7 +63,8 @@ export function encargar(ctx,{lineas,revision},vista){
 }
 function colocar(e,p){
  const {id,clave,numero}=p,a=e.campana,m=a.mundo,c=m.compras,s=e.vivero
- if(/^(feria|cosechera)\./.test(id))entregarFeria(e,id)
+ if(id.startsWith('aerea.'))recibir(s,decodificar(id))
+ else if(/^(feria|cosechera)\./.test(id))entregarFeria(e,id)
  else if(clave){
   const f=porClave.get(clave)
   s.lotes[id]=(s.lotes[id]||0)+f.unidades

@@ -84,9 +84,16 @@ export function figura(id){
   ritmo+=(Math.min(1,distancia/Math.max(.00001,dt*1.02))-ritmo)*(1-Math.exp(-dt*14))
   const saluda=espera>=0&&espera<1.72&&!lleva
   const habla=espera<0||lleva?0:Math.max(0,Math.min(1,Math.sin(espera*1.78)*2.8+.4))
-  modelo.pose({time:t+id*.71,cycle:fase,walk:ritmo,look:mirada,own:lleva,pitch:-.23*lleva,talk:habla,
+  const entrega=carga.children.find(o=>o.name==='Planta y bolsa de trenzado')
+  modelo.pose({time:t+id*.71,cycle:fase,walk:ritmo,look:mirada,own:lleva,dosBultos:!!entrega,pitch:-.23*lleva,talk:habla,
     mood:[lleva?.63:habla*.28,0,0],
     emote:saluda?{kind:'saludo',t:espera,w:Math.sin(Math.PI*espera/1.72)**2}:null})
+  if(entrega){
+   const [maceta,bolsa]=entrega.children
+   maceta.position.copy(modelo.apoyo.position)
+   bolsa.quaternion.copy(modelo.asa.quaternion)
+   bolsa.position.set(0,0,.036).applyQuaternion(bolsa.quaternion).add(modelo.asa.position)
+  }
   actualizar()
  }
  animar(0,0,0,0)

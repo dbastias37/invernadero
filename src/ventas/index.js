@@ -29,7 +29,7 @@ export function crearVentas(ctx){
  const nombreMaceta=p=>p.acompanante?.clave?nombrePareja(p):fichaMercado(p.clave).nombre
  const plantas=()=>Object.values(leer().vivero.plantas)
  const senalada=()=>leer().vivero.plantas[ctrl.moving?.id||ctrl.hover]
- const enMostrador=p=>soporte(objects.get(p.lugar))?.id==='mostrador'
+ const enMostrador=p=>ctx.aereas?.depositada(p.lugar)||soporte(objects.get(p.lugar))?.id==='mostrador'
  const expuestas=()=>plantas().filter(p=>apta(p)&&p.precio&&mostrada(objects.get(p.lugar)))
  const ids=()=>expuestas().map(p=>p.id)
  const mercado=()=>leer().mercado
@@ -92,12 +92,13 @@ export function crearVentas(ctx){
   if(!etiqueta)return
   etiqueta.progreso=Math.min(1,etiqueta.progreso+Math.hypot(g.dx,g.dy)/88)
   if(etiqueta.progreso<1)return
+  const etiquetaAtada=etiqueta.lugar
   const r=orden('etiquetar',{id:etiqueta.id,lugar:etiqueta.lugar,precio:etiqueta.valor,angulo:etiqueta.angulo})
   etiqueta=null
   if(r.ok){
    tags.actualizar(leer().vivero)
    sonido('hoja')
-   avisar(r.mensaje+' · Lleva la maceta a una vitrina, repisa o isla de la tienda.')
+   avisar(r.mensaje+(objects.get(etiquetaAtada)?.aerea?' · Cuélgala en el salón para exhibirla.':' · Lleva la maceta a una vitrina, repisa o isla de la tienda.'))
   }
  }
  function buscar(q,senalar=true){

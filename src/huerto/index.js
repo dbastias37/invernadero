@@ -1,3 +1,4 @@
+import {validar} from '../aereas/motor.js'
 import {cuenco,asociado,impedimento,roseta,nombrePareja,humedad as humedadComun} from '../bancales/rosetas.js'
 import {prepararTurba,turbaVacia} from './discos.js'
 import {clave,porId} from '../bancales/catalogo.js'
@@ -226,6 +227,8 @@ export function crearHuerto(ctx){
   const c=sobres.elegido
   if(!c)return null
   const [clave,i]=c.split('-'),e=porClave.get(clave)
+  const aviso=validar(s(),k,clave)
+  if(aviso)return texto(aviso,88)
   if(alveolo(k)&&!e.sobre)return texto(e.inicio+' · Usa una maceta en vez de la bandeja',66)
   if(e.aerea&&medio().suelos[k])return texto('El clavel de aire necesita un soporte sin tierra',66)
   if(!e.aerea&&!listo(medio(),k))return texto('Prepara el sustrato · Q para guardar el sobre',66)

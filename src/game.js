@@ -191,10 +191,14 @@ function start(){
    }
    retomar();if(id==='practicar')meson.abrir();return
   }
-  if(id==='feria')estado=juego.practicar()
+  if(id==='feria'||id==='aereas')estado=juego.practicar(id)
   guia=id==='guiar'
   const libre=['libre','guiar','practicar'].includes(id)
   const entrar=perfil=>transicion(id==='nueva'?'Recogiendo las llaves de '+estado.nombre+'…':null,()=>iniciarMundo(libre,id==='practicar',perfil)).then(()=>{
+   if(id==='aereas'){
+    mundo.aereas.herramientas()[0][3]()
+    avisar('Tijeras en mano · Apunta al potus y pulsa E para podar. Esta práctica no cambia la campaña.')
+   }
    if(id==='feria')avisar('Práctica de la feria · Sigue el pedido de arriba. Tu campaña está guardada aparte.')
    if(!libre&&!juego.persistente)avisar('Este navegador solo conservará la partida durante esta sesión.')
   })
@@ -208,7 +212,7 @@ function start(){
   if(e.vivero.serie!==previo.vivero.serie)mundo.inspeccion.preparar()
   if(e.ventas>previo.ventas&&previo.cliente&&previo.cliente.id!==e.cliente?.id){
    const vendido=e.mercado?.entrega?.cliente===previo.cliente.id?e.mercado.entrega:previo.stock.find(x=>!e.stock.some(y=>y.id===x.id))||previo.pedidos.find(x=>x.id===previo.cliente?.pedido)
-   barrio.venta(vendido?.especie,vendido?.feria||vendido?.semillaVisual!=null?vendido:vendido?.planta||vendido?.id)
+   barrio.venta(vendido?.especie,vendido?.aerea||vendido?.feria||vendido?.semillaVisual!=null?vendido:vendido?.planta||vendido?.id)
    sonido('monedas')
   }else if(e.pedidos.some(p=>p.regada&&!previo.pedidos.find(q=>p.id===q.id)?.regada))sonido('agua')
   else if(e.abierta!==previo.abierta)sonido('puerta')
@@ -275,7 +279,7 @@ function start(){
   }
  }
  document.addEventListener('pointerlockchange',()=>{
-  if(document.pointerLockElement){capturado=true;if(mundo.inspeccion.abierta)document.exitPointerLock();return}
+  if(document.pointerLockElement){capturado=true;if(mundo.inspeccion.abierta||mundo.aereas.poda.abierta)document.exitPointerLock();return}
   if(mundo.rueda.abierta){mundo.rueda.cerrar();capturado=false;return}
   if(capturado&&mundo.activo&&!mundo.enModal&&!personas.abierto&&!pausa&&(ctrl.devuelto||mundo.ctx.util)){
    if(mundo.ctx.util)mundo.ctx.equipar(null)
@@ -321,7 +325,7 @@ function start(){
   if(document.hidden||banco.abierto||pausa&&!menu.previa&&!ocupado){anterior=now;acc=0;hud.visible(false);return}
   if(!due(now,60))return
   const delta=anterior?Math.min(.4,Math.max(0,(now-anterior)/1000)):0;anterior=now
-  if(mundo.inspeccion.dibujar(now)){hud.visible(false);acc=0;return}
+  if(mundo.aereas.poda.dibujar()||mundo.inspeccion.dibujar(now)){hud.visible(false);acc=0;return}
   if(personas.abierto){personas.paso(delta);return}
   if(meson.dibujar(now)){hud.visible(false);acc=0;return}
   tiempo+=delta

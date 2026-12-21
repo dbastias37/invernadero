@@ -93,7 +93,7 @@ function buscarRasgos(s,p,cantidad,lista){
 function visita(s){
   const nivel=etapa(s),lista=disponibles(s),npc=vecinoLibre(s)
   const i=s.numero-s.citas
-  const expuestas=s.fisica?lista.filter(p=>listos(s,p.id,75)>0):[]
+  const expuestas=s.fisica?catalogo.filter(p=>listos(s,p.id,75)>0):[]
   const feria=s.sede==='placita',pasaje=s.sede==='pasaje'
   const p=i===1&&expuestas.length?uno(s,expuestas):!feria&&!pasaje&&s.dia===1&&i===1?catalogo[1]:referencia(s,lista)
   const exacta=i===1||(i!==2&&azar(s)<.46)

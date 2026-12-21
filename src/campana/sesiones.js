@@ -1,3 +1,4 @@
+import {diaDePoda} from '../aereas/practica.js'
 import {crearCampana} from './index.js'
 import {espacios} from './espacios.js'
 import {diaDeFeria} from '../feria/practica.js'
@@ -44,9 +45,9 @@ export function sesiones(almacen){
   if(r.ok)activar(j,n)
   return r
  }
- function practicar(){
+ function practicar(tipo){
   if(actual)throw new Error(salir)
-  let dato=JSON.stringify(diaDeFeria())
+  let dato=JSON.stringify(tipo==='aereas'?diaDePoda():diaDeFeria())
   const j=crearCampana({almacen:{getItem:()=>dato,setItem:(_,v)=>{dato=v}}})
   const r=j.accion('abrir')
   if(!r.ok)throw Error(r.mensaje)

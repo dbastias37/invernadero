@@ -44,7 +44,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   ray.setFromCamera(center,camera);ray.far=3.48
  }
  function pick(rayVista=ray){
-  let pool=[...arch,...all.filter(o=>!o.parent&&activo(o)&&o!==moving?.o).map(o=>o.node)]
+  let pool=[...arch,...(ajustes.colgantes?[ajustes.colgantes]:[]),...all.filter(o=>!o.parent&&activo(o)&&o!==moving?.o).map(o=>o.node)]
   const hit=primero(rayVista.intersectObjects(pool,true))
   // Una tolerancia de 9 mm evita perder la mirada en la junta entre batientes.
   for(let l of leaves){

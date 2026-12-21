@@ -55,11 +55,15 @@ export function cliente(base=0,op={}){
     return {d,ankle,leg:extremidad(root,false,d,b,c),arm:extremidad(root,true,d,b,c),...mano(root,d,op.apariencia?.guantes||c.skin,op.oficio==='operador')}
   });
   const item=group(root,'Maceta en manos');
+  // Referencias locales de la base y del centro de las asas, independientes
+  // de la altura del cliente y de su orientación en el recorrido.
+  const apoyo=group(item,'Apoyo de la maceta',-.259,.012,.012);
+  const asa=group(item,'Centro del asa');
   pack(root);
   root.scale.set(profile.ancho,profile.alto,profile.ancho).multiplyScalar(.957);
 
   const vestir=detalles(root,profile), delantal=faldon(torso,profile);
-  function pose({identidad=root,time=0,cycle=0,walk=1,own=0,talk=0,mood=[0,0,0],look=0,pitch=0,emote=null}={}){
+  function pose({identidad=root,time=0,cycle=0,walk=1,own=0,dosBultos=false,talk=0,mood=[0,0,0],look=0,pitch=0,emote=null}={}){
     const action=!own&&emote;
     const expr=action&&expression(action);
     const t=time*TAU/18,phi=TAU*cycle,weight=(b?.58:.83)*own,hold=own;
@@ -99,7 +103,7 @@ export function cliente(base=0,op={}){
       position.y+=.006*respiracion*sin(t*5+.6)+.006*walk*balanceo*sin(phi*2-1.88);
       position.z-=.011*walk*balanceo*cos(phi*2-.83);
       position.x+=.009*balanceo*sin(phi-.7)*walk;
-      const pop=smooth((w-.48)/.52);
+      const pop=dosBultos?1:smooth((w-.48)/.52);
       g.visible=pop>.005;
       g.position.copy(position);
       g.position.y-=.15*(1-pop);
@@ -109,6 +113,14 @@ export function cliente(base=0,op={}){
       g.updateMatrix()
     }
     cargo(item,J,own);
+    if(dosBultos){
+      // La maceta va nivelada. El otro brazo baja, con el codo flexionado,
+      // y la bolsa oscila alrededor de las asas, con retardo respecto al paso.
+      item.rotation.x=item.rotation.z=0;
+      item.updateMatrix();
+      asa.position.set(.326,-.208+.011*walk*lift,-.221-.053*walk*cos(phi-.36));
+      asa.rotation.x=.15*walk*cos(phi-1.11);
+    }
     const leaves=item.getObjectByName('Hojas');
     if(leaves){leaves.rotation.set(.07*walk*sin(phi*2-.62),.02*sin(t*6),.062*walk*cos(phi)+.025*sin(t*9))}
     for(const {d,ankle,leg,arm,grip,wrist} of sides){
@@ -144,8 +156,12 @@ export function cliente(base=0,op={}){
       natural.lerp(v(sway+d*.327,1.158+.115*surprised+.052*beat,.351),gesture);
       // Las palmas miran al fondo de la maceta de greda. El centro del
       // soporte sigue al tronco mientras los dedos acompañan cada paso.
-      const personal=v(d*.066,-.045,-.068).applyMatrix4(item.matrix);
-      const use=smooth(own/.93),free=1-use;
+      const conBolsa=dosBultos&&d>0;
+      const personal=dosBultos
+        ?(conBolsa?asa.position.clone().add(v(0,.043,-.018)):apoyo.position.clone().add(v(0,-.034,-.054)))
+        :v(d*.066,-.045,-.068);
+      personal.applyMatrix4(item.matrix);
+      const use=smooth(own/(dosBultos?.66:.93)),free=1-use;
       const target=natural.clone().lerp(personal,use);
       const pole=v(d*(.42+hold*.22),-.87,-.88);
       const upper=b?.269:.26,lower=b?.266:.259;
@@ -159,7 +175,12 @@ export function cliente(base=0,op={}){
       wrist.rotation.x+=.073*balanceo*swingZ*free*walk;
       wrist.rotation.z+=d*(.061*walk*sin(phi-.6)+.017*sin(5*t))*balanceo*free;
       if(pose)wrist.quaternion.slerp(pose.q,action.w);
-      grip(free*(1-gesture*.91),use,pose,pose?action.w:0)
+      if(dosBultos&&use){
+        const q=new T.Quaternion().setFromAxisAngle(v(0,0,1),conBolsa?PI/2:1.48);
+        wrist.quaternion.slerp(q.premultiply(item.quaternion),use)
+      }
+      if(conBolsa)grip(free,0,{curl:2.19},use)
+      else grip(free*(1-gesture*.91),use,pose,pose?action.w:0)
     }
     delantal?.coser(phi,walk);
     vestir?.(time,identidad,walk,hold,phi);
@@ -168,5 +189,5 @@ export function cliente(base=0,op={}){
     return root
   }
   pose();
-  return {root,torso,face,item,sides,pose,name,b,profile}
+  return {root,torso,face,item,sides,pose,name,b,profile,apoyo,asa}
 }

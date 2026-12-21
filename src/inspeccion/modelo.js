@@ -1,3 +1,5 @@
+import {follaje} from '../aereas/follaje.js'
+import {ramifica} from '../aereas/ramas.js'
 import * as T from 'three'
 import {tejido} from '../vivero/escena.js'
 import {v,limpiar} from '../estudio/malla.js'
@@ -62,7 +64,8 @@ export function modelo(estado,radio){
  // Las especies muy ramificadas conservan el nivel medio del estudio.
  const lod=p.edad>=2&&(['F007','F008','F009','F013','O001','O021','F030'].includes(e.clave)||e.familia!=null&&![8,12,16].includes(e.familia))?1:0
  const organos=(p.recogida?.unidades||[]).filter(q=>q.extraida&&q.organo).map(q=>({id:q.organo,cosechado:true}))
- const planta=tejido(e,{pose:p.edad,semillaVisual:p.semillaVisual,variante:p.variante||0,
+ const cae=ramifica(p)
+ const planta=cae?follaje(p,estado.radioReal,estado.altura,estado.pared,true,seco).g:tejido(e,{pose:p.edad,semillaVisual:p.semillaVisual,variante:p.variante||0,
   detalle:true,estres:Math.max(seco?.63:0,estres*.006),organos,lod},true)
  const grupo=new T.Group()
  grupo.add(planta)
@@ -78,11 +81,11 @@ export function modelo(estado,radio){
  const tam=limites.getSize(v()),w=Math.max(.00024,tam.x,tam.z,limites.max.y)
  const r=Math.min(radio||.08,Math.max(.0068,w*1.36),Math.max(.0068,Math.max(tam.x,tam.z)*.9))
  const esc=Math.min(1,3.65*r/Math.max(.001,tam.x,tam.z))
- planta.scale.setScalar(esc)
+ planta.scale.setScalar(cae?1:esc)
  if(e.clave==='O101')planta.rotation.y=-Math.PI/2
  planta.updateMatrixWorld(true)
  const caja=new T.Box3().setFromObject(planta,true)
- caja.min.y=Math.max(0,caja.min.y)
+ if(!cae)caja.min.y=Math.max(0,caja.min.y)
  const alto=caja.getSize(v())
  const ancho=Math.max(alto.x,alto.z,alto.y,.00025)
  const material=acabado(0,estado,w)

@@ -5,16 +5,22 @@ import {precioValido} from '../precios/mercado.js'
 
 export function soporte(o){while(o?.parent)o=o.parent;return o}
 export function mostrada(o){
+ if(o?.aerea)return o.salon&&o.slot.visible
  const raiz=soporte(o)
  return !!o?.parent&&raiz.node.visible&&['exhibidor','repisa','vitrina','caja'].includes(raiz.type)&&raiz.node.position.x<8.4
 }
 export function angulo(o,camara){
  const pos=o.node.getWorldPosition(new T.Vector3())
  let giro=0
- for(let p=o;p;p=p.parent)giro+=p.node.rotation.y
+ if(o.aerea)giro=o.slot.parent.rotation.y
+ else for(let p=o;p;p=p.parent)giro+=p.node.rotation.y
  return Math.atan2(camara.position.x-pos.x,camara.position.z-pos.z)-giro
 }
 export function acercarse(o){
+ if(o?.aerea){
+  const p=o.node.getWorldPosition(new T.Vector3()),d=p.z>4.8?-1:1
+  return {lugar:o.id,x:p.x,z:p.z+d*.83,angulo:d>0?Math.PI:0}
+ }
  const m=soporte(o),p=o.node.getWorldPosition(new T.Vector3())
  const centro=m.node.position,a=m.node.rotation.y
  const dx=p.x-centro.x,dz=p.z-centro.z

@@ -80,6 +80,8 @@ export function crearInspeccion(ctx){
   ctx.modal(true)
   try{
    estado=lectura(p,titular)
+   const a=ctx.vivero.lugares.espacios.get(p.lugar)
+   if(a?.radio)Object.assign(estado,{radioReal:a.radio,altura:a.altura,pared:a.pared})
    if(exposicion){
     estado.exposicion=exposicion
     for(const [k,info]of Object.entries(estado.textos))info[1]=k==='suelo'?'Esta muestra no tiene mediciones de cultivo.':'Ejemplar de exhibición.'

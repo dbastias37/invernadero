@@ -1,3 +1,4 @@
+import {conjunto} from '../aereas/modelos.js'
 import {muestraFeria} from '../feria/modelos.js'
 // El visor del banco botánico renderiza en una textura del notebook. El mundo
 // conserva su cámara. La segunda toma se prepara con la malla en uso.
@@ -73,6 +74,7 @@ function plantaEnMaceta(g,clave,variante=0){
  componer(o,g,p)
 }
 async function modelo(q,usoReal,prueba){
+ if(q.categoria==='Aéreas')return conjunto(q,usoReal).g
  const sku=skuModelo(q),o=porSku.get(sku)
  const g=new Group(),equipo=/^(salud|foco)\./.test(q.id)&&modeloEquipo(q.id)
  if(q.clave){

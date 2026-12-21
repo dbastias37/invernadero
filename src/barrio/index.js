@@ -1,3 +1,4 @@
+import {prepararEntrega} from '../aereas/entrega.js'
 import {obstaculos,senda,parada} from '../feria/visita.js'
 import {bolsaPapel} from '../feria/modelos.js'
 import {T,contact,group} from '../art.js'
@@ -242,7 +243,7 @@ export function crearBarrio(scene,building,objects,ctrl){
  }
  function venta(especie,id){
   if(!actual||actual.venta)return
-  const compra=id?.feria?bolsaPapel(Array.from({length:Math.min(4,id.cantidad)},()=>({clave:id.clave,vida:1,gramos:id.gramos})),id.gramos,id.total):plantarVenta(especie??actual.cliente.especie??'lavandula_angustifolia',id??actual.cliente.id)
+  const compra=id?.aerea?prepararEntrega(id.aerea):id?.feria?bolsaPapel(Array.from({length:Math.min(4,id.cantidad)},()=>({clave:id.clave,vida:1,gramos:id.gramos})),id.gramos,id.total):plantarVenta(especie??actual.cliente.especie??'lavandula_angustifolia',id??actual.cliente.id)
   if(compra)actual.f.carga.add(compra)
   actual.venta=true
   actual.f.carga.visible=false

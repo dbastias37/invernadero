@@ -1,3 +1,5 @@
+import {avanzarGuias} from '../aereas/ramas.js'
+import {validar,retirarVenta} from '../aereas/motor.js'
 import {componer,humedad,nombrePareja} from '../bancales/rosetas.js'
 // La lógica del vivero no depende de Three, del DOM ni del reloj del navegador.
 import {faseCosecha,limiteCosecha} from '../cosechas/motor.js'
@@ -36,6 +38,7 @@ export function adelantar(s,seg){
    const especie=porClave.get(planta.clave),duracion=especie.segundos/5
    const limit=celda(planta.lugar)?3:planta.manual?limiteCosecha(planta):7
    planta.agua=p.agua
+   avanzarGuias(planta,paso,duracion)
    let resta=paso
    while(resta>1e-7&&planta.edad<limit){
     const i=Math.floor(planta.edad),tiempo=planta.manual&&i>=5?faseCosecha(planta,i)||duracion:especie.fasesSeg?.[i]||duracion
@@ -75,6 +78,8 @@ export function operar(original,orden,lugares){
  }
  if(p?.acompanante&&['trasplantar','cosechar'].includes(tipo))return rechazar('Separa las dos rosetas con la pala.')
  if(p?.cuarentena&&['vender','cosechar','revisar','trasplantar'].includes(tipo))return rechazar('Completa el aislamiento y los dos controles en Cuidados.')
+ const errorAereo=validar(s,destino||lugar,tipo==='plantar'?clave:tipo==='trasplantar'?p?.clave:null)
+ if(errorAereo)return rechazar(errorAereo)
  let gesto
  if(orden.manual){
   gesto=trabajar(s,orden,lugares,tipo==='plantar'?e:p?.acompanante&&tipo==='verterAgua'?{...f,humedad:humedad(p)}:f)
@@ -147,6 +152,7 @@ export function operar(original,orden,lugares){
   if(p.edad<(tipo==='vender'?5:7)||p.plaga||p.agua<f.humedad[0])return rechazar('Revisa la madurez, el agua y el follaje.')
   delete s.plantas[lugar]
   if(tipo==='vender'){
+   retirarVenta(s,p)
    const q=p.acompanante
    mensaje=cobrar(p,nombrePareja(p),venta(f,p.variante)+(q?venta(porClave.get(q.clave),q.variante):0))
    if(q)s.ventas[0].ejemplares=[p.id,q.id]
