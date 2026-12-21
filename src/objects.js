@@ -1,6 +1,6 @@
+import {modelo as objetoDetallado} from './estudio/objetos/modelos.js'
 import {registrarSoportes} from './feria/soportes.js'
 import {regadera,trasplantador,empunadura} from './utensilios.js'
-import {banda} from './cuidados/envases.js'
 import {prepararMostrador} from './barrios/arquitectura.js'
 import {macetas,maxBancales} from './bancales/catalogo.js'
 import {sacoFlexible} from './sacos.js'
@@ -170,12 +170,8 @@ function item(o,type){
   box(g,0x76847e,0,.026,0,.258,.013,.365,.006)
   ball(g,ivory,0,.033,0,.017,.002,.011)
  }else if(type==='registro'){
-  box(g,iron,0,.062,0,.39,.124,.41,.026)
-  box(g,0x799280,0,.17,0,.313,.16,.34,.032)
-  box(g,green,-.103,.27,0,.1,.146,.34,.022)
-  box(g,0x263136,-.155,.28,0,.01,.08,.261)
-  for(let j=0;j<5;j++)for(let k=0;k<3;k++)box(g,j===4?clay:ivory,.018+k*.045,.254,.056*(j-2),.036,.017,.044,.006)
-  cyl(g,ivory,-.1,.339,0,.043,.214).rotation.x=pi/2
+  o.registro=objetoDetallado(type)
+  g.add(o.registro.raiz)
  }else if(type==='regadera'){
   regadera(g)
  }else if(type==='martillo'){
@@ -183,27 +179,9 @@ function item(o,type){
  }else if(type==='pala'){
   trasplantador(g)
  }else if(type==='aspersor'){
-  // Cuello de 36 mm, tope para la palma, boquilla y palanca independiente.
-  lathe(g,0xe7d29f,[[0,0],[.046,0],[.053,.006],[.055,.021],[.053,.084],[.046,.099],[.023,.115],
-   [.018,.124],[.018,.185],[.021,.201],[.021,.221],[0,.221]])
-  ring(g,0xd1b279,0,.012,0,.052,.002)
-  banda(g,'agua',0x346556,.0554,.052,.061)
-  ring(g,copper,0,.193,0,.02,.002)
-  for(let i=0;i<5;i++)ring(g,0xc9aa71,0,.128+i*.012,0,.018,.0012,20)
-  for(let i=0;i<5;i++)box(g,green,0,.032+.011*i,-.0545,i%2?.012:.02,.0015,.002)
-  cyl(g,pine,0,.213,0,.025,.016)
-  for(let a=0;a<16;a++)cyl(g,green,.024*Math.sin(a*pi/8),.213,.024*Math.cos(a*pi/8),.0015,.014)
-  box(g,clay,.007,.237,0,.122,.039,.044,.012)
-  box(g,0x9f472b,-.033,.223,0,.043,.011,.041,.005)
-  cyl(g,iron,.074,.237,0,.015,.023).rotation.z=pi/2
-  cyl(g,copper,.086,.237,0,.009,.003).rotation.z=pi/2
-  cyl(g,iron,.088,.237,0,.003,.002).rotation.z=pi/2
-  cyl(g,iron,.044,.22,0,.006,.048).rotation.x=pi/2
-  o.trigger=group(g,.044,.220,0)
-  o.trigger.name='Gatillo'
-  box(o.trigger,green,0,-.027,0,.012,.06,.023,.005)
-  box(o.trigger,pine,.002,-.054,0,.016,.012,.024,.005)
-  o.trigger.rotation.z=.31
+  const pieza=objetoDetallado(type)
+  g.add(pieza.raiz)
+  o.trigger=pieza.gatillo
  }else if(type==='bandeja'){
   // Una sola placa tapa las doce celdas y las uniones entre ellas.
   box(g,black,0,.003,0,o.w,.006,o.d,.002)
@@ -227,8 +205,8 @@ export function objects(scene){
   const node=group(parent?.node||scene,x,parent?.shelves[level].y||0,z)
   const o={id,node,parent,level,w,h,d,kind,type,shelves:[]};all.set(id,o);node.name=id
   if(kind==='large')fixture(o,type);else item(o,type)
-  if(o.trigger)o.trigger.removeFromParent()
-  batch(node)
+  // Los modelos del estudio ya se agrupan por pieza móvil.
+  if(!o.registro&&!o.trigger)batch(node)
   if(o.trigger)node.add(o.trigger)
   o.shade=contact(node,0,0,0,w*1.72,d*1.72,kind==='large'?.5:.7)
   return o

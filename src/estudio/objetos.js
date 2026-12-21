@@ -1,3 +1,4 @@
+import {modelo as objetoDetallado} from './objetos/modelos.js'
 import {sacoFlexible} from '../sacos.js'
 function restaurar(g,o,f){
  let [w,h,d]=o.medidas,s=o.sku
@@ -11,15 +12,16 @@ function restaurar(g,o,f){
  }else if(s==='rescate.planta')planta(g,fichas[4],{...f,pose:5})
  else if(s==='limpieza.monton'){
   for(let j=0;j<49;j++)bola(g,[0x63462c,0xb37438,0xa18a49][j%3],(azar(j,6)-.5)*.24,.015+azar(j,3)*.019,(azar(j,12)-.5)*.17,.039,.007,.014).rotation.y=j
- }else if(s==='limpieza.escoba'||s==='pintura.brocha'){
+ }else if(s==='pintura.brocha'){
   cil(g,madera,0,h*.56,0,.013,h*.88)
   caja(g,verde,0,.086,0,w,.047,d,.006)
   for(let i=0;i<38;i++)caja(g,i%2?0xb39356:0xd1ba7c,w*(i/38-.49),.034,0,w*.025,.071,d*.83)
- }else if(s==='limpieza.plumilla'||s==='pintura.rodillo'){
-  cil(g,verde,0,.085,0,.021,.17)
-  arco(g,hierro,[[0,.124,0],[0,h*.56,0],[-w*.44,h*.67,0],[-w*.43,h-.034,0],[0,h-.034,0]],.006)
-  if(s.includes('rodillo'))cil(g,papel,0,h-.034,0,.034,w).rotation.z=PI/2
-  else {caja(g,laton,0,h-.029,0,w,.033,d);caja(g,hierro,0,h-.008,0,w,.016,.011)}
+ }else if(s==='limpieza.plumilla'||s==='pintura.rodillo'||s==='limpieza.escoba'){
+  const {raiz}=objetoDetallado(s.split('.')[1],{color:f.variante?.color})
+  const limites=new T.Box3().setFromObject(raiz,true)
+  raiz.scale.setScalar(h/(limites.max.y-limites.min.y))
+  raiz.position.y=-limites.min.y*raiz.scale.y
+  g.add(raiz)
  }else if(s==='limpieza.recogedor'||s==='pintura.bandeja'||s==='limpieza.residuos'){
   cubeta(g,azul,w,s.endsWith('recogedor')?.047:h,d)
   if(s.endsWith('recogedor'))arco(g,verde,[[0,.035,-.09],[0,.119,-.14],[0,.19,-.156]],.014)

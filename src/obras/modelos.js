@@ -1,3 +1,4 @@
+import {modelo as objetoDetallado} from '../estudio/objetos/modelos.js'
 // Objetos del salón. Se comparten entre los soportes y la capa de manos.
 import {T,pi,group,box,cyl,ring,tube,ball,beam,contact,batch,wood,green,pine,ivory,copper,iron,clay,sign,writing,standard} from '../art.js'
 import {mano20} from '../qx/manos.js'
@@ -13,62 +14,9 @@ export const etiquetas={escoba:'Escoba',llave:'Llave',plumilla:'Plumilla',rodill
 const útiles=['escoba','llave','plumilla','rodillo']
 const etiqueta=(g,x,y,z,w,texto)=>sign(g,x,y,z,w,.075,0,writing(texto,'#fff1c5','bold Arial'))
 function pincel(g,tipo,color){
- const mango=tipo==='escoba'?.97:.17
- cyl(g,madera,0,.04-mango*.5,0,.016,mango+.11)
- for(const y of [.056,-.068])ring(g,copper,0,y,0,.017,.003)
- if(tipo==='escoba'){
-  const b=group(g,0,-mango,0)
-  box(b,green,0,0,0,.46,.058,.077,.014)
-  box(b,oro,0,-.023,0,.462,.01,.078)
-  cyl(b,copper,0,.045,0,.027,.069,.031)
-  for(const s of [-1,1])for(const x of [-.18,.18])cyl(b,oro,x,0,s*.039,.008,.004).rotation.x=pi/2
-  for(let j=0;j<23;j++){
-   const a=(j-11)/11
-   for(let i=-1;i<=1;i++){
-    const c=[0xe4ac5c,0xd2944d,0xf2c477,0xd69a51][(j+1+i)%4]
-    box(b,c,a*.224,-.084,i*.024,.021,.11+.008*Math.sin(j*4+i),.021).rotation.set(-i*.125,0,a*.156)
-   }
-  }
- }else if(tipo==='llave'){
-  box(g,iron,0,.06,0,.04,.33,.025,.009)
-  cyl(g,0x9dafaa,0,.22,0,.041,.03,.049).rotation.x=pi/2
-  for(const s of [-1,1]){
-   box(g,0x9dafaa,s*.031,.254,0,.028,.064,.029,.006).rotation.z=-s*.26
-   box(g,copper,0,-.094,s*.014,.023,.012,.004)
-  }
-  box(g,clay,0,-.012,0,.043,.19,.041,.01)
-  for(let j=0;j<7;j++)box(g,0x9d462e,0,-.076+j*.021,0,.045,.006,.043,.003)
-  for(const s of [-1,1]){
-   cyl(g,iron,0,.214,s*.016,.022,.004).rotation.x=pi/2
-   cyl(g,oro,0,.214,s*.019,.016,.004,.016,6).rotation.x=pi/2
-   box(g,0x71928a,0,.15,s*.013,.019,.069,.003,.001)
-  }
- }else if(tipo==='rodillo'){
-  cyl(g,green,0,-.003,0,.023,.205,.021)
-  tube(g,iron,[[0,.091,0],[0,.193,0],[.172,.247,0],[.181,.336,0],[.154,.35,0]],.008)
-  cyl(g,color,0,.35,0,.059,.347,.059,32).rotation.z=pi/2
-  for(const s of [-1,1]){
-   cyl(g,ivory,s*.176,.35,0,.048,.009).rotation.z=pi/2
-   cyl(g,iron,s*.182,.35,0,.018,.01).rotation.z=pi/2
-   ring(g,oro,s*.181,.35,0,.032,.004).rotation.z=pi/2
-  }
-  for(let i=0;i<27;i++)ring(g,color,(i-13)*.0126,.35,0,.056,.004,20).rotation.z=pi/2
- }else{
-  cyl(g,turquesa,0,.021,0,.022,.268,.021)
-  box(g,iron,0,.202,0,.384,.056,.029,.008)
-  for(const s of [-1,1]){
-   box(g,0x95a7a4,s*.105,.211,.016,.146,.014,.007,.003)
-   for(const x of [.047,.162])cyl(g,oro,x*s,.211,.021,.004,.005).rotation.x=pi/2
-  }
-  box(g,0x162d34,0,.232,0,.407,.03,.018,.004)
-  box(g,ivory,0,.179,-.013,.377,.044,.054,.017)
-  cyl(g,oro,0,.139,0,.031,.046,.019)
-  box(g,clay,0,.092,-.038,.034,.058,.012,.005).rotation.x=-.29
- }
- if(tipo!=='llave'){
-  for(const y of [-.059,-.046,.037,.048])ring(g,green,0,y,0,tipo==='escoba'?.016:.022,.0019,20)
- }
- return batch(g)
+ const pieza=objetoDetallado(tipo,{color})
+ g.add(pieza.raiz)
+ return pieza.accion
 }
 export function bolsa(g,hojas){
  const color=hojas?0x9c8257:0x3a514c
@@ -246,7 +194,8 @@ export function equipo(padre){
  for(const [i,tipo] of útiles.entries()){
   const x=-.678+i*.445
   const y=[1.259,.961,1.019,1.007][i]
-  const t=pincel(new T.Group(),tipo,colores[0][1])
+  const t=new T.Group()
+  pincel(t,tipo,colores[0][1])
   colocar(tipo,t,x,y,.156,.43,i===0?1.36:.72)
   etiqueta(bastidor,x,1.447,.089,.393,etiquetas[tipo])
   box(bastidor,copper,x,1.07,.11,.055,.059,.147,.008)
@@ -281,7 +230,7 @@ export function herramienta(tipo,color){
   bolsa(pieza,tipo!=='bolsa3')
   mano.update(barGrip());mano.root.position.y=.048
  }else{
-  pincel(pieza,tipo,color)
+  g.articular=pincel(pieza,tipo,color)
   mano.update(power(1.9));mano.root.rotation.y=-.22
  }
  g.traverse(o=>{o.castShadow=false;o.receiveShadow=false})

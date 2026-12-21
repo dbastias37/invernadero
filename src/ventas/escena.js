@@ -84,21 +84,36 @@ export function mostrarCesta(g,lote,vacia=false){
 }
 
 export function impresora(objects){
- const grupo=group(objects.get('caja').node,-.087,.344,0)
- grupo.name='Salida de la boleta'
- const tira=group(grupo)
- box(tira,ivory,0,.1,0,.003,.2,.146)
- for(let i=0;i<7;i++){
-  box(tira,i===0?green:0x976950,.002,.177-.022*i,0,.001,i===0?.015:.005,i%2?.089:.121)
+ const {papel,imprimir,accion}=objects.get('caja').registro
+ let nombre='',importe=-1,reloj=-1
+ function mostrar(progreso){
+  papel.visible=progreso!=null
+  if(papel.visible)papel.scale.y=.19+.81*progreso
  }
- tira.rotation.z=-.58
- batch(tira)
- grupo.visible=false
- function mostrar(porcentaje){
-  grupo.visible=porcentaje!=null
-  if(grupo.visible)tira.scale.y=.19+.81*porcentaje
+ function pantalla(tienda,monto){
+  if(tienda===nombre&&monto===importe)return
+  nombre=tienda;importe=monto
+  imprimir(nombre,'$'+importe.toLocaleString('es-CL'))
  }
- return {mostrar}
+ function confirmar(tienda,monto){
+  mostrar(null)
+  pantalla(tienda,monto)
+  reloj=0
+ }
+ function paso(dt,tienda,monto){
+  if(reloj>=0){
+   reloj+=dt
+   const t=Math.min(1,reloj/.24,Math.max(0,(1.55-reloj)/.32))
+   accion(t*t*(3-2*t))
+   if(reloj<1.55)return
+   reloj=-1
+  }
+  pantalla(tienda,monto)
+ }
+ function reiniciar(){
+  reloj=-1;accion(0);mostrar(null);pantalla('',0)
+ }
+ return {mostrar,confirmar,paso,reiniciar}
 }
 
 // El indicador se enciende sólo al acercar a la caja un lote preparado.

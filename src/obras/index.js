@@ -63,6 +63,7 @@ export function crearObras(ctx){
    o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.65;o.material.depthWrite=false;o.castShadow=false
   })
  }
+ let giroRodillo=0,presion=0
  let d=null,modelo=null,ultimo=null,tiempo=0,sonando=0,anim=0,lado=0,rocio=0,arrastre=0
  const valor=id=>d.avance[id]||0
  const listo=id=>valor(id)>=1
@@ -175,7 +176,7 @@ export function crearObras(ctx){
   }
   modelo=utiles.get(clave)
   modelo.name=id
-  ctx.equipar(id,modelo);anim=arrastre=0;ultimo=null
+  ctx.equipar(id,modelo);anim=arrastre=presion=giroRodillo=0;ultimo=null
   actualizar();mover(0)
   sonido('hoja')
   avisar(nombres[id]||'Lleva esta bolsa al basurero del fondo.')
@@ -186,6 +187,9 @@ export function crearObras(ctx){
   const trabajar=anim>0,vaiven=Math.sin(tiempo*6)
   anim=Math.max(0,anim-dt)
   const a=trabajar?1:0
+  // La herramienta reacciona solo cuando el gesto actúa sobre la superficie.
+  presion+=(a-presion)*(1-Math.exp(-dt*19))
+  modelo.articular?.(id==='rodillo'?giroRodillo:presion)
   const x=esDeco(id)?.37:id==='escoba'?.17:id==='rodillo'?.197:.186
   const y=esDeco(id)?-.311:esBolsa(id)?-.061:id==='escoba'?-.093:-.214
   const z=esDeco(id)?-.71:id==='escoba'?-.404:-.454
@@ -252,6 +256,7 @@ export function crearObras(ctx){
  }
  function roce(g,fx='hoja'){
   anim=.19;lado=limite(g.dx/21,-1,1)
+  if(ctx.util==='rodillo')giroRodillo=(giroRodillo+g.dy/220)%1.25
   if(tiempo>=sonando){
    sonido(fx)
    sonando=tiempo+(fx==='agua'?.83:.39)

@@ -1,3 +1,4 @@
+import {bolsa as bolsaFeria} from '../feria/manos.js'
 import {frescura} from '../feria/producto.js'
 import {crearMural} from './mural.js'
 import {nombrePareja} from '../bancales/rosetas.js'
@@ -61,7 +62,7 @@ export function crearVentas(ctx){
   tags.limpiar()
   libreta.salir();mural.salir()
   cesta.visible=telefono.visible=false
-  boleta.mostrar(null)
+  boleta.reiniciar()
   barrio.mirarVitrina(null)
   etiqueta=cobro=null
  }
@@ -312,7 +313,12 @@ export function crearVentas(ctx){
   telefono.visible=!!feria(e)
   const autorizado=ctx.util===cestaId&&lote&&(lote.origen==null||lote.feria?.acordado)
   if(!autorizado&&!e.mercado.acuerdo)cobro=null
-  boleta.mostrar(cobro?.progreso??(e.mercado.acuerdo||autorizado?0:null))
+  const acuerdo=e.mercado.acuerdo
+  const bolsa=ctx.util===bolsaFeria&&e.vivero.feria?.bolsa
+  const monto=bolsa?bolsa.total:autorizado?lote.monto:acuerdo?acuerdo.total-(acuerdo.anticipo||0):0
+  boleta.paso(dt,e.nombre,monto||0)
+  // En la feria el gesto de la bolsa controla su propio avance.
+  if(!bolsa)boleta.mostrar(cobro?.progreso??(acuerdo||autorizado?0:null))
   hablar(e)
  }
  function enCaja(){
@@ -329,6 +335,8 @@ export function crearVentas(ctx){
   cobro=null
   boleta.mostrar(null)
   if(r.ok){
+   const acuerdo=alInicio.mercado.acuerdo
+   boleta.confirmar(alInicio.nombre,cosecha?cosecha.monto:acuerdo.total-(acuerdo.anticipo||0))
    if(cosecha)ctx.equipar(null)
    else if(ctrl.moving&&alInicio.mercado.acuerdo.lote.some(x=>x.lugar===ctrl.moving.id))ctrl.cancel()
    tags.actualizar(leer().vivero)

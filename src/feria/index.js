@@ -77,7 +77,10 @@ export function crearFeria(ctx){
     if(fin)return
     progreso=Math.min(1,progreso+Math.max(0,-dy)/52)
     ctx.ventas.boleta.mostrar(progreso)
-    if(progreso===1){fin=true;accion('cobrar')}
+    if(progreso===1){
+     fin=true
+     if(accion('cobrar').ok)ctx.ventas.boleta.confirmar(e.nombre,a.total)
+    }
    },soltar(){fin=false;progreso=0;ctx.ventas.boleta.mostrar(null)}})
  }
  function empaquetar(datos,modo){
