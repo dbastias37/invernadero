@@ -2,6 +2,7 @@ import {gruposAmiga} from './amiga/menu.js'
 import {crearAereas} from './aereas/index.js'
 import {crearGaleria} from './obras/galeria.js'
 import {crearSelector} from './fachada/selector.js'
+import {crearTecho} from './techo/index.js'
 import {crearFeria} from './feria/index.js'
 import {crearRueda} from './menu/rueda.js'
 import {crearInspeccion} from './inspeccion/index.js'
@@ -40,6 +41,7 @@ export function crearTurno(base){
   get util(){return util},get enModal(){return enModal},
   hitos:()=>juego.leer().hitos,destino:juego.destino,
   hit:()=>hitActual??=ctrl.pick()}
+ const techo=crearTecho(ctx)
  const prologo=crearPrologo(ctx),obras=crearObras(ctx),huerto=crearHuerto(ctx),ventas=crearVentas(ctx)
  ctx.huerto=huerto;ctx.recibirEquipo=()=>prologo.recibir()
  const expansion=crearExpansion(ctx),barrios=crearBarrios(ctx),bancales=crearBancales(ctx)
@@ -53,7 +55,7 @@ export function crearTurno(base){
  const selector=crearSelector(ctx),galeria=crearGaleria(ctx)
  const modulos=[selector,galeria,aereas,feria,inspeccion,camara,muelle,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
  const fisicos={pala:'Pala',regadera:'Regadera',spray:'Pulverizador',balde:'Balde',saco:'Saco de sustrato',martillo:'Martillo'}
- const disponible=()=>!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
+ const disponible=()=>!techo.subida&&!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
   (!ctrl.moving||Object.hasOwn(fisicos,ctrl.moving.id))&&!huerto.llevaCepellon&&
   !util?.startsWith('bolsa')&&!['cuidados-traslado','cuidados-rescate'].includes(util)
  function grupos(){
@@ -67,14 +69,14 @@ export function crearTurno(base){
   }).map(tomar)
   const mano=['mano','Manos libres','mano',()=>{}]
   const mascota=gruposAmiga(base.amiga)
-  if(!activo)return [['Herramientas',[mano,...herramientas]],...mascota]
+  if(!activo)return [['Herramientas',[mano,...herramientas,...techo.implementos()]],...mascota]
   const biblioteca=juego.leer().vivero.regalo?[
    ['objetivo','Cámara','camara',()=>camara.tecla('KeyF')],
    ['guia','La primera hoja','libro',()=>libreta.abrir('guia')],
    ['herbario','Lo que creció aquí','libro',()=>libreta.abrir('herbario')],
    ['album','Álbum de fotos','libro',()=>libreta.abrir('album')],
    ['diario','Diario de la florería','libro',()=>libreta.abrir('diario')]]:[]
-  return [['Herramientas',[mano,...bancales.implementos(),...herramientas,...ventas.implementos()]],
+  return [['Herramientas',[mano,...bancales.implementos(),...herramientas,...ventas.implementos(),...techo.implementos()]],
     ['Taller',obras.implementos()],['Decoración',galeria.opciones()],
     ['Siembra',huerto.implementos()],['Cuidados',cuidados.implementos()],
     ['Iluminación',fotones.implementos()],['Aéreas',aereas.herramientas()],['Biblioteca',biblioteca],...mascota]
@@ -100,7 +102,7 @@ export function crearTurno(base){
   return true
  }
  function dibujar(){
-  if(!activo||!modelo||enModal)return
+  if(!modelo||enModal)return
   if(ojo.aspect!==camera.aspect){ojo.aspect=camera.aspect;ojo.updateProjectionMatrix()}
   renderer.autoClear=false;renderer.clearDepth();renderer.render(mano,ojo);renderer.autoClear=true
  }
@@ -124,7 +126,7 @@ export function crearTurno(base){
  }
  function guardar(salir=false,forzar=false){
   if(!activo||juego.leer()?.id!==id||juego.leer()?.sede!==sede)return
-  const {x,z,pitch,yaw}=ctrl.player
+  const {x,z,pitch,yaw}=techo.visita
   datos.visita={x,z,pitch,yaw,hora:clock.natural,dia:juego.leer().dia}
   // Saltar las escrituras ociosas. En un cierre sí se guarda la hora UTC.
   const firma=JSON.stringify(datos)
@@ -151,10 +153,12 @@ export function crearTurno(base){
   }
   ctrl.look()
   for(const m of [expansion,aereas,ventas,obras,selector,galeria,prologo,bancales,huerto,cuidados,fotones,cosechas,feria,barrios,auxilio,libreta,muelle,acceso])m.iniciar?.()
+  techo.iniciar(false)
   guardar()
  }
  function salir(traslado=false){
   rueda.cerrar()
+  techo.salir()
   if(!activo)return
   soltar()
   if(!traslado){
@@ -173,12 +177,12 @@ export function crearTurno(base){
   if(b)rueda.cerrar()
   if(!activo)return
   suspendido=b
-  if(b){soltar();guardar()}
+  if(b){techo.soltar();soltar();guardar()}
   for(const m of modulos)m.pausa?.(b)
  }
  function visibilidad(oculto){
   if(!activo)return
-  if(oculto){soltar();guardar(true)}
+  if(oculto){techo.soltar();soltar();guardar(true)}
   else if(juego.leer().ausente){
    const r=juego.accion('reanudar',{ahora:Date.now()})
    if(r.ok&&juego.leer().mundo?.visita)clock.natural=juego.leer().mundo.visita.hora
@@ -289,7 +293,7 @@ export function crearTurno(base){
   }
   return false
  }
- const puede=()=>activo&&!suspendido&&!enModal&&!ctrl.turning
+ const puede=()=>!techo.subida&&activo&&!suspendido&&!enModal&&!ctrl.turning
  const rayoClick=new T.Raycaster()
  const seleccionable=()=>puede()&&!rueda.abierta&&!ctrl.moving&&!util&&!focos[0]?.id?.startsWith('nudo-')
  function seleccionar(x,y){
@@ -367,7 +371,10 @@ export function crearTurno(base){
   if((ultimaHora+=dt)>3){ultimaHora=0;guardar()}
  }
  function pista(){
-  if(!activo||enModal)return {}
+  if(enModal)return {}
+  const cubierta=techo.pista()
+  if(cubierta)return cubierta
+  if(!activo)return {}
   const foco=previo||focos[0],e=juego.leer()
   const ver=seleccionable()&&inspeccion.elegir()
   const foto=(ver?' · Clic para inspeccionar':'')+(!ctrl.moving&&!util&&e.vivero.regalo&&e.vivero.plantas[huerto.zona(ctx.hit())]?' · F Cámara':'')
@@ -380,6 +387,6 @@ export function crearTurno(base){
    (e.abierta?'Atiende en el mostrador':'Gira el letrero junto a la entrada')
   return {texto:((foco?.texto||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,objetivo,util,plano:foco?.plano}
  }
- return {ctx,selector,galeria,camara,aereas,inspeccion,rueda,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
+ return {ctx,techo,selector,galeria,camara,aereas,inspeccion,rueda,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
   prologo,huerto,ventas,feria,obras,barrios,expansion,bancales,cuidados,cosechas,fotones,get activo(){return activo},get enModal(){return enModal}}
 }

@@ -447,6 +447,6 @@ export function crearHuerto(ctx){
   return sobresDisponibles
  }
  return {implementos,get sobreEnMano(){return sobres.elegido},get llevaCepellon(){return !!pan},
-  aguaLibre(dt){agua.paso(perfil,dt)},iniciar,salir,paso,foco,zona,ejemplar,efecto,animar:efecto.animar,objetivo,pausa(on){if(on){gesto=null;efecto.parar();agua.parar()}},
+  aguaLibre(dt,balde=0){perfil.agua.balde=balde;agua.paso(perfil,dt)},iniciar,salir,paso,foco,zona,ejemplar,efecto,animar:efecto.animar,objetivo,pausa(on){if(on){gesto=null;efecto.parar();agua.parar()}},
   rueda(dy){return activo&&!ctrl.moving&&!ctx.util&&sobres.detectar(ctx.ray,ctx.hit().hit)&&sobres.rueda(dy)}}
 }

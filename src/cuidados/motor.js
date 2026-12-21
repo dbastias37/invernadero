@@ -70,7 +70,7 @@ function peso(p,q,s){
  if(a!==b||Math.abs(x-u)>1||Math.abs(z-v)>1)return 0
  return x===u||z===v?1:.35
 }
-function contagios(plantas,s){
+function contagios(plantas,s,humedad){
  const altas=[]
  const fuentes=plantas.filter(p=>p.cuidados.foco&&!p.cuidados.barrera&&!p.cuidados.latente)
  for(const p of plantas){
@@ -80,7 +80,7 @@ function contagios(plantas,s){
   for(const tipo of ['pulgon','acaros','oidio']){
    const r=problemas[tipo],e=perfil(porClave.get(p.clave))
    if(p.edad<r.desde||r.huespedes!=='*'&&!r.huespedes.includes(e.producto))continue
-   const ambiente=tipo==='oidio'?(c.ventilacion>85?.5:p.agua>80?1.3:1):tipo==='acaros'&&p.agua<30?1.25:1
+   const ambiente=tipo==='oidio'?(c.ventilacion>85?.5:p.agua>80?1.3:1)*(1+(p.pos?.x>=8.4?humedad/50:0)):tipo==='acaros'&&p.agua<30?1.25:1
    let suma=0
    for(const q of fuentes)if(q.cuidados.foco===tipo&&(tipo!=='oidio'||q.clave===p.clave))suma+=peso(p,q,s)*q.cuidados.severidad/10
    const exp=c.exposicion[tipo]=acotar((c.exposicion[tipo]||0)+(suma?suma*ambiente:-3))
@@ -157,7 +157,7 @@ export function avanzarCuidados(s,mundo,seg,horaInicio,ausente=false){
  }
  if(!ausente){
   t.tic+=seg
-  while(t.tic>=300){contagios(plantas,s);t.tic-=300}
+  while(t.tic>=300){contagios(plantas,s,mundo?.techo?.humedad||0);t.tic-=300}
  }
 }
 

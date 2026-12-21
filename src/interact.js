@@ -39,7 +39,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
  preview.add(footprintEdge)
  function look(){
   despejarVisita(player,solidForMove)
-  camera.position.set(player.x+Math.cos(player.yaw)*player.side,1.62+player.bob,player.z-Math.sin(player.yaw)*player.side)
+  camera.position.set(player.x+Math.cos(player.yaw)*player.side,1.62+player.bob+(ajustes.elevacion||0),player.z-Math.sin(player.yaw)*player.side)
   camera.rotation.set(player.pitch,player.yaw,0,'YXZ');camera.updateMatrixWorld()
   ray.setFromCamera(center,camera);ray.far=3.48
  }
@@ -138,7 +138,8 @@ export function controls(canvas,scene,camera,building,objects,clock){
   let parent=h.o
   if(!parent){
    if(h.hit.point.y>.035)return null
-   let b=rect(h.hit.point.x,h.hit.point.z,o.w,o.d,rotation)
+   const punto=o.id==='balde'&&ajustes.centrarBalde?ajustes.centrarBalde(h.hit.point):h.hit.point
+   let b=rect(punto.x,punto.z,o.w,o.d,rotation)
    if(!validGround(b,blocks(o),player,footprint(sink)))return null
    return {point:v(b.x,0,b.z),angle:rotation,level:0,parent:null}
   }
@@ -258,6 +259,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
  function step(){
   if(turning)return
   updateDoor()
+  if(ajustes.escalando)return
   trigger=T.MathUtils.clamp(trigger+(squeezing?10:-8)*dt,0,1)
   // El marco es sólido. Una hoja en movimiento, la carga y un objeto
   // recién soltado sobre la cápsula no arrastran ni encajonan al jugador.
@@ -350,7 +352,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   locked=!!document.pointerLockElement
  }
  window.onblur=()=>{if(enMeson)return;drag=false;heldKeys.clear();cancel()}
- window.onmousemove=e=>{if(enMeson||ajustes.gestoFijo)return;
+ window.onmousemove=e=>{if(enMeson||ajustes.gestoFijo||ajustes.sellando)return;
   if(turning){if(drag)rotate(e.movementX);return}
   if(inspect){rx+=e.movementY*.01;ry+=e.movementX*.01}
   else if(locked||drag){
