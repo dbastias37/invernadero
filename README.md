@@ -324,3 +324,14 @@ El modo de capturas regenera las vistas del recorrido. La campaña se prueba sin
 [Diseño de juego y desarrollo](Invernadero_Diseno_y_Desarrollo.md) · [Prompt 01](Invernadero_Prompt_01_Escenario.md) · [Medidas en centímetros](Invernadero_Nivel.json) · [Plano vectorial](Invernadero_Plano.svg)
 
 ![Plano de la tienda y el invernadero](Invernadero_Plano.png)
+
+## Amiga en la florería
+
+Amiga aparece en Recorrido libre y, en campaña, al terminar la restauración. Pulsa el botón central del mouse y selecciona **Amiga** o presiona **K** con la rueda abierta. Gira para elegir una acción y vuelve a pulsar el botón central para confirmarla. Puedes llamarla, acariciarla, darle comida o agua, pedirle que baje, jugar con el ovillo, invitarla a descansar o dejarla a su aire.
+
+Con la rueda cerrada, **K** sirve para llamarla o acariciarla de cerca. **F6** muestra FPS y coste de CPU de la mascota. **F7** repone ambos platos.
+
+- [Estudio de Amiga 2.0](jugar/Amiga_2.0.html) con 50 acciones, nueve estados de ánimo y controles por cuadro. Descarga el HTML y ábrelo en el navegador.
+- [Modelo de intercambio GLB](assets/amiga/Amiga_2.0.glb) con muestras a 60 Hz. El juego usa su propio controlador para adaptar las poses al entorno.
+
+Para regenerar el estudio y el modelo tras instalar las dependencias, ejecuta `node scripts/visor-amiga.js` y `node scripts/exportar-amiga.js`. Para verificar los clips, ejecuta `node tests/amiga/glb.js`.

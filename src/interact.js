@@ -95,7 +95,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   clear()
  }
  function begin(o){
-  if(!o||o.fixed||moving)return
+  if(!o||o.fixed||moving||ajustes.amiga?.despejar(o))return
   arms.reset()
   moving={o,parent:o.parent,position:o.node.position.clone(),angle:o.node.rotation.y,pitch:o.node.rotation.x,level:o.level}
   dist=rx=ry=0;rotation=o.node.rotation.y
@@ -118,6 +118,11 @@ export function controls(canvas,scene,camera,building,objects,clock){
   }else{
    const a=destination(o)
    if(!a)return
+   if(ajustes.amiga){
+    const world=a.point.clone()
+    if(a.parent)a.parent.node.localToWorld(world)
+    if(ajustes.amiga.reservado(world,Math.hypot(o.w,o.d)/2))return
+   }
    if(!a.parent&&!a.exterior&&!connected([...blocks(o),rect(a.point.x,a.point.z,o.w,o.d,a.angle)],player,footprint(sink)))return
    if(ajustes.feria&&!ajustes.feria.confirmar(o,moving,a))return
    ;(a.parent?.node||scene).add(o.node);o.parent=a.parent;o.level=a.level

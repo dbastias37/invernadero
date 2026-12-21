@@ -10,12 +10,28 @@ const {outputFiles}=await build({entryPoints:['src/game.js'],bundle:true,target:
 const license=await leer('node_modules/three/LICENSE')
 const {documento}=await import('./src/estudio/build.js')
 const banco=gzipSync(await documento(true),{level:9}).toString('base64')
+// Una sola página sin red. Comprimir también el código y los recursos del juego.
+const programa=gzipSync(outputFiles[0].contents,{level:6}).toString('base64')
 const html=`<!doctype html><html lang="es-CL"><meta charset=utf-8><title>Invernadero</title>
+<meta name="invernadero-guardado" content="invernadero.campana.v1">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{margin:0;background:#163b32;color:#f4efe3;font:18px Arial,sans-serif}canvas{width:100%;height:100%;display:block;outline:none;touch-action:none}${await leer('src/menu/carga.css')}</style>
 <!-- ${license} --><body>${await leer('src/menu/carga.html')}<canvas tabindex="0" aria-label="Invernadero"></canvas>
 <script type="text/plain" id="bancoHTML">${banco}</script>
-<script>${outputFiles[0].text.replace(/<\/script/gi, '<\\/script')}</script></body></html>`
+<script>
+(async function iniciar(){
+ const datos=atob('${programa}'),bytes=new Uint8Array(datos.length)
+ for(let i=0;i<datos.length;i++)bytes[i]=datos.charCodeAt(i)
+ const flujo=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+ const juego=document.createElement('script')
+ juego.textContent=await new Response(flujo).text()
+ document.body.appendChild(juego)
+ juego.remove()
+})().catch(error=>{
+ console.error(error)
+ document.body.textContent='No se pudo abrir Invernadero. Usa Chrome o Edge actualizado y comprueba la descarga.'
+})
+</script></body></html>`
 await mkdir('dist',{recursive:true})
 if(test){
   await writeFile('dist/test.html',html)

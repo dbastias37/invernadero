@@ -253,6 +253,7 @@ export function crearBarrio(scene,building,objects,ctrl){
   mirarVitrina(fn){consulta=fn},
   get mirando(){return actual?.mirando},
   get listo(){return !!actual&&actual.espera>=0},
+  get visitantes(){return visitas.map(v=>v.p)},
   get posicion(){return actual?.p??null},
   get clienteId(){return actual?.cliente.id??null},
   cerca(player,radio=2.65){return !!actual&&actual.espera>=0&&separacion(player,actual.p)<=radio}

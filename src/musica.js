@@ -404,6 +404,21 @@ export function crearMusica(){
    return
   }
   switch(nombre){
+   case 'amiga':{
+    // Llamada breve con una subida nasal y una salida de aire.
+    const f=azar(469,513)
+    for(const [n,g] of [[1,.047],[2,.022],[3,.008],[4,.003]]){
+     const voz=ctx.createOscillator(),env=ctx.createGain()
+     voz.frequency.setValueAtTime(f*n*.79,t)
+     voz.frequency.exponentialRampToValueAtTime(f*n*1.17,t+.135)
+     voz.frequency.exponentialRampToValueAtTime(f*n*.97,t+.29)
+     voz.frequency.exponentialRampToValueAtTime(f*n*.62,t+.52)
+     env.gain.setValueAtTime(.0001,t);env.gain.linearRampToValueAtTime(g,t+.076)
+     env.gain.linearRampToValueAtTime(g*.73,t+.28);env.gain.exponentialRampToValueAtTime(.0001,t+.53)
+     voz.connect(env).connect(out);voz.start(t);voz.stop(t+.54)
+    }
+    roce(out,t+.09,1760,.011,.38,.06);break
+   }
    case 'hover': tono(out,t,659,.028,.12);roce(out,t,1200,.013,.08);break
    case 'elegir': case 'volver':{
     const notas=nombre==='elegir'?[69,74]:[69,66]

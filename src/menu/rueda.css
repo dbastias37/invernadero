@@ -16,3 +16,17 @@ body.con-rueda #tablero :is(.meta,.medida,.atajos){visibility:hidden}
 #implementos .pieza.planos{background:linear-gradient(145deg,#2874a6,#124873);color:#e4f9ff}
 #implementos .pieza.planos.elegida{background:linear-gradient(145deg,#2593ca,#124486);color:white}
 body.con-rueda #tablero .fichaPlano{visibility:hidden}
+
+/* Amiga comparte el carrusel. K sigue disponible al capturar el puntero. */
+#implementos .atajoAmiga{position:absolute;left:.35em;top:-.43em;display:flex;align-items:center;gap:.43em;padding:.22em .58em .22em .24em;background:#123c33;color:#fff0c8;border:1px solid #e6c583;border-radius:3em;font:600 .98em Arial,sans-serif;cursor:pointer;pointer-events:auto}
+#implementos .atajoAmiga[hidden],#implementos:not(.con-amiga) :is(.detalleAmiga,.raciones){display:none}
+#implementos .atajoAmiga svg{width:2.28em;height:2.28em}
+#implementos .atajoAmiga kbd{font:inherit;font-size:.82em;padding:.14em .32em;border:1px solid #edd296a6;border-radius:.34em}
+#implementos.con-amiga{height:17.5em}
+#implementos.con-amiga .pieza{pointer-events:auto;cursor:pointer;font:inherit;padding:0}
+#implementos.con-amiga .marca{font-size:.88em;top:.14em}
+#implementos button:hover,#implementos button:focus-visible{outline:.14em solid #fff0bb;outline-offset:.15em}
+#implementos .detalleAmiga,#implementos .raciones{position:absolute;width:100%;white-space:nowrap;line-height:1.3}
+#implementos .detalleAmiga{top:11.12em;color:#ffefcd}
+#implementos .raciones{top:14.18em;font-size:.9em;color:#a9d6bc;font-variant-numeric:tabular-nums}
+#implementos.con-amiga .pista{border-top:1px solid #ffeebb36;bottom:.88em;padding-top:.79em}

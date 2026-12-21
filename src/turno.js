@@ -1,3 +1,4 @@
+import {gruposAmiga} from './amiga/menu.js'
 import {crearAereas} from './aereas/index.js'
 import {crearGaleria} from './obras/galeria.js'
 import {crearSelector} from './fachada/selector.js'
@@ -65,7 +66,8 @@ export function crearTurno(base){
    return !o.prologoInactivo&&o.node.visible&&!o.fixed&&(!o.parent||o.parent.node.visible)
   }).map(tomar)
   const mano=['mano','Manos libres','mano',()=>{}]
-  if(!activo)return [['Herramientas',[mano,...herramientas]]]
+  const mascota=gruposAmiga(base.amiga)
+  if(!activo)return [['Herramientas',[mano,...herramientas]],...mascota]
   const biblioteca=juego.leer().vivero.regalo?[
    ['objetivo','Cámara','camara',()=>camara.tecla('KeyF')],
    ['guia','La primera hoja','libro',()=>libreta.abrir('guia')],
@@ -75,7 +77,7 @@ export function crearTurno(base){
   return [['Herramientas',[mano,...bancales.implementos(),...herramientas,...ventas.implementos()]],
     ['Taller',obras.implementos()],['Decoración',galeria.opciones()],
     ['Siembra',huerto.implementos()],['Cuidados',cuidados.implementos()],
-    ['Iluminación',fotones.implementos()],['Aéreas',aereas.herramientas()],['Biblioteca',biblioteca]]
+    ['Iluminación',fotones.implementos()],['Aéreas',aereas.herramientas()],['Biblioteca',biblioteca],...mascota]
  }
  const rueda=crearRueda({...base,permitido:disponible,opciones:grupos,
   actual:()=>huerto.sobreEnMano||util||ctrl.moving?.id||'mano',

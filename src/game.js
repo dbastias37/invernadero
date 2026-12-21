@@ -1,3 +1,5 @@
+import {medidor} from './amiga/medicion.js'
+import {crearAmiga} from './amiga/tienda.js'
 import {crearVivero} from './vivero/partida.js'
 import {crearTurno} from './turno.js'
 import {crearPersonas} from './personas/index.js'
@@ -52,6 +54,8 @@ function start(){
  const barrio=crearBarrio(scene,building,objects,ctrl)
  const pasoLibre=()=>modo==='libre'
  const hud=crearHUD({accion,camera,opciones:config,ctrl,objects}),{avisar}=hud
+ const amiga=crearAmiga({scene,ctrl,objects,barrio,avisar,sonido}),rendimiento=medidor()
+ ctrl.ajustes.amiga=amiga
  function actualizar(){
   config.guardar()
   ctrl.ajustes.sensibilidad=prefs.sensibilidad/100;ctrl.ajustes.teclas=config.mapa()
@@ -64,7 +68,7 @@ function start(){
  const menu=crearMenu({juego,sonido,opciones:config,actualizar,verFachada,ir,avisar})
  const personas=crearPersonas({renderer,ctrl,sonido})
  const vivero=crearVivero(objects,juego,clock,ctrl)
- const mundo=crearTurno({prefs,puedeElegir:()=>modo!=='inicio'&&!pausa&&!ocupado&&!personas.abierto&&!meson.abierto&&!banco.abierto,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar})
+ const mundo=crearTurno({prefs,amiga,puedeElegir:()=>modo!=='inicio'&&!pausa&&!ocupado&&!personas.abierto&&!meson.abierto&&!banco.abierto,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar})
  window.addEventListener('keydown',teclado,true)
  const meson=instalarMeson(renderer,ctrl,objects),banco=instalarBanco(ctrl,meson,canvas)
  globalThis.segundaHojaGrabados=atlas
@@ -103,6 +107,7 @@ function start(){
   guardarPosicion();suspender()
   modo='inicio';pausa=false;practica.hidden=true
   juego.cerrar();estado=null;avisar('')
+  rendimiento.ocultar();amiga.guardar();amiga.grupo.visible=false
   distribuir(null);musica.modo('menu');menu.abrir(seleccion?'campanas':'inicio')
  }
  function distribuir(e){
@@ -124,7 +129,7 @@ function start(){
   const sesion={id:estado.id,sede:estado.sede,dia:estado.dia,x,z,yaw,pitch,hora:clock.natural}
   try{localStorage.setItem(claveVisita(juego.espacio),JSON.stringify(sesion))}catch{}
  }
- window.addEventListener('pagehide',()=>{guardarPosicion();mundo.visibilidad(true)})
+ window.addEventListener('pagehide',()=>{amiga.guardar();guardarPosicion();mundo.visibilidad(true)})
  document.addEventListener('visibilitychange',()=>{
   if(pausa)return
   if(document.hidden)mundo.inspeccion.salir()
@@ -150,6 +155,9 @@ function start(){
    mundo.iniciar(perfil)
    if(Object.keys(estado.vivero.plantas).length)mundo.inspeccion.preparar()
   }
+  amiga.iniciar(libre||juego.ensayo?null:estado.id)
+  amiga.grupo.visible=libre||(!juego.ensayo&&estado.restaurada)
+  if(libre&&!practicar)avisar('Clic central y luego K para abrir las acciones de Amiga.')
   if(practicar)meson.abrir()
  }
  const due=createFrameLimiter()
@@ -264,7 +272,13 @@ function start(){
   if(menu.abierto){e.stopImmediatePropagation();menu.teclado(e);return}
   if(meson.abierto||banco.abierto)return
   const k=ctrl.ajustes.teclas[e.code]||e.code
-  if(mundo.rueda.tecla(k)){bloquear();return}
+  if(k==='F6'&&amiga.grupo.visible){bloquear();if(!e.repeat)rendimiento.activar();return}
+  if(amiga.grupo.visible&&!mundo.rueda.abierta&&(k==='KeyK'||k==='F7')){
+   bloquear()
+   if(!e.repeat)(k==='KeyK'?amiga.llamar:amiga.servir)()
+   return
+  }
+  if(mundo.rueda.tecla(k,e.repeat)){bloquear();return}
   if(mundo.activo&&mundo.tecla(k,e)){
    // Los mandos y el panel táctil disparan directamente sobre window.
    // Una E contextual consumida no debe levantar otro objeto al soltarla.
@@ -294,6 +308,12 @@ function start(){
   if(!mundo.enModal)ctrl.update()
   if(mundo.activo&&!ocupado)mundo.paso(delta)
   else if(!mundo.activo)mundo.huerto.aguaLibre(delta)
+  if(modo!=='inicio'&&!ocupado&&!mundo.enModal){
+   amiga.grupo.visible=pasoLibre()||(!juego.ensayo&&estado?.restaurada===true)
+   const inicio=rendimiento.activo?performance.now():0
+   amiga.paso(delta)
+   if(inicio)rendimiento.registrar(performance.now()-inicio)
+  }
   const frente=lluvia.paso(pasoLibre()?null:estado,delta)
   jardin.paso(delta,clock.hour,frente,prefs.quieto)
   light(clock.hour,camera,frente);renderer.render(scene,camera)
@@ -360,7 +380,7 @@ function start(){
   ultimaPuerta=d
   if(now-guardado>2600){guardarPosicion();guardado=now}
  }
- if(__TEST__)window.lab={jardin,lluvia,vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
+ if(__TEST__)window.lab={amiga,jardin,lluvia,vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
  mostrarPortada()
  requestAnimationFrame(frame)
  if(__TEST__&&location.hash==='#recorrido'){iniciarMundo(true);carga.hidden=true}

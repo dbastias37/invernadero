@@ -1,0 +1,547 @@
+import * as T from 'three'
+import {animadora,clamp,acciones} from './animar.js'
+import {fuente,caricia} from './accesorios.js'
+import {pelota} from './pelota.js'
+import {comportamiento} from './animo.js'
+import {plano,distancia,angulo,diferencia,vuelo} from './rutas.js'
+
+const pausa=(id,duracion=2,extras)=>({id,duracion,...extras})
+const salto=hasta=>({hasta})
+const ir=(destino,id='paso',extras)=>({destino,id,...extras})
+const cercaDe=(a,h,r)=>({x:a.x+Math.sin(h)*r,z:a.z+Math.cos(h)*r})
+const dentro=q=>q.x>.07&&q.x<8.37&&q.z>.05&&q.z<9.55
+const rincones=[{x:2,z:5.98},{x:4.25,z:4.6},{x:1.79,z:3.41},{x:6.33,z:7.19},
+ {x:3.31,z:8.04},{x:1.68,z:1.66},{x:5.58,z:1.27},{x:7.52,z:6.85},{x:2.12,z:7.86}]
+const ordenes=['llamar','acariciar','alimentar','agua','bajar','jugar','descansar','libre']
+const reposo=new Set(['siesta','pan','descansar','echada'])
+const aseando=new Set(['pata','cara','pecho','costado','sacudir','bostezo','estirar','arquear','amasar'])
+const comiendo=new Set(['olerPlato','comer','beber','tragar','bigotes'])
+const despertar=()=>[pausa('despertar',2.15),pausa('bostezo',3.27),pausa('estirar',2.52),pausa('arquear',1.45),pausa('sacudir',1.94)]
+const Y=new T.Vector3(0,1,0)
+export function crearAmiga({scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{},random=Math.random}){
+ const rig=animadora(),{gato}=rig,grupo=new T.Group(),plato=fuente(),p=gato.position
+ const mano=caricia(),ovillo=pelota(),cuenco=plato.grupo.position
+ grupo.add(gato,plato.grupo,mano,ovillo.grupo);scene.add(grupo);grupo.visible=mano.visible=false
+ const estado={},mente=comportamiento(estado),memoria=new Map(),preferencias=new Map()
+ mente.reiniciar()
+ const azar=lista=>lista[Math.floor(random()*lista.length)]
+ const visitas=()=>[ctrl.player,...(barrio.visitantes||[])].filter(dentro)
+ let mapa,apoyo,tiempo,vel,objetivo,cola,actual,ruta,trayecto,temporizador,ultimo,peticion,espera,acum,clave
+ let firma='',pares=null,avisada=false,pendiente=null,personas=[],cerca=0,ultimos=new Set()
+ let id,rumbo,datosSalto,rotacion,jugando=false,golpes=0,actividad='',ultimoReplan=0
+ let demoraPedido=37,revisarPlato=0
+ function guardar(){
+  if(!clave)return
+  const sitios=Object.fromEntries(preferencias)
+  try{localStorage.setItem(clave,JSON.stringify({...estado,sitios}))}catch{}
+ }
+ function libreDeGente(q,r=.51){return personas.every(v=>distancia(q,v)>=r)}
+ function sitioPlato(){
+  const lugares=[2.4,3.8,4.75,1.85,6.13,7.15,1.5,5.32]
+  for(const z of [9.18,8.55,7.93,7.22,6.28,4.17,2.7,1.65])for(const x of lugares)
+   if(mapa.libre({x,z},.32)&&mapa.libre({x,z:z-.31},.37)){
+    cuenco.set(x,0,z);return
+   }
+  const q=rincones.find(q=>mapa.libre(q,.31))||rincones[0]
+  cuenco.set(q.x,0,q.z)
+ }
+ function sitioOvillo(){
+  const opciones=[{x:3.78,z:5.12},{x:2.11,z:6.12},{x:4.03,z:3.55},...rincones]
+  const q=opciones.find(q=>mapa.libre(q,.46)&&libreDeGente(q,.52)&&distancia(q,cuenco)>.68&&distancia(q,p)>.42)
+  if(q)ovillo.reiniciar(q)
+  ovillo.grupo.visible=!!q
+ }
+ function iniciar(campana){
+  guardar();clave=campana?'invernadero.amiga.1.'+campana:null
+  let datos
+  try{if(clave)datos=JSON.parse(localStorage.getItem(clave))}catch{}
+  mente.reiniciar(datos)
+  rig.reiniciar()
+  preferencias.clear();memoria.clear()
+  for(let i=0;i<rincones.length;i++)if(Number.isFinite(datos?.sitios?.[i]))preferencias.set(i,clamp(datos.sitios[i]))
+  grupo.visible=true;mano.visible=false
+  firma='';mapa=null;personas=visitas();ultimos=new Set(personas);cerca=0
+  actualizarMapa();sitioPlato()
+  id='sentada';datosSalto=null;actividad='';rotacion=0;golpes=0
+  const inicio=[{x:2.42,z:4.55},...rincones,...mapa.sitios.map(s=>s.base)].find(q=>mapa.libre(q))||rincones[0]
+  p.set(inicio.x,.002,inicio.z);gato.rotation.y=-1.47
+  sitioOvillo()
+  apoyo=trayecto=actual=objetivo=pendiente=null;cola=[pausa('sentada',3.2),pausa('escuchar',1.9)];ruta=[]
+  avisada=jugando=false
+  demoraPedido=37;revisarPlato=0
+  tiempo=vel=temporizador=peticion=espera=acum=ultimoReplan=0;ultimo=''
+  rig.paso(0,'sentada',{inmediato:true,emocion:mente.emocion})
+  mostrarRaciones()
+ }
+ function actualizarMapa(){
+  // No reconstruir las superficies ni barrer las parábolas si nada cambió.
+  let version=''
+  for(const o of objects.values()){
+   if(!o.node.visible||o.prologoInactivo||(o.parent||o).node.position.x>8.6)continue
+   const pos=o.node.position
+   version+=o.id+'|'+(o.parent?.id||'-')+'|'+pos.x+','+pos.z+','+o.node.rotation.y+','+o.h+';'
+  }
+  if(mapa&&firma===version)return false
+  firma=version;mapa=plano(objects);pares=null
+  return true
+ }
+ function junto(q,r=.79){
+  for(let i=0;i<16;i++){
+   const h=angulo(q,p)+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/8
+   const b=cercaDe(q,h,r)
+   if(mapa.libre(b,.28)&&libreDeGente(b,.44)&&distancia(b,cuenco)>.31)return b
+  }
+ }
+ function baseSegura(){
+  const valido=q=>q&&mapa.libre(q,.27)&&libreDeGente(q,.54)&&distancia(q,cuenco)>.36&&mapa.saltoLibre(p,{...q,y:0})
+  if(valido(apoyo?.base))return apoyo.base
+  for(const d of [1.2,1.47,.95,1.75])for(let i=0;i<16;i++){
+   const q=cercaDe(p,gato.rotation.y+i*Math.PI/8,d)
+   if(valido(q))return {...q,y:0}
+  }
+ }
+ function excursion(){
+  const posibles=mapa.sitios.filter(s=>s.id!==ctrl.moving?.id&&libreDeGente(s.base,.55))
+  if(!pares){
+   pares=[]
+   for(const a of mapa.sitios)for(const b of mapa.sitios)
+    if(a.id!==b.id&&mapa.saltoLibre(a,b))pares.push([a,b])
+  }
+  const [a,b]=azar(pares.filter(([a,b])=>posibles.includes(a)&&posibles.includes(b)))||[azar(posibles)]
+  if(!a)return []
+  const pasos=[ir(a.base,'prisa'),salto(a),pausa('vigilar',3.1+random()*1.6)]
+  if(b)pasos.push(salto(b),pausa('punta',2.55))
+  pasos.push(salto((b||a).base),pausa('atenta',1.3))
+  return pasos
+ }
+ function comer(agua){
+  return [ir({x:cuenco.x+(agua?.095:-.095),z:cuenco.z-.29},'prisa',{plato:true}),
+   pausa('olerPlato',1.65),pausa(agua?'beber':'comer',agua?4.7:5.2),pausa('tragar',1.3),pausa('bigotes',1.9)]
+ }
+ function rincon(descanso){
+  let mejor=-Infinity,lugar
+  for(const [i,q] of rincones.entries()){
+   if(!mapa.libre(q,.34)||!libreDeGente(q,.75)||distancia(q,cuenco)<.88)continue
+   const d=distancia(p,q),aislamiento=personas.reduce((m,v)=>Math.min(m,distancia(v,q)),3)
+   const gusto=preferencias.get(i)||0
+   const valor=random()+(descanso?aislamiento*.79+gusto*1.35-d*.14:Math.min(2,d)*.57-gusto*.4)
+   if(valor>mejor){lugar={q,i};mejor=valor}
+  }
+  return lugar
+ }
+ function sueno(){
+  const zona=rincon(true)
+  return [...(zona&&distancia(p,zona.q)>.31?[ir(zona.q,'volver')]:[]),
+   pausa('amasar',2.7),pausa('pan',3.3),pausa('descansar',2.5),
+   pausa('siesta',10+random()*8+10*(1-estado.energia),{lugar:zona?.i}),...despertar()]
+ }
+ function aseo(){
+  const lado=azar(['pecho','costado'])
+  const plan=[pausa('sentada',.82),pausa('pata',2.73),pausa('cara',2.42)]
+  if(random()<.68)plan.push(pausa('pata',1.65),pausa('cara',1.43))
+  return [...plan,pausa(lado,2.85),pausa('bigotes',1.47),pausa('sacudir',1.97)]
+ }
+ function paseo(){
+  const lugar=rincon(false)
+  if(!lugar)return [pausa('escuchar')]
+  const corto=distancia(p,lugar.q)<2.3
+  const plan=[ir(lugar.q,azar(['paso','paso','prisa',corto?'rastro':'sigilo'])),pausa('oliendo',1.91,{lugar:lugar.i})]
+  if(estado.juego>.34&&random()<.24)plan.push(pausa('jugar',1.32))
+  return [...plan,pausa(azar(['curiosa','echada','escuchar','quieta']),3.25)]
+ }
+ function visita(q){
+  const hasta=junto(q,q===ctrl.player?.71:.96)
+  const origen={x:p.x,z:p.z}
+  const plan=[pausa('escuchar',.71)]
+  if(hasta&&distancia(q,p)>1.31)plan.push(ir(hasta,'saludar',{seguir:q}))
+  plan.push(pausa('saludo',1.5),pausa('lenta',2.88))
+  if(q===ctrl.player&&estado.confianza>.42)plan.push(pausa('frotar',1.97))
+  if(hasta&&distancia(origen,hasta)>1.05)plan.push(ir(origen,'volver'))
+  return plan
+ }
+ // La posición de ataque se resuelve en el plano de la pata izquierda.
+ // Comprobar varios ángulos permite recuperar el ovillo junto a la pared.
+ function ataque(continuar){
+  if(!ovillo.grupo.visible)sitioOvillo()
+  if(!ovillo.grupo.visible)return []
+  const q=ovillo.pos,d=distancia(p,q)
+  let mejor=-Infinity,desde,rumbo
+  // El alcance del carpo deja los dedos delante de la muñeca. Alinear el
+  // exterior de la lana con los dedos evita que la pata cruce su centro.
+  const h=angulo(p,q),alcance=.242+ovillo.radio
+  for(let i=0;i<16;i++){
+   const a=h+Math.atan2(.048,alcance)+Math.PI/8*i
+   const b={x:q.x+.048*Math.cos(a)-alcance*Math.sin(a),z:q.z-.048*Math.sin(a)-alcance*Math.cos(a)}
+   if(!mapa.libre(b,.226)||!libreDeGente(b,.47)||distancia(b,cuenco)<.35)continue
+   const despejado=mapa.tramo(q,cercaDe(q,a,.72),.055,personas)
+   const valor=(despejado?1.35:0)-distancia(b,p)-.2*Math.abs(diferencia(h,a))
+   if(valor>mejor){mejor=valor;desde=b;rumbo=a}
+  }
+  if(!desde)return []
+  const plan=[]
+  if(d>1.35){
+   const aprox=cercaDe(desde,angulo(desde,p),.63)
+   if(mapa.libre(aprox,.25)&&libreDeGente(aprox)&&mapa.tramo(aprox,desde,.215,personas))
+    plan.push(ir(aprox,continuar||d>2.8?'carrera':'trote'))
+  }
+  plan.push(ir(desde,'sigilo'),pausa('acecho',.74+random()*.49,{rumbo}),pausa('toque',.68,{rumbo}))
+  return plan
+ }
+ function jugar(){
+  if(ovillo.grupo.visible&&ovillo.rapidez>.05){
+   jugando=true;golpes=2+Math.floor(random()*3)
+   return [pausa('curiosa',.29),{cazar:true}]
+  }
+  const plan=ataque(false)
+  if(!plan.length)return [pausa('curiosa')]
+  jugando=true;golpes=2+Math.floor(random()*3)
+  return plan
+ }
+ function golpear(pie){
+  const h=gato.rotation.y
+  const centro=pie.clone().multiplyScalar(.01).applyAxisAngle(Y,h).add(p)
+  if(centro.distanceTo(ovillo.pos)<ovillo.radio+.035){
+   ovillo.impulsar(h+(random()-.5)*.73,1.56+random()*.44)
+   mente.recompensa('toque')
+  }
+  golpes--
+  // Una pausa corta, luego arranque detrás del juguete. Se apunta de nuevo
+  // cuando éste ya ha frenado, incluso si rebotó durante la persecución.
+  cola.push(pausa('curiosa',.38),{cazar:true})
+ }
+ function perseguir(){
+  const d=distancia(p,ovillo.pos)
+  if(d>.83){
+   const b=cercaDe(ovillo.pos,angulo(ovillo.pos,p),.24)
+   if(mapa.libre(b,.24)&&libreDeGente(b))cola.push(ir(b,'carrera'))
+  }
+  cola.push(pausa('atenta',.43),{reintentar:true})
+ }
+ function decidir(){
+  if(apoyo){
+   const base=baseSegura()
+   return base?[salto(base)]:[pausa('vigilar',1.3)]
+  }
+  const player=ctrl.player,opciones=[]
+  const proponer=(valor,nombre,plan)=>{
+   const tiempoDesde=tiempo-(memoria.get(nombre)??-100)
+   const novedad=nombre===ultimo?.17:clamp(tiempoDesde/33,.4,1)
+   opciones.push({valor:valor*novedad*(.72+.56*random()),nombre,plan})
+  }
+  const {hambre,sed,comida,agua,estres,confianza,juego,energia,curiosidad,afecto}=estado
+  if(!peticion&&(hambre>.59&&!comida||sed>.6&&!agua)&&dentro(player)){
+   const q=junto(player)
+   if(q)return [ir(q,'trote',{seguir:player}),pausa('pedir',4.45),pausa('mirar',2.1)]
+  }
+  if(tiempo>=revisarPlato&&(sed>.61&&agua||hambre>.65&&comida))return comer(agua>0&&(sed>=hambre||!comida||hambre<=.65))
+  if(estres>.64||estado.saturacion>.8){
+   const q=rincon(true)
+   return [...(q?[ir(q.q,'prisa')]:[]),pausa('escuchar'),pausa('pan',6.1)]
+  }
+  if(energia<.21)return sueno()
+  if(objetivo&&distancia(objetivo,p)<2.7)proponer(1+confianza*1.7,'saludo',()=>visita(objetivo))
+  if(dentro(player)&&junto(player)&&afecto>.47)proponer(.32+afecto*2.4,'visita',()=>visita(player))
+  if(energia>.32&&juego>.26)proponer(juego*4.1,'jugar',jugar)
+  if(energia>.35&&mapa.sitios.length)proponer(.54+curiosidad*1.55,'salto',excursion)
+  proponer(1.18,'aseo',aseo)
+  proponer(Math.max(0,1-energia)*2.74,'siesta',sueno)
+  proponer(.68+curiosidad*1.47,'paseo',paseo)
+  const mejor=opciones.sort((a,b)=>b.valor-a.valor)[0]
+  ultimo=actividad=mejor.nombre;memoria.set(ultimo,tiempo)
+  return mejor.plan()
+ }
+ function encadenar(plan){
+  cola=plan.slice();pendiente=null;jugando=false;golpes=0;actividad=''
+  // Una orden de laboratorio tampoco debe dejarla detenida en mitad del salto.
+  if(!trayecto){actual=null;ruta=[];espera=0}
+ }
+ function cancelar(){
+  if(actual?.plato)revisarPlato=tiempo+8
+  if(cola.some(p=>p.id==='pedir'))peticion=8
+  trayecto=null;encadenar([pausa('escuchar',1.1)])
+ }
+ function siguiente(){
+  if(!cola.length){jugando=false;actividad='';cola=decidir()}
+  if(cola[0]?.cazar){cola.shift();perseguir()}
+  if(cola[0]?.reintentar){
+   cola.shift()
+   if(ovillo.rapidez>.05)cola.push(pausa('acecho',.25),{reintentar:true})
+   else if(golpes>0&&estado.energia>.2)cola.push(...ataque(true))
+   if(!cola.length){jugando=false;cola.push(pausa('oliendo',1.36),pausa('lenta',2.25))}
+  }
+  actual=cola.shift()||pausa('quieta')
+  temporizador=espera=0
+  if(actual.destino){
+   ruta=mapa.ruta(p,actual.destino,personas)
+   if(!ruta.length){cancelar();return}
+  }else if(actual.hasta){
+   const b=actual.hasta
+   actualizarMapa()
+   if(!destinoValido(b)||!mapa.saltoLibre(p,b)){cancelar();return}
+   const inicio=p.clone(),fin={...b,y:b.y+.002}
+   trayecto={...vuelo(inicio,fin),inicio,fin,tiempo:-.39}
+   actual={id:b.id?apoyo?'cruzar':'subir':'bajar',hasta:b}
+  }else if(actual.id==='pedir'){
+   // Si no se repone el plato, espaciar los recordatorios mientras juega.
+   peticion=demoraPedido;demoraPedido=Math.min(160,demoraPedido*1.7)
+   const alimento=estado.hambre>.59&&!estado.comida,bebida=estado.sed>.6&&!estado.agua
+   avisar('Amiga pide '+(alimento&&bebida?'comida y agua':alimento?'comida':'agua')+'. Abre la rueda o pulsa F7.')
+  }else if(actual.id==='caricia'){
+   if(ctrl.moving||distancia(ctrl.player,p)>1.22){avisar('Acércate a Amiga con las manos libres.');cancelar();return}
+   if(!mente.acariciar()){avisar('Amiga quiere un poco de espacio.');encadenar([]);return}
+   avisar('Acaricias a Amiga.')
+  }
+ }
+ function terminar(){
+  if(id==='comer'||id==='beber'){
+   if(id==='comer'){estado.hambre=.03;estado.comida=Math.max(0,estado.comida-1)}
+   else{estado.sed=.02;estado.agua=Math.max(0,estado.agua-1)}
+   mente.recompensa(id);guardar()
+  }
+  if(actual.lugar!==undefined){
+   const k=actual.lugar
+   preferencias.set(k,clamp((preferencias.get(k)||0)+(id==='siesta'?.24:.06)))
+  }
+  actual=null
+ }
+ function orden(nombre){
+  if(!grupo.visible||!ordenes.includes(nombre))return false
+  if(trayecto){pendiente=nombre;return true}
+  mirarAlrededor()
+  const requiereJugador=nombre==='llamar'||nombre==='acariciar'
+  if(requiereJugador&&!dentro(ctrl.player)){avisar('Amiga te espera dentro de la tienda.');return false}
+  if(nombre==='acariciar'&&ctrl.moving){avisar('Deja libre la mano antes de acariciarla.');return false}
+  if(nombre==='libre'){
+   encadenar([pausa('escuchar',.85)])
+   avisar('Amiga sigue a su aire.');return true
+  }
+  const cercaJugador=distancia(p,ctrl.player)<1.16
+  const bajar=apoyo&&!(nombre==='acariciar'&&cercaJugador)
+  if(nombre==='bajar'&&!apoyo){avisar('Amiga ya está en el suelo.');return false}
+  const base=bajar?baseSegura():null
+  if(bajar&&!base){avisar('Deja un poco de espacio para que Amiga pueda bajar.');return false}
+  const acercar=requiereJugador&&distancia(base||p,ctrl.player)>=1.16
+  const destino=acercar?junto(ctrl.player,.71):null
+  if(acercar&&!destino){avisar('Amiga no encuentra un paso libre hasta ti.');return false}
+  encadenar(base?[salto(base)]:[])
+  actividad=nombre
+  if(nombre==='bajar'){
+   cola.push(pausa('saludo',1.6));avisar('Amiga va a bajar.')
+  }else if(requiereJugador){
+   if(destino)cola.push(ir(destino,'trote',{seguir:ctrl.player}))
+   if(nombre==='acariciar')cola.push(pausa('caricia',3.15),pausa('lenta',2.9),pausa('frotar',1.93))
+   else{
+    cola.push(pausa('maullar',2.2),pausa('sentada',4))
+    avisar('Llamaste a Amiga. Con K puedes acariciarla de cerca.')
+   }
+  }else if(nombre==='alimentar'||nombre==='agua'){
+   const agua=nombre==='agua'
+   if(agua)estado.agua=3
+   else estado.comida=2
+   peticion=0;demoraPedido=37;revisarPlato=0;guardar();mostrarRaciones()
+   cola.push(...comer(agua))
+   avisar(agua?'Agua fresca en el bebedero.':'Croquetas en el plato de Amiga.')
+  }else if(nombre==='descansar'){
+   cola.push(...sueno());avisar('Amiga buscará un rincón tranquilo.')
+  }else if(nombre==='jugar'){
+   cola.push(...jugar());avisar(jugando?'Amiga ha visto su ovillo.':'Dale espacio para jugar.')
+  }
+  return true
+ }
+ function llamar(){
+  return orden(distancia(p,ctrl.player)<1.16&&!ctrl.moving?'acariciar':'llamar')
+ }
+ function servir(){
+  if(!grupo.visible)return
+  estado.comida=2;estado.agua=3;peticion=0;guardar();mostrarRaciones()
+  orden(estado.sed>estado.hambre?'agua':'alimentar')
+  avisar('Agua fresca y croquetas para Amiga.')
+ }
+ function destinoValido(b){
+  if(!libreDeGente(b,.39))return false
+  if(!b.id)return mapa.libre(b)&&distancia(cuenco,b)>.29
+  return b.id!==ctrl.moving?.id&&mapa.sitios.some(q=>q.id===b.id&&distancia(b,q)<.02)
+ }
+ function mirarAlrededor(){
+  personas=visitas()
+  const cambio=actualizarMapa()
+  if(cambio){
+   if(!mapa.libre(cuenco,.25)||!mapa.libre({x:cuenco.x,z:cuenco.z-.31},.24)){
+    sitioPlato()
+    if(actual?.plato||comiendo.has(id))cancelar()
+   }
+   if(!mapa.libre(ovillo.pos,ovillo.radio)){
+    sitioOvillo()
+    if(jugando&&!trayecto)cancelar()
+   }
+   if(apoyo&&!trayecto&&!mapa.sitios.some(q=>q.id===apoyo.id&&distancia(apoyo,q)<.015)){
+    const salida=baseSegura()
+    if(salida)encadenar([salto(salida)])
+   }
+  }
+  let min=3.35
+  objetivo=null;cerca=0
+  for(const v of personas){
+   const d=distancia(p,v)
+   if(d<1.08)cerca++
+   if(d<min){objetivo=v;min=d}
+   if(d<3&&!ultimos.has(v))mente.novedad(d<.98)
+  }
+  ultimos=new Set(personas)
+  if(!avisada&&clave&&distancia(ctrl.player,p)<2.6){
+   avisada=true;avisar('Amiga · Clic en la rueda para elegir una acción · K para llamarla')
+  }
+  if(trayecto)return
+  if(objetivo&&min<.74&&id==='siesta'){encadenar(despertar());mente.novedad();return}
+  if(!apoyo&&!ruta.length&&!mapa.libre(p,.12)){
+   const seguro=junto(p,.69)
+   if(seguro){encadenar([]);actual=ir(seguro,'prisa');ruta=[seguro];temporizador=0}
+  }
+  if(actual?.seguir&&tiempo-ultimoReplan>.53&&distancia(actual.seguir,actual.destino)>1.17){
+   if(!dentro(actual.seguir)){cancelar();return}
+   const meta=junto(actual.seguir,.71)
+   if(meta){actual.destino=meta;replanificar()}
+  }else if(cambio&&ruta.length&&actual.destino)replanificar()
+ }
+ function replanificar(){
+  ultimoReplan=tiempo
+  const nuevos=mapa.ruta(p,actual.destino,personas)
+  if(nuevos.length){ruta=nuevos;return true}
+  return false
+ }
+ function avanzar(dt){
+  // Pasar al siguiente tramo tan pronto como esté a la vista. Volver al
+  // vértice exacto después de redondear una esquina la haría girar en bucle.
+  while(ruta.length>1&&distancia(p,ruta[0])<.32&&mapa.tramo(p,ruta[1],.208,personas))ruta.shift()
+  const a=ruta[0],d=distancia(a,p),fin=ruta.length===1
+  if(d<(fin?.013:.066)){
+   ruta.shift()
+   if(!ruta.length){vel=0;terminar()}
+   return
+  }
+  rumbo=angulo(p,a)
+  if(!fin&&d<.37){
+   // Apuntar un poco más allá del vértice. Nunca recortar una esquina ocupada.
+   const t=clamp(1-d/.37),otro=ruta[1],adelanto=cercaDe(a,angulo(a,otro),Math.min(.205,d*.73,distancia(a,otro))*t)
+   if(mapa.tramo(p,adelanto,.194,personas))rumbo=angulo(p,adelanto)
+  }
+  const giro=Math.abs(diferencia(gato.rotation.y,rumbo))
+  const limite=acciones[id]?.[1].vel||.59
+  const despejado=b=>personas.every(q=>distancia(b,q)>.421||distancia(q,b)>=distancia(q,p))
+  const libre=despejado(cercaDe(p,rumbo,Math.min(d,.078)))
+  const aceleracion=id==='carrera'?6.18:2.31
+  const deseada=libre?Math.min(limite,Math.sqrt(2*aceleracion*d+(fin?0:.15)))*clamp(1-giro/1.39):0
+  vel+=clamp(deseada-vel,-(aceleracion+.86)*dt,aceleracion*dt)
+  const alcance=Math.min(d,vel*dt),dir=gato.rotation.y+diferencia(gato.rotation.y,rumbo)*.46
+  let b=cercaDe(p,dir,alcance)
+  // El giro puede ensanchar el arco unos centímetros al pasar una esquina.
+  // Deslizarse por la tangente hasta recuperar la línea de avance.
+  if(libre&&!mapa.libre(b,.184)&&mapa.libre(p,.184)){
+   for(const lado of [0,.53,-.53,1.05,-1.05]){
+    const v=cercaDe(p,rumbo+lado,alcance)
+    if(mapa.libre(v,.184)&&despejado(v)){b=v;break}
+   }
+  }
+  if(libre&&despejado(b)&&(mapa.libre(b,.184)||!mapa.libre(p,.184))){
+   p.x=b.x;p.z=b.z;espera=0
+  }else{
+   vel=0;espera+=dt
+   if(espera>.24&&tiempo-ultimoReplan>.48)replanificar()
+   if(espera>1.35){cancelar();return}
+  }
+  if(temporizador>34)cancelar()
+ }
+ function volar(dt){
+  const j=trayecto
+  rumbo=angulo(j.inicio,j.fin)
+  if(j.tiempo>-.38||Math.abs(diferencia(gato.rotation.y,rumbo))<.19)j.tiempo+=dt
+  const f=clamp(j.tiempo/j.duracion),rec=j.tiempo-j.duracion
+  const carga=clamp((j.tiempo+.36)/.21)*clamp(-j.tiempo/.15)
+  if(j.tiempo<0&&!destinoValido(j.fin)){cancelar();return}
+  if(j.tiempo>=0){const pos=j.pos(j.tiempo);p.set(pos.x,pos.y,pos.z)}
+  datosSalto={carga,recepcion:rec,altura:Math.max(0,j.inicio.y-j.fin.y),aire:clamp(f*8)*clamp((1-f)*9),fase:f,golpe:rec>0?Math.sin(Math.PI*clamp(rec/.26)):0}
+  if(j.tiempo<0)id='preparar'
+  if(rec>=0)id='recibir'
+  if(rec>.31){apoyo=actual.hasta.id?actual.hasta:null;trayecto=null;terminar()}
+  vel=0
+ }
+ function simular(dt){
+  tiempo+=dt;acum+=dt;peticion=Math.max(0,peticion-dt)
+  if(acum>.187){acum=0;mirarAlrededor()}
+  if(ovillo.grupo.visible)ovillo.paso(dt,mapa,personas,cuenco)
+  if(pendiente&&!trayecto){const o=pendiente;pendiente=null;orden(o)}
+  if(!actual)siguiente()
+  if(!actual){vel=0;datosSalto=null;id='quieta';rotacion=0;return}
+  temporizador+=dt;id=actual.id;datosSalto=null
+  rumbo=gato.rotation.y
+  if(trayecto)volar(dt)
+  else if(ruta.length)avanzar(dt)
+  else{
+   vel=0
+   if(actual.rumbo!==undefined)rumbo=actual.rumbo
+   else if(comiendo.has(id))rumbo=0
+   else if(jugando)rumbo=angulo(p,ovillo.pos)
+   else if(id==='caricia')rumbo=angulo(p,ctrl.player)
+   else if(objetivo&&['atenta','pedir','maullar','curiosa','frotar','saludo'].includes(id))rumbo=angulo(p,objetivo)
+   if(temporizador>=actual.duracion)terminar()
+  }
+  const dif=diferencia(gato.rotation.y,rumbo)
+  const giro=clamp(dif*6.2,-4.25,4.25)
+  rotacion+=(giro-rotacion)*(1-Math.exp(-dt*16))
+  gato.rotation.y+=rotacion*dt
+  mente.actualizar(dt,id,vel,jugando&&!trayecto,cerca)
+ }
+ function mostrarRaciones(){
+  plato.comida.visible=estado.comida>0;plato.agua.visible=estado.agua>0
+  plato.comida.position.y=.027+.009*estado.comida;plato.agua.position.y=.014+.006*estado.agua
+ }
+ function paso(delta){
+  if(!grupo.visible||!delta)return
+  delta=Math.min(.25,delta)
+  const n=Math.ceil(delta*60)
+  for(let i=0;i<n;i++){
+   simular(delta/n)
+   animar(delta/n)
+  }
+  mostrarRaciones()
+ }
+ function animar(delta){
+  const q=jugando?ovillo.pos:objetivo,d=q?distancia(p,q):99
+  const mirar=d<3.52&&!trayecto&&!comiendo.has(id)&&!aseando.has(id)&&!reposo.has(id)&&id!=='caricia'
+  const yaw=mirar?diferencia(gato.rotation.y,angulo(p,q)):0
+  const altura=jugando?-.18:1.28-p.y
+  const ctx={suelo:{x:p.x,z:p.z,rumbo:gato.rotation.y},salto:datosSalto,vel,giro:rotacion,emocion:mente.emocion,
+   yaw:clamp(yaw,ruta.length?-.46:-1.06,ruta.length?.46:1.06),
+   alto:mirar?Math.atan2(altura,d)*(ruta.length?.23:.69):0}
+  const {cabeza,pies}=rig.paso(delta,id,ctx)
+  if(jugando&&id==='toque'&&temporizador>=.35&&temporizador-delta<.35)golpear(pies[0])
+  const lejos=distancia(p,ctrl.player)
+  rig.m.castShadow=lejos<7
+  if((id==='pedir'||id==='maullar')&&lejos<4.8){
+   for(const inicio of [.59,2.81])if(temporizador>=inicio&&temporizador-delta<inicio)sonido('amiga')
+  }
+  rig.cara.visible=lejos<5.4
+  mano.visible=id==='caricia'&&lejos<1.28&&!ctrl.moving
+  if(mano.visible){
+   const s=clamp(temporizador/.47)*clamp((3.15-temporizador)/.45)
+   mano.rotation.y=angulo(p,ctrl.player)
+   const offset=.16*(1-s)+.053*Math.cos(temporizador*5)
+   mano.position.set(cabeza.x*.01,.01*cabeza.y+.096+.22*(1-s),.01*cabeza.z+offset).applyAxisAngle(Y,gato.rotation.y).add(p)
+  }
+ }
+ function despejar(o){
+  if(!grupo.visible||!o)return false
+  if(trayecto?.fin.id===o.id)return true
+  if(apoyo?.id!==o.id)return false
+  if(!trayecto&&actividad!=='bajar')orden('bajar')
+  return true
+ }
+ function reservado(punto,radio){
+  if(!grupo.visible)return false
+  const a=trayecto?.fin||p
+  return Math.abs(punto.y-a.y)<.15&&distancia(punto,a)<radio+.21
+ }
+ return {grupo,gato,despejar,reservado,paso,iniciar,llamar,servir,guardar,estado,excursion,encadenar,orden,ovillo,
+  get id(){return id},get animo(){return mente.nombre},get emocion(){return mente.emocion},
+  get actividad(){return actividad},get mapa(){return mapa},get plato(){return cuenco},get apoyo(){return apoyo},get mirando(){return objetivo}}
+}

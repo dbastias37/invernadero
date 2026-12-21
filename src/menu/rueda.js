@@ -1,5 +1,7 @@
 import css from './rueda.css'
+import {iconosAmiga,insigniaAmiga} from '../amiga/menu.js'
 const trazos={
+ ...iconosAmiga,
  tijeras:'M14 27 A6 6 0 1 1 9 25 L32 4 M26 27 A6 6 0 1 0 31 25 L8 4 M18 16 L22 16',
  colgante:'M17 6 A3 3 0 1 0 23 6 A3 3 0 1 0 17 6 M20 9L6 23H34L20 9M7 23Q20 48 33 23M20 9V37',
  estante:'M5 4v32M35 4v32M4 10h32M4 21h32M4 32h32M11 15h7v6h-7zM22 26h7v6h-7z',
@@ -28,23 +30,44 @@ const trazos={
  mano:'M10 23V10q2-5 5 0v11V6q3-6 5 0v15V7q3-5 5 0v14-9q3-4 5 0v15q-2 13-16 8L4 22q-1-6 6 1Z'
 }
 const mod=(n,m)=>(n%m+m)%m
-export function crearRueda({canvas,ctrl,prefs,sonido,avisar,permitido,opciones,actual,liberar}){
+export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,actual,liberar}){
  const estilo=document.createElement('style'),panel=document.createElement('section')
  estilo.textContent=css;panel.id='implementos';panel.hidden=true;panel.setAttribute('aria-live','polite')
  panel.innerHTML='<div class="arco"></div><div class="flechas"><span>‹</span><span>›</span></div><div class="marca"></div><div class="piezas"></div><div class="nombre"></div><div class="pista"></div>'
+ panel.insertAdjacentHTML('beforeend','<button type="button" class="atajoAmiga" hidden>'+insigniaAmiga+'<span></span><kbd>K</kbd></button><div class="detalleAmiga"></div><div class="raciones"></div>')
  document.body.append(estilo,panel)
  const el=k=>panel.querySelector('.'+k)
  let grupos=[],categoria=0,indice=0,pulsado=-1,distancia=0,arrastro=false,espera
- const memoria=new Map()
+ const memoria=new Map(),atajo=el('atajoAmiga')
+ let grupoAmiga=-1,grupoAnterior=0,refresco,recienAbierta=false
+ const enAmiga=()=>categoria===grupoAmiga
+ function estadoAmiga(){
+  if(panel.hidden||!enAmiga())return
+  if(!amiga.grupo.visible){cerrar();return}
+  const {comida,agua}=amiga.estado
+  const nombre='Amiga · '+amiga.animo+' · '+(indice+1)+' / '+items().length
+  const plato='Comida '+comida+'/2 · Agua '+agua+'/3'
+  const pista=items()[indice][5]()
+  if(el('detalleAmiga').textContent!==pista)el('detalleAmiga').textContent=pista
+  if(el('marca').textContent!==nombre)el('marca').textContent=nombre
+  if(el('raciones').textContent!==plato)el('raciones').textContent=plato
+ }
+ function alternar(){
+  if(grupoAmiga<0||panel.hidden)return
+  cambiar((enAmiga()?grupoAnterior:grupoAmiga)-categoria)
+  sonido('hoja')
+ }
+ atajo.addEventListener('mousedown',e=>{if(e.button===0)e.preventDefault()})
+ atajo.addEventListener('click',alternar)
  const items=()=>grupos[categoria][1]
  const capturar=e=>{e.preventDefault();e.stopImmediatePropagation()}
  function cerrar(){
-  clearTimeout(espera);panel.hidden=true;pulsado=-1
+  clearTimeout(espera);clearInterval(refresco);panel.hidden=true;pulsado=-1;recienAbierta=false
   document.body.classList.remove('con-rueda')
  }
  function renovar(){
   clearTimeout(espera)
-  if(pulsado<0)espera=setTimeout(cerrar,5300)
+  if(pulsado<0)espera=setTimeout(cerrar,enAmiga()?11200:5300)
  }
  function posicion(n){
   const a=n*.32
@@ -54,12 +77,29 @@ export function crearRueda({canvas,ctrl,prefs,sonido,avisar,permitido,opciones,a
   const lista=items(),n=lista.length,nombre=grupos[categoria][0],obj=lista[indice]
   memoria.set(nombre,obj[0])
   el('marca').textContent='↕   '+nombre+'    ·    '+(indice+1)+' / '+n
+  panel.classList.toggle('con-amiga',enAmiga())
+  atajo.hidden=grupoAmiga<0
+  clearInterval(refresco)
+  if(!atajo.hidden){
+   atajo.querySelector('span').textContent=enAmiga()?'Volver':'Amiga'
+   atajo.setAttribute('aria-label',enAmiga()?'Volver al grupo anterior':'Acciones de Amiga')
+   if(enAmiga()){
+    estadoAmiga()
+    if(!panel.hidden)refresco=setInterval(estadoAmiga,500)
+   }
+  }
   el('nombre').textContent=obj[1]
   el('pista').innerHTML='<b>Rueda</b> cambiar   ·   <b>Clic central</b> elegir   ·   <b>Arrastra ↕</b> categoría'
   if(obj[4])el('pista').textContent=obj[4]
   const fila=el('piezas');fila.replaceChildren()
   for(let j=-Math.min(2,Math.floor((n-1)/2));j<=Math.min(2,Math.floor(n/2));j++){
-   const a=lista[mod(indice+j,n)],pieza=document.createElement('div')
+   const i=mod(indice+j,n),a=lista[i],pieza=document.createElement(enAmiga()?'button':'div')
+   if(enAmiga()){
+    pieza.type='button';pieza.title=a[1];pieza.dataset.orden=a[0].slice(6)
+    pieza.setAttribute('aria-label',a[1])
+    pieza.onmousedown=e=>{if(e.button===0)e.preventDefault()}
+    pieza.onclick=()=>{indice=i;elegir()}
+   }
    pieza.className='pieza'+(j?'':' elegida')+(a[2].startsWith('plano')?' planos':'')
    pieza.innerHTML='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+(trazos[a[2]]||trazos.sobre)+'"/></svg>'
    pieza.style.transform=posicion(j);fila.append(pieza)
@@ -76,6 +116,8 @@ export function crearRueda({canvas,ctrl,prefs,sonido,avisar,permitido,opciones,a
   const id=actual()
   categoria=Math.max(0,grupos.findIndex(g=>g[1].some(a=>a[0]===id)))
   indice=Math.max(0,items().findIndex(a=>a[0]===id))
+  grupoAmiga=grupos.findIndex(([nombre])=>nombre==='Amiga')
+  grupoAnterior=categoria
   panel.hidden=false;document.body.classList.add('con-rueda')
   pintar();return true
  }
@@ -85,24 +127,28 @@ export function crearRueda({canvas,ctrl,prefs,sonido,avisar,permitido,opciones,a
   pintar(n);return true
  }
  function cambiar(n){
+  if(!enAmiga())grupoAnterior=categoria
   categoria=mod(categoria+n,grupos.length)
   indice=Math.max(0,items().findIndex(a=>a[0]===memoria.get(grupos[categoria][0])))
-  pintar(0,n)
+  pintar(0,Math.sign(n))
  }
  function elegir(){
   const id=items()[indice][0]
+  memoria.set(grupos[categoria][0],id)
   cerrar()
   if(!permitido())return
   // La entrega, la cosecha o una recarga pueden haber cambiado mientras se elegía.
   const item=opciones().flatMap(g=>g[1]).find(a=>a[0]===id)
   if(!item||item[4])return avisar(item?.[4]||'Este implemento ya no está disponible.')
-  if(item[2]!=='libro')liberar()
+  // Llamar, jugar y servir no devuelven las herramientas que lleva el jugador.
+  if(item[2]!=='libro'&&(!enAmiga()||id==='amiga-acariciar'))liberar()
   item[3]()
   sonido('hoja')
  }
- function tecla(k){
+ function tecla(k,repetida=false){
   if(panel.hidden)return false
-  if(k==='ArrowUp'||k==='ArrowDown')cambiar(k==='ArrowUp'?-1:1)
+  if(k==='KeyK'&&grupoAmiga>=0){if(!repetida)alternar()}
+  else if(k==='ArrowUp'||k==='ArrowDown')cambiar(k==='ArrowUp'?-1:1)
   else if(k==='ArrowRight'||k==='ArrowLeft')girar(k==='ArrowRight'?1:-1)
   else if(k==='Enter'||k==='KeyE')elegir()
   else if(['KeyQ','Escape'].includes(k))cerrar()
@@ -110,10 +156,11 @@ export function crearRueda({canvas,ctrl,prefs,sonido,avisar,permitido,opciones,a
   return true
  }
  window.addEventListener('mousedown',e=>{
-  if(e.target!==canvas||e.button>1)return
-  if(panel.hidden){
-   if(e.button===1&&abrir()){capturar(e);sonido('hoja')}
-   return
+  if(e.button>1||e.target!==canvas&&!(e.button===1&&panel.contains(e.target)))return
+  recienAbierta=panel.hidden
+  if(recienAbierta){
+   if(e.button!==1||!abrir())return
+   sonido('hoja')
   }
   capturar(e);pulsado=e.button;distancia=0;arrastro=false;renovar()
  },true)
@@ -127,9 +174,13 @@ export function crearRueda({canvas,ctrl,prefs,sonido,avisar,permitido,opciones,a
  window.addEventListener('mouseup',e=>{
   if(e.button!==pulsado)return
   capturar(e);pulsado=-1;renovar()
-  if(!arrastro&&e.button===1)elegir()
+  if(!recienAbierta&&!arrastro&&e.button===1)elegir()
  },true)
- canvas.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()})
+ for(const target of [canvas,panel])target.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()})
+ panel.addEventListener('wheel',e=>{
+  if(!e.deltaY||e.ctrlKey||e.metaKey||e.shiftKey||(e.buttons&2))return
+  if(!panel.hidden&&permitido()){capturar(e);girar(-Math.sign(e.deltaY))}
+ },{passive:false})
  window.addEventListener('blur',cerrar)
  document.addEventListener('visibilitychange',cerrar)
  return {cerrar,girar,tecla,get abierta(){return !panel.hidden}}
