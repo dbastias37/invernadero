@@ -76,10 +76,7 @@ export function street(scene,lights){
   cyl(g,green,-4.65,.39,z,.065,.78,.083);ring(g,copper,-4.65,.66,z,.07,.016)
   ball(g,green,-4.65,.79,z,.092)
  }
- for(let j=0;j<70;j++){
-  let leaf=ball(g,j%2?0xa46838:0xd6a34e,-rand()*4.4,.008,rand()*10,.073,.006,.031,7)
-  leaf.rotation.y=rand()*pi
- }
+ // Las hojas de la vereda pertenecen a los sectores barribles de obras.
  for(let side of [-1,1]){
   const z=4.8+side*8
   box(g,lime(0xe3c599),19,.72,z,30,1.69,.13)

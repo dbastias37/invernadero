@@ -4,11 +4,15 @@ import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 export async function recorrerTaller(continuar){
-const browser=await chromium.launch({executablePath:process.env.BROWSER||undefined,args:['--enable-unsafe-swiftshader','--no-sandbox','--disable-dev-shm-usage']})
+const browser=await chromium.launch({executablePath:process.env.BROWSER||undefined,args:['--disable-accelerated-2d-canvas','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox','--disable-dev-shm-usage']})
 try{
  const p=await browser.newPage({viewport:{width:960,height:540},offline:true,reducedMotion:'reduce'})
  p.setDefaultTimeout(90000)
  p.on('pageerror',e=>console.error(e))
+ if(!process.env.FOTO_OBRAS)await p.addInitScript(()=>{
+  let motor
+  Object.defineProperty(window,'lab',{get:()=>motor,set:v=>{motor=v;v.paused=true}})
+ })
  if(!process.env.FOTO_OBRAS)await p.addInitScript(()=>localStorage.setItem('invernadero.preferencias.v2',JSON.stringify({teclas:{},quieto:true,calidad:50})))
  await p.goto(pathToFileURL(process.env.HTML||'dist/test.html').href)
  await p.waitForFunction(()=>window.lab)
@@ -59,7 +63,7 @@ try{
    if(!mundo.tecla('KeyE',{}))throw Error('No se pudo usar '+id)
    previo=''
   }
-  window.taller={usar,mirar,aplicar,obras,ctx}
+  window.taller={usar,mirar,aplicar,obras,ctx,soltar(){previo='';window.dispatchEvent(new MouseEvent('mouseup',{button:0}))}}
  })
  if(process.env.FOTO_OBRAS){
   for(const [nombre,pos] of [['Taller',[6.7,7.6,6.74,1.12,9.42]],['Sala',[6.19,6.95,.3,1.03,3.25]],['Escoba',[3.22,4.6,2.05,.09,3.42]]]){
@@ -76,11 +80,50 @@ try{
   const equipo=(id,x,y)=>usar(id,7.3,7.84,x,y,9.265)
   const progreso=()=>ctx.datos.obras
   const inicio=obras.faltas()
-  equipo('escoba',7.98,1.13)
-  for(const [x,z] of [[2.07,3.49],[3.66,6.94],[5.82,1.94]]){
-   for(const a of [-.244,.244])for(const k of [-.67,.67])aplicar(mirar(x,z+1.34,x+k,0,z+a))
-   aplicar(mirar(x,z+1.34,x,.035,z),5)
+  const {soltar}=window.taller
+  function moverIsla(dz){
+   soltar()
+   lab.mundo.tecla('KeyQ',{})
+   const {ctrl,objects}=lab,isla=objects.get('isla-1')
+   const {x,z}=isla.node.position
+   mirar(x,z+1.65,x,.5,z)
+   ctrl.begin(isla);ctrl.player.z+=dz;ctrl.relocate();ctrl.commit()
+   lab.mundo.paso(.033)
+   if(ctrl.moving)throw Error('No se pudo correr la isla')
   }
+  function barrer(id,x0,x1,z0,z1){
+   const x=(x0+x1)/2,z=(z0+z1)/2
+   // Pasadas a cada lado del mostrador, sin cruzar su base.
+   const tramos=id==='cajaSuelo'?[[x0,6.25],[7.1,x1]]:[[x0,x1]]
+   for(const [a,b] of tramos){
+    for(let y=z0+.18;y<z1+.25&&progreso().mascaras[id]!=='1';y+=.54){
+     const fila=Math.min(z1-.04,y)
+     soltar()
+     const inicio=mirar((a+b)/2,z,a+.09,0,fila)
+     if(inicio?.id!==id)throw Error(id+' · inicio '+inicio?.id+' en '+fila)
+     aplicar(inicio)
+     const fin=mirar((a+b)/2,z,b-.09,0,fila)
+     if(fin?.gesto)aplicar(fin)
+    }
+   }
+   soltar()
+   if(progreso().mascaras[id]!=='1')throw Error('No se terminó de barrer '+id)
+   const pos=id==='cajaSuelo'?5.68:x
+   aplicar(mirar(pos,z-.9,pos,0,z),5)
+   soltar()
+   if(!progreso().avance[id])throw Error('Falta recoger '+id)
+  }
+  moverIsla(1.65)
+  equipo('escoba',7.98,1.13)
+  barrer('isla',1.1,4.96,.94,3.5)
+  moverIsla(-1.65)
+  equipo('escoba',7.98,1.13)
+  barrer('entrada',.24,4.96,3.5,6.26)
+  barrer('greda',1.1,4.96,6.26,8.97)
+  barrer('estantes',4.96,8.18,.94,3.5)
+  barrer('cajaSuelo',4.96,8.18,3.5,6.26)
+  barrer('taller',4.96,8.18,6.26,8.32)
+  for(let i=0;i<3;i++)barrer('calle'+i,-4.38,-.42,.21+i*3.06,3.27+i*3.06)
   usar('tomarbolsa0',2.34,5.41,1.66,.133,5.93)
   aplicar(mirar(18.48,5.36,19.76,.5,5.75),4)
   aplicar(mirar(2,6.9,2.24,.112,7.85),5)
@@ -91,18 +134,32 @@ try{
   aplicar(mirar(5.64,5.22,6.68,1.22,5.28),7)
   for(const z of [1.94,7.66])aplicar(mirar(2.02,z,.03,1.46,z),10)
   equipo('plumilla',7.08,1.09)
-  for(const z of [1.94,7.66])for(const s of [1,-1]){
-   aplicar(mirar(1.91*s,z,.045*s,1.46,z),5)
-   for(const y of [.62,1.15,1.68,2.22])for(const u of [-1.42,1.42]){
-    const f=mirar(1.91*s,z,.045*s,y,z+u)
-    if(f?.gesto)aplicar(f)
+  function lavar(x,z,ancho){
+   for(const s of [1,-1]){
+    soltar()
+    aplicar(mirar(x+1.91*s,z,x+.013*s,1.46,z),5)
+    for(let k=0;k<9;k++)for(const u of [-1,1]){
+     const y=(x===0&&ancho>2?.51:.38)+k*.245
+     const f=mirar(x+1.91*s,z,x+.013*s,y,z+u*(ancho/2-.035))
+     if(f?.gesto)aplicar(f)
+    }
    }
   }
+  for(const z of [1.94,7.66])lavar(0,z,2.94)
+  for(const l of lab.building.leaves)lavar(l.x,l.z+l.s*l.w/2,l.w-.162)
   equipo('tinte0',7.714,.395)
   obras.rueda(1)
   for(const z of [.018,9.582]){
-   for(const x of [.12,1,1.86,2.72,3.58,4.44,5.3,6.16,7.02,7.88,8.27])for(const y of [1.04,1.72,2.844]){
+   for(let i=0;i<=21;i++)for(const y of [1.08,2.84]){
+    const x=.16+i*.384
     const f=mirar(x,z<1?1.89:7.63,x,y,z)
+    if(f?.gesto)aplicar(f)
+   }
+  }
+  for(const z of [.2,3.68,5.92,9.4]){
+   soltar()
+   for(const y of [.43,2.27]){
+    const f=mirar(-1.7,z,-.21,y,z)
     if(f?.gesto)aplicar(f)
    }
   }

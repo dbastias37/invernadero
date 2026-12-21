@@ -249,7 +249,7 @@ export function crearBarrio(scene,building,objects,ctrl){
   actual.f.carga.visible=false
  }
  return {
-  paso,venta,
+  paso,venta,mostrar(valor){raiz.visible=valor},
   mirarVitrina(fn){consulta=fn},
   get mirando(){return actual?.mirando},
   get listo(){return !!actual&&actual.espera>=0},

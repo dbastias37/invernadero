@@ -29,7 +29,7 @@ export function pintura(base,envejecida){
  })
  return standard(base,{map,bumpMap:map,bumpScale:.007,roughness:envejecida?.95:.69})
 }
-function farol(g,z){
+export function farol(g,z){
  const brazo=group(g,-.22,2.253,z)
  box(brazo,bronce,0,0,0,.054,.31,.106,.015)
  tube(brazo,iron,[[0,0,0],[-.1,.19,0],[-.32,.21,0],[-.365,.12,0]],.024,10)
@@ -75,14 +75,10 @@ export function carpinteria(scene){
    for(let y of [.18,.282])ball(g,dorado,-.357,y,z+t*s,.009,.011,.011,7)
   }
  }
- for(let z of [3.68,5.92])farol(g,z)
  for(let j=0;j<73;j++)box(g,0x3c6856,-.198,3.247,.045+j*.132,.152,.118,.081)
  for(let y of [3.19,3.302])box(g,dorado,-.316,y,4.8,.019,.014,9.66)
  fronton(g)
  batch(g)
- const lum=standard(0xfad79e,{emissive:0xffbc59})
- for(let z of [3.68,5.92])cyl(g,lum,-.588,2.085,z,.127,.339,.127,6)
- return lum
 }
 export function antigua(scene,building){
  const g=group(scene),azar=ruido(63)
