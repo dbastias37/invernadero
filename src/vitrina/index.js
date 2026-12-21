@@ -1,3 +1,4 @@
+import {detalleCultivo} from '../vivero/detalle.js'
 import {transicion} from '../vivero/transicion.js'
 import * as T from 'three'
 import {fichas} from '../estudio/fichas.js'
@@ -65,7 +66,7 @@ function etiqueta(grupo,nombre,radio,cultivando,bandeja,anchoMaceta){
 const colgantes=new Set(['x050','x051','x052','x091','x100','o098','o099','o100'])
 function modelar(ficha,pose,semillaVisual,variante=0){
  const lod=1
- const f={pose,semillaVisual,variante,cultivar:variante,corte:false,lod}
+ const f={pose,semillaVisual,variante,cultivar:variante,corte:false,lod,recorrido:true}
  const copa=new T.Group()
  if(ficha.familia!=null){
   // La vitrina sólo necesita los órganos aéreos. Se conservan las mismas
@@ -160,7 +161,7 @@ function montar(o,registro,ficha,pedido,venta=false){
   }else{limpiar(copa);copa=null}
  }
  o.node.add(raiz)
- return {o,raiz,copa,offset:semilla%31,datos:{...raiz.userData,nombre:ficha.nombre,altura:raiz.position.y+altura}}
+ return {o,raiz,copa,detalle:copa&&!venta?detalleCultivo(copa):null,offset:semilla%31,datos:{...raiz.userData,nombre:ficha.nombre,altura:raiz.position.y+altura}}
 }
 
 // El cliente se lleva la misma especie y variante en un tiesto de vivero.
@@ -246,5 +247,5 @@ export function crearVitrina(scene,objects){
    copa.rotation.z=Math.sin(tiempo*1.1+offset)*.006+Math.sin(tiempo*.73)*.002
   }
  }
- return {actualizar,paso,destruir(){actualizar(null)}}
+ return {actualizar,paso,detalle(camara){for(const v of vistas.values())v.detalle?.(camara)},destruir(){actualizar(null)}}
 }

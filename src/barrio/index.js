@@ -249,6 +249,13 @@ export function crearBarrio(scene,building,objects,ctrl){
  }
  return {
   paso,venta,
+  // La sombra de contacto ya sigue los pies. Excluir del mapa fijo a
+  // los peatones y a sus compras para no dejar siluetas en la vereda.
+  sombrasFijas(dibujar){
+   const moviles=[]
+   raiz.traverseVisible(o=>{if(o.castShadow){moviles.push(o);o.castShadow=false}})
+   try{dibujar()}finally{for(const o of moviles)o.castShadow=true}
+  },
   mirarVitrina(fn){consulta=fn},
   get mirando(){return actual?.mirando},
   get listo(){return !!actual&&actual.espera>=0},

@@ -10,7 +10,7 @@ export function crearVivero(objects,juego,clock,ctrl){
  function seleccionar(e){
   if(e?.id!==partida?.id||e?.sede!==partida?.sede){acumulado=0;mundo.sincronizar({plantas:{}})}
   partida=e
-  mundo.sincronizar(e?.vivero||{plantas:{}})
+  mundo.sincronizar(e?.vivero||{plantas:{}},true)
  }
  function posicion(k){
   const sitio=lugares.espacios.get(k)

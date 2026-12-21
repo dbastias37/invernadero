@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {detalleCultivo} from './detalle.js'
 import {transicion} from './transicion.js'
 import {planta} from '../estudio/botanica.js'
 import {crearRaiz} from '../estudio/herbario.js'
@@ -60,23 +61,28 @@ function recortar(g,r,escala){
  })
 }
 export function huerto(lugares){
- const vistos=new Map()
+ const vistos=new Map(),pendientes=new Map()
  function quitar(k){
+  pendientes.delete(k)
   const u=vistos.get(k)
   if(u){u.g.removeFromParent();limpiar(u.g);vistos.delete(k)}
  }
- function sembrar(k,p){
+ function sembrar(k,p,escalonar=false){
   const x=lugares.espacios.get(k)
-  if(!x)return
+  if(!x){quitar(k);return}
   const e=porClave.get(p.clave),estres=p.agua<e.humedad[0]? .63:0
   const pose=p.edad
   const cortes=p.recogida?.unidades.filter(u=>u.extraida&&u.organo).map(u=>u.organo)||[]
   const q=p.acompanante
-  const firma=[p.id,q?.id,q?.clave,q?.variante,q&&Math.floor(q.edad*25),cortes.join(','),p.clave,p.variante,Math.floor(pose*25),estres,p.plaga,p.cuidados?.foco,p.tratada,x.o.parent?.id,x.o.level].join('/')
+  const identidad=[p.id,q?.id,q?.clave,q?.variante,cortes.join(','),p.clave,p.variante,estres,p.plaga,p.cuidados?.foco,p.tratada,x.o.parent?.id,x.o.level].join('/')
+  const firma=[identidad,Math.floor(pose*25),q&&Math.floor(q.edad*25)].join('/')
   const previa=vistos.get(k)
-  if(previa?.firma===firma){
+  if(previa?.identidad===identidad){
    if(previa.tierra)teñir(previa.tierra,p.agua)
-   return
+   if(previa.firma===firma){pendientes.delete(k);return}
+   // Solo diferir el crecimiento visual, nunca una venta, corte o traslado.
+   // Las nuevas revisiones reemplazan la tarea de la misma maceta.
+   if(escalonar){pendientes.set(k,p);return}
   }
   const {o,y,r}=x,g=new T.Group()
   g.name='Cultivo '+e.clave+' · '+p.id
@@ -87,7 +93,7 @@ export function huerto(lugares){
   g.add(base)
   const lod=1
   const sintomas=p.plaga&&!p.tratada?[{tipo:p.cuidados?.foco||problema(p),severidad01:(p.cuidados?.severidad??20)/100,organo:'brote'}]:[]
-  const raiz=tejido(e,{pose,organos:cortes.map(id=>({id,cosechado:true})),variante:p.variante,semillaVisual:p.semillaVisual,estres,lod,sintomas},true)
+  const raiz=tejido(e,{pose,organos:cortes.map(id=>({id,cosechado:true})),variante:p.variante,semillaVisual:p.semillaVisual,estres,lod,sintomas,recorrido:true},true)
   const limites=limitesVisibles(raiz),size=limites.getSize(new T.Vector3())
   const alto=Math.max(.063,(o.parent?.shelves[o.level]?.clear||1.25)-y-.022)
   const escala=Math.min(1,alto/Math.max(e.clave==='O101'?.46:.001,limites.max.y),r*(q?1.03:celda(k)?2.05:3.65)/Math.max(.001,size.x,size.z))
@@ -109,7 +115,7 @@ export function huerto(lugares){
    raiz.position.x=-r*.49
    const ficha=porClave.get(q.clave)
    const segunda=tejido(ficha,{pose:q.edad,variante:q.variante,semillaVisual:q.semillaVisual,
-    estres,lod:1,sintomas},true)
+    estres,lod:1,sintomas,recorrido:true},true)
    const caja=limitesVisibles(segunda),tam=caja.getSize(new T.Vector3())
    const factor=Math.min(1,alto/Math.max(.001,caja.max.y),r*1.03/Math.max(.001,tam.x,tam.z))
    recortar(segunda,r*.5,factor)
@@ -128,6 +134,7 @@ export function huerto(lugares){
   }
   // Las uniones permanecen en coordenadas del recipiente al girar y transportar.
   g.position.set(x.x,y,x.z)
+  const detalle=detalleCultivo(g)
   const animaciones=[],edades=new Map([[p.id,p.edad]])
   if(q)edades.set(q.id,q.edad)
   if(previa){
@@ -141,23 +148,36 @@ export function huerto(lugares){
   }
   o.node.add(g)
   g.updateWorldMatrix(true,true)
-  vistos.set(k,{g,firma,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
+  vistos.set(k,{g,detalle,identidad,firma,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
  }
- return {vistos,paso(dt){
+ function alturas(){
+  for(const {o}of lugares.espacios.values())o.alturaCultivo=0
+  for(const [k,{altura}]of vistos){
+   const x=lugares.espacios.get(k)
+   if(!x)continue
+   x.o.alturaCultivo=Math.max(altura,x.o.alturaCultivo);x.o.sembrado=true
+  }
+ }
+ function paso(dt){
   for(const v of vistos.values()){
    v.segundos+=dt
    for(let i=v.animaciones.length-1;i>=0;i--)if(v.animaciones[i](dt))v.animaciones.splice(i,1)
   }
- },sincronizar(s){
-  for(const k of vistos.keys())if(!s.plantas[k])quitar(k)
-  for(const [k,p]of Object.entries(s.plantas))sembrar(k,p)
-  for(const {o}of lugares.espacios.values()){o.alturaCultivo=0;o.sembrado=false}
-  for(const k of Object.keys(s.medio?.suelos||{})){const x=lugares.espacios.get(k);if(x)x.o.sembrado=true}
-  for(const [k,{altura}]of vistos){
-   const {o}=lugares.espacios.get(k)
-   o.alturaCultivo=Math.max(altura,o.alturaCultivo);o.sembrado=true
+  if(pendientes.size){
+   const [k,p]=pendientes.entries().next().value
+   pendientes.delete(k)
+   sembrar(k,p)
+   alturas()
   }
- }}
+ }
+ function sincronizar(s,escalonar=false){
+  for(const k of vistos.keys())if(!s.plantas[k])quitar(k)
+  for(const [k,p]of Object.entries(s.plantas))sembrar(k,p,escalonar)
+  for(const {o}of lugares.espacios.values())o.sembrado=false
+  for(const k of Object.keys(s.medio?.suelos||{})){const x=lugares.espacios.get(k);if(x)x.o.sembrado=true}
+  alturas()
+ }
+ return {vistos,paso,sincronizar,detalle(camara){for(const v of vistos.values())v.detalle(camara)}}
 }
 const papel=(e,v)=>({sku:e.id+'-'+v,linea:v?'seleccion':'temporada',especie:e.id})
 export async function miniatura(e,v=0){

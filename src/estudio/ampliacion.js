@@ -15,7 +15,7 @@ export function nuevaPlanta(e,f){
  g.name=id;madre.name='planta.'+id;porcion.name='cosecha.'+id
  const alza=curva(t,.86,2.13),arco=sin(alza*PI),h=alza*(all?0:leg?.051:j>=12?.034:.012)
  const base=v(all?0:arco*.006,h,0)
- const b={m,parte,t,e,j,r,variante,base,estres,color:variante?e.otro:e.color,ancla:base}
+ const b={m,parte,t,e,j,recorrido:f.recorrido,r,variante,base,estres,color:variante?e.otro:e.color,ancla:base}
  let avanzar=null
  if(modo==='sobre')papelRaiz(g,e,f)
  else{

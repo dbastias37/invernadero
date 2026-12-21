@@ -9,6 +9,7 @@ import {makeBuilding} from './building.js'
 import {street} from './street.js'
 import {objects as assemble} from './objects.js'
 import {precipitacion} from './lluvia.js'
+import {controlSombras} from './sombras.js'
 import {lighting} from './light.js'
 import {clocks} from './time.js'
 import {controls} from './interact.js'
@@ -59,7 +60,7 @@ function start(){
   resize()
  }
  actualizar()
- const verFachada=e=>fachada.actualizar(e??inicial)
+ const verFachada=e=>{fachada.actualizar(e??inicial);renderer.shadowMap.needsUpdate=true}
  const menu=crearMenu({juego,sonido,opciones:config,actualizar,verFachada,ir,avisar})
  const personas=crearPersonas({renderer,ctrl,sonido})
  const vivero=crearVivero(objects,juego,clock,ctrl)
@@ -273,6 +274,16 @@ function start(){
   capturado=false
  })
  let capturado=false
+ const sombras=controlSombras(renderer.shadowMap)
+ let instante=0
+ function dibujarEscena(cam,modo,hora){
+  jardin.portada(modo==='portada')
+  vivero.mundo.detalle(cam);vitrina.detalle(cam)
+  const fijas=modo==='portada'||modo==='notebook'
+  sombras(instante,modo,hora,ctrl.actuators.calle.t,ctrl.moving||barrio.posicion||modo==='caja')
+  if(fijas&&renderer.shadowMap.needsUpdate)barrio.sombrasFijas(()=>renderer.render(scene,cam))
+  else renderer.render(scene,cam)
+ }
  function draw(delta=0){
   if(__TEST__&&window.lab?.paused)renderer.shadowMap.needsUpdate=true
   if(!mundo.enModal)ctrl.update()
@@ -280,7 +291,9 @@ function start(){
   const frente=lluvia.paso(pasoLibre()?null:estado,delta)
   if(!ocupado)mundo.techo.paso(delta)
   jardin.paso(delta,clock.hour,frente,prefs.quieto)
-  light(clock.hour,camera,frente);renderer.render(scene,camera)
+  light(clock.hour,camera,frente)
+  const modal=mundo.prologo.modal
+  dibujarEscena(camera,modal==='pc'?'notebook':modal||'recorrido',clock.hour)
   if(mundo.activo)mundo.camara.revelar()
   if(ctrl.inHand&&!mundo.enModal){
    renderer.autoClear=false;renderer.clearDepth()
@@ -297,13 +310,9 @@ function start(){
   const visita=!menu.previa&&estado?.abierta
   barrio.paso(delta,{abierta:visita,cliente:visita?estado.cliente:null,portada:true})
   lluvia.paso(null,0,true);jardin.paso(delta,18.85,null,prefs.quieto)
-  light(18.85,exterior);renderer.render(scene,exterior)
+  light(18.85,exterior);dibujarEscena(exterior,'portada',18.85)
  }
  let ultimoPaso=0,ultimaPuerta=false
- // Limitar el coste del mapa de sombras, en especial mientras el sol está fijo.
- renderer.shadowMap.autoUpdate=false
- renderer.shadowMap.needsUpdate=true
- let sombra=0
  function frame(now){
   requestAnimationFrame(frame)
   if(__TEST__&&window.lab.paused){anterior=now;return}
@@ -314,7 +323,7 @@ function start(){
   if(personas.abierto){personas.paso(delta);return}
   if(meson.dibujar(now)){hud.visible(false);acc=0;return}
   tiempo+=delta
-  if(now-sombra>(modo==='inicio'?90:45)){renderer.shadowMap.needsUpdate=true;sombra=now}
+  instante=now
   fachada.paso(prefs.quieto?0:delta);vitrina.paso(delta,prefs.quieto)
   if(modo==='inicio'||menu.previa){portada(delta);return}
   if(ocupado){draw();return}

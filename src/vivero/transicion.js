@@ -93,7 +93,8 @@ export function transicion(anterior,actual,duracion){
    plegar(pos,a.array,p)
   }
   const idx=[],ix=g.index.array
-  for(let j=0;j<ix.length;j+=3)if(usar[ix[j]])idx.push(ix[j],ix[j+1],ix[j+2])
+  const fin=g.userData.indicesCerca??ix.length
+  for(let j=0;j<fin;j+=3)if(usar[ix[j]])idx.push(ix[j],ix[j+1],ix[j+2])
   if(!idx.length)return
   // Una geometría nueva evita reutilizar los destinos de una transición anterior.
   const geo=new T.BufferGeometry()

@@ -42,7 +42,20 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
   if(!u)return p.clone()
   return offset(p,eje,l*u,up,l*doblez+altura*cos(t)+ancho*sin(t),lat,ancho*cos(t)-altura*sin(t)+torsion*l*.17*u*u)
  }
- if(m.lod===2){
+ // En el recorrido, cada foliolo delgado se ve por ambas caras con
+ // el mismo material. El volumen de las crasas y la lupa se conservan.
+ const fina=f.recorrido&&m.lod===1&&!carnosa
+ if(fina){
+  const pequena=lav||forma==='tagete'||['petalo','bractea','caliz'].includes(forma)
+  const n=pequena?5:lechuga?14:9,ancho=pequena?3:5
+  m.banda(n,ancho,(u,angulo,j)=>{
+   const k=2*j/(ancho-1)-1
+   let col=base
+   if(solFuerte&&u+.24*k>1-.47*solFuerte)col=tinta(base,0x8c4c29,.92)
+   if(Fe&&k===0)col=tinta(base,0x478142,Fe)
+   m.punto(punto(u,k),col,.68+.32*curva(u,0,.72)+.08*abs(k))
+  },false)
+ }else if(m.lod===2){
   // Octaedro de copa distante. Los seis extremos proceden del mismo limbo.
   for(const [u,k,z] of [[0,0,1],[.56,-1,1],[1,0,1],[.56,1,1],[.56,0,1],[.56,0,-1]]){
    const col=solFuerte&&u===1?0x9c5724:base
@@ -57,10 +70,10 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
   if(Fe&&abs(k)<.15)col=tinta(col,0x478142,Fe)
   m.punto(punto(u,k,z),col,(z<0?.77:1)*(.63+.35*curva(u,0,.72)+.052*abs(k)+.038*cos(31*u-abs(k)*4)))
  })
- if(!carnosa&&m.lod<2&&l>.001){
+ if(!carnosa&&m.lod<2&&l>.001&&(!fina||w>.009)){
   let color=Fe?0x4e882f:tinta(c,0xe8efa4,.51)
   m.tallo(Array.from({length:8},(_,i)=>punto(i/7)),w*(lechuga?.077:.046),color,w*.005,5)
-  if((!m.lod||m.lod===1&&w>.012)&&(lechuga||Fe||sol||forma==='papa'||forma==='girasol'))for(let j=1;j<=5;j++)for(let s of [-1,1]){
+  if((!m.lod||m.lod===1&&w>(fina?.035:.012))&&(lechuga||Fe||sol||forma==='papa'||forma==='girasol'))for(let j=1;j<=5;j++)for(let s of [-1,1]){
    let u=j/7
    m.tallo([punto(u),punto(u+.063,s*.38),punto(u+.144,s*.85)],w*.018,color,w*.002,4)
   }

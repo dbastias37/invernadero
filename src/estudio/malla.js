@@ -18,6 +18,7 @@ export function azar(semilla,clave){
 }
 // Un lote indexado por ejemplar. Los intervalos de vértices permiten localizar
 // el órgano sin reservar un material ni una llamada por cada foliolo.
+export const cuadriculas=new WeakMap()
 export class Malla {
  constructor(lod=0,detalle=false){if(detalle)this.laminas=[];this.lod=lod;this.pos=[];this.col=[];this.ind=[];this.organos={};this.bandas=[]}
  punto(p,c,k=1){
@@ -28,6 +29,7 @@ export class Malla {
  banda(n,m,fn,cerrar=true){
   const b=this.pos.length/3
   this.bandas.push(b,(n+1)*m)
+  if(this.lod===1)(this.rejillas??=[]).push({b,n,m,cerrar})
   // La lupa usa la cuadrícula del limbo para seguir las nervaduras.
   // No se guardan coordenadas adicionales en las plantas de la tienda.
   if(!cerrar&&this.laminas)this.laminas.push({b,n,m})
@@ -75,6 +77,7 @@ export class Malla {
   let geo=new T.BufferGeometry()
   for(let [key,array] of [['position',this.pos],['color',this.col]])geo.setAttribute(key,new T.Float32BufferAttribute(array,3))
   geo.userData.bandas=this.bandas
+  if(this.rejillas)cuadriculas.set(geo,this.rejillas)
   if(this.laminas?.length)geo.userData.laminas=this.laminas
   geo.setIndex(this.ind);geo.computeVertexNormals()
   let obj=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.81}))
