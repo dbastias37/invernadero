@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es-CL">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invernadero</title>
+<link rel="icon" href="data:image/svg+xml;base64,@@ICON@@">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--oro:#f9d28f;--marfil:#fff7de;--tinta:#14392c;--m:6.4vw}
+body{margin:0;background:#102e21;color:var(--marfil);font:16px/1.5 "Segoe UI",Arial,sans-serif}
+#portada{min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between;padding:5.2vh var(--m) 4.8vh;background:linear-gradient(0deg,#081c16c9,transparent 22%),linear-gradient(90deg,#0b241bd9,#11281fa8 27%,#11271e00 70%),url(data:image/webp;base64,@@ART@@) center/cover;isolation:isolate}
+header,footer,.linea,button,.accion{display:flex;align-items:center}
+header,footer{justify-content:space-between}
+.linea{gap:12px}
+.logo{width:42px;height:42px}
+.marca{font:600 12px "Segoe UI",Arial,sans-serif;letter-spacing:.27em;text-transform:uppercase;color:var(--oro)}
+main{margin:clamp(24px,5vh,65px) 0}
+h1,h2,p{margin:0}
+h1,h2{font:normal clamp(49px,min(8.2vw,14vh),140px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.055em;text-shadow:0 3px 22px #0b1d163b;margin-left:-.038em}
+.intro{font:italic clamp(17px,min(1.96vw,3.6vh),31px)/1.45 Georgia,serif;color:#ffe9bf;margin:1.4vh 0 6.7vh}
+button,.accion{cursor:pointer;justify-content:center;gap:12px;font:600 16px "Segoe UI",Arial,sans-serif;color:inherit;border:1px solid #fff6d383;background:#132b23a3;border-radius:12px;min-height:48px;padding:10px 18px;text-decoration:none;transition:background .18s,transform .18s,border-color .18s}
+button:hover,.accion:hover{background:#345543;border-color:var(--marfil)}
+button:active,.accion:active{transform:translateY(1px)}
+button:disabled{cursor:wait;opacity:.65}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.primario{background:var(--oro);color:var(--tinta);border-color:transparent;box-shadow:0 5px 16px #071a112b}
+.primario:hover{background:#ffe3ad;border-color:#ffe3ad}
+#jugar{font-size:16px;min-height:58px;min-width:118px}
+#actualizar{min-height:58px;font-size:18px}
+.icon{width:21px;height:21px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#ayuda{font-size:14px;border-radius:99px;min-height:40px;padding:8px 16px;background:#0d291fbd}
+#ayuda:hover{background:#14382d}
+#estado{font-size:14px;color:#f9f2d9;display:flex;align-items:center;gap:10px;margin:20px 0 0 3px;max-width:485px}
+#estado:before{content:"";width:8px;height:8px;background:#bde49c;box-shadow:0 0 0 4px #c1f2a114;border-radius:50%;flex:none}
+#estado.error:before{background:#ffad75}
+footer{font-size:13px;color:#f4ecd8e6;gap:14px;flex-wrap:wrap}
+footer em{font:italic 16px Georgia,serif;color:var(--marfil)}
+dialog{width:min(92vw,475px);max-height:92vh;color:var(--marfil);border:1px solid #73866b;border-radius:22px;background:#12352c;padding:34px;box-shadow:0 16px 60px #0006}
+dialog::backdrop{background:#071b13a8;backdrop-filter:blur(7px)}
+dialog h2{font-size:36px;letter-spacing:-.03em;margin:0 28px 18px 0}
+dialog p{margin:12px 0 18px;font-size:15px;color:#f5efd9}
+dialog strong,dialog a{color:var(--oro)}
+dialog button,dialog .accion{width:100%;margin-top:11px;font-size:15px}
+.cerrar{position:absolute;top:8px;right:15px;width:34px;min-height:34px;padding:0;font-size:25px;border:none;background:transparent}
+#resultado{overflow-wrap:anywhere;font-size:14px;color:var(--oro);margin-bottom:0}
+progress{width:100%;height:8px;accent-color:var(--oro)}
+iframe{position:fixed;inset:0;border:0;width:100%;height:100%;background:#133d34}
+@media(max-width:740px),(max-height:490px){
+ #portada{--m:5vw;background-position:40% center}
+ #jugar,#actualizar{min-width:0;min-height:46px;font-size:16px}
+ .intro{margin-bottom:25px}footer{font-size:12px}footer em{font-size:14px}
+ .linea{gap:8px;flex-wrap:wrap}.marca{letter-spacing:.16em}
+}
+@media(max-width:460px){h1{font-size:14.5vw}#actualizar,#jugar{padding:10px 13px}dialog{padding:28px 22px}}
+
+#acciones{flex-wrap:wrap}
+#herramientas{margin-top:14px;display:flex;gap:18px;flex-wrap:wrap}
+#herramientas button{font-size:14px;background:transparent;color:var(--oro);min-height:30px;padding:2px 0;border:none}
+#herramientas button:hover{text-decoration:underline}
+#descarga{width:min(400px,85vw);display:block;margin-top:15px}
+#estado{padding:4px 0;text-shadow:0 1px 3px #0d291f}
+</style>
+<body>
+<div id="portada">
+<header>
+  <div class="linea marca"><svg viewBox="0 0 128 128" class="logo" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="6" d="M16 105V46L64 12l48 34v59ZM64 105V77"/><path fill="currentColor" d="M63 83Q33 82 34 54Q64 53 63 83M64 79Q60 45 94 44Q96 75 64 79"/></svg>Simulador de jardinería</div>
+  <button id="ayuda"><svg class="icon" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>Guía</button>
+</header>
+<main>
+  <h1>Invernadero</h1>
+  <p class="intro">Una vieja florería. Tu primera siembra.</p>
+  <div class="linea" id="acciones">
+    <button id="actualizar" class="primario" disabled><svg class="icon" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 16.5 1M20 15a8.5 8.5 0 0 1-16.5-1"/></svg><span>Actualizar y jugar</span></button>
+    <button id="jugar" disabled title="Abrir el juego instalado sin consultar GitHub"><svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></svg>Jugar</button>
+  </div>
+  <progress hidden id="descarga" value="0" max="100" aria-label="Descarga de GitHub"></progress>
+  <p id="estado" role="status">Preparando el juego…</p>
+  <div id="herramientas">
+    <button id="opciones" disabled>Versiones locales</button>
+    <button id="detener" hidden>Cancelar</button>
+  </div>
+</main>
+<footer><span>Un juego de <em>María Paz y Diego</em></span><span id="version">Launcher 1.2</span></footer>
+</div>
+<dialog id="guia" aria-labelledby="gtitle">
+<button class="cerrar" aria-label="Cerrar">×</button>
+<h2 id="gtitle">Primeros pasos</h2>
+<p>Al iniciar, Invernadero busca y descarga los cambios de GitHub automáticamente. Pulsa <strong>Actualizar y jugar</strong> para abrir la última versión verificada. <strong>Jugar</strong> abre la copia local, incluso sin conexión. Elige una de tus cuatro partidas o inicia una nueva campaña.</p>
+<p>Camina con <strong>W A S D</strong>, mira con el mouse y usa <strong>E</strong> para interactuar. Mantén <strong>H</strong> para ver la guía y el plano.</p>
+<p>Para trasladar una partida, abre el notebook del juego con <strong>E → G</strong>. Usa <strong>Guardar una copia</strong> en el equipo de origen y <strong>Abrir una copia</strong> en tu nueva campaña después del primer correo.</p>
+<p>Pulsa <strong>F8</strong> para volver al launcher. Cierra la ventana para salir.</p>
+<button class="primario" data-close>Entendido</button>
+</dialog>
+<dialog id="cambios" aria-labelledby="ctitle">
+<button class="cerrar" aria-label="Cerrar">×</button>
+<h2 id="ctitle">Versiones locales</h2>
+<p>El juego incluido sirve de respaldo. Para volver a la última versión publicada usa <strong>Actualizar y jugar</strong> en la portada.</p>
+<p>También puedes probar un ZIP o HTML de confianza. Al iniciar con internet, el launcher volverá a comprobar la versión de GitHub.</p>
+<input id="paquete" hidden type="file" accept=".zip,.html">
+<button class="primario" id="elegir">Elegir ZIP o HTML</button>
+<button id="volver" hidden>Volver al juego original</button>
+<progress hidden id="barra" value="0" max="100"></progress>
+<p id="resultado" role="status"></p>
+</dialog>
+<dialog id="confirmar" aria-labelledby="titulo">
+<h2 id="titulo"></h2><p id="detalle"></p>
+<button id="aceptar" class="primario"></button><button id="cancelar" data-close>Cancelar</button>
+</dialog>
+<script>
+(()=>{
+@@JS@@
+})()
+</script>
+<script id="base" type="application/octet-stream">@@GAME@@</script>
+</body></html>

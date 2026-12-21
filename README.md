@@ -2,19 +2,17 @@
 
 Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio. En **Invernadero**, el simulador de jardinería de María Paz y Diego, cada tienda da nombre a su campaña.
 
+**[Descargar Invernadero para Windows x64 · ZIP de 11,6 MB](https://raw.githubusercontent.com/dbastias37/invernadero/main/descargas/Invernadero-Windows-x64.zip)**
+
+1. Extrae el ZIP y abre **Invernadero.exe**.
+2. Pulsa **Actualizar y jugar** para abrir la última versión de `main`. Si estás sin conexión, pulsa **Jugar** para usar la copia incluida o la última que descargaste.
+3. En **Campañas**, elige un espacio libre y selecciona **Nueva campaña**. Pulsa **F8** para volver al launcher.
+
+Necesitas Windows 10 u 11 de 64 bits y Edge o Chrome con WebGL 2. Puedes descargar y jugar sin cuenta de GitHub. El ejecutable se distribuye sin firma digital.
+
 ![Fachada de la florería desde la vereda](capturas/floreria.jpg)
 
-## Crear Invernadero.exe con Taller de Juegos 1.1
-
-1. En GitHub abre la rama que quieras probar y elige **Code → Download ZIP**. Conserva el ZIP cerrado. También sirve el ZIP compacto de producción que genera `npm run taller`.
-2. En Windows abre **Taller de juegos** y pulsa **Elegir ZIP**. Selecciona el archivo descargado. El Taller detecta `dist/index.html` dentro del repositorio y copia solo el contenido de esa carpeta. En el ZIP compacto encuentra `index.html` en la raíz.
-3. En **Nombre del ejecutable** escribe **Invernadero**, sin la extensión. Selecciona una carpeta de destino. Deja **SteamPipe** desmarcado para probar en tu PC.
-4. Pulsa **Generar juego** y luego **Probar juego**. La primera conversión necesita conexión para descargar el motor de Windows x64. La campaña ya incluye modelos, sonidos e ilustraciones y funciona sin conexión.
-5. Abre la carpeta generada y ejecuta `content/Invernadero.exe`. Si quieres llevar el juego a otro PC, comprime y comparte la carpeta **content** completa. El ejecutable necesita sus archivos y la carpeta `resources`.
-
-**Para seguir con una partida del navegador**, acércate al notebook en la campaña original y pulsa **E → G → Guardar una copia**. En la aplicación de Windows inicia una campaña, termina el correo y usa **E → G → Abrir una copia**. Selecciona el JSON, confirma la carga y vuelve al mismo espacio en **Campañas**. La aplicación guarda su progreso por separado. Mantén el mismo nombre del ejecutable al actualizar el juego.
-
-## Jugar en el PC
+## Jugar en el navegador
 
 Descarga [Invernadero.html](jugar/Invernadero.html) con **Download raw file** y ábrelo con doble clic en Chrome o Edge de escritorio con WebGL 2. Incluye la escena, las plantas, el sonido y el código. Se puede jugar sin conexión. **Campañas → Nueva campaña** inicia la historia en el espacio libre que elijas. El recorrido libre sirve para practicar sin tocar la partida.
 
@@ -253,7 +251,19 @@ La huella clara indica apoyo disponible, el ámbar señala el giro y el coral ad
 
 El [control de campaña](src/campana/README.md) reúne la [logística](src/logistica/README.md), el [cultivo](src/cultivo/README.md), el [estudio 3D](src/estudio/README.md) y el vivero. Los prototipos en la carpeta de pruebas documentan cada módulo por separado. Las acciones disponibles en el juego se describen arriba. El [contrato](prompts/00_Contrato.md) y los [casos de prueba](prompts/casos.json) conservan los objetivos de diseño.
 
+## Crear Invernadero.exe con Taller de Juegos 1.1
+
+1. En GitHub abre la rama que quieras probar y elige **Code → Download ZIP**. Conserva el ZIP cerrado. También sirve el ZIP compacto de producción que genera `npm run taller`.
+2. En Windows abre **Taller de juegos** y pulsa **Elegir ZIP**. Selecciona el archivo descargado. El Taller detecta `dist/index.html` dentro del repositorio y copia solo el contenido de esa carpeta. En el ZIP compacto encuentra `index.html` en la raíz.
+3. En **Nombre del ejecutable** escribe **Invernadero**, sin la extensión. Selecciona una carpeta de destino. Deja **SteamPipe** desmarcado para probar en tu PC.
+4. Pulsa **Generar juego** y luego **Probar juego**. La primera conversión necesita conexión para descargar el motor de Windows x64. La campaña ya incluye modelos, sonidos e ilustraciones y funciona sin conexión.
+5. Abre la carpeta generada y ejecuta `content/Invernadero.exe`. Si quieres llevar el juego a otro PC, comprime y comparte la carpeta **content** completa. El ejecutable necesita sus archivos y la carpeta `resources`.
+
+**Para seguir con una partida del navegador**, acércate al notebook en la campaña original y pulsa **E → G → Guardar una copia**. En la aplicación de Windows inicia una campaña, termina el correo y usa **E → G → Abrir una copia**. Selecciona el JSON, confirma la carga y vuelve al mismo espacio en **Campañas**. La aplicación guarda su progreso por separado. Mantén el mismo nombre del ejecutable al actualizar el juego.
+
 ## Compilar y verificar
+
+Para compilar el launcher de Windows, consulta [las instrucciones del launcher](launcher/COMPILAR.md). Los pasos siguientes corresponden al juego.
 
 Usa Node 22.12 o posterior y npm. La preparación inicial descarga las dependencias. La compilación posterior es local y no requiere servir la carpeta por HTTP.
 

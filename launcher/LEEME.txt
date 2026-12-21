@@ -1,0 +1,31 @@
+INVERNADERO
+María Paz y Diego     ·     Launcher 1.2 para Windows x64
+
+1. Extrae el ZIP en una carpeta. Si ya tenías una versión anterior,
+   cierra el juego y el launcher antes de reemplazar Invernadero.exe.
+2. Abre Invernadero.exe. El launcher consulta la rama main del repositorio
+   público de GitHub y descarga los cambios automáticamente.
+3. Pulsa Actualizar y jugar para abrir el juego cuando termine la comprobación.
+   Si no tienes internet, pulsa Jugar para abrir la copia local.
+
+No necesitas cuenta, token, Git ni Node. La actualización automática descarga
+el juego. El ejecutable del launcher se reemplaza por separado.
+
+El respaldo incluido es la versión e01a2a1f. Si una actualización falla,
+se conserva la copia anterior. Versiones locales permite restaurar el juego
+incluido o probar un archivo ZIP o HTML de confianza.
+
+El launcher conserva la carpeta %LOCALAPPDATA%\Invernadero y los perfiles de
+la versión 1.1. Al abrir el perfil, elimina la autorización local antigua.
+Esto no revoca el token en GitHub. Si creaste uno solo para este juego,
+puedes revocarlo en la configuración de tu cuenta de GitHub.
+
+Las partidas quedan en el perfil del navegador utilizado por el launcher.
+Edge y Chrome usan perfiles separados. Conserva el perfil original. Si vas
+a cambiar de equipo, exporta una copia desde el notebook del juego.
+
+Guarda antes de salir. F8 vuelve al launcher y Alt + F4 cierra la ventana.
+Requiere Windows 10 u 11 x64 y Edge o Chrome actualizado con WebGL 2.
+El ejecutable no está firmado digitalmente. Se inicia como usuario normal.
+
+Proyecto    https://github.com/dbastias37/invernadero
