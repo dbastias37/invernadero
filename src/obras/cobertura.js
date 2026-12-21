@@ -1,6 +1,6 @@
 // Área medida sobre el plano físico de trabajo. La resolución de pantalla
 // y la cantidad de eventos de ratón no cambian el tamaño del rodillo.
-export function cobertura(ancho, alto, valida=()=>true, densidad=32) {
+export function cobertura(ancho, alto, valida=()=>true, densidad=32, umbral=98) {
  const nx=Math.ceil(ancho*densidad), ny=Math.ceil(alto*densidad)
  const dx=ancho/nx, dy=alto/ny, n=nx*ny, mascara=new Uint8Array(n)
  let total=0, cubiertos=0
@@ -42,7 +42,7 @@ export function cobertura(ancho, alto, valida=()=>true, densidad=32) {
    const t=Math.max(0,Math.min(1,(px*u+py*v)/d))
    if((px-t*u)**2+(py-t*v)**2<=1)pintar(x,y)
   }
-  if(cubiertos*100>=total*98)llenar()
+  if(cubiertos*100>=total*umbral)llenar()
   return cubiertos-anterior
  }
  // Un bit por celda. Un paño sin comenzar o terminado usa un solo carácter.
@@ -63,7 +63,7 @@ export function cobertura(ancho, alto, valida=()=>true, densidad=32) {
   for(let i=0;i<n;i++)if(!mascara[i]&&(bits.charCodeAt(i>>3)&(1<<(i&7)))){
    mascara[i]=1;cubiertos++
   }
-  if(cubiertos*100>=total*98)llenar()
+  if(cubiertos*100>=total*umbral)llenar()
  }
  return {nx,ny,mascara,pasar,porcentaje,lista,guardar,cargar,borrar,llenar}
 }

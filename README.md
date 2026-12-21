@@ -125,10 +125,13 @@ Los árboles y los arbustos del patio se mecen con el viento. Las flores desplie
 
 Los útiles están en el taller junto a la puerta que comunica las dos salas. Mira el cartel de la fachada para saber qué te falta. Puedes alternar las obras con el cultivo.
 
-- Barre las tres zonas, arrastra los montones al recogedor y reúne los trozos de greda. Lleva las dos bolsas a los compartimentos de hojas y restos del **basurero interior, al fondo del invernadero**.
+- Guarda la escoba con **Q**, apunta a la base de la isla central y mantén **E**. Desplázala un metro con **WASD** y pulsa **E** para dejarla. Vuelve a elegir la escoba en **Taller** y barre donde estaba la isla.
+- Barre los seis sectores del salón y los tres de la vereda, arrastra los montones al recogedor y reúne los trozos de greda. Lleva las dos bolsas a los compartimentos de hojas y restos del **basurero interior, al fondo del invernadero**.
 - Puedes pedir una **compostera** en el notebook. Vacía hacia abajo la bolsa de hojas o los restos de cosecha. Gira la manivela con una pasada lateral, espera que madure la mezcla y tira hacia abajo para recoger 3 L de compost. La greda va al basurero.
-- Usa la llave para retirar los tablones y ajustar vidrios, vitrinas y caja. Con la plumilla rocía y limpia cada paño por dentro y desde la vereda.
-- Carga el rodillo en uno de los seis tarros. Con la rueda elige mate, satinado, rayas o ramas. Pinta ambas paredes. Cada superficie conserva por separado las áreas cubiertas y se completa al 98 %. Una repintada voluntaria de una pared terminada cuesta $1.900.
+- Usa la llave para retirar los tablones y ajustar vidrios, vitrinas y caja. Con la plumilla rocía y limpia ambas caras de las vitrinas y de las puertas de la calle y del invernadero.
+- Carga el rodillo en uno de los seis tarros. Con la rueda elige mate, satinado, rayas o ramas. Pinta ambas paredes del salón y sal a la vereda para pintar los cuatro pilares. Cada superficie guarda lo que llevas hecho. El barrido se completa al 90 %, la pintura al 96 % y los cristales al 98 %. Cambiar el acabado de una superficie ya pintada cuesta $1.900.
+- Desde la vereda, con las manos libres, apunta a un toldo o faro y pulsa **E**. Prueba los diseños con **←** y **→**. Confirma la pareja con **E** o cancela con **Esc**.
+- En **Decoración** de la rueda, elige un cuadro y apunta a una pared lateral para colgarlo con **E**. Para cambiarlo de sitio vuelve a pulsar **E**. También puedes instalar dos repisas en el suelo con **E** y girarlas con **R**. Admiten macetas en sus distintos niveles.
 - Compra el cuadro botánico o el jarrón en el notebook. Abre el envío, toma la pieza en el taller, busca un espacio libre en el piso del salón y arrastra hacia abajo para desplegar el soporte. Tras la primera venta puedes exhibir una lámina de Miga de Monte. Recibirás una sola muestra de 10 L.
 - Deja libre la ruta desde la entrada hasta la caja. Con al menos una planta apta y etiquetada, gira de lado el letrero del ventanal para inaugurar.
 
@@ -280,6 +283,7 @@ npm run test:campana
 node tests/vivero/recorrido.js
 node tests/ventas/recorrido.js
 node tests/obras/convenio.js
+node tests/obras/restauracion.js
 node tests/campana/publicada.js
 node tests/campana/muestra.js
 node tests/campana/viajes.js

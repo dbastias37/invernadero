@@ -66,9 +66,9 @@ function fixture(o,type){
   }
   return
  }
- let metal=type==='mesa'?black:type==='repisa'?green:oak
+ let metal=id==='estante-bajo'?oak:type==='mesa'?black:type==='repisa'?green:oak
  const shelf=type==='repisa',back=id==='repisa-fondo'
- const heights=shelf?(back?[.205,.72,1.235]:[.21,.65,1.09,1.53]):[type==='mesa'?.85:.76]
+ const heights=id==='estante-bajo'?[.19,.75]:shelf?(back?[.205,.72,1.235]:[.21,.65,1.09,1.53]):[type==='mesa'?.85:.76]
  const H=heights.at(-1)
  for(let s of [-1,1])for(let t of [-1,1]){
   let x=s*(W-.054),z=t*(D-.05)
@@ -234,6 +234,11 @@ export function objects(scene){
   return o
  }
  for(let f of testFurniture)make(f.id,null,f.anchoX,0,f.fondoZ,f.x+f.anchoX/2,f.z+f.fondoZ/2,'large',f.tipo)
+ // Reservas fuera de la escena hasta su primera instalación desde Decoración.
+ for(const [id,w,d] of [['estante-bajo',1.46,.54],['estante-alto',1.04,.48]]){
+  const o=make(id,null,w,0,d,12,4,'large','repisa')
+  o.ampliable=true;o.node.visible=false
+ }
  const add=(id,type,parent,x,z,w,h,d=w,level=0)=>make(id,all.get(parent),w,h,d,x,z,'small',type,level)
  add('pc','notebook','escritorio',0,.24,.26,.033,.37)
  add('caja','registro','mostrador',0,.42,.39,.39,.41)

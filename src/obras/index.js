@@ -1,12 +1,12 @@
 import {crearCompost} from './compost.js'
 import {rect,overlap,footprint,validGround,touches} from '../physics.js'
-import {group,pi,box,cyl,ball,batch,wood,contact,iron,copper} from '../art.js'
+import {T,group,pi,box,cyl,ball,batch,wood,contact,iron,copper} from '../art.js'
 import {equipo,herramienta,colores,acabados,etiquetas,contenedor,bolsa,trastos,decoracion,caballete} from './modelos.js'
 import {superficies} from './superficies.js'
 
-const nombres={escoba:'Barre las hojas y arrastra cada montón al recogedor',llave:'Ajusta el mostrador, las dos vitrinas y sus cristales',plumilla:'Rocía y limpia cada vidrio por dentro y por fuera',rodillo:'Elige un tarro del taller y pinta ambas paredes',cuadro:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',adorno:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',raices:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',drenaje:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete'}
+const nombres={escoba:'Barre las hojas y arrastra cada montón al recogedor',llave:'Ajusta el mostrador, las dos vitrinas y sus cristales',plumilla:'Rocía y limpia vitrinas y puertas por las dos caras',rodillo:'Elige un tarro del taller y pinta las paredes y los cuatro pilares',cuadro:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',adorno:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',raices:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',drenaje:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete'}
 const coloresPared=p=>colores[p[0]][0]+' · '+acabados[p[1]]
-const zonas=['frente a la isla','junto a la pared sin estantes','al lado de las repisas']
+
 const esBolsa=id=>id?.startsWith('bolsa')
 const lamina=id=>id==='raices'||id==='drenaje'
 const esDeco=id=>id==='cuadro'||id==='adorno'||lamina(id)
@@ -17,8 +17,16 @@ export function crearObras(ctx){
  const mundo=group(scene)
  mundo.name='Taller y restauración';mundo.visible=false
  const taller=equipo(mundo),cubo=contenedor(mundo),compost=crearCompost(ctx,mundo)
- const {vidrios,suelos,paredes,tablones}=superficies(mundo)
+ const {vidrios,suelos,paredes,tablones}=superficies(mundo,ctx.building)
  const paneles=[...vidrios,...suelos,...paredes],utiles=new Map()
+ const isla=objects.get('isla-1')
+ const movida=()=>Math.hypot(isla.node.position.x-3.71,isla.node.position.z-2.67)>.84
+ const faltaMover=()=>!listo('moverIsla')&&!listo('isla')
+ function guiaIsla(){
+  if(ctrl.moving===isla)return 'WASD · Desplaza la isla un metro y pulsa E para dejarla. Q cancela.'
+  if(ctx.util==='escoba')return 'Q · Guarda la escoba. Mantén E sobre la base de la isla para correrla.'
+  return 'Mantén E en la base de la isla central. Muévela con WASD y déjala con E.'
+ }
  const pedazos=trastos(group(mundo,2.24,0,7.85))
  const bolsas=[group(mundo,1.66,.363,5.93),group(mundo,2.24,.363,7.85)]
  bolsas.forEach((g,i)=>{bolsa(g,!i);contact(g,0,-.36,0,.57,.6)})
@@ -114,6 +122,19 @@ export function crearObras(ctx){
     for(const p of paredes)d.capas[p.id]={color:[3,0]}
    }
   }
+  // Migrar solo las tareas añadidas. Conservar los paños y los trabajos previos.
+  if(!d.sectores){
+   for(const p of paneles){
+    if(!(p.pilar||p.puerta||p.tipo==='suelo'))continue
+    if(restaurada||p.tipo==='suelo'&&listo('bolsa0')){
+     d.mascaras[p.id]='1'
+     if(p.tipo==='suelo')d.avance[p.id]=1
+     if(p.pilar)d.capas[p.id]={color:[5,0]}
+    }
+   }
+   d.sectores=1
+  }
+  if(movida()||listo('isla'))d.avance.moverIsla=1
   for(const p of paneles){
    const capa=d.capas[p.id]
    if(p.tipo==='pared')p.estilo(...(capa?.color||[0,0]),capa?.previa)
@@ -125,6 +146,7 @@ export function crearObras(ctx){
  }
  function salir(){
   for(const p of paneles)if(d)d.mascaras[p.id]=p.m.guardar()
+  for(const p of vidrios)if(p.puerta)p.placa.visible=false
   for(const {g} of escaparates)g.visible=false
   for(const n of Object.values(previas))n.visible=false
   for(const n of [...galeria.children]){
@@ -138,23 +160,30 @@ export function crearObras(ctx){
   if(!d)return []
   const faltan=[]
   const polvo=suelos.findIndex(p=>!listo(p.id))
-  if(polvo!==-1)faltan.push('barrer '+zonas[polvo])
+  if(faltaMover())faltan.push('correr la isla central para barrer debajo')
+  if(polvo!==-1)faltan.push('barrer '+suelos[polvo].nombre)
   else if(!listo('bolsa0'))faltan.push('sacar la bolsa de hojas junto a la entrada')
   if(!listo('recoger'))faltan.push('recoger la greda rota junto a la pared sin estantes')
   else if(!listo('bolsa3'))faltan.push('sacar la bolsa de greda')
   for(const [i] of tablones.entries())if(!listo('vidrio'+i))faltan.push('reparar vidrio '+(i+1))
   for(const v of escaparates)if(!listo(v.id))faltan.push('ajustar '+v.texto.toLowerCase())
-  for(const p of vidrios)if(!p.m.lista())faltan.push('limpiar vidrio '+(p.indice+1)+' · '+p.lado)
-  for(const [i,p] of paredes.entries())if(!p.m.lista()&&!d.capas[p.id]?.previa)faltan.push('pintar pared '+(i?'del taller':'de las repisas'))
+  for(const p of vidrios)if(!p.m.lista())faltan.push('limpiar '+(p.nombre||'vidrio '+(p.indice+1)+' · '+p.lado))
+  for(const [i,p] of paredes.entries())if(!p.m.lista()&&!d.capas[p.id]?.previa)faltan.push('pintar '+(p.nombre||'pared '+(i?'del taller':'de las repisas')))
   return faltan
  }
  function objetivo(){
   if(!d)return null
   const id=ctx.util
   if(esBolsa(id))return 'Lleva la bolsa al basurero del fondo del invernadero.'
+  if(faltaMover()&&(!id||id==='escoba')&&ctrl.player.x>0&&ctrl.player.x<8.4)return guiaIsla()
+  if(id==='rodillo'){
+   const pendiente=faltas().find(t=>t.startsWith('pintar'))
+   return (pendiente?'Falta '+pendiente:'Pintura terminada')+' · Q para guardar'
+  }
   if(id==='escoba'){
-   const i=suelos.findIndex(p=>!listo(p.id))
-   if(i>=0)return 'Escoba · Barre '+zonas[i]+' y arrastra el montón al recogedor.'
+   const faltan=suelos.filter(p=>!listo(p.id))
+   const p=faltan.find(p=>p.fuera===(ctrl.player.x<0))||faltan[0]
+   if(p)return (suelos.length-faltan.length)+' / '+suelos.length+' sectores · '+(p.m.lista()?'Recoge el montón ':'Barre ')+p.nombre+'.'
    return (listo('bolsa0')?'Piso barrido.':'Toma la bolsa junto a la entrada con E.')+' · Q para guardar la escoba'
   }
   if(id==='llave'||id==='plumilla'){
@@ -198,6 +227,10 @@ export function crearObras(ctx){
  }
  function paso(dt){
   if(!d)return
+  if(faltaMover()&&!ctrl.moving&&movida()){
+   d.avance.moverIsla=1;ctx.guardar()
+   avisar('¡Bien! Elige la escoba en la rueda del Taller y barre donde estaba la isla.')
+  }
   tiempo+=dt
   mover(dt);compost.dibujar()
   if(!d.avisoMiga&&ctx.juego.leer().ventas>0&&!ctx.enModal&&ctrl.player.x>2.6&&ctrl.player.x<7.92&&ctrl.player.z>6.65){
@@ -275,15 +308,17 @@ export function crearObras(ctx){
   const papel=p.tipo==='suelo',vidrio=p.tipo==='vidrio',pared=p.tipo==='pared'
   const id=p.id,valorColor=[d.tinte,d.acabado]
   const herramienta=papel?'escoba':vidrio?'plumilla':'rodillo'
-  const nombre=vidrio?'Vidrio '+(p.indice+1)+' · '+p.lado:papel?'Hojas':p.signo===1?'Pared de las repisas':'Pared del taller'
-  if(vidrio&&!listo('vidrio'+p.indice)){
+  const nombre=p.nombre||(vidrio?'Vidrio '+(p.indice+1)+' · '+p.lado:papel?'Hojas':p.signo===1?'Pared de las repisas':'Pared del taller')
+  if(vidrio&&!p.puerta&&!listo('vidrio'+p.indice)){
    const clave='vidrio'+p.indice
    return arrastrar(clave,'Arrastra para soltar los tablones y asegurar el marco',()=>avisar('Cristal ajustado. Limpia las dos caras con la plumilla.'),{herramienta:'llave',fx:'pasos',longitud:187})
   }
+  if(id==='isla'&&faltaMover())return {id,prioridad:26,texto:guiaIsla()}
   if(papel&&p.m.lista())return arrastrar(id,'Arrastra el montón al recogedor',()=>avisar(suelos.every(s=>listo(s.id))?'Bolsa de hojas lista junto a la entrada.':'Montón recogido.'),{herramienta:'escoba',longitud:62})
   const porcentaje=p.m.porcentaje()
   if(ctx.util!==herramienta){
    if(p.m.lista()||ctx.util)return null
+   if(p.puerta)return {id,prioridad:12,texto:'E · Abrir o cerrar · Plumilla para limpiar · '+nombre}
    return {id,prioridad:12,texto:nombre+' · '+porcentaje+' % · Busca '+etiquetas[herramienta].toLowerCase()+' en el taller'}
   }
   const capa=d.capas[id]
@@ -309,16 +344,17 @@ export function crearObras(ctx){
     aplicar(g)
     if(!(g.dx||g.dy))return
     rocio=.91;gotas.visible=true
-    gotas.position.set(p.x*1.9,p.y+p.alto*.31,p.z)
-    for(const [i,l] of gotas.children.entries())l.position.set(0,Math.sin(i*914)*.29,Math.cos(i*5.14)*1.2)
+    gotas.position.copy(p.placa.localToWorld(new T.Vector3(0,p.alto*.31,.041)))
+    gotas.quaternion.copy(p.placa.getWorldQuaternion(new T.Quaternion()))
+    for(const [i,l] of gotas.children.entries())l.position.set(Math.cos(i*5.14)*p.ancho*.42,Math.sin(i*914)*.29,0)
    }
    return a
   }
-  const texto=(pared?coloresPared(valorColor)+' · Pasa el rodillo':papel?'Barre con pasadas amplias':'Pasa la plumilla · '+nombre)+' · '+porcentaje+' %'
+  const texto=(pared?(p.pilar?p.nombre+' · ':'')+coloresPared(valorColor)+' · Pasa el rodillo':papel?'Barre '+nombre:'Pasa la plumilla · '+nombre)+' · '+porcentaje+' %'
   return {id,prioridad:76,texto,progreso:porcentaje/100,gesto:g=>{
    if(g.inicio||ultimo?.id!==id){ultimo={id,...xy};return}
    if(pared&&!d.capas[id]){d.capas[id]={color:valorColor};p.estilo(...valorColor)}
-   const n=papel?p.pasar(ultimo,xy,.427,.362):vidrio?p.pasar(ultimo,xy,.421,.317):p.pasar(ultimo,xy,.507,.437)
+   const n=papel?p.pasar(ultimo,xy,.427,.362):vidrio?p.pasar(ultimo,xy,.208,.147):p.pasar(ultimo,xy,.228,.194)
    ultimo={id,...xy}
    if(!n)return
    d.mascaras[id]=p.m.guardar();roce(g)
@@ -331,18 +367,21 @@ export function crearObras(ctx){
    }
   },soltar:()=>{ultimo=null;ctx.guardar()}}
  }
+ // Rayo en el sistema local de cada superficie. El eje V del lienzo va hacia abajo.
+ const inversa=new T.Matrix4(),local=new T.Ray()
  function punto(p){
-  const {origin:o,direction:v}=ctx.ray.ray
-  const suelo=p.tipo==='suelo',vidrio=p.tipo==='vidrio'
-  if(suelo&&v.y>=0||vidrio&&p.x*o.x<=0||!vidrio&&o.x<=0)return
-  const t=suelo?(p.y-o.y)/v.y:vidrio?(p.x-o.x)/v.x:(p.z-o.z)/v.z
+  const suelo=p.tipo==='suelo',o=ctx.ray.ray.origin
+  if(!p.puerta&&(o.x>8.43||(o.x<0)!==!!(p.fuera||p.pilar||p.tipo==='vidrio'&&p.x<0)))return
+  if(p.puerta)p.placa.updateWorldMatrix(true,false)
+  local.copy(ctx.ray.ray).applyMatrix4(inversa.copy(p.placa.matrixWorld).invert())
+  if(local.direction.z>=-1e-6)return
+  const t=-local.origin.z/local.direction.z
   if(!(t>0&&t<=3.68))return
-  const x=suelo?o.x+t*v.x-p.x:vidrio?(p.z-o.z-t*v.z)*Math.sign(p.x):(o.x+t*v.x-p.x)*p.signo
-  const y=suelo?o.z+t*v.z-p.z:p.y-o.y-t*v.y
-  const cerca=ctx.util==='rodillo'||ctx.util==='plumilla'||ctx.util==='escoba'
-  const borde=cerca?.383:.043
-  if(Math.abs(x)>p.ancho*.5+borde||Math.abs(y)>p.alto*.5+borde)return
-  return {x:limite(x+p.ancho/2,0,p.ancho),y:limite(y+p.alto/2,0,p.alto),t}
+  const x=local.origin.x+t*local.direction.x+p.ancho/2
+  const y=p.alto/2-local.origin.y-t*local.direction.y
+  const borde=suelo?.012:p.pilar?.065:p.puerta?.037:ctx.util ? .115 : .036
+  if(x< -borde||x>p.ancho+borde||y< -borde||y>p.alto+borde)return
+  return {x:limite(x,0,p.ancho),y:limite(y,0,p.alto),t}
  }
  function montarEnPiso(){
   const tipo=ctx.util,{origin:o,direction:v}=ctx.ray.ray
@@ -383,7 +422,7 @@ export function crearObras(ctx){
     ctx.equipar(null);avisar('Residuos retirados.')
    },{longitud:52})
   }
-  if(ctrl.player.x>8.43||util&&!nombres[util])return null
+  if((ctrl.player.x>8.43&&util!=='plumilla')||(util&&!nombres[util]))return null
   if(esDeco(util))return montarEnPiso()
   if(!util){
    const i=galeria.children.findIndex(n=>r.intersectObject(n,true).some(h=>h.distance<2.53))
@@ -393,7 +432,8 @@ export function crearObras(ctx){
     tomar(t.tipo);ctx.guardar()
    }}
   }
-  if(ctrl.player.x>0){
+  if(ctrl.player.x>0&&ctrl.player.x<=8.43){
+   if(faltaMover()&&(!util||util==='escoba')&&ctrl.player.z<6.7&&ctx.hit().o===isla)return {id:'correr',prioridad:75,texto:guiaIsla()}
    const soporte=herramientaDeTaller()
    if(soporte&&!(util==='rodillo'&&!paredes[1].m.lista()&&punto(paredes[1])?.y<paredes[1].alto))return soporte
    for(const [i,b] of bolsas.entries()){
@@ -410,8 +450,8 @@ export function crearObras(ctx){
   }
   let mejor=null
   for(const p of paneles){
+   if(util==='escoba'&&p.tipo!=='suelo'||util==='plumilla'&&p.tipo!=='vidrio'||util==='rodillo'&&p.tipo!=='pared')continue
    if(p.tipo==='suelo'&&listo(p.id))continue
-   if(esDeco(util)&&p.tipo!=='pared')continue
    if(p.tipo==='vidrio'&&p.m.lista()&&util!=='plumilla')continue
    const xy=punto(p)
    if(!xy||mejor&&xy.t>=mejor.xy.t)continue
@@ -419,6 +459,13 @@ export function crearObras(ctx){
   }
   if(!mejor)return null
   const {p,xy}=mejor
+  if(p.tipo==='suelo'&&!util&&ctx.hit().o)return null
+  if(p.tipo==='suelo'&&util==='escoba'){
+   const hit=ctx.hit()
+   if(hit.o?.kind==='large'&&hit.hit?.distance<xy.t-.06)
+    return {id:'mueble',texto:'Q · Guarda la escoba. Mantén E en el mueble para correrlo con WASD.',prioridad:52}
+   if(!p.fuera&&touches(footprint(isla),p.x+xy.x-p.ancho/2,p.z+xy.y-p.alto/2,.01))return null
+  }
   return limpiar(p,xy)
  }
  const implementos=()=>Object.entries(etiquetas).filter(([id])=>!esDeco(id)||restantes(id)>0)

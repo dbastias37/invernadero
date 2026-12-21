@@ -1,3 +1,4 @@
+import {crearEstilos} from './estilos.js'
 import {crearRotulo} from './rotulo.js'
 import {antigua,aviso,carpinteria} from './molduras.js'
 import {salonRestaurado} from './salon.js'
@@ -8,7 +9,8 @@ export {fuentes,patronNombre} from './rotulo.js'
 // solo conmuta los acabados exclusivos y el letrero de horario.
 export function crearFachada(scene,building,patio){
  const rotular=crearRotulo(scene)
- const luz=carpinteria(scene),{g:vieja,cristales}=antigua(scene,building),horario=aviso(scene)
+ carpinteria(scene)
+ const estilos=crearEstilos(scene),{g:vieja,cristales}=antigua(scene,building),horario=aviso(scene)
  const jardin=vegetacion(scene,false),salon=salonRestaurado(scene)
  patio?.animar(jardin)
  vegetacion(vieja,true)
@@ -18,25 +20,23 @@ export function crearFachada(scene,building,patio){
   enObra=activa
   salon.cuadros.visible=!activa
   vieja.visible=!terminada&&!activa
-  for(const panel of cristales)panel.visible=!terminada
+  for(const panel of cristales)panel.visible=!terminada&&!activa
  }
- function actualizar({restaurada,abierta,nombre,fuente,mercado,sede}){
+ function actualizar({restaurada,abierta,nombre,fuente,mercado,sede,mundo}){
   horario.g.position.z=sede==='pasaje'?7.066:7.66
   rotular(nombre,fuente,restaurada,sede)
   terminada=restaurada;obra(enObra)
-  building.toldo?.color.set(restaurada?0xffffff:0xb5aa89)
+  estilos.cargar(mundo?.obras?.fachada,sede)
   jardin.visible=salon.visible=!!restaurada
   const abierto=restaurada&&abierta
   horario.estados[0].visible=!abierto
   horario.estados[1].visible=!!abierto&&!mercado?.soloRetiros
   horario.estados[2].visible=!!abierto&&!!mercado?.soloRetiros
-  luz.emissiveIntensity=restaurada?(abierto?1.7:.65):0
-  luz.color.set(restaurada?0xffecb7:0x776e54)
  }
  function paso(dt){
   t+=dt
   horario.g.rotation.x=(vieja.visible?.127:.035)+.016*Math.sin(t*1.75)
   horario.g.rotation.z=.023*Math.sin(t*2.43)
  }
- return {actualizar,paso,obra,horario}
+ return {actualizar,paso,obra,horario,estilos}
 }

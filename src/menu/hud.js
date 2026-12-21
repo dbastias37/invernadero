@@ -33,7 +33,9 @@ export function crearHUD({accion,opciones,ctrl,objects}){
  <p><b>Planos de cultivo</b> · Elige el plano azul o los rollos en Herramientas. Con E marca dos esquinas o usa T para el cajón. Mira el plano y pulsa E para moverlo, R para girar y E para guardar. Pide el kit y retíralo en el salón. Arrastra de lado sobre el plano para instalar.</p>
  <p>Vierte la tierra, alisa con la mano, siembra y riega. Trasplanta con la pala. Clic para inspeccionar. B abre el libro y N la guía.</p>
  <b>En el salón</b>
- <p>Repara y lava los vidrios por ambos lados. Busca el taller junto a la puerta interior y el basurero al fondo del invernadero. Lee la pizarra con E o arrástrala para moverla.</p>
+ <p>Q guarda la escoba. Mantén E sobre la base de la isla, camina con WASD y pulsa E para dejarla. Barre debajo, en los demás sectores y afuera. Arrastra cada montón al recogedor.</p>
+ <p>Busca el taller junto a la puerta interior. Repara las vitrinas, rocía y limpia ambas caras de los vidrios y puertas. Pinta las paredes y los cuatro pilares de la vereda.</p>
+ <p>Con las manos libres, apunta al toldo o a un faro desde afuera y pulsa E. Usa las flechas para elegir. En la rueda de Decoración hay cuadros y repisas. Lee la pizarra con E o arrástrala para moverla.</p>
  <p>Con T pon precio y anuda el cordel. Lleva la maceta a la vitrina. Mueve el letrero de lado para abrir o cerrar, arriba para retiros y abajo para descansar. Responde con 1, 2 o 3 y tira de la boleta para cobrar.</p>
  <p><b>Feria</b> · Cosecha en Rama y Clavo. E coloca macetas o embolsa. R levanta la bandeja o devuelve una unidad. T toma una pieza. Pesa adentro y cobra en caja. Lleva los descartes a la compostera.</p>
  <small>WASD caminar · Shift correr · Q devolver · Esc pausar</small>`

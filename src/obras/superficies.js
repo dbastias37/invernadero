@@ -3,10 +3,10 @@ import {cobertura} from './cobertura.js'
 import {colores} from './modelos.js'
 
 const ruido=semilla=>()=>((semilla=Math.imul(semilla,1664525)+1013904223>>>0)/4294967296)
-function lienzo(w,h,dibujar){
+function lienzo(w,h,dibujar,semilla=654){
  const c=document.createElement('canvas')
  c.width=w;c.height=h
- dibujar(c.getContext('2d'),w,h,ruido(654))
+ dibujar(c.getContext('2d'),w,h,ruido(semilla))
  return c
 }
 function polvo(b,w,h,r){
@@ -23,16 +23,16 @@ function polvo(b,w,h,r){
  }
 }
 function tierra(b,w,h,r){
- const grad=b.createRadialGradient(w/2,h/2,0,w/2,h/2,w*.5)
- grad.addColorStop(0,'#724624ac');grad.addColorStop(1,'#623c1a00')
- b.fillStyle=grad;b.fillRect(0,0,w,h)
- for(let i=0;i<750;i++){
-  const a=r()*2*pi,d=Math.sqrt(r())*.49
-  b.save();b.translate(w*(.5+d*Math.cos(a)),h*(.5+d*Math.sin(a)));b.rotate(r()*pi)
-  if(i>712){
+ // Un velo de tierra y hojas dispersas hasta los bordes de cada sector.
+ b.fillStyle='#69422452';b.fillRect(0,0,w,h)
+ for(let i=0;i<2400;i++){
+  b.save();b.translate(r()*w,r()*h);b.rotate(r()*2*pi)
+  if(i>2340){
    b.fillStyle=['#a46027','#bf7824','#7c6a2b','#975123','#dc9f2c'][i%5]
-   b.beginPath();b.ellipse(0,0,7+r()*6,3+r()*2,0,0,pi*2);b.fill()
-   b.fillStyle='#4e2a17';b.fillRect(-8,0,20,.85)
+   const l=10+r()*11
+   b.beginPath();b.moveTo(-l,0);b.quadraticCurveTo(-2,-.92*l,l,0)
+   b.quadraticCurveTo(2,.82*l,-l,0);b.fill()
+   b.fillStyle='#56381e';b.fillRect(-l-4,0,l*1.8,1.1)
   }else{
    b.fillStyle=i%2?'#59321cb3':'#352116c4'
    b.fillRect(0,0,r()*5,r()*4)
@@ -82,9 +82,9 @@ function pigmento(tinte,acabado){
 // Cada máscara se dibuja sobre su plano. Paredes, vidrios y piso usan el
 // mismo camino en metros pero conservan estados, pinceles y texturas propios.
 function panel(g,tipo,id,ancho,alto,x,y,z,angulo,area){
- const m=cobertura(ancho,alto,area)
+ const m=cobertura(ancho,alto,area,32,tipo==='suelo'?90:tipo==='pared'?96:98)
  const k=tipo==='suelo'?6:4,w=m.nx*k,h=m.ny*k
- const crudo=lienzo(w,h,({suelo:tierra,vidrio:polvo,pared:muro})[tipo])
+ const crudo=lienzo(w,h,({suelo:tierra,vidrio:polvo,pared:muro})[tipo],654+Math.round(100*x+37*z))
  const mapa=texture(w,h,b=>b.drawImage(crudo,0,0))
  mapa.wrapS=mapa.wrapT=T.ClampToEdgeWrapping
  mapa.generateMipmaps=false;mapa.minFilter=T.LinearFilter
@@ -143,9 +143,22 @@ function panel(g,tipo,id,ancho,alto,x,y,z,angulo,area){
  }
  return {m,placa,tipo,id,ancho,alto,x,y,z,estilo,refrescar,pasar,paso}
 }
-export function superficies(g){
- const suelos=[[2.07,3.49],[3.66,6.94],[5.82,1.94]].map(([x,z],i)=>
-  panel(g,'suelo','hojas'+i,1.4,1,x,.006,z,0,(u,v)=>((u-.7)/.7)**2+((v-.5)/.5)**2<=1))
+export function superficies(g,building){
+ const suelos=[]
+ const sector=(id,nombre,x1,x2,z1,z2,area)=>{
+  const p=panel(g,'suelo',id,x2-x1,z2-z1,(x1+x2)/2,.009,(z1+z2)/2,0,area)
+  p.nombre=nombre;p.fuera=x2<0
+  suelos.push(p)
+ }
+ sector('isla','bajo la isla central',1.1,4.96,.94,3.5)
+ sector('entrada','junto a la entrada',.24,4.96,3.5,6.26)
+ sector('greda','junto a la greda',1.1,4.96,6.26,8.97)
+ sector('estantes','junto a las repisas',4.96,8.18,.94,3.5)
+ // Descontar solo el zócalo del mostrador original.
+ sector('cajaSuelo','alrededor del mostrador',4.96,8.18,3.5,6.26,(u,v)=>u<1.32||u>2.1||v>2.74)
+ sector('taller','frente al taller',4.96,8.18,6.26,8.32)
+ for(const [i,nombre] of ['primera vitrina','entrada','segunda vitrina'].entries())
+  sector('calle'+i,'en la vereda · '+nombre,-4.38,-.42,.21+i*3.06,3.27+i*3.06)
  const vidrios=[],tablones=[]
  for(const [i,z] of [1.94,7.66].entries()){
   const f=group(g,-.151,0,z)
@@ -168,5 +181,20 @@ export function superficies(g){
   p.signo=s
   return p
  })
+ // Las dos caras siguen la bisagra, incluso a medio abrir.
+ for(const [i,{leaf,door,w}] of building.leaves.entries()){
+  for(const s of [1,-1]){
+   const p=panel(leaf,'vidrio','puerta'+i+(s>0?'I':'V'),w-.162,1.966,s*.013,1.304,0,s*pi/2)
+   p.puerta=door;p.placa.raycast=()=>{};p.placa.visible=false
+   p.lado=door==='calle'?(s>0?'Salón':'Vereda'):(s>0?'Invernadero':'Salón')
+   p.nombre=(door==='calle'?'Puerta '+(i+1):'Puerta de servicio')+' · '+p.lado
+   vidrios.push(p)
+  }
+ }
+ for(const [i,z] of [.2,3.68,5.92,9.4].entries()){
+  const p=panel(g,'pared','pilar'+i,.28,1.91,-.21,1.35,z,-pi/2)
+  p.pilar=true;p.nombre='Pilar '+(i+1)
+  paredes.push(p)
+ }
  return {suelos,vidrios,paredes,tablones}
 }

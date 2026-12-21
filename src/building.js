@@ -1,6 +1,6 @@
 import {prepararSalones} from './barrios/arquitectura.js'
 import {T,pi,geom,group,box,cyl,ring,tube,ball,beam,contact,batch,glass,pane,wood,lime,green,pine,ivory,copper,iron,clay,rand,sign,writing,standard} from './art.js'
-import {pintura,tabla,lona} from './fachada/molduras.js'
+import {pintura,tabla} from './fachada/molduras.js'
 import {shop,panes,doors} from './level.js'
 import {invernadero} from './expansion/estructura.js'
 // Filete y ramas de esmalte restauradas en los paños de la vitrina.
@@ -80,17 +80,6 @@ function salon(g){
  box(g,pintura(0x245648,false),-.097,2.847,4.8,.20,.777,9.67)
  for(let y of [2.51,3.18])box(g,0xe0ba75,-.20,y,4.8,.018,.017,9.53)
  for(let y of [2.46,3.25,3.34])box(g,pine,-.119,y,4.8,.38,.088,9.75,.012)
- // Toldos de lona con una sola textura común.
- const paños=[0xb96548,0xffebc9].map(color=>standard(color,{map:lona,bumpMap:lona,bumpScale:.004}))
- for(let z of [1.94,7.66]){
-  for(let j=0;j<14;j++){
-   const c=paños[j%2],t=z+(j-6.5)*.23
-   box(g,c,-.434,2.39,t,.77,.037,.23).rotation.z=.245
-   box(g,c,-.8,2.237,t,.03,.137,.23)
-   cyl(g,c,-.8,2.17,t,.112,.029,.112,18).rotation.z=pi/2
-  }
-  for(let s of [-1,1])beam(g,iron,[-.78,2.25,z+s*1.54],[-.14,1.95,z+s*1.54],.023)
- }
  sign(g,-.221,1.339,3.68,.216,.137,-pi/2,writing('147','#efd299','bold Georgia'))
 }
 export function makeBuilding(scene){
@@ -121,12 +110,10 @@ export function makeBuilding(scene){
   box(leaf,copper,0,.075,0,.088,.054,w-.2)
   batch(leaf);leaves.push({pivot,leaf,x:d.x,z,s,w,door:d.id})
  }
- const lonas=g.children.filter(o=>o.material?.map===lona),toldo=lonas[0]?.material
  const salonActivo=prepararSalones(g)
  scene.plantaLocal=sede=>{
-  for(const m of lonas)m.visible=sede==='hoja'
   salonActivo(sede)
  }
  const galeria=invernadero(g,lamps)
- return {g,leaves,lamps,toldo,galeria}
+ return {g,leaves,lamps,galeria}
 }

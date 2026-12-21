@@ -317,6 +317,12 @@ function start(){
   if(modo==='inicio'||menu.previa){portada(delta);return}
   if(ocupado){draw();return}
   const e=pasoLibre()?null:estado
+  if(mundo.selector.activa){
+   hud.visible(false);acc=0
+   const vista=mundo.selector.vista||camera
+   light(clock.hour,vista,clock.clima);renderer.render(scene,vista)
+   return
+  }
   if(!ctrl.turning){
    const h=clock.natural;clock.step(delta)
    if(e&&clock.natural<h&&!e.abierta)juego.accion('amanecer')
