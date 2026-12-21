@@ -1,3 +1,4 @@
+import {macetas as aereas,producto,inicial,cuerdas,metales,diametros,anillos,trenzas,modos,decodificar,compatible} from '../aereas/catalogo.js'
 import {escritorioVirtual} from './escritorio.js'
 import {crearGestion} from '../campana/gestion.js'
 import {archivo} from './archivo.js'
@@ -34,12 +35,12 @@ export function tienda(ctx,pc,acciones){
  const productosActivos=()=>!['Cesta','Entregas','Cata','Archivo','Locales','Correo'].includes(seccion)
  const lineas=()=>seccion==='Cesta'?6:5
  const seleccion=()=>lista[elegido]
- const unico=q=>q.id.startsWith('cosechera.')?false:q.extra||q.maximo===1||(!q.clave&&!['tierra','discos'].includes(q.id))
+ const unico=q=>q.categoria==='Aéreas'||q.id.startsWith('cosechera.')?false:q.extra||q.maximo===1||(!q.clave&&!['tierra','discos'].includes(q.id))
  const enViaje=q=>pendiente(ctx.juego.leer(),q.id)
  const falta=q=>!q?'':q.bloqueada?(q.razon||'Disponible en el nivel '+q.nivel):unico(q)&&enViaje(q)?'Pedido en camino':!q.extra&&!disponible(q,c())?'Ya recibido':''
  const maximo=q=>unico(q)?1:Math.min(q.maximo||8,Math.max(1,8-carro.length))
  const misPlantas=()=>Object.values(ctx.juego.leer().vivero.plantas).filter(p=>p.edad>=2&&!p.muerta)
- const tabs=['Insumos','Semillas','Maceteros','Cuidados','Iluminación','Cosecha','Obras','Equipos','Bodega','Entregas']
+ const tabs=['Insumos','Semillas','Maceteros','Aéreas','Cuidados','Iluminación','Cosecha','Obras','Equipos','Bodega','Entregas']
  const fichas=()=>productos.concat(discos).map(p=>{
   const q={...p,categoria:['cuadro','adorno'].includes(p.id)?'Equipos':'Insumos'}
   if(p.id==='kit'&&ctx.juego.leer().vivero.medio?.martillo)Object.assign(q,{precio:116230,detalle:'Tablas y clavos · Ya tienes martillo'})
@@ -131,17 +132,17 @@ export function tienda(ctx,pc,acciones){
  }
  let navegacion
  function guardarWeb(){
-  navegacion={seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando}
+  navegacion={compatibles,seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando}
   buscando=false;arrastre=null
  }
  function restaurarWeb(){
   if(!navegacion)return false
-  ;({seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando}=navegacion)
+  ;({compatibles,seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando}=navegacion)
   mensaje='';acciones.voz.callar();dibujar()
   return true
  }
  function restablecer(sec){
-  seccion=sec;orden=filtro=desde=elegido=0;cantidad=1;prueba=-1;foto=comparando=false
+  compatibles=false;seccion=sec;orden=filtro=desde=elegido=0;cantidad=1;prueba=-1;foto=comparando=false
   buscando=false;mensaje=busqueda='';arrastre=null
  }
  function cambiar(sec){
@@ -259,7 +260,16 @@ export function tienda(ctx,pc,acciones){
     seccion==='Entregas'?'Devoluciones sin abrir · Cajas en el muelle y sobres en el buzón de Cata.':
     seccion==='Bodega'?'Las existencias pertenecen a esta sucursal.':'En demanda   ·   '+popular
   caja(0,696,1260,54,mensaje?'#923a28':'#dce4ce')
-  if(!mensaje&&productosActivos()&&listo(c())){
+  if(!mensaje&&seccion==='Aéreas'){
+   boton('especies','Ver plantas compatibles',22,704,263,39,()=>{
+    restablecer('Semillas');compatibles=true;dibujar()
+   },tinta,papel,19)
+   texto(muro?'Semiaéreas   ·   Suculentas y colgantes en pared lateral':'Techo   ·   Potus, tradescantia, collares y otras colgantes',306,723,20,tinta,'bold',670)
+  }else if(!mensaje&&seccion==='Semillas'&&compatibles){
+   boton('regresar','‹   Volver a Aéreas',22,704,224,39,()=>cambiar('Aéreas'),tinta,papel,19)
+   texto(muro?'Para soportes de pared':'Para macetas de techo',275,723,20,tinta,'bold',456)
+   boton('todas','Ver todas las especies',743,704,233,39,()=>cambiar('Semillas'),blanco,tinta,19)
+  }else if(!mensaje&&productosActivos()&&listo(c())){
    boton('orden','Orden · '+ordenes[orden],22,704,183,39,()=>{orden=(orden+1)%ordenes.length;escoger(0)},papel,tinta,19)
    boton('filtro','Ver · '+filtros[filtro],215,704,187,39,()=>{filtro=(filtro+1)%filtros.length;escoger(0)},filtro?tinta:papel,filtro?papel:tinta,19)
    const q=seleccion()
@@ -287,7 +297,34 @@ export function tienda(ctx,pc,acciones){
   if(mac)return macetas.reduce((n,p)=>n+(p.tipo===mac.tipo&&p.v===mac.v&&c()['maceta.'+p.id]||0),0)
   return c()[q.id]||0
  }
+ let receta={...inicial},muro=false,compatibles=false
+ function armar(q){
+  const p=aereas[q.i]
+  caja(870,160,365,435,blanco,15)
+  for(const [j,t] of ['Techo · 30','Pared · 15'].entries()){
+   const activa=!!j===muro
+   boton('tipo'+j,t,882+j*173,171,166,40,()=>{muro=!!j;escoger(0)},activa?tinta:arena,activa?papel:tinta,19)
+  }
+  texto(p.nombre,885,239,25,tinta,'bold serif',328)
+  texto(p.material+'   ·   '+(p.n===3?'Triple':'Individual')+'   ·   Ø '+Math.round(p.r*200)+' cm',885,268,18,oliva,'',329)
+  const filas=[['u','Pedido',modos],['c','Cuerda',cuerdas.map(x=>x.nombre)],['b','Trenza',trenzas],['a','Argolla',anillos],['m','Material',metales],['d','Diámetro',diametros.map(x=>x+' cm')]]
+  filas.forEach(([k,label,valores],i)=>{
+   if(i&&q.u===2)return
+   const y=289+i*43
+   const cambiarValor=n=>{
+    receta[k]=(receta[k]+n+valores.length)%valores.length
+    mensaje='';ctx.sonido('hoja');dibujar()
+   }
+   texto(label,884,y+18,17,oliva,'bold',83)
+   for(const d of [-1,1])boton(k+d,d<0?'‹':'›',d<0?970:1191,y,34,36,()=>cambiarValor(d),arena,tinta,25)
+   texto(valores[q[k]],1098,y+18,17,tinta,'bold',176,'center')
+   zona('valor'+k,1006,y,182,36,()=>cambiarValor(k==='c'?10:1))
+  })
+  if(q.u===2)parrafo('Para un colgante vacío de la misma forma. Apunta al soporte y pulsa E para encajar la maceta.',888,366,21,319,31,4)
+  texto(q.u===2?'Recambio · Serie '+p.forma:'Cuerda '+(q.c+1)+'/50   ·   Argolla '+(q.a+1)+'/10',885,568,18,teja,'bold',329)
+ }
  function cargar(e){
+  if(seccion==='Aéreas')return aereas.filter(p=>p.pared===muro).map(p=>producto(p.i,receta))
   const base=fichas(),extra=ofertas(ctx)
   if(seccion==='Bodega'){
    const inventario=[...base,...extra].filter(q=>existencias(q,e)||q.razon?.includes('instalad'))
@@ -299,7 +336,7 @@ export function tienda(ctx,pc,acciones){
    }
    return inventario.concat(semillas(e,'',{...stock,...variedades}).filter(q=>q.clave in stock))
   }
-  if(seccion==='Semillas')return semillas(e,'',variedades)
+  if(seccion==='Semillas')return semillas(e,'',variedades).filter(q=>!compatibles||compatible(muro?30:0,q.clave))
   if(seccion==='Buscar'){
    const q=filtrar(busqueda.trim())
    const todo=base.concat(extra).filter(a=>filtrar([a.id,a.nombre,a.categoria,a.detalle].join(' ')).includes(q))
@@ -329,7 +366,7 @@ export function tienda(ctx,pc,acciones){
    caja(31,y,277,67,color,10)
    if(activa)caja(31,y+12,5,43,miel,3)
    texto(q.nombre,46,y+21,22,activa?papel:tinta,'bold',247)
-   texto(marcada?'En cesta × '+marcada:q.nivel?'Nivel '+q.nivel:seccion==='Bodega'?q.categoria:'',46,y+47,18,activa?miel:oliva,'bold',121)
+   texto(marcada?'En cesta × '+marcada:q.nivel?'Nivel '+q.nivel:seccion==='Bodega'?q.categoria:q.categoria==='Aéreas'?(aereas[q.i].n===3?'Triple':'Individual'):'',46,y+47,18,activa?miel:oliva,'bold',121)
    texto(peso(q.precio),294,y+47,21,activa?'#f8d592':teja,'bold',132,'right')
    zona('lista'+i,31,y,277,67,()=>escoger(desde+i))
   })
@@ -514,7 +551,7 @@ export function tienda(ctx,pc,acciones){
    texto(q.restante||'',820,y+58,20,oliva,'',178)
    texto(peso(q.precio*q.n),1208,y+40,25,tinta,'bold',186,'right')
    if(q.estado==='Recibido'||q.estado==='Devuelto'){
-    const item=q.clave?semillas(e,q.clave,{[q.clave]:q.variante}).find(p=>p.id===q.id):catalogo.find(p=>p.id===q.id||(!q.id&&p.nombre===q.nombre))
+    const item=decodificar(q.id)||(q.clave?semillas(e,q.clave,{[q.clave]:q.variante}).find(p=>p.id===q.id):catalogo.find(p=>p.id===q.id||(!q.id&&p.nombre===q.nombre)))
     if(item&&!falta(item))boton('repetir'+i,'Repetir',657,y+11,128,38,()=>agregar(item,q.n,true),arena,tinta,19)
    }
   })
@@ -564,7 +601,7 @@ export function tienda(ctx,pc,acciones){
    elegido=Math.max(0,Math.min(elegido,lista.length-1))
    estante()
    const q=seleccion()
-   if(q){galeria(q);detalle(q,e)}
+   if(q){galeria(q);if(seccion==='Aéreas')armar(q);else detalle(q,e)}
    else{
     texto(seccion==='Bodega'?'La bodega está vacía':'No hay coincidencias.',398,303,41,tinta,'bold serif',744)
     texto(seccion==='Bodega'?'Los insumos de la primera siembra están en el catálogo.':'Prueba con otro nombre o un código del libro.',398,371,24,oliva,'',744)

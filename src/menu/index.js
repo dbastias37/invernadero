@@ -67,7 +67,7 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
    <p class="fina">Hecho con Three.js<br>y el trabajo previo de Q-Express.</p>${filo}`+volver)
   }else if(p==='tutorial'){
    contenido(titulo('Tutorial','Primeros pasos')+nav(
-    boton('guiar',actual&&base==='pausa'?'Mostrar la guía':'Practicar en la tienda'),boton('guia0','Cómo jugar'),boton('practicar','Manos y herramientas'),base==='inicio'?boton('feria','Practicar la feria'):'',volver))
+    boton('guiar',actual&&base==='pausa'?'Mostrar la guía':'Practicar en la tienda'),boton('guia0','Cómo jugar'),boton('practicar','Manos y herramientas'),base==='inicio'?boton('feria','Practicar la feria')+boton('aereas','Macetas y poda'):'',volver))
   }else if(p.startsWith('guia')){
    const n=+p.at(-1)
    const guia=[
@@ -170,7 +170,7 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
    zona.querySelector('[data-id="'+id+'"] kbd').textContent='…'
   }else if(id==='reiniciar'){prefs.teclas={};actualizar();mostrar('controles')}
   else if(['ayudas','quieto'].includes(id)){prefs[id]=!prefs[id];actualizar();mostrar('imagen')}
-  else if(['seguir','continuar','libre','inicio','practicar','guiar','feria'].includes(id))ir(id)
+  else if(['seguir','continuar','libre','inicio','practicar','guiar','feria','aereas'].includes(id))ir(id)
   else mostrar(id)
  }
  function teclado(e){

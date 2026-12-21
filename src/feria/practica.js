@@ -1,3 +1,4 @@
+import {diaDePoda} from '../aereas/practica.js'
 import ejemplo from '../campana/ejemplo.json' with {type:'json'}
 import {crearCampana} from '../campana/index.js'
 import {entregarFeria} from './motor.js'
@@ -35,8 +36,8 @@ export function sesiones(){
   accion:(...a)=>actual.accion(...a),leer:()=>actual.leer(),destino:(...a)=>actual.destino(...a),
   get persistente(){return actual.persistente},get ensayo(){return actual!==real},
   suscribir(fn){oyentes.add(fn);return ()=>oyentes.delete(fn)},
-  practicar(){
-   let dato=JSON.stringify(diaDeFeria())
+  practicar(tipo){
+   let dato=JSON.stringify(tipo==='aereas'?diaDePoda():diaDeFeria())
    const j=crearCampana({almacen:{getItem:()=>dato,setItem:(_,v)=>{dato=v}}})
    const r=j.accion('abrir')
    if(!r.ok)throw Error(r.mensaje)

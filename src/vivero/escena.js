@@ -1,3 +1,5 @@
+import {follaje,transicionGuia} from '../aereas/follaje.js'
+import {ramifica} from '../aereas/ramas.js'
 import * as T from 'three'
 import {transicion} from './transicion.js'
 import {planta} from '../estudio/botanica.js'
@@ -72,7 +74,8 @@ export function huerto(lugares){
   const pose=p.edad
   const cortes=p.recogida?.unidades.filter(u=>u.extraida&&u.organo).map(u=>u.organo)||[]
   const q=p.acompanante
-  const firma=[p.id,q?.id,q?.clave,q?.variante,q&&Math.floor(q.edad*25),cortes.join(','),p.clave,p.variante,Math.floor(pose*25),estres,p.plaga,p.cuidados?.foco,p.tratada,x.o.parent?.id,x.o.level].join('/')
+  const cae=ramifica(p)
+  const firma=[cae?JSON.stringify([Math.floor((p.impulso||0)*42),p.podas,x.altura]):'',p.id,q?.id,q?.clave,q?.variante,q&&Math.floor(q.edad*25),cortes.join(','),p.clave,p.variante,Math.floor(pose*25),estres,p.plaga,p.cuidados?.foco,p.tratada,x.o.parent?.id,x.o.level].join('/')
   const previa=vistos.get(k)
   if(previa?.firma===firma){
    if(previa.tierra)teñir(previa.tierra,p.agua)
@@ -87,12 +90,11 @@ export function huerto(lugares){
   g.add(base)
   const lod=1
   const sintomas=p.plaga&&!p.tratada?[{tipo:p.cuidados?.foco||problema(p),severidad01:(p.cuidados?.severidad??20)/100,organo:'brote'}]:[]
-  const raiz=tejido(e,{pose,organos:cortes.map(id=>({id,cosechado:true})),variante:p.variante,semillaVisual:p.semillaVisual,estres,lod,sintomas},true)
+  const raiz=cae?follaje(p,x.radio,x.altura,x.pared,false,!!estres).g:tejido(e,{pose,organos:cortes.map(id=>({id,cosechado:true})),variante:p.variante,semillaVisual:p.semillaVisual,estres,lod,sintomas},true)
   const limites=limitesVisibles(raiz),size=limites.getSize(new T.Vector3())
   const alto=Math.max(.063,(o.parent?.shelves[o.level]?.clear||1.25)-y-.022)
   const escala=Math.min(1,alto/Math.max(e.clave==='O101'?.46:.001,limites.max.y),r*(q?1.03:celda(k)?2.05:3.65)/Math.max(.001,size.x,size.z))
-  recortar(raiz,r,escala)
-  raiz.scale.setScalar(escala)
+  if(!cae){recortar(raiz,r,escala);raiz.scale.setScalar(escala)}
   if(e.clave==='O101'){
    // Tutor de bambú que acompaña al esqueje, detrás del eje de los nudos.
    const alto=.46,radio=.0031
@@ -131,9 +133,13 @@ export function huerto(lugares){
   const animaciones=[],edades=new Map([[p.id,p.edad]])
   if(q)edades.set(q.id,q.edad)
   if(previa){
+   if(cae&&previa.ejemplares.has(p.id)&&previa.impulso<p.impulso){
+    const animar=transicionGuia(previa.ejemplares.get(p.id),raiz,Math.min(5,Math.max(.8,previa.segundos)))
+    if(animar)animaciones.push(animar)
+   }
    for(const [id,planta] of ejemplares){
     const antes=previa.ejemplares.get(id),avance=edades.get(id)-previa.edades.get(id)
-    if(antes&&avance>0&&avance<.6){
+    if(antes&&avance>0&&avance<.6&&!cae){
      animaciones.push(transicion(antes,planta,Math.min(8,Math.max(.8,previa.segundos))))
     }
    }
@@ -141,7 +147,7 @@ export function huerto(lugares){
   }
   o.node.add(g)
   g.updateWorldMatrix(true,true)
-  vistos.set(k,{g,firma,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
+  vistos.set(k,{g,firma,impulso:p.impulso,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
  }
  return {vistos,paso(dt){
   for(const v of vistos.values()){

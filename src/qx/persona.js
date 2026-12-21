@@ -59,7 +59,7 @@ export function cliente(base=0,op={}){
   root.scale.set(profile.ancho,profile.alto,profile.ancho).multiplyScalar(.957);
 
   const vestir=detalles(root,profile), delantal=faldon(torso,profile);
-  function pose({identidad=root,time=0,cycle=0,walk=1,own=0,talk=0,mood=[0,0,0],look=0,pitch=0,emote=null}={}){
+  function pose({identidad=root,time=0,cycle=0,walk=1,own=0,dosBultos=false,talk=0,mood=[0,0,0],look=0,pitch=0,emote=null}={}){
     const action=!own&&emote;
     const expr=action&&expression(action);
     const t=time*TAU/18,phi=TAU*cycle,weight=(b?.58:.83)*own,hold=own;
@@ -144,7 +144,7 @@ export function cliente(base=0,op={}){
       natural.lerp(v(sway+d*.327,1.158+.115*surprised+.052*beat,.351),gesture);
       // Las palmas miran al fondo de la maceta de greda. El centro del
       // soporte sigue al tronco mientras los dedos acompañan cada paso.
-      const personal=v(d*.066,-.045,-.068).applyMatrix4(item.matrix);
+      const personal=(dosBultos?v(d*.239,d>0?.014:-.028,-.066):v(d*.066,-.045,-.068)).applyMatrix4(item.matrix);
       const use=smooth(own/.93),free=1-use;
       const target=natural.clone().lerp(personal,use);
       const pole=v(d*(.42+hold*.22),-.87,-.88);
@@ -159,7 +159,8 @@ export function cliente(base=0,op={}){
       wrist.rotation.x+=.073*balanceo*swingZ*free*walk;
       wrist.rotation.z+=d*(.061*walk*sin(phi-.6)+.017*sin(5*t))*balanceo*free;
       if(pose)wrist.quaternion.slerp(pose.q,action.w);
-      grip(free*(1-gesture*.91),use,pose,pose?action.w:0)
+      if(dosBultos&&d>0)grip(free,0,{curl:1.17},use)
+      else grip(free*(1-gesture*.91),use,pose,pose?action.w:0)
     }
     delantal?.coser(phi,walk);
     vestir?.(time,identidad,walk,hold,phi);

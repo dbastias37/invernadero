@@ -1,3 +1,5 @@
+import {compatible} from '../aereas/catalogo.js'
+import {accionAerea} from '../aereas/motor.js'
 import {ayudar} from '../auxilio/motor.js'
 import {fichaMercado,nivelMercado} from '../ventas/fichas.js'
 import {asiento,exigir,idNuevo,local} from '../logistica/base.js'
@@ -62,6 +64,12 @@ export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null,enCaja
   if(orden.tipo==='cosechar'&&s.plantas[orden.lugar]?.manual)
    exigir(false,'ETAPA','Cosecha cada órgano en su lugar.')
  }
+ if(['colgar','insertar','podar'].includes(orden.tipo)){
+  const msg=accionAerea(s,orden,e.campana.mercado?.acuerdo?.lote,8.4+2.4*(e.campana.mundo?.expansion?.modulos||5))
+  exigir(msg,'VIVERO','Revisa el soporte, el espacio y las reservas antes de continuar.')
+  s.revision++
+  return msg
+ }
  if(orden.tipo==='auxilio')return ayudar(ctx,orden)
  if(orden.tipo==='tiempo'){
   exigir(Number.isFinite(orden.segundos)&&orden.segundos>0&&orden.segundos<=3600,'INTERVALO','Intervalo de cultivo inválido.')
@@ -78,7 +86,7 @@ export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null,enCaja
  }
  if(e.campana.mercado&&orden.tipo==='comprar'){
   const ficha=fichaMercado(orden.clave)
-  exigir(ficha&&ficha.nivel<=nivelMercado(e.campana),'NIVEL','Esta especie aún no está disponible.')
+  exigir(ficha&&(compatible(30,orden.clave)||ficha.nivel<=nivelMercado(e.campana)),'NIVEL','Esta especie aún no está disponible.')
  }
  if(orden.tipo==='muestra'){
   exigir(e.campana.ventas>0&&!s.muestra,'ETAPA','La muestra de Miga de Monte se entrega una vez tras la primera venta.')
