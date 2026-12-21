@@ -49,6 +49,10 @@ export function trabajar(s,orden,lugares,especie){
   if(++m.kit===pasosMarco.length)m.mezcla+=280000
   return {mensaje:m.kit===pasosMarco.length?'Cajón preparado · Incluye siete sacos de 40 L.':pasosMarco[m.kit]}
  }
+ if(tipo==='vaciarBalde'){
+  m.agua.balde=0
+  return {mensaje:'Balde vacío'}
+ }
  if(tipo==='llenarAgua'){
   if(!Object.hasOwn(depositos,herramienta)||!entero(ml))return error('Revisa el recipiente.')
   if(m.agua[herramienta]>=depositos[herramienta])return error('Ya está lleno.')

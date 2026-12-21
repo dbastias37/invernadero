@@ -32,6 +32,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
  <p>Gira la rueda, arrastra en vertical para cambiar de grupo y pulsa la rueda para elegir. Abre el notebook con E. Pide mezcla con A o discos con D y confirma con Enter. En Archivo puedes probar el día 4.</p>
  <p><b>Planos de cultivo</b> · Elige el plano azul o los rollos en Herramientas. Con E marca dos esquinas o usa T para el cajón. Mira el plano y pulsa E para moverlo, R para girar y E para guardar. Pide el kit y retíralo en el salón. Arrastra de lado sobre el plano para instalar.</p>
  <p>Vierte la tierra, alisa con la mano, siembra y riega. Trasplanta con la pala. Clic para inspeccionar. B abre el libro y N la guía.</p>
+ <p><b>Goteras</b> · Centra el balde con E. Usa el agua para regar o vacíalo con X en el lavadero. Retira el balde, elige la escalera en Herramientas y apunta al piso. E despliega y sube. G equipa la silicona. Mantén clic sobre la grieta y baja con E.</p>
  <b>En el salón</b>
  <p>Repara y lava los vidrios por ambos lados. Busca el taller junto a la puerta interior y el basurero al fondo del invernadero. Lee la pizarra con E o arrástrala para moverla.</p>
  <p>Con T pon precio y anuda el cordel. Lleva la maceta a la vitrina. Mueve el letrero de lado para abrir o cerrar, arriba para retiros y abajo para descansar. Responde con 1, 2 o 3 y tira de la boleta para cobrar.</p>
@@ -72,7 +73,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   const h=reloj.hour
   const sub=e?html(e.nombre)+(e.sede==='placita'?' · La Placita':e.sede==='pasaje'?' · Pasaje Claro':'')+' · '+(!e.restaurada?'En obras':e.abierta?e.mercado?.soloRetiros?'Solo retiros':'Abierta':'Cerrada'):guia?'Tutorial':'Recorrido libre'
   panel.style.setProperty('--escala',prefs.hud/100)
-  pintar('estado',icono(reloj.clima?.agua>.1?'lluvia':reloj.clima?.nubes>.5?'nube':h>6&&h<20?'sol':'luna')+'<div><span>'+(e?'Día '+e.dia+' &nbsp;·&nbsp; ':'')+hora(h)+(reloj.clima?' · '+(reloj.clima.tipo==='sol'&&(h<6||h>20)?'Despejado':reloj.clima.nombre):'')+'</span><small>'+sub+(reloj.preview!=null?' · Ensayo solar':'')+'</small></div>')
+  pintar('estado',icono(reloj.clima?.agua>.1?'lluvia':reloj.clima?.nubes>.5?'nube':h>6&&h<20?'sol':'luna')+'<div><span>'+(e?'Día '+e.dia+' &nbsp;·&nbsp; ':'')+hora(h)+(reloj.clima?' · '+(reloj.clima.tipo==='sol'&&(h<6||h>20)?'Despejado':reloj.clima.nombre):'')+'</span><small>'+(reloj.clima?.techo||sub)+(reloj.preview!=null?' · Ensayo solar':'')+'</small></div>')
   const nivel=e?.mercado&&etapa(e.mercado)
   pintar('saldo',e?icono('caja')+'<div><span>'+pesos(e.saldo)+'</span>'+(nivel?'<small>Nivel '+nivel.nivel+' · '+e.mercado.xp+' XP</small>':'')+'</div>':'')
   const f=pista.plano
