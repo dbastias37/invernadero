@@ -12,7 +12,7 @@ export function instalarBanco(ctrl,meson,canvas){
  }
  function ver(iniciales=false){
   const nueva=document.createElement('iframe')
-  nueva.title='Banco de plantas de Segunda Hoja'
+  nueva.title='Banco de plantas de Invernadero'
   nueva.style.cssText='width:100%;min-height:0;border:0;flex:1'
   nueva.onload=()=>{
    if(nueva!==frame)return

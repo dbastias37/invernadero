@@ -16,7 +16,7 @@ try{
  await p.evaluate(()=>{
   const {juego,mundo,ctrl,scene,menu}=lab
   lab.paused=true;menu.ocultar()
-  const nueva=juego.accion('nueva',{nombre:'Prueba de obras',fuente:'romance',fisica:true})
+  const nueva=juego.accion('nueva',{espacio:1,nombre:'Prueba de obras',fuente:'romance',fisica:true})
   if(!nueva.ok)throw Error(nueva.mensaje)
   juego.accion('vivero',{orden:{tipo:'regalo'},lugares:[]})
   const id=juego.leer().id

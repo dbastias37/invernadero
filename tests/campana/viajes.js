@@ -20,7 +20,7 @@ try{
  const entrar=async()=>{
   await p.waitForFunction(()=>window.lab)
   await esperar()
-  await p.evaluate(()=>lab.ir('continuar'))
+  await p.evaluate(()=>{document.querySelector('[data-id=campanas]').click();document.querySelector('[data-id=espacio1]').click()})
   await esperar()
  }
  const estado=()=>p.evaluate(()=>{

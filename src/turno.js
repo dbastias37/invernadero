@@ -115,13 +115,13 @@ export function crearTurno(base){
   if(r.ok)datos.compras[sku]=juego.leer().mundo.compras[sku]
   return r
  }
- function guardar(salir=false){
+ function guardar(salir=false,forzar=false){
   if(!activo||juego.leer()?.id!==id||juego.leer()?.sede!==sede)return
   const {x,z,pitch,yaw}=ctrl.player
   datos.visita={x,z,pitch,yaw,hora:clock.natural,dia:juego.leer().dia}
   // Saltar las escrituras ociosas. En un cierre sí se guarda la hora UTC.
   const firma=JSON.stringify(datos)
-  if(salir!==true&&firma===ultima)return
+  if(!forzar&&salir!==true&&firma===ultima)return
   const r=juego.accion('bitacora',{id,mundo:datos,salir:salir===true})
   if(r.ok)ultima=firma
   else avisar(r.mensaje)
@@ -149,7 +149,15 @@ export function crearTurno(base){
  function salir(traslado=false){
   rueda.cerrar()
   if(!activo)return
-  soltar();if(!traslado)guardar(true);equipar(null)
+  soltar()
+  if(!traslado){
+   if(!guardar(true))return false
+   if(juego.persistente&&!juego.ensayo&&ctrl.guardarDistribucion()===false){
+    avisar('No se pudo guardar la distribución. Libera espacio y vuelve a intentarlo.')
+    return false
+   }
+  }
+  equipar(null)
   for(const m of modulos)m.salir?.()
   ctrl.ajustes.campana=false
   activo=enModal=suspendido=false;focos=[]

@@ -24,7 +24,7 @@ try{
  async function abrir(){
   await p.goto(pathToFileURL('dist/test.html').href)
   const espera=()=>p.locator('#germinando').waitFor({state:'hidden'})
-  await espera();await p.evaluate(()=>lab.ir('continuar'));await espera()
+  await espera();await p.evaluate(()=>{document.querySelector('[data-id=campanas]').click();document.querySelector('[data-id=espacio1]').click()});await espera()
   await p.evaluate(()=>{
    const {mundo,scene,ctrl}=lab
    const tab=scene.getObjectByName('Pizarra de pedidos'),z=tab.position.x

@@ -31,7 +31,7 @@ export function instalarMeson(renderer,ctrl,objects){
  </style>
  <button id="abrirMeson">F · Mesón de práctica</button>
  <div id="herramientas" hidden>
- <div class="fila caja arriba"><span class="marca">Segunda Hoja</span>
+ <div class="fila caja arriba"><span class="marca">Invernadero</span>
  <select id="accion" aria-label="Acción"></select>
  <button id="ojos">1ª persona</button><button id="exterior">3ª persona</button>
  <button id="cerrarMeson">Volver · Esc</button></div>

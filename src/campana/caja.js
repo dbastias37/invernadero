@@ -7,7 +7,7 @@ import {restringida} from '../cosechas/motor.js'
 import {porId as recipientes} from '../bancales/catalogo.js'
 
 export const claves={hoja:'segunda-hoja',placita:'la-placita',pasaje:'pasaje-claro'}
-export const nombres={hoja:'Segunda Hoja',placita:'La Placita',pasaje:'Pasaje Claro'}
+export const nombres={hoja:'Local principal',placita:'La Placita',pasaje:'Pasaje Claro'}
 const fichas=new Map(catalogo.map(f=>[f.id,f]))
 const costos={F001:1557,O001:1557,F019:1897,F030:1680,X001:1940,O021:1794}
 const categoria=f=>{

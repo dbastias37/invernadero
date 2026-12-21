@@ -32,7 +32,7 @@ export function crearPersonas({renderer,ctrl,sonido=()=>{}}){
  nodo.innerHTML=`
   <div class="v-escena">
     <div class="v-luz"></div>
-    <header><span>${icono('planta')} Segunda Hoja</span>${boton('zoom',icono('zoom')+'<span>Acercar</span>','Acercar o alejar')}</header>
+    <header><span>${icono('planta')} Invernadero</span>${boton('zoom',icono('zoom')+'<span>Acercar</span>','Acercar o alejar')}</header>
     <div class="v-pose">
       <div>${boton('anterior',icono('izq'),'Gesto anterior')}<button type="button" data-persona="repetir"></button>${boton('siguiente',icono('der'),'Gesto siguiente')}</div>
       <span>${icono('giro')} Arrastra para girar</span>

@@ -49,13 +49,13 @@ export function artePlano(e,variante,serie,rev=false){
   c.restore()
   if(p){
    rect(60,593,520,163,paper);rect(65,598,510,153,bg);txt(titulo.toUpperCase(),668,58,paper);txt(variante?e.variante:e.normal,722,36,paper,'italic')
-   rect(125,69,390,54,ink);txt('SEGUNDA HOJA',108,31,paper)
+   rect(125,69,390,54,ink);txt('INVERNADERO',108,31,paper)
   }else{
    txt('S E G U N D A   H O J A',68,23);txt(titulo.toUpperCase(),127,62,red);txt(variante?e.variante:e.normal,167,34,ink,'italic')
   }
  }else{
   rect(20,45,600,757,paper)
-  txt('SEGUNDA HOJA',117,32);txt(titulo,215,65,red)
+  txt('INVERNADERO',117,32);txt(titulo,215,65,red)
   txt(variante?e.variante:e.normal,280,37);txt(e.latin,345,29,ink,'italic')
   line(65,410,575,410,2,ink)
   if(e.familia!==undefined){

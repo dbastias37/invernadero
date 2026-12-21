@@ -116,7 +116,7 @@ await ev(e=>localStorage.setItem('invernadero.campana.v1',JSON.stringify(e)),est
 async function reanudar(){
 await page.reload({timeout:90000})
 await listo()
-await ev(()=>lab.ir('continuar'))
+await ev(()=>{document.querySelector('[data-id=campanas]').click();document.querySelector('[data-id=espacio1]').click()})
 await listo()
 await page.waitForFunction(()=>lab.mundo.activo)
 await instalar()

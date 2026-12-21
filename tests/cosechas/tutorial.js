@@ -55,7 +55,7 @@ try{
   const esperar=segundos=>ctx.viveroAccion({tipo:'tiempo',segundos})
 
   lab.paused=true;lab.menu.ocultar()
-  const r=juego.accion('nueva',{nombre:'La Huerta',fuente:'romance',fisica:true})
+  const r=juego.accion('nueva',{espacio:1,nombre:'La Huerta',fuente:'romance',fisica:true})
   if(!r.ok)throw Error(r.mensaje)
   juego.accion('vivero',{orden:{tipo:'regalo'},lugares:[]})
   const datos={prologo:{instalado:true,foto:4},obras:{},huerto:{},ventas:{},compras:{meson:1,bandeja:1,tierra:1,kit:1}}

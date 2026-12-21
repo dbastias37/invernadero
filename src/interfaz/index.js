@@ -41,7 +41,7 @@ function salon(s){
 }
 function principal(s){
   return `<section class="letrero"><div class="esmalte"><small>María Paz & Diego</small>
-    ${marca}<h1>Segunda<br><em>Hoja</em></h1><div class="filete">✧</div>
+    ${marca}<h1>Invernadero</h1><div class="filete">✧</div>
     <div class="opciones">${s.logistica.perfil?btn('continuar','Continuar →','principal'):''}
     ${btn(s.logistica.perfil?'reinicio':'perfil','Nueva partida',s.logistica.perfil?'':'principal')}
     ${btn('preferencias','Preferencias')}${btn('recuperar','Recuperar partida')}</div>
@@ -61,7 +61,7 @@ function perfil(d){
 }
 function mundo(s,a){
   const l=s.logistica
-  return `<div class="hud"><div class="barra"><strong>Segunda Hoja</strong><b data-hora>${horaActual(s)}</b>
+  return `<div class="hud"><div class="barra"><strong>Invernadero</strong><b data-hora>${horaActual(s)}</b>
     <span>${clp(l.saldo)}</span>${btn('local',l.cartel)}${btn('pausa','Pausa','','aria-label="Pausa"')}</div>
     <div class="mira"></div><div class="mirar" hidden></div>
     <div class="pie">${btn(...proximo(s),'principal')}
@@ -76,12 +76,12 @@ function contenido(page,s,d,a){
     case 'reinicio':return modal('Nueva partida','¿Volver a empezar?',`<p>La partida actual pasará al respaldo anterior.</p>${btn('perfil','Crear personaje')}`)
     case 'recuperar':return modal('Respaldo local','Recuperar partida',`<p>Vuelve al guardado anterior al último gesto confirmado.</p>${btn('restaurar','Restaurar respaldo','principal')}`)
     case 'preferencias':return preferencias(a,d)
-    case 'pausa':return modal('Segunda Hoja','Pausa',`<div class="opciones">${btn('volver','Volver al juego','principal')}
+    case 'pausa':return modal('Invernadero','Pausa',`<div class="opciones">${btn('volver','Volver al juego','principal')}
       ${btn('preferencias','Preferencias y controles')}${btn('libro','Cuaderno')}${btn('salir','Guardar y volver al menú')}</div>`)
     case 'correo':return modal('Correo enviado · Respuesta automática','Fuera de oficina',`<p class="carta">Estaré fuera de la oficina a partir del lunes.</p>
       <p>Para temas urgentes, por favor contactar a la persona que contratemos para reemplazarme.</p><p>Para todo lo demás, también.</p>
       ${btn('volver','Levantar la vista →','principal')}`)
-    case 'regreso':return modal('Segunda Hoja','De vuelta en el local',s.cultivo.resumen.map(n=>n.id?btn('ver:'+n.id,esc(n.texto),'capitulo'):`<p>${esc(n.texto)}</p>`).join('')+
+    case 'regreso':return modal('Invernadero','De vuelta en el local',s.cultivo.resumen.map(n=>n.id?btn('ver:'+n.id,esc(n.texto),'capitulo'):`<p>${esc(n.texto)}</p>`).join('')+
       (l.reserva?'<p>Tienes un retiro para la próxima apertura.</p>':'')+btn('volver','Seguir trabajando','principal'))
     case 'mundo':return mundo(s,a)
     case 'notebook':return modal('Notebook de '+esc(l.perfil.nombre),'Escritorio',`<div class="escritorio">

@@ -211,16 +211,16 @@ export function lamina(o,dorso){
   if(p){
    caja(79,752,642,224,blanco);caja(86,759,628,210,fondo)
    texto(nombres[i],849,75,blanco);texto(tipos[i],922,50,blanco,'italic')
-   caja(46,101,357,67,verde);texto('SEGUNDA HOJA',146,33,blanco,'bold',224)
+   caja(46,101,357,67,verde);texto('INVERNADERO',146,33,blanco,'bold',224)
    texto(e.semillasPorSobre+' semillas',1069,34,blanco)
   }else{
-   caja(31,74,141,138,tinta);texto('SEGUNDA',129,26,blanco,'bold',101);texto('HOJA',176,39,blanco,'bold',101)
+   caja(31,74,141,138,tinta);texto('INVERNADERO',153,23,blanco,'bold',101)
    texto(nombres[i],146,77,tinta,'bold',470,560);texto(tipos[i],201,43,verde,'italic',470)
    texto('TEMPORADA     /     '+e.semillasPorSobre+' SEMILLAS',1056,32,verde)
   }
  }else{
   caja(22,70,756,946,blanco)
-  texto('SEGUNDA HOJA   /   '+(p?'SELECCIÓN':'TEMPORADA'),145,32,tinta)
+  texto('INVERNADERO   /   '+(p?'SELECCIÓN':'TEMPORADA'),145,32,tinta)
   texto(nombres[i],251,73);texto(tipos[i],310,47,tinta,'italic');texto(e.latin,375,41,verde,'italic')
   for(let [j,[k,s]] of [['SIEMBRA',e.siembra],['DESARROLLO',e.madurez],['ETAPA FINAL',e.salida]].entries()){
    let y=421+j*147;caja(80,y,640,3,'#bcb899');texto(k,y+46,27,tinta);texto(s,y+102,38)

@@ -1,5 +1,4 @@
 import ejemplo from '../campana/ejemplo.json' with {type:'json'}
-import {crearCampana} from '../campana/index.js'
 import {entregarFeria} from './motor.js'
 import {iniciarVida,pesoUnitario} from './producto.js'
 
@@ -8,7 +7,7 @@ import {iniciarVida,pesoUnitario} from './producto.js'
 export function diaDeFeria(){
  const {estado:e}=structuredClone(ejemplo)
  const {campana:a,vivero:v}=e
- a.id='ensayo-feria';a.nombre='Segunda Hoja'
+ a.id='ensayo-feria';a.nombre='Feria de práctica'
  Object.assign(a.mundo.visita,{x:-2.03,z:3.58,yaw:-.144,pitch:-.184,hora:10.6})
  Object.assign(a.mundo.compras,{compostera:1,balanza:1,lavable:1})
  v.preparacion={lavable:true,balanza:true}
@@ -25,24 +24,4 @@ export function diaDeFeria(){
  f.bandejas[2].dentro=false
  a.mercado.semilla=8089
  return e
-}
-export function sesiones(){
- const real=crearCampana(),oyentes=new Set()
- let actual=real
- const emitir=e=>{for(const fn of oyentes)fn(e)}
- real.suscribir(emitir)
- return {
-  accion:(...a)=>actual.accion(...a),leer:()=>actual.leer(),destino:(...a)=>actual.destino(...a),
-  get persistente(){return actual.persistente},get ensayo(){return actual!==real},
-  suscribir(fn){oyentes.add(fn);return ()=>oyentes.delete(fn)},
-  practicar(){
-   let dato=JSON.stringify(diaDeFeria())
-   const j=crearCampana({almacen:{getItem:()=>dato,setItem:(_,v)=>{dato=v}}})
-   const r=j.accion('abrir')
-   if(!r.ok)throw Error(r.mensaje)
-   actual=j;j.suscribir(emitir)
-   return j.leer()
-  },
-  volver(){actual=real;return real.leer()}
- }
 }

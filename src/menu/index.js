@@ -18,7 +18,7 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
  panel.id='portada'
  panel.innerHTML=`<div id="particulas" aria-hidden="true"></div>
  <section id="tabla"><img src="${tabla}" alt="" draggable="false"><div id="letras"></div></section>
- <aside id="guardado"></aside>
+
  <aside class="esquina"><button data-id="musica"></button><button aria-label="Pantalla completa" title="Pantalla completa" data-id="pantalla">${icono('pantalla')}</button></aside>`
  document.body.append(panel)
  const $=id=>panel.querySelector('#'+id),zona=$('letras')
@@ -44,25 +44,36 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
   boton.innerHTML=icono(prefs.silencio?'mudo':'musica')+(prefs.silencio?'Activar música':audio?'Silenciar música':'Escuchar música')
  }
  function activar(){if(!audio){audio=true;actualizarMusica()}}
- function datosDePartida(){
-  const e=juego.leer()
-  $('guardado').hidden=base==='pausa'||!e||pagina==='registro'||pagina==='firma'
-  if(e)$('guardado').innerHTML=html(e.nombre)+'<small>Día '+e.dia+' &nbsp;·&nbsp; '+(!e.restaurada?'Por restaurar':e.abierta?'Abierta':'Cerrada')+' &nbsp;·&nbsp; '+pesos(e.saldo)+'</small>'
+ let lista=[]
+ function tarjeta({n,partida:e,ocupado,temporal}){
+  const nombre=e?e.nombre:ocupado?'Partida ilegible':'Nueva campaña'
+  const detalle=e?'Día '+e.dia+' · '+pesos(e.saldo)+(temporal?' · Temporal':''):
+   ocupado?'Guardado protegido':temporal?'Solo durante esta sesión':'Espacio libre'
+  return `<button class="espacio" data-id="espacio${n}" ${ocupado&&!e?'disabled':''}>
+   <span class="numero">0${n}</span><span class="datos"><strong>${html(nombre)}</strong><small>${detalle}</small></span>
+   <span aria-hidden="true">${e?'›':ocupado?'!':'+'}</span></button>`
  }
  function mostrar(p){
   clearTimeout(pendiente)
   captura=null;pagina=p;panel.hidden=false;zona.dataset.pagina=p
-  datosDePartida()
   const e=juego.leer()
   if(p==='inicio'){
-   contenido(`<p class="titulo">Invernadero</p><h1>Segunda <em>Hoja</em></h1>${filo}`+
-    nav(boton('continuar','Continuar',!e),boton('nueva','Nueva campaña'),boton('tutorial','Tutorial'),boton('libre','Recorrido libre'),boton('ajustes','Configuración'),boton('creditos','Créditos')))
+   contenido(`<h1>Invernadero</h1>${filo}`+
+    nav(boton('campanas','Campañas'),boton('tutorial','Tutorial'),boton('libre','Recorrido libre'),boton('ajustes','Configuración'),boton('creditos','Créditos')))
+  }else if(p==='campanas'){
+   lista=juego.listar()
+   contenido(titulo('Campañas','Invernadero')+nav(...lista.map(tarjeta))+volver)
+   // Conserva el nombre completo aun con cuatro rótulos de dos líneas.
+   const filas=zona.querySelector('nav')
+   if(filas.offsetHeight>zona.clientHeight*.68)filas.classList.add('compacta')
   }else if(p==='pausa'){
-   contenido(titulo('Pausa',actual?'Día '+e.dia:'Recorrido libre')+nav(boton('seguir','Volver al juego'),
-    actual?boton('licencia','Licencia de tienda'):'',
-    boton('tutorial','Tutorial'),boton('ajustes','Configuración'),boton('inicio',juego.ensayo?'Salir de la práctica':actual?'Guardar y salir':'Menú principal')))
+   const enCampana=actual&&!juego.ensayo
+   contenido(titulo('Pausa',enCampana?'Espacio '+juego.espacio+' · Día '+e.dia:juego.ensayo?'Feria de práctica':'Recorrido libre')+
+    (enCampana?'<p class="tienda">'+html(e.nombre)+'</p>':'')+
+    nav(boton('seguir','Volver al juego'),enCampana?boton('guardar','Guardar partida')+boton('licencia','Licencia de tienda'):'',
+    boton('tutorial','Tutorial'),boton('ajustes','Configuración'),boton('inicio',juego.ensayo?'Salir de la práctica':actual?'Salir de la campaña':'Menú principal')))
   }else if(p==='creditos'){
-   contenido(titulo('Segunda Hoja','Invernadero')+`<p class="texto">Una florería de barrio creada por</p><p class="manuscrita">María Paz &amp; Diego</p>
+   contenido(titulo('Invernadero','Créditos')+`<p class="texto">Una florería de barrio creada por</p><p class="manuscrita">María Paz &amp; Diego</p>
    <p class="texto">Música original<br>«Lunes, 9:03»<br>«Dos hojas de verdad»</p>
    <p class="fina">Hecho con Three.js<br>y el trabajo previo de Q-Express.</p>${filo}`+volver)
   }else if(p==='tutorial'){
@@ -97,8 +108,8 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
    doble(opcion('reiniciar','Restablecer'),opcion('volver','Volver')))
   }else if(p==='registro'){
    const {nombre,fuente,licencia}=borrador
-   contenido(titulo('Tu florería',licencia?'Nueva licencia':'Primera licencia')+
-    `<p class="texto">¿Cómo se llamará tu tienda?</p><input class="nombre" id="nombreLocal" aria-label="Nombre de la florería" autocomplete="off" maxlength="26" spellcheck="false" value="${html(nombre)}">
+   contenido(titulo('Tu florería',licencia?'Nueva licencia':'Espacio '+borrador.espacio)+
+    `<p class="texto">Tu tienda dará nombre a la campaña.</p><input class="nombre" id="nombreLocal" placeholder="Nombre de tu tienda" aria-label="Nombre de la florería" autocomplete="off" maxlength="26" spellcheck="false" value="${html(nombre)}">
     <div class="fuentes">${fuentes.map(f=>`<button style="font-family:${f.css},serif" data-id="tipo${f.id}" aria-pressed="${f.id===fuente}">${f.nombre}</button>`).join('')}</div>
     <p class="fina alerta" id="notaRegistro"></p>`+doble(opcion('volver','Volver'),opcion('firma','Revisar')))
    const campo=$('nombreLocal')
@@ -112,7 +123,7 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
     $('notaRegistro').textContent=!ok?'Usa letras, números o espacios. Máximo 26 caracteres.':repetido?'Ese es tu letrero actual.':licencia?'Saldo '+pesos(e.saldo)+' · Precio '+pesos(LICENCIA):'Inscripción gratuita. Cambiar el nombre o la letra después cuesta '+pesos(LICENCIA)+'.'
     zona.querySelector('[data-id=firma]').disabled=!ok||repetido
     clearTimeout(pendiente)
-    pendiente=setTimeout(()=>verFachada({...borrador,nombre:ok?nombre:'Segunda Hoja',restaurada:true,abierta:false}),90)
+    pendiente=setTimeout(()=>verFachada({...borrador,nombre:ok?nombre:'Florería',restaurada:true,abierta:false}),90)
    }
    campo.oninput=dibujar;dibujar();campo.focus();campo.select()
   }else if(p==='firma'){
@@ -121,12 +132,12 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
    contenido(titulo('¿Confirmas?','Registro de tienda')+
     `<p class="manuscrita" style="overflow-wrap:anywhere;font-family:${fuentes.find(f=>f.id===fuente).css};font-size:${Math.min(1.12,16/nombre.length)}em">${html(nombre)}</p>
     <p class="texto">${licencia?'Se descontarán '+precio+' de la caja.':'Tu primera licencia es gratis.'} Para volver a cambiar el letrero deberás pagar ${precio}.</p>`+
-    (e&&!licencia?'<p class="texto reemplazo">Esta campaña reemplazará la partida de '+html(e.nombre)+'.</p>':'')+
+    (licencia?'':'<p class="fina">Nueva campaña · Espacio '+borrador.espacio+'</p>')+
     doble(opcion('registro','Editar'),opcion('confirmar',licencia?'Pagar':'Firmar')))
   }
  }
  function abrir(p='inicio',partida=false){
-  actual=partida;base=p
+  actual=partida;base=p==='pausa'?'pausa':'inicio'
   panel.classList.toggle('pausa',p==='pausa')
   actualizarMusica();mostrar(p)
  }
@@ -137,6 +148,7 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
   if(pagina==='registro'||pagina==='firma'){
    if(pagina==='firma'){mostrar('registro');return}
    verFachada(juego.leer());panel.classList.toggle('pausa',base==='pausa')
+   if(!borrador.licencia){mostrar('campanas');return}
   }
   mostrar(['audio','imagen','controles'].includes(pagina)?'ajustes':pagina.startsWith('guia')?'tutorial':base)
  }
@@ -151,10 +163,18 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
    if(!prefs.silencio&&!prefs.musica)prefs.musica=55
    actualizar();actualizarMusica()
    if(pagina==='audio')mostrar('audio')
-  }else if(id==='nueva'||id==='licencia'){
+  }else if(id.startsWith('espacio')||id==='licencia'){
    const e=juego.leer(),licencia=id==='licencia'
+   const elegido=lista.find(x=>'espacio'+x.n===id)
+   if(!licencia&&!elegido)return
+   if(!licencia&&elegido.ocupado){
+    const r=juego.abrir(elegido.n,elegido.partida.id)
+    if(r.ok)ir('continuar')
+    else {mostrar('campanas');avisar(r.mensaje)}
+    return
+   }
    if(licencia&&e.saldo<LICENCIA){sonido('error');avisar('Nueva licencia · '+pesos(LICENCIA)+'  ·  Te faltan '+pesos(LICENCIA-e.saldo));return}
-   borrador={licencia,fisica:true,nombre:licencia?e.nombre:'Segunda Hoja',fuente:licencia?e.fuente:'jardin'}
+   borrador={licencia,espacio:licencia?juego.espacio:elegido.n,fisica:true,nombre:licencia?e.nombre:'',fuente:licencia?e.fuente:'jardin'}
    panel.classList.remove('pausa');mostrar('registro')
   }else if(id.startsWith('tipo')){
    borrador.fuente=id.slice(4)
@@ -163,14 +183,14 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
   }else if(id==='confirmar'){
    const r=juego.accion(borrador.licencia?'licencia':'nueva',borrador)
    if(r.ok)ir(borrador.licencia?'renovada':'nueva',r.mensaje)
-   else avisar(r.mensaje)
+   else {if(!borrador.licencia){verFachada(null);mostrar('campanas')}avisar(r.mensaje)}
   }else if(id.startsWith('tecla')){
    if(captura)mostrar('controles')
    captura=id.slice(5)
    zona.querySelector('[data-id="'+id+'"] kbd').textContent='…'
   }else if(id==='reiniciar'){prefs.teclas={};actualizar();mostrar('controles')}
   else if(['ayudas','quieto'].includes(id)){prefs[id]=!prefs[id];actualizar();mostrar('imagen')}
-  else if(['seguir','continuar','libre','inicio','practicar','guiar','feria'].includes(id))ir(id)
+  else if(['seguir','guardar','libre','inicio','practicar','guiar','feria'].includes(id))ir(id)
   else mostrar(id)
  }
  function teclado(e){

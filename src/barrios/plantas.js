@@ -2,7 +2,7 @@
 // servicio, el fondo modular y los nombres de soporte de sus macetas.
 const giro=Math.PI/2
 export const locales={
- hoja:{nombre:'Segunda Hoja',frente:9.6,mostrador:2.78,fijos:[],muebles:{}},
+ hoja:{nombre:'Local principal',frente:9.6,mostrador:2.78,fijos:[],muebles:{}},
  placita:{
   nombre:'La Placita',frente:9.6,mostrador:4.22,
   // La frutería ocupa una alcoba en el lado interior de la mampara.

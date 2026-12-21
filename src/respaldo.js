@@ -1,3 +1,4 @@
+import {clavePartida} from './campana/espacios.js'
 import {esExterior} from './feria/catalogo.js'
 import {validarFeria} from './feria/motor.js'
 import {tipos,valido} from './bancales/planos.js'
@@ -7,7 +8,6 @@ import {porClave} from './vivero/catalogo.js'
 
 // El archivo contiene solo datos. Las claves de destino se construyen aquí,
 // nunca se leen rutas ni nombres de almacenamiento enviados por el archivo.
-const partida='invernadero.campana.v1'
 const opciones='invernadero.preferencias.v2'
 const plano=(id,sede)=>'invernadero.segunda-hoja.local.'+id+(sede==='hoja'?'':'.'+sede)
 const retorno=id=>'invernadero.copia-previa.v1.'+id
@@ -135,7 +135,8 @@ export function validarRespaldo(texto,objetos){
  }catch{throw new Error(formatoInvalido)}
 }
 
-export function exportarRespaldo(almacen,vista,prefs,objetos){
+export function exportarRespaldo(almacen,vista,prefs,objetos,espacio=1){
+ const partida=clavePartida(espacio)
  const texto=almacen.getItem(partida)
  exigir(texto,revisa)
  const e=JSON.parse(texto)
@@ -155,10 +156,11 @@ export function exportarRespaldo(almacen,vista,prefs,objetos){
 // Cada restauración utiliza un identificador local nuevo, incluso al cargar
 // sobre la misma licencia. Se publica la campaña solo al final y su antecesora
 // queda disponible en la pestaña inferior del soporte físico.
-export function restaurarRespaldo(almacen,texto,vista,prefs,objetos){
+export function restaurarRespaldo(almacen,texto,vista,prefs,objetos,espacio=1){
+ const partida=clavePartida(espacio)
  const copia=validarRespaldo(texto,objetos)
  const original=almacen.getItem(partida)
- const respaldo=exportarRespaldo(almacen,vista,prefs,objetos)
+ const respaldo=exportarRespaldo(almacen,vista,prefs,objetos,espacio)
  const id=globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
  const anterior=almacen.getItem(opciones)
  const e=copia.estado
@@ -201,15 +203,17 @@ function descargar(texto){
 
 
 export function archivoLocal(ctx,avisar){
+ const espacio=ctx.juego.espacio,id=ctx.juego.leer().id
  let pendiente
  function guardar(){
   if(ctx.juego.ensayo)throw new Error('Sal de la práctica para abrir los archivos de la campaña.')
-  ctx.guardar()
+  exigir(espacio===ctx.juego.espacio&&id===ctx.juego.leer()?.id,revisa)
+  exigir(ctx.guardar(false,true),revisa)
   exigir(ctx.juego.persistente,sinEspacio)
   const vista=ctx.juego.leer()
-  const guardada=JSON.parse(localStorage.getItem(partida))
+  const guardada=JSON.parse(localStorage.getItem(clavePartida(espacio)))
   exigir(guardada?.campana?.id===vista.id&&guardada.revision===vista.revision,revisa)
-  ctx.ctrl.guardarDistribucion()
+  exigir(ctx.ctrl.guardarDistribucion()!==false,sinEspacio)
   return vista
  }
  function preparar(texto){
@@ -235,13 +239,13 @@ export function archivoLocal(ctx,avisar){
   try{
    if(op==='confirmar'&&pendiente){
     const vista=guardar()
-    restaurarRespaldo(localStorage,pendiente.texto,vista,ctx.prefs,ctx.objects)
+    restaurarRespaldo(localStorage,pendiente.texto,vista,ctx.prefs,ctx.objects,espacio)
     pendiente=null
     location.reload()
    }else if(op==='cancelar'){pendiente=null;avisar('Conservas la partida actual.')}
    else if(op==='exportar'){
     const vista=guardar()
-    descargar(exportarRespaldo(localStorage,vista,ctx.prefs,ctx.objects))
+    descargar(exportarRespaldo(localStorage,vista,ctx.prefs,ctx.objects,espacio))
     avisar('Partida exportada. Guarda el archivo JSON en tu equipo.')
    }else if(op==='importar')elegir()
    else if(op==='muestra')preparar(JSON.stringify({...ejemplo,preferencias:ajustes(ctx.prefs)}))

@@ -18,7 +18,7 @@ export function installation(objects,scene){
   try{
    if(!id&&!sink.fixed)localStorage.setItem(clave+'.vivero',JSON.stringify(memoria))
    else {localStorage.setItem(clave,JSON.stringify(memoria));if(!id)localStorage.removeItem(clave+'.vivero')}
-  }catch{/* Disponible durante esta visita. */}
+  }catch{return false}
  }
  function aplicar(data,fija){
   if(!Array.isArray(data)||data.some(a=>!Array.isArray(a)||a.length!==7))return false

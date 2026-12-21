@@ -93,7 +93,7 @@ export function cuerpo(scene){
   C(raiz,0x343a42,.105*a,-.455,.51,.094,.91,.071)
   S(raiz,0x573c2d,.105*a,-.84,.465,.091,.077,.151)
  }
- sello(body,'Segunda Hoja',0,.309,-.167,.178,.05).rotation.y=pi
+ sello(body,'Invernadero',0,.309,-.167,.178,.05).rotation.y=pi
  const limbs=[-1,1].map(a=>{
    let h=mano20({mirror:a<0,detalle:2});raiz.add(h.root);h.cuff.visible=false
    const mesh=h.root.getObjectByName('Guante continuo')

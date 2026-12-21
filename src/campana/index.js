@@ -1,3 +1,4 @@
+import {clavePartida} from './espacios.js'
 import {operarFeria,validarFeria} from '../feria/motor.js'
 import {envejecer} from '../feria/producto.js'
 import {resolverFeria} from '../feria/venta.js'
@@ -19,7 +20,6 @@ import {sincronizar,existencias,gestionar} from './vivero.js'
 
 export {catalogo,porId,coincide} from './catalogo.js'
 export const LICENCIA=69000
-const clave='invernadero.campana.v1'
 const dinero=n=>'$'+n.toLocaleString('es-CL')
 const venta=(nombre,f)=>nombre+' · ¡Muchas gracias!  +'+dinero(f.precio)
 const mismaFase=(p,f)=>exigir(p?.fase===f,'ETAPA','Ese paso ya se completó o todavía no está disponible.')
@@ -219,19 +219,24 @@ function actuar(ctx,tipo,datos){
 function almacenamiento(){
  try{return globalThis.localStorage}catch{return null}
 }
-export function crearCampana({almacen=almacenamiento()}={}){
+export function crearCampana({almacen=almacenamiento(),espacio=1}={}){
+ const clave=clavePartida(espacio)
  let actual=null, persistente=!!almacen, anterior=null
  const vistas=new Set()
  try{anterior=almacen?.getItem(clave)??null}
  catch{persistente=false}
- if(anterior)try{actual=comprobar(JSON.parse(anterior),true)}catch{actual=null}
- let vista=publicar(actual)
+ let vista=null
+ if(anterior)try{
+  actual=comprobar(JSON.parse(anterior),true)
+  vista=publicar(actual)
+ }catch{actual=null}
  function notificar(){
   vista=publicar(actual)
   for(const fn of vistas)try{fn(vista)}catch(err){console.error('Vista de la florería',err)}
  }
  function accion(tipo,datos={}){
   try{
+   if(tipo==='nueva')exigir(!actual&&anterior===null,'OCUPADO','Elige un espacio libre para crear una campaña.')
    exigir(tipo==='nueva'||actual,'ETAPA','Inicia una campaña.')
    const e=tipo==='nueva'?comenzar(datos):structuredClone(actual)
    const c={opId:'jornada-'+(e.revision+1),tipo}
@@ -249,7 +254,8 @@ export function crearCampana({almacen=almacenamiento()}={}){
      const texto=JSON.stringify(e)
      almacen.setItem(clave,texto)
      anterior=texto
-    }catch{
+    }catch(err){
+     if(err?.name==='QuotaExceededError'&&tipo!=='fotografiar')return {ok:false,codigo:'ESPACIO',mensaje:'No hay espacio para guardar. Libera espacio y vuelve a intentarlo.'}
      if(tipo==='fotografiar')return {ok:false,codigo:'ESPACIO',mensaje:'No hay espacio para esta foto. La partida sigue intacta.'}
      persistente=false
     }
@@ -262,6 +268,6 @@ export function crearCampana({almacen=almacenamiento()}={}){
    return {ok:false,codigo:err.codigo,mensaje:err.codigo==='SIN_SALDO'?'Falta dinero en caja.':err.message,persistente,s:vista?.vivero}
   }
  }
- return {accion,destino:(k,lugar)=>destino(actual,k,lugar),leer:()=>vista,get persistente(){return persistente},
+ return {accion,get ocupado(){return anterior!==null||!!actual},destino:(k,lugar)=>destino(actual,k,lugar),leer:()=>vista,get persistente(){return persistente},
   suscribir(fn){vistas.add(fn);return ()=>vistas.delete(fn)}}
 }

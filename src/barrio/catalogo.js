@@ -1,5 +1,5 @@
 // Selección comercial del barrio. El banco de estudio conserva todas sus fichas.
-// Los precios, la demanda y la dificultad son parámetros de juego en Segunda Hoja.
+// Los precios, la demanda y la dificultad son parámetros de juego en Invernadero.
 import {fichas} from '../estudio/fichas.js'
 import {cultivos} from '../estudio/cultivos.js'
 

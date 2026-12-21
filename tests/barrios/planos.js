@@ -29,7 +29,7 @@ function elegir(sede){
  entorno?.retirar()
  sitio.seleccionar('barrio'+(sede==='hoja'?'':'.'+sede))
  entorno=ambientar(scene,sede)
- fachada.actualizar({sede,restaurada:true,nombre:'Segunda Hoja',fuente:'romance',abierta:true})
+ fachada.actualizar({sede,restaurada:true,nombre:'Mi tienda',fuente:'romance',abierta:true})
  scene.updateMatrixWorld(true)
  const muebles=[...items.values()].filter(o=>!o.parent&&o.node.visible)
  const bases=muebles.map(huellaMueble)
@@ -97,7 +97,7 @@ try{
  }
  for(const [k,r] of Object.entries(planos)){
   assert.equal(r.sede,k)
-  assert.equal(r.mapa,'Plano · '+({hoja:'Segunda Hoja',placita:'La Placita',pasaje:'Pasaje Claro'})[k])
+  assert.equal(r.mapa,'Plano · '+({hoja:'Local principal',placita:'La Placita',pasaje:'Pasaje Claro'})[k])
   assert.deepEqual(r.ocupados,[])
   assert.ok(r.acceso&&r.recepcion&&r.contenedor)
   assert.equal(r.medianera,k==='pasaje')

@@ -34,7 +34,7 @@ function ejemplar(escritorio,guia){
   for(const [x,y,r] of [[.47,.743,-.65],[.447,.786,.53],[.506,.676,.67],[.538,.626,-.42],[.64,.542,.93]]){
    b.beginPath();b.ellipse(x*w,y*h,w*.055,h*.078,r,0,Math.PI*2);b.fill()
   }
-  b.font='italic 73px Georgia';b.fillText(guia?'de Cata':'Segunda Hoja',w/2,h*.919)
+  b.font='italic 73px Georgia';b.fillText(guia?'de Cata':'Invernadero',w/2,h*.919)
  })
  titulo.rotation.x=-Math.PI/2
  titulo.material.map.anisotropy=8

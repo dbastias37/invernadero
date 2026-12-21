@@ -1,4 +1,4 @@
-// Fotos del cuaderno de Segunda Hoja. La visita y el pedido no alteran la identidad.
+// Fotos del cuaderno de Invernadero. La visita y el pedido no alteran la identidad.
 const nombres = [
   'Paula Mella', 'Matías Herrera', 'Teresa Muñoz', 'Álvaro Ponce',
   'Florencia Baeza', 'Rodrigo Nahuel', 'Inés Castro', 'Benjamín Oyarzún',

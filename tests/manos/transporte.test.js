@@ -5,7 +5,8 @@ import {handsLayer} from '../../src/grip.js'
 
 async function piezas(){
  const nada=()=>{}
- const ctx={fillRect:nada,beginPath:nada,lineTo:nada,stroke:nada,fillText:nada,createRadialGradient:()=>({addColorStop:nada})}
+ const ctx={save:nada,restore:nada,scale:nada,translate:nada,moveTo:nada,quadraticCurveTo:nada,ellipse:nada,fill:nada,
+  fillRect:nada,beginPath:nada,lineTo:nada,stroke:nada,fillText:nada,createRadialGradient:()=>({addColorStop:nada})}
  globalThis.document={createElement:()=>({getContext:()=>ctx})}
  try{
   const {objects}=await import('../../src/objects.js')

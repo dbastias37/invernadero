@@ -91,7 +91,7 @@ export function crearRotulo(scene){
   nombre=nombre?.trim().normalize('NFC')
   const antiguo=!restaurada&&!nombre
   if(antiguo)nombre='Florería'
-  else if(!nombre||!patronNombre.test(nombre))nombre='Segunda Hoja'
+  else if(!nombre||!patronNombre.test(nombre))nombre='Florería'
   tipo=antiguo?'romance':tipo
   const clave=[nombre,tipo,antiguo].join('/')
   if(clave===actual)return

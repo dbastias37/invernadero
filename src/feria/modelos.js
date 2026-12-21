@@ -297,7 +297,7 @@ export function bolsaPapel(us=[],pesoNeto=0,total=0){
  batch(funda)
  const a=group(g)
  presentar(a,us,'bolsa')
- sign(g,0,.155,.082,.153,.045,0,writing(pesoNeto?kilos(pesoNeto):'Segunda Hoja','#fff1c7','bold JardinHoja, Georgia, serif'))
+ sign(g,0,.155,.082,.153,.045,0,writing(pesoNeto?kilos(pesoNeto):'Invernadero','#fff1c7','bold JardinHoja, Georgia, serif'))
  sign(g,0,.104,.082,.151,.043,0,writing(total?peso(total):'•  Feria  •','#f2c06c','bold JardinHoja, Georgia, serif'))
  return g
 }

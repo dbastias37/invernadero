@@ -43,7 +43,8 @@ test('Macetas, platos y alvéolos del estudio conservan el fondo en vacío',asyn
 test('Macetas, balde, regadera y las 12 celdas del recorrido no dejan ver el mesón',async()=>{
  // Las texturas de madera y las etiquetas se omiten en Node.
  const vacio=()=>{}
- const ctx={fillRect:vacio,beginPath:vacio,lineTo:vacio,stroke:vacio,fillText:vacio,createRadialGradient:()=>({addColorStop:vacio})}
+ const ctx={save:vacio,restore:vacio,scale:vacio,translate:vacio,moveTo:vacio,quadraticCurveTo:vacio,ellipse:vacio,fill:vacio,
+  fillRect:vacio,beginPath:vacio,lineTo:vacio,stroke:vacio,fillText:vacio,createRadialGradient:()=>({addColorStop:vacio})}
  globalThis.document={createElement:()=>({getContext:()=>ctx})}
  try{
   const {objects}=await import('../../src/objects.js')

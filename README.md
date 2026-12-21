@@ -1,8 +1,8 @@
-# Invernadero · Segunda Hoja
+# Invernadero
 
-Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio. **Segunda Hoja** es la primera sucursal del simulador de jardinería que están creando María Paz y Diego.
+Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio. En **Invernadero**, el simulador de jardinería de María Paz y Diego, cada tienda da nombre a su campaña.
 
-![Fachada de Segunda Hoja desde la vereda](capturas/floreria.jpg)
+![Fachada de la florería desde la vereda](capturas/floreria.jpg)
 
 ## Crear Invernadero.exe con Taller de Juegos 1.1
 
@@ -12,11 +12,11 @@ Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio.
 4. Pulsa **Generar juego** y luego **Probar juego**. La primera conversión necesita conexión para descargar el motor de Windows x64. La campaña ya incluye modelos, sonidos e ilustraciones y funciona sin conexión.
 5. Abre la carpeta generada y ejecuta `content/Invernadero.exe`. Si quieres llevar el juego a otro PC, comprime y comparte la carpeta **content** completa. El ejecutable necesita sus archivos y la carpeta `resources`.
 
-**Para seguir con una partida del navegador**, acércate al notebook en la campaña original y pulsa **E → G → Guardar una copia**. En la aplicación de Windows inicia una campaña, termina el correo y usa **E → G → Abrir una copia**. Selecciona el JSON, confirma la carga y elige **Continuar**. La aplicación guarda su progreso por separado. Mantén el mismo nombre del ejecutable al actualizar el juego.
+**Para seguir con una partida del navegador**, acércate al notebook en la campaña original y pulsa **E → G → Guardar una copia**. En la aplicación de Windows inicia una campaña, termina el correo y usa **E → G → Abrir una copia**. Selecciona el JSON, confirma la carga y vuelve al mismo espacio en **Campañas**. La aplicación guarda su progreso por separado. Mantén el mismo nombre del ejecutable al actualizar el juego.
 
 ## Jugar en el PC
 
-Descarga [Invernadero.html](jugar/Invernadero.html) con **Download raw file** y ábrelo con doble clic en Chrome o Edge de escritorio con WebGL 2. Incluye la escena, las plantas, el sonido y el código. Se puede jugar sin conexión. **Nueva campaña** inicia la historia. El recorrido libre sirve para practicar sin tocar la partida.
+Descarga [Invernadero.html](jugar/Invernadero.html) con **Download raw file** y ábrelo con doble clic en Chrome o Edge de escritorio con WebGL 2. Incluye la escena, las plantas, el sonido y el código. Se puede jugar sin conexión. **Campañas → Nueva campaña** inicia la historia en el espacio libre que elijas. El recorrido libre sirve para practicar sin tocar la partida.
 
 En la campaña encarnas a quien acaba de dejar la oficina. Elige el nombre y la tipografía de la florería. Luego crea a tu jardinera o jardinero. El perchero con el delantal y el sombrero, junto al escritorio, te deja volver a probar ropa de trabajo, guantes, pelo, accesorios y rasgos. Las mangas y los guantes se ven en primera persona.
 
@@ -83,7 +83,7 @@ Las hojas, flores y tallos crecen entre dos mediciones del vivero. Las plantas c
 
 ## Ensayo de la cuarta jornada
 
-Tras cerrar el correo inicial, mira el notebook y pulsa **E**. En **G · Archivo** elige **Probar el día 4** y **Confirmar carga**. Cuando se recargue el juego, elige **Continuar**. Encontrarás la florería reparada, seis cultivos maduros, dos macetas y el goteo instalado. Puedes probar la primera ampliación y visitar los otros barrios.
+Tras cerrar el correo inicial, mira el notebook y pulsa **E**. En **G · Archivo** elige **Probar el día 4** y **Confirmar carga**. Cuando se recargue el juego, vuelve al mismo espacio en **Campañas**. Encontrarás la florería reparada, seis cultivos maduros, dos macetas y el goteo instalado. Puedes probar la primera ampliación y visitar los otros barrios.
 
 El ensayo usa su propia licencia. En **Archivo** puedes **Volver a la anterior** para recuperar la campaña previa. **Guardar una copia** descarga un archivo JSON con las sedes y las fotos. Para restaurarlo, usa **Abrir una copia**, revisa la florería y el día y confirma la carga. Deja espacio libre en el almacenamiento del navegador.
 
@@ -169,7 +169,7 @@ En **Obras** del notebook puedes encargar ampliaciones, vidrios y sombra retrác
 | Tercera | Varias macetas en un pedido y aislamiento completado | $1.850.000 |
 | Cuarta | Ventas en seis subgrupos y riego instalado | $2.350.000 |
 
-Mantén **H** para orientarte en cada sede. **Segunda Hoja** tiene el salón de barrio original. **La Placita** tiene el mostrador girado, una alcoba de frutería y pedidos de varias unidades. En **Pasaje Claro** el frente de 6,40 m se abre en dos alas. Allí buscan regalos y plantas de balcón.
+Mantén **H** para orientarte en cada sede. El **local principal** tiene el salón de barrio original. **La Placita** tiene el mostrador girado, una alcoba de frutería y pedidos de varias unidades. En **Pasaje Claro** el frente de 6,40 m se abre en dos alas. Allí buscan regalos y plantas de balcón.
 
 1. Cierra tres jornadas distintas con margen positivo. En el notebook, abre **L · Locales** y revisa los requisitos del destino. Para arrendar necesitas goteo instalado o dejar encargado el cuidado.
 2. En **Mi ausencia** elige **Cerrar**, **Pedir riego** sin costo o **Delegar ventas**. En esta última opción indica el descuento máximo (0, 5 o 10 %) y cuántas macetas libres deben quedar (0, 1 o 2). Pulsa **Guardar instrucciones**.
@@ -207,7 +207,7 @@ Si te quedas sin fondos para seguir cultivando, busca el buzón de Cata junto a 
 
 Durante la caminata, el mando estándar usa el stick izquierdo para andar, el derecho para mirar, LT para correr, RT con el stick para trabajar y A, B, X e Y para E, Q, R y T. La cruceta permite responder o ver la guía. La capa táctil aparece en dispositivos compatibles. Se recomienda teclado y mouse para la campaña completa.
 
-**Continuar** recupera una partida para un jugador en el perfil local del navegador. Conserva la misma ruta del archivo. Firmar otra campaña sustituye la anterior. El aviso de guardado temporal indica que el navegador impide escribir en disco. En una campaña nueva la primera licencia es gratuita. Cambiar el nombre o la letra después cuesta $69.000 del juego.
+**Campañas** muestra cuatro espacios independientes. Elige un nombre para tu tienda al crear la campaña o selecciona una tienda para continuar. Si ya tenías una partida, la encontrarás en el espacio 1 del mismo navegador y ruta. El juego guarda automáticamente. Con **Esc → Guardar partida** guardas en el espacio activo y con **Salir de la campaña** guardas y vuelves al selector. Abrir una copia desde el notebook también afecta solo al espacio activo. El aviso de guardado temporal indica que el navegador impide escribir en disco. En una campaña nueva la primera licencia es gratuita. Cambiar el nombre o la letra después cuesta $69.000 del juego.
 
 ## Banco botánico y recorrido libre
 
@@ -303,4 +303,4 @@ El modo de capturas regenera las vistas del recorrido. La campaña se prueba sin
 
 [Diseño de juego y desarrollo](Invernadero_Diseno_y_Desarrollo.md) · [Prompt 01](Invernadero_Prompt_01_Escenario.md) · [Medidas en centímetros](Invernadero_Nivel.json) · [Plano vectorial](Invernadero_Plano.svg)
 
-![Tienda e invernadero de Segunda Hoja](Invernadero_Plano.png)
+![Plano de la tienda y el invernadero](Invernadero_Plano.png)

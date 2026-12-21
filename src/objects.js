@@ -62,7 +62,7 @@ function fixture(o,type){
   if(type==='caja'){
    box(g,wood(0xe7b67d),-W+.015,h-.046,0,.043,.064,d-.012,.018)
    // Panel de latón del frente.
-   sign(g,-W+.015,.52,0,1.07,.183,-pi/2,writing('SEGUNDA HOJA')).name='Placa del mostrador'
+   sign(g,-W+.015,.52,0,1.07,.183,-pi/2,writing('INVERNADERO')).name='Placa del mostrador'
   }
   return
  }

@@ -27,7 +27,7 @@ try{
   await p.goto(pathToFileURL('dist/test.html').href)
   await p.waitForFunction(()=>window.lab)
   const carga=()=>p.locator('#germinando').waitFor({state:'hidden'})
-  await carga();await p.evaluate(()=>lab.ir('continuar'));await carga()
+  await carga();await p.evaluate(()=>{document.querySelector('[data-id=campanas]').click();document.querySelector('[data-id=espacio1]').click()});await carga()
   await p.evaluate(()=>{
    const {scene,ctrl,mundo,hud,clock,juego}=lab
    window.frame=()=>{

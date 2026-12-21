@@ -14,7 +14,7 @@ const {j,almacen,cerrar}=semillero(undefined,['F001','O001','F001'])
 for(let i=0;i<3;i++){cerrar(i);j.accion('dormir')}
 assert.ok(j.accion('vivero',{orden:{tipo:'cuidar',accion:'riego'}}).ok)
 const estado=JSON.parse(almacen.dato),{vivero:s,campana:a}=estado
-a.nombre='Segunda Hoja'
+a.nombre='Jardín de Cata'
 Object.assign(a.mundo.compras,{'salud.carro':1,'salud.goteo':1,'foco.fotometro':1,'foco.panel':1})
 a.mundo.perfil=trabajador({base:0,gorro:0},'Sol')
 a.mundo.visita={x:11.87,z:5.32,yaw:.08,pitch:-.44,dia:a.dia,hora:10}
@@ -43,7 +43,7 @@ try{
  await p.waitForFunction(()=>window.lab)
  const espera=()=>p.locator('#germinando').waitFor({state:'hidden'})
  await espera()
- await p.evaluate(()=>lab.ir('continuar'))
+ await p.evaluate(()=>{document.querySelector('[data-id=campanas]').click();document.querySelector('[data-id=espacio1]').click()})
  await espera()
  const {datos,libre,hitos}=await p.evaluate(()=>{
   const {mundo,juego,ctrl,scene,hud,clock}=lab

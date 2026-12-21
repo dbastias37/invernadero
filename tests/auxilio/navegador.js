@@ -28,7 +28,7 @@ const abrir=async()=>{
  await p.goto(pathToFileURL(process.env.HTML||'dist/test.html').href)
  await p.waitForFunction(()=>window.lab)
  await p.locator('#germinando').waitFor({state:'hidden'})
- await p.locator('#portada [data-id="continuar"]').click()
+ await p.locator('[data-id=campanas]').click();await p.locator('[data-id=espacio1]').click()
  await p.locator('#germinando').waitFor({state:'hidden'})
  await p.waitForFunction(()=>lab.mundo.ctx.datos.perfil?.nombre==='Rosa')
 }

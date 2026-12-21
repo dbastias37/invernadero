@@ -17,7 +17,8 @@ import {createFrameLimiter} from './qx/reloj.js'
 import {crearFachada} from './fachada/index.js'
 import {crearVitrina} from './vitrina/index.js'
 import {crearBarrio} from './barrio/index.js'
-import {sesiones} from './feria/practica.js'
+import {sesiones} from './campana/sesiones.js'
+import {claveVisita} from './campana/espacios.js'
 import {crearMusica} from './musica.js'
 import {opciones} from './menu/opciones.js'
 import {crearMenu} from './menu/index.js'
@@ -28,7 +29,7 @@ const frases=['Regando los almácigos…','Sacudiendo el polvo de las repisas…
 const esperar=ms=>new Promise(r=>setTimeout(r,ms))
 const siguiente=()=>new Promise(r=>requestAnimationFrame(r))
 const inicial={nombre:'',fuente:'romance',abierta:false,restaurada:false}
-const ensayo={nombre:'Segunda Hoja',fuente:'jardin',abierta:false,restaurada:true}
+const ensayo={nombre:'Florería',fuente:'jardin',abierta:false,restaurada:true}
 function start(){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(68,1,.025,115),exterior=new T.PerspectiveCamera(41,1,.04,115)
@@ -96,10 +97,13 @@ function start(){
   menu.abrir('pausa',!pasoLibre())
  }
  function mostrarPortada(){
-  guardarPosicion();ctrl.cancel();mundo.salir();suspender()
+  const seleccion=!!juego.espacio
+  ctrl.cancel()
+  if(mundo.salir()===false)return
+  guardarPosicion();suspender()
   modo='inicio';pausa=false;practica.hidden=true
-  if(juego.ensayo)estado=juego.volver()
-  distribuir(estado);musica.modo('menu');menu.abrir()
+  juego.cerrar();estado=null;avisar('')
+  distribuir(null);musica.modo('menu');menu.abrir(seleccion?'campanas':'inicio')
  }
  function distribuir(e){
   vitrina.actualizar(null)
@@ -118,7 +122,7 @@ function start(){
   if(juego.ensayo||modo!=='campana'||!estado||ctrl.moving)return
   const {x,z,yaw,pitch}=ctrl.player
   const sesion={id:estado.id,sede:estado.sede,dia:estado.dia,x,z,yaw,pitch,hora:clock.natural}
-  try{localStorage.setItem('invernadero.visita',JSON.stringify(sesion))}catch{}
+  try{localStorage.setItem(claveVisita(juego.espacio),JSON.stringify(sesion))}catch{}
  }
  window.addEventListener('pagehide',()=>{guardarPosicion();mundo.visibilidad(true)})
  document.addEventListener('visibilitychange',()=>{
@@ -131,9 +135,9 @@ function start(){
   ctrl.cancel();modo=libre?'libre':'campana'
   distribuir(libre?ensayo:estado)
   Object.assign(ctrl.player,makePlayer());Object.assign(clock,{natural:8,preview:null,playing:false})
-  if(!libre){
+  if(!libre&&!juego.ensayo){
    try{
-    const v=JSON.parse(localStorage.getItem('invernadero.visita'))
+    const v=JSON.parse(localStorage.getItem(claveVisita(juego.espacio)))
     if(v?.id===estado.id&&(v.sede||'hoja')===estado.sede&&v.dia===estado.dia&&[v.x,v.z,v.yaw,v.pitch,v.hora].every(Number.isFinite)
      &&v.x>=-4.65&&v.x<8.4+2.4*(estado.mundo?.expansion?.modulos||5)&&v.z>=-.25&&v.z<=9.85&&v.hora>=0&&v.hora<24){
      const {x,z,yaw,pitch}=v;Object.assign(ctrl.player,{x,z,yaw,pitch});clock.natural=v.hora
@@ -171,6 +175,15 @@ function start(){
   if(id==='seguir'){retomar();return}
   if(id==='renovada'){retomar();sonido('monedas');avisar(mensaje);return}
   if(id==='inicio'){mostrarPortada();return}
+  if(id==='guardar'&&pausa&&juego.espacio){
+   if(ctrl.moving){avisar('Deja el objeto antes de guardar.');return}
+   if(!mundo.guardar(false,true))return
+   guardarPosicion()
+   if(!juego.persistente)avisar('Partida guardada solo durante esta sesión.')
+   else if(ctrl.guardarDistribucion()===false)avisar('No se pudo guardar la distribución de los muebles.')
+   else avisar('Partida guardada · '+estado.nombre+' · Espacio '+juego.espacio)
+   return
+  }
   if(pausa&&(id==='practicar'||id==='guiar')){
    if(id==='guiar'){
     guia=true;prefs.ayudas=true;actualizar()

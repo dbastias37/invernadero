@@ -18,7 +18,7 @@ try{
  await p.goto(pathToFileURL('dist/test.html').href)
  await p.waitForFunction(()=>window.lab)
  const espera=()=>p.locator('#germinando').waitFor({state:'hidden'})
- await espera();await p.evaluate(()=>lab.ir('continuar'));await espera()
+ await espera();await p.evaluate(()=>{document.querySelector('[data-id=campanas]').click();document.querySelector('[data-id=espacio1]').click()});await espera()
  const inicio=await p.evaluate(()=>{
   const {mundo,ctrl,objects,scene,T,juego,draw}=lab
   scene.updateMatrixWorld(true)

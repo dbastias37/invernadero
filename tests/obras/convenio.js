@@ -13,13 +13,13 @@ try{
   const {juego:j,ctrl,mundo,menu,vivero}=lab
   lab.paused=true;menu.ocultar()
   const {ctx,obras}=mundo
-  return ['raices','drenaje'].map(tipo=>{
+  return ['raices','drenaje'].map((tipo,i)=>{
    const lugar='vivero-4'
    const orden=(tipo,datos={})=>{
     const r=j.accion('vivero',{orden:{tipo,lugar,id:1,...datos},lugares:[lugar]})
     if(!r.ok)throw Error(r.mensaje)
    }
-   j.accion('nueva',{nombre:'Casa verde',fuente:'jardin',fisica:true})
+   j.accion('nueva',{espacio:i+1,nombre:'Casa verde',fuente:'jardin',fisica:true})
    j.accion('restaurar',{fisica:true})
    orden('regalo');orden('plantar',{clave:'F001'})
    const p=()=>j.leer().vivero.plantas[lugar]
@@ -54,7 +54,7 @@ try{
    const extra=j.leer().vivero.sustrato-antes-diferencia
    const segunda=ctx.viveroAccion({tipo:'muestra'}).ok
    const ubicacion=ctx.datos.obras.decoracion[0]
-   mundo.salir()
+   mundo.salir();j.cerrar()
    return {tipo,diferencia,extra,segunda,ubicacion}
   })
  })

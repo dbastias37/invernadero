@@ -53,7 +53,7 @@ function lamina(c,w,h,b,cajon){
  for(let i=1;i<m;i++)arista(0,i/m,1,i/m,62)
  c.restore()
  trazo(c,[18,395,w-18,395],blanco)
- c.fillStyle=oro;c.font='bold 24px monospace';c.fillText('SEGUNDA HOJA',38,438)
+ c.fillStyle=oro;c.font='bold 24px monospace';c.fillText('INVERNADERO',38,438)
  c.fillStyle=blanco;c.fillText(n+' × '+m+'   /   '+n*m+' CELDAS',283,438)
 }
 function abierto(g){

@@ -21,10 +21,10 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
  const acceso=document.getElementById('abrirMeson')
  btn.id='abrirVivero';btn.style.cssText='position:absolute;right:18px;top:123px;background:#f7dc96;color:#173f35'
  acceso.parentElement.append(btn)
- dlg.id='vivero';dlg.setAttribute('aria-label','Notebook de Segunda Hoja')
+ dlg.id='vivero';dlg.setAttribute('aria-label','Notebook de Invernadero')
  dlg.innerHTML=`<style>${css}</style>
  <header><svg class="emblema" viewBox="0 0 40 40" fill="none" stroke="#ffedb0" stroke-width="1.9" aria-hidden="true"><path d="M19 36Q19 19 30 11M19 29Q19 23 10 19M19 26C12 13 23 4 36 5Q37 24 19 26ZM18 30Q4 31 4 15Q16 14 18 30Z"/></svg>
- <span class="marca">Segunda Hoja</span><span class="division">Cuaderno de cultivo</span>
+ <span class="marca">Invernadero</span><span class="division">Cuaderno de cultivo</span>
  <div class="saldo"><small>Saldo del local</small><strong id="vSaldo"></strong></div>
  <button id="vSalir" class="dorado">Volver · Esc</button></header>
  <nav aria-label="Secciones del vivero">${nombres.map((a,i)=>'<button data-tab="'+i+'">'+a+'</button>').join('')}<button data-accion="sustrato" id="vTierra"></button></nav>
@@ -62,7 +62,7 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
   }
   grupoPartida=partida?.id
   s=campana?partida.vivero:libre
-  dlg.querySelector('.marca').textContent=partida?.nombre||'Segunda Hoja'
+  dlg.querySelector('.marca').textContent=partida?.nombre||'Invernadero'
   mundo.sincronizar(s)
  }
  let grupoPartida

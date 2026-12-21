@@ -286,7 +286,7 @@ function escoba(g){
   const lado=grupo(b);lado.rotation.y=s<0?PI:0
   for(let x of [-193,-71,71,193])tornillo(lado,x,12,41,4)
   caja(lado,oro,0,12,41,94,22,3,1.4)
-  rotulo(lado,0,12,42.8,86,18,'#d7a156','#353126','SEGUNDA HOJA','bold',.65)
+  rotulo(lado,0,12,42.8,86,18,'#d7a156','#353126','INVERNADERO','bold',.65)
   for(const x of [-140,140])for(let i=-3;i<=3;i++)caja(lado,menta,x+i*9,12,41,3,14,1).rotation.z=-.35
  }
  const fibras=articulacion(b,0,-25,0,'Cerdas'),rand=azar(514)
@@ -380,7 +380,7 @@ function aspersor(g){
  const etiqueta=mapa(1024,380,(b,w,h)=>{
   b.fillStyle='#24594d';b.fillRect(0,0,w,h)
   b.fillStyle='#f0bd71';b.fillRect(0,15,w,6);b.fillRect(0,h-21,w,6)
-  b.textAlign='center';b.font='bold 40px Arial';b.fillText('SEGUNDA  HOJA',512,91)
+  b.textAlign='center';b.font='bold 40px Arial';b.fillText('INVERNADERO',512,91)
   b.fillStyle='#fff2cf';b.font='italic 146px Georgia,serif';b.fillText('Agua',512,232)
   b.font='34px Arial';b.fillText('ROCÍO  ·  1 L',512,320)
   for(const s of [-1,1]){

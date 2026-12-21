@@ -33,7 +33,7 @@ function paquete(g,mini=false){
  B(p,marfil,0,0,0,.092,.124,.008,.002)
  B(p,verde,0,.021,.004,.091,.068,.002)
  sello(p,mini?'ECHEVERIA':'LECHUGA',0,-.03,.0045,.083,.023)
- sello(p,'Segunda Hoja',0,.044,.0053,.075,.014,'#ffedc6','#276450')
+ sello(p,'Invernadero',0,.044,.0053,.075,.014,'#ffedc6','#276450')
  for(let j=-2;j<=2;j++)S(p,0xa9c947,j*.009,.008,.005,.009,.019,.002).rotation.z=-j*.35
  return p
 }
@@ -190,7 +190,7 @@ export async function montaje(clip,opciones={}){
   B(base,0x586d68,0,.006,0,.33,.012,.225,.006)
   B(lid,0x355751,0,.005,.111,.33,.01,.223,.005)
   B(lid,0xc1dfa4,0,-.001,.111,.31,.002,.193)
-  sello(lid,'Segunda Hoja',0,-.0022,.112,.21,.055).rotation.x=pi/2
+  sello(lid,'Invernadero',0,-.0022,.112,.21,.055).rotation.x=pi/2
   for(let j=0;j<5;j++)for(let i=0;i<13;i++)B(base,marfil,(i-6)*.022,.014,j*.022-.087,.019,.004,.017,.001)
   B(base,0xabb5a1,0,.013,.067,.11,.003,.06,.002)
   anim=(t,u,size)=>{

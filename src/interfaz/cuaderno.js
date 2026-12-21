@@ -69,7 +69,7 @@ export function siembra(s,d){
 }
 export function jardin(s){
   const {cultivo:c}=s
-  return modal('Segunda Hoja · Mesón','Mis plantas',`<div class="filas">${vivas(s).map(p=>
+  return modal('Invernadero · Mesón','Mis plantas',`<div class="filas">${vivas(s).map(p=>
     btn('ver:'+p.id,`<span>${nombre(p)} · ${p.rescate?'Rescate':p.id}<i>${p.ubicacion.soporte} · ${consejo(p)}</i></span><b>${fase(p)} ›</b>`)).join('')}</div>
     ${btn('semillero','Sembrar','principal')} ${btn('iluminacion','Luz y energía')}
     ${Object.values(c.cosechas).map(k=>`<p>${k.producto} · ${k.origen}</p>`).join('')}`,'ancha')
@@ -118,7 +118,7 @@ export function libro(s,d){
   const l=s.logistica,f=especies[d.pagina]
   const conocidos=Object.values(especies).filter(f=>Object.values(l.lotes).some(a=>a.especie===f.id)||Object.values(s.cultivo.plantas).some(p=>p.especie===f.id))
   const ps=Object.values(s.cultivo.plantas).filter(p=>p.especie===d.pagina)
-  return modal('Cuaderno de bolsillo · Segunda Hoja','Lo que creció aquí',`<div class="libro"><div>
+  return modal('Cuaderno de bolsillo · Invernadero','Lo que creció aquí',`<div class="libro"><div>
     ${btn('pagina:','La primera hoja','capitulo')}
     ${conocidos.map(f=>btn('pagina:'+f.id,f.nombre,'capitulo')).join('')}
     <p>${conocidos.length} de 6 especies conocidas</p></div><article>

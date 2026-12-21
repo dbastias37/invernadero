@@ -18,7 +18,7 @@ try{
  },ejemplo)
  await p.goto(pathToFileURL('dist/test.html').href,{timeout:120000})
  const listo=()=>p.locator('#germinando').waitFor({state:'hidden'})
- await listo();await p.evaluate(()=>lab.ir('continuar'));await listo()
+ await listo();await p.evaluate(()=>{document.querySelector('[data-id=campanas]').click();document.querySelector('[data-id=espacio1]').click()});await listo()
  await p.waitForFunction(()=>lab.mundo.activo)
  const mirar=()=>p.evaluate(()=>{
   const {ctrl,mundo,scene,vivero}=lab,q=vivero.posicion('sector-3')

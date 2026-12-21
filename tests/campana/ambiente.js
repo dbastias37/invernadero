@@ -20,7 +20,7 @@ try{
  await p.goto(pathToFileURL('dist/test.html').href)
  await p.waitForFunction(()=>window.lab)
  const listo=()=>p.locator('#germinando').waitFor({state:'hidden'})
- await listo();await p.locator('[data-id=continuar]').click();await listo()
+ await listo();await p.locator('[data-id=campanas]').click();await p.locator('[data-id=espacio1]').click();await listo()
  await p.waitForFunction(()=>lab.mundo.activo)
  const foto=async(n,pc=false)=>{
   if(!process.env.CAPTURAS)return

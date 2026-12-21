@@ -6,7 +6,7 @@ function alta(sku,nombre,familia,cap,medidas,material,extra={}){
  const [x,h,z]=medidas,agarre=extra.agarre??(x>.16?'ambas':'pinza')
  const fila={sku,nombre,familia,capitulo:cap,medidas,material,agarre,
   variante:{acabado:material,color:extra.color??null,estadoEnvase:'intacto'},
-  autoria:extra.t1?'T1 · Segunda Hoja':'02B · Invernadero',
+  autoria:extra.t1?'T1 · Invernadero':'02B · Invernadero',
   referencias:['Diseño §'+cap,...(extra.t1?['src/objects.js#'+extra.t1]:[])],
   estados:['intacto','en uso'],animaciones:['entregar'],
   anclajes:{apoyo:[0,0,0],derecha:extra.contacto??[x*.5,h*.55,z*.25],izquierda:[-x*.5,h*.55,z*.25],encaje:[0,h,0]},
