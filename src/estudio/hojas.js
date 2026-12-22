@@ -19,7 +19,11 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
  const co=cos(ang),si=sin(ang),eje=offset(v(),dir,co,y,si)
  const up=offset(v(),y,co,dir,-si)
  const turgencia=(carnosa?.28:lav?.082:.023)*w
- const Nfilas=[lechuga?29:sol?24:carnosa?16:forma==='girasol'?38:16,14,5][m.lod],mitad=[lechuga?9:['petalo','bractea','tagete'].includes(forma)?3:5,6,2][m.lod], M=2*mitad
+ // Mantener el perfil longitudinal y el nervio central de cada foliolo.
+ // En la tienda las láminas angostas no necesitan doce divisiones transversales.
+ const estrecha=['petalo','bractea','tagete','lavanda'].includes(forma)
+ const anchoMedio=f.macetaReal&&!m.laminas?(estrecha?2:4):6
+ const Nfilas=[lechuga?29:sol?24:carnosa?16:forma==='girasol'?38:16,14,5][m.lod],mitad=[lechuga?9:['petalo','bractea','tagete'].includes(forma)?3:5,anchoMedio,2][m.lod], M=2*mitad
  const detalle=m.laminas&&!['bractea','petalo'].includes(forma)
  if(detalle&&m.lod<2)m.laminas.push({b:ini,n:Nfilas,m:M+2,doble:true,carnosa})
  const arco=(carnosa?.21:lechuga?.33:.13)+curvaExtra

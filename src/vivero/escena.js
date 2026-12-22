@@ -1,3 +1,4 @@
+import {acelerarSeleccion} from './seleccion.js'
 import {follaje,transicionGuia} from '../aereas/follaje.js'
 import {ramifica} from '../aereas/ramas.js'
 import * as T from 'three'
@@ -145,6 +146,7 @@ export function huerto(lugares){
    }
    quitar(k)
   }
+  acelerarSeleccion(g)
   o.node.add(g)
   g.updateWorldMatrix(true,true)
   vistos.set(k,{g,firma,impulso:p.impulso,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})

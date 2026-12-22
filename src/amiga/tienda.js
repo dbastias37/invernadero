@@ -69,6 +69,7 @@ export function crearAmiga({scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{
   apoyo=trayecto=actual=objetivo=pendiente=null;cola=[pausa('sentada',3.2),pausa('escuchar',1.9)];ruta=[]
   avisada=jugando=false
   demoraPedido=37;revisarPlato=0
+  pendienteTiempo=0
   tiempo=vel=temporizador=peticion=espera=acum=ultimoReplan=0;ultimo=''
   rig.paso(0,'sentada',{inmediato:true,emocion:mente.emocion})
   mostrarRaciones()
@@ -495,10 +496,15 @@ export function crearAmiga({scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{
   plato.comida.visible=estado.comida>0;plato.agua.visible=estado.agua>0
   plato.comida.position.y=.027+.009*estado.comida;plato.agua.position.y=.014+.006*estado.agua
  }
+ // Repartir un cuadro largo entre los siguientes sin saltar directamente
+ // a otra postura. Posición, contactos, pelota y esqueleto usan el mismo reloj.
+ let pendienteTiempo=0
  function paso(delta){
   if(!grupo.visible||!delta)return
-  delta=Math.min(.25,delta)
-  const n=Math.ceil(delta*60)
+  const disponible=Math.min(.25,delta+pendienteTiempo)
+  delta=Math.min(disponible,Math.max(1/30,disponible*.5),delta*1.25)
+  pendienteTiempo=disponible-delta
+  const n=Math.max(1,Math.ceil(delta*60-1e-9))
   for(let i=0;i<n;i++){
    simular(delta/n)
    animar(delta/n)
