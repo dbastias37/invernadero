@@ -57,12 +57,14 @@ function paisaje(){
 
 export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,restaurarWeb}){
  const fondo=paisaje(),b=pc.hoja.getContext('2d'),pagina=lienzo()
+ pagina.width=pc.hoja.width;pagina.height=pc.hoja.height
+ pagina.getContext('2d').scale(pagina.width/1260,pagina.height/750)
  let inicio=false,sesion=false,app='',ventana=null,objetivos=[],sobre='',moviendo=null
  let llena=true,left=99,top=51
  const abiertas=new Set()
  const rect=(x,y,w,h,c,r=0)=>{b.fillStyle=c;b.beginPath();b.roundRect(x,y,w,h,r);b.fill()}
  function texto(t,x,y,n=20,c='white',centro=false,w=1200){
-  b.font='500 '+n+'px Arial';b.fillStyle=c;b.textBaseline='middle';b.textAlign=centro?'center':'left';b.fillText(t,x,y,w)
+  b.font='500 '+n+'px Arial, "Liberation Sans", sans-serif';b.fillStyle=c;b.textBaseline='middle';b.textAlign=centro?'center':'left';b.fillText(t,x,y,w)
  }
  function icon(i,x,y,t){
   const [,,color,d]=apps[i]
@@ -138,6 +140,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
     texto(s,cx+25,y+23,28,'#18353b',true)
    }
    ventana={x,y:y+44,w,h:h-44}
+   b.imageSmoothingQuality='high'
    b.drawImage(pagina,x,y+44,w,h-44)
   }
   rect(0,694,1260,56,'#0b242eff')
@@ -177,16 +180,21 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
    left=Math.max(0,Math.min(200,p[0]-moviendo.x))
    top=Math.max(0,Math.min(94,p[1]-moviendo.y));actualizar();return true
   }
-  const z=p&&objetivos.findLast(o=>p[0]>=o.x&&p[0]<o.x+o.w&&p[1]>=o.y&&p[1]<o.y+o.h)
+  // La ventana cubre los accesos del escritorio. Inicio también bloquea
+  // el fondo, incluso en sus márgenes y entre sus opciones.
+  const contenido=punto(p)
+  const z=p&&!contenido&&objetivos.findLast(o=>
+   (!inicio||o.id==='inicio'||o.id==='bloquear'||o.id.startsWith('menu'))&&
+   p[0]>=o.x&&p[0]<o.x+o.w&&p[1]>=o.y&&p[1]<o.y+o.h)
   const actual=z?.id||''
   if(actual!==sobre){
-   sobre=actual;ctx.canvas.style.cursor=z?'pointer':'';actualizar()
+   sobre=actual;ctx.canvas.style.cursor=actual==='titulo'?(llena?'default':'move'):z?'pointer':'';actualizar()
   }
   if(clic&&z){
    if(z.id==='titulo'&&!llena)moviendo={x:p[0]-left,y:p[1]-top}
    else z.fn()
   }else if(clic&&inicio){inicio=false;actualizar();return true}
-  return !!z||!punto(p)
+  return !!z||!contenido
  }
  return {pagina,pintar,punto,puntero,abrir,entrar,ocultar,
   reposo(){ocultar();app=sesion?'':'Entrar';pintar()},

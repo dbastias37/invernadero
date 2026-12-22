@@ -8,7 +8,8 @@ export function escritorio(pc){
  box(tapa,iron,0,.115,0,.37,.236,.014,.006)
  box(tapa,0x11201b,0,.116,.006,.364,.229,.004,.003)
  const hoja=document.createElement('canvas')
- hoja.width=1260;hoja.height=750
+ hoja.width=2520;hoja.height=1500
+ hoja.getContext('2d').scale(2,2)
  const mapa=new T.CanvasTexture(hoja)
  mapa.colorSpace=T.SRGBColorSpace;mapa.anisotropy=4
  const pantalla=geom(tapa,new T.PlaneGeometry(.3528,.21),
@@ -39,7 +40,7 @@ export function escritorio(pc){
  }
  function acercar(cam,telefono=false){
   // El tamaño se calcula desde el panel del equipo, incluso si se cambió el escritorio de sitio.
-  const distancia=Math.max(.137,(telefono?.267:.203)/cam.aspect)/Math.tan(.5*cam.fov*pi/180)
+  const distancia=Math.max(telefono?.137:.114,(telefono?.267:.191)/cam.aspect)/Math.tan(.5*cam.fov*pi/180)
   const margen=telefono&&cam.aspect>1.3?.052:0
   cam.position.copy(pantalla.localToWorld(new T.Vector3(margen,0,distancia)))
   pantalla.getWorldQuaternion(cam.quaternion)
@@ -50,7 +51,7 @@ export function escritorio(pc){
   const r=canvas.getBoundingClientRect()
   ray.setFromCamera(new T.Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),cam)
   const hit=ray.intersectObject(pantalla,false)[0]
-  return hit?[hit.uv.x*hoja.width,(1-hit.uv.y)*hoja.height]:null
+  return hit?[hit.uv.x*1260,(1-hit.uv.y)*750]:null
  }
  return {hoja,pantalla,acercar,cursor,mostrar,actualizar:()=>{mapa.needsUpdate=true}}
 }
