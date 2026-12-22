@@ -1,3 +1,5 @@
+import {fondoTaller} from './recinto.js'
+import {servicio} from './servicio.js'
 import {chorro} from '../agua/chorros.js'
 import {alMundo} from '../agua/riego.js'
 import {crearCompost} from './compost.js'
@@ -6,7 +8,7 @@ import {T,group,pi,box,cyl,ball,batch,wood,contact,iron,copper} from '../art.js'
 import {equipo,herramienta,colores,acabados,etiquetas,contenedor,bolsa,trastos,decoracion,caballete} from './modelos.js'
 import {superficies} from './superficies.js'
 
-const nombres={escoba:'Barre las hojas y arrastra cada montón al recogedor',llave:'Ajusta el mostrador, las dos vitrinas y sus cristales',plumilla:'Rocía y limpia vitrinas y puertas por las dos caras',rodillo:'Elige un tarro del taller y pinta las paredes y los cuatro pilares',cuadro:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',adorno:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',raices:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',drenaje:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete'}
+const nombres={escoba:'Barre las hojas y arrastra cada montón al recogedor',llave:'Ajusta el mostrador, las dos vitrinas y sus cristales',plumilla:'Rocía y limpia vitrinas y puertas por las dos caras',rodillo:'Elige un tarro en Solo personal y pinta las paredes y los cuatro pilares',cuadro:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',adorno:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',raices:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',drenaje:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete'}
 const coloresPared=p=>colores[p[0]][0]+' · '+acabados[p[1]]
 
 const esBolsa=id=>id?.startsWith('bolsa')
@@ -19,6 +21,7 @@ export function crearObras(ctx){
  const mundo=group(scene)
  mundo.name='Taller y restauración';mundo.visible=false
  const taller=equipo(mundo),cubo=contenedor(mundo),compost=crearCompost(ctx,mundo)
+ const cuarto=servicio(mundo,taller,ctx)
  const {vidrios,suelos,paredes,tablones}=superficies(mundo,ctx.building)
  const paneles=[...vidrios,...suelos,...paredes],utiles=new Map()
  const isla=objects.get('isla-1')
@@ -148,7 +151,7 @@ export function crearObras(ctx){
    p.m.cargar(d.mascaras[p.id]);p.refrescar()
   }
   for(const t of d.decoracion)montar(t)
-  mundo.visible=true;fachada.obra(true);compost.dibujar()
+  cuarto.paso();mundo.visible=true;fachada.obra(true);compost.dibujar()
   actualizar();mundo.updateWorldMatrix(true,true)
  }
  function salir(){
@@ -201,7 +204,7 @@ export function crearObras(ctx){
   const tarea=faltas()[0]
   if(!tarea)return null
   const tool=tarea.includes('barrer')?'la escoba':tarea.includes('ajustar')||tarea.includes('reparar')?'la llave':tarea.includes('limpiar')?'la plumilla':tarea.includes('pintar')?'el rodillo':''
-  return tool?'Busca '+tool+' en el taller junto a la puerta del invernadero para '+tarea+'.':'Falta '+tarea+'.'
+  return tool?'Busca '+tool+' en la rueda (clic central) o tras la puerta Solo personal para '+tarea+'.':'Falta '+tarea+'.'
  }
  function tomar(id){
   let clave=id==='rodillo'?'rodillo'+d.tinte:id
@@ -242,7 +245,7 @@ export function crearObras(ctx){
    avisar('¡Bien! Elige la escoba en la rueda del Taller y barre donde estaba la isla.')
   }
   tiempo+=dt
-  mover(dt);compost.dibujar()
+  cuarto.paso();mover(dt);compost.dibujar()
   if(!d.avisoMiga&&ctx.juego.leer().ventas>0&&!ctx.enModal&&ctrl.player.x>2.6&&ctrl.player.x<7.92&&ctrl.player.z>6.65){
    d.avisoMiga=true
    avisar('Miga de Monte · Nos dieron presupuesto para hacer un póster. Lo gastamos en que se entendiera. Si exhibes uno, te regalamos 10 L de sustrato.')
@@ -279,8 +282,8 @@ export function crearObras(ctx){
  }
  function herramientaDeTaller(){
   const {origin:o,direction:v}=ctx.ray.ray
-  if(v.z<=0||o.x>8.4||o.z>9.47)return null
-  const t=(9.265-o.z)/v.z
+  if(v.z<=0||!cuarto.dentro())return null
+  const t=(fondoTaller-.162-o.z)/v.z
   if(t<0||t>2.96)return null
   const x=7.3-o.x-t*v.x,y=o.y+t*v.y
   // Los tarros están delante del panel, en el borde de la tabla.
@@ -437,7 +440,11 @@ export function crearObras(ctx){
  }
  function foco(){
   for(const n of Object.values(previas))n.visible=false
-  if(!d||ctrl.moving||ctx.enModal)return null
+  if(!d||ctx.enModal)return null
+  const puerta=cuarto.foco()
+  if(puerta&&(!ctrl.moving||ctrl.inHand))return puerta
+  if(cuarto.dentro())return ctrl.moving||esBolsa(ctx.util)?null:herramientaDeTaller()
+  if(ctrl.moving)return null
   const r=ctx.ray,util=ctx.util
   const abono=compost.foco()
   if(abono)return abono
@@ -459,8 +466,6 @@ export function crearObras(ctx){
   }
   if(ctrl.player.x>0&&ctrl.player.x<=8.43){
    if(faltaMover()&&(!util||util==='escoba')&&ctrl.player.z<6.7&&ctx.hit().o===isla)return {id:'correr',prioridad:75,texto:guiaIsla()}
-   const soporte=herramientaDeTaller()
-   if(soporte&&!(util==='rodillo'&&!paredes[1].m.lista()&&punto(paredes[1])?.y<paredes[1].alto))return soporte
    for(const [i,b] of bolsas.entries()){
     if(!b.visible||!r.intersectObject(b,true).length)continue
     const id=i?'bolsa3':'bolsa0'

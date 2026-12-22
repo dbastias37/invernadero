@@ -1,3 +1,4 @@
+import {raton} from './raton.js'
 import {plano} from './plano.js'
 import {icono,pesos,html} from './dibujo.js'
 import {etapa} from '../barrio/jornada.js'
@@ -29,7 +30,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
  }
  panel.querySelector('.guia').innerHTML=`<h3>La primera hoja</h3>
  <b>En el invernadero</b>
- <p>Gira la rueda, arrastra en vertical para cambiar de grupo y pulsa la rueda para elegir. Abre el notebook con E. Pide mezcla con A o discos con D y confirma con Enter. En Archivo puedes probar el día 4.</p>
+ <p>Pulsa la rueda para abrir los útiles. Gírala para recorrerlos. Mantén el clic izquierdo y desliza arriba o abajo para cambiar de grupo. Haz clic para equipar y pulsa Q para guardar. También puedes entrar con E por la puerta Solo personal. Abre el notebook con E. Pide mezcla con A o discos con D y confirma con Enter. En Archivo puedes probar el día 4.</p>
  <p><b>Planos de cultivo</b> · Elige el plano azul o los rollos en Herramientas. Con E marca dos esquinas o usa T para el cajón. Mira el plano y pulsa E para moverlo, R para girar y E para guardar. Pide el kit y retíralo en el salón. Arrastra de lado sobre el plano para instalar.</p>
  <p>Vierte la tierra, alisa con la mano, siembra y riega. Trasplanta con la pala. Clic para inspeccionar. B abre el libro y N la guía.</p>
  <p><b>Goteras</b> · Centra el balde con E. Usa el agua para regar o vacíalo con X en el lavadero. Retira el balde, elige la escalera en Herramientas y apunta al piso. E despliega y sube. G equipa la silicona. Mantén clic sobre la grieta y baja con E.</p>
@@ -86,7 +87,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   const progreso=pista.progreso
   $('medida').hidden=!Number.isFinite(progreso)||progreso<=0
   if(!$('medida').hidden)$('medida i').style.width=Math.min(100,100*progreso)+'%'
-  pintar('atajos',e?(prefs.ayudas?'<kbd>H</kbd> Guía y plano   ·   Rueda para herramientas':''):
+  pintar('atajos',e?(prefs.ayudas?'<kbd>H</kbd> Guía y plano   ·   '+raton(prefs.quieto)+' Clic central · Herramientas':''):
     boton('KeyB','Banco botánico','hoja')+boton('KeyF','Mesón de práctica','mano')+boton('Escape','Pausa','pausa'))
   panel.classList.toggle('campana',!!e)
  }

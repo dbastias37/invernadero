@@ -30,3 +30,7 @@ body.con-rueda #tablero .fichaPlano{visibility:hidden}
 #implementos .detalleAmiga{top:11.12em;color:#ffefcd}
 #implementos .raciones{top:14.18em;font-size:.9em;color:#a9d6bc;font-variant-numeric:tabular-nums}
 #implementos.con-amiga .pista{border-top:1px solid #ffeebb36;bottom:.88em;padding-top:.79em}
+#implementos .ratonGuia,#tablero.campana .atajos .ratonGuia{display:inline-block;width:2.24em;height:2.4em;vertical-align:middle;opacity:.9;flex-shrink:0}
+#implementos:not(.con-amiga) .pista{bottom:.58em}
+@keyframes mostrarArrastre{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
+@media(prefers-reduced-motion:no-preference){.ratonGuia:not(.fijo) g{animation:mostrarArrastre 2.2s ease-in-out infinite}}

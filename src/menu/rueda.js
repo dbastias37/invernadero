@@ -1,3 +1,4 @@
+import {raton} from './raton.js'
 import css from './rueda.css'
 import {iconosAmiga,insigniaAmiga} from '../amiga/menu.js'
 const trazos={
@@ -39,6 +40,7 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
  panel.insertAdjacentHTML('beforeend','<button type="button" class="atajoAmiga" hidden>'+insigniaAmiga+'<span></span><kbd>K</kbd></button><div class="detalleAmiga"></div><div class="raciones"></div>')
  document.body.append(estilo,panel)
  const el=k=>panel.querySelector('.'+k)
+ let arrastreHecho=false,giroHecho=false
  let grupos=[],categoria=0,indice=0,pulsado=-1,distancia=0,arrastro=false,espera
  const memoria=new Map(),atajo=el('atajoAmiga')
  let grupoAmiga=-1,grupoAnterior=0,refresco,recienAbierta=false
@@ -78,7 +80,7 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
  function pintar(giro=0,salto=0){
   const lista=items(),n=lista.length,nombre=grupos[categoria][0],obj=lista[indice]
   memoria.set(nombre,obj[0])
-  el('marca').textContent='↕   '+nombre+'    ·    '+(indice+1)+' / '+n
+  el('marca').textContent=nombre+'    ·    '+(indice+1)+' / '+n
   panel.classList.toggle('con-amiga',enAmiga())
   atajo.hidden=grupoAmiga<0
   clearInterval(refresco)
@@ -91,7 +93,9 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
    }
   }
   el('nombre').textContent=obj[1]
-  el('pista').innerHTML='<b>Rueda</b> cambiar   ·   <b>Clic central</b> elegir   ·   <b>Arrastra ↕</b> categoría'
+  const ayuda=prefs.ayudas&&!enAmiga()
+  el('pista').innerHTML=raton(prefs.quieto)+(ayuda&&!arrastreHecho?' Mantén clic y desliza para cambiar de grupo':ayuda&&!giroHecho?' Gira la rueda para recorrer los útiles':' Arrastra para cambiar de grupo')+' · <b>Clic</b> equipar'
+  if(enAmiga())el('pista').innerHTML='<b>Clic central</b> para elegir · <b>K</b> para volver'
   if(obj[4])el('pista').textContent=obj[4]
   const fila=el('piezas');fila.replaceChildren()
   for(let j=-Math.min(2,Math.floor((n-1)/2));j<=Math.min(2,Math.floor(n/2));j++){
@@ -125,6 +129,7 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
  }
  function girar(n){
   if(panel.hidden&&!abrir())return false
+  giroHecho=true
   indice=mod(indice+n,items().length)
   pintar(n);return true
  }
@@ -171,12 +176,12 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
   capturar(e);distancia+=e.movementY
   if(Math.abs(distancia)<39)return
   const sentido=Math.sign(distancia)
-  distancia=0;arrastro=true;cambiar(sentido)
+  distancia=0;arrastro=true;arrastreHecho=true;cambiar(sentido)
  },true)
  window.addEventListener('mouseup',e=>{
   if(e.button!==pulsado)return
   capturar(e);pulsado=-1;renovar()
-  if(!recienAbierta&&!arrastro&&e.button===1)elegir()
+  if(!recienAbierta&&!arrastro&&(!enAmiga()||e.button===1))elegir()
  },true)
  for(const target of [canvas,panel])target.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()})
  panel.addEventListener('wheel',e=>{

@@ -177,7 +177,7 @@ export function superficies(g,building){
  }
  const paredes=[1,-1].map((s,i)=>{
   const p=panel(g,'pared','pared'+i,8.184,1.855,4.2,1.961,s===1?.018:9.582,s===1?0:pi,
-   (x,y)=>s===1||x>1.93||y>.63)
+   (x,y)=>s===1||x<.35||x>1.64||y<.68)
   p.signo=s
   return p
  })

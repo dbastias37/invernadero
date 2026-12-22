@@ -9,17 +9,17 @@ export function terreno(g,k,r,semilla=7){
  const cuadrado=sector(k)||alveolo(k)
  const linea=a=>cuadrado?r/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))):r
  const m=new Malla(2)
- m.banda(8,32,(u,a,j,i)=>{
-  const d=u*linea(a),t=azar(semilla,j+i*33)
+ m.banda(13,40,(u,a,j,i)=>{
+  const d=u*linea(a),t=azar(semilla,j+i*41)
   const lomo=Math.sin(a*5+u*11)*Math.sin(a*3-u*7)
   m.punto(v(Math.cos(a)*d,((t-.55)*.047+.015*lomo)*r*Math.min(u*4,1),Math.sin(a)*d),
    t<.17?0xa17659:0xd5ad89,.54+t*.54+.08*lomo)
  })
  for(let j=0;j<(sector(k)?138:52);j++){
-  const a=2.39996*j,d=Math.sqrt(azar(semilla,j+24))*.92*linea(a),t=r*(.014+.034*azar(semilla,j+811))
+  const a=2.39996*j,d=Math.sqrt(azar(semilla,j+24))*.92*linea(a),t=r*(.009+.022*azar(semilla,j+811))
   const p=v(Math.cos(a)*d,0,Math.sin(a)*d)
   if(j%7===1)m.tallo([p,p.clone().add(v(t,.37*t,.7*t)),p.clone().add(v(t*2,0,t*.62))],t*.18,0xe6c095,t*.059,5)
-  else m.huevo(p,t,t*.59,t*.69,j%9?j%4?0xc09872:0x8d6a52:0xfff5d9)
+  else m.tallo([p.clone().add(v(-t,.25*t,-t*.33)),p.clone().add(v(t,.44*t,t*.7))],t*.42,j%9?j%4?0xc09872:0x8d6a52:0xfff5d9,t*.17,4)
  }
  const superficie=m.montar(g,'Fibra de sustrato')
  return superficie
@@ -41,9 +41,16 @@ export function tierraVacia(x,k){
  const original=o.aerea?tierra.geometry.attributes.position.clone():null
  let anterior=-1
  raiz.add(tierra)
- const monticulo=new T.Mesh(new T.SphereGeometry(1,15,8,0,Math.PI*2,0,Math.PI*.51),new T.MeshStandardMaterial({color:0x714329,flatShading:true,roughness:1}))
- monticulo.scale.set(r*.98,r*.38,r*.96)
- raiz.add(monticulo)
+ // La fibra y las astillas siguen la misma pendiente que el sustrato.
+ const posSuelo=a.geometry.attributes.position
+ const alturas=new Float32Array(posSuelo.count),relieve=new Float32Array(posSuelo.count)
+ for(let i=0;i<posSuelo.count;i++){
+  const u=posSuelo.getX(i)/r,w=posSuelo.getZ(i)/r
+  const d=Math.hypot(u-.065,w+.044)
+  alturas[i]=posSuelo.getY(i)
+  relieve[i]=r*Math.max(0,1-d*1.15)*(.33+.038*Math.sin(u*17+w*9)+.027*Math.cos(w*23))
+ }
+ let pendiente=-1
  function pintar(t,plano=0){
   const llenado=Math.min(1,t.ml/capacidad(k))
   const h=altura*llenado
@@ -55,15 +62,20 @@ export function tierraVacia(x,k){
    const ancho=pie(x.radio)-.004
    const factor=llenado+(1-llenado)*ancho/r
    a.scale.x=a.scale.z=factor
-   monticulo.scale.x=r*.98*factor;monticulo.scale.z=r*.96*factor
    const pos=tierra.geometry.attributes.position
    for(let i=0;i<pos.count;i++)if(pos.getY(i)>0){
     pos.setX(i,original.getX(i)*factor);pos.setZ(i,original.getZ(i)*factor)
    }
    pos.needsUpdate=true
   }else if(!o.aerea&&!sector(k))raiz.scale.x=raiz.scale.z=.75+.25*llenado
-  monticulo.visible=!t.llano
-  monticulo.scale.y=r*.38*(1-plano)
+  const pico=t.llano?0:(1-plano)*Math.min(1,llenado*3)
+  if(pico!==pendiente){
+   pendiente=pico
+   for(let i=0;i<posSuelo.count;i++)posSuelo.setY(i,alturas[i]+relieve[i]*pico)
+   posSuelo.needsUpdate=true
+   a.geometry.computeVertexNormals()
+   a.geometry.computeBoundingSphere()
+  }
   teñir(a,t.agua)
  }
  return {raiz,pintar}

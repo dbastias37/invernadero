@@ -157,7 +157,12 @@ export function crearHuerto(ctx){
    a.dist+=eje==='horizontal'?Math.abs(dx):eje==='golpe'?Math.max(0,dy):Math.hypot(dx,dy)
    a.fraccion=limitar(arrastre?a.dist/arrastre:a.tiempo/segundos)
    if(esAgua)agua.emitir(accion,a.tiempo,fin,potencia,ancho)
-   else efecto.animar(accion,fin,a.fraccion)
+   else if(accion==='verterTierra'&&espacios.has(blanco)){
+    const lugar=espacios.get(blanco),suelo=mezcla.get(blanco)
+    const impacto=fin.clone()
+    impacto.y=suelo?suelo.raiz.localToWorld(v(0,lugar.r*.25*Math.min(1,(medio().suelos[blanco]?.ml||0)*3/capacidad(blanco)),0)).y:fin.y-lugar.y+.01
+    efecto.animar(accion,impacto,a.fraccion)
+   }else efecto.animar(accion,fin,a.fraccion)
    if(accion==='abrirSaco')saco.boca(a.fraccion)
    if(flujo){
     // Integrar solo este intervalo: el caudal cambia al bajar el nivel.
@@ -357,7 +362,7 @@ export function crearHuerto(ctx){
   }
   const x=espacios.get(k),pto=punto(k),p=s().plantas[k],t=m.suelos[k]
   const etiqueta=sector(k)?'Cajón '+x.n:alveolo(k)?'Celda '+x.n:(porId.get(k)?.nombre||'Maceta')+' '+litros(capacidad(k))
-  efecto.apuntar(pto,x.r*.92)
+  efecto.apuntar(pto,x.r*.92,!!t&&!t.llano&&lleno(m,k))
   if(p&&ctx.juego.leer().mercado?.acuerdo?.lote.some(item=>item.id===p.id))return null
   if(mano==='pala'){
    const f=pala(k,p,pto)

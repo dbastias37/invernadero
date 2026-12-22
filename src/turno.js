@@ -1,3 +1,4 @@
+import {enSala} from './obras/recinto.js'
 import {gruposAmiga} from './amiga/menu.js'
 import {crearAereas} from './aereas/index.js'
 import {crearGaleria} from './obras/galeria.js'
@@ -148,7 +149,7 @@ export function crearTurno(base){
   Object.assign(datos,datosIniciales(),structuredClone(juego.leer().mundo||{}),{perfil})
   if(!e.fisica&&!e.mundo)Object.assign(datos.compras,{meson:1,bandeja:1,tierra:1,kit:1})
   const v=datos.visita
-  if(v&&v.dia===e.dia&&[v.x,v.z,v.yaw,v.pitch,v.hora].every(Number.isFinite)&&v.x>=-4.65&&v.x<8.4+2.4*(datos.expansion?.modulos||5)&&v.z>=-.25&&v.z<=9.85){
+  if(v&&v.dia===e.dia&&[v.x,v.z,v.yaw,v.pitch,v.hora].every(Number.isFinite)&&v.x>=-4.65&&v.x<8.4+2.4*(datos.expansion?.modulos||5)&&((v.z>=-.25&&v.z<=9.85)||enSala(v.x,v.z))){
    const {x,z,yaw,pitch}=v;Object.assign(ctrl.player,{x,z,yaw,pitch});clock.natural=v.hora
   }
   ctrl.look()
