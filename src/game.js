@@ -54,7 +54,7 @@ function start(){
  const barrio=crearBarrio(scene,building,objects,ctrl)
  const pasoLibre=()=>modo==='libre'
  const hud=crearHUD({accion,camera,opciones:config,ctrl,objects}),{avisar}=hud
- const amiga=crearAmiga({scene,ctrl,objects,barrio,avisar,sonido}),rendimiento=medidor()
+ const amiga=crearAmiga({juego,scene,ctrl,objects,barrio,avisar,sonido}),rendimiento=medidor()
  ctrl.ajustes.amiga=amiga
  function actualizar(){
   config.guardar()

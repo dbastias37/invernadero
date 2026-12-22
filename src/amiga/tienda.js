@@ -1,3 +1,5 @@
+import {modelo} from './modelos.js'
+import {articulos} from './catalogo.js'
 import * as T from 'three'
 import {animadora,clamp,acciones} from './animar.js'
 import {fuente,caricia} from './accesorios.js'
@@ -18,10 +20,14 @@ const aseando=new Set(['pata','cara','pecho','costado','sacudir','bostezo','esti
 const comiendo=new Set(['olerPlato','comer','beber','tragar','bigotes'])
 const despertar=()=>[pausa('despertar',2.15),pausa('bostezo',3.27),pausa('estirar',2.52),pausa('arquear',1.45),pausa('sacudir',1.94)]
 const Y=new T.Vector3(0,1,0)
-export function crearAmiga({scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{},random=Math.random}){
+export function crearAmiga({juego,scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{},random=Math.random}){
  const rig=animadora(),{gato}=rig,grupo=new T.Group(),plato=fuente(),p=gato.position
  const mano=caricia(),ovillo=pelota(),cuenco=plato.grupo.position
- grupo.add(gato,plato.grupo,mano,ovillo.grupo);scene.add(grupo);grupo.visible=mano.visible=false
+ const soporte=new T.Group(),cama=new T.Group()
+ soporte.add(gato)
+ const extras=new T.Group()
+ rig.cara.add(extras)
+ grupo.add(soporte,cama,plato.grupo,mano,ovillo.grupo);scene.add(grupo);grupo.visible=mano.visible=false
  const estado={},mente=comportamiento(estado),memoria=new Map(),preferencias=new Map()
  mente.reiniciar()
  const azar=lista=>lista[Math.floor(random()*lista.length)]
@@ -30,10 +36,54 @@ export function crearAmiga({scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{
  let firma='',pares=null,avisada=false,pendiente=null,personas=[],cerca=0,ultimos=new Set()
  let id,rumbo,datosSalto,rotacion,jugando=false,golpes=0,actividad='',ultimoReplan=0
  let demoraPedido=37,revisarPlato=0
+ const compras=()=>clave?juego?.leer()?.mascotas?.uso:null
+ const alimento=()=>articulos.find(q=>q.id===compras()?.Comida)
+ let versionUso,servido,collar,dije
+ function colocarCama(){
+  const sitio=rincones.find(q=>distancia(q,cuenco)>.82&&mapa.libre(q,.41))
+  cama.visible=!!sitio&&!!cama.children.length
+  if(sitio)cama.position.set(sitio.x,.002,sitio.z)
+ }
+ function vestir(){
+  const uso=compras()||{}
+  const firma=[uso.lazo,uso.medalla,uso.Camas,uso.Pelotas].join('/')
+  if(firma===versionUso)return
+  versionUso=firma
+  extras.clear();cama.clear()
+  if(uso.lazo){
+   const rosa=modelo('lazo')
+   rosa.position.set(-3.9,34.75,23.85);rosa.rotation.set(-.38,-.38,.21)
+   extras.add(rosa)
+  }
+  if(collar)gato.remove(collar,dije)
+  collar=dije=null
+  if(uso.medalla){
+   collar=modelo('correa');dije=modelo('dije')
+   gato.add(collar,dije);collar.visible=dije.visible=false
+  }
+  const metros=id=>{
+   const o=modelo(id);o.scale.setScalar(.01);return o
+  }
+  if(uso.Camas)cama.add(metros(uso.Camas))
+  colocarCama()
+  ovillo.cambiar(uso.Pelotas?metros(uso.Pelotas):null)
+ }
+ function servirComida(){
+  const q=alimento()
+  if(q){
+   const r=juego.accion('mascotas',{modo:'servir',id:q.id})
+   if(!r.ok){avisar(r.mensaje);return false}
+  }
+  servido=q?.id
+  estado.comida=q?1:2
+  mostrarRaciones();guardar()
+  avisar((q?.nombre||'Croquetas')+' en el plato de Amiga.')
+  return true
+ }
  function guardar(){
   if(!clave)return
   const sitios=Object.fromEntries(preferencias)
-  try{localStorage.setItem(clave,JSON.stringify({...estado,sitios}))}catch{}
+  try{localStorage.setItem(clave,JSON.stringify({...estado,sitios,servido}))}catch{}
  }
  function libreDeGente(q,r=.51){return personas.every(v=>distancia(q,v)>=r)}
  function sitioPlato(){
@@ -62,6 +112,7 @@ export function crearAmiga({scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{
   grupo.visible=true;mano.visible=false
   firma='';mapa=null;personas=visitas();ultimos=new Set(personas);cerca=0
   actualizarMapa();sitioPlato()
+  servido=datos?.servido;versionUso=null;soporte.position.y=0;vestir()
   id='sentada';datosSalto=null;actividad='';rotacion=0;golpes=0
   const inicio=[{x:2.42,z:4.55},...rincones,...mapa.sitios.map(s=>s.base)].find(q=>mapa.libre(q))||rincones[0]
   p.set(inicio.x,.002,inicio.z);gato.rotation.y=-1.47
@@ -83,7 +134,7 @@ export function crearAmiga({scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{
    version+=o.id+'|'+(o.parent?.id||'-')+'|'+pos.x+','+pos.z+','+o.node.rotation.y+','+o.h+';'
   }
   if(mapa&&firma===version)return false
-  firma=version;mapa=plano(objects);pares=null
+  firma=version;mapa=plano(objects);pares=null;colocarCama()
   return true
  }
  function junto(q,r=.79){
@@ -131,8 +182,8 @@ export function crearAmiga({scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{
   return lugar
  }
  function sueno(){
-  const zona=rincon(true)
-  return [...(zona&&distancia(p,zona.q)>.31?[ir(zona.q,'volver')]:[]),
+  const zona=cama.visible?{q:cama.position.clone()}:rincon(true)
+  return [...(zona&&distancia(p,zona.q)>(cama.visible?.045:.31)?[ir(zona.q,'volver')]:[]),
    pausa('amasar',2.7),pausa('pan',3.3),pausa('descansar',2.5),
    pausa('siesta',10+random()*8+10*(1-estado.energia),{lugar:zona?.i}),...despertar()]
  }
@@ -338,14 +389,14 @@ export function crearAmiga({scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{
   }else if(nombre==='alimentar'||nombre==='agua'){
    const agua=nombre==='agua'
    if(agua)estado.agua=3
-   else estado.comida=2
+   else if(!servirComida())return false
    peticion=0;demoraPedido=37;revisarPlato=0;guardar();mostrarRaciones()
    cola.push(...comer(agua))
-   avisar(agua?'Agua fresca en el bebedero.':'Croquetas en el plato de Amiga.')
+   if(agua)avisar('Agua fresca en el bebedero.')
   }else if(nombre==='descansar'){
-   cola.push(...sueno());avisar('Amiga buscará un rincón tranquilo.')
+   cola.push(...sueno());avisar(cama.visible?'Amiga va a su cama.':'Amiga buscará un rincón tranquilo.')
   }else if(nombre==='jugar'){
-   cola.push(...jugar());avisar(jugando?'Amiga ha visto su ovillo.':'Dale espacio para jugar.')
+   cola.push(...jugar());avisar(jugando?'Amiga ha visto su juguete.':'Dale espacio para jugar.')
   }
   return true
  }
@@ -354,9 +405,10 @@ export function crearAmiga({scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{
  }
  function servir(){
   if(!grupo.visible)return
-  estado.comida=2;estado.agua=3;peticion=0;guardar();mostrarRaciones()
-  orden(estado.sed>estado.hambre?'agua':'alimentar')
-  avisar('Agua fresca y croquetas para Amiga.')
+  estado.agua=3
+  if(estado.sed>estado.hambre){
+   servirComida();orden('agua')
+  }else orden('alimentar')
  }
  function destinoValido(b){
   if(!libreDeGente(b,.39))return false
@@ -493,6 +545,11 @@ export function crearAmiga({scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{
   mente.actualizar(dt,id,vel,jugando&&!trayecto,cerca)
  }
  function mostrarRaciones(){
+  if(plato.comida.userData.tipo!==servido){
+   plato.comida.userData.tipo=servido
+   plato.comida.material.color.setHex(({atun:0xe8997d,crema:0xf6bc87,pollo:0xb87433})[servido]||0x955331)
+   plato.comida.scale.y=servido==='crema'?.43:1
+  }
   plato.comida.visible=estado.comida>0;plato.agua.visible=estado.agua>0
   plato.comida.position.y=.027+.009*estado.comida;plato.agua.position.y=.014+.006*estado.agua
  }
@@ -501,6 +558,7 @@ export function crearAmiga({scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{
  let pendienteTiempo=0
  function paso(delta){
   if(!grupo.visible||!delta)return
+  vestir()
   const disponible=Math.min(.25,delta+pendienteTiempo)
   delta=Math.min(disponible,Math.max(1/30,disponible*.5),delta*1.25)
   pendienteTiempo=disponible-delta
@@ -512,6 +570,7 @@ export function crearAmiga({scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{
   mostrarRaciones()
  }
  function animar(delta){
+  soporte.position.y=cama.visible&&!apoyo&&!trayecto?.fin?0.061*clamp((.36-distancia(p,cama.position))/.18):0
   const q=jugando?ovillo.pos:objetivo,d=q?distancia(p,q):99
   const mirar=d<3.52&&!trayecto&&!comiendo.has(id)&&!aseando.has(id)&&!reposo.has(id)&&id!=='caricia'
   const yaw=mirar?diferencia(gato.rotation.y,angulo(p,q)):0
@@ -519,7 +578,19 @@ export function crearAmiga({scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{
   const ctx={suelo:{x:p.x,z:p.z,rumbo:gato.rotation.y},salto:datosSalto,vel,giro:rotacion,emocion:mente.emocion,
    yaw:clamp(yaw,ruta.length?-.46:-1.06,ruta.length?.46:1.06),
    alto:mirar?Math.atan2(altura,d)*(ruta.length?.23:.69):0}
-  const {cabeza,pies}=rig.paso(delta,id,ctx)
+  const {cabeza,pecho,pies}=rig.paso(delta,id,ctx)
+  if(collar){
+   collar.visible=dije.visible=true
+   // La cinta sigue el eje del cuello. La medalla cuelga por gravedad.
+   collar.position.lerpVectors(pecho,cabeza,.24)
+   const dx=cabeza.x-pecho.x,dz=cabeza.z-pecho.z
+   const angulo=Math.atan2(dz,cabeza.y-pecho.y)
+   collar.rotation.set(clamp(angulo-.13,.12,1.32),0,-dx*.045,'YXZ')
+   collar.scale.set(.99,1,.98)
+   dije.position.set(0,0,7.52).applyQuaternion(collar.quaternion).add(collar.position)
+   dije.position.z-=7.96
+   dije.position.y=Math.max(5.25,dije.position.y)
+  }
   if(jugando&&id==='toque'&&temporizador>=.35&&temporizador-delta<.35)golpear(pies[0])
   const lejos=distancia(p,ctrl.player)
   rig.m.castShadow=lejos<7
@@ -544,10 +615,11 @@ export function crearAmiga({scene,ctrl,objects,barrio,avisar=()=>{},sonido=()=>{
  }
  function reservado(punto,radio){
   if(!grupo.visible)return false
+  if(cama.visible&&punto.y<.15&&distancia(punto,cama.position)<radio+.36)return true
   const a=trayecto?.fin||p
   return Math.abs(punto.y-a.y)<.15&&distancia(punto,a)<radio+.21
  }
- return {grupo,gato,despejar,reservado,paso,iniciar,llamar,servir,guardar,estado,excursion,encadenar,orden,ovillo,
+ return {grupo,gato,cama,alimento,despejar,reservado,paso,iniciar,llamar,servir,guardar,estado,excursion,encadenar,orden,ovillo,
   get id(){return id},get animo(){return mente.nombre},get emocion(){return mente.emocion},
   get actividad(){return actividad},get mapa(){return mapa},get plato(){return cuenco},get apoyo(){return apoyo},get mirando(){return objetivo}}
 }

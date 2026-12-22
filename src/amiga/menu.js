@@ -3,10 +3,10 @@
 const acciones=[
  ['llamar','Llamar a Amiga','llamada','Se acercará a ti dentro de la florería.'],
  ['acariciar','Acariciarla','caricia','Deja las manos libres para acariciarla.'],
- ['alimentar','Darle comida','comida','Sirve croquetas en su plato.'],
+ ['alimentar','Darle comida','comida',a=>'Sirve '+(a.alimento?.()?.nombre||'croquetas')+' en su plato.'],
  ['agua','Darle agua','aguaAmiga','Renueva el agua de su bebedero.'],
  ['bajar','Pedirle que baje','bajar',a=>a.apoyo?'Dale espacio para que salte al suelo.':'Amiga ya está en el suelo.'],
- ['jugar','Jugar con el ovillo','pelota','Invítala a perseguir su juguete.'],
+ ['jugar','Jugar con Amiga','pelota','Invítala a perseguir su juguete.'],
  ['descansar','Ir a descansar','siesta','Deja que busque un rincón tranquilo.'],
  ['libre','Dejarla a su aire','huellas','Amiga decidirá qué hacer.']
 ]

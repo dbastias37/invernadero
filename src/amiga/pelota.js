@@ -38,7 +38,8 @@ function ovillo(){
 }
 
 export function pelota(){
- const grupo=new T.Group(),pos=grupo.position,lana=ovillo()
+ const grupo=new T.Group(),pos=grupo.position,original=ovillo()
+ let lana=original
  grupo.name='Ovillo de Amiga'
  grupo.add(lana)
  const eje=new T.Vector3(),giro=new T.Quaternion(),sonda={x:0,z:0}
@@ -153,5 +154,10 @@ export function pelota(){
   }
  }
  reiniciar({x:0,z:0})
- return {grupo,pos,radio,reiniciar,impulsar,paso,get rapidez(){return Math.hypot(vx,vz)}}
+ function cambiar(modelo){
+  grupo.remove(lana)
+  lana=modelo||original
+  grupo.add(lana)
+ }
+ return {grupo,pos,radio,cambiar,reiniciar,impulsar,paso,get rapidez(){return Math.hypot(vx,vz)}}
 }

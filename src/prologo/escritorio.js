@@ -5,6 +5,7 @@ const apps=[
  ['Correo','Correo','#2972c8','M2 5h20v14H2ZM2 6l10 8L22 6'],
  ['Cata','Mensajes','#278463','M3 4h18v13H10l-5 4v-4H3ZM7 9h10M7 12h6'],
  ['Locales','Sucursales','#674ea0','M3 21V8l9-5 9 5v13ZM7 21v-7h5v7m4-11h1m-9 0h1'],
+ ['Mascotas','Mascotas','#a23d63','M5 17Q12 5 19 17Q21 22 12 20Q3 22 5 17M3 9a1.6 2 0 1 0 .01 0M9 4a1.6 2 0 1 0 .01 0M15 4a1.6 2 0 1 0 .01 0M21 9a1.6 2 0 1 0 .01 0'],
  ['Archivo','Mis archivos','#c87925','M2 6h8l2 2h10v12H2ZM2 11h20']
 ]
 const lienzo=()=>Object.assign(document.createElement('canvas'),{width:1260,height:750})
@@ -107,8 +108,8 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
    pc.actualizar();return
   }
   for(const [i,[k,n]] of apps.entries()){
-   const y=23+i*126
-   zona('icon'+i,14,y,177,116,()=>abrir(k))
+   const y=10+i*112
+   zona('icon'+i,14,y,177,110,()=>abrir(k))
    icon(i,74,y+9,58)
    b.shadowColor='#001f28';b.shadowBlur=5;texto(n,103,y+90,21,'white',true,165);b.shadowBlur=0
   }
@@ -160,9 +161,9 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
    rect(0,223,419,471,'#102e39fa')
    texto(nombre,32,269,26,'white',false,362)
    for(const [i,[k,n]] of apps.entries()){
-    const y=307+62*i
-    zona('menu'+i,10,y,400,61,()=>abrir(k))
-    icon(i,29,y+10,40);texto(n,88,y+31,23)
+    const y=298+54*i
+    zona('menu'+i,10,y,400,53,()=>abrir(k))
+    icon(i,29,y+7,40);texto(n,88,y+27,23)
    }
    zona('bloquear',10,625,400,62,()=>{sesion=false;abrir('Entrar')})
    texto('Bloquear equipo',30,657,22,'#c4e6e5')

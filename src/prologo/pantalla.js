@@ -1,3 +1,4 @@
+import {tiendaMascotas} from '../amiga/mostrador.js'
 import {macetas as aereas,producto,inicial,cuerdas,metales,diametros,anillos,trenzas,modos,decodificar,compatible} from '../aereas/catalogo.js'
 import {escritorioVirtual} from './escritorio.js'
 import {crearGestion} from '../campana/gestion.js'
@@ -28,11 +29,11 @@ export function tienda(ctx,pc,acciones){
  let album=null,visible=false,elegido=0,cantidad=1,prueba=-1,foto=false,arrastre=null,tiempo=0,ultima='Insumos',sucia=false
  const blanco='#ffffff',arena='#e5ece7',fondo='#f4f4ee'
  const panel={ctx,caja,texto,boton,avisar,cerrar,refrescar:dibujar,desde:()=>desde,b}
- const locales=crearGestion(panel)
+ const locales=crearGestion(panel),mascotas=tiendaMascotas(panel)
  const estudio=expositor(()=>{if(visible&&!correo)dibujar()})
  const sumados=q=>carro.filter(t=>t.id===q.id).length
  const total=()=>presupuesto(c(),carro).costo
- const productosActivos=()=>!['Cesta','Entregas','Cata','Archivo','Locales','Correo'].includes(seccion)
+ const productosActivos=()=>!['Mascotas','Cesta','Entregas','Cata','Archivo','Locales','Correo'].includes(seccion)
  const lineas=()=>seccion==='Cesta'?6:5
  const seleccion=()=>lista[elegido]
  const unico=q=>q.categoria==='Aéreas'||q.id.startsWith('cosechera.')?false:q.extra||q.maximo===1||(!q.clave&&!['tierra','discos'].includes(q.id))
@@ -144,6 +145,7 @@ export function tienda(ctx,pc,acciones){
   acciones.voz.callar()
   if(productosActivos()&&seccion!=='Buscar')ultima=seccion
   restablecer(sec)
+  if(sec==='Mascotas')mascotas.iniciar()
   if(sec==='Locales')locales.iniciar()
   if(sec==='Cata'){
    desde=Math.max(0,(p().historial||[]).length-5)
@@ -591,6 +593,7 @@ export function tienda(ctx,pc,acciones){
   if(!escritorio.app||escritorio.app==='Entrar'){escritorio.pintar();return}
   if(seccion==='Correo'){pantallaCorreo();escritorio.pintar(seccion);return}
   const e=ctx.juego.leer(),web=escritorio.app==='Insumos'
+  if(seccion==='Mascotas'){mascotas.dibujar(e);escritorio.pintar(seccion);return}
   if(web)cabecera(e)
   else{
    const titulo={Cata:'Conversaciones con Cata',Archivo:'Copias y partidas',Locales:'Administración de sucursales'}
@@ -673,6 +676,7 @@ export function tienda(ctx,pc,acciones){
    desde=elegido=0;prueba=-1;cantidad=1;dibujar();return
   }
   if(k==='Escape'&&(!escritorio.app||escritorio.app==='Entrar'))return cerrar()
+  if(k==='KeyP')return escritorio.abrir('Mascotas')
   if(k==='KeyL')return escritorio.abrir('Locales')
   if(k==='KeyG')return escritorio.abrir('Archivo')
   if(k==='KeyC')return escritorio.abrir('Cesta')

@@ -1,3 +1,4 @@
+import {tiendaAmiga} from '../amiga/catalogo.js'
 import {clavePartida} from './espacios.js'
 import {operarFeria,validarFeria} from '../feria/motor.js'
 import {envejecer} from '../feria/producto.js'
@@ -67,7 +68,7 @@ function publicar(e){
  if(!e)return null
  const {id,nombre,fuente,cliente,dia,abierta,restaurada,ventas,pedidos}=e.campana
  return congelar(structuredClone({id,nombre,fuente,cliente,dia,abierta,restaurada,stock:existencias(e),ventas,vivero:e.vivero,
-  mundo:e.campana.mundo,mercado:e.campana.mercado,fisica:e.campana.fisica,ausente:e.campana.ausente,
+  mascotas:e.campana.mascotas,mundo:e.campana.mundo,mercado:e.campana.mercado,fisica:e.campana.fisica,ausente:e.campana.ausente,
   tiempo:e.reloj.cultivoSeg,envios:e.campana.envios||[],balance:balanceCampana(e),sede:sedeActual(e),hitos:hitos(e),herbario:e.herbario,album:e.album,saldo:e.logistica.disponibleCLP,revision:e.revision,
   pedidos:pedidos.map(({ciclo,...resto})=>({...resto,etapa:ciclo?.cultivo.plantas[ciclo.id]?.fase??null}))}))
 }
@@ -87,6 +88,7 @@ function actuar(ctx,tipo,datos){
   if(['cobrar','pasar'].includes(datos.accion))return resolverFeria(ctx,datos)
   return operarFeria(ctx,datos)
  }
+ if(tipo==='mascotas')return tiendaAmiga(ctx,datos)
  if(tipo==='compostar')return compostar(ctx,datos)
  if(tipo==='carta')return recibirCarta(ctx,datos)
  if(tipo==='viajar')return viajar(ctx,datos)
