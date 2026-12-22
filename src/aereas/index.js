@@ -142,6 +142,7 @@ export function crearAereas(ctx){
   const k=enMano,h=hueco(s(),k)
   if(!h||!acuerdo().some(a=>a.lugar===k))return
   const g=prepararEntrega({sku:h.f.sku,i:h.i,p:s().plantas[k]})
+  g.userData.plantaEntregada=k
   objects.get('mostrador').node.add(g)
   g.position.set(.09,1.05,-.27+entregas.size*.23);g.rotation.y=-Math.PI/2;g.scale.setScalar(.78)
   g.children[1].position.y=.244
