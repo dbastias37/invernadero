@@ -243,7 +243,7 @@ function envase(g,o,f){
    marca:abono?'Casa&Jardín':'Miga de Monte',
    detalle:abono?'Fertilizante':o.tipo==='muestra'?'Selección':'Mezcla para cultivo',
    titulo:o.tipo==='muestra'?'Sustrato':o.nombre.split(' · ')[0],
-   cantidad:abono?(s.endsWith('1000g')?'1 kg':'Hierro'):o.ml/1000+' L',
+   cantidad:o.tipo==='almacigo'?'Uso ilimitado':abono?(s.endsWith('1000g')?'1 kg':'Hierro'):o.ml/1000+' L',
    tono:'#'+c.toString(16).padStart(6,'0')})
  }else{
   let r=d*.5

@@ -61,7 +61,7 @@ lista('Semillero','06',[
  ['etiqueta.planta','Marcador',.048,.113,.003,'madera'],['tutor.tomate','Tutor y amarra',.013,.54,.013,'bambú'],['tuberculo.siembra','Papa de siembra',.078,.052,.06,'piel con ojos']
 ])
 for(let [tipo,nombre,l] of [['almacigo','Almácigo',10],['base','Huerto',40],['mineral','Mineral',40],['muestra','Miga de Monte',10]]){
- alta('sustrato.'+tipo+'.'+l*1000+'ml',nombre+' · '+l+' L','Sustratos',l===40?'08':'16',l===40?[.46,.67,.21]:[.31,.44,.14],'saco laminado',{tipo,ml:l*1000,estados:['sellado','abierto','medio','vacío'],animaciones:['saco','distribuir','alisar']})
+ alta('sustrato.'+tipo+'.'+l*1000+'ml',nombre+(tipo==='almacigo'?' · Uso ilimitado':' · '+l+' L'),'Sustratos',l===40?'08':'16',l===40?[.46,.67,.21]:[.31,.44,.14],'saco laminado',{tipo,ml:l*1000,estados:['sellado','abierto','medio','vacío'],animaciones:['saco','distribuir','alisar']})
  alta('medio.'+tipo,nombre+' · suelto','Sustratos','06',[.13,.047,.13],'mezcla',{tipo})
 }
 for(let tipo of ['crecimiento','floracion','potasio','equilibrado','insecticida','acaricida','fungicida','herbicida']){

@@ -83,7 +83,7 @@ export function construirCajon(o){
 export function prepararSaco(o){
  const copia=sustituir(o)
  const saco=sacoFlexible(copia.grupo,{ancho:o.w,alto:o.h,fondo:o.d,animado:true,
-  marca:'Miga de Monte',titulo:'Sustrato',cantidad:'10 L',detalle:'Mezcla para almácigos'})
+  marca:'Miga de Monte',titulo:'Sustrato',cantidad:'Uso ilimitado',detalle:'Mezcla para almácigos'})
  return {...copia,boca:saco.boca}
 }
 export function tarjetero(repisa){

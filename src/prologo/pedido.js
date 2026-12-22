@@ -2,15 +2,15 @@ import {compatible} from '../aereas/catalogo.js'
 import {catalogo,coste,codigo} from '../vivero/catalogo.js'
 import {fichaMercado,nivelMercado} from '../ventas/fichas.js'
 
-// Precio de apertura con despacho incluido. El primer saco habilita los 10 L
-// que el motor reserva al crear la partida. Solo una recarga suma otros 10 L.
+import {insumos} from '../huerto/insumos.js'
 export const productos=[
  ['meson','Mesón plegable',169000,'Negro mate · 120 × 60 cm','Invernadero, frente al escritorio'],
  ['bandeja','Bandeja de almácigos',2490,'12 celdas · 3 × 4','Sobre el mesón negro'],
- ['tierra','Sustrato de almácigo',9990,'Miga de Monte · 10 L','Repisa del fondo, abajo a la izquierda'],
+ ['tierra','Sustrato de almácigo',9990,'Miga de Monte · Uso ilimitado','Repisa del fondo, abajo a la izquierda'],
  ['kit','Kit para cajón',125220,'Tablas, clavos y martillo','Plano del cajón · martillo en el escritorio'],
  ['cuadro','Cuadro botánico',8990,'Lámina con marco de madera','Soporte de útiles junto a la puerta de servicio'],
- ['adorno','Jarrón de sobremesa',5490,'Cerámica de taller · base de madera','Soporte de útiles junto a la puerta de servicio']
+ ['adorno','Jarrón de sobremesa',5490,'Cerámica de taller · base de madera','Soporte de útiles junto a la puerta de servicio'],
+ ...Object.entries(insumos).map(([id,f])=>[id,f.titulo,f.precio,f.detalle+' · Saco reutilizable','Rueda · Siembra'])
 ].map(([id,nombre,precio,detalle,donde])=>({id,nombre,precio,detalle,donde}))
 export const discos={id:'discos',nombre:'Discos de turba',precio:3000,detalle:'12 unidades · Solo añade agua',donde:'Repisa del fondo, arriba al centro'}
 const iniciales=productos.slice(0,2)

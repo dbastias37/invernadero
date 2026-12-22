@@ -32,9 +32,9 @@ export function crearGestos({scene,camera,ctrl}){
   anillo.position.copy(p);anillo.position.y+=.004
   anillo.scale.setScalar(radio)
  }
- function animar(accion,fin,u,origen){
+ function animar(accion,fin,u,origen,color){
   if(accion==='armar'&&u===1)ultimoGolpe=t
-  gesto={accion,fin,u,origen}
+  gesto={accion,fin,u,origen,color}
   ultimo=t
   mostrar()
  }
@@ -78,12 +78,12 @@ export function crearGestos({scene,camera,ctrl}){
    h.cuff.scale.y=brazo.length()/(h===palma?.325:.31)
 
   }
-  granos.visible=['verterTierra','plantar'].includes(accion)
+  granos.visible=['verterTierra','plantar','enmendar'].includes(accion)
   if(!granos.visible)return
   const semilla=accion==='plantar'
   const ini=origen||puntoSalida()
   granos.count=semilla?1:51
-  granos.material.color.set(semilla?0xffdb83:0x9c6843)
+  granos.material.color.set(semilla?0xffdb83:gesto.color??0x9c6843)
   for(let i=0;i<granos.count;i++){
    const x=semilla?limite((u-.12)*1.14):(i*.618+t*2.5)%1
    muestra.position.lerpVectors(ini,fin,x)

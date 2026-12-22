@@ -1,3 +1,5 @@
+import {insumos} from '../huerto/insumos.js'
+import {sacoFlexible} from '../sacos.js'
 import {conjunto} from '../aereas/modelos.js'
 import {muestraFeria} from '../feria/modelos.js'
 // El visor del banco botánico renderiza en una textura del notebook. El mundo
@@ -77,7 +79,9 @@ async function modelo(q,usoReal,prueba){
  if(q.categoria==='Aéreas')return conjunto(q,usoReal).g
  const sku=skuModelo(q),o=porSku.get(sku)
  const g=new Group(),equipo=/^(salud|foco)\./.test(q.id)&&modeloEquipo(q.id)
- if(q.clave){
+ if(Object.hasOwn(insumos,q.id)||q.id==='tierra'){
+  sacoFlexible(g,{...(insumos[q.id]||{ancho:.36,alto:.34,fondo:.18}),abertura:+!!usoReal})
+ }else if(q.clave){
   const e=porClave.get(q.clave),v=q.variante||0
   if(usoReal)plantaEnMaceta(g,e.clave,v)
   else if(e.inicial)sobre(g,{sku:e.id+'-'+v,linea:v?'seleccion':'temporada',especie:e.id},{abertura:0})

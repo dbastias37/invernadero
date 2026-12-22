@@ -3,7 +3,7 @@ import {validar,retirarVenta} from '../aereas/motor.js'
 import {componer,humedad,nombrePareja} from '../bancales/rosetas.js'
 // La lógica del vivero no depende de Three, del DOM ni del reloj del navegador.
 import {faseCosecha,limiteCosecha} from '../cosechas/motor.js'
-import {cambioSuelo} from '../cuidados/motor.js'
+import {enmendar,cambioSuelo} from '../cuidados/motor.js'
 import {trabajar,sector} from '../huerto/medio.js'
 import {catalogo,porClave,codigo,coste,venta,peso,comercial} from './catalogo.js'
 import casos from '../../prompts/casos.json' with {type:'json'}
@@ -27,7 +27,7 @@ export function adelantar(s,seg){
   const e=porClave.get(p.clave),[min,max]=humedad(p)
   const dur=e.segundos/5
   const dificultad=p.manual?1+.2*(comercial(e).dificultad-1):1
-  const secado=(max-min)*.55*dificultad/(p.manual?Math.max(celda(p.lugar)?900:3000,dur*3):dur*2.9)
+  const secado=(p.cuidados?.vermiculita?.8:1)*(max-min)*.55*dificultad/(p.manual?Math.max(celda(p.lugar)?900:3000,dur*3):dur*2.9)
   const extra=Math.max(0,p.agua-max),demora=Math.min(seg,extra*.75)
   p.agua=Math.max(0,p.agua-demora/.75)
   const activos=Math.max(0,Math.min(seg-demora,(p.agua-min)/secado))
@@ -82,7 +82,8 @@ export function operar(original,orden,lugares){
  if(errorAereo)return rechazar(errorAereo)
  let gesto
  if(orden.manual){
-  gesto=trabajar(s,orden,lugares,tipo==='plantar'?e:p?.acompanante&&tipo==='verterAgua'?{...f,humedad:humedad(p)}:f)
+  if(tipo==='enmendar'&&!lugares.includes(lugar))return rechazar('Revisa el destino.')
+  gesto=tipo==='enmendar'?enmendar(s,orden):trabajar(s,orden,lugares,tipo==='plantar'?e:p?.acompanante&&tipo==='verterAgua'?{...f,humedad:humedad(p)}:f)
   if(gesto.error)return rechazar(gesto.error)
   if(gesto.mensaje){
    if(p?.acompanante)p.acompanante.agua=p.agua
