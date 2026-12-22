@@ -1,3 +1,6 @@
+import {crearDibujo} from './dibujo.js'
+import {libre,requisito} from './esmalte.js'
+import {nivelMercado} from '../ventas/fichas.js'
 import {T} from '../art.js'
 import {opciones} from './estilos.js'
 
@@ -24,10 +27,28 @@ export function crearSelector(ctx){
  document.body.append(css,panel,velo)
  const [atras,adelante,cancelar,aceptar]=panel.querySelectorAll('button')
  let tipo=null,indice=0,z=0,vista=false,ocupado=false,turno=0
+ const niveles=document.createElement('nav')
+ niveles.id='niveles';panel.insertBefore(niveles,cancelar)
+ const dibujo=crearDibujo(panel,trazos=>{
+  estilos.aplicar('vidrio',libre,trazos)
+  aceptar.disabled=!trazos.length
+ })
+ const grupos=[0,10,18,26,34,42,libre]
+ let nivel=1,restaurar
+ grupos.forEach((i,j)=>{
+  const b=document.createElement('button')
+  b.textContent=i===libre?'Dibujar':'N'+(j+1)
+  b.onclick=()=>elegir(i-indice)
+  niveles.append(b)
+ })
  function encuadrar(){
   camara.aspect=ctx.camera.aspect
   const a=camara.aspect
-  if(tipo==='toldo'){
+  if(tipo==='vidrio'){
+   const d=Math.max(3.85,4.25/a)
+   camara.position.set(-d,1.31,z)
+   camara.lookAt(0,1.31-d*.135,z)
+  }else if(tipo==='toldo'){
    // Dejar el tercio inferior para las opciones sin cortar el alero ni el umbral.
    const d=Math.max(9.65, .92+14.3/a)
    camara.position.set(-d,2.12,4.8)
@@ -43,8 +64,17 @@ export function crearSelector(ctx){
  function elegir(paso){
   const lista=opciones[tipo]
   indice=(indice+paso+lista.length)%lista.length
-  estilos.aplicar(tipo,indice)
+  const vidrio=tipo==='vidrio',manual=vidrio&&indice===libre
+  panel.toggleAttribute('data-vidrio',vidrio)
+  niveles.hidden=!vidrio
+  aceptar.disabled=vidrio&&requisito(indice)>nivel
+  dibujo.mostrar(manual)
+  if(!manual)estilos.aplicar(tipo,indice)
+  if(vidrio)for(const [j,b] of [...niveles.children].entries()){
+   b.setAttribute('aria-pressed',String(j===(manual?6:requisito(indice)-1)))
+  }
   panel.querySelector('small').textContent=(tipo==='toldo'?'Toldos':'Ambos faros')+'   ·   '+(indice+1)+' / '+lista.length
+  if(vidrio)panel.querySelector('small').textContent=manual?'Ambas vitrinas':(indice+1)+' / 50 · '+(aceptar.disabled?'Se abre en nivel '+requisito(indice):'Disponible · Nivel '+nivel)
   panel.querySelector('strong').textContent=lista[indice]
   if(paso)ctx.sonido('hoja')
   ctx.renderer.shadowMap.needsUpdate=true
@@ -60,11 +90,16 @@ export function crearSelector(ctx){
   await negro(1)
   if(turno!==sesion)return
   vista=entrada;panel.hidden=!entrada;ctx.barrio.mostrar(!entrada)
+  if(tipo==='vidrio'){
+   if(entrada)restaurar=ctx.obras.previsualizarVidrio()
+   else {restaurar?.();restaurar=null}
+  }
   if(entrada)elegir(0)
   else if(guardar){
    ctx.datos.obras.fachada[tipo]=indice
+   if(tipo==='vidrio'&&indice===libre)ctx.datos.obras.fachada.trazos=dibujo.trazos
    ctx.guardar();ctx.sonido('elegir')
-  }else estilos.aplicar(tipo,ctx.datos.obras.fachada[tipo])
+  }else estilos.aplicar(tipo,ctx.datos.obras.fachada[tipo],ctx.datos.obras.fachada.trazos)
   // Esperar al primer fotograma en el nuevo encuadre antes de revelar la escena.
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
   if(turno!==sesion)return
@@ -76,6 +111,8 @@ export function crearSelector(ctx){
  function abrir(k,lado){
   if(tipo)return
   tipo=k;z=lado
+  nivel=nivelMercado(ctx.juego.leer())
+  dibujo.iniciar(ctx.datos.obras.fachada.trazos)
   const anterior=ctx.datos.obras.fachada[k]
   indice=Number.isInteger(anterior)&&opciones[k][anterior]?anterior:0
   ctx.modal(true);fundir(true)
@@ -83,12 +120,13 @@ export function crearSelector(ctx){
  function foco(){
   if(ctx.util||ctx.ctrl.moving||ctx.enModal||ctx.camera.position.x>=0)return
   let cerca
-  for(const k of ['faros','toldo']){
+  for(const k of ['faros','toldo','vidrio']){
    const h=ctx.ray.intersectObject(estilos.actual[k],true)[0]
    if(h&&(!cerca||h.distance<cerca.distance))cerca={...h,k}
   }
   if(!cerca)return
   const k=cerca.k
+  if(k==='vidrio')return {id:k,prioridad:28,texto:'E · Diseñar vitrinas',usar:()=>abrir(k,cerca.object.position.z)}
   return {id:k,prioridad:93,texto:k==='toldo'?'E · Cambiar toldo':'E · Cambiar ambos faros',
    usar:()=>abrir(k,cerca.point.z<4.8?3.68:5.92)}
  }
@@ -96,6 +134,7 @@ export function crearSelector(ctx){
   if(ocupado||!vista)return
   if(k==='ArrowLeft'||k==='KeyA')elegir(-1)
   if(k==='ArrowRight'||k==='KeyD')elegir(1)
+  if(aceptar.disabled&&(k==='Enter'||k==='KeyE'))return
   if(['Escape','KeyQ','Enter','KeyE'].includes(k))fundir(false,k==='Enter'||k==='KeyE')
  }
  window.addEventListener('keydown',e=>{
@@ -112,6 +151,7 @@ export function crearSelector(ctx){
    estilos.cargar(d.fachada,ctx.juego.leer().sede)
   },
   salir(){
+   restaurar?.();restaurar=null
    ctx.barrio.mostrar(true);turno++;panel.hidden=true;tipo=null;vista=ocupado=false;velo.style.opacity=0
   }}
 }

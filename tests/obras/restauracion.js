@@ -117,6 +117,41 @@ try{
   await p.waitForFunction(()=>!lab.mundo.enModal)
   assert.equal(await p.evaluate(k=>lab.juego.leer().mundo.obras.fachada[k],id),1,id)
  }
+ // El vidrio comparte el selector con los faros, pero respeta el cartel y los útiles.
+ async function vidrio(z){
+  assert.equal(await p.evaluate(z=>{
+   window.mirarPrueba(-2.15,z,0,1.13,z)
+   const f=lab.mundo.selector.foco();lab.mundo.tecla('KeyE',{repeat:false});return f?.id
+  },z),'vidrio')
+  await p.waitForSelector('#acabados:not([inert])',{state:'visible',timeout:5000})
+ }
+ await vidrio(1.94)
+ await p.click('#niveles button:nth-child(2)')
+ await p.keyboard.press('Enter')
+ assert.ok(await p.isDisabled('#acabados [data-ok]'))
+ await p.click('#niveles button:last-child')
+ const lienzo=p.locator('#simetria canvas')
+ const r=await lienzo.boundingBox()
+ await p.mouse.move(r.x+10,r.y+10)
+ await p.mouse.down()
+ await p.mouse.move(r.x+r.width*.25,r.y+r.height*.35,{steps:12})
+ await p.mouse.up()
+ assert.ok(await lienzo.evaluate(c=>{
+  const b=c.getContext('2d')
+  return [0,600].every(x=>[0,300].every(y=>b.getImageData(x,y,600,300).data.some(a=>a)))
+ }))
+ await p.keyboard.press('Enter')
+ await p.waitForFunction(()=>!lab.mundo.enModal)
+ const guardado=()=>p.evaluate(()=>lab.juego.leer().mundo.obras.fachada)
+ const inicial=await guardado()
+ assert.equal(inicial.vidrio,50)
+ assert.equal(inicial.trazos.length,1)
+ await vidrio(7.66)
+ await p.click('#simetria footer button:nth-child(3)')
+ assert.ok(await p.isDisabled('#acabados [data-ok]'))
+ await p.keyboard.press('Escape')
+ await p.waitForFunction(()=>!lab.mundo.enModal)
+ assert.deepEqual(await guardado(),inicial)
  const previas=await p.evaluate(()=>{
   const {mundo:m,ctrl,juego:j}=lab
   m.salir()

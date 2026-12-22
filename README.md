@@ -12,6 +12,8 @@ Necesitas Windows 10 u 11 de 64 bits y Edge o Chrome con WebGL 2. Puedes descarg
 
 ![Fachada de la florería desde la vereda](capturas/floreria.jpg)
 
+**Vitrinas** · Desde la vereda, mira un vidrio lateral con las manos libres y pulsa **E**. Usa las flechas para probar diseños en ambas vitrinas. Empiezas con diez y desbloqueas ocho por nivel hasta llegar a cincuenta. En **Dibujar**, cada trazo se refleja en las cuatro esquinas. Pulsa **E** para guardar o **Esc** para cancelar.
+
 ## Jugar en el navegador
 
 Descarga [Invernadero.html](jugar/Invernadero.html) con **Download raw file** y ábrelo con doble clic en Chrome o Edge de escritorio con WebGL 2. Incluye la escena, las plantas, el sonido y el código. Se puede jugar sin conexión. **Campañas → Nueva campaña** inicia la historia en el espacio libre que elijas. El recorrido libre sirve para practicar sin tocar la partida.

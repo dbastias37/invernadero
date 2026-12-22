@@ -3,20 +3,11 @@ import {T,pi,geom,group,box,cyl,ring,tube,ball,beam,contact,batch,glass,pane,woo
 import {pintura,tabla} from './fachada/molduras.js'
 import {shop,panes,doors} from './level.js'
 import {invernadero} from './expansion/estructura.js'
-// Filete y ramas de esmalte restauradas en los paños de la vitrina.
+// Filete de esmalte en los paños de la vitrina.
 function botanical(g,z0,z1){
  const gold=0xf7db9c
  for(let z of [z0+.145,z1-.145]){
-  const s=z>(z0+z1)/2?-1:1
   box(g,gold,-.009,1.313,z,.007,1.396,.009)
-  const a=group(g,-.014,.663,z+.056*s)
-  tube(a,gold,[[0,0,0],[0,.07,.12*s],[0,.257,.18*s],[0,.426,.25*s]],.0046)
-  for(let k=0;k<7;k++){
-   const f=k%2?1:-1,y=.091+k*.049
-   const l=ball(a,gold,0,y,(.098+k*.022+.043*f)*s,.005,.021,.058,10)
-   l.rotation.x=-f*s*(.58+.08*k)
-  }
-  for(let j=0;j<3;j++)ball(a,gold,0,.448+.012*j,(.22+j*.032)*s,.007,.016,.014)
  }
  for(let y of [.615,2.011])box(g,gold,-.009,y,(z0+z1)/2,.007,.009,z1-z0-.29)
  if(z0<2)sign(g,-.012,1.573,(z0+z1)/2,1.43,.116,-pi/2,writing('F L O R E R Í A','#fff0c3','bold Georgia'))

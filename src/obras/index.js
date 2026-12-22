@@ -495,5 +495,11 @@ export function crearObras(ctx){
  }
  const implementos=()=>Object.entries(etiquetas).filter(([id])=>!esDeco(id)||restantes(id)>0)
   .map(([id,n])=>[id,n,esDeco(id)?'lamina':id,()=>tomar(id)])
- return {implementos,iniciar,salir,foco,paso,objetivo,faltas,rueda}
+ function previsualizarVidrio(){
+  const piezas=[...tablones,...vidrios.filter(p=>!p.puerta).map(p=>p.placa)]
+  const visibles=piezas.filter(p=>p.visible)
+  for(const p of visibles)p.visible=false
+  return ()=>{for(const p of visibles)p.visible=true}
+ }
+ return {implementos,iniciar,salir,foco,paso,objetivo,faltas,rueda,previsualizarVidrio}
 }
