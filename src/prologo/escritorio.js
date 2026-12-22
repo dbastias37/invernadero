@@ -60,7 +60,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
  const fondo=paisaje(),b=pc.hoja.getContext('2d'),pagina=lienzo()
  pagina.width=pc.hoja.width;pagina.height=pc.hoja.height
  pagina.getContext('2d').scale(pagina.width/1260,pagina.height/750)
- let inicio=false,sesion=false,app='',ventana=null,objetivos=[],sobre='',moviendo=null
+ let confirmando=false,inicio=false,sesion=false,app='',ventana=null,objetivos=[],sobre='',moviendo=null
  let llena=true,left=99,top=51
  const abiertas=new Set()
  const rect=(x,y,w,h,c,r=0)=>{b.fillStyle=c;b.beginPath();b.roundRect(x,y,w,h,r);b.fill()}
@@ -88,13 +88,17 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
   if(restaurar&&restaurarWeb())return
   cambiar(k)
  }
+ function confirmar(valor){
+  confirmando=valor
+  actualizar()
+ }
  function apagar(){
   const e=ctx.juego.leer()
-  if(e.abierta||e.cliente||e.mercado?.acuerdo)return
+  if(!confirmando||e.abierta||e.cliente||e.mercado?.acuerdo)return
   ctx.dormir()
  }
  function entrar(){sesion=true;abrir('')}
- function ocultar(){inicio=false;moviendo=null;app='';sobre=''}
+ function ocultar(){confirmando=false;inicio=false;moviendo=null;app='';sobre=''}
  function pintar(sec){
   objetivos=[];ventana=null
   const e=ctx.juego.leer(),nombre=ctx.datos.perfil?.nombre||e.nombre
@@ -102,16 +106,28 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
   b.drawImage(fondo,0,0)
   if(app==='Entrar'){
    rect(0,0,1260,750,'#09313963')
+   if(confirmando){
+    rect(280,204,700,342,'#102e39fa',16)
+    texto('¿Terminar el día?',630,280,40,'white',true)
+    texto('Volverás a las 08:00. Las plantas seguirán creciendo.',630,348,23,'#d2e8de',true)
+    rect(326,419,280,68,'#ffffff24',7)
+    zona('cancelar',326,419,280,68,()=>confirmar(false))
+    texto('Esc   Cancelar',466,453,23,'white',true)
+    rect(654,419,280,68,'#e8d7ae',7)
+    zona('confirmarApagado',654,419,280,68,apagar)
+    texto('Apagar y salir',794,453,23,'#143e36',true)
+    pc.actualizar();return
+   }
    rect(550,164,160,160,'#f9f0d9e3',80)
    texto(nombre.trim().slice(0,1).toUpperCase(),630,251,87,'#174b40',true)
    texto(nombre,630,384,49,'white',true,900)
    rect(499,441,262,59,'#ffffff52',4);zona('entrar',499,441,262,59,entrar)
    texto('Iniciar sesión   →',630,472,25,'white',true)
-   texto('Enter para ingresar',630,535,19,'#e7eddf',true)
+   texto('E o Enter para ingresar',630,535,19,'#e7eddf',true)
    const bloqueo=e.cliente||e.mercado?.acuerdo?'Termina de atender al cliente':e.abierta?'Cierra la tienda para terminar el día':''
    rect(423,597,414,61,bloqueo?'#132e39ac':'#174b40',7)
-   if(!bloqueo)zona('apagar',423,597,414,61,apagar)
-   texto(bloqueo||'E    Apagar y terminar el día',630,628,23,'white',true)
+   if(!bloqueo)zona('apagar',423,597,414,61,()=>confirmar(true))
+   texto(bloqueo||'Apagar y terminar el día',630,628,23,'white',true)
    texto('Regreso a las 08:00',630,687,19,'#e7eddf',true)
    texto(hora,49,604,75);texto(e.nombre+'   ·   Día '+e.dia,52,670,29)
    zona('salir',1045,646,173,51,cerrar);texto('Esc   Salir',1131,672,22,'white',true)
@@ -207,7 +223,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
   }else if(clic&&inicio){inicio=false;actualizar();return true}
   return !!z||!contenido
  }
- return {apagar,pagina,pintar,punto,puntero,abrir,entrar,ocultar,
+ return {get confirmando(){return confirmando},cancelar:()=>confirmar(false),pagina,pintar,punto,puntero,abrir,entrar,ocultar,
   reposo(){ocultar();app=sesion?'':'Entrar';pintar()},
   iniciar(){ocultar();abiertas.clear();app=sesion?'':'Entrar'},
   reiniciar(){sesion=false;ocultar()},
