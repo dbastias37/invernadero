@@ -326,7 +326,7 @@ export function crearFotones(ctx){
  const implementos=()=>Object.entries(nombres).filter(([k])=>disponibles(k)>0)
   .map(([k,n])=>[uso+k,n,k==='fotometro'?'sonda':'foco',()=>elegir(k).usar(),
    ''])
- return {implementos,iniciar,salir,paso,foco,objetivo,rueda,get vista(){return ventana.vista},
+ return {implementos,iniciar,salir,paso,foco,objetivo,rueda,fuentes,get vista(){return ventana.vista},
   aislar(){
    const seleccion=ventana.detalle
    if(!seleccion)return

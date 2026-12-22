@@ -156,7 +156,12 @@ export function huerto(lugares){
   acelerarSeleccion(g)
   o.node.add(g)
   g.updateWorldMatrix(true,true)
-  vistos.set(k,{g,detalle,identidad,firma,impulso:p.impulso,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
+  // La proyección comparte los límites ya medidos al dimensionar la planta.
+  const radio=limites.isEmpty()?0:Math.max(Math.abs(limites.min.x),Math.abs(limites.max.x),Math.abs(limites.min.z),Math.abs(limites.max.z))*escala
+  const minimo=cae?Math.min(0,limites.min.y):0
+  const copa={ancho:Math.max(.038,2.32*(q?Math.max(r*.49+radio,1.52*r):radio)),
+   alto:Math.max(.018,altoPareja-minimo,limites.max.y*escala-minimo),minimo}
+  vistos.set(k,{g,copa,detalle,identidad,firma,impulso:p.impulso,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
  }
  function alturas(){
   for(const {o}of lugares.espacios.values())o.alturaCultivo=0

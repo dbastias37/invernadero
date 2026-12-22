@@ -1,3 +1,5 @@
+import {circuitosTecho} from './fotones/filas.js'
+import {sombrasCultivo} from './fotones/sombraCopa.js'
 import {crearOclusion} from './oclusion.js'
 import {enSala} from './obras/recinto.js'
 import {medidor} from './amiga/medicion.js'
@@ -350,9 +352,11 @@ function start(){
  })
  let capturado=false
  const oclusion=crearOclusion(mundo.ctx)
+ const sombrearCultivos=sombrasCultivo(vivero.mundo.vistos,mundo.fotones.fuentes,circuitosTecho(building.lamps))
  const sombras=controlSombras(renderer.shadowMap)
  let instante=0
- function dibujarEscena(cam,modo,hora){
+ function dibujarEscena(cam,modo,hora,delta){
+  sombrearCultivos(cam,hora,delta,clock.clima)
   oclusion()
   jardin.portada(modo==='portada')
   vivero.mundo.detalle(cam);vitrina.detalle(cam)
@@ -378,7 +382,7 @@ function start(){
   light(clock.hour,camera,frente)
   const modal=mundo.prologo.modal
   const reponer=mundo.fotones.aislar()
-  try{dibujarEscena(mundo.fotones.vista||camera,modal==='pc'?'notebook':modal||'recorrido',clock.hour)}
+  try{dibujarEscena(mundo.fotones.vista||camera,modal==='pc'?'notebook':modal||'recorrido',clock.hour,delta)}
   finally{reponer?.()}
   if(mundo.activo)mundo.camara.revelar()
   if(ctrl.inHand&&!mundo.enModal){
@@ -396,7 +400,7 @@ function start(){
   const visita=!menu.previa&&estado?.abierta
   barrio.paso(delta,{abierta:visita,cliente:visita?estado.cliente:null,portada:true})
   lluvia.paso(null,0,true);jardin.paso(delta,18.85,null,prefs.quieto)
-  light(18.85,exterior);dibujarEscena(exterior,'portada',18.85)
+  light(18.85,exterior);dibujarEscena(exterior,'portada',18.85,delta)
  }
  let ultimoPaso=0,ultimaPuerta=false
  function frame(now){
