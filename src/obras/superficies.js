@@ -1,3 +1,5 @@
+import {rodillo} from './rodillo.js'
+import {tapiz} from './tapiz.js'
 import {T,group,pi,texture,standard,geom,box,wood,ball,iron,batch,contact} from '../art.js'
 import {cobertura} from './cobertura.js'
 import {colores} from './modelos.js'
@@ -59,7 +61,8 @@ function muro(b,w,h,r){
 function pigmento(tinte,acabado){
  return (b,w,h,r)=>{
   b.fillStyle=colores[tinte][1];b.fillRect(0,0,w,h)
-  if(acabado===2){
+  if(acabado>=4)tapiz(b,w,h,colores[tinte][1],acabado,r)
+  else if(acabado===2){
    b.fillStyle='#ffeed13d'
    for(let x=0;x<w;x+=38)b.fillRect(x,0,16,h)
   }else if(acabado===3){
@@ -82,7 +85,7 @@ function pigmento(tinte,acabado){
 // Cada máscara se dibuja sobre su plano. Paredes, vidrios y piso usan el
 // mismo camino en metros pero conservan estados, pinceles y texturas propios.
 function panel(g,tipo,id,ancho,alto,x,y,z,angulo,area){
- const m=cobertura(ancho,alto,area,32,tipo==='suelo'?90:tipo==='pared'?96:98)
+ const m=cobertura(ancho,alto,area,32,tipo==='suelo'?90:tipo==='pared'?96:98,tipo==='pared')
  const k=tipo==='suelo'?6:4,w=m.nx*k,h=m.ny*k
  const crudo=lienzo(w,h,({suelo:tierra,vidrio:polvo,pared:muro})[tipo],654+Math.round(100*x+37*z))
  const mapa=texture(w,h,b=>b.drawImage(crudo,0,0))
@@ -102,13 +105,21 @@ function panel(g,tipo,id,ancho,alto,x,y,z,angulo,area){
   reves.raycast=()=>{}
   placa.renderOrder=2;reves.renderOrder=1
  }
- let fondo=crudo,base=null,seco=.8,humedo=0
+ let aplicar=null,fondo=crudo,base=null,seco=.8,humedo=0
  function estilo(tinte,acabado,previa){
+  aplicar=null;humedo=0
   fondo=previa?lienzo(w,h,pigmento(...previa)):crudo
   base=lienzo(w,h,pigmento(tinte,acabado))
   seco=acabado===1?.36:.82;mat.roughness=seco
  }
- function refrescar(){
+ function refrescar(a,p,rx,ry){
+  if(base&&!m.lista()){
+   aplicar??=rodillo(b,m,k,fondo,base)
+   aplicar(a,p,rx,ry,w/ancho,h/alto)
+   mapa.needsUpdate=true
+   return
+  }
+  aplicar=null
   placa.visible=tipo==='pared'||!m.lista()
   if(!placa.visible)return
   b.clearRect(0,0,w,h)
@@ -134,10 +145,10 @@ function panel(g,tipo,id,ancho,alto,x,y,z,angulo,area){
   mat.roughness=seco-(seco-.17)*humedo/4
  }
  function pasar(a,p,rx,ry){
-  const n=m.pasar(a,p,rx,ry)
-  if(n>0){
+  const revision=m.revision,n=m.pasar(a,p,rx,ry)
+  if(n>0||revision!==m.revision){
    if(tipo==='pared')humedo=4
-   refrescar()
+   refrescar(a,p,rx,ry)
   }
   return n
  }
@@ -177,7 +188,7 @@ export function superficies(g,building){
  }
  const paredes=[1,-1].map((s,i)=>{
   const p=panel(g,'pared','pared'+i,8.184,1.855,4.2,1.961,s===1?.018:9.582,s===1?0:pi,
-   (x,y)=>s===1||x>1.93||y>.63)
+   (x,y)=>s===1||x<.35||x>1.64||y<.68)
   p.signo=s
   return p
  })

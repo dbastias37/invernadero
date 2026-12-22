@@ -21,7 +21,7 @@ const juego=crearCampana({almacen:null}),lugares=ubicaciones(objects)
 const mundo=huerto(lugares),vivero={lugares,mundo}
 const ray=new T.Raycaster(),v=(...p)=>new T.Vector3(...p)
 const ctx={scene,camera,ctrl,objects,vivero,juego,ray,hit:ctrl.pick,
- datos:{compras:{kit:1}},avisar:console.log,sonido:()=>{},util:null,
+ datos:{huerto:{},compras:{kit:1}},avisar:console.log,sonido:()=>{},util:null,
  equipar(u,m){ctx.util=u;ctx.modelo=m},
  viveroAccion:orden=>juego.accion('vivero',{orden,lugares:[...lugares.espacios.keys()]})}
 juego.accion('nueva',{nombre:'Huerto',fuente:'jardin',fisica:true})
@@ -75,6 +75,13 @@ function hacer(accion,duracion=1.25){
  }
  f.soltar();frame()
 }
+function apuntarSobre(pos,clave){
+ const repisa=objects.get('repisa-fondo').node
+ const envase=repisa.getObjectByName('Semillero · dos niveles').children.find(o=>o.visible&&o.userData.clave===clave)
+ const centro=repisa.worldToLocal(envase.localToWorld(v(0,.065,0)))
+ apuntar(pos,'repisa-fondo',centro.toArray())
+ sobre()
+}
 function sobre(){
  const f=frame()
  if(!f?.usar)throw Error('No aparece el sobre · '+JSON.stringify([f?.id,f?.texto,ctrl.pick().o?.id]))
@@ -85,7 +92,7 @@ function tomar(id){
  if(id)ctrl.begin(objects.get(id))
  frame()
 }
-window.t={ctrl,ctx,sistema,taller,apuntar,hacer,tomar,sobre,frame,
+window.t={ctrl,ctx,sistema,taller,apuntar,apuntarSobre,hacer,tomar,sobre,frame,
  esperar:segundos=>ctx.viveroAccion({tipo:'tiempo',segundos}),leer:()=>juego.leer().vivero}
 `
 const {outputFiles}=await build({stdin:{contents:fuente,resolveDir:process.cwd()},bundle:true,write:false,minify:true,target:'es2021'})
@@ -111,7 +118,7 @@ try{
   }
   barrido('celda-6',10)
   barrido('vivero-3',-21)
-  apuntar(repisa,'repisa-fondo',[-.5775,.862,.153]);sobre()
+  window.t.apuntarSobre(repisa,'F001-0')
   apuntar(mesa,'celda-6');hacer('plantar')
   tomar('spray')
   apuntar(mesa,'celda-6');hacer('verterAgua',2)
@@ -241,7 +248,7 @@ try{
   tomar('spray')
   apuntar(mesa,'celda-6');hacer('verterAgua',2)
   tomar()
-  apuntar(repisa,'repisa-fondo',[-.5775,.862,.153]);sobre()
+  window.t.apuntarSobre(repisa,'F001-0')
   apuntar(mesa,'celda-6');hacer('plantar')
   return leer()
  })

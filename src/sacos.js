@@ -17,7 +17,7 @@ function impresion({marca,titulo,detalle,tono,cantidad}){
  }
  const texto=(s,y,t,color,fuente='bold Georgia',max=490)=>{
   c.fillStyle=color;c.textAlign='center'
-  c.font=fuente.replace(' ',' '+t+'px ');c.fillText(s,320,y,max)
+  c.font=fuente.replace(' ',' '+t+'px ')+(fuente.includes('Georgia')?', serif':', sans-serif');c.fillText(s,320,y,max)
  }
  banda(0,640,'#e0b577')
  banda(15,42,tono);banda(61,5,tono)
@@ -34,10 +34,22 @@ function impresion({marca,titulo,detalle,tono,cantidad}){
  oval(292,157,36,17,.66,hojaColor);oval(346,142,37,19,-.71,tinta)
  c.strokeStyle=tinta;c.lineWidth=5;c.beginPath()
  c.moveTo(320,192);c.quadraticCurveTo(320,163,345,143);c.stroke()
- texto(marca,252,56,tinta,'italic Georgia',450)
+ // Trama de yute y nervaduras de la ilustración central.
+ c.fillStyle='#ffefc2a0'
+ for(let i=0;i<640;i+=5){
+  c.fillRect(i,0,.5,640);c.fillRect(0,i,640,.5)
+ }
+ c.strokeStyle=crema;c.lineWidth=2
+ c.beginPath();c.moveTo(267,138);c.lineTo(311,170);c.moveTo(327,159);c.lineTo(370,122);c.stroke()
+ texto(marca,249,53,tinta,'italic Georgia',430)
  texto(detalle.toUpperCase(),309,27,tinta,'bold Arial',436)
  texto(titulo.toUpperCase(),426,64,crema,'bold Arial',448)
- texto(cantidad,501,29,tinta,'bold Arial')
+ banda(468,74,tono)
+ c.beginPath();c.roundRect(164,454,312,64,32);c.fillStyle=crema;c.fill()
+ texto(cantidad.toUpperCase(),495,24,tinta,'bold Arial',268)
+ for(let i=0;i<640;i+=18){
+  c.fillStyle=crema;c.fillRect(i,580,11,3)
+ }
  // Fibras y costuras a ambas caras, con distribución determinista.
  for(let j=0;j<5400;j++){
   c.fillStyle=j%3?'#633b1815':'#fffbe22a'
@@ -60,7 +72,7 @@ function superficie(padre,nombre,pos,uv,indices,opciones){
 // Cada panel tiene una base redondeada, dos fuelles marcados, una parte
 // abombada por el peso y una costura estrecha que se separa en dos labios.
 export function sacoFlexible(padre,{ancho,alto,fondo,nivel=1,abertura=0,animado=false,
-  marca='Casa&Jardín',titulo='Sustrato',detalle='Mezcla para huerto',cantidad='5 L',tono='#21614e',lod=0}){
+  marca='Miga de Monte',titulo='Sustrato',detalle='Mezcla para almácigos',cantidad='Uso ilimitado',granos,tono='#21614e',lod=0}){
  const lleno=T.MathUtils.clamp(nivel,0,1)
  const w=ancho*.5,d=fondo*.5*(.39+.61*lleno),h=alto*(.52+.48*lleno)
  const cols=lod>1?20:40
@@ -71,7 +83,8 @@ export function sacoFlexible(padre,{ancho,alto,fondo,nivel=1,abertura=0,animado=
   const anchoPerfil=Math.min(1,estrecho-.027*cuello*u+.012*sin(11*t+x*3)*sin(PI*t))
   const onda=sin(x*6.1+1.3)+.45*cos(x*14)
   const arruga=exp(-((ax-.76)**2)/.014)*cos(t*10+x*3)
-  const pliegue=sin(27*t+ax*7+lado)*(.025+.048*ax**3)*sin(PI*t)
+  const tension=exp(-((t-.13-.18*(1-ax))**2)/.006)+exp(-((t-.82+.17*(1-ax))**2)/.008)
+  const pliegue=sin(27*t+ax*7+lado)*(.012+.06*ax**3)*sin(PI*t)+.066*ax*tension*sin(46*t+ax*11)
   const fuelle=.097*exp(-((ax-.89)**2)/.004)*sin(PI*t)
   const panza=.886+.099*sin(PI*t)-.255*(1-pie)+.04*arruga+pliegue-fuelle
   const radio=pow(Math.max(0,1-ax**3.3),1/3.3)
@@ -123,7 +136,7 @@ export function sacoFlexible(padre,{ancho,alto,fondo,nivel=1,abertura=0,animado=
  const base=[],suelo=[],piso=[],tierra=[],colores=[],uvBase=[],uvSuelo=[]
  const nivelTierra=.71*lleno
  const rings=lod>1?6:22
- const tonos=[0xb08353,0x6d432a,0x553020].map(v=>new T.Color(v))
+ const tonos=(granos||[0xb08353,0x6d432a,0x553020]).map(v=>new T.Color(v))
  for(let i=0;i<=cols;i++){
   const x=X(i)
   base.push(...punto(x,0,-1,0),...punto(x,0,1,0))
@@ -146,6 +159,25 @@ export function sacoFlexible(padre,{ancho,alto,fondo,nivel=1,abertura=0,animado=
  if(suelo.length){
   const terreno=superficie(padre,'Mezcla',suelo,uvSuelo,tierra,{vertexColors:true,flatShading:true})
   terreno.geometry.setAttribute('color',new T.Float32BufferAttribute(colores,3))
+ }
+ // Una sola malla instanciada para el relieve del material en la boca.
+ if(granos&&suelo.length&&lod<2){
+  const fibra=titulo==='Fibra de coco',perla=titulo==='Urea'
+  const piezas=new T.InstancedMesh(perla?new T.IcosahedronGeometry(1,0):new T.BoxGeometry(2,2,2),
+   new T.MeshStandardMaterial({roughness:perla?.53:.89}),144)
+  const pose=new T.Object3D()
+  for(let i=0;i<piezas.count;i++){
+   const fila=6+(i*17)%(cols-11),col=3+(i*11+Math.floor(i/13))%(rings-5)
+   pose.position.fromArray(suelo,3*(fila*(rings+1)+col))
+   pose.position.y+=.0008
+   pose.rotation.set(.3*sin(i),i*2.4,.24*cos(i))
+   if(fibra)pose.scale.set(.011,.0009,.0012)
+   else if(perla)pose.scale.setScalar(.0029)
+   else pose.scale.set(.004,.0017,.003)
+   pose.updateMatrix()
+   piezas.setMatrixAt(i,pose.matrix);piezas.setColorAt(i,tonos[i%3])
+  }
+  piezas.name=titulo;padre.add(piezas)
  }
  // Los puntos de agarre se resuelven sobre las mismas curvas de la costura.
  return {boca,borde:(x,lado)=>new T.Vector3(...punto(x,1,lado,previo))}

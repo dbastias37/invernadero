@@ -36,14 +36,14 @@ export function tienda(ctx,pc,acciones){
  const productosActivos=()=>!['Mascotas','Cesta','Entregas','Cata','Archivo','Locales','Correo'].includes(seccion)
  const lineas=()=>seccion==='Cesta'?6:5
  const seleccion=()=>lista[elegido]
- const unico=q=>q.categoria==='Aéreas'||q.id.startsWith('cosechera.')?false:q.extra||q.maximo===1||(!q.clave&&!['tierra','discos'].includes(q.id))
+ const unico=q=>q.categoria==='Aéreas'||q.id.startsWith('cosechera.')?false:q.extra||q.maximo===1||(!q.clave&&!['discos'].includes(q.id))
  const enViaje=q=>pendiente(ctx.juego.leer(),q.id)
  const falta=q=>!q?'':q.bloqueada?(q.razon||'Disponible en el nivel '+q.nivel):unico(q)&&enViaje(q)?'Pedido en camino':!q.extra&&!disponible(q,c())?'Ya recibido':''
  const maximo=q=>unico(q)?1:Math.min(q.maximo||8,Math.max(1,8-carro.length))
  const misPlantas=()=>Object.values(ctx.juego.leer().vivero.plantas).filter(p=>p.edad>=2&&!p.muerta)
  const tabs=['Insumos','Semillas','Maceteros','Aéreas','Cuidados','Iluminación','Cosecha','Obras','Equipos','Bodega','Entregas']
  const fichas=()=>productos.concat(discos).map(p=>{
-  const q={...p,categoria:['cuadro','adorno'].includes(p.id)?'Equipos':'Insumos'}
+  const q={...p,...(p.id==='tierra'&&c().tierra?{bloqueada:true,razon:'Ya tienes sustrato ilimitado'}:{}),categoria:['cuadro','adorno'].includes(p.id)?'Equipos':'Insumos'}
   if(p.id==='kit'&&ctx.juego.leer().vivero.medio?.martillo)Object.assign(q,{precio:116230,detalle:'Tablas y clavos · Ya tienes martillo'})
   return q
  })

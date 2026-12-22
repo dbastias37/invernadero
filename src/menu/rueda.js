@@ -1,21 +1,15 @@
+import {grabado} from './grabados.js'
+import {raton} from './raton.js'
 import css from './rueda.css'
 import {iconosAmiga,insigniaAmiga} from '../amiga/menu.js'
 const trazos={
  ...iconosAmiga,
- tijeras:'M14 27 A6 6 0 1 1 9 25 L32 4 M26 27 A6 6 0 1 0 31 25 L8 4 M18 16 L22 16',
  colgante:'M17 6 A3 3 0 1 0 23 6 A3 3 0 1 0 17 6 M20 9L6 23H34L20 9M7 23Q20 48 33 23M20 9V37',
  estante:'M5 4v32M35 4v32M4 10h32M4 21h32M4 32h32M11 15h7v6h-7zM22 26h7v6h-7z',
  escalera:'M5 35 16 5h10l9 30M14 35 25 5M14 11h9m-11 6h9m-11 6h9m-11 6h9M26 11h2m-5 6h6m-8 6h10m-12 6h14',
  silicona:'M10 10h20v10H10zM30 12l8 3-8 3M10 15H3v8M13 20l-3 13h6l3-13m1 0 3 8M15 10v10',
- regadera:'M12 16h18v16H12zM16 16C16 1 31 2 29 16M30 18C44 10 42 31 30 27M12 29 3 15l2-2 7 9M2 16l5-5M15 22h12',
- spray:'M14 6h17v6H21v5l5 5v11Q26 36 23 36H11Q8 36 9 31l6-14v-5H10V8ZM24 13l4 5M33 7l4-2m-4 5h5M12 23h14M14 29h7',
- balde:'M8 15h24l-3 19H11ZM6 14h28M10 14c0-15 20-15 20 0M17 4h6M12 20h16',
- pala:'M8 6l7-2 4 6-2 4-4 1ZM16 14l8 11m-6-13 8 11M16 27l11-8q11 8 8 16-9 3-19-8ZM23 25l6 5',
- saco:'M14 4l6 2 7-2-3 7q13 13 7 23H9Q3 23 16 11ZM14 11h12M19 29q0-9 7-10 0 8-7 8-7-1-6-5 6 0 6 5',
- martillo:'M8 13l3-7 16 5 8 8-13-4-3 2ZM18 17l-6 17 5 2 7-20M6 12l3-8',
  'plano-azul':'M4 7h32v26H4ZM8 12h16v13H8ZM8 18.5h16M16 12v13M29 12h3m-3 4h3m-3 5h2M9 29h19m3 0h1',
  'planos-enrollados':'M7 33 3 29 19 5M7 33l17-22M19 5c4-4 11 2 6 6-4 3-10-3-6-6Zm-4 30-4-5 16-19m-12 24 20-17M27 11c4-5 13 3 8 7s-12-2-8-7ZM10 19l6 5m2-3 5 6',
- escoba:'M28 3 18 22m3-2-9-4-9 11 20 10 3-14ZM9 22l15 7M13 25l-4 5m10-2-2 5',
  llave:'M12 5q-10 1-6 11 2 4 8 4l14 15q7 2 7-5L20 15q2-8-4-11l-1 8-5-1ZM29 29l1 1',
  plumilla:'M4 9h32v6H4ZM14 15l4 6v14h4V21l4-6',
  rodillo:'M4 5h24v10H4ZM28 10h6v9l-15 3v4M16 26h6v10h-6Z',
@@ -29,7 +23,6 @@ const trazos={
  sonda:'M11 4h18v19H11ZM15 8h10v7H15ZM19 19h2m-4 4v13m6-13v13',
  aro:'M3 20a17 10 0 1 0 34 0 17 10 0 1 0-34 0M8 20a12 6 0 1 0 24 0 12 6 0 1 0-24 0M20 10V4',
  foco:'M15 25C0 8 23-3 30 12q2 8-5 13ZM15 30h10m-8 5h6M20 24v-9m-4 0 4 3 4-3',
- mano:'M10 23V10q2-5 5 0v11V6q3-6 5 0v15V7q3-5 5 0v14-9q3-4 5 0v15q-2 13-16 8L4 22q-1-6 6 1Z'
 }
 const mod=(n,m)=>(n%m+m)%m
 export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,actual,liberar}){
@@ -39,6 +32,7 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
  panel.insertAdjacentHTML('beforeend','<button type="button" class="atajoAmiga" hidden>'+insigniaAmiga+'<span></span><kbd>K</kbd></button><div class="detalleAmiga"></div><div class="raciones"></div>')
  document.body.append(estilo,panel)
  const el=k=>panel.querySelector('.'+k)
+ let arrastreHecho=false,giroHecho=false
  let grupos=[],categoria=0,indice=0,pulsado=-1,distancia=0,arrastro=false,espera
  const memoria=new Map(),atajo=el('atajoAmiga')
  let grupoAmiga=-1,grupoAnterior=0,refresco,recienAbierta=false
@@ -73,12 +67,12 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
  }
  function posicion(n){
   const a=n*.32
-  return 'translate('+Math.sin(a)*17.5+'em,'+(1-Math.cos(a))*12+'em) rotate('+n*9+'deg) scale('+(n===0?1.17:1-Math.abs(n)*.098)+')'
+  return 'translate('+Math.sin(a)*17.5+'em,'+(1-Math.cos(a))*8+'em) rotate('+n*9+'deg) scale('+(n===0?1.17:1-Math.abs(n)*.098)+')'
  }
  function pintar(giro=0,salto=0){
   const lista=items(),n=lista.length,nombre=grupos[categoria][0],obj=lista[indice]
   memoria.set(nombre,obj[0])
-  el('marca').textContent='↕   '+nombre+'    ·    '+(indice+1)+' / '+n
+  el('marca').textContent=nombre+'    ·    '+(indice+1)+' / '+n
   panel.classList.toggle('con-amiga',enAmiga())
   atajo.hidden=grupoAmiga<0
   clearInterval(refresco)
@@ -91,7 +85,11 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
    }
   }
   el('nombre').textContent=obj[1]
-  el('pista').innerHTML='<b>Rueda</b> cambiar   ·   <b>Clic central</b> elegir   ·   <b>Arrastra ↕</b> categoría'
+  const ayuda=prefs.ayudas&&!enAmiga()
+  const gesto=ayuda&&!arrastreHecho?'Mantén clic y desliza para cambiar de grupo':ayuda&&!giroHecho?'Gira la rueda para recorrer los útiles':'Arrastra para cambiar de grupo'
+  el('pista').innerHTML=enAmiga()
+   ?'<span><b>Clic izquierdo</b> Elegir</span><span><b>K</b> Volver</span>'
+   :raton(prefs.quieto)+'<span>'+gesto+'</span><span><b>Clic izquierdo</b> Equipar</span>'
   if(obj[4])el('pista').textContent=obj[4]
   const fila=el('piezas');fila.replaceChildren()
   for(let j=-Math.min(2,Math.floor((n-1)/2));j<=Math.min(2,Math.floor(n/2));j++){
@@ -103,7 +101,13 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
     pieza.onclick=()=>{indice=i;elegir()}
    }
    pieza.className='pieza'+(j?'':' elegida')+(a[2].startsWith('plano')?' planos':'')
-   pieza.innerHTML='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+(trazos[a[2]]||trazos.sobre)+'"/></svg>'
+   pieza.innerHTML=grabado(a[2],trazos[a[2]]||trazos.sobre)
+   if(a[2]==='sobre'&&a[5]){
+    const img=new Image()
+    img.alt=a[1]
+    img.onload=()=>pieza.replaceChildren(img)
+    a[5]().then(src=>{img.src=src}).catch(()=>{})
+   }
    pieza.style.transform=posicion(j);fila.append(pieza)
    if(!prefs.quieto&&(giro||salto))pieza.animate([
     {transform:posicion(j+giro)+' translateY('+salto*2+'em)',opacity:salto||Math.abs(j+giro)>2?.12:.9},
@@ -125,6 +129,7 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
  }
  function girar(n){
   if(panel.hidden&&!abrir())return false
+  giroHecho=true
   indice=mod(indice+n,items().length)
   pintar(n);return true
  }
@@ -171,12 +176,12 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
   capturar(e);distancia+=e.movementY
   if(Math.abs(distancia)<39)return
   const sentido=Math.sign(distancia)
-  distancia=0;arrastro=true;cambiar(sentido)
+  distancia=0;arrastro=true;arrastreHecho=true;cambiar(sentido)
  },true)
  window.addEventListener('mouseup',e=>{
   if(e.button!==pulsado)return
   capturar(e);pulsado=-1;renovar()
-  if(!recienAbierta&&!arrastro&&e.button===1)elegir()
+  if(!recienAbierta&&!arrastro&&e.button===0)elegir()
  },true)
  for(const target of [canvas,panel])target.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()})
  panel.addEventListener('wheel',e=>{

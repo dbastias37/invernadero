@@ -106,6 +106,9 @@ export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null,enCaja
   exigir(['x','z','w','d'].every(k=>b[k]===orden[k]),'PLANO','Guarda la nueva ubicación del bancal.')
   delete e.campana.mundo.trazado
  }
+ const compras=e.campana.mundo?.compras
+ if(orden.tipo==='enmendar')exigir(compras?.[orden.material],'ETAPA','Recibe el saco en el muelle.')
+ if(orden.tipo==='verterTierra')orden={...orden,ilimitado:!!compras?.tierra}
  const r=operar(s,orden,lugares)
  exigir(r.ok,'VIVERO',r.mensaje)
  const diferencia=r.s.saldo-s.saldo

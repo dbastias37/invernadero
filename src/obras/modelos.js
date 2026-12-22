@@ -7,9 +7,15 @@ import {power,barGrip} from '../grip.js'
 const oro=0xdba454,madera=wood(0xc48f62),nogal=wood(0x905436),turquesa=0x508c88
 export const colores=[
  ['Salvia','#a8c8a3'],['Damasco','#f1ac8a'],['Cielo','#90c5da'],
- ['Crema','#ffe6b2'],['Lavanda','#c6b4df'],['Musgo','#557968']
+ ['Crema','#ffe6b2'],['Lavanda','#c6b4df'],['Musgo','#557968'],
+ ['Marfil','#f6f0dc'],['Lino','#dfcdb4'],['Arena','#cba780'],['Arcilla','#bb6249'],
+ ['Canela','#914838'],['Rosa té','#e9b3b1'],['Frambuesa','#ae4862'],
+ ['Merlot','#6e3047'],['Ciruela','#644667'],['Medianoche','#263751'],
+ ['Añil','#485e98'],['Petróleo','#235865'],['Laguna','#40999b'],
+ ['Menta','#a2ddc6'],['Arrayán','#235849'],['Oliva','#838944'],
+ ['Mostaza','#d59d36'],['Miel','#efc660'],['Niebla','#a7b5b9'],['Grafito','#404348']
 ]
-export const acabados=['Mate','Satinado','Rayas','Ramas']
+export const acabados=['Mate','Satinado','Rayas','Ramas','Azahar','Espiga','Escamas','Vichy','Celosía','Margaritas','Abanicos','Terrazo']
 export const etiquetas={escoba:'Escoba',llave:'Llave',plumilla:'Plumilla',rodillo:'Rodillo',cuadro:'Cuadro',adorno:'Adorno',raices:'Raíces',drenaje:'Drenaje'}
 const útiles=['escoba','llave','plumilla','rodillo']
 const etiqueta=(g,x,y,z,w,texto)=>sign(g,x,y,z,w,.075,0,writing(texto,'#fff1c5','bold Arial'))
@@ -19,35 +25,56 @@ function pincel(g,tipo,color){
  return pieza.accion
 }
 export function bolsa(g,hojas){
- const color=hojas?0x9c8257:0x3a514c
- cyl(g,color,0,-.245,0,.162,.233,.143,9)
- cyl(g,color,0,-.089,0,.048,.091,.158,9)
- cyl(g,color,0,-.019,0,.064,.058,.043,9)
- ring(g,oro,0,-.04,0,.048,.009)
- for(let i=0;i<9;i++){
-  const x=Math.cos(i*2*pi/9),z=Math.sin(i*2*pi/9)
-  beam(g,hojas?0x8d7750:0x34504b,[.146*x,-.321,.146*z],[.161*x,-.135,.161*z],.013)
+ const color=hojas?0xaf8853:0x2e4643
+ const perfil=[[.001,-.36],[.115,-.36],[.149,-.34],[.169,-.284],[.177,-.191],[.158,-.135],[.101,-.087],[.033,-.047],[.029,-.032],[.066,.007],[.039,.008],[.018,-.03]]
+ const geo=new T.LatheGeometry(perfil.map(a=>new T.Vector2(...a)),56)
+ const pos=geo.attributes.position
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),z=pos.getZ(i),y=pos.getY(i),a=Math.atan2(x,z)
+  const pliegue=Math.sin(10*a+4*y)+.49*Math.sin(17*a-9*y)
+  const r=1+.058*Math.sin(3*a+7*y)+(.035+.124*Math.max(0,1+8*y))*pliegue
+  pos.setXYZ(i,x*r+.018*(y+.36),y+(y>0?.014*pliegue:0),z*r*.91)
  }
- for(let s of [-1,1]){
-  tube(g,oro,[[s*.042,-.043,0],[s*.075,.024,0],[s*.05,.048,0],[0,.048,0]],.008)
-  if(!hojas)box(g,0xc67943,s*.086,-.04,0,.07,.132,.046).rotation.z=-s*.54
-  else for(let i=0;i<3;i++)ball(g,i%2?0xd3a34c:0xb87a34,s*.072,-.032,i*.02,.079,.007,.018).rotation.z=s*(.34+i*.54)
+ geo.computeVertexNormals()
+ g.add(new T.Mesh(geo,standard(color,{side:T.DoubleSide,roughness:hojas?.89:.44})))
+ for(const y of [-.045,-.039,-.033])ring(g,oro,.006,y,0,.035,.004)
+ for(const s of [-1,1]){
+  tube(g,oro,[[.006,-.04,.035],[s*.043,-.021,.062],[s*.059,-.044,.055],[.006,-.04,.035],[s*.043,-.107,.105]],.003)
+  if(hojas)for(let i=0;i<3;i++)ball(g,i%2?0xac7e34:0x72803d,s*.048,.004,i*.011,.055,.004,.017).rotation.z=s*(.45+i*.47)
+  else box(g,clay,s*.028,.005,0,.043,.062,.012).rotation.z=-s*.46
  }
  return batch(g)
 }
 export function contenedor(padre){
  const g=group(padre,19.76,0,5.75)
  g.rotation.y=-pi/2
- box(g,pine,0,.435,0,.554,.738,.543,.04)
- box(g,iron,0,.796,0,.54,.021,.513,.018)
- box(g,green,0,.967,-.283,.599,.519,.058,.016).rotation.x=-.34
+ box(g,pine,0,.351,0,.518,.553,.48,.036)
+ box(g,iron,0,.622,0,.481,.018,.442)
+ const tapa=group(g,0,.796,-.27)
+ tapa.rotation.x=-1.85
+ box(tapa,green,0,.014,.27,.593,.053,.555,.024)
+ box(tapa,pine,0,-.014,.27,.502,.021,.471,.01)
  for(const s of [-1,1]){
-  cyl(g,iron,.249*s,.083,-.15,.08,.055).rotation.z=pi/2
-  box(g,oro,0,.815,.258*s,.574,.027,.025)
-  box(g,green,.277*s,.811,0,.038,.031,.558)
+  cyl(g,iron,.253*s,.084,-.15,.083,.057).rotation.z=pi/2
+  cyl(g,copper,.253*s,.084,-.15,.038,.062).rotation.z=pi/2
+  cyl(g,iron,s*.196,.791,-.274,.037,.12).rotation.z=pi/2
+  box(g,pine,0,.698,s*.242,.54,.186,.03,.008)
+  box(g,pine,s*.256,.698,0,.03,.186,.5,.008)
+  box(g,green,0,.794,s*.258,.588,.053,.065,.014)
+  box(g,green,s*.265,.794,0,.058,.053,.554,.014)
+  box(g,iron,0,.707,s*.222,.459,.167,.018)
+  box(g,iron,s*.228,.707,0,.018,.167,.456)
+  for(let i=0;i<9;i++){
+   const h=.066+.049*Math.sin(i*23+s)**2
+   box(g,i%2?0x24302e:0x323d39,(i-4)*.061,.829-h/2,s*.258,.064,h,.069,.012)
+   box(g,iron,s*.268,.787,(i-4)*.061,.067,.083,.064,.012)
+  }
  }
- sign(g,0,.576,.276,.482,.119,0,writing('RESIDUOS','#fbe6ae','bold Arial'))
- for(let i=0;i<4;i++)box(g,green,(i-1.5)*.116,.297,.268,.033,.27,.028,.009)
+ box(g,green,0,.523,.247,.473,.143,.027,.012)
+ sign(g,0,.523,.263,.425,.098,0,writing('RESIDUOS','#fbe6ae','bold Arial'))
+ for(let i=0;i<5;i++)box(g,green,(i-2)*.093,.278,.244,.026,.262,.022,.009)
+ box(g,iron,0,.072,.267,.212,.032,.094,.009)
+ for(let i=-3;i<=3;i++)box(g,0x606662,i*.026,.09,.275,.009,.005,.058)
  contact(g,0,0,0,.78,.79)
  return batch(g)
 }
@@ -173,7 +200,7 @@ export function decoracion(tipo){
 }
 // El frente local +Z del soporte mira hacia la sala.
 export function equipo(padre){
- const g=group(padre,7.3,0,9.427)
+ const g=group(padre,7.3,0,12.76)
  g.rotation.y=pi
  const objetos={}
  const colocar=(id,n,x,y,z,w,h)=>{
@@ -201,13 +228,19 @@ export function equipo(padre){
   box(bastidor,copper,x,1.07,.11,.055,.059,.147,.008)
  }
  box(bastidor,madera,.164,.277,.178,1.41,.043,.332,.007)
- for(let i=0;i<6;i++){
-  const t=new T.Group(),x=-.414+i*.229,color=colores[i][1]
-  cyl(t,ivory,0,0,0,.096,.219)
-  cyl(t,color,0,.004,0,.099,.17)
-  cyl(t,color,0,.11,0,.098,.012)
-  for(const y of [-.11,.114])ring(t,iron,0,y,0,.097,.006)
-  colocar('tinte'+i,batch(t),x,.412,.218,.226,.278)
+ box(bastidor,nogal,.164,.435,.206,1.41,.018,.257,.004)
+ // Dos hileras de muestras, ordenadas por familia sin cambiar los índices guardados.
+ const orden=[7,19,18,5,20,21,23,22,1,9,10,12,13,6,0,8,3,11,4,14,16,15,2,17,24,25]
+ for(const [j,i] of orden.entries()){
+  const t=new T.Group(),x=-.466+j%13*.105,color=colores[i][1]
+  cyl(t,ivory,0,0,0,.046,.115)
+  cyl(t,color,0,.002,0,.047,.096)
+  cyl(t,color,0,.059,0,.043,.006)
+  for(const y of [-.057,.059])ring(t,iron,0,y,0,.046,.003)
+  tube(t,iron,[[-.047,.026,0],[-.037,-.014,.041],[0,-.028,.053],[.037,-.014,.041],[.047,.026,0]],.0015)
+  box(t,ivory,0,0,.047,.032,.032,.002,.002).rotation.z=pi/4
+  box(t,color,0,0,.049,.021,.021,.002).rotation.z=pi/4
+  colocar('tinte'+i,batch(t),x,j<13?.364:.509,.272,.105,.145)
  }
  // Las piezas se guardan de pie en el estante superior del carro.
  box(bastidor,nogal,0,1.69,.062,1.838,.042,.262,.007)

@@ -1,3 +1,4 @@
+import {jiffy} from '../huerto/jiffy.js'
 import {liquido} from '../agua/volumen.js'
 import {modelo as objetoDetallado} from './objetos/modelos.js'
 import {sacoFlexible} from '../sacos.js'
@@ -243,7 +244,7 @@ function envase(g,o,f){
    marca:abono?'Casa&Jardín':'Miga de Monte',
    detalle:abono?'Fertilizante':o.tipo==='muestra'?'Selección':'Mezcla para cultivo',
    titulo:o.tipo==='muestra'?'Sustrato':o.nombre.split(' · ')[0],
-   cantidad:abono?(s.endsWith('1000g')?'1 kg':'Hierro'):o.ml/1000+' L',
+   cantidad:o.tipo==='almacigo'?'Uso ilimitado':abono?(s.endsWith('1000g')?'1 kg':'Hierro'):o.ml/1000+' L',
    tono:'#'+c.toString(16).padStart(6,'0')})
  }else{
   let r=d*.5
@@ -295,9 +296,7 @@ function semillero(g,o,f){
   let n=s.includes('12u')?12:1,h=.008+.035*(f.humedad01??0)
   for(let j=0;j<n;j++){
    let p=n===1?g:grupo(g,(j%4-1.5)*.045,0,(Math.floor(j/4)-1)*.045)
-   cil(p,0x614027,0,h/2,0,.021,h)
-   for(let k=0;k<5;k++)aro(p,0x9a8267,0,h*(k+.5)/5,0,.021,.00064)
-   aro(p,0x443021,0,h,0,.005,.0018)
+   jiffy(p,h,f.humedad01??0,j)
   }
  }else if(s==='cepellon.50ml'){
   cil(g,0x624330,0,.0225,0,.0235,.045,.017)

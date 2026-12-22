@@ -182,10 +182,10 @@ export function trabajarCosecha(ctx,d){
   const disponible=s.medio?.mezcla||0
   const c=a.mundo?.compras||{}
   const reservado=c.discos&&!c.tierra?10000:0
-  validar(disponible+Math.max(0,s.sustrato-reservado)>=24000,'La aporca requiere 24 L. Repón mezcla en el notebook.')
+  validar(c.tierra||disponible+Math.max(0,s.sustrato-reservado)>=24000,'La aporca requiere 24 L. Repón mezcla en el notebook.')
   const usado=Math.min(24000,disponible)
   if(usado)s.medio.mezcla-=usado
-  s.sustrato-=24000-usado
+  if(!c.tierra)s.sustrato-=24000-usado
   p.baseAporca=usado
   p.aporcada=true
   return 'Aporca lista · 24 L. Protegiste los tubérculos de la luz.'

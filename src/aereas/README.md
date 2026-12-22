@@ -7,7 +7,7 @@ En **Tutorial → Macetas y poda** puedes practicar sin cambiar la campaña. Emp
 1. En el notebook, abre Rama y Clavo y elige **Aéreas**, junto a Maceteros. Elige techo o pared y recorre los modelos con la rueda. En el visor puedes girar, acercar y ver una foto con un ejemplo de cultivo.
 2. Las flechas cambian una opción por vez. Pulsa el nombre de la cuerda para cambiar de fibra sin perder el color. Ajusta trenzado, argolla, material y diámetro. La cesta mantiene la combinación de cada artículo y el proveedor vuelve a calcular su precio.
 3. Puedes pedir el conjunto, solo el colgante o macetas de recambio. Los recambios encajan en colgantes de la misma serie. **Ver plantas compatibles** filtra los sobres y esquejes que admite cada montaje.
-4. Recibe el pedido en el muelle. Abre la rueda, cambia de categoría con las flechas arriba y abajo, elige **Aéreas** y confirma con clic central o E. Mira al techo o a una pared lateral de la tienda o del invernadero. Un aro verde indica que hay espacio. En el techo puedes ajustar la altura con la rueda. Pulsa E para instalar o Q para cancelar.
+4. Recibe el pedido en el muelle. Abre la rueda, cambia de categoría con las flechas arriba y abajo, elige **Aéreas** y confirma con clic izquierdo o E. Mira al techo o a una pared lateral de la tienda o del invernadero. Un aro verde indica que hay espacio. En el techo puedes ajustar la altura con la rueda. Pulsa E para instalar o Q para cancelar.
 5. Apunta al soporte vacío con manos libres y pulsa E para encajar un recambio. Llena con el saco, nivela, planta y riega como en una maceta de mesa. Cada recipiente de un triple se cultiva por separado. Para mover el conjunto, vuelve a pulsar E con las manos libres.
 
 ## Cortar una guía

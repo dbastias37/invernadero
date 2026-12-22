@@ -1,3 +1,5 @@
+import {insumos} from '../huerto/insumos.js'
+import {sacoFlexible} from '../sacos.js'
 import {conjunto} from '../aereas/modelos.js'
 import {muestraFeria} from '../feria/modelos.js'
 // El visor del banco botánico renderiza en una textura del notebook. El mundo
@@ -7,9 +9,7 @@ import {visor,arte,uso,real} from '../estudio/visor.js'
 import {porSku,perfil} from '../estudio/manifiesto.js'
 import {limpiar,limitesVisibles} from '../estudio/malla.js'
 import {grupo,caja,cil,bola,recipiente,soldar} from '../estudio/taller.js'
-import {cargar} from '../estudio/marbetes.js'
-import {sobre} from '../estudio/imprenta.js'
-import {tejido} from '../vivero/escena.js'
+import {tejido,envase} from '../vivero/escena.js'
 import {porClave} from '../vivero/catalogo.js'
 import {porId} from '../bancales/catalogo.js'
 import {modeloEquipo} from '../expansion/modelos.js'
@@ -77,14 +77,12 @@ async function modelo(q,usoReal,prueba){
  if(q.categoria==='Aéreas')return conjunto(q,usoReal).g
  const sku=skuModelo(q),o=porSku.get(sku)
  const g=new Group(),equipo=/^(salud|foco)\./.test(q.id)&&modeloEquipo(q.id)
- if(q.clave){
+ if(Object.hasOwn(insumos,q.id)||q.id==='tierra'){
+  sacoFlexible(g,{...(insumos[q.id]||{ancho:.36,alto:.34,fondo:.18}),abertura:+!!usoReal})
+ }else if(q.clave){
   const e=porClave.get(q.clave),v=q.variante||0
   if(usoReal)plantaEnMaceta(g,e.clave,v)
-  else if(e.inicial)sobre(g,{sku:e.id+'-'+v,linea:v?'seleccion':'temporada',especie:e.id},{abertura:0})
-  else{
-   await cargar(e,v)
-   g.add(tejido(e,{modo:'sobre',pose:7,serie:v?1:0,variante:v,lod:1,semillaVisual:7481}))
-  }
+  else await envase(g,e,v)
  }else if(/^(feria|cosechera)\./.test(sku)){
   g.add(muestraFeria(sku,usoReal))
  }else if(equipo){

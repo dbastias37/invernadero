@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Troquel de 80 x 110 mm. Dos hojas impresas, fuelles laterales y solapa
 // en el margen del dorso. El dibujo sigue la curvatura real del papel.
@@ -64,8 +65,17 @@ function panel(puntos,ancho,invertir){
  geom.computeVertexNormals()
  return geom
 }
-function molde(apertura){
- const [frente,dorso]=[1,-1].map(s=>filas.flatMap(y=>columnas.map(x=>relieve(x,y,s,apertura))))
+// En la repisa se comparte una sola malla cerrada con menos muestras.
+export function troquelRepisa(){
+ const partes=molde(0,[-40,-38,-35,-30,-20,-10,0,10,20,30,35,38,40],
+  [0,2,4,5,8,13,20,35,55,75,90,97,102,105,106,108,110])
+ const geo=mergeGeometries(partes)
+ partes.forEach(p=>p.dispose())
+ return geo
+}
+function molde(apertura,columnasMolde=columnas,filasMolde=filas){
+ const n=columnasMolde.length,alto=filasMolde.length
+ const [frente,dorso]=[1,-1].map(s=>filasMolde.flatMap(y=>columnasMolde.map(x=>relieve(x,y,s,apertura))))
  const geos=[panel(frente,n,false),panel(dorso,n,true)]
  // El fuelle se repliega hacia dentro. Las cuatro uniones comparten posición
  // con la piel pero usan normales propias, para conservar aristas de papel.

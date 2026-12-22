@@ -1,3 +1,4 @@
+import {enSala} from './obras/recinto.js'
 import {locales,servicios} from './barrios/plantas.js'
 import {simulationHz} from './qx/reloj.js'
 import {doors,house,end} from './level.js'
@@ -147,7 +148,7 @@ export function fits(item,base,b,neighbors,totalHeight){
 export function makePlayer(){return {x:-3.12,z:4.8,yaw:-Math.PI/2,pitch:.074,bob:0,side:0,phase:0,gait:0}}
 export function walk(a,forward,sideways,obstacles,speed=2.46){
  let len=Math.hypot(forward,sideways),x=a.x,z=a.z
- const can=(x,z)=>x>=-4.65&&z>=-.25&&z<=9.85&&!obstacles.some(o=>touches(o,x,z))
+ const can=(x,z)=>enSala(a.x,a.z)?enSala(x,z):x>=-4.65&&z>=-.25&&z<=9.85&&!obstacles.some(o=>touches(o,x,z))
  if(len){
   const step=speed*dt/len,dx=(-Math.sin(a.yaw)*forward+Math.cos(a.yaw)*sideways)*step,dz=(-Math.cos(a.yaw)*forward-Math.sin(a.yaw)*sideways)*step
   if(can(x+dx,z))a.x+=dx

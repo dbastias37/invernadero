@@ -66,9 +66,9 @@ try{
   window.taller={usar,mirar,aplicar,obras,ctx,soltar(){previo='';window.dispatchEvent(new MouseEvent('mouseup',{button:0}))}}
  })
  if(process.env.FOTO_OBRAS){
-  for(const [nombre,pos] of [['Taller',[6.7,7.6,6.74,1.12,9.42]],['Sala',[6.19,6.95,.3,1.03,3.25]],['Escoba',[3.22,4.6,2.05,.09,3.42]]]){
+  for(const [nombre,pos] of [['Puerta',[7.25,7.27,7.3,1.25,9.46]],['Taller',[7.3,70.53,7.3,1.15,72.7]],['Sala',[6.19,6.95,.3,1.03,3.25]],['Escoba',[3.22,4.6,2.05,.09,3.42]]]){
    await p.evaluate(({nombre,pos})=>{
-    if(nombre==='Escoba')taller.usar('escoba',7.3,7.84,7.98,1.13,9.265)
+    if(nombre==='Escoba')taller.usar('escoba',7.3,71.17,7.98,1.13,72.598)
     taller.mirar(...pos);lab.draw()
    },{nombre,pos})
    await p.screenshot({path:process.env.FOTO_OBRAS+'/'+nombre+'.jpg',quality:89})
@@ -77,7 +77,11 @@ try{
  }
  const result=await p.evaluate(()=>{
   const {usar,mirar,aplicar,obras,ctx}=window.taller
-  const equipo=(id,x,y)=>usar(id,7.3,7.84,x,y,9.265)
+  const equipo=(id,x,y)=>{
+   usar("cuarto-servicio",7.3,7.84,7.3,1.34,9.46)
+   usar(id,7.3,71.17,x,y,72.598)
+   usar("cuarto-servicio",7.3,71.17,7.3,1.34,70.08)
+  }
   const progreso=()=>ctx.datos.obras
   const inicio=obras.faltas()
   const {soltar}=window.taller
@@ -147,7 +151,20 @@ try{
   }
   for(const z of [1.94,7.66])lavar(0,z,2.94)
   for(const l of lab.building.leaves)lavar(l.x,l.z+l.s*l.w/2,l.w-.162)
-  equipo('tinte0',7.714,.395)
+  usar('cuarto-servicio',7.3,7.84,7.3,1.34,9.46)
+  const vistos=new Set()
+  for(const y of [.364,.509])for(let i=0;i<13;i++){
+   const f=mirar(7.3,71.17,7.766-i*.105,y,72.47)
+   if(!f?.id.startsWith('tinte'))throw Error('Muestra inaccesible '+[i,y,f?.id])
+   vistos.add(f.id)
+  }
+  if(vistos.size!==26)throw Error('Tarros sin acceso '+vistos.size)
+  usar('tinte25',7.3,71.17,6.506,.509,72.47)
+  if(progreso().tinte!==25)throw Error('Tinte incorrecto')
+  for(let i=0;i<12;i++)obras.rueda(1)
+  if(progreso().acabado!==0)throw Error('Ciclo de acabados')
+  usar('tinte0',7.3,71.17,7.661,.509,72.47)
+  usar('cuarto-servicio',7.3,71.17,7.3,1.34,70.08)
   obras.rueda(1)
   for(const z of [.018,9.582]){
    for(let i=0;i<=21;i++)for(const y of [1.08,2.84]){
@@ -155,6 +172,15 @@ try{
     const f=mirar(x,z<1?1.89:7.63,x,y,z)
     if(f?.gesto)aplicar(f)
    }
+  }
+  // Rematar el dintel y ambos costados sin apuntar a la puerta.
+  for(const x of [6.53,8.07])for(const y of [1.08,2.84]){
+   const f=mirar(x,7.63,x,y,9.582)
+   if(f?.gesto)aplicar(f)
+  }
+  for(const y of [2.43,2.71,2.84])for(const x of [6.5,8.09]){
+   const f=mirar(x,7.63,x,y,9.582)
+   if(f?.gesto)aplicar(f)
   }
   for(const z of [.2,3.68,5.92,9.4]){
    soltar()

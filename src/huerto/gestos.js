@@ -5,6 +5,46 @@ import {evitarRayos} from './equipo.js'
 const v=(...x)=>new T.Vector3(...x)
 const limite=x=>Math.max(0,Math.min(1,x))
 
+// El hilo se estrecha al acelerarse. La misma malla se reutiliza durante todo el vertido.
+function caida(g){
+ const filas=47,lados=11,geo=new T.BufferGeometry(),indices=[]
+ const pos=new T.BufferAttribute(new Float32Array(filas*lados*3),3).setUsage(T.DynamicDrawUsage)
+ const colores=new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage)
+ geo.setAttribute('position',pos);geo.setAttribute('color',colores)
+ for(let i=1;i<filas;i++)for(let j=0;j<lados;j++){
+  const a=i*lados+j,b=i*lados+(j+1)%lados
+  indices.push(a-lados,b-lados,a,b-lados,b,a)
+ }
+ geo.setIndex(indices)
+ const m=new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}))
+ m.frustumCulled=false;g.add(m)
+ const eje=v(),lado=v(),normal=v(),centro=v()
+ return (ver,inicio,fin,t)=>{
+  m.visible=ver
+  if(!ver)return
+  eje.subVectors(fin,inicio)
+  const curva=Math.max(0,-eje.y)*.84
+  lado.set(-eje.z,0,eje.x)
+  if(lado.lengthSq()<1e-6)lado.set(1,0,0)
+  lado.normalize()
+  for(let i=0;i<filas;i++){
+   const f=i/(filas-1),onda=f*39-t*93
+   centro.lerpVectors(inicio,fin,f);centro.y+=curva*f*(1-f)
+   normal.subVectors(fin,inicio);normal.y+=curva*(1-2*f)
+   normal.cross(lado).normalize()
+   const ancho=(.018-.009*f)*(1+.17*Math.sin(onda)+.11*Math.cos(onda*1.73))
+   for(let j=0;j<lados;j++){
+    const a=j*2*Math.PI/lados,n=i*lados+j
+    const veta=Math.sin(onda*2.4+j*43)*Math.cos(j*9+onda*.71)
+    const r=ancho*(1+.34*veta),u=r*Math.cos(a),w=r*Math.sin(a)
+    pos.setXYZ(n,centro.x+lado.x*u+normal.x*w,centro.y+normal.y*w,centro.z+lado.z*u+normal.z*w)
+    const luz=.86+.48*veta+.26*Math.cos(a)
+    colores.setXYZ(n,.153*luz,.066*luz,.03*luz)
+   }
+  }
+  pos.needsUpdate=colores.needsUpdate=true
+ }
+}
 export function crearGestos({scene,camera,ctrl}){
  const g=new T.Group();g.visible=false;scene.add(g)
  const palma=mano20({largo:.325}),pinza=mano20({largo:.31})
@@ -17,24 +57,25 @@ export function crearGestos({scene,camera,ctrl}){
  const sujeta=pinza20(0)
  palma.update(plana);pinza.update(sujeta)
  g.add(palma.root,pinza.root)
- const granos=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({color:0x9c673c}),51)
+ const flujo=caida(g)
+ const granos=new T.InstancedMesh(new T.TetrahedronGeometry(1),new T.MeshStandardMaterial({color:0x9c673c}),110)
  granos.frustumCulled=false
  const muestra=new T.Object3D()
  g.add(granos)
  evitarRayos(g)
  let gesto=null,t=0,ultimo=0,inclinacion=0,ultimoGolpe=-1
- const anillo=new T.Mesh(new T.RingGeometry(.87,1,32),new T.MeshBasicMaterial({color:0xffdc85,side:T.DoubleSide,opacity:.85,transparent:true,depthWrite:false}))
+ const anillo=new T.Mesh(new T.RingGeometry(.87,1,32),new T.MeshBasicMaterial({color:0xffec47,toneMapped:false,side:T.DoubleSide,opacity:.98,transparent:true,depthWrite:false}))
  anillo.rotation.x=-Math.PI/2;anillo.raycast=()=>{};anillo.visible=false
  scene.add(anillo)
- function apuntar(p,radio){
+ function apuntar(p,radio,alisar=false){
   anillo.visible=!!p
   if(!p)return
-  anillo.position.copy(p);anillo.position.y+=.004
+  anillo.position.copy(p);anillo.position.y+=alisar?.014+radio*.105:.004
   anillo.scale.setScalar(radio)
  }
- function animar(accion,fin,u,origen){
+ function animar(accion,fin,u,origen,color){
   if(accion==='armar'&&u===1)ultimoGolpe=t
-  gesto={accion,fin,u,origen}
+  gesto={accion,fin,u,origen,color}
   ultimo=t
   mostrar()
  }
@@ -78,21 +119,23 @@ export function crearGestos({scene,camera,ctrl}){
    h.cuff.scale.y=brazo.length()/(h===palma?.325:.31)
 
   }
-  granos.visible=['verterTierra','plantar'].includes(accion)
-  if(!granos.visible)return
+  granos.visible=['verterTierra','plantar','enmendar'].includes(accion)
+  if(!granos.visible){flujo(false);return}
   const semilla=accion==='plantar'
   const ini=origen||puntoSalida()
-  granos.count=semilla?1:51
-  granos.material.color.set(semilla?0xffdb83:0x9c6843)
+  flujo(accion==='verterTierra',ini,fin,t)
+  granos.count=semilla?1:accion==='enmendar'?51:110
+  granos.material.color.set(semilla?0xffdb83:gesto.color??0x885636)
   for(let i=0;i<granos.count;i++){
-   const x=semilla?limite((u-.12)*1.14):(i*.618+t*2.5)%1
+   const x=semilla?limite((u-.12)*1.14):(i*.618+t*(2.24+i%5*.07))%1
    muestra.position.lerpVectors(ini,fin,x)
-   muestra.position.y+=x*(1-x)*.32
-   const d=semilla?0:Math.sin(x*2.9)*(.006+i%7*.0022)
+   muestra.position.y+=x*(1-x)*(semilla?.32:Math.max(0,ini.y-fin.y)*.84)
+   const d=semilla?0:.009+Math.sin(x*2.1)*(.002+i%9*.002)
    muestra.position.x+=d*Math.cos(2.4*i)
    muestra.position.z+=d*Math.sin(2.4*i)
-   const r=semilla?.007:.0047
-   muestra.scale.setScalar(r)
+   const r=semilla?.007:.0012+.00037*(i%7)
+   muestra.scale.set(r,semilla?r:r*1.8,semilla?r:r*.69)
+   muestra.rotation.set(semilla?0:i+x*6,semilla?0:i,semilla?0:x*9+i)
    muestra.updateMatrix();granos.setMatrixAt(i,muestra.matrix)
   }
   granos.instanceMatrix.needsUpdate=true

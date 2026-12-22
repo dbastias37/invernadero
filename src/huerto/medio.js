@@ -78,13 +78,13 @@ export function trabajar(s,orden,lugares,especie){
   if(suelo?.disco)return error('El disco solo necesita agua.')
   if(!m.apertura)return error('Abre la costura del saco.')
   if(p||lleno(m,k)||!entero(ml))return error('Revisa el destino.')
-  const suelto=orden.soloKit?Math.max(0,s.sustrato-10000):s.sustrato
+  const suelto=orden.ilimitado?vol:orden.soloKit?Math.max(0,s.sustrato-10000):s.sustrato
   const disponible=m.mezcla+suelto
   const cantidad=Math.min(disponible,vol-(suelo?.ml||0),ml)
   if(cantidad<=0)return error('Repón sustrato en el notebook.')
   const granel=sector(k)?Math.min(m.mezcla,cantidad):Math.max(0,cantidad-suelto)
   m.mezcla-=granel
-  s.sustrato-=cantidad-granel
+  if(!orden.ilimitado)s.sustrato-=cantidad-granel
   const a=m.suelos[k]??={ml:0,llano:false,agua:0}
   a.agua*=a.ml/(a.ml+cantidad)
   a.ml+=cantidad

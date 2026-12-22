@@ -1,4 +1,4 @@
-import {group,box,cyl,sign,writing,wood,ring,batch,green,iron,copper,ivory,pine,pi} from '../art.js'
+import {ball,tube,group,box,cyl,sign,writing,wood,ring,batch,green,iron,copper,ivory,pine,pi} from '../art.js'
 
 export function compostera(padre){
  const g=group(padre),cedro=wood(0xb48152),nogal=wood(0x825033)
@@ -23,8 +23,22 @@ export function compostera(padre){
  box(tapa,pine,0,.025,.276,.598,.056,.592,.019)
  for(let n=-2;n<=2;n++)box(tapa,cedro,0,.054,.282+n*.1,.548,.024,.087,.005)
  box(tapa,copper,0,.09,.483,.237,.042,.047,.007)
- const mezcla=cyl(cesta,0x4f2f23,0,.72,0,.255,.037,.253,8)
- for(let i=0;i<12;i++)box(cesta,i%2?0xb4bc63:0x89613d,.172*Math.sin(i*8),.753,.17*Math.cos(i*13),.076,.009,.03).rotation.y=i
+ for(const s of [-1,1]){
+  for(let i=0;i<7;i++)cyl(cesta,copper,s*.25,.186+.103*i,.285,.009,.009,undefined,6).rotation.x=pi/2
+  cyl(cesta,iron,s*.17,.878,-.277,.022,.119).rotation.z=pi/2
+  box(cesta,cedro,s*.249,.846,0,.074,.043,.563,.006)
+  box(puerta,copper,s*.175,0,.061,.024,.161,.012,.004)
+ }
+ tube(tapa,iron,[[-.092,.062,.46],[-.079,.137,.46],[.079,.137,.46],[.092,.062,.46]],.012)
+ box(cesta,0x45291e,0,.645,0,.438,.171,.438)
+ for(let i=0;i<112;i++){
+  const x=.382*(i*.618%1-.5),z=.382*(i*.4132%1-.5)
+  const h=.737+.053*Math.max(0,1-4*Math.hypot(x,z))+.016*Math.sin(23*i)
+  const hoja=i%5===0
+  const resto=hoja?ball(cesta,i%3?0x90994a:0xd99a44,x,h+.012,z,.039,.005,.016,7)
+   :box(cesta,[0x784025,0x5a3724,0xa67644,0x422a21][i%4],x,h,z,.044,.014,.023)
+  resto.rotation.set(.35*Math.cos(i),i*17,.43*Math.sin(i))
+ }
  const giro=group(g,0,.707,.321)
  cyl(giro,iron,0,0,0,.034,.147).rotation.x=pi/2
  box(giro,copper,.068,0,.056,.178,.048,.034,.009)

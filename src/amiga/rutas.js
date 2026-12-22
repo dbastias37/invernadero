@@ -38,11 +38,12 @@ export function plano(objects){
  }
  const sitios=[]
  for(const b of muebles){
-  const o=b.o,ancho=o.w/2-.203,fondo=o.d/2-.203
+  const o=b.o,ancho=o.w/2-.203,fondo=o.d/2-(o.id==='mostrador'?.34:.203)
   const objetos=cosas.filter(c=>c.parent===o)
   for(let x of [-ancho,0,ancho])for(let z of [-fondo,0,fondo]){
    if(objetos.some(c=>Math.hypot(c.node.position.x-x,c.node.position.z-z)<.235+Math.max(c.w,c.d)/2))continue
-   const centro={...punto({...b,x:o.node.position.x,z:o.node.position.z},x,z),y:o.h,id:o.id}
+   const centro={...punto({...b,x:o.node.position.x,z:o.node.position.z},x,z),y:o.h,id:o.id,
+    derecha:o.id==='mostrador'&&z<0,central:x===0}
    if(centro.x<.33||centro.z<.33||centro.x>8.07||centro.z>9.27)continue
    for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){
     if(i*x<0||j*z<0||i&&ancho-Math.abs(x)>.14||j&&fondo-Math.abs(z)>.14)continue

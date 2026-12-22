@@ -12,6 +12,8 @@ Necesitas Windows 10 u 11 de 64 bits y Edge o Chrome con WebGL 2. Puedes descarg
 
 ![Fachada de la florería desde la vereda](capturas/floreria.jpg)
 
+**Vitrinas** · Desde la vereda, mira un vidrio lateral con las manos libres y pulsa **E**. Usa las flechas para probar diseños en ambas vitrinas. Empiezas con diez y desbloqueas ocho por nivel hasta llegar a cincuenta. En **Dibujar**, cada trazo se refleja en las cuatro esquinas. Pulsa **E** para guardar o **Esc** para cancelar.
+
 ## Jugar en el navegador
 
 Descarga [Invernadero.html](jugar/Invernadero.html) con **Download raw file** y ábrelo con doble clic en Chrome o Edge de escritorio con WebGL 2. Incluye la escena, las plantas, el sonido y el código. Se puede jugar sin conexión. **Campañas → Nueva campaña** inicia la historia en el espacio libre que elijas. El recorrido libre sirve para practicar sin tocar la partida.
@@ -24,7 +26,7 @@ En la campaña encarnas a quien acaba de dejar la oficina. Elige el nombre y la 
 
 En **Tutorial → Practicar la feria** empiezas frente a los dos puestos con una balanza instalada y un pedido de cuatro naranjas. La práctica tiene su propia caja y conserva tu campaña aparte.
 
-En campaña, abre **Notebook → Rama y Clavo → Cosecha**. Compra los equipos y abre el despacho en el muelle del salón. Las bandejas llegan junto al muelle y las maderas quedan afuera, al lado de las jardineras.
+En campaña, abre **Notebook → Tienda → Cosecha**. Compra los equipos y abre el despacho en el muelle del salón. Las bandejas llegan junto al muelle y las maderas quedan afuera, al lado de las jardineras.
 
 | Artículo | Precio | Uso |
 | --- | ---: | --- |
@@ -57,7 +59,7 @@ Mira el notebook y pulsa **E**. El primer correo de la campaña se abre directam
 
 | Atajo en el notebook | Aplicación |
 | --- | --- |
-| W | Rama y Clavo, con buscador, comparación en 3D, cesta y entregas |
+| W | Casa&Jardín, con buscador, comparación en 3D, cesta y entregas |
 | M | Correo y respuesta automática |
 | I | Mensajes de Cata y fotos |
 | L | Sucursales, ausencia y balance |
@@ -69,7 +71,9 @@ Tras abrir la caja de Cata, **N** abre la guía de bolsillo y **B** el herbario.
 
 ## La rueda de herramientas
 
-Gira la rueda hacia arriba para avanzar a la derecha y hacia abajo para ir a la izquierda. Luego mantén el botón izquierdo o central y arrastra en vertical para cambiar de categoría. Un clic central corto elige el implemento. También puedes usar las flechas y confirmar con **Enter**. **Q** cierra la rueda o devuelve el objeto si ya está en la mano.
+Gira la rueda hacia arriba para avanzar a la derecha y hacia abajo para ir a la izquierda. Luego mantén el botón izquierdo o central y arrastra en vertical para cambiar de categoría. Un clic izquierdo corto elige el implemento. También puedes usar las flechas y confirmar con **Enter**. **Q** cierra la rueda o devuelve el objeto si ya está en la mano.
+
+En **Siembra**, elige **Colgar semillero** y apunta a una pared lateral del invernadero. Pulsa **E** para fijarlo o **Q** para cancelar. Puedes devolverlo a la repisa desde la misma categoría. Sus dos niveles muestran hasta 16 variedades. Apunta a un sobre y pulsa **E** para tomarlo.
 
 La rueda reúne los útiles del local, el taller y los insumos recibidos. Al elegir otro, el anterior regresa a su lugar. Las categorías de siembra, cuidados, iluminación y biblioteca aparecen cuando tienen elementos disponibles. Para cambiar de herramienta mientras ajustas precios, iluminación, cámara, rodillo o tratamientos, abre la rueda con el botón central. **Mayús + rueda** regula la distancia del objeto.
 
@@ -88,7 +92,7 @@ El ensayo usa su propia licencia. En **Archivo** puedes **Volver a la anterior**
 ## El último pendiente
 
 1. Lee el mensaje automático del notebook. **R** cambia la despedida. **Enter** lo guarda. Haz clic en la escena para controlar la mirada con el mouse.
-2. Acércate al notebook y pulsa **E**. En Rama y Clavo, **A** agrega el mesón negro, la bandeja y 10 L de sustrato. Con **D** cambia el pedido inicial a doce discos de turba. También puedes armarlo por separado. **Enter** confirma el despacho. Partes con $12.000.000 CLP. Los tres artículos cuestan $181.480 en total.
+2. Acércate al notebook y pulsa **E**. En Casa&Jardín, **A** agrega el mesón negro, la bandeja y el saco de sustrato de uso ilimitado. Con **D** cambia el pedido inicial a doce discos de turba. También puedes armarlo por separado. **Enter** confirma el despacho. Partes con $12.000.000 CLP. Los tres artículos cuestan $181.480 en total.
 3. Contesta a Cata con **1** o **2**. Puedes seguir comprando mientras hablan. **V** permite escucharla si el navegador ofrece una voz local en español. El notebook conserva los mensajes y los recibos.
 4. Mira el mesón con **E**, camina hasta dejarlo en una posición cómoda y confirma con **E**. Con la llamada resuelta, encontrarás encima el paquete de Cata. Acércate con las manos libres. Arrastra para cortar la cinta, abrir las cuatro solapas, levantar el papel y sacar el regalo. Puedes volver a la caja si te interrumpen.
 
@@ -96,9 +100,9 @@ El ensayo usa su propia licencia. En **Archivo** puedes **Volver a la anterior**
 
 La **pizarra de pedidos** cuelga del riel en la pared de vidrio del fondo del invernadero. En campaña, mírala con las manos libres y pulsa **E** para ampliar la lista. Usa las flechas o los botones para cambiar de página. **Esc** cierra la lectura. Con la vista normal, mantén el clic y arrastra la pizarra hacia los lados o en altura. El juego guarda la posición en cada sucursal. El riel acompaña al edificio cuando lo amplías.
 
-La pizarra muestra la visita en curso, los retiros, las reservas con abono y los insumos de Rama y Clavo. Cuando el pedido pasa al muelle, retira la caja en el salón. La libreta del mostrador sigue disponible para revisar la demanda y los precios.
+La pizarra muestra la visita en curso, los retiros, las reservas con abono y los insumos de Casa&Jardín. Cuando el pedido pasa al muelle, retira la caja en el salón. La libreta del mostrador sigue disponible para revisar la demanda y los precios.
 
-En la web de **Rama y Clavo** elige un artículo y arrastra el modelo para girarlo. **F** alterna entre la vista 3D y la foto. Prueba el zoom, compara dos artículos o mira cómo queda tu planta en una maceta. **C** abre la cesta. Revisa el importe y confirma con **Enter**.
+En la web de **Casa&Jardín** elige un artículo y arrastra el modelo para girarlo. **F** alterna entre la vista 3D y la foto. Prueba el zoom, compara dos artículos o mira cómo queda tu planta en una maceta. **C** abre la cesta. Revisa el importe y confirma con **Enter**.
 
 El primer equipo aparece instalado. Los demás pedidos llegan al **muelle de entregas** del salón, junto al taller. Los artículos con distintos plazos llegan en cajas separadas. Mira la caja con las manos libres. Haz cuatro arrastres, soltando entre uno y otro. Baja la cinta, abre la solapa izquierda hacia la izquierda y la derecha hacia la derecha, y levanta el contenido. Se cobra al comprar. Si interrumpes la apertura, los pasos terminados se conservan.
 
@@ -115,6 +119,8 @@ Si partiste con discos, toma la caja verde del centro de la repisa superior. Arr
 5. Con la pala, rodea y levanta el cepellón de la bandeja. Apunta al sector preparado y mantenlo hasta asentar el brote. Tras el establecimiento, repite el gesto para enmacetar. El ejemplar conserva su identidad. Si aparecen insectos, deja la herramienta y revisa las hojas con un arrastre.
 6. Apunta a la planta sana y arraigada, pulsa **T**, ajusta el precio con la rueda y arrastra de lado para anudar la etiqueta. Lleva la maceta a una vitrina, isla o repisa del salón. Puedes comparar precios, demanda y retiros pasando las hojas de la libreta del mostrador.
 
+En la tienda del notebook puedes comprar **fibra de coco**, **urea** y **vermiculita**. Tras recibir el pedido, elige el saco en **Siembra** y mantén el clic sobre tierra nivelada o una planta sana. La fibra mejora la aireación, la urea aporta nitrógeno y la vermiculita ayuda a retener agua.
+
 ## Riego 2.0
 
 Mantén el clic sobre el sustrato o las hojas para regar. El atomizador de 1 L proyecta microgotas en abanico. La regadera de 4 L reparte el agua por 39 orificios y el balde de 10 L vierte por el borde. A medida que baja el nivel, disminuyen el caudal y la velocidad de salida. El riego se detiene cuando sueltas el botón, se agota el agua o la planta alcanza su límite de humedad.
@@ -127,13 +133,13 @@ Los árboles y los arbustos del patio se mecen con el viento. Las flores desplie
 
 ## Abrir la florería
 
-Los útiles están en el taller junto a la puerta que comunica las dos salas. Mira el cartel de la fachada para saber qué te falta. Puedes alternar las obras con el cultivo.
+Pulsa **E** frente a la puerta **Solo personal** para entrar al cuarto de servicio. Ahí encontrarás el taller con los útiles y la pintura. También puedes equipar herramientas desde la rueda. Mira el cartel de la fachada para saber qué te falta. Puedes alternar las obras con el cultivo.
 
 - Guarda la escoba con **Q**, apunta a la base de la isla central y mantén **E**. Desplázala un metro con **WASD** y pulsa **E** para dejarla. Vuelve a elegir la escoba en **Taller** y barre donde estaba la isla.
 - Barre los seis sectores del salón y los tres de la vereda, arrastra los montones al recogedor y reúne los trozos de greda. Lleva las dos bolsas a los compartimentos de hojas y restos del **basurero interior, al fondo del invernadero**.
 - Puedes pedir una **compostera** en el notebook. Vacía hacia abajo la bolsa de hojas o los restos de cosecha. Gira la manivela con una pasada lateral, espera que madure la mezcla y tira hacia abajo para recoger 3 L de compost. La greda va al basurero.
 - Usa la llave para retirar los tablones y ajustar vidrios, vitrinas y caja. Con la plumilla rocía y limpia ambas caras de las vitrinas y de las puertas de la calle y del invernadero.
-- Carga el rodillo en uno de los seis tarros. Con la rueda elige mate, satinado, rayas o ramas. Pinta ambas paredes del salón y sal a la vereda para pintar los cuatro pilares. Cada superficie guarda lo que llevas hecho. El barrido se completa al 90 %, la pintura al 96 % y los cristales al 98 %. Cambiar el acabado de una superficie ya pintada cuesta $1.900.
+- Carga el rodillo en uno de los 26 tarros del cuarto de servicio. Con la rueda elige mate, satinado o uno de los diez diseños de papel tapiz. Pinta ambas paredes del salón y sal a la vereda para pintar los cuatro pilares. Cada superficie guarda lo que llevas hecho. El barrido se completa al 90 %, la pintura al 96 % y los cristales al 98 %. Cambiar el acabado de una superficie ya pintada cuesta $1.900.
 - Desde la vereda, con las manos libres, apunta a un toldo o faro y pulsa **E**. Prueba los diseños con **←** y **→**. Confirma la pareja con **E** o cancela con **Esc**.
 - En **Decoración** de la rueda, elige un cuadro y apunta a una pared lateral para colgarlo con **E**. Para cambiarlo de sitio vuelve a pulsar **E**. También puedes instalar dos repisas en el suelo con **E** y girarlas con **R**. Admiten macetas en sus distintos niveles.
 - Compra el cuadro botánico o el jarrón en el notebook. Abre el envío, toma la pieza en el taller, busca un espacio libre en el piso del salón y arrastra hacia abajo para desplegar el soporte. Tras la primera venta puedes exhibir una lámina de Miga de Monte. Recibirás una sola muestra de 10 L.
@@ -155,7 +161,7 @@ Al abrir el regalo de Cata aparecen dos libros sobre el escritorio. Míralos y p
 
 - **Fotos del cultivo**. Con las manos libres, mira una planta, pulsa **F**, ajusta el aumento con la rueda y arrastra hacia abajo para disparar. Cierra la cámara con **F** o **Q**. Pulsa **B** para abrir el álbum en ese ejemplar. Las dos últimas fotos de esa planta se comparan con día, etapa, agua y avisos. El álbum compartido tiene espacio para hasta 20 fotos y 280.000 caracteres de imagen comprimida. Al llenarse se retiran las más antiguas. La copia del notebook incluye las fotos.
 - **Componer un cuenco**. Encarga una Pliegue de 1,5 L en el notebook y abre el paquete. Prepara tierra y coloca una roseta. Lleva otra con la pala y arrastra hacia abajo sobre la primera. Necesitan rangos compatibles de luz, riego y espacio. Viajan y se venden juntas con una sola etiqueta. Para separarlas, apunta a una de las rosetas, levántala con la pala y pásala a tierra preparada. Sepáralas antes de cosechar.
-- **Devoluciones**. Si compraste un sobre y sigue cerrado, tómalo de la repisa del fondo y arrástralo hacia abajo frente al buzón verde en la vereda. Rama y Clavo devuelve el importe pagado. Al sembrar se usan primero las unidades sueltas o de regalo. No se reembolsan los regalos ni los sobres abiertos. Se requiere un comprobante de compra de esta versión.
+- **Devoluciones**. Si compraste un sobre y sigue cerrado, tómalo de la repisa del fondo y arrástralo hacia abajo frente al buzón verde en la vereda. Casa&Jardín devuelve el importe pagado. Al sembrar se usan primero las unidades sueltas o de regalo. No se reembolsan los regalos ni los sobres abiertos. Se requiere un comprobante de compra de esta versión.
 
 - **Cuidados**. Compra y recibe el carro de cuidados para disponer del equipo de nutrición y aislamiento. Toma la sonda y deslízala hacia abajo sobre la planta. Revisa agua, nutrientes, acidez y aireación antes de elegir un frasco. Aplica N, P, K o micronutrientes con un arrastre y usa la horquilla para remover la mezcla. Encarga la máquina de goteo por $89.990 por local. Tras recibirla, gira la rueda roja para abrir el circuito.
 - **Aislamiento**. Hay un tagete de rescate para practicar. Diagnostica con la sonda, baja el aro, pasa el rociador violeta sobre el oídio y lávalo en la pileta azul. Haz dos revisiones con la sonda, sube el aro y prepara una maceta para la planta. La rueda cambia el alcance del tratamiento.
@@ -203,7 +209,8 @@ Si te quedas sin fondos para seguir cultivando, busca el buzón de Cata junto a 
 | Clic izquierdo | Inspeccionar un cultivo con las manos libres, arrastrar una herramienta o mantener el flujo |
 | Clic derecho | Salir de la inspección o examinar la pieza que llevas en la mano |
 | Rueda | Recorrer herramientas o ajustar el control de la tarea actual |
-| Clic central | Abrir el carrusel o elegir el implemento del centro |
+| Clic central | Abrir el carrusel |
+| Clic izquierdo con el carrusel abierto | Elegir el implemento del centro |
 | Arrastrar arriba o abajo con la rueda abierta | Cambiar de categoría |
 | Espacio o Insert | Fijar o soltar la mano. Las flechas permiten dirigir el gesto |
 | B y N | Abrir el herbario y la guía de bolsillo tras el regalo de Cata |
@@ -329,8 +336,9 @@ El modo de capturas regenera las vistas del recorrido. La campaña se prueba sin
 
 En campaña, al terminar la restauración, abre **Mascotas** en el escritorio del notebook o pulsa **P** en el PC. Bigotes cobra al comprar y equipa el artículo de inmediato. Usa **Guardar** para retirarlo y **Usar** para recuperarlo. La cama se instala en un rincón libre. Puedes combinar rosita y medalla. La rueda de Amiga sirve una porción del alimento elegido y vuelve a las croquetas básicas al agotarse.
 
+Amiga aparece en Recorrido libre y, en campaña, al terminar la restauración. Pulsa el botón central del mouse y selecciona **Amiga** o presiona **K** con la rueda abierta. Gira para elegir una acción y haz clic izquierdo para confirmarla. Puedes llamarla, acariciarla, darle comida o agua, pedirle que baje, jugar con el ovillo, invitarla a descansar o dejarla a su aire.
 
-Amiga aparece en Recorrido libre y, en campaña, al terminar la restauración. Pulsa el botón central del mouse y selecciona **Amiga** o presiona **K** con la rueda abierta. Gira para elegir una acción y vuelve a pulsar el botón central para confirmarla. Puedes llamarla, acariciarla, darle comida o agua, pedirle que baje, jugar con el ovillo, invitarla a descansar o dejarla a su aire.
+Durante la atención de un cliente, Amiga a veces sube al lado derecho del mesón. Puede observar u olfatear la planta y quedarse dormida.
 
 Con la rueda cerrada, **K** sirve para llamarla o acariciarla de cerca. **F6** muestra FPS y coste de CPU de la mascota. **F7** repone ambos platos.
 

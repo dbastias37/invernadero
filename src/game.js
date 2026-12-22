@@ -1,3 +1,4 @@
+import {enSala} from './obras/recinto.js'
 import {medidor} from './amiga/medicion.js'
 import {crearAmiga} from './amiga/tienda.js'
 import {crearVivero} from './vivero/partida.js'
@@ -54,7 +55,8 @@ function start(){
  const barrio=crearBarrio(scene,building,objects,ctrl)
  const pasoLibre=()=>modo==='libre'
  const hud=crearHUD({accion,camera,opciones:config,ctrl,objects}),{avisar}=hud
- const amiga=crearAmiga({juego,scene,ctrl,objects,barrio,avisar,sonido}),rendimiento=medidor()
+ const amiga=crearAmiga({juego,scene,ctrl,objects,barrio,avisar,sonido,
+  plantas:()=>estado?.vivero?.plantas}),rendimiento=medidor()
  ctrl.ajustes.amiga=amiga
  function actualizar(){
   config.guardar()
@@ -144,7 +146,7 @@ function start(){
    try{
     const v=JSON.parse(localStorage.getItem(claveVisita(juego.espacio)))
     if(v?.id===estado.id&&(v.sede||'hoja')===estado.sede&&v.dia===estado.dia&&[v.x,v.z,v.yaw,v.pitch,v.hora].every(Number.isFinite)
-     &&v.x>=-4.65&&v.x<8.4+2.4*(estado.mundo?.expansion?.modulos||5)&&v.z>=-.25&&v.z<=9.85&&v.hora>=0&&v.hora<24){
+     &&v.x>=-4.65&&v.x<8.4+2.4*(estado.mundo?.expansion?.modulos||5)&&((v.z>=-.25&&v.z<=9.85)||enSala(v.x,v.z))&&v.hora>=0&&v.hora<24){
      const {x,z,yaw,pitch}=v;Object.assign(ctrl.player,{x,z,yaw,pitch});clock.natural=v.hora
     }
    }catch{}

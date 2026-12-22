@@ -1,3 +1,4 @@
+import {crearEsmalte,nombres} from './esmalte.js'
 import {T,pi,group,box,cyl,ball,beam,tube,ring,batch,standard,iron} from '../art.js'
 import {lona,farol} from './molduras.js'
 
@@ -10,7 +11,7 @@ const telas=[
  ['Borgoña',0x843441,0xd59567,'vivo']
 ]
 const luces=['Farol de bronce','Globo de opalina','Campana esmaltada','Linterna de cobre']
-export const opciones={toldo:telas.map(t=>t[0]),faros:luces}
+export const opciones={toldo:telas.map(t=>t[0]),faros:luces,vidrio:[...nombres,'Mi dibujo']}
 
 function toldos(g,i,estrecha){
  const [,a,b,corte]=telas[i]
@@ -68,10 +69,11 @@ function par(g,i){
 }
 // Cada estilo se compila una vez y se alterna como una pareja indivisible.
 export function crearEstilos(scene){
- const cache=new Map(),actual={}
+ const esmalte=crearEsmalte(scene),cache=new Map(),actual={vidrio:esmalte.planos}
  let angosto=false
- function aplicar(tipo,i){
+ function aplicar(tipo,i,trazos){
   if(!Number.isInteger(i)||!opciones[tipo][i])i=0
+  if(tipo==='vidrio')return esmalte.aplicar(i,trazos)
   const clave=tipo+i+(tipo==='toldo'&&angosto?'corto':'')
   if(!cache.has(clave)){
    const g=group(scene)
@@ -86,7 +88,7 @@ export function crearEstilos(scene){
  }
  function cargar(d,sede){
   angosto=sede==='pasaje'
-  for(const tipo in opciones)aplicar(tipo,d?.[tipo])
+  for(const tipo in opciones)aplicar(tipo,d?.[tipo],d?.trazos)
  }
  cargar()
  return {actual,aplicar,cargar}

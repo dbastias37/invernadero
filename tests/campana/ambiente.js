@@ -48,18 +48,19 @@ try{
   await scroll(-110);assert.equal(await nombre(),herramienta)
  }
  await foto('Rueda')
- await boton();assert.equal(await p.evaluate(()=>lab.ctrl.moving?.id),'pala')
+ await p.mouse.click(600,345);assert.equal(await p.evaluate(()=>lab.ctrl.moving?.id),'pala')
  await scroll(-110);assert.equal(await nombre(),'Regadera')
- await boton();assert.equal(await p.evaluate(()=>lab.ctrl.moving?.id),'regadera')
+ await p.mouse.click(600,345);assert.equal(await p.evaluate(()=>lab.ctrl.moving?.id),'regadera')
  await scroll(-100);await mover(52);assert.match(await categoria(),/Taller/i)
  await mover(-52,'middle');assert.match(await categoria(),/Herramientas/i)
- await mover(52);await boton();assert.equal(await p.evaluate(()=>lab.mundo.ctx.util),'escoba')
+ await mover(52);await p.mouse.click(600,345);assert.equal(await p.evaluate(()=>lab.mundo.ctx.util),'escoba')
  await tecla('q')
- for(const [grupo,n,prefijo] of [['Siembra',2,'huerto-sobre'],['Cuidados',3,'cuidados-'],['Iluminación',4,'luz-'],['Biblioteca',5,'objetivo']]){
+ for(const [grupo,prefijo] of [['Siembra','huerto-sobre'],['Cuidados','cuidados-'],['Iluminación','luz-'],['Biblioteca','objetivo']]){
   await boton()
-  for(let i=0;i<n;i++)await tecla('ArrowDown')
-  assert.ok((await categoria()).includes(grupo))
-  await boton();assert.ok((await p.evaluate(()=>lab.mundo.ctx.util))?.startsWith(prefijo),grupo)
+  // El número de categorías depende del equipo recibido.
+  for(let i=0;i<12&&!(await categoria()).includes(grupo);i++)await tecla('ArrowDown')
+  assert.ok((await categoria()).includes(grupo),grupo)
+  await p.mouse.click(600,345);assert.ok((await p.evaluate(()=>lab.mundo.ctx.util))?.startsWith(prefijo),grupo)
   if(grupo==='Biblioteca'){
    const antes=await p.evaluate(()=>lab.camera.zoom)
    await scroll(-120);assert.ok(await p.evaluate(()=>lab.camera.zoom)>antes)

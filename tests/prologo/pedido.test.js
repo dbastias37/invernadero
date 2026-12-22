@@ -71,7 +71,7 @@ test('Los sobres respetan la progresión del barrio y la entrega de Cata no se d
 
 test('El pedido de cajón y decoración conserva cada comprobante, sin volver a cobrar el kit',()=>{
  const ctx=local()
- const compra=productos.slice(3)
+ const compra=productos.filter(p=>['kit','cuadro','adorno'].includes(p.id))
  assert.equal(pagar(ctx,compra),'')
  assert.deepEqual(ctx.abrir().mundo.compras,{})
  abrir(ctx)
@@ -80,4 +80,26 @@ test('El pedido de cajón y decoración conserva cada comprobante, sin volver a 
  assert.equal(s.saldo,12000000-125220-8990-5490)
  assert.notEqual(pagar(ctx,[productos[3]]),'')
  assert.equal(ctx.abrir().saldo,s.saldo)
+})
+
+test('Sacos · entrega, uso ilimitado y efectos persistentes en el suelo',()=>{
+ const ctx=local(),lugar='patio'
+ const manual=(tipo,d={})=>ctx.juego.accion('vivero',{orden:{tipo,manual:true,lugar,...d},lugares:[lugar]})
+ const ids=['coco','urea','vermiculita']
+ assert.equal(pagar(ctx,productos.filter(p=>p.id==='tierra'||ids.includes(p.id))),'')
+ assert.ok(manual('abrirSaco').ok)
+ assert.ok(manual('verterTierra',{ml:35000}).ok)
+ assert.equal(ctx.abrir().vivero.medio.suelos.patio.ml,35000)
+ assert.ok(manual('alisar').ok)
+ assert.equal(manual('enmendar',{material:'urea'}).ok,false)
+ abrir(ctx)
+ for(const material of ids){
+  const r=manual('enmendar',{material})
+  assert.ok(r.ok,r.mensaje)
+ }
+ const suelo=ctx.abrir().vivero.medio.suelos.patio.fertilidad
+ assert.equal(suelo.aire,100)
+ assert.equal(suelo.N,73)
+ assert.equal(suelo.vermiculita,true)
+ assert.equal(manual('enmendar',{material:'vermiculita'}).ok,false)
 })

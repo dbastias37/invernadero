@@ -12,8 +12,8 @@ const stock=['N','P','K','micro','pulgon','acaros','oidio']
 const fresco=()=>({N:58,P:55,K:60,micro:50,ph:6.5,aire:95,sales:0,maleza:false})
 const deSuelo=[...nutrientes,'ph','aire','sales']
 const nuevo=(p,medio)=>({...fresco(),...medio,edad:p.edad,estres:0,exposicion:{},revisiones:0})
-export const medioDe=c=>Object.fromEntries([...deSuelo,'maleza'].map(k=>[k,c[k]]))
-const mezcla=(a,b,r)=>({...b,...Object.fromEntries(deSuelo.map(k=>[k,a[k]*r+b[k]*(1-r)]))})
+export const medioDe=c=>Object.fromEntries([...deSuelo,'maleza','vermiculita'].map(k=>[k,c[k]]))
+const mezcla=(a,b,r)=>({...b,...(a.vermiculita&&r>0?{vermiculita:true}:{}),...Object.fromEntries(deSuelo.map(k=>[k,a[k]*r+b[k]*(1-r)]))})
 const perfil=e=>especies[e.id]||especies[e.roca?'echeveria_elegans':e.frutal?'solanum_lycopersicum_cherry':e.clave.startsWith('O')?'tagetes_patula':'lactuca_sativa_hoja']
 export const fase=(e,p)=>perfil(e).fases.at(Math.min(Math.floor(p.edad),perfil(e).fases.length-1))
 export const problema=p=>p.agua>84?'oidio':p.semillaVisual%2?'acaros':'pulgon'
@@ -33,6 +33,27 @@ function infectar(p,k,latente=0){
  p.plaga=p.cuarentena=true
  p.revisada=false
  delete p.precio
+}
+
+export function enmendar(s,{material,lugar,id}){
+ const planta=s.plantas[lugar],suelo=s.medio?.suelos[lugar]
+ if(!['urea','coco','vermiculita'].includes(material)||planta?.id!==id||planta?.muerta||planta?.cuarentena||
+    (!planta&&(!suelo?.llano||suelo.disco))||planta&&(!planta.manual||planta.aerea))
+  return {error:'Elige tierra nivelada o una planta sana.'}
+ const c=planta?(planta.cuidados??=nuevo(planta)):(suelo.fertilidad??=fresco())
+ if(material==='urea'){
+  if(c.N>=75)return {error:'Ya hay suficiente nitrógeno.'}
+  c.N=Math.min(85,c.N+15)
+  return {mensaje:'Urea · Nitrógeno '+Math.round(c.N)+' %'}
+ }
+ if(material==='coco'){
+  if(c.aire>=100)return {error:'El suelo ya está aireado.'}
+  c.aire=Math.min(100,c.aire+18)
+  return {mensaje:'Fibra de coco · Aireación '+Math.round(c.aire)+' %'}
+ }
+ if(c.vermiculita)return {error:'La mezcla ya contiene vermiculita.'}
+ c.vermiculita=true
+ return {mensaje:'Vermiculita · El suelo retendrá más humedad.'}
 }
 
 export function cambioSuelo(s,orden,previo){

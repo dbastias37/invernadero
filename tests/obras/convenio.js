@@ -30,7 +30,7 @@ try{
    if(p().agua<57)orden('regar')
    if(p().plaga)orden('revisar')
    vivero.seleccionar(j.leer());mundo.iniciar(null)
-   const mirar=(x,h,z=9.265)=>{
+   const mirar=(x,h,z=72.598)=>{
     Object.assign(ctrl.player,{x,z:z-1.65})
     ctx.mirar(x,h,z);mundo.paso(.033)
     return obras.foco()
