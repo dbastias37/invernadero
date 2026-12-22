@@ -14,6 +14,7 @@ function eje(m,fn,l,w,C,end=.59,sides=7){
 function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0){
  if(L<.00003)return
  const {n,color,variante:V,estres:sed}=b, sp=especial!==0
+ const ficus=!sp&&n>=77&&n<=79
  const cinta=[87,88,90,91].includes(n)&&!sp, mini=[77,89,90,91].includes(n)&&!sp
  const cor=([76,81,82,83,92].includes(n)&&!sp)||sp&&n===81
  const rota=n===76&&mad>.58, forma=n===92, A=E+.6*(1-mad)-sed*.39, bend=B-.43*sed
@@ -29,6 +30,11 @@ function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0){
   if(cinta)l*=1.36-.95*u
   if(cor)l*=1.57-1.17*u
   if(n===77||n===80||n===95)l*=1.26-.72*u
+  if(ficus){
+   if(n===77)l*=1-.46*S(u,.73,1)
+   if(n===78)l*=1+.057*sin(34*u+a+s)*sin(PI*u)
+   if(n===79)l*=.93+.21*u
+  }
   if(n===86||n===89)l*=.72+.66*u
   if(n===78)l*=.66+.74*u+.24*sin(PI*(3*u+.11))
   if(n===84||n===93||n===92)l=l**.74
@@ -40,7 +46,9 @@ function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0){
   const dy=(abs(bend)<.001?u*sin(A):(cos(A)-cos(t))/bend)*L-back*sin(A)
   const pliegue=(cinta?.39:(n===78||sp)?.16*sin(u*19+a):-.18)*s*s
   const flauta=n===80||n===84?.034*cos(tau*espac*(u-.15*abs(s))):.02*sin(s*5+a)
-  const up=W*l*(pliegue+flauta+.6*(1-mad)*s*s+.06*s*sin(a+7*u))
+  // Relieve y color comparten las venas arqueadas, sin sumar polígonos.
+  const relieve=ficus?.055*abs(s)+.014*cos(tau*espac*(u-.14*s*s))*sin(PI*u):0
+  const up=W*l*(relieve+pliegue+flauta+.6*(1-mad)*s*s+.06*s*sin(a+7*u))
   return at(o,d,dx-up*sin(t),y,dy+up*cos(t),z,lat+(forma?.38*sin(u*PI)*W:0))
  }
  const col=(u,s)=>{
@@ -54,7 +62,14 @@ function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0){
   if(n===92)return mix(mix(verde,0xcfded2,S(cos(8*k+5*u+f*.58),-.35,.36)*(.86-.46*V)),0x391d40,S(k,.76,.99))
   if(n===94)return mix(verde,V?0xefbb54:0xcde432,S(k+.12*f,.53,.91))
   if(n===95)return mix(verde,V?0xdcb9d7:0xcae0d7,S(sin(k*PI),.61,.93))
-  if(V&&[77,79,86].includes(n))return mix(verde,n===79?0xffcdbc:0xfcf9bb,S(k+.14*f,.71,.98))
+  if(ficus){
+   const vena=S(cos(tau*espac*(u-.14*k*k)),.48,1)*(1-k*k)
+   const borde=S(k+.12*f,.72,.99)
+   const tono=mix(verde,0x0b3523,.1+.07*f+.08*k)
+   const tejido=mix(tono,nerv,.045+.035*sin(41*u+17*s+a)+vena*(n===78?.31:.14))
+   return V&&n!==78?mix(tejido,n===79?0xffcdbc:0xfcf9bb,borde):tejido
+  }
+  if(V&&n===86)return mix(verde,0xfcf9bb,S(k+.14*f,.71,.98))
   return verde
  }
  const base=m.pos.length/3,M=K*2+1
