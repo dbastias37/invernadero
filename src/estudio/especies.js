@@ -38,12 +38,14 @@ function raquis(b,id,p,a,u,tipo,longitud,ang,n){
 
 function tagete(b){
  const {m,t,base,r}=b
+ const cuello=offset(base,y,.024*curva(t,2,3))
+ const principal=eje(12,k=>offset(cuello,y,.258*curva(t,2.65,5.2)*k))
  for(let j=0;j<5;j++){
   let u=curva(t,2.65+j*.62,5.2+j*.44),a=oro*j
-  const nudo=offset(base,y,.024*curva(t,2,3)*(1+j%2))
-  const punto=eje(12,k=>offset(nudo,polar(a),j?.102*u*k**.68:0,y,u*(j?.211:.258)*k))
+  const nudo=j%2?principal(.095):cuello
+  const punto=j?eje(12,k=>offset(nudo,polar(a),.102*u*k**.68,y,u*.211*k)):principal
   if(j&&u===0)continue
-  if(!j&&t>2)m.tallo([base,offset(base,y,.048*curva(t,2,3))],.003*curva(t,1.9,3),0x518138,.0014)
+  if(!j&&t>2)m.tallo([base,nudo],.001+.002*curva(t,2,3),0x518138,.001+.002*curva(t,2,3))
   if(u)m.tallo(punto.path,.003*(j?u:curva(t,1.94,3.5)),0x518138,.0016*u)
   for(let i=0;i<5;i++)for(let s=0;s<2;s++){
    const k=i*2+s+j*10

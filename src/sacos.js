@@ -60,7 +60,7 @@ function superficie(padre,nombre,pos,uv,indices,opciones){
 // Cada panel tiene una base redondeada, dos fuelles marcados, una parte
 // abombada por el peso y una costura estrecha que se separa en dos labios.
 export function sacoFlexible(padre,{ancho,alto,fondo,nivel=1,abertura=0,animado=false,
-  marca='Rama y Clavo',titulo='Sustrato',detalle='Mezcla para huerto',cantidad='5 L',tono='#21614e',lod=0}){
+  marca='Casa&Jardín',titulo='Sustrato',detalle='Mezcla para huerto',cantidad='5 L',tono='#21614e',lod=0}){
  const lleno=T.MathUtils.clamp(nivel,0,1)
  const w=ancho*.5,d=fondo*.5*(.39+.61*lleno),h=alto*(.52+.48*lleno)
  const cols=lod>1?20:40

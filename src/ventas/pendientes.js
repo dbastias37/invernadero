@@ -17,7 +17,7 @@ export function pendientes(e){
   lista.push(['Rosa · Feria',p.nombre,1,p.feria.acordado?'Por cobrar':'Oferta',clp(p.feria.oferta)])
  for(const q of e.envios||[])if(!q.recibido){
   const min=Math.ceil((q.llega-e.tiempo)/60)
-  for(const item of q.items)lista.push(['Rama y Clavo',item.nombre,1,min>0?'En camino':'En muelle',min>0?min+' min':'Retirar caja'])
+  for(const item of q.items)lista.push(['Casa&Jardín',item.nombre,1,min>0?'En camino':'En muelle',min>0?min+' min':'Retirar caja'])
  }
  return lista
 }

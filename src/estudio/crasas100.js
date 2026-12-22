@@ -1,5 +1,6 @@
 // Rosetas, hojas carnosas y tallos de esqueje. Dimensiones de referencia en metros.
 import {v,y,offset,polar,curva,tinta,cos,sin,PI,tau,max,min} from './malla.js'
+import {hojasSedum} from './sedum.js'
 import {oro,tira} from './organos.js'
 
 // Radio de roseta, ancho y grosor relativos, ápice, número de hojas, altura del eje.
@@ -200,7 +201,7 @@ export function modelar(b){
  const pos=(p,a,L,x,j)=>{
   if(n===20){
    const h1=L*x
-   return offset(p,polar(a),.108*(1-Math.exp(-h1*12)),y,.078*(1-Math.exp(-h1*24))-h1*.83)
+   return offset(p,polar(a),.159*(1-Math.exp(-h1*16)),y,.128*(1-Math.exp(-h1*25))-h1*.83)
   }
   const drift=j===0?.09:jade?.94:n===18?1.22:.57
   return offset(p,polar(a),L*x*drift*(1-.29*x),y,L*x*(j===0?1:.86),polar(a+1.57),.034*L*sin(x*5))
@@ -211,21 +212,28 @@ export function modelar(b){
   const wide=rad*k*(j===0?1:jade?.43:.79)
   M.tallo(tira(17,axis),wide,col,wide*(jade?.27:.72),9)
   if(esCorte)b.ancla=axis(.23)
-  let spiral=n===20||n===21
+  if(n===20){
+   const cantidad=Math.max(1,Math.ceil(L/.004))
+   const tono=tinta(C,0x8bbfac,.4)
+   for(let i=0;i<cantidad;i++)hojasSedum(M,axis(i/cantidad),axis((i+1)/cantidad),i,j,tono,k*(V?.8:1),!lod,1)
+   if(!esCorte&&(!j||j===2))flores(axis(1),j?.74:1)
+   return axis
+  }
+  const spiral=n===21
   const hojas=[6,5,15,39,5,8,95,20][n-14]
   const count=(j>0?hojas*.68:hojas)*(j===0?.32+.68*u:1)
   for(let z=0;z<count;z++){
    const v0=jade?.44:n===18?.17:.04
    const f=v0+(1-v0)*z/count,q=axis(f)
-   const tam=k*R*curva(count-z,0,1.3)*(V&&n===20?.73:1)
+   const tam=k*R*curva(count-z,0,1.3)
    for(let l=0;l<(spiral?1:2);l++){
     const angle=a+PI*l+z*(spiral?oro:n===18?.16:PI*.5)
-    const tilt=n===17?.98:n===20?.29-.99*curva(f*L,0,.155):n===16?.14:n===21?.39+.62*f:.23+.39*f
-    hoja(M,q,angle,tam,tilt,z,0,n===17||n===20||n===16)
+    const tilt=n===17?.98:n===16?.14:n===21?.39+.62*f:.23+.39*f
+    hoja(M,q,angle,tam,tilt,z,0,n===17||n===16)
    }
    if(n===17&&!esCorte&&z%5===0&&f>.43)flor(offset(q,polar(a+z),.002),a+z,.0011,f)
   }
-  if(!esCorte&&n!==17&&(!j||jade&&j<4||n===20&&j===2))flores(axis(1),j?.74:1)
+  if(!esCorte&&n!==17&&(!j||jade&&j<4))flores(axis(1),j?.74:1)
   return axis
  }
  const central=rama(v(),.36,len,0,esc,false)

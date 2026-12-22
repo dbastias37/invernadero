@@ -1,4 +1,4 @@
-// Una compra se cobra en Rama y Clavo. Abrir el envío acredita la pieza
+// Una compra se cobra en Casa&Jardín. Abrir el envío acredita la pieza
 // y el montaje posterior solo la conecta al puesto físico de este local.
 import {exigir} from '../logistica/base.js'
 

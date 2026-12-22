@@ -1,3 +1,4 @@
+import {borde,fondo,pie,boca,radioInterior,radioTierra} from './interior.js'
 import * as T from 'three'
 import {grupo,caja,cil,bola,arco,aro,torno,soldar} from '../estudio/taller.js'
 import {Malla,v,polar,y,offset,tinta} from '../estudio/malla.js'
@@ -36,16 +37,18 @@ export function vaso(g,p){
  const {r,h,t,j}=p
  const mapa=textura(t),color=j===7?[0xe6aa31,0xce8d2e,0xe3a542,0xf5c35a,0xe29b22][t]:p.color
  const mat=new T.MeshStandardMaterial({color,map:mapa,bumpMap:mapa,bumpScale:t===4?.0003:.0023,roughness:[.31,.94,.92,.87,.56][t]})
- const perfil=[[.001,.001],[r*.47,.001]]
+ const perfil=[[0,.001],[r*.47,.001]]
  const n=j===7?56:24
  for(let i=0;i<=n;i++){
   const u=i/n,barriga=Math.sin(PI*u)
   const w=[.59+.41*u+.145*barriga,.55+.45*u**1.6,.52+.46*Math.sqrt(barriga)+.31*u,
    .76+.24*u,.7+.3*u,.55+.45*u+.21*barriga,.51+.42*u+.26*barriga,
    .54+.36*u+.24*barriga-.044*cos(14*PI*u),.75+.25*u][j]
-  perfil.push([r*(w+(t-2)*.012*barriga),.004+(h-.008)*u])
+  const altura=.004+(h-.008)*u
+  const exterior=r*(w+(t-2)*.012*barriga)
+  perfil.push([Math.max(exterior,radioInterior(r,h,altura)+.003),altura])
  }
- perfil.push([r,.002+h],[r-.008,h+.002],[r-.009,h-.008],[r*.51,.014],[0,.014])
+ perfil.push([r,.002+h],[r-.008,h+.002],[boca(r),borde(h)],[pie(r),fondo],[0,fondo])
  torno(g,mat,perfil,j===3?12:48)
  aro(g,color,0,h-.005,0,r,.005)
  aro(g,t===0?0xbf864b:color,0,.007,0,.57*r,.004)
@@ -126,9 +129,9 @@ export function conjunto(q,ejemplo=false,vasos=null){
   if(i!=null){
    vaso(f,macetas[i])
    if(ejemplo){
-    cil(f,0x583f30,0,p.h-.014,0,p.r-.012,.009)
+    cil(f,0x583f30,0,borde(p.h)-.005,0,radioTierra(p.r),.01,radioTierra(p.r)-.005)
     const plant=follaje({edad:2.75,clave:['O082','X050','O095'][j],semillaVisual:672+j},p.r,p.n===3?.32:.48,p.pared)
-    plant.g.position.y=p.h-.01;f.add(plant.g)
+    plant.g.position.y=borde(p.h);f.add(plant.g)
    }
   }
  }

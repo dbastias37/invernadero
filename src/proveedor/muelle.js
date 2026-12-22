@@ -6,7 +6,7 @@ import {siguiente} from './motor.js'
 // llegada y la cinta y las solapas conservan su estado al cambiar de sede.
 export function crearMuelle(ctx){
  const g=group(ctx.scene,5.75,0,8.77)
- g.name='Muelle de Rama y Clavo';g.rotation.y=Math.PI;g.visible=false
+ g.name='Muelle de Casa&Jardín';g.rotation.y=Math.PI;g.visible=false
  const base=group(g),tabla=wood(0xc6935a)
  for(const x of [-.53,.53])for(const z of [-.29,.29]){
   box(base,green,x,.26,z,.074,.45,.074,.014)
@@ -15,7 +15,7 @@ export function crearMuelle(ctx){
  for(const y of [.16,.47])box(base,tabla,0,y,0,1.19,.063,.75,.015)
  for(let i=-3;i<=3;i++)box(base,pine,i*.153,.28,0,.145,.169,.58,.005)
  box(base,green,0,.389,.35,1.2,.18,.066,.009)
- sign(base,0,.39,.385,1.08,.123,0,writing('RAMA Y CLAVO     /     ENTREGAS'))
+ sign(base,0,.39,.385,1.08,.123,0,writing('CASA&JARDÍN     /     ENTREGAS'))
  const luz=box(g,copper,-.48,.495,.34,.105,.037,.027,.006)
  batch(base)
  const caja=group(g,-.143,.504,0)
@@ -62,7 +62,7 @@ export function crearMuelle(ctx){
   if(!actual)return
   const {image:a}=rotulo,b=a.getContext('2d')
   b.fillStyle='#fff4d1';b.fillRect(0,0,a.width,a.height)
-  b.fillStyle='#1a4838';b.font='bold 55px Georgia';b.fillText('Rama y Clavo   /   '+e.nombre,42,83,940)
+  b.fillStyle='#1a4838';b.font='bold 55px Georgia';b.fillText('Casa&Jardín   /   '+e.nombre,42,83,940)
   b.font='bold 73px Arial';b.fillText(actual.items[0].nombre,42,195,940)
   b.fillStyle='#a54329';b.font='46px Arial'
   b.fillText('Nº '+clave.slice(8)+'     ·     '+actual.items.length+' un.     ·     Día '+actual.dia,42,321,940)

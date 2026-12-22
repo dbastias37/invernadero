@@ -31,5 +31,5 @@ export function devolver(ctx,{k,numero}){
  s.lotes[k]-=f.unidades
  if(!s.lotes[k])delete s.lotes[k]
  s.revision++
- return 'Rama y Clavo · '+f.nombre+' · Reintegro de '+peso(-pago.montoCLP)
+ return 'Casa&Jardín · '+f.nombre+' · Reintegro de '+peso(-pago.montoCLP)
 }

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {crearPoda} from './poda.js'
+import {borde,radioTierra} from './interior.js'
 import {decodificar,macetas,lugar,hueco} from './catalogo.js'
 import {posicionValida,altura} from './motor.js'
 import {ramifica,estructura} from './ramas.js'
@@ -61,7 +62,7 @@ export function crearAereas(ctx){
     const o=objects.get(k)||{node:new T.Group(),id:k,aerea:true,fixed:true,type:'aerea',kind:'small',w:m.r*2,d:m.r*2,h:m.h,bodyH:m.h,shelves:[]}
     o.pot=i==null?null:'aerea';o.salon=f.pos.x<8.4;o.slot=slot
     slot.add(o.node);slot.userData.part=k;objects.set(k,o)
-    if(i!=null)espacios.set(k,{o,y:m.h-.013,r:m.r-.011,radio:m.r,altura:altura(f,j),pared:m.pared,x:0,z:0,n:j+1})
+    if(i!=null)espacios.set(k,{o,y:borde(m.h),r:radioTierra(m.r),radio:m.r,altura:altura(f,j),pared:m.pared,x:0,z:0,n:j+1})
    })
    ubicar(a.g,f.pos);cambio=true
   }

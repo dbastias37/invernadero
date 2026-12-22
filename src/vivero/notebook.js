@@ -145,7 +145,7 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
   let h=''
   if(tab===0||tab===1){
    const precio=coste(e,variante)
-   if(tab===0)h='<div class="etiqueta">Rama y Clavo</div><h2>'+(e.sobre?'Sobre de semillas':e.inicio+' de vivero')+'</h2>'+
+   if(tab===0)h='<div class="etiqueta">Casa&Jardín</div><h2>'+(e.sobre?'Sobre de semillas':e.inicio+' de vivero')+'</h2>'+
     '<label for="vVar">Variedad</label><select id="vVar">'+e.formas.map((a,i)=>opcion(i,a,i===variante)).join('')+'</select>'+
     '<div class="precio"><strong>'+peso(precio)+'</strong><small>'+e.unidades+(e.sobre?' semillas':' unidad')+'</small></div>'+
     etiqueta('comprar','Comprar y recibir','principal',precio>s.saldo)

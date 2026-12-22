@@ -24,9 +24,9 @@ import {mano20} from '../qx/manos.js'
 import {dedos} from './gestos.js'
 import {papelRaiz} from './papelRaiz.js'
 const modulo=[flores,crasas,cactus,huerta,reservas,frutales,jardin,bulbos,interior,espirales,fruta,chile,passiflora,sucus,piedras,cactaceas,hoja]
-export function tejer(e,t,variante,lod,key=7481,estres=0,detalle=false){
+export function tejer(e,t,variante,lod,key=7481,estres=0,detalle=false,plantada=false){
  const r=k=>azar(key+e.i*199,k)
- const b={m:new Malla(lod,detalle),parte:new Malla(lod,detalle),e,t,variante,r,estres,base:v(),ancla:v(),color:variante?e.otro:e.color}
+ const b={m:new Malla(lod,detalle,plantada),parte:new Malla(lod,detalle),e,t,variante,r,estres,base:v(),ancla:v(),color:variante?e.otro:e.color}
  modulo[e.familia](b)
  return b
 }
@@ -86,7 +86,7 @@ export function planta100(e,f){
  else if(modo==='muestra'&&e.familia===5)dibujarMuestra(g,e,f)
  else if(modo==='sobre')papelRaiz(g,e,f)
  else{
-  const b=tejer(e,t,variante,lod,key,estres,f.detalle)
+  const b=tejer(e,t,variante,lod,key,estres,f.detalle,f.macetaReal&&!e.aerea)
   if(!prod){
    if(e.clave!=='X096'&&!f.macetaReal)radicula(b)
    b.m.montar(g,e.nombre)

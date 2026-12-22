@@ -38,7 +38,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
  <p>Busca el taller junto a la puerta interior. Repara las vitrinas, rocía y limpia ambas caras de los vidrios y puertas. Pinta las paredes y los cuatro pilares de la vereda.</p>
  <p>Con las manos libres, apunta al toldo o a un faro desde afuera y pulsa E. Usa las flechas para elegir. En la rueda de Decoración hay cuadros y repisas. Lee la pizarra con E o arrástrala para moverla.</p>
  <p>Con T pon precio y anuda el cordel. Lleva la maceta a la vitrina. Mueve el letrero de lado para abrir o cerrar, arriba para retiros y abajo para descansar. Responde con 1, 2 o 3 y tira de la boleta para cobrar.</p>
- <p><b>Feria</b> · Cosecha en Rama y Clavo. E coloca macetas o embolsa. R levanta la bandeja o devuelve una unidad. T toma una pieza. Pesa adentro y cobra en caja. Lleva los descartes a la compostera.</p>
+ <p><b>Feria</b> · Cosecha en Casa&Jardín. E coloca macetas o embolsa. R levanta la bandeja o devuelve una unidad. T toma una pieza. Pesa adentro y cobra en caja. Lleva los descartes a la compostera.</p>
  <small>WASD caminar · Shift correr · Q devolver · Esc pausar</small>`
  const dibujarPlano=plano($('guia'),ctrl,objects)
  window.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!panel.hidden)$('guia').hidden=false})

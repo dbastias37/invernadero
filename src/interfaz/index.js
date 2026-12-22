@@ -85,7 +85,7 @@ function contenido(page,s,d,a){
       (l.reserva?'<p>Tienes un retiro para la próxima apertura.</p>':'')+btn('volver','Seguir trabajando','principal'))
     case 'mundo':return mundo(s,a)
     case 'notebook':return modal('Notebook de '+esc(l.perfil.nombre),'Escritorio',`<div class="escritorio">
-      ${btn('tienda',marca+'<h3>Rama y Clavo</h3>Comprar insumos','principal')}
+      ${btn('tienda','<h3>Tienda</h3>Casa&amp;Jardín','principal')}
       <div>${btn('bodega','Bodega')+btn('local','Mi florería')+btn('pedidos','Pedidos')+btn('libro','Cuaderno')}</div></div>`)
     case 'tienda':return tienda(s,d)
     case 'cesta':return pago(l,d)

@@ -19,7 +19,7 @@ export function azar(semilla,clave){
 // Un lote indexado por ejemplar. Los intervalos de vértices permiten localizar
 // el órgano sin reservar un material ni una llamada por cada foliolo.
 export class Malla {
- constructor(lod=0,detalle=false){if(detalle)this.laminas=[];this.lod=lod;this.pos=[];this.col=[];this.ind=[];this.organos={};this.bandas=[]}
+ constructor(lod=0,detalle=false,plantada=false){this.plantada=plantada;if(detalle)this.laminas=[];this.lod=lod;this.pos=[];this.col=[];this.ind=[];this.organos={};this.bandas=[]}
  punto(p,c,k=1){
   const color=c.isColor?c:new T.Color(c)
   this.col.push(color.r*k,color.g*k,color.b*k)
@@ -55,6 +55,11 @@ export class Malla {
   })
  }
  tallo(path,r,c,end=r*.68,m=7){
+  // Prolongar el cuello bajo la superficie sin mover los nudos ni las hojas.
+  const inicio=path[0]
+  if(this.plantada&&abs(inicio.y)<.0001&&inicio.x**2+inicio.z**2<.0004&&path[1].y>inicio.y){
+   path=[offset(inicio,y,-.006),...path]
+  }
   m=max(3,m-this.lod*2)
   let normal,axis,bin,radio
   this.banda(path.length-1,m,(u,a,j,i)=>{

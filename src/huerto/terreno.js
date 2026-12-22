@@ -1,3 +1,4 @@
+import {fondo,pie} from '../aereas/interior.js'
 import * as T from 'three'
 import {Malla,azar,v} from '../estudio/malla.js'
 import {sector,alveolo,capacidad} from './medio.js'
@@ -31,22 +32,36 @@ export function tierraVacia(x,k){
  const {o,y,r}=x,raiz=new T.Group()
  raiz.name='Mezcla · '+k
  raiz.position.set(x.x,y,x.z)
- const base=sector(k)?.064:.009,altura=y-base
+ const base=o.aerea?fondo:sector(k)?.064:.009,altura=y-base
  o.node.add(raiz)
  const a=terreno(raiz,k,r,x.n)
  a.position.y=r*.025
- const tierra=new T.Mesh(sector(k)?new T.BoxGeometry(r*2,1,r*2):new T.CylinderGeometry(r,r*.77,1,alveolo(k)?4:28),new T.MeshStandardMaterial({color:0x553729,roughness:1}))
+ const tierra=new T.Mesh(sector(k)?new T.BoxGeometry(r*2,1,r*2):new T.CylinderGeometry(r,o.aerea?pie(x.radio)-.004:r*.77,1,alveolo(k)?4:28),new T.MeshStandardMaterial({color:0x553729,roughness:1}))
  if(alveolo(k)){tierra.rotation.y=Math.PI/4;tierra.scale.x=tierra.scale.z=1.4}
+ const original=o.aerea?tierra.geometry.attributes.position.clone():null
+ let anterior=-1
  raiz.add(tierra)
  const monticulo=new T.Mesh(new T.SphereGeometry(1,15,8,0,Math.PI*2,0,Math.PI*.51),new T.MeshStandardMaterial({color:0x714329,flatShading:true,roughness:1}))
  monticulo.scale.set(r*.98,r*.38,r*.96)
  raiz.add(monticulo)
  function pintar(t,plano=0){
-  const llenado=t.ml/capacidad(k)
+  const llenado=Math.min(1,t.ml/capacidad(k))
   const h=altura*llenado
   raiz.position.y=base+h
   tierra.scale.y=h;tierra.position.y=-h*.5
-  if(!sector(k))raiz.scale.x=raiz.scale.z=.75+.25*llenado
+  if(o.aerea&&anterior!==llenado){
+   anterior=llenado
+   // El pie queda fijo mientras la superficie asciende por la pared.
+   const ancho=pie(x.radio)-.004
+   const factor=llenado+(1-llenado)*ancho/r
+   a.scale.x=a.scale.z=factor
+   monticulo.scale.x=r*.98*factor;monticulo.scale.z=r*.96*factor
+   const pos=tierra.geometry.attributes.position
+   for(let i=0;i<pos.count;i++)if(pos.getY(i)>0){
+    pos.setX(i,original.getX(i)*factor);pos.setZ(i,original.getZ(i)*factor)
+   }
+   pos.needsUpdate=true
+  }else if(!o.aerea&&!sector(k))raiz.scale.x=raiz.scale.z=.75+.25*llenado
   monticulo.visible=!t.llano
   monticulo.scale.y=r*.38*(1-plano)
   teñir(a,t.agua)

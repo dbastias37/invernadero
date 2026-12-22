@@ -134,7 +134,7 @@ export function trabajarCosecha(ctx,d){
   const k=d.pedido
   validar(a.ventas>0,'Haz tu primera venta de planta viva para habilitar el módulo.')
   validar(!t[k]&&(k==='lavable'||t.lavable),'Revisa las conexiones del módulo.')
-  validar(a.mundo?.compras?.[k]>0,'Recibe el envío de Rama y Clavo antes de montar el equipo.')
+  validar(a.mundo?.compras?.[k]>0,'Recibe el envío de Casa&Jardín antes de montar el equipo.')
   t[k]=true
   return k==='lavable'?'Módulo lavable conectado. Monta ahora la balanza.':'Balanza calibrada. Trae el canasto de cosecha.'
  }
@@ -161,7 +161,7 @@ export function trabajarCosecha(ctx,d){
  validar(!restringida(p),'Cultivo en observación.')
  if(d.pedido==='collar'){
   validar(p.clave==='F019'&&sector(p.lugar)&&!p.collar&&p.edad>=4,'El collar necesita una papa establecida en un sector.')
-  validar(libres(e)>0,'Compra el collar adicional en Rama y Clavo o libera uno instalado.')
+  validar(libres(e)>0,'Compra el collar adicional en Casa&Jardín o libera uno instalado.')
   p.collar=true
   return 'Collar de aporca instalado. Añade 24 L con el saco.'
  }

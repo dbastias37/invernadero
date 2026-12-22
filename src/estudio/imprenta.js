@@ -80,7 +80,7 @@ export function imprimir(g,o,w,h,z,yy,atras=false,extra=''){
    dibujo(ctx,e.i,320,H*.55,1.12)
    texto(e.semillasPorSobre+' UNIDADES',.84*H,23,'bold Arial')
   }
-  texto('Rama y Clavo',H*.924,41)
+  texto('Casa&Jardín',H*.924,41)
  }else if(pat){
   marca(ctx,320,H*.149,Math.min(1.81,H/280),ink)
   texto(o.nombre.split(' · ').at(-1),.4*H,Math.min(59,H*.103))

@@ -186,7 +186,7 @@ export function crearFeria(ctx){
   const b=bandeja(f,ctrl.moving?.id)
   if(montaje.editando)return 'Ubica el puesto en la vereda. La flecha marca el frente.'
   const descartar=ctx.util===bolsa?us:ctx.util===cesta?e.vivero.cosecha[0]?.unidades:b?.unidades
-  if(descartar?.some(mala))return e.mundo.compras.compostera?'Lleva los descartes a la compostera del fondo. Se conservará lo sano.':'Pide la compostera en Rama y Clavo, sección Equipos.'
+  if(descartar?.some(mala))return e.mundo.compras.compostera?'Lleva los descartes a la compostera del fondo. Se conservará lo sano.':'Pide la compostera en Casa&Jardín, sección Equipos.'
   if(!f)return
   if(ctx.util===pieza)return 'E · Depositar en bandeja o balde · Q Devolver'
   if(ctx.util===bolsa){

@@ -198,7 +198,7 @@ export function crearFotones(ctx){
   if(instaladas.some(l=>l.celdas.some(i=>celdas.includes(i))))return {...plano,texto:'Ya hay luz · Q y apunta a la polea para desmontar'}
   const hps=instaladas.filter(l=>l.equipo==='hps')
   if(t==='hps'&&hps.length>=4)return {...plano,texto:'Las cuatro salidas HPS están en uso'}
-  if(!disponibles(t))return {...plano,texto:'Sin existencias · Pide otra lámpara en Rama y Clavo.'}
+  if(!disponibles(t))return {...plano,texto:'Sin existencias · Pide otra lámpara en Casa&Jardín.'}
   return {...plano,fijar:true,texto:'Arrastra ↓ para anclar · '+nombres[t]+(celdas.length===1?' · Media pareja':''),
    progreso:arrastre/88,soltar,gesto:({dy})=>{
     if(hecho)return

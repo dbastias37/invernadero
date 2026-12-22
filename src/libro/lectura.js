@@ -32,7 +32,7 @@ const primera=[
  ['Elige el destino','Trasplanta a una maceta para vender, o deja el ejemplar en el cajón hasta la cosecha.']
 ]
 const cuidados=[
- ['Equipo','En el notebook, pide el carro de cuidados en Rama y Clavo. Incluye la sonda, los frascos y una mesa de aislamiento.'],
+ ['Equipo','En el notebook, pide el carro de cuidados en Casa&Jardín. Incluye la sonda, los frascos y una mesa de aislamiento.'],
  ['Hojas débiles','Baja la sonda sobre la planta. Antes de abonar, revisa el agua, la aireación y el pH. Pasa la horquilla si la mezcla está compacta.'],
  ['Nutrición','Si falta un nutriente, toma el frasco correspondiente y vierte una medida. Deja que la planta responda antes de repetir.'],
  ['Manchas o insectos','Confirma el problema con la sonda, baja el aro sobre la planta y barre las hojas con el rociador adecuado.'],

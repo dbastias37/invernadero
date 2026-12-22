@@ -117,7 +117,7 @@ export function devolverEnvio(ctx,{numero}){
   total+=p.precio
  }
  q.recibido=q.devuelto=true
- return 'Rama y Clavo · Paquete devuelto · Reintegro de '+peso(total)
+ return 'Casa&Jardín · Paquete devuelto · Reintegro de '+peso(total)
 }
 export function compostar(ctx,{paso,hojas}){
  const {e}=ctx,s=e.vivero,c=s.compost??={paso:0}

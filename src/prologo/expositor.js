@@ -211,7 +211,7 @@ export function expositor(invalidar){
    modeloActual=g;g=null
    dibujar()
   }catch(err){
-   console.warn('Rama y Clavo',q.id,err)
+   console.warn('Casa&Jardín',q.id,err)
    if(t===ticket)fallo=true
   }finally{
    liberar(ejemplo);liberar(entorno);liberar(g)

@@ -240,7 +240,7 @@ function envase(g,o,f){
  if(s.startsWith('sustrato')||s.startsWith('abono')){
   const abono=s.startsWith('abono.')
   sacoFlexible(g,{ancho:w,alto:h,fondo:d,nivel,abertura:ab,lod:f.lod,
-   marca:abono?'Rama y Clavo':'Miga de Monte',
+   marca:abono?'Casa&Jardín':'Miga de Monte',
    detalle:abono?'Fertilizante':o.tipo==='muestra'?'Selección':'Mezcla para cultivo',
    titulo:o.tipo==='muestra'?'Sustrato':o.nombre.split(' · ')[0],
    cantidad:abono?(s.endsWith('1000g')?'1 kg':'Hierro'):o.ml/1000+' L',
@@ -278,7 +278,7 @@ function cajaCata(g,o,f){
   caja(p,lado?0xae794e:c,lado?-a*w*.25:0,0,lado?0:-a*d*.25,lado?w*.494:w,t,lado?d:d*.49)
   if(!lado&&!ab&&!f.cortada)caja(p,0xd3a86a,0,.0031,-a*d*.463,w,.001,.032)
  }
- imprimir(g,o,w*.47,h*.48,d*.5+.0002,h*.51,false,o.sku==='cata.caja'?'Para ti  ·  Cata':'Rama y Clavo')
+ imprimir(g,o,w*.47,h*.48,d*.5+.0002,h*.51,false,o.sku==='cata.caja'?'Para ti  ·  Cata':'Casa&Jardín')
 }
 function semillero(g,o,f){
  let s=o.sku

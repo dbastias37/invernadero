@@ -48,7 +48,7 @@ try{
   // real. De esta forma se ensayan la selección, la revisión y la firma.
   const pista=await p.evaluate(({id,carga})=>{
    const {scene,mundo,ctrl,camera,T,objects,juego,draw}=lab,{ctx}=mundo
-   const panel=objects.get('pc').node.getObjectByName('Rama y Clavo')
+   const panel=objects.get('pc').node.getObjectByName('Casa&Jardín')
    function paso(){
     scene.updateMatrixWorld(true);ctrl.look();ctrl.update();mundo.paso(.02)
    }

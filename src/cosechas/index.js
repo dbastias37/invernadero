@@ -107,7 +107,7 @@ export function crearCosechas(ctx){
   const s=e.vivero,t=s.preparacion||{},l=s.cosecha[0]
   if(ctx.util&&ctx.util!==cesta)return null
   const pedido=!t.lavable?'lavable':!t.balanza?'balanza':null
-  if(pedido&&!e.mundo?.compras?.[pedido])return aviso('Rama y Clavo · Pide '+(pedido==='lavable'?'el módulo lavable':'la balanza')+' en Cosecha y recibe el envío.',76)
+  if(pedido&&!e.mundo?.compras?.[pedido])return aviso('Casa&Jardín · Pide '+(pedido==='lavable'?'el módulo lavable':'la balanza')+' en Cosecha y recibe el envío.',76)
   if(!pedido&&(!l||ctx.util!==cesta))return aviso('Módulo de preparación · Trae el canasto del mesón negro.',76)
   if(!pedido&&l.alimento&&!l.apta)return aviso('Lleva el canasto a la compostera para separar los descartes.',85)
   if(!pedido&&(!l.alimento||l.cerrado))return aviso('Lleva el canasto a la caja y responde el pedido de la feria.',76)
@@ -164,7 +164,7 @@ export function crearCosechas(ctx){
   if(esPapa&&sector&&!p.aporcada){
    if(!p.collar){
     if(mano)return null
-    if(!libres(e))return aviso('Pala para trasplantar · Para cosechar, pide un collar en Rama y Clavo.',73)
+    if(!libres(e))return aviso('Pala para trasplantar · Para cosechar, pide un collar en Casa&Jardín.',73)
     return mover(id,'abajo','Pala para trasplantar · Para cosechar, encaja el collar','collar',d,pto)
    }
    if(!mano)return mover(id,'arriba','Saco para añadir 24 L · Para quitar el collar','desmontar',d,pto)
@@ -228,7 +228,7 @@ export function crearCosechas(ctx){
   if(l?.alimento&&ctx.util===cesta&&!s.preparacion?.balanza){
    const k=s.preparacion?.lavable?'balanza':'lavable'
    const pieza=k==='balanza'?'la balanza':'el módulo lavable'
-   return e.mundo?.compras?.[k]?'Monta '+pieza+' en el extremo del mostrador.':'Pide '+pieza+' en Rama y Clavo, sección Cosecha.'
+   return e.mundo?.compras?.[k]?'Monta '+pieza+' en el extremo del mostrador.':'Pide '+pieza+' en Casa&Jardín, sección Cosecha.'
   }
   if(ctx.util===cesta){
    if(l?.alimento&&!l.cerrado)return 'Prepara el lote en el extremo del mostrador y comprueba su peso.'

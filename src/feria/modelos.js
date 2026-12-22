@@ -212,7 +212,7 @@ function maderas(g){
  for(let i=0;i<=4;i++)box(a,0xb3d5ee,0,.387,-.13+.055*i,.246,.002,.003)
  box(a,iron,.06,.414,.35,.165,.066,.105,.008)
  batch(a)
- placa(a,0,.204,.514,.391,.098,'Rama y Clavo')
+ placa(a,0,.204,.514,.391,.098,'Casa&Jardín')
  return a
 }
 export function exhibidor(tipo){

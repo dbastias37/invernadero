@@ -87,11 +87,6 @@ export function tienda(ctx,pc,acciones){
   texto(label,x+w/2,y+h/2+1,size,sobre?papel:fg,'bold',w-16,'center')
   if(fn)zona(id,x,y,w,h,fn)
  }
- function logo(x,y){
-  b.save();b.translate(x,y);b.lineWidth=4;b.lineCap='round';b.strokeStyle=miel
-  b.beginPath();b.moveTo(0,-18);b.lineTo(0,16);b.lineTo(36,16);b.moveTo(8,-12);b.lineTo(22,8);b.moveTo(6,-10);b.lineTo(12,-15);b.stroke()
-  b.fillStyle=miel;b.beginPath();b.ellipse(2,-18,6,12,.87,0,Math.PI*2);b.fill();b.restore()
- }
  function variar(){p().linea=((p().linea||0)+1)%cierres.length;ctx.sonido('hoja');dibujar()}
  function cerrar(){
   if(correo){p().correo=true;ctx.guardar()}
@@ -105,7 +100,7 @@ export function tienda(ctx,pc,acciones){
  function pantallaCorreo(){
   caja(0,0,1260,750,'#ecede3')
   caja(0,0,1260,91,tinta)
-  logo(52,45);texto('Correo',121,46,37,papel,'bold serif')
+  texto('Correo',52,46,37,papel,'bold serif')
   texto('Lunes     ·     08:00',1205,47,25,papel,'',360,'right')
   caja(76,134,1108,489,'#fffdf6',18)
   texto('RESPUESTA AUTOMÁTICA',128,188,22,oliva,'bold')
@@ -229,9 +224,18 @@ export function tienda(ctx,pc,acciones){
  function cabecera(e){
   caja(0,0,1260,750,fondo)
   caja(0,0,1260,84,blanco)
-  // Sello del proveedor y buscador.
-  caja(24,15,53,53,tinta,4);logo(34,44)
-  texto('Rama y Clavo',92,44,37,tinta,'bold serif',245)
+  // Una sola firma tipográfica, sin isotipo.
+  b.save()
+  b.font='bold 45px Arial, "Liberation Sans", sans-serif'
+  b.textAlign='left';b.textBaseline='middle'
+  b.translate(24,45)
+  b.scale(Math.min(1,304/b.measureText('Casa&Jardín').width),1)
+  for(const parte of ['Casa','&','Jardín']){
+   b.fillStyle=parte==='&'?teja:tinta
+   b.fillText(parte,0,0)
+   b.translate(b.measureText(parte).width,0)
+  }
+  b.restore()
   caja(354,16,365,52,buscando?tinta:encima==='buscar'?oliva:'#c7d4cd',5)
   caja(356,18,361,48,buscando?blanco:'#f7f9f7',4)
   b.beginPath();b.arc(380,39,9,0,Math.PI*2);b.moveTo(387,46);b.lineTo(396,55)

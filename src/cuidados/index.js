@@ -107,7 +107,7 @@ export function crearCuidados(ctx){
    return interactuar(k,texto,'girar',{accion:'riego'},86)
   }
   const usos=t?.stock[k]??12
-  if(!usos)return pista(nombres[k]+' agotado · Pide una recarga en Rama y Clavo.')
+  if(!usos)return pista(nombres[k]+' agotado · Pide una recarga en Casa&Jardín.')
   const txt=k==='aro'?'Separar un foco':k==='sonda'?'Medir y diagnosticar':k==='horquilla'?'Airear y quitar malezas':
    frasco(k)?'Nutrición · '+usos+' usos':'Rociador de '+nombres[k]+' · '+usos+' usos'
   return {...pista('E · '+nombres[k]+' · '+txt),usar:()=>tomar(k)}
@@ -156,7 +156,7 @@ export function crearCuidados(ctx){
   if(!k)return
   const p=s().plantas[k]
   if(h==='rescate'&&!p)return interactuar(k,'Plantar el tagete en tierra nivelada','bajar',{accion:'adoptar',lugar:k},78)
-  if(p&&!carro()&&(p.cuarentena||p.avisoCuidados))return pista((p.cuarentena?'Revisa las hojas':p.avisoCuidados.split(' · ')[0])+' · Encarga el carro de cuidados en Rama y Clavo.')
+  if(p&&!carro()&&(p.cuarentena||p.avisoCuidados))return pista((p.cuarentena?'Revisa las hojas':p.avisoCuidados.split(' · ')[0])+' · Encarga el carro de cuidados en Casa&Jardín.')
   if(p&&(!h&&p.cuarentena||h||p.avisoCuidados))return sobrePlanta(p,h,t)
  }
  function sincronizar(){

@@ -19,8 +19,8 @@ export function tienda(s,d){
   const variantes=items.filter(b=>a?.especie?b.especie===a.especie:a?.tipo&&b.tipo===a.tipo)
   const n=d.carro.reduce((s,r)=>s+r.cantidad,0)
   const filas=lista.map(b=>btn('sku:'+b.sku,`<span>${b.nombre}<i>${linea(b)||b.grupo}</i></span><b>${clp(b.precio)}</b>`,b===a?'elegido':'')).join('')
-  return `<section class="tienda hoja" role="dialog" aria-modal="true" aria-label="Rama y Clavo">
-    <header><h2><svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 5V39H42M10 37L36 11M29 5L42 18M21 27Q5 26 14 7Q27 12 21 27ZM22 28Q33 18 42 29Q35 42 22 28Z"/></svg> Rama y Clavo</h2>
+  return `<section class="tienda hoja" role="dialog" aria-modal="true" aria-label="Casa&Jardín">
+    <header><h2>Casa&amp;Jardín</h2>
     <input data-i="q" aria-label="Buscar en la tienda" type="search" value="${esc(d.q)}" placeholder="Buscar productos…">
     <div class="saldo"><small>Disponible · CLP</small><b>${clp(l.saldo)}</b></div>
     ${btn('comparar','Comparar · '+d.comparar.length)}${btn('cesta','Cesta · '+n,'principal')}${cerrar}</header>
@@ -50,7 +50,7 @@ export function tienda(s,d){
 }
 export function pago(l,d){
   const carro=d.directa??d.carro
-  return modal('Rama y Clavo · CLP','Tu cesta',`<div class="filas">${carro.map((r,i)=>{
+  return modal('Casa&Jardín · CLP','Tu cesta',`<div class="filas">${carro.map((r,i)=>{
     const a=l.catalogo[r.sku]
     return `<div><span>${r.cantidad} × ${a.nombre} ${linea(a)} · ${esc(r.variante?.color)}<i>${tiempo(a.plazo)}</i></span>
       <b>${clp(r.cantidad*a.precio)}</b>${btn('quitar:'+i,'Quitar')}</div>`
@@ -59,7 +59,7 @@ export function pago(l,d){
   ${carro.length?btn('pagar','Confirmar pago · '+clp(total(l,carro)),'principal'):btn('volver','Seguir mirando')}`)
 }
 export function comparacion(l,d){
-  return modal('Rama y Clavo','Comparar',d.comparar.length?`<div class="columnas">${d.comparar.map(k=>{
+  return modal('Casa&Jardín','Comparar',d.comparar.length?`<div class="columnas">${d.comparar.map(k=>{
     const a=l.catalogo[k],f=especies[a.especie]
     return `<div><small>${a.grupo} · ${linea(a)}</small><h3>${a.nombre}</h3><b>${clp(a.precio)}</b><p>${a.medidas}</p>
       ${f?`<p>Venta en ${tiempo(f.venta)} · ${Math.round(a.precio/a.contenido)} CLP por semilla</p>`:''}
@@ -67,7 +67,7 @@ export function comparacion(l,d){
 }
 export function pedidos(s){
   const l=s.logistica
-  return modal('Rama y Clavo','Entregas y retiros',`<div class="filas">${Object.values(l.pedidos).reverse().map(p=>{
+  return modal('Casa&Jardín','Entregas y retiros',`<div class="filas">${Object.values(l.pedidos).reverse().map(p=>{
     const listo=p.llega<=s.cultivo.seg
     return `<div><span><b>${p.id} · ${clp(p.total)}</b><i>${p.renglones.map(r=>r.cantidad+' × '+l.catalogo[r.sku].nombre).join(', ')}</i></span>
     ${p.estado==='en camino'?`${listo?btn('recibir:'+p.id,'Recibir','principal'):tiempo(p.llega-s.cultivo.seg)} ${btn('devolver:'+p.id,'Devolver')}`:p.estado}</div>`

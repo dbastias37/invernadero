@@ -101,9 +101,9 @@ export function crearAuxilio(ctx){
   const base={id:'buzon-cata',prioridad:97}
   if(ctx.util==='huerto-sobre'){
    const k=ctx.huerto.sobreEnMano,numero=ctx.juego.leer().vivero.sellos?.[k]?.at(-1)
-   if(!numero)return {...base,texto:'Rama y Clavo · Solo recibimos sobres comprados y sin abrir.'}
+   if(!numero)return {...base,texto:'Casa&Jardín · Solo recibimos sobres comprados y sin abrir.'}
    return {...base,id:'retorno-'+numero,progreso:avance,fijar:true,soltar,
-    texto:'Rama y Clavo · Arrastra el sobre hacia abajo para devolverlo y recuperar el pago.',
+    texto:'Casa&Jardín · Arrastra el sobre hacia abajo para devolverlo y recuperar el pago.',
     gesto({dy}){
      if(bloqueado||ctx.huerto.sobreEnMano!==k)return
      avance=Math.max(0,Math.min(1,avance+dy/130))

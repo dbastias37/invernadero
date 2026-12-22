@@ -208,3 +208,19 @@ test('La línea superior del hocico sigue la piel sin flotar de perfil',()=>{
   assert.ok(hit&&Math.abs(hit.point.z-p.getZ(i))<.14,'labio '+i)
  }
 })
+test('Amiga reparte un tirón de 100 ms y recupera el tiempo sin congelarse',()=>{
+ const {a,run}=crear()
+ a.encadenar([{id:'paso',destino:{x:2,z:7.7}}])
+ run(1)
+ const p=a.gato.position.clone()
+ a.paso(.1)
+ const avance=p.distanceTo(a.gato.position)
+ assert.ok(avance>0&&avance<.03, String(avance))
+ for(let i=0;i<16;i++){
+  p.copy(a.gato.position)
+  a.paso(1/60)
+  const d=p.distanceTo(a.gato.position)
+  assert.ok(d>0&&d<.012,String(d))
+  if(i===15)assert.ok(Math.abs(d-.55/60)<.0001)
+ }
+})

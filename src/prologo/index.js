@@ -41,7 +41,7 @@ export function crearPrologo(ctx){
   if(modal==='caja')caja.cerrar()
   if(modal==='pc'){catalogo.ocultar();catalogo.escritorio.reposo()}
   modal='';canvas.style.cursor='';ctx.modal(false);ctrl.look();ctx.guardar()
-  if(correo)avisar('Vuelve al notebook con E y abre Rama y Clavo para pedir tus insumos.')
+  if(correo)avisar('Vuelve al notebook con E y abre Tienda para pedir tus insumos.')
  }
  function abrirPC(correo=false){
   modal='pc';ctx.modal(true)

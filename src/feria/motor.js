@@ -68,7 +68,7 @@ export function operarFeria(ctx,d){
  // Incluso sin puesto ni bandeja, el canasto tradicional admite descarte.
  if(!s.feria&&d.accion==='compostar'&&d.id==='canasto')s.feria=lista()
  const f=s.feria
- validar(f,'Pide una bandeja o un puesto en Rama y Clavo.')
+ validar(f,'Pide una bandeja o un puesto en Casa&Jardín.')
  const b=bandeja(f,d.id),p=f.puestos[d.puesto],n=d.nivel,bolsa=f.bolsa
  s.revision++
  if(d.accion==='ubicar'){

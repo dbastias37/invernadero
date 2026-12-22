@@ -30,7 +30,7 @@ function local(){
   viveroAccion:orden=>juego.accion('vivero',{orden,lugares:[]})}
 }
 
-test('Rama y Clavo · el trío del prólogo deja una entrega única y el saldo correcto',()=>{
+test('Casa&Jardín · el trío del prólogo deja una entrega única y el saldo correcto',()=>{
  const ctx=local(),carro=productos.slice(0,3)
  assert.deepEqual(presupuesto({},carro),{costo:181480,reserva:0})
  assert.equal(pagar(ctx,carro),'')

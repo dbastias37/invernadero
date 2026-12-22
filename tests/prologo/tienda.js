@@ -42,13 +42,14 @@ try{
  const p=await b.newPage({offline:true,viewport:{width:1260,height:750}})
  const errores=[]
  p.on('pageerror',e=>errores.push(e.message))
- p.on('console',m=>{if(m.text().startsWith('Rama y Clavo'))errores.push(m.text())})
+ p.on('console',m=>{if(m.text().startsWith('Casa&Jardín'))errores.push(m.text())})
  await p.setContent('<body style="margin:0"><canvas id="tienda" style="width:1260px;height:750px" width="2520" height="1500"></canvas></body>')
  await p.addScriptTag({content:outputFiles[0].text})
  const foto=async nombre=>{if(process.env.CAPTURAS)await p.screenshot({path:process.env.CAPTURAS+'/'+nombre+'.jpg',quality:92})}
  const imagen=()=>p.evaluate(()=>{const c=document.createElement('canvas');c.width=180;c.height=150;c.getContext('2d').drawImage(t.hoja,798,480,760,552,0,0,180,150);return c.toDataURL()})
  const ver=()=>p.waitForFunction(()=>t.pc.conImagen)
  await p.keyboard.press('Enter')
+ await foto('00-escritorio')
  await p.mouse.click(103,76)
  const app=()=>p.evaluate(()=>t.t.escritorio.app)
  await ver()
@@ -65,6 +66,7 @@ try{
  await p.mouse.click(1080,72)
  const click=(x,y)=>p.mouse.click(x,44+y*650/750)
  await ver();await foto('01-insumos')
+ assert.ok(await p.evaluate(()=>t.textos.join('').includes('Casa&Jardín')))
  const original=await imagen()
  await p.mouse.move(596,343);await p.mouse.down();await p.mouse.move(718,408,{steps:2});await p.mouse.up()
  await p.waitForFunction(()=>t.dibujos>2)

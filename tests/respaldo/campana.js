@@ -47,7 +47,7 @@ try{
  const archivo=async()=>{
   await p.evaluate(()=>{
    const {ctrl,mundo,draw,T,camera,objects,scene}=lab,{ctx}=mundo
-   const panel=objects.get('pc').node.getObjectByName('Rama y Clavo')
+   const panel=objects.get('pc').node.getObjectByName('Casa&Jardín')
    const q=panel.localToWorld(new T.Vector3()),lugar=panel.localToWorld(new T.Vector3(0,0,.99))
    Object.assign(ctrl.player,{x:lugar.x,z:lugar.z,bob:0,side:0})
    ctx.mirar(q.x,q.y,q.z)

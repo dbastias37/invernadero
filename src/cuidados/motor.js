@@ -257,7 +257,7 @@ export function cuidar(s,{accion,lugar:k,id,producto,alcance}){
  }
  if(accion==='nutrir'){
   if(e.aerea||!nutrientes.includes(producto)||p.cuarentena)return error('Revisa el medio y el estado sanitario.')
-  if(!t.stock[producto])return error('Pide una recarga en Rama y Clavo.')
+  if(!t.stock[producto])return error('Pide una recarga en Casa&Jardín.')
   t.stock[producto]--
   c[producto]=acotar(c[producto]+22)
   if(c[producto]>82)c.sales=acotar(c.sales+32)

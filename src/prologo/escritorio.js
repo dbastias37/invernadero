@@ -1,7 +1,7 @@
 // Todo se dibuja sobre el panel físico del notebook, incluso el inicio de
 // sesión. La textura y el cursor comparten el mismo sistema de coordenadas.
 const apps=[
- ['Insumos','Rama y Clavo','#187e8e','M3 12h18M12 3a9 9 0 1 0 .01 0M12 3q-9 9 0 18 9-9 0-18'],
+ ['Insumos','Tienda','#187e8e','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18ZM3 12h18M12 3v18M12 3C5 8 5 16 12 21C19 16 19 8 12 3Z'],
  ['Correo','Correo','#2972c8','M2 5h20v14H2ZM2 6l10 8L22 6'],
  ['Cata','Mensajes','#278463','M3 4h18v13H10l-5 4v-4H3ZM7 9h10M7 12h6'],
  ['Locales','Sucursales','#674ea0','M3 21V8l9-5 9 5v13ZM7 21v-7h5v7m4-11h1m-9 0h1'],
@@ -118,7 +118,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
    texto('Día '+e.dia+'    ·    '+(ctx.clock.clima?.nombre||'Despejado'),893,113,21,'#c7e6da')
    rect(445,627,370,51,'#112e36c9',25)
    zona('abrirweb',445,627,370,51,()=>abrir('Insumos'))
-   texto('Enter   Abrir Rama y Clavo',630,653,22,'#fcffe9',true)
+   texto('Enter   Abrir Tienda',630,653,22,'#fcffe9',true)
   }else{
    const indice=apps.findIndex(a=>a[0]===app),web=app==='Insumos'
    const x=llena?0:left,y=llena?0:top,w=llena?1260:1060,h=llena?694:600
@@ -128,7 +128,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
    texto(apps[indice][1],x+53,y+23,21,'#163744')
    if(web){
     rect(x+238,y+6,w-410,31,'#e1e9eb',15)
-    texto('✓    ramayclavo.cl   /   '+sec.toLowerCase(),x+260,y+23,18,'#396057')
+    texto('✓    casayjardin.cl   /   '+sec.toLowerCase(),x+260,y+23,18,'#396057')
    }else texto(e.nombre,x+242,y+23,19,'#667b82',false,w-410)
    for(const [i,s] of ['–',llena?'❐':'□','×'].entries()){
     const cx=x+w-150+i*50
