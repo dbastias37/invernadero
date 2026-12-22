@@ -53,6 +53,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   if(Object.hasOwn(ctrl.actuators,id)&&!ctrl.moving)return teclaEn('KeyE')+(ctrl.actuators[id].target?' Cerrar puerta':' Abrir puerta')
   if(pista.util)return '<kbd>Q</kbd> Devolver herramienta'
   if(ctrl.moving)return teclaEn('KeyE')+' Dejar '+teclaEn('KeyR')+' Girar <kbd>'+(e?'Q':'Esc')+'</kbd> Devolver'
+  if(id==='camaAmiga'||id==='platoAmiga')return teclaEn('KeyE')+' Tomar '+(id==='camaAmiga'?'cama':'plato')+' de Amiga'
   if(guia&&!e){
    if(fase===0&&p.x> -2.6)fase=1
    if(fase===1&&ctrl.actuators.calle.target)fase=2

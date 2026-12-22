@@ -32,16 +32,16 @@ export function modelo(id){
   if(cesta){
    for(let i=0;i<9;i++)hilo(i%2?0xd29550:0xb97940,.61,t=>{
     const r=.86+i*.019+.013*sin(22*t+i*pi)
-    return [w*r*sin(t),1.2+i*1.03,d*r*cos(t)]
+    return [w*r*sin(t),1.2+i*.85,d*r*cos(t)]
    },154)
    for(let i=0;i<44;i++){
     const t=i*tau/44
-    hilo(0xedb872,.58,a=>[(27+a)*sin(t),.6+a*1.48,(23.5+a*.94)*cos(t)],8,false)
+    hilo(0xedb872,.58,a=>[(27+a)*sin(t),.6+a*1.21,(23.5+a*.94)*cos(t)],8,false)
    }
-   aro(0x995b31,.93,10,33,29)
+   aro(0x995b31,.85,8.1,33,29)
   }else{
    // Borde mullido rebajado en el acceso, con vivo siguiendo los pliegues.
-   const perfil=t=>7.3-3.4*Math.max(0,cos(t))**8+.26*cos(18*t)
+   const perfil=t=>4.25-1.65*Math.max(0,cos(t))**8+.26*cos(18*t)
    const g=new T.TorusGeometry(1,1,18,144),p=g.attributes.position
    for(let i=0;i<p.count;i++){
     const t=i%145*tau/144,a=Math.floor(i/145)*tau/18,h=perfil(t)
@@ -50,9 +50,12 @@ export function modelo(id){
    g.computeVertexNormals();pieza(g,0xbd5266)
    hilo(0xffb59d,.32,t=>[32.24*sin(t),perfil(t)*1.707,29.24*cos(t)],144)
   }
-  oval(cesta?0x7caca0:0xf9b09a,0,3.2,0,26,3.1,23)
-  aro(crema,.22,5.3,19,16.8)
-  for(const i of [-1,1])for(const j of [-1,1])oval(cesta?verde:0xbb5665,i*9,5.91,j*6,.86,.33,.86)
+  // Superficie plana de apoyo a 9 cm, redondeada sólo en el contorno.
+  const perfilCojin=[[0,2],[22,2],[25,3],[26,5],[26,7.4],[25.5,8.35],[24,8.9],[22,9],[0,9]]
+  const cojin=new T.LatheGeometry(perfilCojin.map(p=>new T.Vector2(...p)),80)
+  pieza(cojin.scale(cesta?1.1:1,1,cesta?.95:.9),cesta?0x7caca0:0xf9b09a)
+  aro(crema,.18,8.68,cesta?27.4:25,cesta?23.7:22.5)
+  for(const i of [-1,1])for(const j of [-1,1])oval(cesta?verde:0xbb5665,i*9,8.83,j*6,.86,.18,.86)
  }else if(id==='mar'||id==='tenis'){
   const tenis=id==='tenis'
   oval(tenis?0xbccd38:0x147e89,0,0,0,4.94,4.94,4.94)

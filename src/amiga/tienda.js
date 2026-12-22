@@ -22,7 +22,7 @@ const despertar=()=>[pausa('despertar',2.15),pausa('bostezo',3.27),pausa('estira
 const Y=new T.Vector3(0,1,0)
 export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avisar=()=>{},sonido=()=>{},random=Math.random}){
  const rig=animadora(),{gato}=rig,grupo=new T.Group(),plato=fuente(),p=gato.position
- const mano=caricia(),ovillo=pelota(),cuenco=plato.grupo.position
+ const mano=caricia(),ovillo=pelota(),cuenco=new T.Vector3(),centro=new T.Vector3()
  const soporte=new T.Group(),cama=new T.Group()
  soporte.add(gato)
  const extras=new T.Group()
@@ -40,10 +40,44 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
  const compras=()=>clave?juego?.leer()?.mascotas?.uso:null
  const alimento=()=>articulos.find(q=>q.id===compras()?.Comida)
  let versionUso,servido,collar,dije
+ // Guardar el apoyo local, nunca la pose temporal de las manos.
+ let posiciones={}
+ function accesorio(id,node,w,d,h){
+  const o={id,type:id,node,w,d,h,kind:'small',level:0,parent:null,shelves:[],origen:grupo,
+   mascota:true,colocado(){
+    posiciones[id]={padre:o.parent?.id,nivel:o.level,p:node.position.toArray(),a:node.rotation.y}
+    sincronizar();guardar()
+   }}
+  ctrl.registrarAccesorio?.(o)
+  return o
+ }
+ const nido=accesorio('camaAmiga',cama,.68,.62,.091)
+ const fuenteDoble=accesorio('platoAmiga',plato.grupo,.4,.22,.055)
+ const direccion=o=>o.node.rotation.y+(o.parent?.node.rotation.y||0)
+ function sincronizar(){
+  if(ctrl.moving!==nido)cama.getWorldPosition(centro)
+  if(ctrl.moving!==fuenteDoble)plato.grupo.getWorldPosition(cuenco)
+ }
+ function reponer(o){
+  const d=posiciones[o.id],padre=objects.get(d?.padre)
+  const valido=d&&(!d.padre||padre?.node.visible&&!padre.prologoInactivo&&padre.shelves[d.nivel])&&
+   Array.isArray(d.p)&&d.p.length===3&&d.p.every(Number.isFinite)&&Number.isFinite(d.a)
+  o.parent=valido&&padre||null;o.level=valido?d.nivel:0
+  ;(o.parent?.node||grupo).add(o.node)
+  o.node.rotation.set(0,valido?d.a:0,0)
+  if(valido)o.node.position.fromArray(d.p)
+  else delete posiciones[o.id]
+  return valido
+ }
  function colocarCama(){
-  const sitio=rincones.find(q=>distancia(q,cuenco)>.82&&mapa.libre(q,.41))
-  cama.visible=!!sitio&&!!cama.children.length
-  if(sitio)cama.position.set(sitio.x,.002,sitio.z)
+  cama.visible=!!cama.children.length
+  if(!cama.visible||ctrl.moving===nido)return
+  if(!posiciones[nido.id]&&!mapa.libre(cama.position,.41)){
+   const sitio=rincones.find(q=>distancia(q,cuenco)>.82&&mapa.libre(q,.41))
+   cama.visible=!!sitio
+   if(sitio)cama.position.set(sitio.x,0,sitio.z)
+  }
+  sincronizar()
  }
  function vestir(){
   const uso=compras()||{}
@@ -84,17 +118,17 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
  function guardar(){
   if(!clave)return
   const sitios=Object.fromEntries(preferencias)
-  try{localStorage.setItem(clave,JSON.stringify({...estado,sitios,servido}))}catch{}
+  try{localStorage.setItem(clave,JSON.stringify({...estado,sitios,servido,posiciones}))}catch{}
  }
  function libreDeGente(q,r=.51){return personas.every(v=>distancia(q,v)>=r)}
  function sitioPlato(){
   const lugares=[2.4,3.8,4.75,1.85,6.13,7.15,1.5,5.32]
   for(const z of [9.18,8.55,7.93,7.22,6.28,4.17,2.7,1.65])for(const x of lugares)
    if(mapa.libre({x,z},.32)&&mapa.libre({x,z:z-.31},.37)){
-    cuenco.set(x,0,z);return
+    plato.grupo.position.set(x,0,z);sincronizar();return
    }
   const q=rincones.find(q=>mapa.libre(q,.31))||rincones[0]
-  cuenco.set(q.x,0,q.z)
+  plato.grupo.position.set(q.x,0,q.z);sincronizar()
  }
  function sitioOvillo(){
   const opciones=[{x:3.78,z:5.12},{x:2.11,z:6.12},{x:4.03,z:3.55},...rincones]
@@ -113,7 +147,11 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   for(let i=0;i<rincones.length;i++)if(Number.isFinite(datos?.sitios?.[i]))preferencias.set(i,clamp(datos.sitios[i]))
   grupo.visible=true;mano.visible=false
   firma='';mapa=null;personas=visitas();ultimos=new Set(personas);cerca=0
-  actualizarMapa();sitioPlato()
+  posiciones=datos?.posiciones||{}
+  cama.clear();cama.position.set(0,0,0);reponer(nido)
+  actualizarMapa()
+  if(!reponer(fuenteDoble))sitioPlato()
+  sincronizar()
   servido=datos?.servido;versionUso=null;soporte.position.y=0;vestir()
   id='sentada';datosSalto=null;actividad='';rotacion=0;golpes=0
   const inicio=[{x:2.42,z:4.55},...rincones,...mapa.sitios.map(s=>s.base)].find(q=>mapa.libre(q))||rincones[0]
@@ -168,9 +206,34 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   pasos.push(salto((b||a).base),pausa('atenta',1.3))
   return pasos
  }
+ function acceso(o,q){
+  if(!o.parent&&!mapa.libre(q,.21))return
+  if(!o.parent)return [ir(q,o===nido?'volver':'prisa',{plato:o===fuenteDoble,accesorio:o})]
+  const destino={...q,id:o.parent.id,accesorio:o}
+  for(const r of [1.24,1.58,1.88])for(let i=0;i<16;i++){
+   const base={...cercaDe(q,i*Math.PI/8,r),y:0}
+   if(mapa.libre(base,.28)&&libreDeGente(base,.5)&&mapa.saltoLibre(base,destino)&&mapa.ruta(p,base,personas).length)
+    return [ir(base,'volver',{accesorio:o}),salto({...destino,base})]
+  }
+ }
  function comer(agua){
-  return [ir({x:cuenco.x+(agua?.095:-.095),z:cuenco.z-.29},'prisa',{plato:true}),
-   pausa('olerPlato',1.65),pausa(agua?'beber':'comer',agua?4.7:5.2),pausa('tragar',1.3),pausa('bigotes',1.9)]
+  const o=fuenteDoble,a=direccion(o)
+  const boca=cercaDe(cuenco,a+Math.PI/2,agua?.095:-.095)
+  for(const rumbo of [a,a+Math.PI,a+Math.PI/2,a-Math.PI/2]){
+   const q={...cercaDe(boca,rumbo,-.29),y:cuenco.y}
+   if(o.parent){
+    const b=o.parent.shelves[o.level],v=o.parent.node.worldToLocal(new T.Vector3(q.x,q.y,q.z))
+    if(Math.abs(v.x)+.15>b.w/2||Math.abs(v.z)+.15>b.d/2)continue
+    if([...objects.values(),nido].some(k=>k.parent===o.parent&&k.node.visible&&distancia(v,k.node.position)<.16+Math.max(k.w,k.d)/2))continue
+   }else if(!mapa.libre(q,.22))continue
+   const camino=ctrl.moving!==o&&(!o.parent||ctrl.moving!==o.parent)&&acceso(o,q)
+   if(!camino)continue
+   return [...camino,...[
+   pausa('olerPlato',1.65),pausa(agua?'beber':'comer',agua?4.7:5.2),pausa('tragar',1.3),pausa('bigotes',1.9)].map(t=>({...t,rumbo,plato:true}))]
+  }
+  revisarPlato=tiempo+8
+  avisar('Deja espacio junto al plato para que Amiga pueda acercarse.')
+  return [pausa('escuchar')]
  }
  function rincon(descanso){
   let mejor=-Infinity,lugar
@@ -184,10 +247,12 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   return lugar
  }
  function sueno(){
-  const zona=cama.visible?{q:cama.position.clone()}:rincon(true)
-  return [...(zona&&distancia(p,zona.q)>(cama.visible?.045:.31)?[ir(zona.q,'volver')]:[]),
-   pausa('amasar',2.7),pausa('pan',3.3),pausa('descansar',2.5),
+  const camino=cama.visible&&ctrl.moving!==nido&&(!nido.parent||ctrl.moving!==nido.parent)&&acceso(nido,centro)
+  const zona=camino?null:rincon(true)
+  const plan=[pausa('amasar',2.7),pausa('pan',3.3),pausa('descansar',2.5),
    pausa('siesta',10+random()*8+10*(1-estado.energia),{lugar:zona?.i}),...despertar()]
+  if(camino)return [...camino,...plan.map(t=>({...t,rumbo:direccion(nido),accesorio:nido}))]
+  return [...(zona&&distancia(p,zona.q)>.31?[ir(zona.q,'volver')]:[]),...plan]
  }
  function aseo(){
   const lado=azar(['pecho','costado'])
@@ -397,7 +462,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
    cola.push(...comer(agua))
    if(agua)avisar('Agua fresca en el bebedero.')
   }else if(nombre==='descansar'){
-   cola.push(...sueno());avisar(cama.visible?'Amiga va a su cama.':'Amiga buscará un rincón tranquilo.')
+   const plan=sueno();cola.push(...plan);avisar(plan.some(t=>t.accesorio===nido)?'Amiga va a su cama.':'Amiga buscará un rincón tranquilo.')
   }else if(nombre==='jugar'){
    cola.push(...jugar());avisar(jugando?'Amiga ha visto su juguete.':'Dale espacio para jugar.')
   }
@@ -416,6 +481,9 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
  function destinoValido(b){
   if(!libreDeGente(b,.39))return false
   if(!b.id)return mapa.libre(b)&&distancia(cuenco,b)>.29
+  if(!b.accesorio&&[nido,fuenteDoble].some(o=>o.parent?.id===b.id&&o.node.visible&&
+    distancia(b,o===nido?centro:cuenco)<o.w/2+.2))return false
+  if(b.accesorio)return b.accesorio.parent?.id===b.id&&ctrl.moving!==b.accesorio&&ctrl.moving?.id!==b.id
   return b.id!==ctrl.moving?.id&&mapa.sitios.some(q=>q.id===b.id&&distancia(b,q)<.02)
  }
  // Una decisión por atención. El eje local −Z queda a la derecha de quien cobra.
@@ -463,7 +531,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   personas=visitas()
   const cambio=actualizarMapa()
   if(cambio){
-   if(!mapa.libre(cuenco,.25)||!mapa.libre({x:cuenco.x,z:cuenco.z-.31},.24)){
+   if(!posiciones[fuenteDoble.id]&&ctrl.moving!==fuenteDoble&&!mapa.libre(cuenco,.25)){
     sitioPlato()
     if(actual?.plato||comiendo.has(id))cancelar()
    }
@@ -471,7 +539,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
     sitioOvillo()
     if(jugando&&!trayecto)cancelar()
    }
-   if(apoyo&&!trayecto&&!mapa.sitios.some(q=>q.id===apoyo.id&&distancia(apoyo,q)<.015)){
+   if(apoyo&&!apoyo.accesorio&&!trayecto&&!mapa.sitios.some(q=>q.id===apoyo.id&&distancia(apoyo,q)<.015)){
     const salida=baseSegura()
     if(salida)encadenar([salto(salida)])
    }
@@ -606,7 +674,9 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
  // a otra postura. Posición, contactos, pelota y esqueleto usan el mismo reloj.
  let pendienteTiempo=0
  function paso(delta){
+  for(const o of [nido,fuenteDoble])if(o.parent)o.node.visible=grupo.visible&&!!o.node.children.length
   if(!grupo.visible||!delta)return
+  sincronizar()
   vestir()
   const disponible=Math.min(.25,delta+pendienteTiempo)
   delta=Math.min(disponible,Math.max(1/30,disponible*.5),delta*1.25)
@@ -619,7 +689,8 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   mostrarRaciones()
  }
  function animar(delta){
-  soporte.position.y=cama.visible&&!apoyo&&!trayecto?.fin?0.061*clamp((.36-distancia(p,cama.position))/.18):0
+  soporte.position.y=cama.visible&&ctrl.moving!==nido&&Math.abs(p.y-centro.y)<.15
+   ?.089*clamp((.49-distancia(p,centro))/.19)*clamp(1-(p.y-centro.y-.002)/.15):0
   const foco=actual?.observar&&planta
   const q=foco||(jugando?ovillo.pos:objetivo),d=q?distancia(p,q):99
   const mirar=d<3.52&&!trayecto&&!comiendo.has(id)&&!aseando.has(id)&&!reposo.has(id)&&id!=='caricia'
@@ -658,6 +729,21 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
  }
  function despejar(o){
   if(!grupo.visible||!o)return false
+  const afecta=k=>k&&(k===o||k.parent===o)
+  if(afecta(trayecto?.fin.accesorio))return true
+  if(o===nido&&!nido.parent&&p.y<.15&&distancia(p,centro)<.49){
+   if(!trayecto&&actividad!=='despejar'){
+    const salida=junto(centro,.76)
+    if(salida){encadenar([pausa('despertar',1.15),ir(salida)]);actividad='despejar'}
+    avisar('Espera a que Amiga salga de la cama.')
+   }
+   return true
+  }
+  if(afecta(apoyo?.accesorio)){if(!trayecto&&actividad!=='bajar')orden('bajar');return true}
+  if(afecta(actual?.accesorio)||cola?.some(t=>afecta(t.accesorio))||afecta(fuenteDoble)&&comiendo.has(id)){
+   if(trayecto)return true
+   encadenar([pausa('escuchar')])
+  }
   if(trayecto?.fin.id===o.id)return true
   if(apoyo?.id!==o.id)return false
   if(!trayecto&&actividad!=='bajar')orden('bajar')
@@ -665,7 +751,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
  }
  function reservado(punto,radio){
   if(!grupo.visible)return false
-  if(cama.visible&&punto.y<.15&&distancia(punto,cama.position)<radio+.36)return true
+
   const a=trayecto?.fin||p
   return Math.abs(punto.y-a.y)<.15&&distancia(punto,a)<radio+.21
  }
