@@ -69,7 +69,9 @@ Tras abrir la caja de Cata, **N** abre la guía de bolsillo y **B** el herbario.
 
 ## La rueda de herramientas
 
-Gira la rueda hacia arriba para avanzar a la derecha y hacia abajo para ir a la izquierda. Luego mantén el botón izquierdo o central y arrastra en vertical para cambiar de categoría. Un clic central corto elige el implemento. También puedes usar las flechas y confirmar con **Enter**. **Q** cierra la rueda o devuelve el objeto si ya está en la mano.
+Gira la rueda hacia arriba para avanzar a la derecha y hacia abajo para ir a la izquierda. Luego mantén el botón izquierdo o central y arrastra en vertical para cambiar de categoría. Un clic izquierdo corto elige el implemento. También puedes usar las flechas y confirmar con **Enter**. **Q** cierra la rueda o devuelve el objeto si ya está en la mano.
+
+En **Siembra**, elige **Colgar semillero** y apunta a una pared lateral del invernadero. Pulsa **E** para fijarlo o **Q** para cancelar. Puedes devolverlo a la repisa desde la misma categoría. Sus dos niveles muestran hasta 16 variedades. Apunta a un sobre y pulsa **E** para tomarlo.
 
 La rueda reúne los útiles del local, el taller y los insumos recibidos. Al elegir otro, el anterior regresa a su lugar. Las categorías de siembra, cuidados, iluminación y biblioteca aparecen cuando tienen elementos disponibles. Para cambiar de herramienta mientras ajustas precios, iluminación, cámara, rodillo o tratamientos, abre la rueda con el botón central. **Mayús + rueda** regula la distancia del objeto.
 
@@ -203,7 +205,8 @@ Si te quedas sin fondos para seguir cultivando, busca el buzón de Cata junto a 
 | Clic izquierdo | Inspeccionar un cultivo con las manos libres, arrastrar una herramienta o mantener el flujo |
 | Clic derecho | Salir de la inspección o examinar la pieza que llevas en la mano |
 | Rueda | Recorrer herramientas o ajustar el control de la tarea actual |
-| Clic central | Abrir el carrusel o elegir el implemento del centro |
+| Clic central | Abrir el carrusel |
+| Clic izquierdo con el carrusel abierto | Elegir el implemento del centro |
 | Arrastrar arriba o abajo con la rueda abierta | Cambiar de categoría |
 | Espacio o Insert | Fijar o soltar la mano. Las flechas permiten dirigir el gesto |
 | B y N | Abrir el herbario y la guía de bolsillo tras el regalo de Cata |
@@ -327,7 +330,7 @@ El modo de capturas regenera las vistas del recorrido. La campaña se prueba sin
 
 ## Amiga en la florería
 
-Amiga aparece en Recorrido libre y, en campaña, al terminar la restauración. Pulsa el botón central del mouse y selecciona **Amiga** o presiona **K** con la rueda abierta. Gira para elegir una acción y vuelve a pulsar el botón central para confirmarla. Puedes llamarla, acariciarla, darle comida o agua, pedirle que baje, jugar con el ovillo, invitarla a descansar o dejarla a su aire.
+Amiga aparece en Recorrido libre y, en campaña, al terminar la restauración. Pulsa el botón central del mouse y selecciona **Amiga** o presiona **K** con la rueda abierta. Gira para elegir una acción y haz clic izquierdo para confirmarla. Puedes llamarla, acariciarla, darle comida o agua, pedirle que baje, jugar con el ovillo, invitarla a descansar o dejarla a su aire.
 
 Con la rueda cerrada, **K** sirve para llamarla o acariciarla de cerca. **F6** muestra FPS y coste de CPU de la mascota. **F7** repone ambos platos.
 

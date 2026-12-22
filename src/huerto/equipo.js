@@ -1,9 +1,10 @@
+import {semillero} from './semillero.js'
 import * as T from 'three'
 import {sacoFlexible} from '../sacos.js'
 import {mano20} from '../qx/manos.js'
 import {papel20} from '../qx/poses20.js'
 import {limpiar,v} from '../estudio/malla.js'
-import {miniatura} from '../vivero/escena.js'
+import {miniatura,envase} from '../vivero/escena.js'
 import {porClave} from '../vivero/catalogo.js'
 import {pasosMarco} from './medio.js'
 
@@ -86,20 +87,8 @@ export function prepararSaco(o){
   marca:'Miga de Monte',titulo:'Sustrato',cantidad:'10 L',detalle:'Mezcla para almácigos'})
  return {...copia,boca:saco.boca}
 }
-export function tarjetero(repisa){
- const caja=new T.Group(),ancho=.165
- caja.name='Semillas · La primera hoja'
- caja.position.set(0,repisa.shelves[1].y,.112)
- cajita(caja,0x724627,0,.014,0,1.47,.026,.23)
- cajita(caja,0x844728,0,.104,-.092,1.46,.175,.022)
- cajita(caja,0xc89150,0,.046,.095,1.46,.057,.021)
- const caras=[]
- for(let i=0;i<8;i++){
-  const hoja=new T.Mesh(new T.PlaneGeometry(.144,.198),new T.MeshStandardMaterial({color:0xffe9c7,side:T.DoubleSide}))
-  hoja.position.set((i-3.5)*ancho,.143,.042)
-  hoja.rotation.x=-.51;hoja.name='Sobre';hoja.visible=false
-  caja.add(hoja);caras.push(hoja)
- }
+export function tarjetero(repisa,ctx){
+ const {caras,caja,colocar,restaurar,foco,opciones}=semillero(ctx,repisa)
  let offset=0,claves=[],firma='',indice=null,seleccion=null
  const mano=mano20({largo:.32})
  mano.update(papel20(0,6.95,.08,-3.7))
@@ -108,7 +97,7 @@ export function tarjetero(repisa){
  sosten.rotation.set(-.085,-.22,-.13,'YXZ')
  sosten.add(mano.root)
  function limpiarPapel(){
-  if(seleccion){seleccion.removeFromParent();seleccion=null}
+  if(seleccion){seleccion.removeFromParent();limpiar(seleccion);seleccion=null}
   indice=null
  }
  function imagen(cara,k){
@@ -129,20 +118,27 @@ export function tarjetero(repisa){
   miniatura(e,+variante).then(src=>{img.src=src}).catch(()=>{mat.color.set(e.color??0xe0b780)})
  }
  function actualizar(s){
-  const llaves=Object.keys(s.lotes)
+  if(ctx.util!=='semillero')restaurar()
+  const llaves=Object.keys(s.lotes).filter(k=>s.lotes[k]>0)
   const id=llaves.join('|')+':'+offset
   if(id===firma)return
   firma=id;claves=llaves
   offset=Math.min(Math.max(0,claves.length-caras.length),Math.max(0,offset))
-  caras.forEach((cara,i)=>imagen(cara,claves[i+offset]))
-  if(claves.length)repisa.node.add(caja)
+  const columnas=Math.ceil(Math.min(16,claves.length)/2)
+  caras.forEach((cara,i)=>{
+   const fila=i>=columnas?1:0
+   const n=fila?Math.min(16,claves.length)-columnas:columnas
+   cara.position.set((i-fila*columnas-Math.floor(n/2)+.5)*.176,.021+fila*.204,.052)
+   imagen(cara,claves[i+offset])
+  })
+  if(claves.length||ctx.datos.huerto.mural)colocar(ctx.datos.huerto.mural)
   else caja.removeFromParent()
  }
  return {
-  iniciar(){firma='';offset=0;indice=null},
+  foco,opciones,iniciar(){firma='';offset=0;indice=null},
   actualizar,
   detectar(ray,hit){
-   if(!caja.parent||!repisa.node.visible)return null
+   if(!caja.parent||!caja.parent.visible)return null
    const impacto=ray.intersectObjects(caras.filter(c=>c.visible),false)[0]
    if(!impacto||impacto.distance>2.7||impacto.distance>(hit?.distance??Infinity)+.06)return null
    return impacto.object.userData.clave
@@ -157,8 +153,19 @@ export function tarjetero(repisa){
    if(!cara)return null
    limpiarPapel()
    mano.update(papel20(0,6.95,.08,-3.7))
-   seleccion=cara.clone();sosten.add(seleccion)
-   seleccion.position.set(0,0,0);seleccion.rotation.set(0,0,0)
+   const paquete=seleccion=new T.Group(),papel=new T.Group()
+   sosten.add(paquete)
+   paquete.position.y=-.099;paquete.scale.setScalar(1.8)
+   const [k,v]=clave.split('-')
+   envase(papel,porClave.get(k),+v).then(()=>{
+    if(seleccion===paquete)paquete.add(papel)
+    else limpiar(papel)
+   }).catch(()=>{
+    if(seleccion!==paquete)return
+    const mat=cara.material.clone()
+    if(mat.map)mat.map=mat.map.clone()
+    paquete.add(new T.Mesh(cara.geometry.clone(),mat))
+   })
    indice=clave
    return sosten
   },
@@ -171,7 +178,7 @@ export function tarjetero(repisa){
   },
   get pagina(){return claves.length>caras.length},
   get elegido(){return indice},
-  salir(){caja.removeFromParent();limpiarPapel()}
+  salir(){restaurar();caja.removeFromParent();limpiarPapel()}
  }
 }
 export function semillaEnMano(o,p,g,ejemplar=g.children[1]){

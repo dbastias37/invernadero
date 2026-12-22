@@ -7,7 +7,7 @@ import {planta} from '../estudio/botanica.js'
 import {crearRaiz} from '../estudio/herbario.js'
 import {limpiar,limitesVisibles} from '../estudio/malla.js'
 import {cargar} from '../estudio/marbetes.js'
-import {artePlano} from '../estudio/papelRaiz.js'
+import {artePlano,papelRaiz} from '../estudio/papelRaiz.js'
 import {lamina,sobre} from '../estudio/imprenta.js'
 import {porClave} from './catalogo.js'
 import {sector} from '../huerto/medio.js'
@@ -168,7 +168,23 @@ export function huerto(lugares){
  }}
 }
 const papel=(e,v)=>({sku:e.id+'-'+v,linea:v?'seleccion':'temporada',especie:e.id})
-export async function miniatura(e,v=0){
+export async function envase(g,e,v=0){
+ if(e.inicial)sobre(g,papel(e,v),{abertura:0})
+ else{
+  await cargar(e,v)
+  papelRaiz(g,e,{variante:v,serie:v?1:0})
+ }
+}
+const miniaturas=new Map()
+export function miniatura(e,v=0){
+ const k=e.clave+'-'+v
+ if(!miniaturas.has(k)){
+  if(miniaturas.size>=64)miniaturas.delete(miniaturas.keys().next().value)
+  miniaturas.set(k,imprimir(e,v).catch(err=>{miniaturas.delete(k);throw err}))
+ }
+ return miniaturas.get(k)
+}
+async function imprimir(e,v){
  if(!e.inicial)await cargar(e,v)
  const hoja=e.inicial?lamina(papel(e,v),false):artePlano(e,v,v?1:0)
  const a=document.createElement('canvas');a.width=136;a.height=187

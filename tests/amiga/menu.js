@@ -67,7 +67,7 @@ try{
   await tecla('k')
   if(i)await tecla('ArrowRight')
   assert.equal(await elegida(),id)
-  if(i%3===0)await centro()
+  if(i%3===0)await p.mouse.click(550,220)
   else if(i%3===1)await tecla('Enter')
   else await panel.locator('.elegida').click()
   assert.ok(await panel.isHidden())

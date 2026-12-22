@@ -1,3 +1,4 @@
+import {miniatura} from '../vivero/escena.js'
 import {crearAgua} from '../agua/riego.js'
 import {validar} from '../aereas/motor.js'
 import {cuenco,asociado,impedimento,roseta,nombrePareja,humedad as humedadComun} from '../bancales/rosetas.js'
@@ -45,7 +46,7 @@ export function crearHuerto(ctx){
  const {espacios}=vivero.lugares
  const cajon=objects.get('cajon-01'),bandeja=objects.get('almaciguero'),bolsa=objects.get('saco')
  const perfil=nuevoMedio(),piezas=construirCajon(cajon),saco=prepararSaco(bolsa)
- const sobres=tarjetero(objects.get('repisa-fondo')),efecto=crearGestos(ctx),agua=crearAgua(ctx)
+ const sobres=tarjetero(objects.get('repisa-fondo'),ctx),efecto=crearGestos(ctx),agua=crearAgua(ctx)
  const mezcla=new Map(),s=()=>ctx.juego.leer().vivero,medio=()=>s().medio??perfil
  const turba=prepararTurba(objects.get('repisa-fondo'))
  const quedanDiscos=()=>Math.max(0,(ctx.datos.compras.discos||0)*12-(medio().discosUsados||0))
@@ -318,6 +319,7 @@ export function crearHuerto(ctx){
   efecto.apuntar(null)
   if(!activo||ctrl.turning||ctrl.moving?.kind==='large'||ctx.enModal)return null
   const h=ctx.hit(),o=h.o,mano=ctrl.moving?.id,m=medio()
+  if(ctx.util==='semillero')return sobres.foco()
   if(ctx.util===claveTurba){
    const k=zona(h)
    if(!alveolo(k)||m.suelos[k]||s().plantas[k])return texto('Busca una celda vacía de la bandeja · Q para dejar los discos',65)
@@ -415,7 +417,7 @@ export function crearHuerto(ctx){
     return 'Con el saco, apunta a una celda del mesón negro y mantén clic.'
    }
    if(ctx.util===claveSobre)return 'Mantén clic sobre la tierra nivelada para sembrar.'
-   return 'Toma un sobre de la repisa central. La lechuga crece rápido.'
+   return 'Elige un sobre en Siembra. La lechuga crece rápido.'
   }
   const enferma=plantas.find(p=>p.plaga&&!p.cuarentena)
   if(enferma)return 'Revisa las hojas de '+porClave.get(enferma.clave).nombre+' con la mano libre.'
@@ -441,10 +443,12 @@ export function crearHuerto(ctx){
  function implementos(){
   const sobresDisponibles=Object.entries(s().lotes).filter(([,n])=>n>0).map(([c,n])=>{
    const [k,v]=c.split('-'),e=porClave.get(k)
-   return [c,e.nombre+' · '+e.formas[v]+' × '+n,'sobre',()=>{sobres.actualizar(s());tomarSobre(c).usar()}]
+   const forma=e.formas[v]||''
+   const nombre=e.nombre.toLowerCase().endsWith(forma.toLowerCase())?e.nombre:e.nombre+' · '+forma
+   return [c,nombre+' × '+n,'sobre',()=>{sobres.actualizar(s());tomarSobre(c).usar()},null,()=>miniatura(e,+v)]
   })
   if(quedanDiscos())sobresDisponibles.unshift([claveTurba,'Turba × '+quedanDiscos(),'turba',()=>ctx.equipar(claveTurba,turba.mano)])
-  return sobresDisponibles
+  return [...sobresDisponibles,...sobres.opciones()]
  }
  return {implementos,get sobreEnMano(){return sobres.elegido},get llevaCepellon(){return !!pan},
   aguaLibre(dt,balde=0){perfil.agua.balde=balde;agua.paso(perfil,dt)},iniciar,salir,paso,foco,zona,ejemplar,efecto,animar:efecto.animar,objetivo,pausa(on){if(on){gesto=null;efecto.parar();agua.parar()}},
