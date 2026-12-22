@@ -10,7 +10,7 @@ import {papelRaiz} from './papelRaiz.js'
 export function nuevaPlanta(e,f){
  const {modo='ciclo',variante=0,semillaVisual:key=7481,estres=0,corte=true,lod=0}=f,j=e.j,extraer=modo==='extraccion',producto=modo==='producto'
  const t=extraer||producto?7:f.pose,all=j>=9&&j<12,hipo=j===17||j===18,leg=j>=16
- const g=new T.Group(),madre=new T.Group(),porcion=new T.Group(),m=new Malla(lod,f.detalle),parte=new Malla(lod,f.detalle)
+ const g=new T.Group(),madre=new T.Group(),porcion=new T.Group(),m=new Malla(lod,f.detalle,f.macetaReal),parte=new Malla(lod,f.detalle)
  const r=k=>azar(key+j*199,k),id=e.clave+'-'+e.id+'-'+variante+'-'+key
  g.name=id;madre.name='planta.'+id;porcion.name='cosecha.'+id
  const alza=curva(t,.86,2.13),arco=sin(alza*PI),h=alza*(all?0:leg?.051:j>=12?.034:.012)
@@ -28,7 +28,7 @@ export function nuevaPlanta(e,f){
    semilla20(b,c,curva(t,.07,.98))
   }
   if(t>.15){
-   if(all&&extraer)raices20({...b,m:parte});else raices20(b)
+   if(all&&extraer)raices20({...b,m:parte});else if(!f.macetaReal)raices20(b)
    if(alza&&!all)m.tallo(tira(12,s=>v(base.x*s+.0019*arco*sin(PI*s),h*s+.009*arco*sin(PI*s),0)),.001*alza+.0027*curva(t,1.91,4.37),0x83a34a,.001*alza+.0023*curva(t,2,5))
    const u=curva(t,1.04,2.1)*(1-curva(t,2.48,3.62))
    if(u&&all)m.tallo(tira(16,k=>v(.009*u*(1-cos(PI*k)),.043*u*(sin(k*PI)+alza*k*.29),0)),.00093*u,0x7ca14b,.0005*u)

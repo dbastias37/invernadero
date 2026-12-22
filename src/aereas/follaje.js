@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {Malla,v,tinta,polar,y,offset} from '../estudio/malla.js'
+import {hojasSedum} from '../estudio/sedum.js'
 import {estructura} from './ramas.js'
 
 export function follaje(p,r,altura,pared,detalle=false,seco=false){
@@ -19,13 +20,15 @@ export function follaje(p,r,altura,pared,detalle=false,seco=false){
    m.tallo([v().copy(a),base],grosor,verde,grosor*.95,7)
    if(forma==='junco'){
     if(n%2===0)m.tallo([base,offset(base,polar(lado),.033,y,-.062*b.f)],.0028,col,.0019)
-   }else if(['grano','banana','perla'].includes(forma)){
-    const cantidad=forma==='grano'?5:forma==='banana'?2:3
+   }else if(forma==='grano'){
+    hojasSedum(m,v().copy(a),base,(n-1)*10,id,col,Math.sqrt(b.f),detalle)
+   }else if(['banana','perla'].includes(forma)){
+    const cantidad=forma==='banana'?2:3
     for(let j=0;j<cantidad;j++){
      const dir=polar(lado+j*2.4),q=base.clone().lerp(a,j/cantidad).addScaledVector(dir,tam*.78)
      if(forma==='banana'){
       m.tallo([q,offset(q,dir,tam*1.6,y,-tam),offset(q,dir,tam*1.96,y,-tam*3.2)],tam*.6,col,tam*.16,8)
-     }else m.huevo(q,tam,tam*(forma==='grano'?1.52:1),tam,col,detalle?10:6)
+     }else m.huevo(q,tam,tam,tam,col,detalle?10:6)
     }
    }else{
     const cuenta=p.clave==='X052'||forma==='ovalo'?2:1

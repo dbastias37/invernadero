@@ -28,7 +28,7 @@ function limbo(m,p,a,L,W,ang,i,c,vein,curv=.23){
 }
 export function copa(b){
  const {m,t,e,r,origen:o,variante,estres}=b,i=e.i
- const cot=curva(t,1.12,2.07)*(1-curva(t,3.19,4.75))
+ const cot=curva(t,1.12,2.07)*(1-curva(t,2.75,3.52))
  const L=[.33,.17,.41,.36,.32,.245][i]*(variante&&i===1?1.59:1)
  if(cot){
   let h=.019*cot,base=offset(o,y,h)

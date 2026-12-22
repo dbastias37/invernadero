@@ -38,7 +38,7 @@ function raiz(b,p){
 }
 
 export function planta(g,e,f){
- const t=edad(f),lod=f.lod??0,m=new Malla(lod,f.detalle),insectos=new Malla(lod)
+ const t=edad(f),lod=f.lod??0,m=new Malla(lod,f.detalle,f.macetaReal),insectos=new Malla(lod)
  const r=k=>azar(f.semillaVisual,k)
  // C puede dirigir a una zona o a un nudo concreto. No generar focos por especie.
  const zonas={'hoja vieja':'h0','raíz':'raiz','envés':'h0',haz:'h0',suelo:'suelo',tallo:'tallo'}
@@ -67,10 +67,11 @@ export function planta(g,e,f){
  }
  if(u>0){
   const h=base.y
-  m.tallo(tira(10,k=>v(k*base.x+.002*arco*sin(PI*k),k*h+.009*arco*sin(PI*k),0)),(.00082*u+.0016*curva(t,2,4.4))*(e.i===4?.76:1),0x81a341,.001*u)
+  const adulto=curva(t,2,3.4)
+  m.tallo(tira(10,k=>v(k*base.x+.002*arco*sin(PI*k),k*h+.009*arco*sin(PI*k),0)),(.00082*u+.0016*curva(t,2,4.4))*(e.i===4?.76:1),tinta(0x81a341,0x518138,adulto),.001*u+adulto*(e.i===4?.0008:.00165))
   for(let s=0;s<2;s++){
    const l=[.012,.018,.015,.023,.003,.008,.025][e.i],an=[.46,.28,.41,.21,.58,.54,.43][e.i]
-   hoja(b,'cotiledon'+s,base,s*PI+.21,l,l*an,.04+s*.14,0x91bb49,e.i===4?'crasa':'cotiledon',curva(t,1.26+s*.1,2.09)*(1-curva(t,3.21,4.35)))
+   hoja(b,'cotiledon'+s,base,s*PI+.21,l,l*an,.04+s*.14,0x91bb49,e.i===4?'crasa':'cotiledon',curva(t,1.26+s*.1,2.09)*(1-curva(t,2.68,3.45)))
   }
  }
  if(t>=1.84)especies[e.i](b)

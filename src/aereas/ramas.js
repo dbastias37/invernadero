@@ -2,7 +2,7 @@ import {colgantes} from './catalogo.js'
 // Forma, número de guías, largo de entrenudo, ancho de hoja, tono y filotaxis.
 export const perfiles={
  O082:['corazon',6,.086,.036,0x529140,2.4],O083:['corazon',5,.094,.041,0x327447,2.93],
- O095:['lanza',8,.068,.022,0x805782,3.04],X020:['grano',6,.042,.013,0x89b89b,2.4],
+ O095:['lanza',8,.068,.022,0x805782,3.04],X020:['grano',6,.042,.013,0x88baa6,2.4],
  X050:['perla',10,.057,.011,0x7eae52,2.5],X051:['banana',8,.066,.012,0x80a957,2.6],
  X052:['corazon',8,.072,.017,0x749683,2.93],X053:['ovalo',5,.084,.031,0x457744,2.95],
  X091:['junco',9,.077,.005,0x68a557,2.4]
@@ -35,7 +35,7 @@ export function estructura(p,radio=.1,altura=1.65,pared=false){
    let dx,dy,dz
    if(arco){
     dx=Math.cos(angulo)*r*t-x;dz=Math.sin(angulo)*r*t-z
-    dy=.109*Math.sin(t*2.68)+.015*t-y
+    dy=(forma==='grano'?.071+.022*azar(fase):.109)*Math.sin(t*2.68)+.015*t-y
    }else{
     const peso=1+ancho*i*.7,vuelo=padre!=null&&i<3?.58:.13/peso
     const s=largo*(.88+.22*azar(fase+i))
@@ -61,7 +61,8 @@ export function estructura(p,radio=.1,altura=1.65,pared=false){
  for(let i=0;i<total;i++){
   const angulo=pared?.16+(Math.PI-.32)*(i+.3)/total:(i/total+azar(sem))*Math.PI*2
   const vel=(.7+.44*azar(sem+i))*.38/largo
-  guia(i,{x:0,y:0,z:0},angulo,Math.max(0,edad-i*.085)*vel,vel,null)
+  const d=forma==='grano'?radio*(.18+.34*azar(sem+i+41)):0
+  guia(i,{x:d*Math.cos(angulo),y:-.005,z:d*Math.sin(angulo)},angulo,Math.max(0,edad-i*.085)*vel,vel,null)
  }
  return ramas
 }

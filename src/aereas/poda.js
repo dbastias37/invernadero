@@ -2,6 +2,7 @@ import * as T from 'three'
 import {v,limpiar} from '../estudio/malla.js'
 import {porClave} from '../vivero/catalogo.js'
 import {afectado} from './ramas.js'
+import {borde,radioTierra} from './interior.js'
 import {follaje} from './follaje.js'
 import {vaso,soporte} from './modelos.js'
 import {cil} from '../estudio/taller.js'
@@ -39,9 +40,9 @@ export function crearPoda(ctx){
   const {p,modelo:m,config,altura}=datos
   grupo=new T.Group();scene.add(grupo)
   vaso(grupo,m);soporte(grupo,config,m,m.pared?.56:.76)
-  cil(grupo,0x593c28,0,m.h-.017,0,m.r-.012,.013)
+  cil(grupo,0x593c28,0,borde(m.h)-.005,0,radioTierra(m.r),.01,radioTierra(m.r)-.005)
   hojas=follaje(p,m.r,altura,m.pared,true)
-  hojas.g.position.y=m.h-.013;grupo.add(hojas.g)
+  hojas.g.position.y=borde(m.h);grupo.add(hojas.g)
   original=hojas.mesh.geometry.attributes.color.array.slice()
   if(inicio){
    const box=new T.Box3().setFromObject(hojas.g)
