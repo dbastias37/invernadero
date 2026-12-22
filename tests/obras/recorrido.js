@@ -147,6 +147,17 @@ try{
   }
   for(const z of [1.94,7.66])lavar(0,z,2.94)
   for(const l of lab.building.leaves)lavar(l.x,l.z+l.s*l.w/2,l.w-.162)
+  const vistos=new Set()
+  for(const y of [.364,.509])for(let i=0;i<13;i++){
+   const f=mirar(7.3,7.84,7.766-i*.105,y,9.137)
+   if(!f?.id.startsWith('tinte'))throw Error('Muestra inaccesible '+[i,y,f?.id])
+   vistos.add(f.id)
+  }
+  if(vistos.size!==26)throw Error('Tarros sin acceso '+vistos.size)
+  usar('tinte25',7.3,7.84,6.506,.509,9.137)
+  if(progreso().tinte!==25)throw Error('Tinte incorrecto')
+  for(let i=0;i<12;i++)obras.rueda(1)
+  if(progreso().acabado!==0)throw Error('Ciclo de acabados')
   equipo('tinte0',7.714,.395)
   obras.rueda(1)
   for(const z of [.018,9.582]){

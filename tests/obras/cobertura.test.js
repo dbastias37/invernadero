@@ -47,3 +47,23 @@ test('Cada cara del vidrio conserva su avance y excluye los marcos',()=>{
  assert.equal(exterior.lista(),false)
  assert.equal(cobertura(1,1,()=>false).lista(),true)
 })
+
+test('Rodillo suave conserva avance, bordes y partidas anteriores',()=>{
+ const crear=()=>cobertura(8.184,1.855,undefined,32,96,true)
+ const vieja=cobertura(8.184,1.855,undefined,32,96)
+ const m=crear(),n=crear()
+ const punto=i=>({x:.4+i*.09,y:.9+.6*Math.sin(i*.12)})
+ for(let i=1;i<80;i++){
+  const args=[punto(i-1),punto(i),.228,.194]
+  assert.equal(m.pasar(...args),vieja.pasar(...args))
+ }
+ n.cargar(vieja.guardar())
+ assert.deepEqual(n.mascara,m.mascara)
+ assert.ok(m.borde.some(v=>v>100&&v<150))
+ n.cargar(m.guardar())
+ assert.deepEqual(n.borde,m.borde)
+ assert.deepEqual(n.mascara,m.mascara)
+ n.borrar()
+ assert.equal(n.guardar(),'0')
+ assert.ok(!n.borde.some(Boolean))
+})

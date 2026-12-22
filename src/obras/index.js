@@ -7,7 +7,7 @@ import {equipo,herramienta,colores,acabados,etiquetas,contenedor,bolsa,trastos,d
 import {superficies} from './superficies.js'
 
 const nombres={escoba:'Barre las hojas y arrastra cada montón al recogedor',llave:'Ajusta el mostrador, las dos vitrinas y sus cristales',plumilla:'Rocía y limpia vitrinas y puertas por las dos caras',rodillo:'Elige un tarro del taller y pinta las paredes y los cuatro pilares',cuadro:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',adorno:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',raices:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',drenaje:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete'}
-const coloresPared=p=>colores[p[0]][0]+' · '+acabados[p[1]]
+const coloresPared=p=>colores[p[0]][0]+(p[1]>=2?' · Papel tapiz · ':' · ')+acabados[p[1]]
 
 const esBolsa=id=>id?.startsWith('bolsa')
 const lamina=id=>id==='raices'||id==='drenaje'
@@ -19,6 +19,7 @@ export function crearObras(ctx){
  const mundo=group(scene)
  mundo.name='Taller y restauración';mundo.visible=false
  const taller=equipo(mundo),cubo=contenedor(mundo),compost=crearCompost(ctx,mundo)
+ const muestras=Object.entries(taller.objetos).sort(([a],[b])=>Number(b.startsWith("tinte"))-Number(a.startsWith("tinte")))
  const {vidrios,suelos,paredes,tablones}=superficies(mundo,ctx.building)
  const paneles=[...vidrios,...suelos,...paredes],utiles=new Map()
  const isla=objects.get('isla-1')
@@ -284,14 +285,14 @@ export function crearObras(ctx){
   if(t<0||t>2.96)return null
   const x=7.3-o.x-t*v.x,y=o.y+t*v.y
   // Los tarros están delante del panel, en el borde de la tabla.
-  for(const [id,p] of Object.entries(taller.objetos)){
+  for(const [id,p] of muestras){
    const tarro=id.startsWith('tinte')
    const px=tarro?x+v.x*(.128/v.z):x,py=tarro?y-v.y*(.128/v.z):y
-   const dy=id==='escoba'?py-.849:py-p.y-.046
+   const dy=tarro?py-p.y:id==='escoba'?py-.849:py-p.y-.046
    if(Math.abs(px-p.x)>p.w*.52||Math.abs(dy)>p.h*.51)continue
    if(tarro){
-    const i=+id.slice(-1)
-    return {id,prioridad:89,texto:'E · Cargar rodillo con '+colores[i][0]+' · Rueda para cambiar el acabado',usar:()=>{
+    const i=+id.slice(5)
+    return {id,prioridad:89,texto:'E · Cargar rodillo con '+colores[i][0]+' · Rueda · Acabados y papel tapiz',usar:()=>{
      d.tinte=i;tomar('rodillo');ctx.guardar();avisar(coloresPared([d.tinte,d.acabado])+' · Rueda para elegir el acabado')
     }}
    }
@@ -379,9 +380,10 @@ export function crearObras(ctx){
   return {id,prioridad:76,texto,progreso:porcentaje/100,gesto:g=>{
    if(g.inicio||ultimo?.id!==id){ultimo={id,...xy};return}
    if(pared&&!d.capas[id]){d.capas[id]={color:valorColor};p.estilo(...valorColor)}
+   const revision=p.m.revision
    const n=papel?p.pasar(ultimo,xy,.427,.362):vidrio?p.pasar(ultimo,xy,.208,.147):p.pasar(ultimo,xy,.228,.194)
    ultimo={id,...xy}
-   if(!n)return
+   if(!n&&revision===p.m.revision)return
    d.mascaras[id]=p.m.guardar();roce(g)
    if(papel)actualizar()
    if(p.m.lista()){

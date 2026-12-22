@@ -7,9 +7,15 @@ import {power,barGrip} from '../grip.js'
 const oro=0xdba454,madera=wood(0xc48f62),nogal=wood(0x905436),turquesa=0x508c88
 export const colores=[
  ['Salvia','#a8c8a3'],['Damasco','#f1ac8a'],['Cielo','#90c5da'],
- ['Crema','#ffe6b2'],['Lavanda','#c6b4df'],['Musgo','#557968']
+ ['Crema','#ffe6b2'],['Lavanda','#c6b4df'],['Musgo','#557968'],
+ ['Marfil','#f6f0dc'],['Lino','#dfcdb4'],['Arena','#cba780'],['Arcilla','#bb6249'],
+ ['Canela','#914838'],['Rosa té','#e9b3b1'],['Frambuesa','#ae4862'],
+ ['Merlot','#6e3047'],['Ciruela','#644667'],['Medianoche','#263751'],
+ ['Añil','#485e98'],['Petróleo','#235865'],['Laguna','#40999b'],
+ ['Menta','#a2ddc6'],['Arrayán','#235849'],['Oliva','#838944'],
+ ['Mostaza','#d59d36'],['Miel','#efc660'],['Niebla','#a7b5b9'],['Grafito','#404348']
 ]
-export const acabados=['Mate','Satinado','Rayas','Ramas']
+export const acabados=['Mate','Satinado','Rayas','Ramas','Azahar','Espiga','Escamas','Vichy','Celosía','Margaritas','Abanicos','Terrazo']
 export const etiquetas={escoba:'Escoba',llave:'Llave',plumilla:'Plumilla',rodillo:'Rodillo',cuadro:'Cuadro',adorno:'Adorno',raices:'Raíces',drenaje:'Drenaje'}
 const útiles=['escoba','llave','plumilla','rodillo']
 const etiqueta=(g,x,y,z,w,texto)=>sign(g,x,y,z,w,.075,0,writing(texto,'#fff1c5','bold Arial'))
@@ -201,13 +207,18 @@ export function equipo(padre){
   box(bastidor,copper,x,1.07,.11,.055,.059,.147,.008)
  }
  box(bastidor,madera,.164,.277,.178,1.41,.043,.332,.007)
- for(let i=0;i<6;i++){
-  const t=new T.Group(),x=-.414+i*.229,color=colores[i][1]
-  cyl(t,ivory,0,0,0,.096,.219)
-  cyl(t,color,0,.004,0,.099,.17)
-  cyl(t,color,0,.11,0,.098,.012)
-  for(const y of [-.11,.114])ring(t,iron,0,y,0,.097,.006)
-  colocar('tinte'+i,batch(t),x,.412,.218,.226,.278)
+ box(bastidor,nogal,.164,.435,.206,1.41,.018,.257,.004)
+ // Dos hileras de muestras, ordenadas por familia sin cambiar los índices guardados.
+ const orden=[7,19,18,5,20,21,23,22,1,9,10,12,13,6,0,8,3,11,4,14,16,15,2,17,24,25]
+ for(const [j,i] of orden.entries()){
+  const t=new T.Group(),x=-.466+j%13*.105,color=colores[i][1]
+  cyl(t,ivory,0,0,0,.046,.115)
+  cyl(t,color,0,.002,0,.047,.096)
+  cyl(t,color,0,.059,0,.043,.006)
+  for(const y of [-.057,.059])ring(t,iron,0,y,0,.046,.003)
+  box(t,ivory,0,0,.047,.032,.032,.002,.002).rotation.z=pi/4
+  box(t,color,0,0,.049,.021,.021,.002).rotation.z=pi/4
+  colocar('tinte'+i,batch(t),x,j<13?.364:.509,.272,.105,.145)
  }
  // Las piezas se guardan de pie en el estante superior del carro.
  box(bastidor,nogal,0,1.69,.062,1.838,.042,.262,.007)
