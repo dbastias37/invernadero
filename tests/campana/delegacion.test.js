@@ -82,7 +82,7 @@ test('Debe quedar stock en la vitrina tras un traslado. Un fallo revierte tambiÃ
 })
 test('La vecina puede cuidar sin goteo, nunca trata el aislamiento ni vende en modo riego',()=>{
  const {j,cerrar,almacen}=semillero()
- for(let i=0;i<3;i++){cerrar(i);if(i<2)ejecutar(j,'dormir')}
+ for(let i=0;i<3;i++){cerrar(i);if(i<2)assert.ok(j.accion('amanecer').ok)}
  assert.match(j.destino('placita').pendiente,/goteo/)
  const d=JSON.parse(almacen.dato)
  d.vivero.plantas['vivero-4'].agua=2

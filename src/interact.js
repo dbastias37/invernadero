@@ -20,7 +20,11 @@ export function controls(canvas,scene,camera,building,objects,clock){
  const codigo=e=>ajustes.teclas[e.code]||e.code
  const all=[...objects.values()]
  for(let o of all)o.node.userData.part=o.id
- const activo=o=>!o.prologoInactivo&&o.node.visible&&(!o.parent||activo(o.parent))
+ const accesorios=new Map()
+ function registrarAccesorio(o){
+  accesorios.set(o.id,o);all.push(o);o.node.userData.part=o.id
+ }
+ const activo=o=>(!o.mascota||ajustes.amiga?.grupo.visible)&&!o.prologoInactivo&&o.node.visible&&(!o.parent||activo(o.parent))
  const visible=n=>!n||n.visible&&visible(n.parent)
  const primero=hits=>hits.find(h=>visible(h.object))
  const kids=o=>all.filter(p=>p.parent===o&&activo(p))
@@ -57,7 +61,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(!hit)return {}
   for(let n=hit.object;n;n=n.parent){
    if(n.userData.door)return {door:n.userData.door,hit}
-   if(n.userData.part)return {o:objects.get(n.userData.part),hit}
+   if(n.userData.part)return {o:objects.get(n.userData.part)||accesorios.get(n.userData.part),hit}
   }
   return {hit}
  }
@@ -88,8 +92,8 @@ export function controls(canvas,scene,camera,building,objects,clock){
  function cancel(){
   if(moving){
    const {o,parent,level,position,angle}=moving
-   ;(parent?.node||scene).add(o.node);o.parent=parent;o.level=level
-   o.node.position.copy(position);o.node.rotation.set(moving.pitch,angle,0);o.shade.visible=true
+   ;(parent?.node||o.origen||scene).add(o.node);o.parent=parent;o.level=level
+   o.node.position.copy(position);o.node.rotation.set(moving.pitch,angle,0);if(o.shade)o.shade.visible=true
    o.node.updateWorldMatrix(true,true)
   }
   clear()
@@ -103,7 +107,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
    const a=footprint(o),f=ray.ray.direction.clone();f.y=0;f.normalize()
    travel={reach:Math.hypot(a.x-player.x,a.z-player.z),bias:Math.atan2(a.z-player.z,a.x-player.x)-Math.atan2(f.z,f.x)}
   }else{
-   arms.spin.add(o.node);o.parent=null;o.node.position.set(0,-o.h*.5,0);o.node.rotation.set(0,0,0);o.shade.visible=false
+   arms.spin.add(o.node);o.parent=null;o.node.position.set(0,-o.h*.5,0);o.node.rotation.set(0,0,0);if(o.shade)o.shade.visible=false
   }
  }
  function commit(){
@@ -125,14 +129,14 @@ export function controls(canvas,scene,camera,building,objects,clock){
    }
    if(!a.parent&&!a.exterior&&!connected([...blocks(o),rect(a.point.x,a.point.z,o.w,o.d,a.angle)],player,footprint(sink)))return
    if(ajustes.feria&&!ajustes.feria.confirmar(o,moving,a))return
-   ;(a.parent?.node||scene).add(o.node);o.parent=a.parent;o.level=a.level
-   o.node.position.copy(a.point);o.node.rotation.set(a.pitch||0,a.angle,0);o.shade.visible=true
+   ;(a.parent?.node||o.origen||scene).add(o.node);o.parent=a.parent;o.level=a.level
+   o.node.position.copy(a.point);o.node.rotation.set(a.pitch||0,a.angle,0);if(o.shade)o.shade.visible=true
   }
-  o.node.updateWorldMatrix(true,true);clear();save()
+  o.node.updateWorldMatrix(true,true);clear();save();o.colocado?.()
  }
  function destination(o){
   const h=pick()
-  const especial=ajustes.feria?.especial(o,h,ray.ray)
+  const especial=o.mascota?undefined:ajustes.feria?.especial(o,h,ray.ray)
   if(especial!==undefined)return especial
   if(h.door||!h.hit)return null
   let parent=h.o
@@ -143,10 +147,12 @@ export function controls(canvas,scene,camera,building,objects,clock){
    if(!validGround(b,blocks(o),player,footprint(sink)))return null
    return {point:v(b.x,0,b.z),angle:rotation,level:0,parent:null}
   }
+  if(o.mascota&&(parent.kind!=='large'||parent.puesto))return null
   if(!parent.shelves.length||parent.sembrado||(o.sembrado||o.cultivo)&&parent.pot==='greda')return null
   let q=parent.node.worldToLocal(h.hit.point.clone())
   const level=parent.shelves.reduce((j,s,i)=>Math.abs(s.y-q.y)<Math.abs(parent.shelves[j].y-q.y)?i:j,0)
   const base=parent.shelves[level]
+  if(o.mascota&&(base.mode||base.clear<.4))return null
   if(!base.mode&&Math.abs(q.y-base.y)>.17)return null
   if(base.mode==='greda'&&Math.abs(o.w-parent.w)>.005)return null
   const hw=(Math.abs(Math.cos(rotation))*o.w+Math.abs(Math.sin(rotation))*o.d)*.5
@@ -177,7 +183,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   const o=moving.o
   if(!turning&&pivot){
    arms.spin.add(o.node);o.node.position.set(0,-o.h*.5,0);o.node.rotation.set(0,0,0)
-   o.shade.visible=false
+   if(o.shade)o.shade.visible=false
   }
   if(!turning&&travel){
    // Al destrabar un giro junto al muro, volver a sujetar donde quedó la pieza.
@@ -188,7 +194,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   pivot=turning&&!travel?destination(o):null
   if(pivot){
    // Mostrar la misma pieza en su apoyo real mientras gira, sin duplicarla.
-   scene.add(o.node);o.shade.visible=true
+   scene.add(o.node);if(o.shade)o.shade.visible=true
    o.node.position.copy(pivot.point)
    if(pivot.parent)pivot.parent.node.localToWorld(o.node.position)
    o.node.rotation.set(pivot.pitch||0,worldAngle(pivot),0,'YXZ')
@@ -365,5 +371,5 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(travel)travel.reach=T.MathUtils.clamp(travel.reach+Math.sign(e.deltaY)*.09,.63,3.25)
   else dist=T.MathUtils.clamp(dist+Math.sign(e.deltaY)*.039,-.075,.32)
  }
- return {get devuelto(){return devuelto},get corriendo(){return !travel&&(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))},pick,consumirE(){pressed=null},guardarDistribucion:save,suspender,seleccionar,ajustes,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
+ return {registrarAccesorio,get devuelto(){return devuelto},get corriendo(){return !travel&&(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))},pick,consumirE(){pressed=null},guardarDistribucion:save,suspender,seleccionar,ajustes,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
 }

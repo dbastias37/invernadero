@@ -43,6 +43,11 @@ export function precipitacion(scene,objects,clock){
   techo=datos;equipo=interfaz;progreso=0
   fuga.visible=piso.visible=junta.visible=false
  }
+ function entorno(){
+  const disponible=balde.node.visible&&!balde.prologoInactivo&&!balde.parent&&balde.node.parent===scene&&equipo?.ctrl.moving!==balde
+  const {x,z}=balde.node.position
+  return {balde:disponible?{x,z}:null,bultos:bultos(),lavadero:footprint(objects.get('agua'))}
+ }
  function recoge(){
   const p=techo.punto
   return !!p&&balde.node.visible&&!balde.prologoInactivo&&!balde.parent&&balde.node.parent===scene&&
@@ -139,5 +144,5 @@ export function precipitacion(scene,objects,clock){
   }
   return c
  }
- return {paso,fuga,trazos,piso,junta,conectar,recoge,bultos,get techo(){return techo},aplicar(u){progreso=u}}
+ return {entorno,paso,fuga,trazos,piso,junta,conectar,recoge,bultos,get techo(){return techo},aplicar(u){progreso=u}}
 }

@@ -1,7 +1,7 @@
 import {tiendaAmiga} from '../amiga/catalogo.js'
 import {clavePartida} from './espacios.js'
 import {operarFeria,validarFeria} from '../feria/motor.js'
-import {envejecer} from '../feria/producto.js'
+import {terminarDia} from './jornada.js'
 import {resolverFeria} from '../feria/venta.js'
 import {activarDelegacion,balanceCampana} from './delegacion.js'
 import {encargar,devolverEnvio,retirar as recibirEnvio,compostar} from '../proveedor/motor.js'
@@ -111,7 +111,10 @@ function actuar(ctx,tipo,datos){
   return msg
  }
  if(tipo==='reanudar')return reanudar(ctx,datos.ahora)
- if(tipo==='amanecer'){a.dia++;return 'Día '+a.dia}
+ if(tipo==='amanecer'){
+  if(a.abierta){a.cambioPendiente=true;return ''}
+  a.dia++;return 'Día '+a.dia
+ }
  if(tipo==='licencia'){
   const nuevo=identidad(datos)
   exigir(nuevo.nombre!==a.nombre||nuevo.fuente!==a.fuente,'IGUAL','El letrero ya está registrado así.')
@@ -129,6 +132,10 @@ function actuar(ctx,tipo,datos){
   reabrir(ctx,!!datos.fisica)
   return '¡La florería está lista! Ya puedes abrir.'
  }
+ if(tipo==='dormir'){
+  exigir(!a.abierta&&!cliente&&!a.mercado?.acuerdo,'ETAPA','Cierra la tienda y termina la atención antes de irte.')
+  if(a.fisica)return terminarDia(ctx,datos)
+ }
  exigir(a.restaurada,'ETAPA','Primero restaura la tienda.')
  if(tipo==='abrir'||tipo==='cerrar'||tipo==='dormir'){
   const abrir=tipo==='abrir'
@@ -144,13 +151,9 @@ function actuar(ctx,tipo,datos){
   cambiarCartel(ctx,{estado:retiros?'retiros':abrir?'abierto':'cerrado'},fisica)
   a.abierta=abrir
   if(abrir)a.apertura++
+  else if(a.cambioPendiente){a.dia++;delete a.cambioPendiente}
   if(tipo!=='dormir')return retiros?'Abierto solo para retiros.':abrir?'¡Abrimos!':'La tienda está cerrada.'
   a.dia++
-  if(a.fisica){
-   const hastaManana=120*((32-(a.mundo?.visita?.hora??20))%24||24)
-   for(const l of [e,...Object.values(e.red?.reposo||{})]){envejecer(l.vivero,hastaManana);l.vivero.revision++}
-   return 'Día '+a.dia+' · Buenos días.'
-  }
   e.reloj.cultivoSeg+=2880
   const regados=a.pedidos.filter(p=>p.regada)
   for(const p of regados)crecer(p)

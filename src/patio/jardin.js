@@ -146,7 +146,7 @@ export function crearJardin(raiz,patio){
  let semilla=49371
  const azar=()=>((semilla=Math.imul(semilla,1664525)+1013904223>>>0)/4294967296)
  const viento=brisa()
- const valla=group(patio)
+ const valla=group(patio),laterales=group(raiz)
  const cedro=[0xad7551,0xbd8659,0xc99365,0xb67e55].map(wood)
  for(let i=0;i<72;i++){
   const z=-3.2+i*.226
@@ -187,7 +187,7 @@ export function crearJardin(raiz,patio){
  for(const s of [-1,1]){
   const z=4.8+s*6.44
   for(let tramo=0;tramo<4;tramo++){
-   const lateral=jardin(raiz,viento,azar)
+   const lateral=jardin(laterales,viento,azar)
    for(let j=0;j<8;j++){
     const i=tramo*8+j,x=8.72+i*.69
     lateral.mata(x,z+s*(azar()-.5)*.75,.94+azar()*.72,.49,-s*Math.PI/2,Math.floor(i/3))
@@ -205,5 +205,10 @@ export function crearJardin(raiz,patio){
   viento.paso(dt,clima,quieto)
   return clima
  }
- return {paso,animar:viento.animar}
+ // La cámara de portada mira la fachada. Las copas que sobresalen a
+ // los costados permanecen, sin dibujar los macizos detrás de los muros.
+ function portada(activa){
+  laterales.visible=patio.visible=!activa
+ }
+ return {paso,animar:viento.animar,portada}
 }

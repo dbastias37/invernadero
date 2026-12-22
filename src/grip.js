@@ -82,6 +82,8 @@ const handling={
  martillo:{right:.152,reach:.469,up:-.127,angle:.58},
  aspersor:{right:.115,reach:.417,up:-.188,angle:2.54},
  plato:{reach:.493,up:-.188,angle:0},
+ camaAmiga:{reach:.65,up:-.235,angle:0},
+ platoAmiga:{reach:.41,up:-.18,angle:0},
  cosechera:{reach:.47,up:-.259,angle:0},
  bandeja:{reach:.53,up:-.204,angle:0},
  notebook:{reach:.555,up:-.183,angle:0},
@@ -231,7 +233,9 @@ export function handsLayer(){
    if(type==='pala')attach(1,envolver(1,true),-.072,.032,0,yaw(-pi/2))
    else attach(1,power(o.mango.r*100),o.mango.x,o.mango.y,0,punoMartillo)
   }else for(const side of [-1,1]){
-   if(type==='cosechera'){
+   if(o.mascota){
+    attach(side,under(.023,.2),side*(o.w/2-.012),.003,.01)
+   }else if(type==='cosechera'){
     attach(side,under(.022,.24),side*(o.w/2-.004),o.h-.021,.011)
    }else if(type==='plato'||type==='notebook'||type==='bandeja'){
     const tray=type==='bandeja'

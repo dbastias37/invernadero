@@ -88,6 +88,11 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
   if(restaurar&&restaurarWeb())return
   cambiar(k)
  }
+ function apagar(){
+  const e=ctx.juego.leer()
+  if(e.abierta||e.cliente||e.mercado?.acuerdo)return
+  ctx.dormir()
+ }
  function entrar(){sesion=true;abrir('')}
  function ocultar(){inicio=false;moviendo=null;app='';sobre=''}
  function pintar(sec){
@@ -103,6 +108,11 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
    rect(499,441,262,59,'#ffffff52',4);zona('entrar',499,441,262,59,entrar)
    texto('Iniciar sesión   →',630,472,25,'white',true)
    texto('Enter para ingresar',630,535,19,'#e7eddf',true)
+   const bloqueo=e.cliente||e.mercado?.acuerdo?'Termina de atender al cliente':e.abierta?'Cierra la tienda para terminar el día':''
+   rect(423,597,414,61,bloqueo?'#132e39ac':'#174b40',7)
+   if(!bloqueo)zona('apagar',423,597,414,61,apagar)
+   texto(bloqueo||'E    Apagar y terminar el día',630,628,23,'white',true)
+   texto('Regreso a las 08:00',630,687,19,'#e7eddf',true)
    texto(hora,49,604,75);texto(e.nombre+'   ·   Día '+e.dia,52,670,29)
    zona('salir',1045,646,173,51,cerrar);texto('Esc   Salir',1131,672,22,'white',true)
    pc.actualizar();return
@@ -166,7 +176,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
     icon(i,29,y+7,40);texto(n,88,y+27,23)
    }
    zona('bloquear',10,625,400,62,()=>{sesion=false;abrir('Entrar')})
-   texto('Bloquear equipo',30,657,22,'#c4e6e5')
+   texto('Cerrar sesión',30,657,22,'#c4e6e5')
   }
   pc.actualizar()
  }
@@ -197,7 +207,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
   }else if(clic&&inicio){inicio=false;actualizar();return true}
   return !!z||!contenido
  }
- return {pagina,pintar,punto,puntero,abrir,entrar,ocultar,
+ return {apagar,pagina,pintar,punto,puntero,abrir,entrar,ocultar,
   reposo(){ocultar();app=sesion?'':'Entrar';pintar()},
   iniciar(){ocultar();abiertas.clear();app=sesion?'':'Entrar'},
   reiniciar(){sesion=false;ocultar()},

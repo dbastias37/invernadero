@@ -44,7 +44,7 @@ export function ampliada(){
  const {j,cerrar,almacen}=semillero()
  for(let i=0;i<3;i++){
   cerrar(i)
-  if(i<2)j.accion('dormir')
+  if(i<2)assert.ok(j.accion('amanecer').ok) // Avanzar la fecha comercial sin simular el cultivo.
  }
  assert.equal(j.leer().hitos.jornadas,3)
  assert.match(j.destino('placita').pendiente,/goteo/)

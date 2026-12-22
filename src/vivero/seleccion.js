@@ -12,9 +12,9 @@ export function acelerarSeleccion(raiz){
   // El crecimiento interpola entre dos posiciones absolutas. La envolvente
   // de ambos extremos cubre también las poses intermedias.
   if(posiciones.length>2)return
-  const punto=new Vector3(),cajas=[]
-  for(let i=0;i<ix.count;i+=bloque){
-   const caja=new Box3(),fin=Math.min(i+bloque,ix.count)
+  const punto=new Vector3(),cajas=[],limite=geo.userData.indicesCerca??ix.count
+  for(let i=0;i<limite;i+=bloque){
+   const caja=new Box3(),fin=Math.min(i+bloque,limite)
    for(const a of posiciones)for(let j=i;j<fin;j++)
     caja.expandByPoint(punto.fromBufferAttribute(a,ix.getX(j)))
    cajas.push(caja)
@@ -24,7 +24,7 @@ export function acelerarSeleccion(raiz){
   const original=m.raycast
   m.raycast=function(ray,hits){
    const {start,count}=geo.drawRange
-   if(this.geometry!==geo||start!==0||count!==Infinity)return original.call(this,ray,hits)
+   if(this.geometry!==geo||start!==0||count!==(geo.userData.indicesCerca??Infinity))return original.call(this,ray,hits)
    local.copy(ray.ray).applyMatrix4(inversa.copy(this.matrixWorld).invert())
    if(!total.containsPoint(local.origin)){
     if(!local.intersectBox(total,entrada))return
@@ -35,7 +35,7 @@ export function acelerarSeleccion(raiz){
      if(!local.intersectsBox(cajas[i]))continue
      const inicio=i
      while(i+1<cajas.length&&local.intersectsBox(cajas[i+1]))i++
-     geo.setDrawRange(inicio*bloque,(i-inicio+1)*bloque)
+     geo.setDrawRange(inicio*bloque,Math.min((i-inicio+1)*bloque,limite-inicio*bloque))
      original.call(this,ray,hits)
     }
    }finally{geo.setDrawRange(start,count)}

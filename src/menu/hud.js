@@ -38,7 +38,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
  <p>Q guarda la escoba. Mantén E sobre la base de la isla, camina con WASD y pulsa E para dejarla. Barre debajo, en los demás sectores y afuera. Arrastra cada montón al recogedor.</p>
  <p>Busca el taller junto a la puerta interior. Repara las vitrinas, rocía y limpia ambas caras de los vidrios y puertas. Pinta las paredes y los cuatro pilares de la vereda.</p>
  <p>Con las manos libres, apunta al toldo o a un faro desde afuera y pulsa E. Usa las flechas para elegir. En la rueda de Decoración hay cuadros y repisas. Lee la pizarra con E o arrástrala para moverla.</p>
- <p>Con T pon precio y anuda el cordel. Lleva la maceta a la vitrina. Mueve el letrero de lado para abrir o cerrar, arriba para retiros y abajo para descansar. Responde con 1, 2 o 3 y tira de la boleta para cobrar.</p>
+ <p>Con T pon precio y anuda el cordel. Lleva la maceta a la vitrina. Mueve el letrero de lado para abrir o cerrar y hacia arriba para retiros. Para terminar el día, cierra la tienda y termina de atender. En el notebook elige Inicio → Cerrar sesión y pulsa E para volver a las 08:00. Responde con 1, 2 o 3 y tira de la boleta para cobrar.</p>
  <p><b>Feria</b> · Cosecha en Casa&Jardín. E coloca macetas o embolsa. R levanta la bandeja o devuelve una unidad. T toma una pieza. Pesa adentro y cobra en caja. Lleva los descartes a la compostera.</p>
  <small>WASD caminar · Shift correr · Q devolver · Esc pausar</small>`
  const dibujarPlano=plano($('guia'),ctrl,objects)
@@ -53,6 +53,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   if(Object.hasOwn(ctrl.actuators,id)&&!ctrl.moving)return teclaEn('KeyE')+(ctrl.actuators[id].target?' Cerrar puerta':' Abrir puerta')
   if(pista.util)return '<kbd>Q</kbd> Devolver herramienta'
   if(ctrl.moving)return teclaEn('KeyE')+' Dejar '+teclaEn('KeyR')+' Girar <kbd>'+(e?'Q':'Esc')+'</kbd> Devolver'
+  if(id==='camaAmiga'||id==='platoAmiga')return teclaEn('KeyE')+' Tomar '+(id==='camaAmiga'?'cama':'plato')+' de Amiga'
   if(guia&&!e){
    if(fase===0&&p.x> -2.6)fase=1
    if(fase===1&&ctrl.actuators.calle.target)fase=2

@@ -22,7 +22,8 @@ export function embrion(m,base,centro,radio){
 export function lamina(b,m,p,a,L,W,E,B,c,tipo,vein){
  if(L<.0001)return
  const d=polar(a),side=polar(a+PI/2),mini=['petalo','caliz','cot','fino'].includes(tipo)
- const V=vein||tinta(c,0xd1e58d,.5),N=mini?7:[26,16,9][m.lod],K=mini?2:[5,3,2][m.lod]
+ const compuesta=b.recorrido&&m.lod===1&&(tipo==='cilantro'||tipo==='foliolo')
+ const V=vein||tinta(c,0xd1e58d,.5),N=compuesta||mini?7:[26,16,9][m.lod],K=compuesta||mini?2:[5,3,2][m.lod]
  const plegado=tipo==='col'||tipo==='radicchio'
  const point=(u,k)=>{
   let w=max(0,sin(PI*u))**.69,h=0,ondula=sin(9*PI*u+a+k*1.73)
@@ -44,7 +45,7 @@ export function lamina(b,m,p,a,L,W,E,B,c,tipo,vein){
   return offset(p,d,L*dx-sin(A+F*u)*lift,side,W*w*k,y,L*dy+cos(A+F*u)*lift)
  }
  m.banda(N,2*K+1,(u,_,k)=>{let r=k/K-1;m.punto(point(u,r),tinta(c,mini?0xffe8ba:0xe7e69d,.04+.096*u+.05*r*r),.78+.18*u+.04*cos(k+a))},false)
- if(!mini){
+ if(!mini&&!compuesta){
   const grosor=min(.0025,W*(plegado?.063:.043))
   const nervio=eje(N,u=>point(u,0))
   m.tallo(nervio.path,grosor,V,grosor*.06,5)

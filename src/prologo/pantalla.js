@@ -675,6 +675,7 @@ export function tienda(ctx,pc,acciones){
    else if(e.key?.length===1)busqueda=(busqueda+e.key).slice(0,36)
    desde=elegido=0;prueba=-1;cantidad=1;dibujar();return
   }
+  if(k==='KeyE'&&escritorio.app==='Entrar')return escritorio.apagar()
   if(k==='Escape'&&(!escritorio.app||escritorio.app==='Entrar'))return cerrar()
   if(k==='KeyP')return escritorio.abrir('Mascotas')
   if(k==='KeyL')return escritorio.abrir('Locales')

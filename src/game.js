@@ -12,6 +12,7 @@ import {makeBuilding} from './building.js'
 import {street} from './street.js'
 import {objects as assemble} from './objects.js'
 import {precipitacion} from './lluvia.js'
+import {controlSombras} from './sombras.js'
 import {lighting} from './light.js'
 import {clocks} from './time.js'
 import {controls} from './interact.js'
@@ -66,7 +67,7 @@ function start(){
   resize()
  }
  actualizar()
- const verFachada=e=>fachada.actualizar(e??inicial)
+ const verFachada=e=>{fachada.actualizar(e??inicial);renderer.shadowMap.needsUpdate=true}
  const menu=crearMenu({juego,sonido,opciones:config,actualizar,verFachada,ir,avisar})
  const personas=crearPersonas({renderer,ctrl,sonido})
  const vivero=crearVivero(objects,juego,clock,ctrl)
@@ -116,6 +117,9 @@ function start(){
   vitrina.actualizar(null)
   ctrl.seleccionar(e?.sede&&e.sede!=='hoja'?e.id+'.'+e.sede:e?.id||'')
   vitrina.actualizar(e);vivero.seleccionar(e?.id?e:null);verFachada(e)
+  cerrarPuertas()
+ }
+ function cerrarPuertas(){
   for(const a of Object.values(ctrl.actuators))a.target=0
   // La entrada de cada copia se reconstruye con las hojas cerradas.
   for(const l of building.leaves){
@@ -232,11 +236,6 @@ function start(){
   if(previo.vivero.revision!==e.vivero.revision||e.saldo!==previo.saldo||!!Object.keys(previo.mundo?.fotones?.lamparas||{}).length!==!!Object.keys(e.mundo?.fotones?.lamparas||{}).length)vivero.seleccionar(e)
   if(!juego.persistente)avisar('Sin acceso al guardado. Se conserva solo esta sesión.')
  })
- function operar(tipo){
-  const r=juego.accion(tipo)
-  if(!r.ok)sonido('error')
-  avisar(r.mensaje);return r
- }
  function viajar(destino,lugar){
   if(ocupado||pausa||!mundo.activo)return {ok:false,mensaje:'Termina el viaje actual.'}
   mundo.guardar()
@@ -251,14 +250,57 @@ function start(){
   }).then(()=>avisar(r.mensaje))
   return r
  }
- function dormir(){
-  if(ocupado||!estado.restaurada){avisar('Restaura la florería antes de terminar la jornada.');return}
-  transicion('Dejando descansar el jardín…',()=>{
-   if(operar('dormir').ok){
-    clock.natural=8;clock.preview=null;clock.playing=false;guardarPosicion();mundo.guardar()
+ let cerrando=false
+ async function dormir(){
+  if(ocupado||pausa||juego.ensayo||mundo.prologo.modal!=='pc')return
+  const velo=document.createElement('div')
+  velo.style.cssText='position:fixed;inset:0;background:black;opacity:0;z-index:2147483647'
+  document.body.append(velo)
+  ocupado=cerrando=true
+  camera.userData.inicioPC=camera.position.clone()
+  camera.userData.giroPC=camera.quaternion.clone()
+  mundo.prologo.cerrar()
+  mundo.pausa(true);suspender()
+  const animar=async(ms,fn)=>{
+   const inicio=performance.now()
+   for(;;){
+    const t=Math.min(1,(performance.now()-inicio)/ms)
+    fn(t)
+    if(t===1)return
+    await siguiente()
    }
-   retomar()
-  })
+  }
+  try{
+   await animar(3000,t=>{
+    mundo.prologo.cerrarTapa(Math.min(1,t*1.67),camera)
+    velo.style.opacity=T.MathUtils.smoothstep(t,.37,1)
+   })
+   const entrada=makePlayer(),posiciones={}
+   for(const k of Object.keys(estado.vivero.plantas)){
+    const pos=vivero.posicion(k)
+    if(pos)posiciones[k]=pos
+   }
+   if(mundo.guardar(false,true)===false)return
+   const r=juego.accion('dormir',{entrada,posiciones,lluvia:lluvia.entorno()})
+   if(!r.ok){avisar(r.mensaje);return}
+   Object.assign(clock,{natural:8,preview:null,playing:false})
+   Object.assign(ctrl.player,entrada)
+   mundo.ctx.datos.apagado=true
+   Object.assign(mundo.ctx.datos.techo,estado.mundo.techo)
+   barrio.despedir();cerrarPuertas();ctrl.look()
+   mundo.fotones.paso(1);guardarPosicion();mundo.guardar()
+   cerrando=false
+   renderer.shadowMap.needsUpdate=true
+   draw()
+   await esperar(450)
+   await animar(1900,t=>velo.style.opacity=1-T.MathUtils.smoothstep(t,0,1))
+   avisar('Día '+estado.dia+' · 08:00 · Buenos días')
+  }finally{
+   mundo.prologo.cerrarTapa(mundo.ctx.datos.apagado?1:0)
+   delete camera.userData.inicioPC
+   delete camera.userData.giroPC
+   velo.remove();ocupado=cerrando=false;retomar()
+  }
  }
  function accion(k){
   if(ocupado||mundo.enModal||personas.abierto)return
@@ -306,9 +348,19 @@ function start(){
   capturado=false
  })
  let capturado=false
+ const sombras=controlSombras(renderer.shadowMap)
+ let instante=0
+ function dibujarEscena(cam,modo,hora){
+  jardin.portada(modo==='portada')
+  vivero.mundo.detalle(cam);vitrina.detalle(cam)
+  const fijas=modo==='portada'||modo==='notebook'
+  sombras(instante,modo,hora,ctrl.actuators.calle.t,ctrl.moving||barrio.posicion||modo==='caja')
+  if(fijas&&renderer.shadowMap.needsUpdate)barrio.sombrasFijas(()=>renderer.render(scene,cam))
+  else renderer.render(scene,cam)
+ }
  function draw(delta=0){
   if(__TEST__&&window.lab?.paused)renderer.shadowMap.needsUpdate=true
-  if(!mundo.enModal)ctrl.update()
+  if(!cerrando&&!mundo.enModal)ctrl.update()
   if(mundo.activo&&!ocupado)mundo.paso(delta)
   else if(!mundo.activo)mundo.huerto.aguaLibre(delta,mundo.techo.aguaLibre)
   if(modo!=='inicio'&&!ocupado&&!mundo.enModal){
@@ -320,7 +372,9 @@ function start(){
   const frente=lluvia.paso(pasoLibre()?null:estado,delta)
   if(!ocupado)mundo.techo.paso(delta)
   jardin.paso(delta,clock.hour,frente,prefs.quieto)
-  light(clock.hour,camera,frente);renderer.render(scene,camera)
+  light(clock.hour,camera,frente)
+  const modal=mundo.prologo.modal
+  dibujarEscena(camera,modal==='pc'?'notebook':modal||'recorrido',clock.hour)
   if(mundo.activo)mundo.camara.revelar()
   if(ctrl.inHand&&!mundo.enModal){
    renderer.autoClear=false;renderer.clearDepth()
@@ -337,13 +391,9 @@ function start(){
   const visita=!menu.previa&&estado?.abierta
   barrio.paso(delta,{abierta:visita,cliente:visita?estado.cliente:null,portada:true})
   lluvia.paso(null,0,true);jardin.paso(delta,18.85,null,prefs.quieto)
-  light(18.85,exterior);renderer.render(scene,exterior)
+  light(18.85,exterior);dibujarEscena(exterior,'portada',18.85)
  }
  let ultimoPaso=0,ultimaPuerta=false
- // Limitar el coste del mapa de sombras, en especial mientras el sol está fijo.
- renderer.shadowMap.autoUpdate=false
- renderer.shadowMap.needsUpdate=true
- let sombra=0
  function frame(now){
   requestAnimationFrame(frame)
   if(__TEST__&&window.lab.paused){anterior=now;return}
@@ -354,7 +404,7 @@ function start(){
   if(personas.abierto){personas.paso(delta);return}
   if(meson.dibujar(now)){hud.visible(false);acc=0;return}
   tiempo+=delta
-  if(now-sombra>(modo==='inicio'?90:45)){renderer.shadowMap.needsUpdate=true;sombra=now}
+  instante=now
   fachada.paso(prefs.quieto?0:delta);vitrina.paso(delta,prefs.quieto)
   if(modo==='inicio'||menu.previa){portada(delta);return}
   if(ocupado){draw();return}
@@ -367,7 +417,7 @@ function start(){
   }
   if(!ctrl.turning){
    const h=clock.natural;clock.step(delta)
-   if(e&&clock.natural<h&&!e.abierta)juego.accion('amanecer')
+   if(e&&clock.natural<h)juego.accion('amanecer')
    barrio.paso(delta,e||{});vivero.paso(delta)
   }
   acc+=delta

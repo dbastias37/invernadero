@@ -85,11 +85,11 @@ test('Venta directa, encargo, riego y retiro pospuesto, sin duplicados al recarg
  for(const tipo of ['recibir','sembrar']){
   hacer(tipo,{id});hacer(tipo,{id},false);reanudar()
  }
- hacer('dormir')
+ if(ver().abierta)hacer('cerrar');hacer('dormir')
  assert.equal(ver().pedidos[0].dias,1)
  hacer('regar',{id})
  hacer('regar',{id},false)
- hacer('dormir')
+ if(ver().abierta)hacer('cerrar');hacer('dormir')
  assert.equal(ver().pedidos[0].fase,'listo')
  hacer('entregar',{id},false)
  hacer('exhibir',{id},false)
@@ -123,7 +123,7 @@ test('Cultivo de reposición con trasplantes y ocupación estable de la vitrina'
  hacer('recibir',{id});hacer('sembrar',{id})
  for(let i=0;i<3;i++){
   hacer('exhibir',{id},false)
-  hacer('regar',{id});hacer('dormir');reanudar()
+  hacer('regar',{id});if(ver().abierta)hacer('cerrar');hacer('dormir');reanudar()
  }
  hacer('exhibir',{id})
  assert.equal(ver().stock.length,6)
@@ -163,7 +163,7 @@ test('Las peticiones siempre admiten oferta y los retiros conservan su orden',()
  assert.equal(ver().pedidos.length,6)
  const cola=ver().pedidos
  for(const {id} of cola)for(const tipo of ['recibir','sembrar','regar'])hacer(tipo,{id})
- hacer('dormir');hacer('abrir')
+ if(ver().abierta)hacer('cerrar');hacer('dormir');hacer('abrir')
  for(const p of cola){
   assert.equal(ver().cliente.pedido,p.id)
   hacer('entregar',{id:p.id})

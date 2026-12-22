@@ -31,7 +31,7 @@ test('Tres tagetes de cerca conservan caras y distancias durante el crecimiento'
    const real=[],ref=[]
    leidos=0;m.raycast(r,real)
    total+=leidos
-   assert.deepEqual(m.geometry.drawRange,{start:0,count:Infinity})
+   assert.deepEqual(m.geometry.drawRange,{start:0,count:m.geometry.userData.indicesCerca??Infinity})
    T.Mesh.prototype.raycast.call(m,r,ref)
    const datos=h=>[h.faceIndex,h.distance]
    assert.deepEqual(real.map(datos),ref.map(datos))
