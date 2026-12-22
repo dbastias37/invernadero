@@ -1,3 +1,4 @@
+import {circuitosTecho} from '../fotones/filas.js'
 import {T,pi,geom,group,box,cyl,ring,tube,ball,beam,batch,glass,pane,lime,green,pine,copper,iron,texture,standard} from '../art.js'
 import {house,end} from '../level.js'
 import {ajustarTestero} from '../physics.js'
@@ -111,7 +112,7 @@ function crearModulo(i,lamps){
  }
  batch(g)
  if(punto)for(const z of [2.26,7.34])
-  ball(g,lamps,i>=5?-paso/2:paso/2,e-.578,z,.19,.058,.19)
+  ball(g,circuitosTecho(lamps).invernadero[z<mitad?0:1].difusor,i>=5?-paso/2:paso/2,e-.578,z,.19,.058,.19)
  const tensar=cortina(g)
  return {g,techo,tensar,actualizar(t,sombra){
   for(const paño of techo)paño.material=acabados.get(t)||acabados.get(.62)

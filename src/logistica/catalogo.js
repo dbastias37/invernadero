@@ -78,9 +78,9 @@ for (const [sku,nombre,precio,medidas,masa,volumen=0] of [
   ['cubeta.balde','Balde',3490,[315,315,270],460,10000],
   ['aspersor.agua','Aspersor',4490,[175,121,246],130,500]
 ]) agregar(sku,nombre,precio,medidas,masa,{volumenUtilMl:volumen,reutilizable:true,entregaSeg:60})
-for(const [tipo,precio,w] of [['regleta',59990,72],['panel',109990,60],['hps',249990,400]]) {
-  agregar('foco.'+tipo,'Iluminación · '+tipo,precio,[740,320,145],w===400?6700:1650,
-    {potenciaW:w,celdasPorSalida:2,requisitos:w===400?['ampliacion','anclaje']:['anclaje']})
+for(const [tipo,precio,w] of [['regleta',79990,145],['panel',149990,180],['hps',39990,100],['pinza',18990,24]]) {
+  agregar('foco.'+tipo,'Iluminación · '+tipo,precio,[740,320,145],tipo==='hps'?3200:tipo==='pinza'?460:1650,
+    {potenciaW:w,celdasPorSalida:tipo==='pinza'?1:2,requisitos:tipo==='pinza'?[]:['anclaje']})
 }
 agregar('mueble.meson','Mesón plegable',169000,[600,1200,850],18000,{canal:'instalacion',entregaSeg:0,color:'negro',embalaje:'plegado'})
 agregar('mueble.repisa','Repisa de tres baldas',44990,[2000,600,1235],23500,{embalaje:'plano'})

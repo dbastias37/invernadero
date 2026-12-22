@@ -144,7 +144,7 @@ test('potencia repartida, horarios y pares impares',()=>{
   assert.equal(pares(3,3).length,5);assert.equal(pares(4,4).length,8)
   const l={equipo:'panel',nivel:'alta',celdas:['a','b'],inicio:8,fin:16}
   const {kWh,porCelda}=iluminar({l},8,960)
-  casi(porCelda.a,300);casi(porCelda.b*.0288,8.64);casi(kWh,.48);casi(kWh*220,105.6)
+  casi(porCelda.a,300);casi(porCelda.b*.0288,8.64);casi(kWh,1.44);casi(kWh*220,316.8)
   for(const [nivel,valor] of [['baja',3.024],['normal',5.616]])
     casi(iluminar({l:{...l,nivel}},12,960).porCelda.a*.0288,valor)
   casi(iluminar({l},16,960).kWh,0)
@@ -187,7 +187,7 @@ test('luz integrada, horario y DLI móvil sin perder la exposición inicial',()=
   const id=clave(p().ubicacion)
   cmd('iluminar',{id:'panel',equipo:'panel',nivel:'alta',inicio:8,fin:16,celdas:[id]})
   paso(960)
-  casi(p().dli,18.64);casi(estado.cultivo.kWh,.48)
+  casi(p().dli,18.64);casi(estado.cultivo.kWh,1.44)
   paso(60);casi(p().dli,18.64)
   estado.cultivo.medios[id].sol=0
   cmd('iluminar',{id:'panel',equipo:'panel',nivel:'apagada',inicio:8,fin:16,celdas:[id]})

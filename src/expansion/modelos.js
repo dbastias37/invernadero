@@ -7,7 +7,7 @@ export function modeloEquipo(id){
  if(id==='salud.carro')montar(escena)
  else if(id==='salud.goteo')maquina(escena).marcar(false)
  else if(id?.startsWith('salud.recarga.'))return repuesto(id.split('.')[2])
- else if(/^foco\.(regleta|panel|hps|fotometro)$/.test(id))return muestra(id.split('.')[1])
+ else if(/^foco\.(regleta|panel|hps|pinza|fotometro)$/.test(id))return muestra(id.split('.')[1])
  else return null
  return escena
 }

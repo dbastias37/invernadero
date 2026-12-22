@@ -36,7 +36,7 @@ test('El descanso conserva el cultivo, el horario de luz y el regreso en el guar
  assert.equal(e.mundo.visita.hora,8)
  assert.ok(e.mundo.apagado&&e.mundo.visita.x<0&&!e.abierta)
  assert.equal(encendida(e.mundo.fotones.lamparas.F1,8),false)
- assert.ok(Math.abs(e.vivero.energia.kWh-.30)<.0001)
+ assert.ok(Math.abs(e.vivero.energia.kWh-.90)<.0001)
 })
 test('La madrugada ya pertenece al día de regreso',()=>{
  const {juego,hacer}=partida(2)

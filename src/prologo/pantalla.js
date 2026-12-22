@@ -1,3 +1,4 @@
+import {crearLumina} from '../fotones/lumina.js'
 import {tiendaMascotas} from '../amiga/mostrador.js'
 import {macetas as aereas,producto,inicial,cuerdas,metales,diametros,anillos,trenzas,modos,decodificar,compatible} from '../aereas/catalogo.js'
 import {escritorioVirtual} from './escritorio.js'
@@ -29,11 +30,12 @@ export function tienda(ctx,pc,acciones){
  let album=null,visible=false,elegido=0,cantidad=1,prueba=-1,foto=false,arrastre=null,tiempo=0,ultima='Insumos',sucia=false
  const blanco='#ffffff',arena='#e5ece7',fondo='#f4f4ee'
  const panel={ctx,caja,texto,boton,avisar,cerrar,refrescar:dibujar,desde:()=>desde,b}
+ const lumina=crearLumina(panel)
  const locales=crearGestion(panel),mascotas=tiendaMascotas(panel)
  const estudio=expositor(()=>{if(visible&&!correo)dibujar()})
  const sumados=q=>carro.filter(t=>t.id===q.id).length
  const total=()=>presupuesto(c(),carro).costo
- const productosActivos=()=>!['Mascotas','Cesta','Entregas','Cata','Archivo','Locales','Correo'].includes(seccion)
+ const productosActivos=()=>!['Lumina','Mascotas','Cesta','Entregas','Cata','Archivo','Locales','Correo'].includes(seccion)
  const lineas=()=>seccion==='Cesta'?6:5
  const seleccion=()=>lista[elegido]
  const unico=q=>q.categoria==='Aéreas'||q.id.startsWith('cosechera.')?false:q.extra||q.maximo===1||(!q.clave&&!['discos'].includes(q.id))
@@ -593,6 +595,7 @@ export function tienda(ctx,pc,acciones){
   if(!escritorio.app||escritorio.app==='Entrar'){escritorio.pintar();return}
   if(seccion==='Correo'){pantallaCorreo();escritorio.pintar(seccion);return}
   const e=ctx.juego.leer(),web=escritorio.app==='Insumos'
+  if(seccion==='Lumina'){lumina(e);escritorio.pintar(seccion);return}
   if(seccion==='Mascotas'){mascotas.dibujar(e);escritorio.pintar(seccion);return}
   if(web)cabecera(e)
   else{
@@ -658,7 +661,7 @@ export function tienda(ctx,pc,acciones){
   }
   if((tiempo-=dt)<=0){
    tiempo=.64
-   if(seccion==='Entregas'||seccion==='Locales'||!escritorio.app||escritorio.app==='Entrar')sucia=true
+   if(seccion==='Lumina'||seccion==='Entregas'||seccion==='Locales'||!escritorio.app||escritorio.app==='Entrar')sucia=true
   }
   if(sucia)dibujar()
  }

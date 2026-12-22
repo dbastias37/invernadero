@@ -35,10 +35,15 @@ export function equipos(e={}){
  }
  const maletin='Estuche de luz en el banco de trabajo'
  alta('Iluminación','foco.fotometro','Fotómetro',16990,'Mide dosis diaria, intensidad, oscuridad y consumo de cada lugar.',maletin,'herramienta.lupa')
- for(const [tipo,nombre,detalle] of [['regleta','Regleta LED','2 × 36 W · Una pareja de celdas'],['panel','Panel LED','60 W · Luz regulable por pareja'],['hps','Banco HPS','400 W · Hasta cuatro salidas compartidas']]){
-  const sku='foco.'+tipo,hps=tipo==='hps'
+ for(const [tipo,nombre,detalle] of [
+  ['hps','1 · Reflector MH/HPS','100 W · Incluye haluro y sodio intercambiables y reloj de 24 horas'],
+  ['regleta','2 · Panel digital','145 W · Selector de etapa y espectro, alarma y visor LED'],
+  ['panel','3 · LED adaptativo','180 W · Colores por etapa y ciclos desde Lúmina en el PC'],
+  ['pinza','Luz de pinza','24 W · Tres brazos para una maceta en la tienda o invernadero']
+ ]){
+  const sku='foco.'+tipo
   const costo=clp({equipo:tipo,nivel:'normal',inicio:8,fin:16})
-  alta('Iluminación',sku,nombre,ficha(sku).precioCLP,detalle+' · $'+costo+' por día en modo normal de 8 a 16 h',maletin,'luz.'+tipo,hps,hps&&d.modulos<=5?'Requiere la primera ampliación':'')
+  alta('Iluminación',sku,nombre,ficha(sku).precioCLP,detalle+' · $'+costo+' por día de 8 a 16 h en normal',maletin,'luz.'+tipo,false)
  }
  const p=fichaObra
  if(!p.fin)alta('Obras',p.sku,'Ampliación '+p.numero+' de 4',p.precio,'+'+medida(p.extra)+' m² · '+medida(p.area)+' m² de invernadero y '+medida(p.total)+' m² en total.','Fondo del invernadero','obra.'+p.sku,true,p.faltas.join(' · '))

@@ -1,3 +1,4 @@
+import {circuitosTecho} from './fotones/filas.js'
 import {T,geom,glass,group,v,color,rand,pi,texture} from './art.js'
 import {solar} from './time.js'
 import {testero} from './physics.js'
@@ -41,13 +42,29 @@ export function lighting(scene,renderer,lamps){
  }`})
  const sky=geom(scene,new T.SphereGeometry(90,40,24),skyMat);sky.castShadow=false;sky.renderOrder=-2
  let lights=[]
- for(const [x,y,z,k] of [[3.8,2.17,4.7,15],[11,2.85,4.5,21],[17.5,3,5,18],[-1,2.85,4.8,12]]){
+ for(const [x,y,z,k] of [[3.8,2.17,4.7,15],[11,2.85,4.5,13],[17.5,3,5,11.5],[-1,2.85,4.8,12]]){
   let l=new T.PointLight(0xffcd8c,0,9,1.7);l.position.set(x,y,z);scene.add(l);lights.push([l,k])
+ }
+ const filas=circuitosTecho(lamps)
+ function regular(fila,dia,inicio,fin){
+  const izq=fila[0].nivel,der=fila[1].nivel,suma=izq+der
+  for(const f of fila)f.difusor.emissiveIntensity=f.nivel*(1.45-dia*1.25)
+  // Mantener los mismos tres emisores interiores. Al apagar una fila
+  // desplazar su centro ponderado sobre la otra y reducir el alcance.
+  for(let i=inicio;i<fin;i++){
+   const [l,k]=lights[i]
+   if(suma>.001)l.position.z=(2.26*izq+7.34*der)/suma
+   l.intensity=k*(1-dia*.91)*suma*.5
+   l.distance=9+(i===2?(testero-20.4)*.5:0)-2.4*Math.abs(izq-der)
+  }
  }
  const smooth=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
  let prev=-1,fondo=20.4
  return (h,camera,c)=>{
   sky.position.copy(camera.position)
+  const day=smooth(h,5.6,7.2)*(1-smooth(h,20,21.6))
+  regular(filas.tienda,day,0,1)
+  regular(filas.invernadero,day,1,3)
   if(fondo!==testero){
    fondo=testero
    const extra=(fondo-20.4)/2
@@ -56,10 +73,9 @@ export function lighting(scene,renderer,lamps){
    sun.shadow.camera.updateProjectionMatrix()
    renderer.shadowMap.needsUpdate=true
    lights[2][0].position.x=17.5+extra
-   lights[2][0].distance=9+extra
   }else if(h===prev&&!c&&skyMat.uniforms.nubosidad.value.x===0)return
   prev=h
-  const dir=solar(h),day=smooth(h,5.6,7.2)*(1-smooth(h,20,21.6)),high=smooth(dir[1],0,.6)
+  const dir=solar(h),high=smooth(dir[1],0,.6)
   sun.position.copy(sun.target.position).addScaledVector(v(...dir),36)
   sun.intensity=3.45*smooth(dir[1],0,.24)
   sun.color.set(0xff9d56).lerp(color(0xfff2db),high)
@@ -78,6 +94,6 @@ export function lighting(scene,renderer,lamps){
   skyMat.uniforms.zenith.value.lerp(color(0x728996),gris*day)
   glass.uniforms.day.value=day
   lamps.emissiveIntensity=1.45-day*1.25
-  for(const [l,k] of lights)l.intensity=k*(1-day*.91)
+  lights[3][0].intensity=lights[3][1]*(1-day*.91)
  }
 }

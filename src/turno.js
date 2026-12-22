@@ -1,3 +1,4 @@
+import {crearFilas} from './fotones/filas.js'
 import {enSala} from './obras/recinto.js'
 import {gruposAmiga} from './amiga/menu.js'
 import {crearAereas} from './aereas/index.js'
@@ -54,7 +55,8 @@ export function crearTurno(base){
  const inspeccion=crearInspeccion(ctx)
  const aereas=ctx.aereas=crearAereas(ctx)
  const selector=crearSelector(ctx),galeria=crearGaleria(ctx)
- const modulos=[selector,galeria,aereas,feria,inspeccion,camara,muelle,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
+ const filas=crearFilas(ctx)
+ const modulos=[filas,selector,galeria,aereas,feria,inspeccion,camara,muelle,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
  const fisicos={pala:'Pala',regadera:'Regadera',spray:'Pulverizador',balde:'Balde',saco:'Saco de sustrato',martillo:'Martillo'}
  const disponible=()=>!techo.subida&&!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
   (!ctrl.moving||Object.hasOwn(fisicos,ctrl.moving.id))&&!huerto.llevaCepellon&&
@@ -153,7 +155,7 @@ export function crearTurno(base){
    const {x,z,yaw,pitch}=v;Object.assign(ctrl.player,{x,z,yaw,pitch});clock.natural=v.hora
   }
   ctrl.look()
-  for(const m of [expansion,aereas,ventas,obras,selector,galeria,prologo,bancales,huerto,cuidados,fotones,cosechas,feria,barrios,auxilio,libreta,muelle,acceso])m.iniciar?.()
+  for(const m of [expansion,aereas,ventas,obras,selector,galeria,prologo,bancales,huerto,cuidados,filas,fotones,cosechas,feria,barrios,auxilio,libreta,muelle,acceso])m.iniciar?.()
   techo.iniciar(false)
   guardar()
  }
@@ -296,7 +298,7 @@ export function crearTurno(base){
  const rayoClick=new T.Raycaster()
  const seleccionable=()=>puede()&&!rueda.abierta&&!ctrl.moving&&!util&&!focos[0]?.id?.startsWith('nudo-')
  function seleccionar(x,y){
-  if(!seleccionable())return
+  if(!seleccionable()||focos[0]?.abrirLuz)return
   if(!document.pointerLockElement&&x!=null&&y!=null){
    const r=canvas.getBoundingClientRect()
    rayoClick.setFromCamera(new T.Vector2(2*(x-r.left)/r.width-1,1-2*(y-r.top)/r.height),camera)
@@ -309,13 +311,14 @@ export function crearTurno(base){
  ctx.tocarPlanta=(x,y)=>{
   if(!seleccionable())return
   ctrl.look();buscar()
+  if(focos[0]?.abrirLuz)return focos[0].usar()
   const vista=seleccionar(x,y)
   if(vista)inspeccion.abrir(vista)
  }
  canvas.addEventListener('mousedown',e=>{
   if(!puede()||e.button!==0)return
   ctrl.look();buscar();pulsado=true;dx=dy=0
-  pendiente=seleccionar(e.clientX,e.clientY);recorrido=0;ctrl.ajustes.sobrePlanta=!!pendiente
+  pendiente=focos[0]?.abrirLuz?focos[0]:seleccionar(e.clientX,e.clientY);recorrido=0;ctrl.ajustes.sobrePlanta=!!pendiente
   ctrl.ajustes.gestoFijo=!!focos.find(f=>f.gesto)?.fijar||focos[0]?.id==='horario'
  },true)
  window.addEventListener('mousemove',e=>{
@@ -337,7 +340,8 @@ export function crearTurno(base){
   if(pulsado&&pendiente&&seleccionable()){
    const vista=pendiente
    soltar()
-   inspeccion.abrir(vista)
+   if(vista.abrirLuz)vista.usar()
+   else inspeccion.abrir(vista)
    return
   }
   if(puede()&&pulsado&&(dx||dy)){

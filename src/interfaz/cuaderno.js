@@ -139,7 +139,7 @@ export function focos(s,d){
   const c=s.cultivo
   return modal('Luz del invernadero','Un foco por pareja',`<p>Las dos celdas comparten el flujo. Revisa la claridad y deja un período de oscuridad.</p>
     ${select('par','Columna del cajón',pares(3,2).map((a,i)=>[i,'Columna '+(i+1)+' · ambas filas']),d.par)}
-    ${select('equipo','Equipo',[['panel','Panel 60 W'],['regleta','Regleta doble'],['hps','Banco HPS']],d.equipo)}
+    ${select('equipo','Equipo',[['hps','Reflector MH/HPS'],['regleta','Panel digital'],['panel','LED adaptativo'],['pinza','Luz de pinza']],d.equipo)}
     ${select('nivel','Potencia',['apagada','baja','normal','alta'].map(k=>[k,k]),d.nivel)}
     ${select('horario','Horario del cielo',[[8,'08 a 16 h'],[10,'10 a 18 h'],[14,'14 a 22 h']],d.horario)}
     <p>Usados · ${c.kWh.toFixed(3)} kWh · ${clp(Math.round(c.kWh*220))} de referencia</p>

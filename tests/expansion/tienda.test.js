@@ -40,7 +40,7 @@ test('el proveedor acredita carro, goteo y recargas sin volver a cobrar',()=>{
 
 test('cada ampliación añade un tramo, los vidrios conservan el orden de calidad y la sombra es única',()=>{
  const e=structuredClone(ejemplo.estado),m=e.campana.mundo
- assert.ok(buscar(e,'foco.hps').bloqueada)
+ assert.equal(buscar(e,'foco.hps').bloqueada,false)
  assert.equal(buscar(e,'ampliacion.1').precio,1150000)
  assert.throws(()=>recibirEquipo(e,'techo.alta.6'))
  recibirEquipo(e,'ampliacion.1')
@@ -55,7 +55,7 @@ test('cada ampliación añade un tramo, los vidrios conservan el orden de calida
  assert.equal(m.expansion.sombras[5],.4)
  assert.throws(()=>recibirEquipo(e,'mejora.sombra.6'))
  recibirEquipo(e,'foco.hps')
- assert.throws(()=>recibirEquipo(e,'foco.hps'))
+ recibirEquipo(e,'foco.hps');assert.equal(m.compras['foco.hps'],2)
  const n=m.compras['foco.panel']||0
  recibirEquipo(e,'foco.panel')
  assert.equal(m.compras['foco.panel'],n+1)

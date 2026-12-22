@@ -365,11 +365,24 @@ function lampara(g,o,f){
   for(let i=0;i<6;i++)aro(g,hierro,0,.12+i*.005,0,.017,.003)
   return
  }
+ if(s==='luz.pinza'){
+  caja(g,hierro,-.13,.015,0,.08,.03,.09,.006)
+  for(let i=-1;i<=1;i++){
+   const z=i*.075
+   arco(g,hierro,[[-.13,.02,0],[-.18,.24,z],[-.12,.419,z]],.008)
+   caja(g,hierro,.018,.419,z,.288,.028,.039,.005)
+   caja(g,luz,.018,.402,z,.276,.008,.033)
+  }
+  return
+ }
  caja(g,hierro,0,h-.022,0,w,.044,d,.011)
  for(let x of [-1,1])arco(g,hierro,[[x*w*.4,h,-d*.36],[x*w*.3,h+.146,0],[x*w*.4,h,d*.36]],.004)
- if(s==='luz.regleta')for(let a of [-1,1])lampara(grupo(g,w*.26*a,.033),porSku.get('luz.br30'),f)
- else if(s==='luz.panel'){
-  for(let i=0;i<12;i++)for(let j=0;j<4;j++)cil(g,luz,(i-5.5)*.055,h-.05,(j-1.5)*.064,.014,.015)
+ if(s==='luz.regleta'||s==='luz.panel'){
+  caja(g,0x202829,0,h-.029,0,w,.066,d,.007)
+  caja(g,0x11211d,0,h-.028,d*.5,.19,.048,.008)
+  for(let i=0;i<8;i++)caja(g,0x95df82,(i-3.5)*.018,h-.028,d*.5+.006,.007,.019,.004)
+
+  for(let i=0;i<12;i++)for(let j=0;j<4;j++)cil(g,luz,(i-5.5)*.055,h-.065,(j-1.5)*.06,.014,.015)
   for(let i=0;i<18;i++)caja(g,0x78847e,(i-8.5)*.036,h,0,.012,.054,d*.89)
  }else{
   for(let a of [-1,1])caja(g,0xa59f8d,0,h*.5,a*d*.52,w,h*.84,.01).rotation.x=-a*.38

@@ -7959,7 +7959,7 @@
   },
   {
    "sku": "luz.regleta",
-   "nombre": "Regleta · 2 × 36 W",
+   "nombre": "Panel digital · 145 W",
    "familia": "Luz",
    "capitulo": "12",
    "medidas": [
@@ -8020,22 +8020,23 @@
    "skuVisual": "luz.regleta",
    "skuComercial": "foco.regleta",
    "medicion": {
-    "vertices": 24384,
-    "triangulos": 8476,
-    "llamadas": 5,
-    "memoria": 879312,
+    "vertices": 9732,
+    "triangulos": 5484,
+    "llamadas": 49,
+    "memoria": 349584,
     "medidas": [
      0.7200000286102295,
-     0.33782998251914975,
-     0.23999999463558197
+     0.22232998235151172,
+     0.24800000339746475
     ],
     "centro": [
      0,
-     0.2009149912595749,
-     0
+     0.25866499134339394,
+     0.004000004380941391
     ]
    },
-   "visor": "Segunda_Hoja_233.html#original"
+   "visor": "Estudio_02B.html#luz.regleta",
+   "foto": "fotos.json#luz.regleta"
   },
   {
    "sku": "luz.br30",
@@ -8098,6 +8099,7 @@
    "revision": "abierta",
    "pendiente": "Validar medidas y contacto en campaña",
    "skuVisual": "luz.br30",
+   "skuComercial": "luz.br30",
    "medicion": {
     "vertices": 11526,
     "triangulos": 4016,
@@ -8114,11 +8116,12 @@
      0
     ]
    },
-   "visor": "Segunda_Hoja_233.html#original"
+   "visor": "Estudio_02B.html#luz.br30",
+   "foto": "fotos.json#luz.br30"
   },
   {
    "sku": "luz.panel",
-   "nombre": "Panel · 60 W",
+   "nombre": "LED adaptativo · 180 W",
    "familia": "Luz",
    "capitulo": "12",
    "medidas": [
@@ -8179,26 +8182,27 @@
    "skuVisual": "luz.panel",
    "skuComercial": "foco.panel",
    "medicion": {
-    "vertices": 9084,
-    "triangulos": 5268,
+    "vertices": 9732,
+    "triangulos": 5484,
     "llamadas": 49,
-    "memoria": 326256,
+    "memoria": 349584,
     "medidas": [
      0.699999988079071,
-     0.20728327126428486,
-     0.28999999165534973
+     0.22228327126428485,
+     0.2979999929666519
     ],
     "centro": [
      0,
-     0.14314163579978048,
-     0
+     0.1356416357997805,
+     0.0040000006556510925
     ]
    },
-   "visor": "Segunda_Hoja_233.html#original"
+   "visor": "Estudio_02B.html#luz.panel",
+   "foto": "fotos.json#luz.panel"
   },
   {
    "sku": "luz.hps",
-   "nombre": "Banco HPS",
+   "nombre": "Reflector MH/HPS · 100 W",
    "familia": "Luz",
    "capitulo": "12",
    "medidas": [
@@ -8274,7 +8278,89 @@
      0
     ]
    },
-   "visor": "Segunda_Hoja_233.html#original"
+   "visor": "Estudio_02B.html#luz.hps",
+   "foto": "fotos.json#luz.hps"
+  },
+  {
+   "sku": "luz.pinza",
+   "nombre": "Luz de pinza · 24 W",
+   "familia": "Luz",
+   "capitulo": "12",
+   "medidas": [
+    0.38,
+    0.44,
+    0.22
+   ],
+   "material": "acero y LED",
+   "agarre": "ambas",
+   "variante": {
+    "acabado": "acero y LED",
+    "color": null,
+    "estadoEnvase": "intacto"
+   },
+   "autoria": "02B · Invernadero",
+   "referencias": [
+    "Diseño §12"
+   ],
+   "estados": [
+    "apagada",
+    "baja",
+    "normal",
+    "alta"
+   ],
+   "animaciones": [
+    "entregar"
+   ],
+   "anclajes": {
+    "apoyo": [
+     0,
+     0,
+     0
+    ],
+    "derecha": [
+     0.19,
+     0.24200000000000002,
+     0.055
+    ],
+    "izquierda": [
+     -0.19,
+     0.24200000000000002,
+     0.055
+    ],
+    "encaje": [
+     0,
+     0.44,
+     0
+    ]
+   },
+   "presupuestoTriangulos": 40000,
+   "lod": [
+    "macro",
+    "mesa",
+    "estante"
+   ],
+   "revision": "abierta",
+   "pendiente": "Validar medidas y contacto en campaña",
+   "skuVisual": "luz.pinza",
+   "skuComercial": "foco.pinza",
+   "medicion": {
+    "vertices": 2880,
+    "triangulos": 972,
+    "llamadas": 4,
+    "memoria": 103608,
+    "medidas": [
+     0.3498484939336777,
+     0.4329999979957938,
+     0.1889999955892563
+    ],
+    "centro": [
+     -0.012924246490001678,
+     0.21649999933317304,
+     0
+    ]
+   },
+   "visor": "Estudio_02B.html#luz.pinza",
+   "foto": "fotos.json#luz.pinza"
   },
   {
    "sku": "luz.reflector",
@@ -8337,6 +8423,7 @@
    "revision": "abierta",
    "pendiente": "Validar medidas y contacto en campaña",
    "skuVisual": "luz.reflector",
+   "skuComercial": "luz.reflector",
    "medicion": {
     "vertices": 1552,
     "triangulos": 564,
@@ -8353,7 +8440,8 @@
      0
     ]
    },
-   "visor": "Segunda_Hoja_233.html#original"
+   "visor": "Estudio_02B.html#luz.reflector",
+   "foto": "fotos.json#luz.reflector"
   },
   {
    "sku": "luz.anclaje",
@@ -8416,6 +8504,7 @@
    "revision": "abierta",
    "pendiente": "Validar medidas y contacto en campaña",
    "skuVisual": "luz.anclaje",
+   "skuComercial": "luz.anclaje",
    "medicion": {
     "vertices": 576,
     "triangulos": 192,
@@ -8432,7 +8521,8 @@
      0
     ]
    },
-   "visor": "Segunda_Hoja_233.html#original"
+   "visor": "Estudio_02B.html#luz.anclaje",
+   "foto": "fotos.json#luz.anclaje"
   },
   {
    "sku": "obra.tablon",

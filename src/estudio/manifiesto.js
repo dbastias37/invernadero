@@ -78,9 +78,9 @@ lista('Herramientas','16',[
  ['herramienta.huincha','Huincha',.098,.092,.046,'ABS y cinta'],['herramienta.tijera','Tijera de cosecha',.067,.21,.03,'acero y goma']
 ],{agarre:'mango'})
 lista('Luz','12',[
- ['luz.regleta','Regleta · 2 × 36 W',.72,.22,.24,'acero y LED'],['luz.br30','Ampolleta · 36 W',.106,.146,.106,'cerámica y LED'],
- ['luz.panel','Panel · 60 W',.7,.097,.29,'aluminio y LED'],['luz.hps','Banco HPS',.74,.19,.34,'reflector y tubo'],
- ['luz.reflector','Reflector de par',.58,.18,.27,'aluminio'],['luz.anclaje','Cable y anclaje',.071,.67,.071,'acero']
+ ['luz.regleta','Panel digital · 145 W',.72,.22,.24,'acero y LED'],['luz.br30','Ampolleta · 36 W',.106,.146,.106,'cerámica y LED'],
+ ['luz.panel','LED adaptativo · 180 W',.7,.097,.29,'aluminio y LED'],['luz.hps','Reflector MH/HPS · 100 W',.74,.19,.34,'reflector y tubo'],
+ ['luz.pinza','Luz de pinza · 24 W',.38,.44,.22,'acero y LED'],['luz.reflector','Reflector de par',.58,.18,.27,'aluminio'],['luz.anclaje','Cable y anclaje',.071,.67,.071,'acero']
 ],{estados:['apagada','baja','normal','alta']})
 lista('Obra','08',[
  ['obra.tablon','Tablón',.4,.146,.034,'pino'],['obra.union','Unión',.14,.06,.044,'acero'],['obra.poste','Poste',.052,.32,.052,'pino'],
@@ -143,7 +143,7 @@ export const equivalencias={
  'kit.cajon':'kit.cajon.2x2','paquete.cata':'cata.caja'
 }
 for(let i=1;i<=4;i++)equivalencias['ampliacion.'+i]='obra.ampliacion.'+i
-for(let k of ['regleta','panel','hps'])equivalencias['foco.'+k]='luz.'+k
+for(let k of ['regleta','panel','hps','pinza'])equivalencias['foco.'+k]='luz.'+k
 for(let k of ['limpieza','pintura','rodillo'])equivalencias['restauracion.'+k]='kit.'+k
 for(let k of ['crecimiento','floracion','potasio'])equivalencias['abono.'+k]='abono.'+k+'.1000g'
 export const porSku=new Map(manifiesto.map(x=>[x.sku,x]))

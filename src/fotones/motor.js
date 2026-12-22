@@ -1,13 +1,14 @@
 // La copa recibe radiación de su ubicación. El render no interviene en estos cálculos.
-import {DIA,hora,iluminar,corte,luz,niveles} from '../cultivo/luz.js'
+import {programa} from './programas.js'
+import {atributos,horario,DIA,hora,iluminar,corte,luz,niveles} from '../cultivo/luz.js'
 import {especies,limitar,banda} from '../cultivo/especies.js'
 import {porClave,comercial} from '../vivero/catalogo.js'
 import {solar} from '../time.js'
 
 export const tarifa=220
 export const horas=l=>(l.fin-l.inicio+24)%24||24
-export const encendida=(l,h)=>niveles[l.nivel]>0&&(h-l.inicio+24)%24<horas(l)*(l.equipo==='panel'?1:niveles[l.nivel])
-export const consumo=l=>({panel:.06,regleta:.072,hps:.4})[l.equipo]*niveles[l.nivel]*horas(l)
+export const encendida=(l,h)=>niveles[l.nivel]>0&&(h-l.inicio+24)%24<horario(l)[2]
+export const consumo=l=>atributos(l)[0]/1000*niveles[l.nivel]*horas(l)
 export const clp=l=>Math.round(consumo(l)*tarifa)
 export function objetivo(p){
  const f=porClave.get(p?.clave),ficha=especies[f?.id]
@@ -30,24 +31,13 @@ export function puntos(s,mundo){
   return {x,y:y+altura,z,r,k,techo}
  })
 }
-// Los HPS comparten un solo balasto, potencia y reloj. El flujo se reparte
-// entre sus salidas. Las medias parejas dejan una mitad ociosa.
-export function circuitos(fotones){
- const luces={},salidas=[]
+// Cada punto de luz tiene su reloj, potencia y cobertura, incluso al cargar partidas anteriores.
+export function circuitos(fotones,plantas){
+ const luces={}
  for(const [id,l] of Object.entries(fotones?.lamparas||{})){
   const altura=l.altura??.9
-  const foco={...l,captacion:limitar(.64*(.9/altura)**1.1,.24,.92)}
-  if(l.equipo!=='hps'){luces[id]=foco;continue}
-  salidas.push(foco)
- }
- if(salidas.length){
-  const celdas=[],pesos=[]
-  for(const l of salidas){
-   celdas.push(...l.celdas)
-   pesos.push(...l.celdas.map(()=>l.captacion*.92))
-   if(l.celdas.length%2){celdas.push('_');pesos.push(0)}
-  }
-  luces.hps={...salidas[0],celdas,pesos,captacion:1}
+  const referencia=l.equipo==='pinza'?.44:.9
+  luces[id]={...programa(l,plantas),captacion:limitar(.64*(referencia/altura)**1.1,.24,.92)}
  }
  return luces
 }
@@ -118,8 +108,8 @@ function tramos(t,seg,luces,fn){
   resto-=dt;t+=dt
  }
 }
-export function prevision(pt,p,mundo,todas,h,factor=1){
- const otras=sombras(pt,todas),luces=circuitos(mundo?.fotones)
+export function prevision(pt,p,mundo,todas,h,factor=1,plantas={[pt.k]:p}){
+ const otras=sombras(pt,todas),luces=circuitos(mundo?.fotones,plantas)
  let natural=0,extra=0,pico=0,oscuridad=0
  tramos(0,DIA,luces,(momento,dt,{porCelda})=>{
   const solar=solEn(pt,mundo?.expansion,momento,otras),luz=porCelda[pt.k]||0
@@ -136,8 +126,9 @@ export function prevision(pt,p,mundo,todas,h,factor=1){
 }
 export function avanzarLuz(s,mundo,seg,horaInicio,factor=1){
  if(!mundo||!Number.isFinite(seg)||seg<=0)return 0
- const luces=circuitos(mundo.fotones),t=Number.isFinite(horaInicio)?((horaInicio+16)%24)*120:(s.segundos||0)
+ const luces=circuitos(mundo.fotones,s.plantas),t=Number.isFinite(horaInicio)?((horaInicio+16)%24)*120:(s.segundos||0)
  const sitios=puntos(s,mundo)
+ const calientes=new Set(Object.values(luces).filter(l=>l.equipo==='hps').flatMap(l=>l.celdas))
  for(const q of sitios){
   q.vecinas=sombras(q,sitios)
   const p=s.plantas[q.k]
@@ -159,7 +150,7 @@ export function avanzarLuz(s,mundo,seg,horaInicio,factor=1){
    const p=s.plantas[q.k]
    const solar=factor*solEn(q,mundo.expansion,h,q.vecinas),apoyo=porCelda[q.k]||0
    luz(p,{sol:0},0,dt,solar+apoyo)
-   p.calor=Math.min(4.5,apoyo*(luces.hps?.celdas.includes(q.k)?.012:.002))
+   p.calor=Math.min(4.5,apoyo*(calientes.has(q.k)?.012:.002))
    evolucion(p,dt)
   }
  })

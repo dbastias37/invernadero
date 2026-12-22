@@ -1,3 +1,4 @@
+import {crearOclusion} from './oclusion.js'
 import {enSala} from './obras/recinto.js'
 import {medidor} from './amiga/medicion.js'
 import {crearAmiga} from './amiga/tienda.js'
@@ -348,9 +349,11 @@ function start(){
   capturado=false
  })
  let capturado=false
+ const oclusion=crearOclusion(mundo.ctx)
  const sombras=controlSombras(renderer.shadowMap)
  let instante=0
  function dibujarEscena(cam,modo,hora){
+  oclusion()
   jardin.portada(modo==='portada')
   vivero.mundo.detalle(cam);vitrina.detalle(cam)
   const fijas=modo==='portada'||modo==='notebook'
@@ -374,7 +377,9 @@ function start(){
   jardin.paso(delta,clock.hour,frente,prefs.quieto)
   light(clock.hour,camera,frente)
   const modal=mundo.prologo.modal
-  dibujarEscena(camera,modal==='pc'?'notebook':modal||'recorrido',clock.hour)
+  const reponer=mundo.fotones.aislar()
+  try{dibujarEscena(mundo.fotones.vista||camera,modal==='pc'?'notebook':modal||'recorrido',clock.hour)}
+  finally{reponer?.()}
   if(mundo.activo)mundo.camara.revelar()
   if(ctrl.inHand&&!mundo.enModal){
    renderer.autoClear=false;renderer.clearDepth()

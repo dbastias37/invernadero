@@ -13,12 +13,12 @@ export function pares(ancho,alto){
   }
   return lista
 }
-export const equipos={panel:[60,150],regleta:[72,131.2],hps:[400,376]}
+// Potencia nominal y flujo útil del simulador. La regulación conserva el fotoperiodo.
+export const equipos={hps:[100,96],regleta:[145,130],panel:[180,150],pinza:[24,39]}
 export const niveles={apagada:0,baja:.35,normal:.65,alta:1}
-function horario(l){
-  let duracion=(l.fin-l.inicio+24)%24||24
-  if(l.equipo!=='panel')duracion*=niveles[l.nivel]
-  return [l.inicio,(l.inicio+duracion)%24,duracion]
+export const atributos=l=>equipos[l.equipo]
+export function horario(l){
+  return [l.inicio,l.fin,(l.fin-l.inicio+24)%24||24]
 }
 export function corte(t,luces){
   const h=hora(t),horas=[6,21,...Object.values(luces).flatMap(l=>horario(l).slice(0,2))]
@@ -30,13 +30,13 @@ export function iluminar(luces,h,dt){
   for(const l of Object.values(luces)){
     const [inicio,,duracion]=horario(l)
     if(!niveles[l.nivel]||(h-inicio+24)%24>=duracion)continue
-    const [w,ppf]=equipos[l.equipo], factor=l.equipo==='panel'?niveles[l.nivel]:1
+    const [w,ppf]=atributos(l), factor=niveles[l.nivel]
     kWh+=w*factor/1000*dt/120
     // Una salida incompleta conserva apagada su otra mitad.
     const pesos=l.celdas.map((_,i)=>limitar(l.pesos?.[i]??1))
-    const total=Math.max(2*Math.ceil(l.celdas.length/2),suma(pesos))
+    const total=l.equipo==='pinza'?1:Math.max(2*Math.ceil(l.celdas.length/2),suma(pesos))
     l.celdas.forEach((id,i)=>{
-      const flujo=ppf*factor*limitar(l.captacion??.64)*pesos[i]/total
+      const flujo=ppf*factor*(l.rendimientos?.[i]??1)*limitar(l.captacion??.64)*pesos[i]/total
       porCelda[id]=(porCelda[id]||0)+flujo/.16
     })
   }

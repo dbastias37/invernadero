@@ -1,7 +1,45 @@
-import {T,group,box,cyl,ring,geom,batch,pi,green,ivory,iron,copper} from '../art.js'
+import {T,group,box,cyl,ring,geom,batch,pi,green,ivory,iron,copper,glass} from '../art.js'
 
 import {mano20} from '../qx/manos.js'
 import {dedos} from '../estudio/gestos.js'
+
+// Rebote de pantalla sobre dos superficies del escritorio en una sola
+// llamada. El color viene del mip del propio panel, sin leer píxeles a CPU.
+function reflejo(g,mapa){
+ const geo=new T.BufferGeometry(),vertices=[]
+ for(const [x,y,z] of [[.179,.0425,.122],[.53,.002,.37]]){
+  vertices.push(-x,y,z,x,y,z,x,y,-z,-x,y,-z)
+ }
+ geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ geo.setIndex([0,1,2,0,2,3,4,5,6,4,6,7])
+ const material=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  uniforms:{pantalla:{value:mapa},dia:glass.uniforms.day,encendido:{value:1}},
+  vertexShader:`
+   uniform sampler2D pantalla;
+   varying vec2 p;
+   varying vec3 tono;
+   void main(){
+    p=position.xz;
+    tono=textureLod(pantalla,vec2(.5),10.).rgb;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+   }`,
+  fragmentShader:`
+   uniform float dia,encendido;
+   varying vec2 p;
+   varying vec3 tono;
+   void main(){
+    float r=length((p+vec2(0.,.07))*vec2(1.85,2.42));
+    float luz=(1.-smoothstep(.04,1.,r))*smoothstep(-.18,-.065,p.y);
+    gl_FragColor=vec4(tono*vec3(.58,.79,1.)+vec3(.013,.029,.055),luz*encendido*(.43-.39*dia));
+    #include <colorspace_fragment>
+   }`
+ })
+ const haz=geom(g,geo,material)
+ haz.name='Reflejo de la pantalla'
+ haz.castShadow=haz.receiveShadow=false;haz.raycast=()=>{}
+ return brillo=>{haz.visible=brillo>0;material.uniforms.encendido.value=brillo}
+}
 
 export function escritorio(pc){
  const g=group(pc.node),teclas=group(g)
@@ -17,6 +55,7 @@ export function escritorio(pc){
  mapa.colorSpace=T.SRGBColorSpace;mapa.anisotropy=4
  const pantalla=geom(tapa,new T.PlaneGeometry(.3528,.21),
   new T.MeshBasicMaterial({map:mapa,toneMapped:false,fog:false}),0,.116,.0084)
+ const emitir=reflejo(g,mapa)
  pantalla.name='Escritorio del notebook'
  pantalla.castShadow=false
  cyl(tapa,green,0,.226,.0085,.0019,.002).rotation.x=pi/2
@@ -63,6 +102,7 @@ export function escritorio(pc){
   tapa.rotation.x=-.34+(pi/2+.34)*giro
   tapa.position.y=.032+.021*giro
   pantalla.material.color.setScalar(1-curva(t,0,.18))
+  emitir(pantalla.material.color.r)
   pc.h=t===1?.062:.26
   if(mano)mano.root.visible=false
   if(!cam)return

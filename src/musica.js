@@ -419,6 +419,7 @@ export function crearMusica(){
     }
     roce(out,t+.09,1760,.011,.38,.06);break
    }
+   case 'finLuz': [760,760,960].forEach((hz,i)=>tono(out,t+i*.14,hz,.033,.11));break
    case 'hover': tono(out,t,659,.028,.12);roce(out,t,1200,.013,.08);break
    case 'elegir': case 'volver':{
     const notas=nombre==='elegir'?[69,74]:[69,66]

@@ -24,8 +24,8 @@ test('El primer cajón da la luz para la lechuga, sin gastar en iluminación',()
  cerca(p.dli,r.total);cerca(p.factorLuz,1);cerca(p.oscuridadH,9)
  assert.equal(p.avisoLuz,'')
 })
-test('Capítulo 12 · panel de 60 W en dos sectores, a tres niveles',()=>{
- for(const [nivel,extra,kWh] of [['alta',8.64,.48],['normal',5.616,.312],['baja',3.024,.168]]){
+test('Capítulo 12 · panel de 180 W en dos sectores, a tres niveles',()=>{
+ for(const [nivel,extra,kWh] of [['alta',8.64,1.44],['normal',5.616,.936],['baja',3.024,.504]]){
   const l={...panel,nivel}, {s,mundo,ver}=parcela(l)
   const r=ver();cerca(r.extra,extra)
   assert.equal(avanzarLuz(s,mundo,DIA,8),clp(l))
@@ -47,24 +47,24 @@ test('Al cambiar la cubierta, una planta conserva su historial y cambia su previ
  avanzarLuz(s,mundo,DIA,8+101/120)
  cerca(s.plantas.a.dli,futuro.natural)
 })
-test('Regleta a baja potencia conserva el pico, altura y copa vecina moderan la luz',()=>{
+test('Regleta a baja potencia conserva el horario y reduce el pico, altura y copa vecina moderan la luz',()=>{
  const l={...panel,equipo:'regleta',nivel:'baja'}
  const {mundo,ver,a}=parcela(l)
  const r=iluminar(circuitos(mundo.fotones),8,1)
  l.nivel='alta'
- cerca(iluminar(circuitos(mundo.fotones),8,1).porCelda.a,r.porCelda.a)
+ cerca(iluminar(circuitos(mundo.fotones),8,1).porCelda.a,r.porCelda.a/.35)
  const alta=ver();l.altura=1.4
  assert.ok(ver().extra<alta.extra)
  assert.ok(solEn(a,{},13,[{...a,y:a.y+.15,r:.5}])<solEn(a,{},13))
 })
-test('Una sola fuente HPS alimenta varios pares y acorta la noche',()=>{
+test('Dos reflectores independientes mantienen su flujo y acortan la noche',()=>{
  const l={...panel,equipo:'hps',inicio:18,fin:3}
  const {s,mundo,ver}=parcela(l)
  const extra=ver().extra
  mundo.fotones.lamparas.otro={...l,celdas:['d','e']}
- const r=ver();cerca(extra,2*r.extra)
+ const r=ver();cerca(extra,r.extra)
  avanzarLuz(s,mundo,DIA,19)
- cerca(s.energia.kWh,3.6)
+ cerca(s.energia.kWh,1.8)
  assert.ok(s.plantas.a.calor>0)
  assert.ok(s.plantas.a.oscuridadH<6)
  assert.match(s.plantas.a.avisoLuz,/oscuridad/)

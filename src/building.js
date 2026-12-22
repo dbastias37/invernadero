@@ -1,3 +1,4 @@
+import {circuitosTecho} from './fotones/filas.js'
 import {prepararSalones} from './barrios/arquitectura.js'
 import {T,pi,geom,group,box,cyl,ring,tube,ball,beam,contact,batch,glass,pane,wood,lime,green,pine,ivory,copper,iron,clay,rand,sign,writing,standard} from './art.js'
 import {pintura,tabla} from './fachada/molduras.js'
@@ -82,9 +83,17 @@ export function makeBuilding(scene){
   cyl(g,green,x,h-.38,z,.055,.108)
   cyl(g,pine,x,h-.49,z,.067,.153,.247,32)
   ring(g,copper,x,h-.567,z,.245,.011)
-  ball(g,lamps,x,h-.578,z,.19,.058,.19)
+
  }
  batch(g)
+ // Dos lotes independientes para los difusores. El agrupador del edificio
+ // fusionaría las filas porque comparten el acabado inicial.
+ for(const [i,fila] of circuitosTecho(lamps).tienda.entries()){
+  const grupo=group(g)
+  for(const x of [1.8,4.48,7.1])ball(grupo,fila.difusor,x,2.512,i?7.34:2.26,.19,.058,.19)
+  batch(grupo)
+  fila.difusor=grupo.children[0].material
+ }
  let leaves=[]
  for(let d of doors)for(let [j,z] of d.bisagrasZ.entries()){
   let pivot=group(scene,d.x,0,z),s=j?-1:1,w=(d.zFin-d.zInicio)/d.hojas

@@ -1,6 +1,6 @@
 # Pendientes por pieza
 
-Las 208 filas siguen abiertas. Hay 197 mallas para revisar y 11 propuestas de la segunda colección sin malla. Ninguna revisión equivale a aprobación comercial o botánica.
+Las 209 filas siguen abiertas. Hay 198 mallas para revisar y 11 propuestas de la segunda colección sin malla. Ninguna revisión equivale a aprobación comercial o botánica.
 
 En el HTML compilado, buscar cualquiera de los códigos en Catálogo. También se puede agregar # y el SKU visual a la URL del archivo. Los códigos propios de B identifican componentes aunque no se vendan por separado.
 
@@ -170,10 +170,11 @@ La columna de triángulos corresponde a la pose registrada en [el manifiesto](..
 
 | SKU visual | Alias en A | Artículo | Triángulos | Revisión pendiente |
 | --- | --- | --- | ---: | --- |
-| luz.regleta | foco.regleta | Regleta · 2 × 36 W | 8476 | Validar medidas y contacto en campaña |
+| luz.regleta | foco.regleta | Panel digital · 145 W | 5484 | Validar medidas y contacto en campaña |
 | luz.br30 | — | Ampolleta · 36 W | 4016 | Validar medidas y contacto en campaña |
-| luz.panel | foco.panel | Panel · 60 W | 5268 | Validar medidas y contacto en campaña |
-| luz.hps | foco.hps | Banco HPS | 672 | Validar medidas y contacto en campaña |
+| luz.panel | foco.panel | LED adaptativo · 180 W | 5484 | Validar medidas y contacto en campaña |
+| luz.hps | foco.hps | Reflector MH/HPS · 100 W | 672 | Validar medidas y contacto en campaña |
+| luz.pinza | foco.pinza | Luz de pinza · 24 W | 972 | Validar medidas y contacto en campaña |
 | luz.reflector | — | Reflector de par | 564 | Validar medidas y contacto en campaña |
 | luz.anclaje | — | Cable y anclaje | 192 | Validar medidas y contacto en campaña |
 

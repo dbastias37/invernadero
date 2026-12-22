@@ -1,3 +1,4 @@
+import {perfil as luzCultivo,etapas as ciclos} from '../fotones/programas.js'
 // Adaptador de lectura del herbario original para la campaña en primera persona.
 // El libro observa la partida. No ejecuta compras, riegos ni ventas.
 import {estilo} from './estilo.js'
@@ -37,7 +38,7 @@ const cuidados=[
  ['Nutrición','Si falta un nutriente, toma el frasco correspondiente y vierte una medida. Deja que la planta responda antes de repetir.'],
  ['Manchas o insectos','Confirma el problema con la sonda, baja el aro sobre la planta y barre las hojas con el rociador adecuado.'],
  ['Alta','Lava el rociador en la pileta. Haz dos controles limpios con la sonda y levanta el aro.'],
- ['Luz y agua','Ajusta las lámparas con la polea y programa las horas en el reloj dorado. Para el goteo, gira la rueda roja de la máquina de riego.']
+ ['Luz y agua','Pulsa E en la luz para ajustar su altura, reloj y potencia. Lúmina programa el LED adaptativo desde el notebook. Para el goteo, gira la rueda roja de la máquina de riego.']
 ]
 const fases=[['Semilla',.02],['Raíz',.65],['Brote',2.15],['Cepellón',3.19],['Madurez',6.89]]
 const alias={X029:'patitas de oso',O101:'flor de la pasión pasionaria passiflora'}
@@ -250,13 +251,18 @@ export function encuadernar(ctx){
     '</div>'+detalle('Variedades · '+(r.variantes.map(n=>f.formas[n]).filter(Boolean).join(', ')||f.formas[0]))+
     detalle('Cosecha · '+f.producto)+(fotos.some(a=>a[0].clave===clave)?toque('fotos','Ver mis fotos','class="lb-texto"'):'')+pie
   }else{
+   const guia=[0,1,3,5,6].map(edad=>luzCultivo({edad,clave})).filter((q,i,a)=>!i||q.fase!==a[i-1].fase)
+   const actual=luzCultivo(p||{clave,edad:0})
    const natural=clave==='F019'?'Lo habitual es plantar un tubérculo con yemas. El sobre TPS de Cata trae semillas botánicas que sí caben en una celda. Los tubérculos crecen en los extremos de los estolones.':especies[f.id]?.naturaleza||f.adulta||d.rasgo
    const aviso=p?.avisoCuidados||p?.avisoLuz||d.riesgo
    der.innerHTML=cab+imagen()+
     '<div class="lb-cuidados"><span>'+icono('luz')+esc(d.luz)+'</span><span>'+icono('riego')+'Riego '+esc(d.riego.toLowerCase())+'</span></div>'+
     '<div class="lb-notas"><p><strong>En la naturaleza.</strong> '+esc(natural)+'</p>'+
     '<p><strong>En este juego.</strong> '+esc(f.inicio)+' · '+minutos(f.segundos)+' hasta la venta · '+peso(f.venta)+'</p>'+
-    '<p>'+esc(d.suelo)+'</p><p><strong>Vigila</strong> · '+esc(aviso)+'</p></div>'+fuentesDe(f)+pie
+    '<p>'+esc(d.suelo)+'</p><p><strong>Vigila</strong> · '+esc(aviso)+'</p>'+
+    '<details><summary>Iluminación por etapa</summary><p>Guía del juego · Comprueba el aporte del sol con el fotómetro.</p>'+
+    guia.map(q=>'<p><b>'+ciclos[q.fase]+'</b> · '+q.ideal+' h de luz · '+(24-q.ideal)+' h de descanso</p>').join('')+
+    '<p>'+actual.consejo+'</p></details></div>'+fuentesDe(f)+pie
    imprimir()
   }
   der.scrollTop=0
