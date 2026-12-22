@@ -69,6 +69,19 @@ try{
  await foto('goteo')
  await p.evaluate(()=>equipo.mirar(19,9.13,19,.87,7.61))
  await foto('carro')
+ await p.evaluate(()=>{
+  const {mundo,ctrl,scene}=lab
+  const t=equipo.mirar(19,8.95,19,.43,7.9)
+  mundo.tecla('KeyE',{})
+  if(mundo.ctx.util!=='cuidados-carro')throw Error('No se pudo tomar el carro · '+t)
+  const carro=scene.getObjectByName('Carro de cuidados')
+  for(let i=0;i<20;i++){ctrl.player.z-=.027;mundo.paso(.02)}
+  mundo.ctx.canvas.dispatchEvent(new WheelEvent('wheel',{deltaY:100,bubbles:true,cancelable:true}))
+  for(let i=0;i<12;i++)mundo.paso(.02)
+  mundo.tecla('KeyE',{})
+  if(mundo.ctx.util||carro.position.z>7.35||Math.abs(carro.rotation.y)<.2)
+   throw Error('Carro · '+[carro.position.z,carro.rotation.y,mundo.ctx.util])
+ })
  await p.evaluate(()=>equipo.mirar(16.3,2.38,16.3,.89,.68))
  await foto('luces')
  assert.deepEqual(errores,[])

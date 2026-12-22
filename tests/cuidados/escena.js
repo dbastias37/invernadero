@@ -89,7 +89,24 @@ window.probar=()=>{
  if(ctx.util!=='cuidados-traslado'||g.children[1].visible)throw Error('No levantó el cepellón.')
  gesto('aislado',0,100)
  if(ctx.datos.cuidados.observacion?.lugar!=='greda'||g.children[1].visible)throw Error('Se perdió el ejemplar en el traslado.')
+ const carro=scene.getObjectByName('Carro de cuidados')
+ ctx.ctrl.player={x:19,z:8.95,yaw:0}
+ destinos.carro=[19,.4,7.9]
+ equipar('carro')
+ ctx.ctrl.player.z-=.7
+ for(let i=0;i<20;i++)cuidados.paso(.02)
+ for(let i=0;i<6;i++)cuidados.rueda(100)
+ for(let i=0;i<35;i++)cuidados.paso(.02)
+ cuidados.foco().usar()
+ if(Math.abs(carro.rotation.y+Math.PI/2)>.001||Math.abs(carro.position.z-6.9)>.001||ctx.util)throw Error('No rodó o no giró')
  cuidados.salir();cuidados.iniciar()
+ if(Math.abs(carro.rotation.y+Math.PI/2)>.001||Math.abs(carro.position.z-6.9)>.001)throw Error('No restauró el carro')
+ cam.position.set(17.65,1.62,6.9)
+ for(const [k,[x,y,z]] of Object.entries(destinos)){
+  if(k==='greda'||k==='bomba')continue
+  destinos[k]=[19-(z-7.6),y,6.9+x-19]
+ }
+ for(const k of utiles)equipar(k)
  if(g.children[1].visible)throw Error('Duplicó el cepellón al volver.')
  equipar('oidio')
  gesto('aislado',120,0)

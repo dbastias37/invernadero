@@ -26,7 +26,7 @@ export function anclar(ctx,g,x,z,w,d){
    // Una partida anterior puede tener un mesón donde se recibiría la máquina.
    const sitio=candidatas.find(([a,c])=>![...walls,...otros].some(o=>overlap(rect(a,c,w,d),o,.06)))
    const [a,c]=sitio||[x,z]
-   b.x=a;b.z=c
+   Object.assign(b,rect(a,c,w,d));g.rotation.y=0
    g.position.set(a,0,c)
    g.updateWorldMatrix(true,true)
    activo=true
@@ -34,5 +34,6 @@ export function anclar(ctx,g,x,z,w,d){
   // Si la entrega coincide con el jugador se deja salir a la cápsula.
   if(!walls.includes(b)&&(!ctx.ctrl.player||!touches(b,ctx.ctrl.player.x,ctx.ctrl.player.z)))walls.push(b)
  }
+ mostrar.huella=b
  return mostrar
 }

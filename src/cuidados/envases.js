@@ -1,11 +1,11 @@
 import {cristal,liquido} from '../agua/volumen.js'
-import {T,pi,geom,group,box,cyl,ring,tube,ball,wood,standard,texture,green,ivory,iron} from '../art.js'
+import {T,pi,sign,geom,group,box,cyl,ring,tube,ball,wood,standard,texture,green,ivory,iron} from '../art.js'
 
 const laton=standard(0xdba559,{metalness:.28,roughness:.38})
 const acero=standard(0xb0c0b9,{metalness:.34,roughness:.33})
 const nogal=wood(0xaa653d),marfil=0xfff1ce
 const rotulos={
- N:['N','Hojas'],P:['P','Raíz'],K:['K','Fruto'],micro:['µ','Micros'],
+ N:['N','Nitrógeno'],P:['P','Fósforo'],K:['K','Potasio'],micro:['µ','Micros'],
  acaros:['A2','Ácaros'],pulgon:['I1','Pulgón'],oidio:['F3','Oídio'],agua:['H₂O','Agua']
 }
 
@@ -116,10 +116,36 @@ export function sonda(g,c){
  box(g,c,0,.068,.006,.101,.126,.041,.013)
  box(g,iron,0,.086,.024,.087,.06,.014,.007)
  box(g,0xdbedaf,0,.086,.031,.075,.048,.004,.002)
- for(let i=-2;i<=2;i++){
-  box(g,i>0?0x80ab74:green,.011*i,.08+i*.002,.034,.006,.018+i*.004,.002)
-  box(g,green,.011*i,.101,.034,.006,.002,.002)
+ sign(g,0,.086,.0335,.072,.045,0,(b,w,h)=>{
+  b.fillStyle='#254436';b.textAlign='center';b.font='bold 94px Arial'
+  b.fillText('pH    •    HUM    •    NPK',w/2,114,w*.94)
+  for(let i=0;i<21;i++){
+   const a=(i-10)*.071
+   b.save();b.translate(w/2,h*1.41);b.rotate(a)
+   b.fillStyle=i<5?'#a45c34':i>15?'#337374':'#325239'
+   b.fillRect(-10,-697,20,i%5?51:91)
+   b.restore()
+  }
+  b.strokeStyle='#933a1e';b.lineWidth=20;b.beginPath()
+  b.moveTo(w/2,h-40);b.lineTo(w*.64,244);b.stroke()
+  b.fillStyle='#254436';b.fillRect(w/2-56,h-74,112,74)
+ })
+ for(const lado of [-1,1]){
+  for(const y of [.014,.121]){
+   cyl(g,acero,lado*.038,y,.027,.003,.002,.003,12).rotation.x=pi/2
+   box(g,iron,lado*.038,y,.0285,.004,.0007,.001).rotation.z=.65
+  }
+  for(let i=0;i<9;i++){
+   const y=-.024-i*.01
+   ring(g,i%5?iron:laton,lado*.023,y,0,.0049,i%5?.00042:.0009,12)
+  }
+  cyl(g,green,lado*.023,-.107,0,.0054,.007)
  }
+ box(g,green,0,.015,.027,.057,.014,.002,.001)
+ sign(g,0,.015,.0285,.052,.012,0,(b,w,h)=>{
+  b.fillStyle='#fff5da';b.textAlign='center';b.font='bold 174px Arial'
+  b.fillText('SUELO  03',w/2,h*.78,w*.95)
+ })
  for(const x of [-.023,.023]){
   cyl(g,acero,x,-.05,0,.0048,.145)
   cyl(g,laton,x,-.121,0,.005,.02,.001)

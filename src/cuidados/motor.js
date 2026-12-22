@@ -7,6 +7,7 @@ import {detectar} from '../bancales/catalogo.js'
 import {capacidad,reserva,listo,sector,alveolo} from '../huerto/medio.js'
 
 const acotar=n=>limitar(n,0,100)
+export const nombresNPK={N:'Nitrógeno',P:'Fósforo',K:'Potasio'}
 const nutrientes=['N','P','K','micro']
 const stock=['N','P','K','micro','pulgon','acaros','oidio']
 const fresco=()=>({N:58,P:55,K:60,micro:50,ph:6.5,aire:95,sales:0,maleza:false})
@@ -186,7 +187,7 @@ export function diagnostico(p){
  const c=p.cuidados||nuevo(p)
  const r=Math.round
  const cambio=c.anterior!=null?r(c.anterior)+'→':''
- const h='Agua '+cambio+r(p.agua)+'% · N '+r(c.N)+' P '+r(c.P)+' K '+r(c.K)+' µ '+r(c.micro)
+ const h='Agua '+cambio+r(p.agua)+'% · N · Nitrógeno '+r(c.N)+' · P · Fósforo '+r(c.P)+' · K · Potasio '+r(c.K)+' µ '+r(c.micro)
  const riesgo=p.avisoCuidados||p.avisoLuz||'Sin señales activas'
  return h+' · pH '+c.ph.toFixed(1)+' · Aire '+r(c.aire)+'% · '+r(c.temperatura||20)+'° · Salud '+r(p.salud??100)+' · '+riesgo
 }
@@ -282,7 +283,7 @@ export function cuidar(s,{accion,lugar:k,id,producto,alcance}){
   t.stock[producto]--
   c[producto]=acotar(c[producto]+22)
   if(c[producto]>82)c.sales=acotar(c.sales+32)
-  return terminar(producto+' en '+Math.round(c[producto])+' · '+(c.sales?'Exceso de sales · Usa la horquilla.':'Quedan '+t.stock[producto]+' usos.'))
+  return terminar((nombresNPK[producto]?producto+' · '+nombresNPK[producto]:'Micronutrientes')+' en '+Math.round(c[producto])+' · '+(c.sales?'Exceso de sales · Usa la horquilla.':'Quedan '+t.stock[producto]+' usos.'))
  }
  if(accion==='tratar'){
   if(!c.barrera||!c.confirmado||!c.foco)return error('Primero inspecciona con la sonda y separa con el aro.')

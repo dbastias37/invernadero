@@ -1,3 +1,6 @@
+import {tejido} from '../vivero/escena.js'
+import {porClave} from '../vivero/catalogo.js'
+import {limitesVisibles} from '../estudio/malla.js'
 import {chorro as caida} from '../agua/chorros.js'
 import {nutriente,pulverizador,sonda,horquilla} from './envases.js'
 import {T,group,cyl,box,ball,ring,tube,beam,batch,green,ivory,copper,clay,pine,iron,sign,writing,wood,standard} from '../art.js'
@@ -6,7 +9,7 @@ import {power} from '../grip.js'
 
 const ocre=0xe9ae47,agua=0x6ecad7,azul=0x256375,gris=0xa2ada5
 export const herramientas=[
- ['N','N · Hojas',0x42865b],['P','P · Raíz',0xcf6538],['K','K · Fruto',0x965481],['micro','Micros',0x427e99],
+ ['N','N · Nitrógeno',0x42865b],['P','P · Fósforo',0xcf6538],['K','K · Potasio',0x965481],['micro','Micros',0x427e99],
  ['horquilla','Horquilla',0xb87035],['sonda','Sonda',0x159895],
  ['aro','Aislar',ocre],['pulgon','Pulgón',0x507b43],['acaros','Ácaros',0x964136],['oidio','Oídio',0x6358a0]
 ]
@@ -18,36 +21,55 @@ function pieza(g,k,c){
  if(k==='horquilla')return horquilla(g)
  if(k==='sonda')return sonda(g,c)
  if(k==='aro'){
-  for(const y of [-.068,.068])ring(g,c,0,y,0,.105,.008)
-  for(let i=0;i<6;i++)cyl(g,i%2?ivory:ocre,.105*Math.sin(i*Math.PI/3),0,.105*Math.cos(i*Math.PI/3),.004,.139)
-  box(g,ocre,0,0,.108,.075,.052,.006,.002)
-  sign(g,0,0,.113,.067,.042,0,writing('AISLAR','#513319','bold Arial'))
-  for(const y of [-.045,.045])ring(g,ivory,0,y,0,.105,.0028)
-  for(const x of [-.03,.03])for(const y of [-.019,.019])ball(g,iron,x,y,.112,.0025)
+  const bronce=standard(0xc98c42,{metalness:.58,roughness:.29})
+  const velo=standard(0xbcdfd1,{transparent:true,opacity:.14,side:T.DoubleSide,depthWrite:false,roughness:.36})
+  const pantalla=new T.Mesh(new T.CylinderGeometry(.103,.103,.128,48,1,true),velo)
+  g.add(pantalla)
+  for(const lado of [-1,1]){
+   const y=lado*.065
+   ring(g,green,0,y,0,.103,.007,48)
+   ring(g,bronce,0,y,0,.11,.0018,48)
+   ring(g,ivory,0,y-lado*.009,0,.103,.002,48)
+  }
+  for(let i=0;i<4;i++){
+   const soporte=group(g)
+   soporte.rotation.y=i*Math.PI/2
+   box(soporte,green,0,0,.104,.012,.13,.006,.002)
+   for(const y of [-.054,.054]){
+    box(soporte,c,0,y,.106,.023,.021,.008,.003)
+    cyl(soporte,bronce,0,y,.112,.004,.005,.004,12).rotation.x=Math.PI/2
+   }
+  }
+  box(g,bronce,0,0,.109,.083,.043,.009,.004)
+  box(g,green,0,0,.114,.076,.036,.004,.002)
+  sign(g,0,0,.117,.069,.023,0,writing('AISLAR','#ffe6a8','bold Arial'))
+  for(const x of [-.033,.033])for(const y of [-.014,.014])ball(g,ivory,x,y,.117,.0016)
+  for(const x of [-.108,.108]){
+   cyl(g,bronce,x,0,0,.007,.075)
+   for(const y of [-.029,.029])ring(g,green,x,y,0,.007,.0018)
+  }
  }
 }
 
 function tagete(g){
- cyl(g,clay,0,.058,0,.096,.116,.076,32)
- ring(g,0xe29a62,0,.092,0,.093,.003)
- ring(g,0x9c4a33,0,.011,0,.078,.004)
- ring(g,clay,0,.113,0,.094,.008)
- cyl(g,0x56402a,0,.119,0,.092,.004,.092,32)
- for(let i=0;i<7;i++){
-  const b=group(g,0,.115,0)
-  b.rotation.y=i*2.4
-  const h=.114+.024*(i%3)
-  beam(b,0x60a04e,[0,0,0],[.088,h,0],.006)
-  for(let j=1;j<=3;j++)for(const lado of [-1,1]){
-   const hoja=ball(b,j===3?0xa9b745:0x719039,.025*j,h*.245*j,.023*lado,.019,.007,.046)
-   hoja.rotation.x=-lado*.5
+ const maceta=group(g)
+ cyl(maceta,clay,0,.058,0,.096,.116,.076,40)
+ for(const [y,r,t,color] of [[.009,.078,.004,0x9c4a33],[.088,.092,.002,ivory],[.095,.093,.002,ivory],[.113,.094,.008,clay]])
+  ring(maceta,color,0,y,0,r,t,40)
+ cyl(maceta,0x56402a,0,.117,0,.091,.004,.091,40)
+ batch(maceta)
+ const copas=new Map()
+ return enferma=>{
+  if(!copas.has(enferma)){
+   const planta=tejido(porClave.get('O001'),{pose:4,variante:0,semillaVisual:3297,estres:0,lod:1,organos:[],
+    sintomas:enferma?[{tipo:'oidio',severidad01:.6,organo:'brote'}]:[]},true)
+   const tam=limitesVisibles(planta).getSize(new T.Vector3())
+   planta.scale.setScalar(Math.min(1,.25/Math.max(tam.x,tam.z),.36/tam.y))
+   planta.position.y=.119
+   g.add(planta);copas.set(enferma,planta)
   }
-  if(i%3===0){
-   for(let t=0;t<8;t++)ball(b,t%2?ocre:0xed9128,.088+.019*Math.sin(t*.785),h,.019*Math.cos(t*.785),.014,.012,.014)
-   ball(b,0xf0ac28,.088,h+.01,0,.023,.013,.023)
-  }
+  for(const [estado,planta] of copas)planta.visible=estado===enferma
  }
- return batch(g)
 }
 
 export function enMano(k){
@@ -55,9 +77,9 @@ export function enMano(k){
  const c=herramientas.find(h=>h[0]===k)?.[2]
  let movil
  if(k==='rescate'){
-  obj.scale.setScalar(.77)
+  obj.scale.setScalar(1)
   obj.position.y=-.065
-  tagete(obj)
+  tagete(obj)(false)
  }else{
   if(k==='aro')obj.position.z=-.105
   if(k==='sonda')obj.position.y=.024
@@ -113,17 +135,34 @@ export function montar(scene){
  const nogal=wood(0x996045),verde=0x427563
  const remache=(x,y,z,r=.006)=>cyl(fijo,metal,x,y,z,r,.006,r,12).rotation.x=Math.PI/2
  raiz.name='Carro de cuidados'
+ const ruedas=[]
  for(const x of [-.527,.527])for(const z of [-.317,.317]){
-  const rueda=group(fijo,x,.067,z)
-  cyl(rueda,iron,0,0,0,.065,.046).rotation.z=Math.PI/2
-  cyl(rueda,gris,0,0,0,.036,.053).rotation.z=Math.PI/2
+  const pivote=group(raiz,x,.065,z),llanta=group(pivote),horquilla=group(pivote)
+  ruedas.push({pivote,llanta})
+  cyl(llanta,iron,0,0,0,.061,.038,.061,32).rotation.z=Math.PI/2
   for(const s of [-1,1]){
-   box(rueda,verde,s*.029,.041,0,.008,.101,.045,.003)
-   cyl(rueda,metal,s*.035,0,0,.013,.007).rotation.z=Math.PI/2
+   ring(llanta,iron,s*.011,0,0,.055,.01).rotation.set(0,Math.PI/2,0)
+   cyl(llanta,gris,s*.02,0,0,.043,.006).rotation.z=Math.PI/2
+   for(let i=0;i<6;i++)cyl(llanta,oscuro,s*.023,Math.cos(i*1.0472)*.03,Math.sin(i*1.0472)*.03,.006,.003,.006,10).rotation.z=Math.PI/2
+   box(horquilla,verde,s*.029,.041,0,.008,.101,.045,.003)
+   cyl(horquilla,metal,s*.035,0,0,.013,.007,.013,6).rotation.z=Math.PI/2
   }
+  cyl(horquilla,metal,0,.081,0,.037,.018)
+  box(horquilla,oscuro,0,.066,.054,.052,.01,.048,.003).rotation.x=.38
+  batch(horquilla);batch(llanta)
   box(fijo,pine,x,.429,z,.044,.667,.044,.009)
   for(const y of [.195,.288,.586])box(fijo,metal,x,y,z,.052,.018,.052,.003)
   cyl(fijo,copper,x,.15,z,.031,.056)
+ }
+ for(const lado of [-1,1]){
+  const x=lado*.58
+  tube(fijo,metal,[[x,.712,-.223],[x,.94,-.223],[x,.99,-.195],[x,1,-.13],[x,1,.19],[x,.99,.244],[x,.94,.275],[x,.712,.275]],.013,40)
+  cyl(fijo,nogal,x,1,.03,.024,.32).rotation.x=Math.PI/2
+  for(const z of [-.13,.19])cyl(fijo,metal,x,1,z,.026,.016).rotation.x=Math.PI/2
+  for(const z of [-.223,.275]){
+   cyl(fijo,oscuro,x,.728,z,.022,.028)
+   ring(fijo,metal,x,.743,z,.021,.003)
+  }
  }
  box(fijo,green,0,.233,0,1.161,.046,.744,.012)
  box(fijo,madera,0,.244,0,1.11,.029,.686)
@@ -244,12 +283,12 @@ export function montar(scene){
   tiempoLavado+=dt
   caudal.mostrar('llave',boca,superficie,tiempoLavado,{ancho:.014,radio:.005})
  }
- const planta=tagete(group(raiz,-.343,.74,.239))
- const manchas=group(raiz,-.343,.945,.239),barrera=group(raiz,-.343,.923,.24)
- for(let i=0;i<10;i++)ball(manchas,0xeee4d7,.079*Math.cos(i*2.4),.013*(i%4),.079*Math.sin(i*2.4),.014,.009,.011)
- batch(manchas);pieza(barrera,'aro',ocre);batch(barrera)
- barrera.scale.set(1.32,2.18,1.32)
- return {raiz,objetos,zonas,planta,manchas,barrera,lavar}
+ const planta=group(raiz,-.343,.74,.239),sintomas=tagete(planta)
+ sintomas(true)
+ const barrera=group(raiz,-.343,.923,.24)
+ pieza(barrera,'aro',ocre);batch(barrera)
+ barrera.scale.set(1.27,2.18,1.27)
+ return {raiz,objetos,zonas,planta,sintomas,barrera,lavar,ruedas}
 }
 
 export function maquina(scene){

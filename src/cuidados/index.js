@@ -1,4 +1,5 @@
-import {Vector3} from 'three'
+import {rodar} from './carro.js'
+import {Vector3,Box3,Ray} from 'three'
 import {chorro} from '../agua/chorros.js'
 import {alMundo} from '../agua/riego.js'
 import {observacion} from './observacion.js'
@@ -19,7 +20,7 @@ const seleccion=['Una','Par','Cajón']
 export function crearCuidados(ctx){
  const s=()=>ctx.juego.leer().vivero,actual=()=>ctx.util?.startsWith(marca)?ctx.util.slice(marca.length):null
  let puesto,activo=false,mano,progreso=0,hecho=false,alcance=0,revision=-1,modelo,delta=0
- let bomba,red,mesa,mostrarCarro,mostrarBomba
+ let movimiento,bomba,red,mesa,mostrarCarro,mostrarBomba
  const carro=()=>!!ctx.datos.compras?.['salud.carro']
  const salida=chorro(ctx.scene),origen=new Vector3(),destino=new Vector3()
  let tiempo=0,vertiendo=0
@@ -39,12 +40,13 @@ export function crearCuidados(ctx){
   mostrarCarro??=anclar(ctx,puesto.raiz,centro,7.6,1.2,.8)
   mostrarBomba??=anclar(ctx,bomba.raiz,12.77,7.15,.64,.62)
   ctx.datos.cuidados??={alcance:0}
+  movimiento??=rodar(ctx,puesto,mostrarCarro.huella)
   alcance=ctx.datos.cuidados.alcance||0
   revision=-1;paso(0)
  }
  function soltar(){progreso=0;hecho=false;vertiendo=0;salida.parar()}
  function salir(){
-  activo=false;soltar()
+  activo=false;soltar();movimiento?.cancelar()
   mesa?.limpiar();mostrarCarro?.(false);mostrarBomba?.(false);red?.limpiar()
   for(const o of piezas.values())o.removeFromParent()
   piezas.clear()
@@ -69,14 +71,20 @@ export function crearCuidados(ctx){
    }}
  }
  function rueda(d){
+  if(activo&&actual()==='carro'){movimiento.girar(d);return true}
   if(!activo||!rociador(actual())||!d)return false
   alcance=(alcance+(d>0?1:2))%3
   ctx.datos.cuidados.alcance=alcance
   ctx.avisar('Alcance · '+seleccion[alcance]+' · Solo plantas compatibles y aisladas.')
   return true
  }
+ const local=new Ray(),contacto=new Vector3()
+ const cuerpo=new Box3(new Vector3(-.6,.14,-.4),new Vector3(.6,.725,.41))
+ const respaldo=new Box3(new Vector3(-.56,.72,-.4),new Vector3(.56,1.68,-.34))
+ const asas=[-1,1].map(x=>new Box3(new Vector3(.54*x-.084,.72,-.25),new Vector3(.54*x+.084,1.08,.32)))
+ const eje=new Vector3(0,1,0),centroLocal=new Vector3()
  function puntero(){
-  const {origin:o,direction:d}=ctx.ray.ray
+  let {origin:o,direction:d}=ctx.ray.ray
   const superficie=(base,z)=>{
    if(d.z>=-.025)return
    const t=(z+base.z-o.z)/d.z
@@ -88,14 +96,19 @@ export function crearCuidados(ctx){
    if(p&&Math.abs(p.x)<.296&&p.y>.22&&p.y<.95)return 'riego'
   }
   if(!puesto.raiz.visible)return
+  local.copy(ctx.ray.ray)
+  o=local.origin.sub(puesto.raiz.position).applyAxisAngle(eje,-puesto.raiz.rotation.y)
+  d=local.direction.applyAxisAngle(eje,-puesto.raiz.rotation.y)
+  const toca=caja=>local.intersectBox(caja,contacto)&&o.distanceTo(contacto)<Math.min(2.35,(ctx.hit()?.hit?.distance??Infinity)+.06)
+  if(asas.some(toca)&&Math.abs(contacto.x)>.525)return 'carro'
   let elegida,puntaje=1.52
   for(const zona of puesto.zonas){
-   const p=superficie(puesto.raiz.position,zona.z)
+   const p=superficie(centroLocal,zona.z)
    if(!p)continue
    const distancia=Math.hypot((zona.x-p.x)/zona.w,(zona.y-p.y)/zona.h)
    if(distancia<puntaje){elegida=zona.k;puntaje=distancia}
   }
-  return elegida
+  return elegida||((toca(cuerpo)||toca(respaldo))?'carro':undefined)
  }
  function utilidad(k,t){
   if(k==='pileta'){
@@ -141,12 +154,14 @@ export function crearCuidados(ctx){
   if(!activo||ctx.enModal||ctx.ctrl.moving)return
   const h=actual()
   if(ctx.util&&!h)return
+  if(h==='carro')return {texto:'WASD · Mover carro   Rueda · Girar   E / Q · Soltar',prioridad:150,usar:movimiento.soltar}
   const a=puntero(),t=s().cuidados
   const k=ctx.huerto.zona(ctx.hit())
   if(carro()){
    const f=mesa.foco(a,k,h,p=>sobrePlanta(p,h,t))
    if(f)return f
   }
+  if(a==='carro')return h?pista('Q · Devolver herramienta para mover el carro'):{...pista('E · Tomar carro de cuidados'),usar:movimiento.tomar}
   if(a&&a!=='rescate')return utilidad(a,t)
   if(a==='rescate'){
    const p=rescate(s())
@@ -162,7 +177,7 @@ export function crearCuidados(ctx){
  function sincronizar(){
   const v=s(),t=v.cuidados,r=rescate(v)
   puesto.planta.visible=!!r&&actual()!=='rescate'
-  puesto.manchas.visible=!!r?.cuidados.foco
+  puesto.sintomas(!!r?.cuidados.foco)
   puesto.barrera.visible=!!r?.cuidados.barrera
   const activos=new Set()
   for(const [k,p] of Object.entries(v.plantas)){
@@ -194,7 +209,10 @@ export function crearCuidados(ctx){
  function paso(dt){
   if(!activo)return
   const h=actual(),v=s()
-  mostrarCarro(carro());mostrarBomba(!!v.riego);mesa.actualizar()
+  const antes=puesto.raiz.visible
+  mostrarCarro(carro());mostrarBomba(!!v.riego)
+  if(carro()&&(!antes||revision===-1))movimiento.restaurar()
+  movimiento.paso(dt);mesa.actualizar()
   if(v.revision!==revision||modelo!==ctx.util||delta>1){
    revision=v.revision;modelo=ctx.util;delta=0
    sincronizar();red.trazar(v)
@@ -217,7 +235,7 @@ export function crearCuidados(ctx){
    gota.scale.set(.003*u,.002+.004*u,.003*u)
   }
   salida.parar()
-  if(h&&h!=='traslado'&&mano){
+  if(h&&h!=='traslado'&&h!=='carro'&&mano){
    const fase=Math.sin(progreso*Math.PI)
    mano.aplicar?.(fase,progreso)
    mano.rotation.x=-.18-fase*(frasco(h)?1.9:.36)
@@ -240,6 +258,7 @@ export function crearCuidados(ctx){
  function objetivo(){
   if(!activo)return
   const h=actual()
+  if(h==='carro')return 'Rueda para girar · E o Q para estacionar.'
   if(h==='traslado')return ctx.datos.cuidados.observacion?'Regresa a su celda de origen.':'Bandeja de observación en el centro del carro.'
   if(h==='rescate')return 'Busca una maceta con tierra aplanada. Arrastra hacia abajo para plantar.'
   if(s().cuidados?.sucio)return 'Lava el rociador en la pileta azul de Cuidados.'

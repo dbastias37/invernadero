@@ -58,7 +58,7 @@ export function crearTurno(base){
  const fisicos={pala:'Pala',regadera:'Regadera',spray:'Pulverizador',balde:'Balde',saco:'Saco de sustrato',martillo:'Martillo'}
  const disponible=()=>!techo.subida&&!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
   (!ctrl.moving||Object.hasOwn(fisicos,ctrl.moving.id))&&!huerto.llevaCepellon&&
-  !util?.startsWith('bolsa')&&!['cuidados-traslado','cuidados-rescate'].includes(util)
+  !util?.startsWith('bolsa')&&!['cuidados-traslado','cuidados-rescate','cuidados-carro'].includes(util)
  function grupos(){
   const tomar=id=>{
    const o=objects.get(id)

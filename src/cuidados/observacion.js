@@ -45,7 +45,7 @@ export function observacion(ctx,puesto){
    oculto=a
    tejido=a.clone(true)
    const tam=new T.Box3().setFromObject(tejido).getSize(new T.Vector3())
-   tejido.scale.multiplyScalar(.185/Math.max(.001,tam.x,tam.y,tam.z))
+   tejido.scale.multiplyScalar(Math.min(1,.244/Math.max(.001,tam.x,tam.z),.39/Math.max(.001,tam.y)))
    tejido.traverse(o=>{o.raycast=()=>{}})
   }
   oculto.visible=false
