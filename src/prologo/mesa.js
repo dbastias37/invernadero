@@ -1,5 +1,8 @@
 import {T,group,box,cyl,ring,geom,batch,pi,green,ivory,iron,copper} from '../art.js'
 
+import {mano20} from '../qx/manos.js'
+import {dedos} from '../estudio/gestos.js'
+
 export function escritorio(pc){
  const g=group(pc.node),teclas=group(g)
  g.rotation.y=pi/2
@@ -36,7 +39,7 @@ export function escritorio(pc){
  batch(teclas);g.visible=false
  const fija=pc.fixed,altura=pc.h
  function mostrar(activa){
-  g.visible=activa;pc.fixed=activa||fija;pc.h=activa?.26:altura
+  g.visible=activa;pc.fixed=activa||fija;if(!activa)pc.h=altura
  }
  function acercar(cam,telefono=false){
   // El tamaño se calcula desde el panel del equipo, incluso si se cambió el escritorio de sitio.
@@ -53,5 +56,34 @@ export function escritorio(pc){
   const hit=ray.intersectObject(pantalla,false)[0]
   return hit?[hit.uv.x*1260,(1-hit.uv.y)*750]:null
  }
- return {hoja,pantalla,acercar,cursor,mostrar,actualizar:()=>{mapa.needsUpdate=true}}
+ let mano
+ const curva=(t,a,b)=>T.MathUtils.smoothstep(t,a,b)
+ function cerrarTapa(t,cam){
+  const giro=curva(t,.32,.78)
+  tapa.rotation.x=-.34+(pi/2+.34)*giro
+  tapa.position.y=.032+.021*giro
+  pantalla.material.color.setScalar(1-curva(t,0,.18))
+  pc.h=t===1?.062:.26
+  if(mano)mano.root.visible=false
+  if(!cam)return
+  // La cámara retrocede antes de que el borde avance hacia el jugador.
+  const u=curva(t,0,.34)
+  const destino=g.localToWorld(new T.Vector3(.09,.37,.39).multiplyScalar(Math.max(1,.94/cam.aspect)))
+  cam.position.lerpVectors(cam.userData.inicioPC,destino,u)
+  const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(destino,g.localToWorld(new T.Vector3(0,.105,0)),cam.up))
+  cam.quaternion.slerpQuaternions(cam.userData.giroPC,q,u)
+  cam.updateMatrixWorld()
+  if(t<=.1||t>=1)return
+  if(!mano){mano=mano20({largo:.42});g.add(mano.root)}
+  const retiro=1-curva(t,.1,.32)+curva(t,.74,1)
+  mano.root.visible=true
+  tapa.updateMatrix()
+  mano.root.position.set(.088,.231,0).applyMatrix4(tapa.matrix)
+  mano.root.position.x+=.32*retiro
+  mano.root.position.y+=.09*retiro
+  mano.root.position.z+=.26*retiro
+  mano.root.rotation.set(-.8,1.45,-.32*giro,'YXZ')
+  mano.update(dedos({id:'pellizcar'},1,retiro,.76))
+ }
+ return {cerrarTapa,hoja,pantalla,acercar,cursor,mostrar,actualizar:()=>{mapa.needsUpdate=true}}
 }

@@ -116,6 +116,9 @@ function start(){
   vitrina.actualizar(null)
   ctrl.seleccionar(e?.sede&&e.sede!=='hoja'?e.id+'.'+e.sede:e?.id||'')
   vitrina.actualizar(e);vivero.seleccionar(e?.id?e:null);verFachada(e)
+  cerrarPuertas()
+ }
+ function cerrarPuertas(){
   for(const a of Object.values(ctrl.actuators))a.target=0
   // La entrada de cada copia se reconstruye con las hojas cerradas.
   for(const l of building.leaves){
@@ -232,11 +235,6 @@ function start(){
   if(previo.vivero.revision!==e.vivero.revision||e.saldo!==previo.saldo||!!Object.keys(previo.mundo?.fotones?.lamparas||{}).length!==!!Object.keys(e.mundo?.fotones?.lamparas||{}).length)vivero.seleccionar(e)
   if(!juego.persistente)avisar('Sin acceso al guardado. Se conserva solo esta sesión.')
  })
- function operar(tipo){
-  const r=juego.accion(tipo)
-  if(!r.ok)sonido('error')
-  avisar(r.mensaje);return r
- }
  function viajar(destino,lugar){
   if(ocupado||pausa||!mundo.activo)return {ok:false,mensaje:'Termina el viaje actual.'}
   mundo.guardar()
@@ -251,14 +249,57 @@ function start(){
   }).then(()=>avisar(r.mensaje))
   return r
  }
- function dormir(){
-  if(ocupado||!estado.restaurada){avisar('Restaura la florería antes de terminar la jornada.');return}
-  transicion('Dejando descansar el jardín…',()=>{
-   if(operar('dormir').ok){
-    clock.natural=8;clock.preview=null;clock.playing=false;guardarPosicion();mundo.guardar()
+ let cerrando=false
+ async function dormir(){
+  if(ocupado||pausa||juego.ensayo||mundo.prologo.modal!=='pc')return
+  const velo=document.createElement('div')
+  velo.style.cssText='position:fixed;inset:0;background:black;opacity:0;z-index:2147483647'
+  document.body.append(velo)
+  ocupado=cerrando=true
+  camera.userData.inicioPC=camera.position.clone()
+  camera.userData.giroPC=camera.quaternion.clone()
+  mundo.prologo.cerrar()
+  mundo.pausa(true);suspender()
+  const animar=async(ms,fn)=>{
+   const inicio=performance.now()
+   for(;;){
+    const t=Math.min(1,(performance.now()-inicio)/ms)
+    fn(t)
+    if(t===1)return
+    await siguiente()
    }
-   retomar()
-  })
+  }
+  try{
+   await animar(3000,t=>{
+    mundo.prologo.cerrarTapa(Math.min(1,t*1.67),camera)
+    velo.style.opacity=T.MathUtils.smoothstep(t,.37,1)
+   })
+   const entrada=makePlayer(),posiciones={}
+   for(const k of Object.keys(estado.vivero.plantas)){
+    const pos=vivero.posicion(k)
+    if(pos)posiciones[k]=pos
+   }
+   if(mundo.guardar(false,true)===false)return
+   const r=juego.accion('dormir',{entrada,posiciones,lluvia:lluvia.entorno()})
+   if(!r.ok){avisar(r.mensaje);return}
+   Object.assign(clock,{natural:8,preview:null,playing:false})
+   Object.assign(ctrl.player,entrada)
+   mundo.ctx.datos.apagado=true
+   Object.assign(mundo.ctx.datos.techo,estado.mundo.techo)
+   barrio.despedir();cerrarPuertas();ctrl.look()
+   mundo.fotones.paso(1);guardarPosicion();mundo.guardar()
+   cerrando=false
+   renderer.shadowMap.needsUpdate=true
+   draw()
+   await esperar(450)
+   await animar(1900,t=>velo.style.opacity=1-T.MathUtils.smoothstep(t,0,1))
+   avisar('Día '+estado.dia+' · 08:00 · Buenos días')
+  }finally{
+   mundo.prologo.cerrarTapa(mundo.ctx.datos.apagado?1:0)
+   delete camera.userData.inicioPC
+   delete camera.userData.giroPC
+   velo.remove();ocupado=cerrando=false;retomar()
+  }
  }
  function accion(k){
   if(ocupado||mundo.enModal||personas.abierto)return
@@ -308,7 +349,7 @@ function start(){
  let capturado=false
  function draw(delta=0){
   if(__TEST__&&window.lab?.paused)renderer.shadowMap.needsUpdate=true
-  if(!mundo.enModal)ctrl.update()
+  if(!cerrando&&!mundo.enModal)ctrl.update()
   if(mundo.activo&&!ocupado)mundo.paso(delta)
   else if(!mundo.activo)mundo.huerto.aguaLibre(delta,mundo.techo.aguaLibre)
   if(modo!=='inicio'&&!ocupado&&!mundo.enModal){
@@ -367,7 +408,7 @@ function start(){
   }
   if(!ctrl.turning){
    const h=clock.natural;clock.step(delta)
-   if(e&&clock.natural<h&&!e.abierta)juego.accion('amanecer')
+   if(e&&clock.natural<h)juego.accion('amanecer')
    barrio.paso(delta,e||{});vivero.paso(delta)
   }
   acc+=delta

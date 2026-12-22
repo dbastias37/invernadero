@@ -234,26 +234,24 @@ export function crearTurno(base){
   const e=juego.leer(),ahora=performance.now()
   if(!e.abierta&&ahora>consulta){faltan=pendientes();consulta=ahora+450}
   const citas=e.mercado&&((e.mercado.jornada==null&&e.mercado.encargos.length)||(e.mercado.actual?.retiro&&!e.mercado.fin))
-  const texto=e.abierta?'Arrastra de lado para cerrar':faltan.length?'Falta · '+faltan[0]+(faltan.length>1?'  ·  E  Ver todo':''):'De lado para abrir'+(e.restaurada?' · Abajo para descansar':'')+(citas?' · Arriba solo retiros':'')
+  const texto=e.abierta?'Arrastra de lado para cerrar':faltan.length?'Falta · '+faltan[0]+(faltan.length>1?'  ·  E  Ver todo':''):'De lado para abrir'+(citas?' · Arriba solo retiros':'')
   return {id:'horario',prioridad:32,texto,progreso:giro,usar:()=>{
    if(!e.abierta&&faltan.length)avisar(faltan.join(' · '))
    else avisar(texto)
   },gesto:g=>{
    if(listo)return
    if(!e.abierta&&faltan.length){if(g.inicio)avisar(faltan.join(' · '));return}
-   if(g.inicio)descanso=retiro=false
+   if(g.inicio)retiro=false
    if(!e.abierta&&citas&&-g.dy>Math.abs(g.dx)*1.4&&giro<.22)retiro=true
-   if(!e.abierta&&e.restaurada&&g.dy>Math.abs(g.dx)*1.4&&giro<.22)descanso=true
-   giro=limite(giro+(descanso?Math.max(0,g.dy):retiro?Math.max(0,-g.dy):Math.abs(g.dx))/85)
+   giro=limite(giro+(retiro?Math.max(0,-g.dy):Math.abs(g.dx))/85)
    letrero.rotation.y=giro*Math.PI
    if(giro>=1){
     listo=true
-    if(descanso&&e.restaurada&&!e.abierta)base.dormir()
-    else abrir(retiro)
+    abrir(retiro)
    }
-  },soltar:()=>{listo=retiro=descanso=false;giro=0;letrero.rotation.y=0}}
+  },soltar:()=>{listo=retiro=false;giro=0;letrero.rotation.y=0}}
  }
- let descanso=false,retiro=false
+ let retiro=false
  function buscar(){
   hitActual=null
   ray.setFromCamera(centro,camera)

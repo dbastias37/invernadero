@@ -44,6 +44,7 @@ export function crearPrologo(ctx){
   if(correo)avisar('Vuelve al notebook con E y abre Tienda para pedir tus insumos.')
  }
  function abrirPC(correo=false){
+  ctx.datos.apagado=false;pc.cerrarTapa(0)
   modal='pc';ctx.modal(true)
   catalogo.abrir(correo);pc.acercar(camera,tel.visible)
  }
@@ -56,7 +57,7 @@ export function crearPrologo(ctx){
  function iniciar(){
   activo=true;modal='';pendiente=false;catalogo.reiniciar()
   if(entregada())Object.assign(p(),{correo:true,llamada:3,paso:7,instalado:true,avisada:true})
-  pc.mostrar(true);catalogo.escritorio.reposo();sincronizar();tel.iniciar()
+  pc.cerrarTapa(ctx.datos.apagado?1:0);pc.mostrar(true);catalogo.escritorio.reposo();sincronizar();tel.iniciar()
   if(!p().correo){
    const punto=pc.pantalla.localToWorld(new T.Vector3())
    const lugar=pc.pantalla.localToWorld(new T.Vector3(0,0,.99))
@@ -145,5 +146,5 @@ export function crearPrologo(ctx){
   tel.voz.callar()
   if(modal==='caja'){caja.tecla('');caja.puntero({type:'pointercancel'})}
  })
- return {...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa:tel.pausa,get modal(){return modal}}
+ return {cerrarTapa:pc.cerrarTapa,...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa:tel.pausa,get modal(){return modal}}
 }
