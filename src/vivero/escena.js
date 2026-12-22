@@ -1,3 +1,4 @@
+import {acelerarSeleccion} from './seleccion.js'
 import {follaje,transicionGuia} from '../aereas/follaje.js'
 import {ramifica} from '../aereas/ramas.js'
 import * as T from 'three'
@@ -39,7 +40,7 @@ export function ubicaciones(objetos){
 export function tejido(e,f,enMundo=false){
  if(e.inicial){
   const raiz=new T.Group()
-  const datos=planta(raiz,e,{...f,cultivar:f.variante,contexto:'estudio',corte:!enMundo})
+  const datos=planta(raiz,e,{...f,cultivoReal:enMundo,cultivar:f.variante,contexto:'estudio',corte:!enMundo})
   if(enMundo&&e.clave==='F030')raiz.userData.organos=datos.organos
   return raiz
  }
@@ -145,6 +146,7 @@ export function huerto(lugares){
    }
    quitar(k)
   }
+  acelerarSeleccion(g)
   o.node.add(g)
   g.updateWorldMatrix(true,true)
   vistos.set(k,{g,firma,impulso:p.impulso,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
