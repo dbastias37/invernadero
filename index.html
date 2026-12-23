@@ -26,6 +26,13 @@
       <path d="M2 22Q18 11 47 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
       <path fill="currentColor" d="M14 16C7 16 4 10 3 6c8 0 11 5 11 10Zm10-4C17 11 15 6 14 2c7 1 10 5 10 10Zm10-2C28 9 25 4 25 1c5 0 9 5 9 9Zm3 0c1-6 8-7 13-7-3 5-8 8-13 7ZM13 17c6-1 10 0 14 4-7 3-12-1-14-4Zm13-5c6-1 11 1 14 5-7 1-12-1-14-5Z"/>
     </symbol>
+    <symbol id="huella" viewBox="0 0 32 30" fill="currentColor">
+      <ellipse cx="5" cy="12" rx="3" ry="4.7" transform="rotate(-26 5 12)"/>
+      <ellipse cx="12" cy="6" rx="3.2" ry="5" transform="rotate(-10 12 6)"/>
+      <ellipse cx="20" cy="6" rx="3.2" ry="5" transform="rotate(10 20 6)"/>
+      <ellipse cx="27" cy="12" rx="3" ry="4.7" transform="rotate(26 27 12)"/>
+      <path d="M16 13c-4 0-6 4-9 7-4 5-1 10 5 8q4-2 8 0c6 2 9-3 5-8-3-3-5-7-9-7Z"/>
+    </symbol>
     <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4a2 2 0 0 1 3-1.73l13 8a2 2 0 0 1 0 3.46l-13 8A2 2 0 0 1 5 20Z"/></symbol>
     <symbol id="windows" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M1 3.8 10 2.5V11H1Zm11-1.6L23 .7V11H12ZM1 13h9v8.5l-9-1.3Zm11 0h11v10.3l-11-1.5Z"/></symbol>
     <symbol id="flecha" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
@@ -42,8 +49,11 @@
           <a class="marca" href="#inicio"><svg aria-hidden="true"><use href="#casa"/></svg>Invernadero</a>
           <nav id="menu" aria-label="Principal">
             <a href="#el-juego">El juego</a>
+            <a href="#amiga">Amiga</a>
+            <a href="#cultivo">Cultivo</a>
+            <a href="#barrio">El barrio</a>
             <a href="#como-jugar">Cómo jugar</a>
-            <a href="#preguntas">Preguntas frecuentes</a>
+            <a href="#preguntas">Ayuda</a>
           </nav>
           <button id="sonido" class="redondo" aria-pressed="false" aria-label="Música del juego" title="Activar música del juego">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="silencio" d="m16 10 5 5m0-5-5 5"/><path class="ondas" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
@@ -61,6 +71,7 @@
             <button class="boton principal" data-jugar><svg aria-hidden="true"><use href="#play"/></svg>Jugar demo online</button>
             <a class="boton secundario" href="descargas/Invernadero-Windows-x64.zip" download><svg aria-hidden="true"><use href="#windows"/></svg>Descargar para Windows<svg class="bajar" aria-hidden="true"><use href="#descarga"/></svg></a>
           </div>
+          <p class="steam">Próximamente en <strong>Steam</strong></p>
           <p id="ayuda-descarga" role="status" hidden>Extrae el ZIP, abre <strong>Invernadero.exe</strong> y pulsa <strong>Actualizar y jugar</strong>. <a href="#como-jugar">Ver instrucciones</a></p>
           <noscript>Activa JavaScript para jugar en el navegador. También puedes descargar la versión para Windows.</noscript>
         </div>
@@ -69,41 +80,131 @@
         </div>
       </section>
 
-      <section id="el-juego" class="ancho recorrido" aria-label="El juego">
+      <section id="el-juego" class="ancho recorrido" aria-labelledby="tu-tienda">
         <figure>
-          <button class="foto" id="ver-foto" aria-label="Ampliar captura del juego" aria-haspopup="dialog">
-            <img src="capturas/floreria.jpg" width="1440" height="810" alt="Fachada de la florería Segunda Hoja con su toldo a rayas" id="captura">
+          <a class="foto" href="capturas/web/floreria.webp" data-titulo="El día de la apertura" aria-haspopup="dialog" aria-label="Ampliar foto. Florería Jardín de Cata con toldo a rayas, vitrinas y letrero de abierto">
+            <img src="capturas/web/floreria.webp" alt="Florería Jardín de Cata con toldo a rayas, vitrinas y letrero de abierto" width="1600" height="900" loading="lazy" decoding="async">
             <span><svg aria-hidden="true"><use href="#ampliar"/></svg></span>
-          </button>
-          <figcaption>Captura del juego</figcaption>
+          </a>
+          <figcaption>El día de la apertura</figcaption>
         </figure>
         <div class="relato">
           <p class="rotulo"><svg aria-hidden="true"><use href="#rama"/></svg>El juego</p>
-          <div aria-live="polite" aria-atomic="true">
-            <article>
-              <h2>Una florería <em>con tu nombre</em></h2>
-              <p>La pintura está gastada y hay hojas por todo el piso. Remángate, elige un color para la fachada y ponle nombre a tu tienda. Lo verás en el letrero cada mañana al llegar.</p>
-            </article>
-            <article hidden data-foto="manos" data-alt="Vista en primera persona al tomar una maceta de greda">
-              <h2>La primera <em>semilla</em></h2>
-              <p>Abre el regalo que te dejó tu hermana. Con las manos en la tierra, llena una maceta, siembra y riega. Observa las hojas para saber si tu planta necesita más luz o un descanso a la sombra.</p>
-            </article>
-            <article hidden data-foto="manana" data-alt="Mesón, bancales y lavadero bajo el techo de vidrio">
-              <h2>Bajo el <em>techo de vidrio</em></h2>
-              <p>La luz cambia a lo largo del día. Mueve las macetas para aprovechar el sol y busca goteras cuando llueva. Si una hoja se seca, toma las tijeras y elige dónde cortar.</p>
-            </article>
-            <article hidden data-foto="salon" data-alt="Mostrador de madera, caja registradora y acceso al invernadero">
-              <h2>Los encargos <em>del barrio</em></h2>
-              <p>Pon precio a tus plantas y atiende el mesón. Algunos vecinos vienen a buscar un regalo. Otros te confían una planta enferma para que averigües qué le pasa y la ayudes a recuperarse.</p>
-            </article>
+          <h2 id="tu-tienda">Una florería <em>con tu nombre</em></h2>
+          <p>Escribe el nombre de tu tienda en el letrero, pinta los pilares y cambia el toldo. Por dentro, combina papeles murales y mueve los muebles. ¿Y las vitrinas? Puedes dibujar en los vidrios. Cada trazo se repite en las cuatro esquinas de la vitrina.</p>
+          <p>También puedes <a class="detalle" href="capturas/web/personaje.webp" data-titulo="Tu personaje en el vestidor" aria-haspopup="dialog" data-alt="Jardinera con sombrero, trenza y lentes junto al selector de rasgos y ropa">personalizar tu personaje</a>. Elige sus rasgos y su peinado. Cuando quieras cambiar de delantal, probarte unos lentes o estrenar botas, pasa por el perchero.</p>
+          <button class="album" id="ver-foto" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#ampliar"/></svg>Ver todas las capturas</button>
+        </div>
+      </section>
+
+      <section id="amiga" aria-labelledby="la-gata">
+        <div class="ancho recorrido">
+          <div class="relato">
+            <p class="rotulo"><svg aria-hidden="true"><use href="#huella"/></svg>La mascota de la tienda</p>
+            <h2 id="la-gata">Amiga, <em>una huésped inesperada</em></h2>
+            <p>El día que vuelves a abrir la florería, una gatita tricolor del barrio se cuela por la puerta. Viene a curiosear, se sube al mesón y se queda dormida al lado de la caja. Así llega Amiga.</p>
+            <p>Ahora tú la cuidas. Llénale el plato, cámbiale el agua y haz rodar un ovillo por el piso. Puedes elegirle una cama en <a class="detalle" href="capturas/web/bigotes.webp" data-titulo="Bigotes, la tienda de mascotas" aria-haspopup="dialog" data-alt="Tienda del notebook con comida, camas, juguetes y accesorios para Amiga">Bigotes</a>. Puede que para la siesta siga prefiriendo el mesón.</p>
           </div>
-          <div class="pasos" role="group" aria-label="Recorrer capturas del juego">
-            <button class="redondo anterior" aria-label="Captura anterior"><svg aria-hidden="true"><use href="#flecha"/></svg></button>
-            <span class="contador" aria-hidden="true">01 / 04</span>
-            <button class="redondo siguiente" aria-label="Captura siguiente"><svg aria-hidden="true"><use href="#flecha"/></svg></button>
+          <div class="retratos">
+            <a class="foto" href="capturas/web/amiga.webp" data-titulo="Amiga se instala en el mesón" aria-haspopup="dialog" aria-label="Ampliar foto. Amiga, una gatita tricolor de ojos dorados, sentada junto a la caja registradora">
+              <img src="capturas/web/amiga.webp" alt="Amiga, una gatita tricolor de ojos dorados, sentada junto a la caja registradora" width="1600" height="900" loading="lazy" decoding="async">
+              <span><svg aria-hidden="true"><use href="#ampliar"/></svg></span>
+            </a>
+            <a class="foto" href="capturas/web/siesta.webp" data-titulo="Hora de la siesta" aria-haspopup="dialog" aria-label="Ampliar foto. Amiga duerme con la cabeza apoyada en el mesón al lado de una planta">
+              <img src="capturas/web/siesta.webp" alt="Amiga duerme con la cabeza apoyada en el mesón al lado de una planta" width="1600" height="900" loading="lazy" decoding="async">
+              <span><svg aria-hidden="true"><use href="#ampliar"/></svg></span>
+            </a>
           </div>
         </div>
       </section>
+
+      <section id="cultivo" class="ancho escenas" aria-labelledby="sembrar">
+        <p class="rotulo"><svg aria-hidden="true"><use href="#rama"/></svg>En el invernadero</p>
+        <h2 id="sembrar">De la semilla <em>a la flor</em></h2>
+        <div class="triptico">
+          <article>
+            <a class="foto" href="capturas/web/semillas.webp" data-titulo="Sobres de semillas" aria-haspopup="dialog" aria-label="Ampliar foto. Sobres de tomate cherry, echeveria, lavanda, lechuga, tagete y papa en la repisa">
+              <img src="capturas/web/semillas.webp" alt="Sobres de tomate cherry, echeveria, lavanda, lechuga, tagete y papa en la repisa" width="1600" height="900" loading="lazy" decoding="async">
+              <span><svg aria-hidden="true"><use href="#ampliar"/></svg></span>
+            </a>
+            <h3>¿Qué vas a sembrar?</h3>
+            <p>Abre un sobre de lavanda, tagetes o tomates cherry. Hay una gran variedad de semillas y, a medida que ganas experiencia, desbloqueas nuevas especies. Prepara el sustrato, siembra y observa cómo cambia <a class="detalle" href="capturas/web/bancal.webp" data-titulo="Las primeras plantas del bancal" aria-haspopup="dialog" data-alt="Lavanda en flor, tomates y hortalizas en un bancal bajo el techo de vidrio">tu bancal</a> con los días.</p>
+          </article>
+          <article>
+            <a class="foto" href="capturas/web/luces.webp" data-titulo="Luces de cultivo al atardecer" aria-haspopup="dialog" aria-label="Ampliar foto. Tres paneles de distintos colores iluminan las plantas de un bancal">
+              <img src="capturas/web/luces.webp" alt="Tres paneles de distintos colores iluminan las plantas de un bancal" width="1600" height="900" loading="lazy" decoding="async">
+              <span><svg aria-hidden="true"><use href="#ampliar"/></svg></span>
+            </a>
+            <h3>Un sol a tu medida</h3>
+            <p>Un brote y una planta en flor pueden necesitar distintas horas de luz y oscuridad. Usa el fotómetro para medir la luz que reciben del sol y de las lámparas. Ajusta la altura y el espectro de cada panel y <a class="detalle" href="capturas/web/reloj.webp" data-titulo="El temporizador del LED adaptativo" aria-haspopup="dialog" data-alt="Visor digital de la lámpara y panel lateral con el horario de luz y las plantas bajo el foco">programa el LED</a> en Lúmina para que cambie de horario según la etapa de crecimiento.</p>
+          </article>
+          <article>
+            <a class="foto" href="capturas/web/girasol.webp" data-titulo="Un girasol en plena madurez" aria-haspopup="dialog" aria-label="Ampliar foto. Vista de inspección de un girasol en su maceta">
+              <img src="capturas/web/girasol.webp" alt="Vista de inspección de un girasol en su maceta" width="1600" height="900" loading="lazy" decoding="async">
+              <span><svg aria-hidden="true"><use href="#ampliar"/></svg></span>
+            </a>
+            <h3>Hoja por hoja</h3>
+            <p>Gira la maceta y acerca la vista hasta distinguir <a class="detalle" href="capturas/web/plaga.webp" data-titulo="Una plaga vista de cerca" aria-haspopup="dialog" data-alt="Ácaros rojos en una hoja de lechuga bajo la lupa">ácaros bajo una hoja</a>. Con las <a class="detalle" href="capturas/web/poda.webp" data-titulo="Poda de un tomate cherry" aria-haspopup="dialog" data-alt="Tijeras sobre la hoja seleccionada de una tomatera con frutos">tijeras de poda</a> puedes quitar hojas secas y dar forma a cada planta. Los cortes se mantienen al crecer, así que dos ejemplares de la misma especie pueden verse muy distintos.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="plantipedia" aria-labelledby="guia-plantas">
+        <div class="ancho recorrido">
+          <a class="foto" href="capturas/web/plantipedia.webp" data-titulo="La pasiflora azul en Plantipedia" aria-haspopup="dialog" aria-label="Ampliar foto. Notebook con la foto y la ficha de cultivo de la pasiflora azul en Plantipedia">
+            <img src="capturas/web/plantipedia.webp" alt="Notebook con la foto y la ficha de cultivo de la pasiflora azul en Plantipedia" width="1600" height="900" loading="lazy" decoding="async">
+            <span><svg aria-hidden="true"><use href="#ampliar"/></svg></span>
+          </a>
+          <div class="relato">
+            <p class="rotulo"><svg aria-hidden="true"><use href="#rama"/></svg>En tu notebook</p>
+            <h2 id="guia-plantas">Plantipedia</h2>
+            <p>«Busco algo de interior que necesite poca agua». Escribe esas pistas o usa <strong>Ver pedido</strong> para saber cuáles de tus macetas cumplen lo que busca el cliente.</p>
+            <p>Explora <strong>303 fichas</strong>, incluso de especies que aún no has desbloqueado. Encontrarás fotos, familias botánicas, usos, técnicas de propagación y las necesidades de riego y luz en cada etapa.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="barrio" class="ancho escenas" aria-labelledby="atender">
+        <p class="rotulo"><svg aria-hidden="true"><use href="#rama"/></svg>La vida de barrio</p>
+        <h2 id="atender">Al otro lado <em>del mesón</em></h2>
+        <div class="triptico">
+          <article>
+            <a class="foto" href="capturas/web/etiqueta.webp" data-titulo="El precio de cada maceta" aria-haspopup="dialog" aria-label="Ampliar foto. Una lechuga de hoja en maceta de greda con una etiqueta de $2.190">
+              <img src="capturas/web/etiqueta.webp" alt="Una lechuga de hoja en maceta de greda con una etiqueta de $2.190" width="1600" height="900" loading="lazy" decoding="async">
+              <span><svg aria-hidden="true"><use href="#ampliar"/></svg></span>
+            </a>
+            <h3>El precio lo pones tú</h3>
+            <p>La <a class="detalle" href="capturas/web/precios.webp" data-titulo="Lo que buscan hoy" aria-haspopup="dialog" data-alt="Libreta del mesón con especies solicitadas y precios de referencia por maceta">libreta del mesón</a> te dice qué plantas buscan hoy y cuánto se suele pagar por cada una. Apunta a una planta sana y enraizada, pulsa <strong>T</strong> y ajusta el precio con la rueda. Si te pasas del presupuesto de un cliente, puede hacerte una contraoferta.</p>
+          </article>
+          <article>
+            <a class="foto" href="capturas/web/meson.webp" data-titulo="Una visita a la florería" aria-haspopup="dialog" aria-label="Ampliar foto. Una vecina espera frente a la caja mientras Amiga duerme en el mesón">
+              <img src="capturas/web/meson.webp" alt="Una vecina espera frente a la caja mientras Amiga duerme en el mesón" width="1600" height="900" loading="lazy" decoding="async">
+              <span><svg aria-hidden="true"><use href="#ampliar"/></svg></span>
+            </a>
+            <h3>Reservas y entregas</h3>
+            <p>Si te encargan una especie, <a class="detalle" href="capturas/web/pedidos.webp" data-titulo="Pedidos pendientes" aria-haspopup="dialog" data-alt="Pizarra con los nombres de los clientes, especies, cantidades y fechas de retiro">reserva el pedido</a> en el mesón con un 25 % de anticipo. Acuerda el día de entrega y agenda el retiro en la <a class="detalle" href="capturas/web/agenda.webp" data-titulo="La agenda de la florería" aria-haspopup="dialog" data-alt="Calendario del mes con pedidos, retiros y actividades vecinales">pizarra del ventanal</a>. Si la planta aún necesita unos días, puedes cambiar la fecha y conservar el abono.</p>
+          </article>
+          <article>
+            <a class="foto" href="capturas/web/cuidados.webp" data-titulo="El carro de cuidados" aria-haspopup="dialog" aria-label="Ampliar foto. Estación de diagnóstico con sonda, botellas de tratamiento y tres bandejas">
+              <img src="capturas/web/cuidados.webp" alt="Estación de diagnóstico con sonda, botellas de tratamiento y tres bandejas" width="1600" height="900" loading="lazy" decoding="async">
+              <span><svg aria-hidden="true"><use href="#ampliar"/></svg></span>
+            </a>
+            <h3>Un rescate entre vecinos</h3>
+            <p>Invita a tus vecinos a traer sus plantas enfermas. Puedes organizar hasta cuatro <a class="detalle" href="capturas/web/vecinal.webp" data-titulo="Un llamado vecinal" aria-haspopup="dialog" data-alt="Pizarra de enero con una jornada de recuperación de plantas del barrio">jornadas vecinales</a> al mes. Usa la sonda para medir el pH, la humedad y los nutrientes. Aísla y trata cada planta en los módulos de <strong>Rescate, Observación y Enjuague</strong> del carro de cuidados.</p>
+          </article>
+        </div>
+        <article class="envios">
+          <a class="foto" href="capturas/web/reparto.webp" data-titulo="El reparto de Q-Express" aria-haspopup="dialog" aria-label="Ampliar foto. Un repartidor baja una caja del camión frente a la florería">
+            <img src="capturas/web/reparto.webp" alt="Un repartidor baja una caja del camión frente a la florería" width="1600" height="900" loading="lazy" decoding="async">
+            <span><svg aria-hidden="true"><use href="#ampliar"/></svg></span>
+          </a>
+          <div>
+            <h3>Pedidos por la web</h3>
+            <p>¿Te faltan semillas para un encargo? Entra a la tienda web de <a class="detalle" href="capturas/web/casa-jardin.webp" data-titulo="Un pedido en Casa&amp;Jardín" aria-haspopup="dialog" data-alt="Catálogo de la tienda web con un sobre de semillas de lechuga y su precio">Casa&amp;Jardín</a> desde el notebook y pide los insumos que necesitas. Cuando llegue el camión de Q‑Express, muéstrale al repartidor dónde dejar las cajas.</p>
+          </div>
+        </article>
+      </section>
+
       <section id="como-jugar" class="guia">
         <div class="ancho">
           <p class="rotulo"><svg aria-hidden="true"><use href="#rama"/></svg>Cómo jugar</p>
@@ -158,8 +259,9 @@
       <a class="arriba" href="#inicio">Volver arriba <svg aria-hidden="true"><use href="#flecha"/></svg></a>
     </footer>
   </div>
-  <dialog id="galeria" aria-label="Captura ampliada">
+  <dialog id="galeria" aria-label="Capturas del juego">
     <img alt="">
+    <p id="pie-foto" aria-live="polite" aria-atomic="true"></p>
     <div class="pasos">
       <button class="redondo anterior" aria-label="Captura anterior"><svg aria-hidden="true"><use href="#flecha"/></svg></button>
       <span class="contador" aria-hidden="true"></span>

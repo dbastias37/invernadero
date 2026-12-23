@@ -31,8 +31,12 @@ test('Web · solo la portada es navegable y los recursos salen de la misma versi
     if (ref.startsWith('#')) assert.ok(html.includes('id="' + ref.slice(1) + '"'), ref)
     else assert.ok(archivos.includes(ref), ref)
   }
-  for (const [, nombre] of html.matchAll(/data-foto="([^"]+)"/g)) {
-    assert.ok(archivos.includes('capturas/' + nombre + '.jpg'), nombre)
+  const fotos = [...html.matchAll(/href="([^"]+)" data-titulo="[^"]+"/g)].map(m => m[1])
+  assert.ok(fotos.length >= 22)
+  assert.deepEqual(fotos.sort(), archivos.filter(p => p.startsWith('capturas/web/')).sort())
+  for (const ruta of fotos) {
+    const foto = await readFile(join(dir, ruta))
+    assert.equal(foto.toString('ascii', 8, 12), 'WEBP', ruta)
   }
   const css = await readFile(join(dir, 'web/portada.css'), 'utf8')
   for (const [, url] of css.matchAll(/url\(([^)]+)\)/g)) {

@@ -10,13 +10,15 @@ Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio.
 
 Necesitas Windows 10 u 11 de 64 bits y Edge o Chrome con WebGL 2. Puedes descargar y jugar sin cuenta de GitHub. El ejecutable se distribuye sin firma digital.
 
-![Fachada de la florería desde la vereda](capturas/floreria.jpg)
+![La florería Jardín de Cata el día de la apertura](capturas/web/floreria.webp)
 
 **Vitrinas** · Desde la vereda, mira un vidrio lateral con las manos libres y pulsa **E**. Usa las flechas para probar diseños en ambas vitrinas. Empiezas con diez y desbloqueas ocho por nivel hasta llegar a cincuenta. En **Dibujar**, cada trazo se refleja en las cuatro esquinas. Pulsa **E** para guardar o **Esc** para cancelar.
 
 ## Portada y demo online
 
-La [portada](index.html) presenta el juego y ofrece la demo online y la descarga directa del launcher. Para probar la versión de `main`, usa Node.js 20 o posterior y ejecuta estos comandos desde la raíz del repositorio.
+La [portada](index.html) presenta a Amiga, el cultivo y la vida de la tienda. Puedes ampliar las [capturas del juego](capturas/web/) y recorrerlas con las flechas o deslizando la imagen. La demo se carga al elegir jugar y el launcher se descarga directamente. Próximamente en Steam.
+
+Para probar la versión de `main`, usa Node.js 20 o posterior y ejecuta estos comandos desde la raíz del repositorio.
 
 ```sh
 npm run build:web

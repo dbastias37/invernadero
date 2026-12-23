@@ -58,38 +58,54 @@ buscar('.hero a[download]').onclick = () => {
   buscar('#ayuda-descarga').hidden = false
 }
 
+// Las fotos enlazan al archivo original incluso sin JavaScript.
 const galeria = buscar('#galeria')
-const captura = buscar('#captura')
-const escenas = [...todos('.relato article')]
-const primera = { url: captura.src, alt: captura.alt }
+const ampliada = galeria.querySelector('img')
+const escenas = [...todos('a[data-titulo]')]
 const numero = n => String(n).padStart(2, '0')
 let indice = 0
-function cambiar(paso) {
-  indice = (indice + paso + escenas.length) % escenas.length
-  const escena = escenas[indice].dataset
-  escenas.forEach((item, i) => { item.hidden = i !== indice })
-  captura.src = escena.foto ? 'capturas/' + escena.foto + '.jpg' : primera.url
-  captura.alt = escena.alt || primera.alt
-  if (galeria.open) {
-    const ampliada = galeria.querySelector('img')
-    ampliada.alt = captura.alt
-    ampliada.src = captura.src
-  }
-  for (const texto of todos('.contador')) texto.textContent = numero(indice + 1) + ' / ' + numero(escenas.length)
+function mostrarFoto(posicion) {
+  indice = (posicion + escenas.length) % escenas.length
+  const enlace = escenas[indice]
+  ampliada.alt = enlace.dataset.alt || enlace.querySelector('img').alt
+  ampliada.src = enlace.href
+  buscar('#pie-foto').textContent = enlace.dataset.titulo
+  buscar('#galeria .contador').textContent = numero(indice + 1) + ' / ' + numero(escenas.length)
 }
-for (const boton of todos('.anterior')) boton.onclick = () => cambiar(-1)
-for (const boton of todos('.siguiente')) boton.onclick = () => cambiar(1)
-buscar('#ver-foto').onclick = () => {
+function abrirGaleria(posicion) {
+  mostrarFoto(posicion)
   galeria.showModal()
-  cambiar(0)
 }
+escenas.forEach((enlace, i) => {
+  enlace.onclick = evento => {
+    if (evento.ctrlKey || evento.metaKey || evento.altKey || evento.shiftKey) return
+    evento.preventDefault()
+    abrirGaleria(i)
+  }
+})
+const album = buscar('#ver-foto')
+album.hidden = false
+album.onclick = () => abrirGaleria(0)
+buscar('#galeria .anterior').onclick = () => mostrarFoto(indice - 1)
+buscar('#galeria .siguiente').onclick = () => mostrarFoto(indice + 1)
 buscar('#galeria .cerrar').onclick = () => galeria.close()
 galeria.onclick = evento => { if (evento.target === galeria) galeria.close() }
-for (const zona of [galeria, buscar('#el-juego')]) {
-  zona.onkeydown = evento => {
-    if (evento.key === 'ArrowRight') cambiar(1)
-    if (evento.key === 'ArrowLeft') cambiar(-1)
+galeria.onkeydown = evento => {
+  if (evento.key === 'ArrowRight') mostrarFoto(indice + 1)
+  if (evento.key === 'ArrowLeft') mostrarFoto(indice - 1)
+}
+let toque
+ampliada.ontouchstart = evento => {
+  toque = evento.touches.length === 1 ? evento.touches[0] : null
+}
+ampliada.ontouchend = evento => {
+  if (!toque) return
+  const fin = evento.changedTouches[0]
+  const dx = fin.clientX - toque.clientX
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(fin.clientY - toque.clientY)) {
+    mostrarFoto(indice + (dx < 0 ? 1 : -1))
   }
+  toque = null
 }
 
 const portada = buscar('#portada')

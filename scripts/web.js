@@ -11,7 +11,6 @@ const recursos = [
   'web/fuentes/Fraunces_700Bold.woff2', 'web/fuentes/Fraunces_400Regular_Italic.woff2',
   'web/fuentes/dm-sans-LICENSE.txt', 'web/fuentes/fraunces-LICENSE.txt',
   'launcher/portada.webp', 'launcher/icono.svg', launcher,
-  'capturas/floreria.jpg', 'capturas/manana.jpg', 'capturas/manos.jpg', 'capturas/salon.jpg',
   'src/musica.js', 'src/audio/partituras.js', 'src/audio/taller.js', 'src/audio/pulsos.js'
 ]
 
@@ -31,7 +30,8 @@ export async function prepararWeb(destino) {
   const html = portada.replace(entrada, 'data-archivo="demo.bin"')
     .replace(/ZIP de [\d,]+ MB/, 'ZIP de ' + (zip.size / 1000000).toFixed(1).replace('.', ',') + ' MB')
   await mkdir(destino, { recursive: true })
-  for (const ruta of recursos) {
+  const fotos = new Set([...html.matchAll(/(?:href|src)="(capturas\/web\/[a-z0-9-]+\.webp)"/g)].map(m => m[1]))
+  for (const ruta of [...recursos, ...fotos]) {
     const archivo = join(destino, ruta)
     await mkdir(dirname(archivo), { recursive: true })
     await copyFile(join(raiz, ruta), archivo)
