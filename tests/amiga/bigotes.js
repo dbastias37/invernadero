@@ -7,6 +7,7 @@ import {laminas} from '../../scripts/comprimir-laminas.js'
 
 const {outputFiles}=await build({plugins:[laminas],bundle:true,write:false,minify:true,
  loader:{'.webp':'dataurl','.woff2':'dataurl'},define:{__TEST__:'true'},stdin:{resolveDir:process.cwd(),contents:`
+ import {modelo} from './src/amiga/modelos.js'
  import {tienda} from './src/prologo/pantalla.js'
  import {crearCampana} from './src/campana/index.js'
  import ejemplo from './src/campana/ejemplo.json' with {type:'json'}
@@ -23,7 +24,7 @@ const {outputFiles}=await build({plugins:[laminas],bundle:true,write:false,minif
   if(s==='Bigotes')textos.length=0
   textos.push(s);escribir(s,...args)
  }
- window.prueba={juego,t,textos,ctx}
+ window.prueba={juego,t,textos,ctx,modelo}
  hoja.onpointerdown=e=>t.apuntar(e,true)
  hoja.onpointermove=e=>t.apuntar(e)
  hoja.onwheel=e=>t.mover(Math.sign(e.deltaY),e)
@@ -48,6 +49,10 @@ try{
  const saldo=()=>p.evaluate(()=>prueba.juego.leer().saldo)
  await tecla('Enter');await tecla('p')
  await p.waitForFunction(()=>document.fonts.check('700 40px FrauncesBigotes')&&Array.from(document.fonts).some(f=>f.family==='FrauncesBigotes'))
+ await p.waitForFunction(()=>['atun','crema','pollo'].every(id=>{
+  const etiquetas=prueba.modelo(id).children.filter(m=>m.material.name==='envase.'+id)
+  return etiquetas.length&&etiquetas.every(m=>m.material.map?.image.width>=256)
+ }))
  await verificar('Atún en trocitos','Churu de salmón','Croquetas de pollo')
  await click(1120,620);await verificar('Aquí podrás seguir los pedidos de Amiga.')
  await tecla('Escape');await verificar('Atún en trocitos')

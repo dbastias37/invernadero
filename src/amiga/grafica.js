@@ -1,6 +1,7 @@
 // El notebook usa una textura de 1260 × 750 para una ventana de 1260 × 650.
 // Dibujamos a tamaño de ventana y llevamos los clics a la textura.
 import {escalaY,fuente,robotoLista} from '../plantipedia/tipo.js'
+import mascota from '../../assets/amiga/retrato.webp'
 import portada from '../../assets/amiga/bigotes.webp'
 import fraunces from '../../web/fuentes/Fraunces_700Bold.woff2'
 
@@ -18,13 +19,16 @@ const rutas={
  aviso:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 7v.1M12 11v6'
 }
 const trazos=Object.fromEntries(Object.entries(rutas).map(([k,d])=>[k,new Path2D(d)]))
-let lamina,preparacion
+let lamina,preparacion,retrato
+export const fichaAmiga=()=>retrato
 function preparar(){
  if(!preparacion){
+  const gato=new Image()
+  gato.src=mascota
   lamina=new Image()
   lamina.src=portada
   const cara=new FontFace('FrauncesBigotes','url('+fraunces+')',{weight:'700'})
-  preparacion=Promise.allSettled([lamina.decode(),cara.load().then(f=>document.fonts.add(f)),robotoLista])
+  preparacion=Promise.allSettled([gato.decode(),lamina.decode(),cara.load().then(f=>document.fonts.add(f)),robotoLista]).then(()=>{retrato=gato})
  }
  return preparacion
 }

@@ -93,7 +93,12 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   if(collar)gato.remove(collar,dije)
   collar=dije=null
   if(uso.medalla){
-   collar=modelo('correa');dije=modelo('dije')
+   collar=modelo('correa')
+   // El herraje pivota en la argolla cuando Amiga apoya el cuello en el suelo.
+   dije=new T.Group()
+   const medalla=modelo('dije')
+   medalla.position.z=-7.96
+   dije.add(medalla)
    gato.add(collar,dije);collar.visible=dije.visible=false
   }
   const metros=id=>{
@@ -662,11 +667,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   mente.actualizar(dt,id,vel,jugando&&!trayecto,cerca)
  }
  function mostrarRaciones(){
-  if(plato.comida.userData.tipo!==servido){
-   plato.comida.userData.tipo=servido
-   plato.comida.material.color.setHex(({atun:0xe8997d,crema:0xf6bc87,pollo:0xb87433})[servido]||0x955331)
-   plato.comida.scale.y=servido==='crema'?.43:1
-  }
+  if(plato.comida.userData.tipo!==servido)plato.servir(servido)
   plato.comida.visible=estado.comida>0;plato.agua.visible=estado.agua>0
   plato.comida.position.y=.027+.009*estado.comida;plato.agua.position.y=.014+.006*estado.agua
  }
@@ -703,14 +704,17 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   if(collar){
    collar.visible=dije.visible=true
    // La cinta sigue el eje del cuello. La medalla cuelga por gravedad.
-   collar.position.lerpVectors(pecho,cabeza,.24)
    const dx=cabeza.x-pecho.x,dz=cabeza.z-pecho.z
    const angulo=Math.atan2(dz,cabeza.y-pecho.y)
-   collar.rotation.set(clamp(angulo-.13,.12,1.32),0,-dx*.045,'YXZ')
-   collar.scale.set(.99,1,.98)
-   dije.position.set(0,0,7.52).applyQuaternion(collar.quaternion).add(collar.position)
-   dije.position.z-=7.96
-   dije.position.y=Math.max(5.25,dije.position.y)
+   const erguida=clamp((.85-angulo)*2)
+   const acostada=clamp((12-pecho.y)/3)
+   collar.position.lerpVectors(pecho,cabeza,.34-.17*acostada)
+   collar.position.z+=.12-.39*erguida-.47*clamp((angulo-1)*2)-1.27*acostada
+   collar.position.y+=.46-.18*erguida-.51*acostada
+   collar.rotation.set(clamp(angulo+.085-.13*erguida,.12,1.43+.31*acostada),0,-dx*.05*(1-acostada),'YXZ')
+   collar.scale.set(.972,1,1.026-.095*acostada)
+   dije.position.set(0,0,8.08-.75*acostada).applyQuaternion(collar.quaternion).add(collar.position)
+   dije.rotation.x=-Math.acos(clamp((dije.position.y-.55)/5.24))
   }
   if(jugando&&id==='toque'&&temporizador>=.35&&temporizador-delta<.35)golpear(pies[0])
   const lejos=distancia(p,ctrl.player)

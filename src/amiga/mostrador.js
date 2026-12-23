@@ -2,20 +2,24 @@ import * as T from 'three'
 import {articulos} from './catalogo.js'
 import {modelo} from './modelos.js'
 import {estadoEnvio} from '../proveedor/reparto.js'
-import {grafica,tinta,verde,suave,papel,rojo} from './grafica.js'
+import {rotular} from './etiquetas.js'
+import {grafica,fichaAmiga,tinta,verde,suave,papel,rojo} from './grafica.js'
 
 const fotos=new Map()
 let estudio
 function foto(q){
+ if(q.tipo==='Comida'&&!fichaAmiga())return null
  if(fotos.has(q.id))return fotos.get(q.id)
  if(!estudio){
   estudio=new T.WebGLRenderer({antialias:true,alpha:true})
   estudio.setSize(640,440,false)
  }
  const escena=new T.Scene(),o=modelo(q.id),luz=new T.DirectionalLight(0xfff6ea,2.35)
+ if(q.tipo==='Comida')rotular(o,q.id,fichaAmiga())
  luz.position.set(-3,5,4)
  escena.add(o,luz,new T.HemisphereLight(0xfffaff,0xc5a9a9,1.93))
- o.rotation.set(q.tipo==='Camas'?.51:q.id==='lazo'?.1:q.id==='atun'?.45:q.id==='medalla'?.48:.17,-.23,q.id==='crema'?-.14:.025)
+ const encuadre={atun:[.31,-.08,0],crema:[.035,-.09,-.035],pollo:[.09,-.265,.005],lazo:[.1,-.23,.025],medalla:[.48,-.23,.025]}
+ o.rotation.set(...(encuadre[q.id]||[q.tipo==='Camas'?.51:.17,-.23,.025]))
  const limites=new T.Box3().setFromObject(o,true),d=limites.getSize(new T.Vector3())
  o.position.sub(limites.getCenter(new T.Vector3()))
  const h=Math.max(d.y,d.x*440/640)*.56,w=h*640/440
@@ -93,12 +97,14 @@ export function tiendaMascotas(panel){
  function exposicion(q,x,w,ocupado){
   const camas=q.tipo==='Camas',c=x+w/2
   const alto=ocupado?141:168,ancho=alto*640/440,base=434
-  b.save();b.translate(c,base-12)
+  const apoyo={nido:.145,junco:.124,lazo:.08}[q.id]||.055
+  b.save();b.translate(c,base-apoyo*alto)
   b.scale((camas?1.46:q.id==='crema'?.61:1)*alto/168,.126)
   const g=b.createRadialGradient(0,0,0,0,0,108)
   g.addColorStop(0,'#42230d45');g.addColorStop(.53,'#42230d23');g.addColorStop(1,'#42230d00')
   caja(-108,-108,216,216,g);b.restore()
-  b.drawImage(foto(q),c-ancho/2,base-alto,ancho,alto)
+  const imagen=foto(q)
+  if(imagen)b.drawImage(imagen,c-ancho/2,base-alto,ancho,alto)
  }
  function ficha(q,x,w,e,lista){
   const n=e.mascotas?.stock[q.id]||0,activo=e.mascotas?.uso[q.slot]===q.id
@@ -158,7 +164,8 @@ export function tiendaMascotas(panel){
    const q=articulos.find(q=>'mascota.'+q.id===p.id)
    if(q){
     caja(34,y-32,88,64,pasteles[q.id],11)
-    b.drawImage(foto(q),37,y-28,82,56)
+    const imagen=foto(q)
+    if(imagen)b.drawImage(imagen,37,y-28,82,56)
    }
    texto(p.nombre,147,y,23,tinta,670,365)
    texto('Día '+p.dia,530,y,20,suave,500,119)
