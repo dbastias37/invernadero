@@ -7,7 +7,7 @@ function lechuga(b){
  const {m,t,r,base,palido}=b
  // El eje corto sostiene todos los niveles de la roseta.
  const tallo=curva(t,1.85,5.36)
- if(tallo)m.tallo([base,offset(base,y,.029*tallo)],.005*tallo,0x9ab854,.0026*tallo)
+ if(tallo)b.talloPrincipal([base,offset(base,y,.029*tallo)],.005*tallo,0x9ab854,.0026*tallo)
  for(let i=0;i<22;i++){
   const germ=i<17?1.85+i*.27:7.04+(i-17)*.1
   let u=curva(t,germ,germ+1.26),a=i*oro+.39
@@ -47,7 +47,7 @@ function tagete(b){
   const nudo=j%2?principal(.095):cuello
   const punto=j?eje(12,k=>offset(nudo,polar(a),.102*u*k**.68,y,u*.211*k)):principal
   if(j&&u===0)continue
-  if(!j&&t>2)m.tallo([base,nudo],.001+.002*curva(t,2,3),0x518138,.001+.002*curva(t,2,3))
+  if(!j&&t>2)b.talloPrincipal([base,nudo],.001+.002*curva(t,2,3),0x518138,.001+.002*curva(t,2,3))
   if(u)m.tallo(punto.path,.003*(j?u:curva(t,1.94,3.5)),0x518138,.0016*u)
   for(let i=0;i<5;i++)for(let s=0;s<2;s++){
    const k=i*2+s+j*10
@@ -91,7 +91,11 @@ function papa(b){
  for(let j=0;j<3;j++){
   const u=curva(t,2+j*.7,5.82+j*.38),a=j*oro
   const P=k=>offset(base,polar(a),u*(j?.125:.019)*k,y,.321*u*k*(1-j*.085))
-  if(u)m.tallo([base,P(.28),P(.61),P(1)],.006*u,0x70903c,.002*u)
+  if(u){
+   const camino=[base,P(.28),P(.61),P(1)]
+   if(!j)b.talloPrincipal(camino,.006*u,0x70903c,.002*u)
+   else m.tallo(camino,.006*u,0x70903c,.002*u)
+  }
   for(let i=0;i<7;i++)raquis(b,'h'+(j*7+i),P(i*.16),i*oro+a,curva(t,1.88+j*.82+i*.42,3.6+j*.82+i*.42),'papa',.045+.077*curva(t,2.76,5.34),.35-i*.045,3)
  }
  if(!b.corte&&!f.extraida)return
@@ -120,7 +124,7 @@ function tomate(b){
  const alto=(.432+.04*r(50))*curva(t,2,6.1)*b.elongacion
  const P=eje(20,k=>offset(base,y,alto*k,v(sin(11*k),0,cos(12*k)),alto*.022*k))
  if(alto){
-  m.tallo(P.path,.0054*curva(t,1.87,4.28),0x6e9039,.0016)
+  b.talloPrincipal(P.path,.0054*curva(t,1.87,4.28),0x6e9039,.0016)
   if(!m.lod)for(let j=0;j<310;j++){
    let k=r('v'+j),d=polar(j*oro),p=P(k)
    m.tallo([p,offset(p,d,(.0069-.0039*k)*curva(t,1.9,3.9),y,.00135)],.000109,0xdce2a7,.000024,3)
@@ -160,7 +164,7 @@ function tomate(b){
 function echeveria(b){
  const {m,t,base,f,r}=b
  const largo=.017+.053*curva(t,2.55,6.16),h=(.022+.105*(b.elongacion-1))*curva(t,1.9,5.8)
- if(h)m.tallo([base,offset(base,y,h)],.006*curva(t,2,4.3),0x8eb686)
+ if(h)b.talloPrincipal([base,offset(base,y,h)],.006*curva(t,2,4.3),0x8eb686)
  for(let i=0;i<33;i++){
   let l=largo*(1-.54*curva(i,12,33)),a=i*oro
   const u=curva(t,1.88+i*.133,2.89+i*.133)
@@ -185,7 +189,9 @@ function lavanda(b){
   let h=(.188+r(j)*.108)*k*b.elongacion
   const p=eje(15,u=>offset(base,dir,k*(j?.062+r(j)*.081:.013)*u**.69,y,h*u))
   if(k){
-   m.tallo(p.path.slice(0,7),.004*k,tinta(0x66855f,0x865b3f,curva(t,3,6)),.0023*k)
+   const madera=tinta(0x66855f,0x865b3f,curva(t,3,6))
+   if(!j)b.talloPrincipal(p.path.slice(0,7),.004*k,madera,.0023*k)
+   else m.tallo(p.path.slice(0,7),.004*k,madera,.0023*k)
    m.tallo(p.path.slice(6),.0023*k,0x7f9c69,.0013*k)
   }
   for(let i=0;i<7;i++)for(let s=0;s<2;s++){

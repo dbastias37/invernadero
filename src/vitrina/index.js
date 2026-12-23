@@ -58,7 +58,7 @@ function modelar(ficha,pose,semillaVisual,variante=0){
  if(ficha.familia!=null){
   // La vitrina sólo necesita los órganos aéreos. Se conservan las mismas
   // inserciones y los mismos frutos que genera el visor de detalle.
-  const {m,parte}=tejer(ficha,pose,variante,lod,semillaVisual)
+  const {m,parte}=tejer(ficha,pose,variante,lod,semillaVisual,0,false,ficha.clave!=='X096')
   m.montar(copa,ficha.nombre);parte.montar(copa,ficha.producto)
  }else if(fichas.includes(ficha))planta(copa,ficha,f)
  else copa.add(crearRaiz(ficha,f).raiz)

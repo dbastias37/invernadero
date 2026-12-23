@@ -134,6 +134,7 @@ export function allium(b){
    }
   }
  }
+ const inicioUmbela=recip.pos.length/3
  if(t>7){
   let u=curva(t,7,7.64),top=offset(eje,y,(puerro?.49:.55)*u)
   recip.tallo([eje,top],.006*u,0x719450,.003*u)
@@ -143,6 +144,7 @@ export function allium(b){
    recip.huevo(q,.0059*u,.0059*u,.0059*u,tinta(puerro?0xddb8df:0xf8f2d5,0xa39252,curva(t,7.82+r(n)*.12,8.02)),6)
   }
  }
+ recip.brote('umbela',eje,inicioUmbela)
 }
 export function vara(b){
  const {m,base,t,j,r}=b,comp=j===3||j===4,api=j>=5,u=curva(t,7,7.63)

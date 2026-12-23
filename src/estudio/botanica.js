@@ -37,6 +37,26 @@ function raiz(b,p){
  m.organo('raiz',p,ini,{foco:P(.47).toArray()})
 }
 
+// El primer tallo de la especie continúa el hipocótilo. En la unión ambos
+// comparten la sección, incluso si el eje adulto se inclina o cambia el LOD.
+function talloDesdeSuelo(b,emergencia,arco,camino,radio=0,color=0x518138,punta,lados=b.e.i===6?11:7){
+ const {m,t,e,base}=b
+ const adulto=curva(t,2,3.4),crasa=e.i===4
+ const juvenil=(.00082*emergencia+.0016*curva(t,2,4.4))*(crasa?.76:1)
+ const radioNudo=max(.001*emergencia,radio)
+ const colorEje=tinta(0x81a341,color,adulto)
+ const cuello=tira(10,k=>v(k*base.x+.002*arco*sin(PI*k),k*base.y+.009*arco*sin(PI*k),0))
+ const inicioCuello=m.pos.length
+ m.tallo(cuello,max(juvenil,radio*1.06),colorEje,radioNudo,lados)
+ if(!camino)return
+ const inicio=m.pos.length
+ m.tallo(camino,radioNudo,colorEje,punta??radio*.68,lados)
+ const anillo=max(3,lados-2*m.lod)*3
+ // Mantener la luz del primer tramo hasta el nudo, sin una franja clara.
+ for(let i=inicioCuello+anillo;i<inicio;i+=anillo)m.col.copyWithin(i,inicioCuello,inicioCuello+anillo)
+ for(const atributo of [m.pos,m.col])atributo.copyWithin(inicio-anillo,inicio,inicio+anillo)
+}
+
 export function planta(g,e,f){
  const t=edad(f),lod=f.lod??0,m=new Malla(lod,f.detalle,f.macetaReal),insectos=new Malla(lod)
  const r=k=>azar(f.semillaVisual,k)
@@ -66,15 +86,18 @@ export function planta(g,e,f){
   embrion(m,base,c,min(...e.mm)*.00024*esc*curva(t,0,.62))
  }
  if(u>0){
-  const h=base.y
-  const adulto=curva(t,2,3.4)
-  m.tallo(tira(10,k=>v(k*base.x+.002*arco*sin(PI*k),k*h+.009*arco*sin(PI*k),0)),(.00082*u+.0016*curva(t,2,4.4))*(e.i===4?.76:1),tinta(0x81a341,0x518138,adulto),.001*u+adulto*(e.i===4?.0008:.00165))
   for(let s=0;s<2;s++){
    const l=[.012,.018,.015,.023,.003,.008,.025][e.i],an=[.46,.28,.41,.21,.58,.54,.43][e.i]
    hoja(b,'cotiledon'+s,base,s*PI+.21,l,l*an,.04+s*.14,0x91bb49,e.i===4?'crasa':'cotiledon',curva(t,1.26+s*.1,2.09)*(1-curva(t,2.68,3.45)))
   }
  }
+ let tieneTallo=false
+ b.talloPrincipal=(...args)=>{
+  talloDesdeSuelo(b,u,arco,...args)
+  tieneTallo=true
+ }
  if(t>=1.84)especies[e.i](b)
+ if(u>0&&!tieneTallo)talloDesdeSuelo(b,u,arco)
  const maleza=valor('maleza')
  if(maleza&&sintomas.some(s=>s.tipo==='maleza'&&s.activo!==false)){
   const p=v(.062,0,.042)
