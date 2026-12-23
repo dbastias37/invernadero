@@ -11,13 +11,16 @@ function preparar(geo){
  if(cerca.length<1800)return
  const lejos=[]
  let i=0
- for(const {b,n,m,cerrar} of bandas){
-  const fin=b+(n+1)*m
+ for(const {b,n,m,cerrar,fin=b+(n+1)*m,simplificar} of bandas){
   // Conservar cualquier triángulo hecho a mano y los bordes recortados
   // contra el sustrato. Solo simplificamos cuadrículas completas.
   while(i<cerca.length&&cerca[i]<b)lejos.push(cerca[i++],cerca[i++],cerca[i++])
   const inicio=i,columnas=cerrar?m:m-1
   while(i<cerca.length&&cerca[i]<fin)i+=3
+  if(simplificar){
+   simplificar(lejos,b,fin)
+   continue
+  }
   if(i-inicio!==n*columnas*6||n<2){
    for(let j=inicio;j<i;j++)lejos.push(cerca[j])
    continue

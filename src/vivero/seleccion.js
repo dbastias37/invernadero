@@ -19,6 +19,12 @@ export function acelerarSeleccion(raiz){
     caja.expandByPoint(punto.fromBufferAttribute(a,ix.getX(j)))
    cajas.push(caja)
   }
+  // Las guías colgantes actualizan solo algunos tramos de la misma malla.
+  // Una punta debe seguir siendo seleccionable después de desplegarse.
+  for(const {cara,hasta,destino} of m.userData.tramos||[]){
+   if(!destino)continue
+   for(let i=Math.floor(cara*3/bloque);i<Math.ceil(hasta*3/bloque);i++)cajas[i].union(destino)
+  }
   const entrada=new Vector3(),local=new Ray(),inversa=new Matrix4(),total=new Box3()
   for(const caja of cajas)total.union(caja)
   const original=m.raycast
