@@ -98,6 +98,7 @@ export function crearOclusion({scene,objects,vivero,building}){
   }
  }
  function colocar(o,patas){
+  if(o.type==='cosechera'&&o.parent?.type==='cosechera')return
   const matriz=o.node.matrixWorld
   if(o.kind==='large'){
    const abierto=patas.length||o.type==='pileta'

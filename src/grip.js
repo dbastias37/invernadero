@@ -239,7 +239,10 @@ export function handsLayer(){
    if(o.mascota){
     attach(side,under(.023,.2),side*(o.w/2-.012),.003,.01)
    }else if(type==='cosechera'){
-    attach(side,under(.022,.24),side*(o.w/2-.004),o.h-.021,.011)
+    const asa=under(.022,.24)
+    // Con otra bandeja encima, el pulgar sujeta el canto por fuera.
+    if(o.alturaPila>o.h)asa.digits[4]=[[5,-1.6,6.2],[3.7,.71,4.9],[2.1,2.38,3.94],[1.57,2.79,1.78]]
+    attach(side,asa,side*(o.w/2-.004),o.h-.021,.011)
    }else if(type==='plato'||type==='notebook'||type==='bandeja'){
     const tray=type==='bandeja'
     attach(side,under(tray?.016:o.h,tray?.5:0),side*(o.w/2-.003),tray?.079:0,type==='plato'?-.006:o.d*.18)
@@ -257,6 +260,21 @@ export function handsLayer(){
    }
   }
  }
+ function cargarPila(o,aspect,pitch,dist,bob){
+  const extra=o.alturaPila-o.h,abajo=T.MathUtils.smoothstep(-pitch,.15,.98)
+  spin.position.set(0,0,0)
+  grip.position.set(.092*abajo,handling.cosechera.up-.024*abajo,-handling.cosechera.reach-dist)
+  mangas()
+  // Elevar y alejar solo la cámara de las manos deja la mira sobre el
+  // borde de la pila. Se mantienen el agarre y la longitud de los brazos.
+  eye.position.set(0,extra-bob,.23+extra*1.31)
+  eye.rotation.x=Math.max(0,pitch*.42)
+  const campo=Math.max(Math.tan(.725),(.49+grip.position.x)/(aspect*(eye.position.z+.065)))
+  eye.fov=2*Math.atan(campo)*180/pi
+  // En vertical, mantener los hombros fuera del borde inferior.
+  const margen=Math.min(-.05,-.53+(.108+eye.position.y)/(2*campo*(eye.position.z-.17)))
+  eye.setViewOffset(aspect,1,0,margen,aspect,1)
+ }
  function update(o,aspect,inspect,rx,ry,dist,bob,press,turning,angle,pitch=0){
   const study=inspect||turning
   const ahora=performance.now()
@@ -270,14 +288,18 @@ export function handsLayer(){
   }else if(last!==o||lastPress!==press||apertura!==anterior){
    pose(o,press,apertura);anterior=apertura;last=o;lastPress=press
   }
+  const pila=o.alturaPila>o.h
+  if(pila&&!study)return cargarPila(o,aspect,pitch,dist,bob)
   const radius=Math.max(o.d,o.w,o.h)
   const profile=handling[o.type]
   // El tiesto determina el agarre. Las plantas altas ocupan más campo
   // visual y se examinan alrededor del centro de la copa y el recipiente.
-  const altura=Math.max(o.h,o.cultivo?.altura||0,o.alturaCultivo||0)
-  const copa=altura>o.h?T.MathUtils.smoothstep(altura,.27,.82):0
+  const altura=Math.max(o.h,o.alturaPila||0,o.cultivo?.altura||0,o.alturaCultivo||0)
+  const copa=!pila&&altura>o.h?T.MathUtils.smoothstep(altura,.27,.82):0
   spin.position.set(0,study?(o.h-altura)*.5:0,0).applyQuaternion(spin.quaternion)
-  const reach=study?Math.max(.264,radius*1.36,altura*1.22):(profile?.reach??.368+radius*.44)
+  // La esfera que circunscribe la pila cabe incluso al girar en diagonal.
+  const reach=pila ? .11+Math.hypot(o.w,o.d,altura)/(2*Math.sin(32*pi/180)) :
+   study?Math.max(.264,radius*1.36,altura*1.22):(profile?.reach??.368+radius*.44)
   // El cuerpo acompaña el rumbo, pero la cabeza puede mirar arriba y abajo
   // sin rotar la carga. La capa de manos usa el mismo eje vertical que el mundo.
   eye.rotation.x=study?0:pitch+Math.min(.21,Math.max(-pitch,0)*.86)*copa*(1-T.MathUtils.smoothstep(-pitch,.52,1.22))

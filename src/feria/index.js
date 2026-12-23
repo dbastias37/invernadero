@@ -2,7 +2,8 @@ import {peso} from '../vivero/catalogo.js'
 import {esCaja,esPuesto,nivel,soportes} from './soportes.js'
 import {obra} from './obra.js'
 import {manosFeria,bolsa,pieza} from './manos.js'
-import {etapas,tonos,tipos} from './catalogo.js'
+import {etapas,tonos,tipos,maxPila} from './catalogo.js'
+import {basePila} from './pilas.js'
 import {etiqueta,frescura,mala,rotulo,tarifa} from './producto.js'
 import {bandeja,listaPuesto} from './motor.js'
 
@@ -17,8 +18,11 @@ export function crearFeria(ctx){
  const fisica=soportes(ctx,accion),montaje=obra(ctx,accion),mano=manosFeria(ctx)
  let avisoPuerta=0
  fisica.permitirEntrada=()=>{
-  const carga=bandeja(feria(),ctrl.moving?.id)?.unidades
-  if(ctx.util!==pieza&&(!carga?.length||carga.some(mala)))return true
+  const fruta=esCaja(ctrl.moving)&&fisica.grupo(ctrl.moving).some(o=>{
+   const us=bandeja(feria(),o.id).unidades
+   return us.length&&!us.some(mala)
+  })
+  if(ctx.util!==pieza&&!fruta)return true
   const ahora=performance.now()
   if(ahora>=avisoPuerta){
    avisoPuerta=ahora+3000
@@ -38,7 +42,7 @@ export function crearFeria(ctx){
   if(r.ok){
    if(ctx.util===cesta&&!leer().vivero.cosecha.length||ctx.util===pieza&&accion==='trasvasar')ctx.equipar(null)
    if(accion==='cobrar'||accion==='pesar'||ctx.util===bolsa&&!feria().bolsa)ctx.equipar(null)
-   if(accion!=='cobrar')sonido(accion==='clavar'?'elegir':'hoja')
+   if(accion!=='cobrar')sonido(accion==='clavar'||d.apiladas?'elegir':'hoja')
    actualizar()
   }else sonido('error')
   avisar(r.mensaje)
@@ -95,6 +99,17 @@ export function crearFeria(ctx){
   const bolsaEnMano=util===bolsa,canasto=util===cesta,producto=util===pieza
   const l=e.vivero.cosecha[0]
   const carga=bolsaEnMano?a:canasto?l:contenedor
+  const pila=contenedor&&lleva.alturaPila>lleva.h
+  if(contenedor){
+   const a=fisica.encaje(lleva,h)
+   if(a)return a.motivo?info(a.motivo):info('E · Apilar · '+a.apiladas+'/'+maxPila+' bandejas',()=>ctrl.commit())
+   if(pila){
+    if(h.door)return
+    if(esPuesto(h.o))return info('Separa una bandeja para usar el puesto.')
+    if(ctrl.destination(lleva))return info('E · Apoyar pila · R Girar · Q Devolver',()=>ctrl.commit())
+    return info(fisica.conFruta(lleva)?'Deja la pila con cosecha en la vereda.':'Busca un apoyo plano con espacio para la pila.')
+   }
+  }
   if(carga?.unidades?.some(mala)&&ctrl.player.x>16.8&&ctx.compostera?.visible&&
     ray.intersectObject(ctx.compostera,true).some(r=>r.distance<2.8)){
    return info('E · Echar al compost solo las unidades podridas',()=>accion('compostar',{id:bolsaEnMano?'bolsa':canasto?'canasto':contenedor.id}))
@@ -120,6 +135,12 @@ export function crearFeria(ctx){
     if(contenedor.unidades.length&&ctrl.player.x>0)return info('La cosecha se pudre adentro · Sal a la vereda con la bandeja.',null,{prioridad:61})
    }
    return
+  }
+  if(caja&&fisica.apilada(caja)){
+   if(util||lleva)return (lleva?.pot||canasto||producto)?info('Separa una bandeja para cargarla.'):undefined
+   const total=fisica.grupo(basePila(caja)).length,n=fisica.grupo(caja).length
+   const tomar=n===1?'Tomar la de arriba':'Tomar '+n+' bandejas'
+   return info('E · '+tomar+' · R Pila completa ('+total+')',()=>ctrl.begin(caja))
   }
   if(lleva?.pot&&caja){
    if(b?.unidades.length||p)return info('Usa una bandeja sin frutos y apoyada en plano.')
@@ -165,6 +186,7 @@ export function crearFeria(ctx){
   if(ctrl.moving||!['KeyT','KeyR'].includes(k)||ctx.util&&ctx.util!==bolsa)return false
   ctrl.look();ray.setFromCamera({x:0,y:0},ctx.camera)
   const {p,caja,b,datos,us}=recipiente(ctrl.pick())
+  if(k==='KeyT'&&caja&&fisica.apilada(caja))return true
   if(k==='KeyT'&&!ctx.util&&us?.length){
    const u=us.find(t=>!mala(t))
    if(u)mano.tomar(u,datos)
@@ -176,7 +198,7 @@ export function crearFeria(ctx){
    empaquetar(datos,'devolver')
    return true
   }
-  if(!ctx.util&&b){ctrl.begin(caja||objects.get(b.id));return true}
+  if(!ctx.util&&b){ctrl.begin(basePila(caja||objects.get(b.id)));return true}
   return false
  }
  function objetivo(){
@@ -196,8 +218,9 @@ export function crearFeria(ctx){
    if(!e.vivero.preparacion?.balanza)return 'Q · Deja la bolsa y monta la balanza en el mostrador.'
    return pedido+(c?.feria&&us.length!==c.n?'E Añadir · R Retirar · Apunta al puesto.':'Pesa la bolsa en el extremo del mostrador, adentro.')
   }
+  if(b&&ctrl.moving.alturaPila>ctrl.moving.h)return fisica.grupo(ctrl.moving).length+' bandejas en las manos · E Apoyar o apilar · Q Devolver'
   if(b)return b.unidades.length?etiqueta(b.unidades[0].clave)+' · '+b.unidades.length+'/12 · '+frescura(b.unidades)+(ctrl.player.x>0?' · Sal afuera':' · E Colocar en el puesto'):
-   b.macetas?b.macetas+'/12 macetas · E Apoyar · Q Devolver':'Cosecha con la bandeja o acércala al canasto. Apóyala para cargar macetas.'
+   b.macetas?b.macetas+'/12 macetas · E Apoyar · Q Devolver':'Apunta a otra bandeja para apilar hasta '+maxPila+'. También puedes cosechar o cargar macetas.'
   if(c?.feria){
    if(f.bolsa?.peso)return 'E · Recoge la bolsa de la balanza · '+resumen()
    return c.nombre+' · '+resumen()+' · '+tipos[c.puesto].nombre+' · E Embolsar · 3 Pasar'

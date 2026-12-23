@@ -1,3 +1,4 @@
+import {pilasValidas} from './feria/pilas.js'
 import {esExterior} from './feria/catalogo.js'
 import {cambiarLocal,fijos,footprint,overlap,rect,validGround} from './physics.js'
 import {locales,nombreSede,ubicar} from './barrios/plantas.js'
@@ -30,7 +31,7 @@ export function installation(objects,scene){
   }
   if(data.length!==items.length)return false
   const graph=new Map(data.map(([id,parent])=>[id,parent]))
-  if(graph.size!==items.length)return false
+  if(graph.size!==items.length||!pilasValidas(data))return false
   for(const [id,parent,level,x,y,z,angle] of data){
    const o=objects.get(id),base=objects.get(parent)
    if(!o||![x,y,z,angle].every(Number.isFinite)||!Number.isInteger(level))return false

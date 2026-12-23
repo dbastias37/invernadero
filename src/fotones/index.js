@@ -69,7 +69,8 @@ export function crearFotones(ctx){
   const a=espacios.get(k)
   if(!a||!a.o.node.visible||ctx.ctrl.moving===a.o)return
   const {x,y,z}=posicion(a),m=a.o.parent
-  d.mapa[k]={x:red(x),y:red(y),z:red(z),techo:m?.shelves?.[a.o.level+1] ? .54 : 1}
+  const superior=m?.shelves?.[a.o.level+1]
+  d.mapa[k]={x:red(x),y:red(y),z:red(z),techo:superior&&!superior.borde ? .54 : 1}
  }
  function colocar(){
   fuentes.length=0

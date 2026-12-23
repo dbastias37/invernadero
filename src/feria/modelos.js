@@ -134,13 +134,16 @@ export function fruta(u){
     ball(g,estado===3&&i%2?0x979577:0x5b3824,.02*Math.sin(a),y,.021*Math.cos(a),.013,.009,.014,7)
    }
   }
-  return batch(g)
+  batch(g)
+  // Una medición por modelo y fase, antes de aplicarle la escala de su lote.
+  g.userData.alto=new T.Box3().setFromObject(g).max.y
+  return g
  })
 }
 function presentar(g,us,modo){
  const clave=us.map(u=>(u.id||u.clave)+':'+fase(u)).join('/')
- if(clave===g.userData.lista)return
- g.userData.lista=clave;g.clear()
+ if(clave===g.userData.lista)return g.userData.alto
+ g.userData.lista=clave;g.userData.alto=0;g.clear()
  for(const [i,u] of us.entries()){
   const a=fruta(u)
   if(u.id)a.userData.unidad=u.id
@@ -156,11 +159,13 @@ function presentar(g,us,modo){
    const {x,z}=celda(i)
    a.position.set(x+.006*Math.sin(i),.022,z+.008*Math.cos(i))
    a.scale.setScalar(1.06+.03*(u.gramos%3))
+   g.userData.alto=Math.max(g.userData.alto,a.position.y+a.scale.y*a.userData.alto)
   }
   a.rotation.y=i*2.12
   g.add(a)
  }
  g.updateWorldMatrix(true,true)
+ return g.userData.alto
 }
 export function carga(g){
  const fruta=group(g)

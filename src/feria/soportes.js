@@ -1,9 +1,11 @@
-import {T,contact,group,v} from '../art.js'
+import {contact,group,v} from '../art.js'
 import {rect,overlap,touches,huellaMueble,validGround,footprint} from '../physics.js'
 import {ancho,alto,fondo,piso,tipos,idBandeja,idPuesto,maxCajas,repisas,inclinacion,etapas} from './catalogo.js'
 import {canastilla,carga,exhibidor} from './modelos.js'
 import {hueco,vereda} from './espacio.js'
 import {bandeja,listaPuesto} from './motor.js'
+import {esCaja,basePila,tramo,cercana,comprobarEncaje} from './pilas.js'
+export {esCaja}
 
 // Los soportes opcionales se registran junto a las demás macetas. No se
 // construye geometría hasta la primera entrega en la sucursal.
@@ -13,11 +15,13 @@ export function registrarSoportes(objects,scene){
   node.visible=false;node.name=id
   objects.set(id,{id,type,w,h,d,node,ampliable:true,parent:null,level:0,shelves,...extra})
  }
- for(let i=0;i<maxCajas;i++)crear(idBandeja(i),'cosechera',ancho,alto,fondo,[{y:piso,w:ancho-.04,d:fondo-.04,clear:6}],{kind:'small'})
+ for(let i=0;i<maxCajas;i++)crear(idBandeja(i),'cosechera',ancho,alto,fondo,[
+  {y:piso,w:ancho-.04,d:fondo-.04,clear:6},
+  {y:alto,w:ancho,d:fondo,clear:6,borde:true}
+ ],{kind:'small'})
  for(const [tipo,p] of Object.entries(tipos))crear(idPuesto(tipo),'fruteria',p.w,1.58,p.d,
   tipo==='inclinado'?repisas.map(({y})=>({y,w:ancho,d:fondo,clear:.34})):[],{kind:'large',fixed:true,puesto:tipo})
 }
-export const esCaja=o=>o?.type==='cosechera'
 export const esPuesto=o=>o?.type==='fruteria'
 export function nivel(h,o){
  if(h.o?.parent===o)return h.o.level
@@ -28,7 +32,19 @@ export function nivel(h,o){
 export function soportes(ctx,accion){
  const {objects,ctrl,scene}=ctx
  const feria=()=>ctx.juego.leer().vivero.feria
- const todos=[...objects.values()]
+ const todos=[...objects.values()],cajas=todos.filter(esCaja)
+ const grupo=o=>tramo(o,cajas)
+ const ficha=o=>bandeja(feria(),o.id)
+ const apilada=o=>esCaja(o.parent)||cajas.some(c=>c.parent===o&&c.node.visible)
+ const conFruta=o=>grupo(o).some(c=>ficha(c).unidades.length)
+ function encaje(o,h){
+  const caja=esCaja(h.o)?h.o:esCaja(h.o?.parent)?h.o.parent:cercana(o,h,cajas)
+  if(!caja)return
+  const base=grupo(basePila(caja)),carga=grupo(o)
+  const motivo=comprobarEncaje(base,carga,ficha)
+  if(motivo)return {motivo}
+  return {point:v(0,alto,0),angle:0,level:1,parent:base.at(-1),exterior:!ficha(base[0]).dentro,apiladas:base.length+carga.length}
+ }
  const hijos=o=>todos.filter(a=>a.parent===o&&a.node.visible&&a!==ctrl.moving)
  const libres=o=>todos.filter(a=>a!==o&&!a.parent&&a.node.visible&&!a.prologoInactivo&&a!==ctrl.moving).map(huellaMueble)
  function entregar(o){
@@ -60,7 +76,7 @@ export function soportes(ctx,accion){
    o.node.visible=true
    o.node.updateWorldMatrix(true,true)
   }
-  o.llenar(b.unidades)
+  o.alturaCarga=o.llenar(b.unidades)
  }
  function sincronizar(){
   const f=feria()
@@ -86,11 +102,20 @@ export function soportes(ctx,accion){
   }
   if(guardar&&!ctrl.moving)ctrl.guardarDistribucion()
  }
+ function libreEnVereda(o,b){
+  return vereda(b)&&!touches(b,ctrl.player.x,ctrl.player.z)&&
+   !ctx.barrio?.transeuntes?.some(p=>touches(b,p.x,p.z,.25))&&
+   !ctrl.ajustes.reparto?.().some(r=>overlap(b,r,.22))&&!libres(o).some(r=>overlap(r,b,.025))
+ }
  function especial(o,h,rayo){
+  if(esCaja(o)){
+   const a=encaje(o,h)
+   if(a)return a.motivo?null:a
+  }
   const caja=esCaja(h.o)?h.o:esCaja(h.o?.parent)?h.o.parent:null
   if(caja){
    const b=bandeja(feria(),caja.id)
-   if(!b||b.unidades.length||b.puesto||esCaja(o))return null
+   if(!b||b.unidades.length||b.puesto||apilada(caja))return null
    const otros=hijos(caja).map(t=>({x:t.node.position.x,z:t.node.position.z,r:Math.max(t.w,t.d)/2}))
    const q=hueco(o,otros,caja.node.worldToLocal(h.hit.point.clone()))
    if(!q)return null
@@ -110,14 +135,18 @@ export function soportes(ctx,accion){
    const q=rayo.at(-ctx.camera.position.y/rayo.direction.y,v())
    const b=rect(q.x,q.z,o.w,o.d,ctrl.angle)
    if(q.x<0){
-    if(q.distanceTo(ctx.camera.position)>3.4||!vereda(b)||ctrl.ajustes.reparto?.().some(r=>overlap(b,r,.22))||touches(b,ctrl.player.x,ctrl.player.z)||libres(o).some(r=>overlap(r,b,.025)))return null
+    if(q.distanceTo(ctx.camera.position)>3.4||!libreEnVereda(o,b))return null
     return {point:v(q.x,0,q.z),angle:b.a,level:0,parent:null,exterior:true}
    }
   }
-  if(bandeja(feria(),o.id)?.unidades.length)return null
+  if(conFruta(o))return null
  }
  function confirmar(o,previo,destino){
-  if(esCaja(o))return accion('apoyar',{id:o.id,puesto:destino.parent?.puesto,nivel:destino.level,dentro:!destino.exterior&&!destino.parent?.puesto}).ok
+  if(esCaja(o)){
+   const puesto=destino.parent?.puesto
+   return accion('apoyar',{id:o.id,puesto,nivel:destino.level,dentro:!destino.exterior&&!puesto,
+    grupo:grupo(o).map(c=>c.id),apiladas:destino.apiladas}).ok
+  }
   const antes=previo.parent,despues=destino.parent
   if(antes===despues)return true
   // El objeto maceta y su planta viajan juntos en el plano normal del juego.
@@ -125,7 +154,7 @@ export function soportes(ctx,accion){
   if(esCaja(antes)&&!accion('macetas',{id:antes.id,n:hijos(antes).length}).ok)return false
   return true
  }
- return {sincronizar,hijos,especial,confirmar,salir(){
+ return {sincronizar,hijos,especial,confirmar,libreEnVereda,encaje,grupo,apilada,conFruta,salir(){
   for(const o of todos)if(esPuesto(o)||esCaja(o))o.node.visible=false
  }}
 }

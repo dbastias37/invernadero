@@ -1,3 +1,4 @@
+import {pilasValidas} from './feria/pilas.js'
 import {clavePartida} from './campana/espacios.js'
 import {esExterior} from './feria/catalogo.js'
 import {validarFeria} from './feria/motor.js'
@@ -55,6 +56,7 @@ function validarPlano(d,objetos){
   }
   padres.set(id,p)
  }
+ exigir(pilasValidas(d.plano))
  if(objetos)for(const o of objetos.values())exigir(o.ampliable||padres.has(o.id))
  for(const id of padres.keys()){
   let p=id

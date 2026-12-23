@@ -1,5 +1,5 @@
 // Medidas en metros. La caja se toma por los dos calados de los costados.
-export const capacidad=12,maxCajas=12
+export const capacidad=12,maxCajas=12,maxPila=5
 export const ancho=.774,fondo=.59,alto=.18,piso=.021,inclinacion=.215
 export const repisas=[{y:.48,z:.314},{y:.91,z:-.314}]
 export const tonos={
@@ -21,7 +21,7 @@ export function ofertasFeria(e){
  const n=e.vivero?.feria?.bandejas.length||0
  return [
   ...Object.entries(tonos).map(([k,[color]])=>({id:'cosechera.'+k,nombre:'Bandeja · '+color,precio:9990,maximo:Math.min(8,maxCajas-n),
-   detalle:'Caja ventilada · 12 productos o macetas pequeñas. Las grandes ocupan más espacio.',
+   detalle:'Caja ventilada · 12 productos o macetas pequeñas. Apila y lleva hasta 5 bandejas.',
    donde:'En el salón, junto al taller',categoria:'Cosecha',bloqueada:n>=maxCajas,razon:n>=maxCajas?'Ya tienes doce bandejas en este local.':''})),
   ...Object.entries(tipos).map(([k,p])=>({id:'feria.'+k,nombre:p.nombre,precio:p.precio,
    detalle:p.detalle+' Incluye martillo.',donde:'Maderas afuera junto a las jardineras',categoria:'Cosecha',unico:true}))

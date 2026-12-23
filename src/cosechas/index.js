@@ -151,6 +151,7 @@ export function crearCosechas(ctx){
   if(!activo||ctx.enModal||ctrl.turning||ctx.huerto.llevaCepellon)return null
   const mano=ctrl.moving?.id
   const caja=ctrl.moving?.type==='cosechera'
+  if(caja&&ctrl.moving.alturaPila>ctrl.moving.h)return null
   if(!caja&&mano&&mano!=='pala'&&mano!=='saco')return null
   const e=leer(),h=ctx.hit()
   if(!h?.hit)return null

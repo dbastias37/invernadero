@@ -1,4 +1,5 @@
 import {diaDeFeria} from '../../src/feria/practica.js'
+import {alto} from '../../src/feria/catalogo.js'
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
@@ -21,8 +22,15 @@ await ev(()=>{
  window.miraBalanza=()=>{const q=mundo.cosechas.mesa.g.localToWorld(new T.Vector3(0,.1,.18));return mirar(q.x+1.1,q.z+.12,q.x,q.y,q.z)}
  window.transito=()=>{for(let i=0;i<182;i++){lab.barrio.paso(.12,juego.leer());for(let k=0;k<14;k++)ctrl.step()}return lab.barrio.listo}
  window.miraCaja=()=>miraObj('caja',7.87,5.27,0,.2,0)
- window.arrastrar=dy=>{const canvas=mundo.ctx.canvas;canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}));window.dispatchEvent(new MouseEvent('mousemove',{movementY:dy,buttons:1}));window.dispatchEvent(new MouseEvent('mouseup',{button:0}));return tick()}
+ window.arrastrar=(dy,dx=0)=>{const canvas=mundo.ctx.canvas;canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}));window.dispatchEvent(new MouseEvent('mousemove',{movementX:dx,movementY:dy,buttons:1}));window.dispatchEvent(new MouseEvent('mouseup',{button:0}));return tick()}
  window.f=()=>juego.leer().vivero.feria
+ window.bandeja=i=>objects.get('cosechera-'+i)
+ window.pila=()=>[1,2,3,4,5].map(i=>{
+  const o=bandeja(i),frente=o.node.getWorldDirection(new T.Vector3())
+  return {id:o.id,padre:o.parent?.id??null,nivel:o.level,pos:o.node.position.toArray(),giro:o.node.rotation.y,
+   orientacion:Math.atan2(frente.x,frente.z),color:o.color,dentro:f().bandejas[i].dentro,
+   visible:o.node.visible&&o.node.parent===(o.parent?.node||scene)}
+ })
 })
 }
 try{
@@ -109,7 +117,8 @@ assert.deepEqual(errs,[])
 const estado=diaDeFeria()
 const feria=estado.vivero.feria
 estado.campana.id='jornada-feria-prueba'
-feria.bandejas=[{id:'cosechera-0',color:'coral',macetas:0,dentro:true,unidades:[]}]
+const colores=['coral','bosque','miel','azul','uva','coral','carbon']
+feria.bandejas=colores.map((color,i)=>({id:'cosechera-'+i,color,macetas:0,dentro:true,unidades:[]}))
 delete feria.puestos.baldes
 Object.assign(feria.puestos.inclinado,{x:-1.25,z:.9,paso:-1})
 await ev(e=>localStorage.setItem('invernadero.campana.v1',JSON.stringify(e)),estado)
@@ -141,6 +150,51 @@ console.log('Armado',armado)
 assert.equal(armado[1].paso,4)
 assert.equal(armado[1].a,Math.PI/2)
 assert.equal(armado[1].x,-2.6)
+const apilado=await ev(()=>{
+ const {ctrl}=lab,base=bandeja(1),{x,z}=base.node.position
+ const mirarNivel=i=>miraObj(bandeja(i).id,x,z+.7,0,.09,.295)
+ for(let i=2;i<=5;i++){
+  ctrl.begin(bandeja(i))
+  // Primero, cuatro centímetros por fuera del borde. Luego, el costado
+  // de la base, para que el imán busque siempre el último nivel libre.
+  if(i===2)miraObj(base.id,x,z+.7,0,0,.335)
+  else mirarNivel(1)
+  const pista=tecla('KeyE')
+  if(ctrl.moving||bandeja(i).parent!==bandeja(i-1))throw Error('No encajó el nivel '+i+' · '+pista)
+ }
+ const inicial=pila()
+ ctrl.begin(bandeja(6));mirarNivel(5);tecla('KeyE')
+ const sexta=ctrl.moving===bandeja(6)&&!ctrl.destination(ctrl.moving)
+ tecla('KeyQ')
+ const tomar=(i,k)=>{
+  mirarNivel(i);tecla(k)
+  const grupo=[1,2,3,4,5].filter(j=>ctrl.arms.spin.getObjectByName(bandeja(j).id))
+  tecla('KeyQ')
+  return grupo
+ }
+ const una=tomar(5,'KeyE'),tres=tomar(3,'KeyE'),cinco=tomar(5,'KeyR')
+ const devueltas=JSON.stringify(pila())===JSON.stringify(inicial)
+ mirarNivel(5);tecla('KeyR')
+ const peaton=lab.barrio.transeuntes[0]
+ mirar(peaton.x,peaton.z-1.35,peaton.x,0,peaton.z);tecla('KeyE')
+ if(ctrl.moving!==base||ctrl.destination(base))throw Error('La pila atravesó a un peatón')
+ mirar(-2.84,6.35,-2.84,0,7.7);tecla('KeyR');arrastrar(0,180);tecla('KeyE')
+ if(ctrl.turning||ctrl.moving!==base)throw Error('El giro soltó la pila antes de confirmar')
+ tecla('KeyE')
+ if(ctrl.moving)throw Error('No se pudo apoyar la pila en la vereda')
+ return {sexta,una,tres,cinco,devueltas,distribucion:pila()}
+})
+const {distribucion,...acciones}=apilado
+assert.deepEqual(acciones,{sexta:true,una:[5],tres:[3,4,5],cinco:[1,2,3,4,5],devueltas:true})
+const [x,y,z]=distribucion[0].pos
+assert.ok(Math.abs(x+2.84)<1e-6&&y===0&&Math.abs(z-7.7)<1e-6)
+for(const [i,{orientacion,giro,...fila}] of distribucion.entries()){
+ assert.ok(Math.abs(orientacion+Math.PI/2)<1e-6)
+ assert.ok(Math.abs(giro-(i?0:-Math.PI/2))<1e-6)
+ assert.deepEqual(fila,{id:'cosechera-'+(i+1),padre:i?'cosechera-'+i:null,nivel:i?1:0,
+  pos:i?[0,alto,0]:[x,y,z],color:colores[i+1],dentro:false,visible:true})
+}
+console.log('Encaje, límite de cinco, selección por nivel, devolución y giro en la vereda',acciones)
 const guardado=await ev(()=>{
  const {ctrl,objects}=lab,planta=objects.get('vivero-4'),caja=objects.get('cosechera-0')
  ctrl.begin(caja);mirar(-1.3,2.9,-1.02,0,1.77);tecla('KeyE')
@@ -157,6 +211,7 @@ const recuperado=await ev(()=>{
  return [caja.node.position.toArray(),planta.node.position.toArray(),lab.juego.leer().vivero.plantas[planta.id].id]
 })
 assert.deepEqual(recuperado,guardado)
+assert.deepEqual(await ev(()=>pila()),distribucion)
 console.log('Recarga de distribución, puesto y maceta con planta OK')
 assert.deepEqual(errs,[])
 }finally{await browser.close()}

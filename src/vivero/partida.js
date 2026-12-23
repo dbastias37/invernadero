@@ -36,6 +36,7 @@ export function crearVivero(objects,juego,clock,ctrl){
   }
   const carga=ctrl?.moving?.type==='cosechera'?ctrl.moving.id:ctrl?.ajustes?.llevaBolsa?'bolsa':null
   const transporte=carga?{id:carga,dentro:ctrl.player.x>0}:undefined
+  if(ctrl?.moving?.alturaPila>ctrl?.moving?.h)transporte.grupo=ctrl.ajustes.feria.grupo(ctrl.moving).map(c=>c.id)
   juego.accion('vivero',{orden:{tipo:'tiempo',segundos,posiciones,hora,transporte}})
  }
  return {seleccionar,lugares,mundo,paso,posicion,get estado(){return partida?.vivero}}

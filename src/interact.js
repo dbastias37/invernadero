@@ -1,3 +1,4 @@
+import {esCaja,alturaGrupo} from './feria/pilas.js'
 import {T,v,pi} from './art.js'
 import {walls,dt,rect,slide,sweep,footprint,conAnexo,huellaMueble,despejarVisita,touches,walk,leafRect,validGround,connected,fits,makePlayer} from './physics.js'
 import {handsLayer,triggerAngle,furnitureHands} from './grip.js'
@@ -28,7 +29,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
  const visible=n=>!n||n.visible&&visible(n.parent)
  const primero=hits=>hits.find(h=>visible(h.object))
  const kids=o=>all.filter(p=>p.parent===o&&activo(p))
- const size=o=>Math.max(o.h,o.alturaCultivo||0,o.cultivo?.altura||0,...kids(o).map(p=>p.node.position.y+size(p)))
+ const size=o=>Math.max(o.h,o.alturaCarga||0,o.alturaCultivo||0,o.cultivo?.altura||0,...kids(o).map(p=>p.node.position.y+size(p)))
  const root=o=>o?.parent?root(o.parent):o
  const blocks=except=>all.filter(o=>!o.parent&&activo(o)&&o!==except).map(huellaMueble)
  const solidForMove=o=>[...blocks(o),...leaves.map(l=>l.rect)]
@@ -85,6 +86,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   return found?{o:found}:h
  }
  function clear(){
+  if(esCaja(moving?.o))delete moving.o.alturaPila
   if(moving?.o.trigger)moving.o.trigger.rotation.z=triggerAngle(0)
   turning=false;pivot=null;blocked=false;drag=false;trigger=0;squeezing=false
   tell();brace.hide();moving=null;approved=null;preview.visible=false;inspect=false;pressed=null;travel=null;hint.visible=false
@@ -103,6 +105,11 @@ export function controls(canvas,scene,camera,building,objects,clock){
   arms.reset()
   moving={o,parent:o.parent,position:o.node.position.clone(),angle:o.node.rotation.y,pitch:o.node.rotation.x,level:o.level}
   dist=rx=ry=0;rotation=o.node.rotation.y
+  if(esCaja(o)&&ajustes.feria){
+   const grupo=ajustes.feria.grupo(o)
+   o.alturaPila=grupo.length>1?alturaGrupo(grupo):o.h
+   for(let p=o.parent;esCaja(p);p=p.parent)rotation+=p.node.rotation.y
+  }
   if(o.kind==='large'){
    const a=footprint(o),f=ray.ray.direction.clone();f.y=0;f.normalize()
    travel={reach:Math.hypot(a.x-player.x,a.z-player.z),bias:Math.atan2(a.z-player.z,a.x-player.x)-Math.atan2(f.z,f.x)}
@@ -170,9 +177,10 @@ export function controls(canvas,scene,camera,building,objects,clock){
  }
  function canTurnAt(o,a){
   if(!pivot)return true
-  if(pivot.parent?.puesto||pivot.parent?.type==='cosechera')return false
+  if(pivot.parent?.puesto||esCaja(pivot.parent))return false
   const {point:p,parent,level}=pivot
   const b=rect(p.x,p.z,o.w,o.d,a)
+  if(pivot.exterior)return ajustes.feria.libreEnVereda(o,b)
   if(!parent)return validGround(b,blocks(o),player,footprint(sink))
   return fits(o,parent.shelves[level],b,kids(parent).filter(k=>k.level===level).map(footprint),size(o))
  }
@@ -192,6 +200,8 @@ export function controls(canvas,scene,camera,building,objects,clock){
    travel.bias=Math.atan2(a.z-player.z,a.x-player.x)+player.yaw+pi/2
   }
   pivot=turning&&!travel?destination(o):null
+  // Una pila encajada toma el giro de la base. No desplazarla al girar en la mano.
+  if(pivot?.apiladas)pivot=null
   if(pivot){
    // Mostrar la misma pieza en su apoyo real mientras gira, sin duplicarla.
    scene.add(o.node);if(o.shade)o.shade.visible=true
@@ -240,6 +250,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   }
  }
  function tint(error){
+  preview.material.opacity=.29
   footprintEdge.material.color.set(error?0xff744b:turning?0xffda80:0xe6f5cc)
   preview.material.color.set(error?0xf05a38:turning?0xffbb53:0xd3e9b0)
  }
@@ -301,14 +312,24 @@ export function controls(canvas,scene,camera,building,objects,clock){
     const {point,parent}=approved
     let p=point.clone()
     if(parent)parent.node.localToWorld(p)
-    preview.position.copy(p);preview.position.y+=.003
-    preview.scale.set(o.w,.005,o.d);preview.rotation.set(approved.pitch||0,worldAngle(approved),0,'YXZ')
+    const volumen=!turning&&(approved.apiladas||o.alturaPila>o.h)
+    const alto=volumen?o.alturaPila:.005
+    preview.position.copy(p);preview.position.y+=alto/2+.0005
+    preview.scale.set(o.w,alto,o.d);preview.rotation.set(approved.pitch||0,worldAngle(approved),0,'YXZ')
+    if(volumen){
+     preview.material.opacity=.14
+     preview.material.color.set(0x83edba)
+     footprintEdge.material.color.set(0xa4ffce)
+    }
    }
   }else{
    hot=focused()
    hint.visible=!!hot.o&&!hot.o.fixed&&hot.o.kind==='small'
    if(hint.visible){
-    const o=hot.o;hint.box.setFromCenterAndSize(o.node.localToWorld(v(0,o.h*.5,0)),v(o.w,o.h,o.d))
+    const o=hot.o,alto=esCaja(o)&&ajustes.feria?o.h*ajustes.feria.grupo(o).length:o.h
+    hint.box.setFromCenterAndSize(o.node.localToWorld(v(0,alto*.5,0)),v(o.w,alto,o.d))
+    if(esCaja(o))o.node.getWorldQuaternion(hint.quaternion)
+    else hint.quaternion.identity()
     hint.material.color.set(0xffdf9e);hint.material.opacity=.32
    }
   }
@@ -323,7 +344,13 @@ export function controls(canvas,scene,camera,building,objects,clock){
  const hold=e=>{
   if(enMeson)return
   if(codigo(e)==='Escape')return
-  if(turning&&codigo(e)==='KeyE'){if(!e.repeat)toggleRotation();return}
+  if(turning&&codigo(e)==='KeyE'){
+   // El mando y el panel táctil envían E directamente a window. Evitar
+   // que la misma pulsación también confirme el apoyo al terminar el giro.
+   e.preventDefault();e.stopImmediatePropagation()
+   if(!e.repeat)toggleRotation()
+   return
+  }
   if(moving&&codigo(e)==='KeyR'){if(!e.repeat&&(!turning||!ajustes.campana))toggleRotation();return}
   if(turning)return
   if(codigo(e)==='KeyE'&&!e.repeat&&!pressed){
@@ -371,5 +398,5 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(travel)travel.reach=T.MathUtils.clamp(travel.reach+Math.sign(e.deltaY)*.09,.63,3.25)
   else dist=T.MathUtils.clamp(dist+Math.sign(e.deltaY)*.039,-.075,.32)
  }
- return {registrarAccesorio,get devuelto(){return devuelto},get corriendo(){return !travel&&(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))},pick,consumirE(){pressed=null},guardarDistribucion:save,suspender,seleccionar,ajustes,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
+ return {registrarAccesorio,get devuelto(){return devuelto},get corriendo(){return !travel&&(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))},pick,consumirE(){pressed=null},guardarDistribucion:()=>moving?false:save(),suspender,seleccionar,ajustes,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
 }

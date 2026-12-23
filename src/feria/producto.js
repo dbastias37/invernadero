@@ -52,7 +52,7 @@ export function envejecer(s,dt,transporte){
  }
  const f=s.feria
  if(!f)return
- for(const b of f.bandejas)pasar(b.unidades,transporte?.id===b.id?transporte.dentro:b.dentro)
+ for(const b of f.bandejas)pasar(b.unidades,transporte?.id===b.id||transporte?.grupo?.includes(b.id)?transporte.dentro:b.dentro)
  for(const c of f.puestos.baldes?.cubos||[])pasar(c,false)
  if(f.bolsa){
   pasar(f.bolsa.unidades,f.bolsa.peso!=null||transporte?.id==='bolsa'&&transporte.dentro)

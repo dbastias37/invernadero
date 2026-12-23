@@ -51,6 +51,8 @@ En campaña, abre **Notebook → Tienda → Cosecha**. Compra los equipos y abre
 
 **Armar el puesto.** Apunta a las maderas y pulsa **E**. Mueve el plano por la vereda y deja libre el acceso a la puerta y al frente del puesto. **R** gira, **E** confirma y **Q** cancela. Puedes volver a elegir el lugar hasta el primer golpe. Toma el martillo en Herramientas y arrastra cuatro veces hacia abajo sobre la madera.
 
+**Apilar bandejas de cosecha.** Con una bandeja en las manos, apunta a otra o cerca de su borde. El contorno verde muestra dónde va a encajar. Pulsa **E** para alinear y apilar hasta cinco. Con las manos libres, **E** levanta la bandeja que miras y todas las de encima. Mira la de arriba para sacar solo una. **R** toma la pila completa desde cualquier nivel. Con la pila en las manos, **R** permite girarla, **E** la apoya y **Q** la devuelve a su lugar. Apila la cosecha en la vereda y deja arriba lo que sobresalga del borde. Usa bandejas sueltas para las macetas y el mesón inclinado.
+
 **Llevar macetas.** Apoya la bandeja en plano. Usa **E** para dejar una maceta en la bandeja o retirar la que miras. Con **R** levantas la bandeja junto con sus macetas y plantas. Caben doce pequeñas. Las grandes ocupan más de una posición. Para pasar a alimentos, primero vacía la bandeja.
 
 **Recolectar.** Completa el gesto de cosecha con la bandeja en las manos o usa **E** para pasar una unidad desde el canasto. Separa los productos por especie. **T** toma una pieza, **E** la deposita y **Q** la devuelve. En el mesón inclinado, **E** encaja la bandeja y **R** la recoge. En el puesto de baldes, **E** pasa una unidad y la bandeja sigue en tus manos.

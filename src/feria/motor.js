@@ -1,7 +1,7 @@
 import {exigir} from '../logistica/base.js'
 import {nuevoMedio} from '../huerto/medio.js'
 import {porClave} from '../vivero/catalogo.js'
-import {capacidad,etapas,idBandeja,maxCajas,tipos,tonos} from './catalogo.js'
+import {capacidad,etapas,idBandeja,maxCajas,maxPila,tipos,tonos} from './catalogo.js'
 import {iniciarVida,gramos,mala,rotulo,etiqueta,importe,comestible} from './producto.js'
 import {cajas} from '../proveedor/vereda.js'
 import {overlap} from '../physics.js'
@@ -85,14 +85,23 @@ export function operarFeria(ctx,d){
   return etapas[p.paso]||tipos[p.tipo].nombre+' listo · '+(p.cubos?'Llena los baldes con productos sueltos.':'Encaja una bandeja por nivel.')
  }
  if(d.accion==='apoyar'){
-  validar(b,'No se encontró esa bandeja.')
+  const ids=d.grupo??[d.id]
+  validar(b&&Array.isArray(ids)&&ids[0]===b.id&&ids.length<=maxPila&&new Set(ids).size===ids.length,'Revisa las bandejas que llevas.')
+  const grupo=ids.map(id=>bandeja(f,id))
+  validar(grupo.every((t,i)=>t&&(!i||!t.puesto)),'No se encontró esa bandeja.')
+  if(d.apiladas!=null)validar(Number.isInteger(d.apiladas)&&d.apiladas>grupo.length&&d.apiladas<=maxPila,'La pila no admite más bandejas.')
+  if(grupo.length>1||d.apiladas)validar(!d.puesto&&grupo.every(t=>!t.macetas),'Separa las bandejas antes de cargar macetas o usar el puesto.')
   if(d.puesto){
    validar(d.puesto==='inclinado'&&p?.paso===etapas.length&&[0,1].includes(n),'Solo el mesón inclinado acepta bandejas.')
    validar(!b.macetas,'Saca los maceteros antes de inclinar la bandeja.')
    validar(!f.bandejas.some(t=>t!==b&&t.puesto===p.tipo&&t.nivel===n),'Ese nivel ya tiene una bandeja.')
   }
-  validar(!d.dentro||!b.unidades.length,'La cosecha se pudre adentro. Déjala afuera o prepara una bolsa.')
-  b.puesto=d.puesto||null;b.nivel=d.puesto?n:null;b.dentro=!d.puesto&&!!d.dentro
+  validar(!d.dentro||grupo.every(t=>!t.unidades.length),'La cosecha se pudre adentro. Déjala afuera o prepara una bolsa.')
+  for(const t of grupo){
+   t.puesto=d.puesto||null;t.nivel=d.puesto?n:null;t.dentro=!d.puesto&&!!d.dentro
+  }
+  if(d.apiladas)return 'Bandejas apiladas · '+d.apiladas+'/'+maxPila
+  if(grupo.length>1)return 'Pila de '+grupo.length+' bandejas apoyada.'
   return d.puesto?'Bandeja encajada · E para embolsar.':'Bandeja apoyada.'
  }
  if(d.accion==='macetas'){
