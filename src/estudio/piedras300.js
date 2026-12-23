@@ -26,6 +26,7 @@ function piedras(b){
   const N=[33,19,12][lod],K=[42,24,14][lod]
   for(let lado of [0,1]){
    const d=D(a+lado*PI),z=D(a+lado*PI+PI/2)
+   const inicioHoja=m.pos.length/3
    m.banda(N,K,(u,f,j,k)=>{
     const x=cos(f),q=sin(f),tapa=S(u,.65,.76),ang=PI*u/2
     const rad=(granito||con)?perfil(u)**(con?.47:.63):sin(ang)**.28*(1-S(u,.62,1))
@@ -50,6 +51,7 @@ function piedras(b){
     }
     m.punto(p,tin,.65+.39*u+.03*cos(f*9))
    })
+   m.foliar(inicioHoja,(antiguo?'a':'h')+lado)
   }
  }
  if(n===60){
@@ -65,6 +67,7 @@ function piedras(b){
      const alto=ancho*(.15+.46*abs(cos(f))+.57*min(0,sin(f)))
      return at(v(),d,L*u*cos(el),z,W*ancho*cos(f),y,L*(u*sin(el)+.14*u*u)+W*alto)
     }
+    const inicioHoja=m.pos.length/3
     m.banda(N,[16,12,8][lod],(u,f,j,k)=>{
      m.punto(punto(u,f),mix(C,0xecf1c3,S(r(i*1000+j+k*27),.83,1)*.78),.64+.35*u+.15*sin(f))
     })
@@ -74,6 +77,7 @@ function piedras(b){
      m.tallo([q,p],l*.22,0xc6da83,l*.081,5)
      m.tallo([p,at(p,z,-l*.09*side,y,l*.43,d,-l*.31)],l*.083,0xfff8cd,l*.013,4)
     }
+    m.foliar(inicioHoja,'h'+i+'.'+s)
    }
   }
   m.huevo(v(),.006*scale,.008*scale,.006*scale,0x85a659,12)
@@ -154,7 +158,9 @@ function bromelia(b){
    const a=oro*i+.41+.31*r(i),s=esc*u*(.84+.27*r(i+90))*(1-.36*k)
    const angle=(air?1.14:1.22)+.29*k-.21*estres,B=(air?-1.72:-1.94)*(1-.83*k)-.46*estres
    const tin=air?mix(C,bractea,mini?0:S(k,.16,.63)*f*(1-.72*pasa)):mix(C,0x97aa48,.14*r(i+722))
+   const inicioHoja=M.pos.length/3
    cinta(M,pie(k),a,L*s,W*s,angle,B,tin,n,mini)
+   if(!mini)M.foliar(inicioHoja,'h'+i)
   }
   return pie
  }
@@ -323,7 +329,8 @@ function carnivora(b){
   const k=i/count,g=i<5?1:S(t,4.7*k-1.3,4.7*k+.52)
   if(g<.001)continue
   const a=oro*i+.61,d=D(a),p=pie(k),s=esc*g*(.84+.27*r(i))
-  if(n===99){jarra(b,p,a,s,1);continue}
+  const inicioHoja=m.pos.length/3
+  if(n===99){jarra(b,p,a,s,1);m.foliar(inicioHoja,'h'+i);continue}
   const e=nep?.89:.35+1.11*k-estres*.22
   const curl=n===98&&i===3?S(t,4.45,6.44):0
   const bend=nep?-1.09:n===98?-.84+3.03*curl:-.39
@@ -336,6 +343,7 @@ function carnivora(b){
    m.tallo(hilo.path,.0014*s,0x7b934b,.001*s,5)
    if(f>.001)jarra(b,hilo(1),a+.41,.81*s*f,S(f,.67,1))
   }
+  m.foliar(inicioHoja,'h'+i)
  }
  vara(b,pie(1),S(t,4.13,5.82))
 }

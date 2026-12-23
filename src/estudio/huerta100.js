@@ -5,6 +5,7 @@ import {lamina,flor,tira,oro,embrion} from './organos.js'
 function palmeada(b,o,a,L,n,hue,prof,ratio=.62){
  if(L<1e-5)return
  const {m,estres}=b,d=polar(a),e=polar(a+PI/2),q=offset(o,d,.42*L,y,.52*L)
+ const inicioHoja=m.pos.length/3
  m.tallo([o,offset(o,d,L*.18,y,.31*L),q],.021*L,0x73923d,.012*L)
  function plano(u,A){
   const amp=(1-prof*(1-cos(n*A))*.5+.036*cos(33*A))*(.69+.31*cos(A))
@@ -13,6 +14,7 @@ function palmeada(b,o,a,L,n,hue,prof,ratio=.62){
  const K=n*[12,7,4][m.lod]
  m.banda([11,8,4][m.lod],K,(u,A)=>m.punto(plano(u,A),hue,.8+.1*u+.1*cos(n*A)))
  for(let k=0;k<n;k++)m.tallo(tira(6,u=>plano(.91*u,tau*k/n)),.009*L,tinta(hue,0xe7e497,.5),.001*L,4)
+ m.foliar(inicioHoja,a)
 }
 // Corola acampanada con garganta contrastada, pétalos unidos en la base.
 function campana(m,p,a,w,c,garganta,caida){
@@ -153,7 +155,9 @@ function guias(b,key){
    const a=(k%2===0?-1.21:1.49)+.18*sin(k*oro),u=curva(t,1.92+k*.35,3.4+k*.32)
    if(!u)continue
    const p=P((k+.43)/(compacto?5:8))
+   const desde=m.pos.length/3
    palmeada(b,p,a,[.141,.171,.166,.231,.211,.188,.191][ix]*u,[5,5,7,5,7,5,5][ix],tinta(0x356b2c,0xa0bc44,r(k+lado)*.31),[.26,.065,.59,.42,.125,.23,.09][ix],.99)
+   m.foliar(desde,'g'+lado+'.'+k)
    if(!compacto)m.tallo(tira(27,s=>offset(p,D,u*(.059*s+.013*sin(18*s)),E,.016*u*s,y,u*(.056*s+.011*(1-cos(s*18))))),.0012*u,0x88b34b,.0004*u,4)
   }
   for(let j=0;j<2;j++){
@@ -239,7 +243,11 @@ function aromatica(b,key){
     const p=P(n*.25),h=.083*curva(t,2+n*.45,5.36+n*.45)
     if(!h)continue
     m.tallo([p,offset(p,y,h)],.002,0x699842,.001)
-    for(let j=0;j<3;j++)for(let e=0;e<2;e++)lamina(b,m,offset(p,y,h*(1-.25*j)),1+j*1.57+PI*e,h*.45,h*.143,.57,-.66,color,'fino')
+    for(let j=0;j<3;j++)for(let e=0;e<2;e++){
+     const inicio=m.pos.length/3
+     lamina(b,m,offset(p,y,h*(1-.25*j)),1+j*1.57+PI*e,h*.45,h*.143,.57,-.66,color,'fino')
+     m.foliar(inicio,'m'+s+'.'+n+'.'+j+'.'+e)
+    }
    }
   }
  }
@@ -267,7 +275,9 @@ function aromatica(b,key){
     return offset(p,D,len*s*cos(ang),y,len*(s*sin(ang)-s*s*(rom?.12:.53))+W*wide*(j*j*(rom?-.42:.136)+ripple),E,W*j*wide)
    }
    let R=mesh.lod?5:i>=3?19:7
+   const inicioHoja=mesh.pos.length/3
    mesh.banda(R,5,(s,A,j)=>mesh.punto(pt(s,(j-2)*.5),j===2?tinta(color,0xaab880,.35):rom&&(j===0||j===4)?0xbac3a8:color,.81+.18*s),false)
+   mesh.foliar(inicioHoja,'h'+k+'.'+n+'.'+par)
   }
   let w=curva(t,4.83+r(k)*.55,6.23)*(1-.83*curva(t,7.22,8))
   if(w){
@@ -277,7 +287,7 @@ function aromatica(b,key){
     const q=offset(p,dir,S*.89,y,S*.33)
     const c=tinta((V&&i<3)?0xf7f6ec:[0xe99fc9,0xdb9ec6,0x8895ef,0xa780d7,0xdea9da][i],0x976543,curva(t,7.2,8))
     M.huevo(q,S*.58,S*.66,S*.52,0x98647c,5)
-    for(let e=0;e<3;e++)lamina(b,M,q,az+.34*(e-1),S,S*(e===1?.51:.26),e===1?1.3:.08,-.34,c,'fino')
+    for(let e=0;e<3;e++)lamina(b,M,q,az+.34*(e-1),S,S*(e===1?.51:.26),e===1?1.3:.08,-.34,c,'petalo')
    }
   }
  }

@@ -8,7 +8,7 @@
 #poda em{font:italic 18px Georgia}
 #poda button{cursor:pointer;background:#ffffff16;border:1px solid #fff4c744;padding:10px 16px;border-radius:25px;color:inherit;font:bold 14px Arial}
 #poda .fin{top:var(--m);right:var(--m)}
-#poda aside{left:var(--m);bottom:12%;background:#0b302ae8;padding:21px;border-radius:21px;border:1px solid #eee6bf44;width:clamp(218px,20vw,305px)}
+#poda aside{left:var(--m);bottom:10%;font-size:14px;box-shadow:0 8px 38px #08292033;background:#0b302ae8;padding:21px;border-radius:21px;border:1px solid #eee6bf44;width:clamp(225px,20vw,298px)}
 #poda strong{font:25px Georgia}
 #poda .guia{margin-top:7px;color:#e6ecd9}
 #poda .mandos,#poda .acciones{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:15px}
@@ -17,6 +17,25 @@
 #poda .corte{flex:1;background:#f1d589;color:#113c32}
 #poda:not(.fijada) .acciones{display:none}
 #poda button:hover{background:#fff1c6;color:#113c32}
-#poda i{width:21px;height:21px;transform:translate(-50%,-50%);border:2px solid #ffdeb0;box-shadow:0 0 0 2px #4f42326b;border-radius:100%}
+#poda i{width:16px;height:16px;background:#ffcc8921;transform:translate(-50%,-50%);border:2px solid #ffdeb0;box-shadow:0 0 0 2px #4f42326b;border-radius:100%}
 #poda footer{bottom:3%;width:100%;text-align:center;font-size:14px}
-@media(max-height:560px){#poda aside{scale:.78;transform-origin:bottom left;bottom:6%}#poda footer{display:none}}
+#poda [hidden],#poda:not(.tramos) input{display:none}
+#poda nav{position:absolute;left:50%;top:var(--m);transform:translateX(-50%);border:1px solid #f0e3c44a;border-radius:24px;padding:3px;background:#0b302ac4}
+#poda nav button{border:none;background:transparent}
+#poda nav button[aria-pressed=true]{background:#f1d589;color:#123e34}
+#poda button:disabled{opacity:.48;cursor:default}
+#poda .resumen,#poda .danos:not([hidden]){display:flex;align-items:center;justify-content:space-between}
+#poda .resumen b{font-size:13px;color:#f7f2e1}
+#poda small{color:#c3d6c8;font-size:13px}
+#poda .salud{height:4px;border-radius:4px;background:#ffffff1a;margin:7px 0 16px}
+#poda .salud div{height:100%;border-radius:inherit;background:#92d4a4}
+#poda .danos{font-size:12px;gap:7px;margin-bottom:10px}
+#poda .danos div:before{content:"";display:inline-block;width:8px;height:10px;border-radius:8px 0;background:var(--tono);margin-right:4px}
+#poda .d1{--tono:#efc451}#poda .d2{--tono:#b96a43}#poda .d3{--tono:#d8ae7f}
+#poda .buscar{width:100%;border:0;padding:8px 14px;margin-bottom:16px;background:#f2dc9c24;color:#f5dfa3}
+#poda .mandos button{padding:4px 14px;font-size:20px}
+#poda:not(.tramos) output{font-size:13px;margin-top:8px}
+#poda.fijada i{box-shadow:0 0 0 3px #2a382779,0 0 12px #ffcc867d}
+@media(max-height:720px){#poda aside{padding:16px;bottom:9%}#poda .salud,#poda .buscar{margin-bottom:9px}#poda .acciones,#poda .mandos{margin-top:9px}}
+@media(max-height:560px){#poda footer{display:none}#poda aside{transform-origin:bottom left;bottom:3%;scale:.72}#poda h2{font-size:23px}#poda header em{font-size:14px}#poda nav{top:12px}#poda header{top:12px}}
+@media(max-width:680px) and (orientation:portrait){#poda footer{display:none}#poda header{max-width:68%}#poda nav{top:108px}#poda aside{bottom:2%;scale:.83;transform-origin:bottom left}}

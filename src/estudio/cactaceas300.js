@@ -172,6 +172,7 @@ function columnar(b){
    const P=p(q,x),lado=polar(x+giro(q)+PI/2),dir=at(v(),polar(x+giro(q)),1,y,1.7*(1-S(1-q,0,extremo*.92))).normalize()
    const ancho=min(PI*radio/cost*.31,altura/filas*.135)*min(1,1.68*rel(q))
    const vello=viejo?V?0xfff5d9:0xfaf8ee:n===86?0xffdb93:0xcfba90
+   const inicioHoja=m.pos.length/3
    if(!lod&&(!j||!ant&&!can)||n===83||n===86||viejo)m.huevo(P,ancho,ancho*1.23,ancho,vello,4)
    const len=agu*(.23+.77*g)*norma*(.82+.33*r(k+303))
    const total=j&&can?0:max(2,Math.round(espinas*[1,.64,.34][lod]*(j?.68:1)))
@@ -193,6 +194,7 @@ function columnar(b){
      }
     }
    }
+   m.foliar(inicioHoja,'a'+j+'.'+i+'.'+f,'Espinas')
   }
   const cant=can?(j?1:0):j?(n===81?1:0):ant?5:n===83?1:2
   for(let i=0;i<cant;i++){
@@ -245,12 +247,15 @@ function opuntia(b){
  }
  const root=pala(v(),1,-.04,-.18,0)
  for(const s of [-1,1]){
+  const inicioHoja=m.pos.length/3,inicioParte=b.parte.pos.length/3
   const ang=s>0?0:PI,k=S(t,1.73+.21*s,3.63)
   const p=pala(root(.84,ang),.91*k,s*(mini?.42:.67),.21*s,s===1?2:1)
   if(!p)continue
   const k2=S(t,3.29+.17*s,5.14)
   pala(p(.833,PI-ang),k2*.79,s*(mini?.02:.12),-.42,s>0?3:4)
   if(!mini||s<0)pala(p(.879,ang),k2*.68,s*(mini?.77:1.02),.48,s>0?5:6)
+  m.foliar(inicioHoja,'p'+s,'Pala')
+  b.parte.foliar(inicioParte,'p'+s,'Pala')
  }
 }
 // Artejos aplanados. En el cactus de Navidad los dientes apuntan al ápice.
@@ -286,6 +291,7 @@ function planos(b){
  for(let i=0;i<(grande?6:9);i++){
   let P=inicial.p(i%3===0?.966:.34+.55*r(71+i),i*oro)
   const a=.74+oro*i,cuenta=grande?1:3+i%2
+  const inicioHoja=m.pos.length/3,inicioParte=b.parte.pos.length/3
   for(let j=0;j<cuenta;j++){
    const g=S(t,1.49+.09*i+j*.67,2.83+.074*i+j*.67)
    const z=(grande?.79:.91)-j*.52+(r(i*29+j)-.5)*.64-.25*estres
@@ -293,6 +299,8 @@ function planos(b){
    if(!pieza)break
    P=pieza.fin
   }
+  m.foliar(inicioHoja,'r'+i,'Rama')
+  b.parte.foliar(inicioParte,'r'+i,'Rama')
  }
 }
 function muerdago(b){
@@ -304,6 +312,7 @@ function muerdago(b){
  for(let i=0;i<16;i++){
   const k=S(t,1.38+i*.085,3.59+i*.078)
   if(!k)continue
+  const inicioHoja=m.pos.length/3,inicioParte=b.parte.pos.length/3
   const o=inicial(.25+.75*r(i+510)),a=i*oro,d=polar(a),l=polar(a+PI/2),L=k*(.1+.082*r(i))
   const A=eje(17,u=>at(o,d,L*(1.3*u-.55*u*u),l,.02*k*sin(PI*u),y,L*(1.21*u-1.74*u*u-.32*u*estres)))
   m.tallo(A.path,.00213*k,C,.00165*k,7)
@@ -316,6 +325,8 @@ function muerdago(b){
    m.huevo(B(1),.00143*q,.00143*q,.00143*q,C,5)
    if(j===1||!j&&i%2===1)reproducir(b,B(.52+.26*r(701+i)),d,j===1?i:16+i)
   }
+  m.foliar(inicioHoja,'r'+i,'Rama')
+  b.parte.foliar(inicioParte,'r'+i,'Rama')
  }
 }
 function pitahaya(b){
@@ -341,8 +352,11 @@ function pitahaya(b){
  }
  const central=ala(v(),0,0,1)
  for(let i=0;i<3;i++){
+  const inicioHoja=m.pos.length/3,inicioParte=b.parte.pos.length/3
   const k=S(t,2.68+.36*i,4.73+.31*i)
   if(k)ala(central(.938-.061*i,tau*i/3),tau*i/3+.36,i+1,k)
+  m.foliar(inicioHoja,'r'+i,'Rama')
+  b.parte.foliar(inicioParte,'r'+i,'Rama')
  }
 }
 export function modelar(b){

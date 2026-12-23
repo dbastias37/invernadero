@@ -1,3 +1,4 @@
+import {firmaPoda} from '../poda/estado.js'
 import {tejido} from '../vivero/escena.js'
 import {porClave} from '../vivero/catalogo.js'
 import {problemas} from '../cultivo/sanidad.js'
@@ -60,12 +61,12 @@ function macetaRescate(g){
  cyl(maceta,0x56402a,0,.117,0,.091,.004,.091,40)
  batch(maceta)
  let anterior,planta
- return (tipo,clave='O001',semillaVisual=3297)=>{
-  const estado=clave+'-'+semillaVisual+'-'+(tipo||'')
+ return (tipo,clave='O001',semillaVisual=3297,p)=>{
+  const estado=clave+'-'+semillaVisual+'-'+(tipo||'')+'-'+firmaPoda(p)
   if(estado===anterior)return
   anterior=estado
   if(planta){planta.removeFromParent();limpiar(planta)}
-  planta=tejido(porClave.get(clave),{pose:4,variante:0,semillaVisual,estres:0,lod:1,organos:[],
+  planta=tejido(porClave.get(clave),{ejemplar:p,pose:p?.edad??4,variante:p?.variante||0,semillaVisual,estres:0,lod:1,organos:[],
    sintomas:tipo?[{tipo,severidad01:.65,organo:problemas[tipo].organo}]:[]},true)
   const tam=limitesVisibles(planta).getSize(new T.Vector3())
   planta.scale.setScalar(Math.min(1,.25/Math.max(tam.x,tam.z),.36/tam.y))
@@ -81,7 +82,9 @@ export function enMano(k){
  if(k==='rescate'){
   obj.scale.setScalar(1)
   obj.position.y=-.065
-  macetaRescate(obj)()
+  const ver=macetaRescate(obj)
+  g.actualizarRescate=p=>ver(null,p?.clave,p?.semillaVisual,p)
+  g.actualizarRescate()
  }else{
   if(k==='aro')obj.position.z=-.105
   if(k==='sonda')obj.position.y=.024

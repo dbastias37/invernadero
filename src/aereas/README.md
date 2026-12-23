@@ -18,7 +18,7 @@ En un soporte de techo o pared el desarrollo y el rebrote avanzan al 65 % del ri
 
 ## Cortar una guía
 
-Las tijeras están en la rueda, en Aéreas. Se activan en potus, filodendro corazón, tradescantia, cola de burro, collar de perlas, collar de bananas, collar de corazones, flor de cera y cactus muérdago. Las suculentas compactas de pared conservan la inspección normal.
+Las tijeras están en **Cuidados** y **Aéreas**. Puedes quitar hojas individuales de los cultivos, incluidas las suculentas compactas de pared. Las colgantes también permiten cambiar entre **Hojas** y **Tramos** cuando tienen suficientes nudos.
 
 Con las tijeras en la mano, mira una guía y pulsa **E**. Arrastra para girar, amplía con la rueda o desplaza la vista con Mayús y arrastre. Mueve el cursor sobre una hoja o tallo y pulsa para fijar la selección. Ajusta el nudo con las flechas o el deslizador. El color durazno marca lo que saldrá, incluidos los brotes laterales que dependan del tramo. La longitud se suma sobre los tallos, en centímetros.
 

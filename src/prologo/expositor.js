@@ -10,6 +10,9 @@ import {porSku,perfil} from '../estudio/manifiesto.js'
 import {limpiar,limitesVisibles} from '../estudio/malla.js'
 import {grupo,caja,cil,bola,recipiente,soldar} from '../estudio/taller.js'
 import {tejido,envase} from '../vivero/escena.js'
+import {firmaPoda} from '../poda/estado.js'
+import {ramifica} from '../aereas/ramas.js'
+import {follaje} from '../aereas/follaje.js'
 import {porClave} from '../vivero/catalogo.js'
 import {porId} from '../bancales/catalogo.js'
 import {modeloEquipo} from '../expansion/modelos.js'
@@ -61,7 +64,7 @@ function componer(maceta,g,p){
   const ref=porSku.get('macetero.greda.'+({1000:350,3000:1000,6000:3000}[maceta.ml])+'ml')
   recipiente(grupo(g,0,h-perfil(ref.tipo,ref.ml).h),ref,{lleno:true,lod:1})
  }
- const planta=tejido(e,{modo:'ciclo',pose:p.edad,variante:p.variante,semillaVisual:p.semillaVisual,estres:p.agua<e.humedad[0]?.5:0,organos:[],sintomas:[],lod:1},true)
+ const planta=ramifica(p)?follaje(p,interior).g:tejido(e,{ejemplar:p.id!=null?p:null,modo:'ciclo',pose:p.edad,variante:p.variante,semillaVisual:p.semillaVisual,estres:p.agua<e.humedad[0]?.5:0,organos:[],sintomas:[],lod:1},true)
  const lim=limitesVisibles(planta).getSize(new Vector3())
  planta.scale.setScalar(Math.min(1,interior*3.8/Math.max(.001,lim.x,lim.z),h*3/Math.max(.001,lim.y)))
  planta.position.y=h-.009+(maceta.tipo==='basalto'?.005:0)
@@ -171,7 +174,7 @@ export function expositor(invalidar){
  }
  let paleta,fallo,tamanio
  async function preparar(q,prueba){
-  const id=q.id+'-'+q.modelo+'-'+(prueba?.id||'')+'-'+q.variante
+  const id=q.id+'-'+q.modelo+'-'+(prueba?.id||'')+'-'+firmaPoda(prueba)+'-'+q.variante
   if(id===actual)return
   quitar()
   actual=id;cargando=true;fallo=false;tamanio=null

@@ -92,6 +92,14 @@ Deja las manos libres con **Q** y haz un clic breve sobre la planta o la celda s
 - **Indicios** aparece al detectar señales de una plaga o de oídio. Sal para limpiar las hojas con un arrastre o confirmar el diagnóstico con la sonda. Inspeccionar no aplica tratamientos ni suma controles de alta.
 - Para volver a la tienda, usa el clic derecho, **Esc** o **Salir**. En pantalla táctil, toca una planta, arrastra con un dedo y amplía con dos.
 
+## Podar para recuperar o dar forma
+
+En la rueda elige **Cuidados → Tijeras de poda**, apunta a una planta o a la bandeja de Rescate y pulsa **E**. Arrastra para girar y usa la rueda para acercarte. Haz clic sobre una pieza o recorre las hojas con las flechas. La marca indica el corte y el color durazno señala lo que se desprenderá. Confirma con **E** o **Cortar**, suelta con **Q** y sal con **Esc** o clic derecho.
+
+- **Localizar daño** recorre las hojas secas, marrones y amarillas. Retirarlas puede recuperar hasta 6, 4 y 2 puntos de salud respectivamente, con un máximo de 12 por ejemplar. En un rescate vecinal sigue el diagnóstico, el tratamiento y los controles del carro.
+- **Poda de forma** permite quitar piezas sanas. La planta conserva los cortes al crecer, cambiar de maceta y cargar la campaña. Deja siempre al menos una pieza.
+- En las colgantes puedes elegir **Hojas** o **Tramos**. Al cortar por nudo se retiran también las ramas que dependen de ese tramo. El rebrote sigue el tiempo de cultivo.
+
 ## El escritorio y los libros
 
 Mira el notebook y pulsa **E**. El primer correo de la campaña se abre directamente. Cuando vuelvas al equipo, elige **Iniciar sesión** o pulsa **Enter**. El escritorio toma el nombre de tu personaje. Las aplicaciones funcionan sin internet y no piden una contraseña.

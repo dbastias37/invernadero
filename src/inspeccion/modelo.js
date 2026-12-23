@@ -1,7 +1,7 @@
 import {follaje} from '../aereas/follaje.js'
 import {ramifica} from '../aereas/ramas.js'
 import * as T from 'three'
-import {tejido} from '../vivero/escena.js'
+import {tejido,detalleCercano} from '../vivero/tejido.js'
 import {v,limpiar} from '../estudio/malla.js'
 import {acabado} from './optica.js'
 import {sustrato} from './sustrato.js'
@@ -59,13 +59,23 @@ function superficie(raiz,caja,enves){
  return sitio
 }
 
+export function acabadoFoliar(planta,estado,w){
+ const material=acabado(0,estado,w)
+ planta.traverse(o=>{
+  if(!o.isMesh||!o.geometry.attributes.color)return
+  nervaduras(o.geometry)
+  o.material.dispose()
+  o.material=material
+ })
+}
+
 export function modelo(estado,radio){
  const {p,e,estres,seco}=estado
  // Las especies muy ramificadas conservan el nivel medio del estudio.
- const lod=p.edad>=2&&(['F007','F008','F009','F013','O001','O021','F030'].includes(e.clave)||e.familia!=null&&![8,12,16].includes(e.familia))?1:0
+ const lod=detalleCercano(p,e)
  const organos=(p.recogida?.unidades||[]).filter(q=>q.extraida&&q.organo).map(q=>({id:q.organo,cosechado:true}))
  const cae=ramifica(p)
- const planta=cae?follaje(p,estado.radioReal,estado.altura,estado.pared,true,seco).g:tejido(e,{pose:p.edad,semillaVisual:p.semillaVisual,variante:p.variante||0,
+ const planta=cae?follaje(p,estado.radioReal,estado.altura,estado.pared,true,seco).g:tejido(e,{ejemplar:p,pose:p.edad,semillaVisual:p.semillaVisual,variante:p.variante||0,
   detalle:true,estres:Math.max(seco?.63:0,estres*.006),organos,lod},true)
  const grupo=new T.Group()
  grupo.add(planta)
@@ -88,13 +98,7 @@ export function modelo(estado,radio){
  if(!cae)caja.min.y=Math.max(0,caja.min.y)
  const alto=caja.getSize(v())
  const ancho=Math.max(alto.x,alto.z,alto.y,.00025)
- const material=acabado(0,estado,w)
- planta.traverse(o=>{
-  if(!o.isMesh||!o.geometry.attributes.color)return
-  nervaduras(o.geometry)
-  o.material.dispose()
-  o.material=material
- })
+ acabadoFoliar(planta,estado,w)
  const cara=estado.foco==='acaros'||estado.foco==='pulgon'
  const parche=superficie(planta,caja,cara)
  const plaga=colonia(grupo,estado,parche)

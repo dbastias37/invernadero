@@ -73,6 +73,7 @@ export function copa(b){
    limbo(m,p(s),ang,l*(1-s),l*(i===4?.184:.202),elev-.24,i,color,vein,curv*.72)
   }
   m.organo('hoja'+j,o,ini)
+  m.foliar(ini,'h'+j)
  }
 }
 export function flores(b){

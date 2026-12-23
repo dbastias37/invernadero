@@ -15,8 +15,10 @@ export function girasol(b){
   const g=curva(t,1.9+z*.205,3.2+z*.205),p=P(k),l=(.042+.11*curva(t,2.3,5.1))*(1-.52*curva(j,7,16))*(alto?1.32:1)
   if(!g)continue
   let q=offset(p,polar(az),l*.35*g,y,l*g*(.23-.2*peso))
+  const inicioHoja=m.pos.length/3
   m.tallo([p,q],.003*g,col,.0017*g)
   hoja(b,'h'+j,q,az,l,l*.41,-.27+.69*k-.69*peso,tinta(tinta(0x396428,0x799d32,k),0xa78136,peso*(1-k*.54)),'girasol',g,.23)
+  m.foliar(inicioHoja,'h'+j)
  }
  if(!fl)return
  const ini=m.pos.length/3

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {Malla,v,tinta,polar,y,offset} from '../estudio/malla.js'
 import {hojasSedum} from '../estudio/sedum.js'
 import {estructura} from './ramas.js'
+import {aplicarPoda} from '../poda/follaje.js'
 
 const {sin,cos,PI,abs}=Math
 
@@ -44,9 +45,9 @@ function limbo(m,clave,variante,base,ang,tam,col,tallo,seco,detalle){
  },false)
 }
 
-function collar(m,a,base,lado,tam,col,perla,detalle){
+function collar(m,a,base,lado,tam,col,perla,detalle,id){
  for(let j=0;j<2;j++){
-  const ang=lado+j*2.4,dir=polar(ang)
+  const ini=m.pos.length/3,ang=lado+j*2.4,dir=polar(ang)
   const raiz=base.clone().lerp(a,.5*j)
   if(perla){
    const centro=offset(raiz,dir,tam*.7),luz=tinta(col,0xd4e887,.28)
@@ -65,6 +66,7 @@ function collar(m,a,base,lado,tam,col,perla,detalle){
      y,tam*1.47*(cos(angulo)-cos(.41))+r*cos(phi)*cos(angulo),lat,r*sin(phi)),col,.69+.31*u+.09*cos(phi))
    })
   }
+  m.foliar(ini,id+j)
  }
 }
 
@@ -84,21 +86,27 @@ export function follaje(p,r,altura=1.65,pared,detalle=false,seco=false){
    const col=tinta(color,seco?0xae8d50:forma==='grano'?0xbfe0c9:0xbddd65,seco?.55:.08+.08*cos(n*1.42+id))
    const grosor=(junco?.0043:.0011+ancho*.031)*(lateral?.78:1)
    m.tallo([v().copy(a),base],grosor,junco?col:verde,grosor*.94,forma==='grano'?7:6)
+   const clave='g'+id+'.'+n+'.',desde=m.pos.length/3
    if(junco){
     if(n%2===0){
      const dir=polar(lado)
      m.tallo([base,offset(base,dir,5*tam,y,-3*tam),offset(base,dir,7*tam,y,-13*tam)],tam*.72,col,tam*.38,6)
+     m.foliar(desde,clave+0,'Brote')
     }
    }else if(forma==='grano'){
     hojasSedum(m,v().copy(a),base,(n-1)*10,id,col,escala*.89,detalle)
    }else if(forma==='banana'||forma==='perla'){
-    collar(m,a,base,lado,tam,col,forma==='perla',detalle)
+    collar(m,a,base,lado,tam,col,forma==='perla',detalle,clave)
    }else{
     const cuenta=p.clave==='X052'||forma==='ovalo'?2:1
     // Las hojas del borde se abren hacia fuera y las inferiores se alternan.
     const az=Math.atan2(b.z,b.x)
     const ang=cuenta===2?az+PI/2+.88*sin(lado):az+1.39*sin(lado)
-    for(let j=0;j<cuenta;j++)limbo(m,p.clave,p.variante,base,ang+j*PI,tam,col,verde,seco,detalle)
+    for(let j=0;j<cuenta;j++){
+     const inicio=m.pos.length/3
+     limbo(m,p.clave,p.variante,base,ang+j*PI,tam,col,verde,seco,detalle)
+     m.foliar(inicio,clave+j)
+    }
    }
    tramos.push({rama,n,ini,fin:m.pos.length/3,cara,hasta:m.ind.length/3})
   }
@@ -107,6 +115,7 @@ export function follaje(p,r,altura=1.65,pared,detalle=false,seco=false){
  for(let i=1;i<m.pos.length;i+=3)m.pos[i]=Math.max(m.pos[i],-altura+.009)
  const mesh=m.montar(g,'Guías colgantes')
  mesh.userData.tramos=tramos
+ aplicarPoda(g,p)
  g.userData.completa=ramas.length>0&&ramas.every(r=>r.completa)
  return {g,mesh,tramos,ramas}
 }

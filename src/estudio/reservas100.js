@@ -23,10 +23,12 @@ function hoja(b,m,p,a,L,K,C,e=.25){
   if(K==='lanza')z*=.27
   return add(p,u,L*(cos(e)*t+l),w,L*z*f,y,L*((sin(e)-b.estres*.39)*t+.115*sin(PI*t)+H-.024*f*f))
  }
+ const inicioHoja=m.pos.length/3
  m.banda(A,n*2+1,(t,_,k)=>m.punto(P(t,k/n-1),mix(C,0xbae263,.16*t),.89+.11*cos(k/n-1)),false)
  let g=L*.013
  m.tallo(tira(10,t=>P(t,0)),g,mix(C,0xd6ee9c,.55),g*.1,4)
  if(!m.lod)for(let i=1;i<=4;i++)for(let z of [-1,1])m.tallo(tira(3,t=>P(.16*i+t*.22,z*t*.9)),g*.39,mix(C,0xe6efb8,.34),g*.08,3)
+ m.foliar(inicioHoja,a)
 }
 // Cuerpo axial de la reserva con costillas, ojos o ramificaciones.
 function reserva(m,k,p,q,R,c,key){
@@ -93,9 +95,11 @@ function bajo(b,k){
     if(!l)continue
     for(let z=0;z<(k===25||k===23&&i<=5?2:1);z++){
      const p=P(i/7),a2=a+i*G+z*PI,q=punto(p,a2,l*.041,l*(k===24?.056:.032))
+     const desde=m.pos.length/3
      arco(m,p,q,.0016*l,col)
      const C=k===24&&V?0x60415a:k===21?0x498843:k===22?0x437a50:0x518039
      for(let h=k===20?-1:0;h<=(k===20?1:0);h++)hoja(b,m,q,a2+h*2.07,[.031,.057,.082,.168,.086,.133][k-20]*l,k===20?'oca':k===22||k===24&&V?'lob':k===23?'lanza':'cor',C,.26-.08*i)
+     m.foliar(desde,'h'+j+'.'+i+'.'+z)
     }
    }
    if(T){
@@ -181,8 +185,10 @@ function fragaria(b,k){
   const a=G*i,U=i===0?.57+.43*A:s(t,.32*i,1.7+.39*i),H=U*(.087+r(i)*.054)*(k===62?.73:1)
   if(!H)continue
   const q=punto(v(),a,H*.66,H)
+  const desde=m.pos.length/3
   arco(m,v(),q,.0018*U,0x8f9f4c,.012*U)
   trio(q,a,.061*U*(V?.91:1),c)
+  m.foliar(desde,'h'+i)
  }
  let est=s(t,3.21,6.7)
  if(est){
@@ -191,8 +197,10 @@ function fragaria(b,k){
   let U=s(t,4.88,7.9)
   if(U)for(let i=0;i<4;i++){
    const p=punto(D,i*G,.024*U,.044*U)
+   const desde=m.pos.length/3
    arco(m,D,p,.001*U,0x879047)
    trio(p,i*G,.027*U,c)
+   m.foliar(desde,'s'+i)
    arco(m,D,punto(D,i*G,.012*U,-.037*U),.0007*U,0xe8d1af)
   }
  }
@@ -214,6 +222,7 @@ function perenne(b,k){
    arco(m,h,punto(h,a,.063,-.064),.004,0xb89b72,-.019,.0006)
    const u=s(t,i?i*.37:.89,i?i*.37+2.11:5.99),f=s(t,i?2.88+i*.52:7.02,i?5.36+i*.61:8),H=.017+.185*u+.31*f,B=i?m:parte
    const P=z=>punto(h,a,(.019*u+.135*f)*z*z,H*z)
+   const inicioBrote=B.pos.length/3
    B.tallo(tira(10,P),.008,c,.005,10)
    if(!i)b.ancla=P(.43)
    for(let n=0;n<15;n++){
@@ -221,8 +230,7 @@ function perenne(b,k){
     const q=punto(P(z),n*G,.0045)
     lamina(b,B,q,n*G,w*2.8,w*.69,1.46,.28,mix(c,0x684459,.43),'petalo')
    }
-   if(!f)continue
-   for(let n=0;n<9;n++){
+   if(f)for(let n=0;n<9;n++){
     const p=P(.39+n*.063),a2=n*G,q=punto(p,a2,.116*f*(1-n*.06),.056*f)
     arco(B,p,q,.001*f,0x59803c)
     for(let z=0;z<7;z++){
@@ -231,6 +239,7 @@ function perenne(b,k){
      if(z===6&&t>=5.7){let R=.003*s(t,5.7,6.1);B.huevo(Q,R,R*1.86,R,0xe8e7b6)}
     }
    }
+   B.foliar(inicioBrote,'b'+i,'Brote')
   }
   return
  }
@@ -276,7 +285,9 @@ function arbusto(b,k){
    const p=P(.22+n*(rub?.127:.106)),az=1.16+(n-4)*G+a-.7,H=A*(.066+.052*r(n)),q=punto(p,az,H,H*.49)
    arco(m,p,q,.002*A,0x668333,.003*A)
    if(k===67||k===70)arco(m,p,punto(p,az-.37,.013*A,-.011*A),.0021*A,0x733c32,.004*A,.0001)
+   const desde=m.pos.length/3
    for(let z=rub?-1:0;z<=(rub?1:0);z++)hoja(b,m,q,az+z*1.38,A*(rub?.075:.066)*(V?.97:1),rub?'fresa':'lob',k===67?0x345e34:k===69?0x486c31:0x59873b,.33*sin(n))
+   m.foliar(desde,'h'+i+'.'+n)
    const U=s(t,4.39+.137*i+.054*(n-4),6.89+.146*i+.089*(n-4))
    if(!U||n<4||n>(rub?5:6))continue
    const take=!i&&n===4,B=take?parte:m,Q=punto(q,az,.033*U,-.021*U)

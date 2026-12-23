@@ -87,7 +87,7 @@ export function crearTurno(base){
    ['diario','Diario de la florería','libro',()=>libreta.abrir('diario')]]:[]
   return [['Herramientas',[mano,...bancales.implementos(),...herramientas,...ventas.implementos(),...techo.implementos()]],
     ['Taller',obras.implementos()],['Decoración',galeria.opciones()],
-    ['Siembra',huerto.implementos()],['Cuidados',cuidados.implementos()],
+    ['Siembra',huerto.implementos()],['Cuidados',[aereas.herramientas()[0],...cuidados.implementos()]],
     ['Iluminación',fotones.implementos()],['Aéreas',aereas.herramientas()],['Biblioteca',biblioteca],...mascota]
  }
  const rueda=crearRueda({...base,permitido:disponible,opciones:grupos,

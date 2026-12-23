@@ -213,7 +213,9 @@ export function modelar(b){
     const prog=min(1,j/max(4,(count-1)*g(t,.99,5.03)))
     const angle=(n===38?.51:n===36?.61:n===41?.19:n===35?.49:.36)+prog*(n===36?.88:n===41?1.29:1.17)
     const curva=(n===39?-1:n===35?-1.19:n===40?-.64:n===38?-.36:n===34?-.55:-.13)*(1-prog)
+    const inicioHoja=M.pos.length/3
     hoja(M,eje(u),a,angle,scale*base*(.9+.15*r(j))*(1-.47*prog**4),curva,false,mini)
+    if(!mini)M.foliar(inicioHoja,'r'+j)
    }
    if(!mini)espiga(M,eje(1),scale)
   }
@@ -262,7 +264,10 @@ export function modelar(b){
      p0=pt(P,D(a),tam*len*.000153,y,tam*len*.00006)
      M.tallo([P,p0],min(w*.69,width*tam*.00019),0x7e9954,w*.42,5)
     }
+    const inicioHoja=M.pos.length/3,inicioParte=b.parte.pos.length/3
     hoja(M,p0,a,angle,tam,n===30?.21:n===27?-.61:.12,!j&&i===3&&!side)
+    M.foliar(inicioHoja,'h'+j+'.'+i+'.'+side)
+    if(M!==b.parte)b.parte.foliar(inicioParte,'h'+j+'.'+i+'.'+side)
     if(n===32&&i===N-2&&side===1)grupo(M,P,a,G)
    }
   }

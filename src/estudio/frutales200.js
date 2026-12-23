@@ -14,6 +14,7 @@ function hoja(b,p,a,L,W,h,C,orden){
  const {m,k,estres}=b
  if(L<.0001)return
  const lateral=polar(a+PI/2),d=polar(a)
+ const inicioHoja=m.pos.length/3
  const perenne=k<79&&k>71,pec=k===80||k===83?.38:k===88?.059:k===72?.083:perenne?.15:.22
  const ala=k===77?.46:k===75?.29:k===74?.23:k===76?.084:0
  const curvaH=(k===82||k===87?.71:k===84||k===85?.58:perenne?.25:.39)+.2*sin(orden)+estres*.46
@@ -55,6 +56,7 @@ function hoja(b,p,a,L,W,h,C,orden){
    }
   }
  }
+ m.foliar(inicioHoja,'h'+orden+'.'+Math.round(a*1e5))
 }
 function foliacion(b,p,a,u,h,z){
  const {k,m,r,e,t}=b

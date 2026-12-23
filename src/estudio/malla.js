@@ -18,7 +18,7 @@ export function azar(semilla,clave){
 }
 // Un lote indexado por ejemplar. Los intervalos de vértices permiten localizar
 // el órgano sin reservar un material ni una llamada por cada foliolo.
-export const cuadriculas=new WeakMap()
+export const cuadriculas=new WeakMap(),zonasPoda=new WeakMap()
 export class Malla {
  constructor(lod=0,detalle=false,plantada=false){this.plantada=plantada;if(detalle)this.laminas=[];this.lod=lod;this.pos=[];this.col=[];this.ind=[];this.organos={};this.bandas=[]}
  punto(p,c,k=1){
@@ -74,6 +74,17 @@ export class Malla {
    this.punto(offset(path[i],normal,radio*cos(a),bin,radio*sin(a)),c,.74+.24*u+.04*cos(a))
   })
  }
+ // Un órgano abarca la lámina, sus nervios y, cuando corresponde, el
+ // pecíolo completo. La clave procede del nudo, nunca del número de caras.
+ foliar(ini,clave,tipo='Hoja'){
+  const fin=this.pos.length/3
+  if(fin<=ini)return
+  const zonas=this.foliares??=[]
+  // Una hoja compuesta agrupa sus foliolos en un único corte en la base.
+  while(zonas.length&&zonas.at(-1).ini>=ini)zonas.pop()
+  const id=typeof clave==='number'?'a'+Math.round(clave*1e5):clave
+  zonas.push({ini,fin,id,tipo})
+ }
  organo(id,p,inicio,extra={}){
   this.organos[id]={nudo:p.toArray(),inicio,fin:this.pos.length/3,...extra}
  }
@@ -81,6 +92,7 @@ export class Malla {
   if(!this.ind.length)return
   let geo=new T.BufferGeometry()
   for(let [key,array] of [['position',this.pos],['color',this.col]])geo.setAttribute(key,new T.Float32BufferAttribute(array,3))
+  if(this.foliares)zonasPoda.set(geo,this.foliares)
   geo.userData.bandas=this.bandas
   if(this.rejillas)cuadriculas.set(geo,this.rejillas)
   if(this.laminas?.length)geo.userData.laminas=this.laminas

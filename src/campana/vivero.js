@@ -1,4 +1,5 @@
 import {compatible} from '../aereas/catalogo.js'
+import {podarHoja} from '../poda/motor.js'
 import {accionAerea} from '../aereas/motor.js'
 import {ayudar} from '../auxilio/motor.js'
 import {fichaMercado,nivelMercado} from '../ventas/fichas.js'
@@ -63,6 +64,12 @@ export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null,enCaja
    exigir(enCaja,'ETAPA','Lleva el canasto al mostrador y retira la boleta.')
   if(orden.tipo==='cosechar'&&s.plantas[orden.lugar]?.manual)
    exigir(false,'ETAPA','Cosecha cada órgano en su lugar.')
+ }
+ if(orden.tipo==='podarHoja'){
+  const r=podarHoja(s,orden,e.campana.mercado?.acuerdo?.lote)
+  exigir(!r.error,'VIVERO',r.error)
+  s.revision++
+  return r.mensaje
  }
  if(['colgar','insertar','podar'].includes(orden.tipo)){
   const msg=accionAerea(s,orden,e.campana.mercado?.acuerdo?.lote,8.4+2.4*(e.campana.mundo?.expansion?.modulos||5))

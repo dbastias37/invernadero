@@ -238,7 +238,9 @@ export function modelar(b){
    if(id===11||id===12)m.huevo(p,radio*1.28,radio*1.37,radio*1.28,C,7)
    for(let s=0;s<(op?2:1);s++){
     const w=a+j*(op?PI/2:oro)+s*PI
+    const inicioHoja=m.pos.length/3
     hoja(b,id,p,w,L*.001*tam,W*.001*tam,tinta(C,0xb4cb6d,.13*r(i+j*8)))
+    m.foliar(inicioHoja,'h'+i+'.'+j+'.'+s)
    }
   }
   grupo(b,f,id,curvaT(1),a,R*.001*(primero?1:.79+.2*r(i+71))*(variante?1.06:1),t-i*(.57/N))

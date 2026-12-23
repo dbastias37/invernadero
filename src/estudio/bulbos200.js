@@ -57,10 +57,11 @@ function reserva(b,k){
  return top
 }
 // Los nudos se interpolan sobre la misma línea poligonal usada para la malla del eje.
-function hoja(b,k,p,a,L,W,E,B,C){
+function hoja(b,k,p,a,L,W,E,B,C,clave=a){
  if(L<.00002)return
  const {m,estres,t}=b,dir=polar(a),side=polar(a+PI/2)
  const n=(k>=61?[12,9,5]:[26,15,8])[m.lod],K=(k>=61?[3,2,1]:[5,3,2])[m.lod],ancha=k>=53&&k!==54&&k!==58&&k!==59
+ const inicioHoja=m.pos.length/3
  const u0=k===57?.49:k===53||k===55?.16:k>=60?.105:k===56?.09:0
  const sec=k<51||k===59?s(t,7.13,8):0
  E-=estres*.31+sec*.34
@@ -97,6 +98,7 @@ function hoja(b,k,p,a,L,W,E,B,C){
    for(let i=1;i<=z;i++)for(let j of [-1,1])m.tallo(tira(5,f=>Q(i/(z+1)+.82*f/(z+1),f*.94*j)),G*.32,vein,G*.028,3)
   }
  }
+ m.foliar(inicioHoja,clave)
 }
 function flor(b,k,m,o,A,H,L,t){
  if(L<.00001)return
@@ -200,7 +202,7 @@ function bosque(b,k){
   const Q=eje(m,u=>add(p,d,l*u,y,l*(.35*u+.61*u*u)),9,.0039*s0,madera,.0012*s0)
   for(let j=0;j<K;j++){
    const h=.17+.79*j/K,w=s0*(.83+.21*r(i*31+j))*s(t,i===0?-1:.04*i+.12*j,i===0?0:1+.14*i+.16*j)
-   for(let z=0;z<(k===61?2:1);z++)hoja(b,k,Q(h),a+(k===61?j*PI*.5+PI*z:j*oro),.001*L*w*(k===61?1.38:k===63?1.14:1),.001*W*w*(k===61?1.25:k===63?1.2:1),.51,-.65,mix(C,0xa5c158,.16*r(i*23+j)))
+   for(let z=0;z<(k===61?2:1);z++)hoja(b,k,Q(h),a+(k===61?j*PI*.5+PI*z:j*oro),.001*L*w*(k===61?1.38:k===63?1.14:1),.001*W*w*(k===61?1.25:k===63?1.2:1),.51,-.65,mix(C,0xa5c158,.16*r(i*23+j)),'h'+i+'.'+j+'.'+z)
   }
   if(i%(k===63?2:3)||t<4.48)continue
   let g2=s(t,4.48+.02*i,5.53+.02*i)
@@ -242,8 +244,10 @@ export function modelar(b){
   }else if(k===53||k===55){
    const A=k===53?.5+(j%2)*PI+Math.floor(j/2)*PI*.5:a
    const q=Q(.12+.8*Math.floor(j/(k===53?2:1))/(K/(k===53?2:1))),d=polar(A),len=.001*l*L
+   const desde=m.pos.length/3
    const F=eje(m,u=>add(q,d,len*.68*u,y,len*.21*u),6,len*.015,0x69934b,len*.008)
    for(let i=-1;i<=1;i++)hoja(b,k,F(i?.49:1),A+i*1.16,len*(i?.61:.79),W*l*.001,.42,-.68,color)
+   m.foliar(desde,'p'+j)
   }else{
    const q=Q(.044+.94*j/K),E=k===44?.94:k===56?.84:.61
    hoja(b,k,q,a,L*.001*l,W*.001*l,E,k===44?-.76:k===56?-1.43:-.93,color)

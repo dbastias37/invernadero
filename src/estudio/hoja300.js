@@ -23,6 +23,7 @@ export function modelar(b){
   const cuello=ac?.33:.28,vena=ac?color:V?0xc57b8f:0xe0ecaa
   const pigmento=ac?tinta(0x1d5337,0x729639,.21+.62*k):tinta(color,0x699f44,V?.15*k:.22*k)
   const arco=eje(m.lod?14:32,u=>offset(base,D,longitud*(u*cos(inclin)+.18*u*u),y,longitud*(u*sin(inclin)-u**3*(.26+.27*estres)),S,longitud*.026*sin(PI*u)))
+  const inicioHoja=src.pos.length/3
   let radio=longitud*(ac?.021:.008)
   src.tallo(arco.path,radio,vena,radio*.057,8)
   if(activo)b.ancla=arco(.19)
@@ -38,6 +39,7 @@ export function modelar(b){
    const n=.042+j*.142
    src.tallo(tira(7,q=>punto(n+.102*q,q*.87*s)),radio*.142,tinta(pigmento,vena,.7),.000034*esc,4)
   }
+  src.foliar(inicioHoja,'h'+i)
  }
  const espiga=curva(t,7.03,8)
  if(espiga){

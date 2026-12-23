@@ -115,7 +115,8 @@ export function acabado(tipo,estado,ancho){
       c=mix(c,vec3(.42,.19,.048),smoothstep(.57,1.,borde*dano.z+grano*.43)*.88);
       c=mix(c,vec3(.28,.12,.033),cicatriz*smoothstep(.36,.5,grano)*.7);
       c*=.87+.069*cos(6.28*p)+.11*grano+.085*u;
-      c=mix(c,vec3(.68,.82,.30),nervios*.47);
+      vec3 vena=mix(vec3(.68,.82,.30),vec3(.66,.42,.19),smoothstep(.0,.23,c.r-c.g));
+      c=mix(c,vena,nervios*.47);
       relieve=.076*cos(x*6.283)+nervios*.44+.1*fino+.036*micro;
      }else relieve=fino*.08;
     }
@@ -129,6 +130,7 @@ export function acabado(tipo,estado,ancho){
     if(medio<.5)lit+=c*vec3(.53,.61,.16)*(max(0.,-dot(n,R))*.45+borde*.48);
     lit+=sol*brillo*(pow(max(0.,dot(n,normalize(L+ojo))),24.)+borde*.26);
     gl_FragColor=vec4(lit,1.);
+    #include <colorspace_fragment>
    }`
  })
 }

@@ -56,6 +56,7 @@ export function modelar(b){
    if(n===7||n===6||n===20)ink=tinta(ink,0xffede9,.17*max(s,0)*q)
    M.punto(punto,ink,.68+.29*q+.115*s+.047*sin(k*6.2))
   }
+  const inicioHoja=M.pos.length/3
   M.banda(filas,cols,(q,f)=>perfil(q,f,true))
   if((n===4||n===11)&&!mini&&lod<2)for(let j=0;j<(lod?7:n===4?26:15);j++){
    let f=n===11?(j%2)*PI:r(k*90+j)*PI,q=.26+r(k*49+j+63)*.7
@@ -63,6 +64,7 @@ export function modelar(b){
    const tip=offset(p0,z,l*cos(f),arriba,l*sin(f),eje,l*.68)
    M.tallo([p0,tip],l*.145,0xfff5db,l*.018,3)
   }
+  M.foliar(inicioHoja,'r'+k+'.'+Math.round(a*1e5))
   return perfil(1,0)
  }
  function roseta(M,o,g,a,lateral=false){

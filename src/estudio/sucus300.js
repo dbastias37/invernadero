@@ -106,7 +106,7 @@ function coronas(b){
  const [l,w,h,N]=medidas[n-42],yu=n===42,san=n===43||n===44,fan=n===44||n===47||n===48
  const prog=S(t,1,5.89),esc=[.265,.214,.207,.31,.42,.56,.31][n-42]*(1-prog)+prog
  const a0=.08+.1*r(2)
- function copa(M,o,g,hija=false){
+ function copa(M,o,g,hija=false,rama=0){
   if(g<.00001)return
   const H=g*[.137,.061,.027,.011,.009,.004,.024][n-42],R=w*.00076*g
   const A=tallo(M,u=>at(o,y,H*u),R,0x798249,.44,3,10)
@@ -120,8 +120,10 @@ function coronas(b){
    const B=yu?-2.29+2.12*u:san?(n===43?-.29+.47*r(i):.095):n===47?.08*(1-u):n===48?-.53+.34*u:n===45?.49*u-.08:.061
    const size=g*edad*(.89+.16*r(45+i))*(n===47?.94+.14*(1-u):san?.75+.41*sin(2.78*u):1-.47*u**4)
    const inicio=A(pos),p=at(inicio,D(ang),R*(1-u)*(n===47?2.41+(hija?1:4.11*S(t,2,5.46)):fan?1.89:1))
+   const desde=M.pos.length/3
    if(p.distanceToSquared(inicio)>1e-18)M.tallo([inicio,p],R*(n===47?.86:.56)*edad,0x778547,R*(n===47?.74:.47)*edad,6)
    espada(b,M,p,ang,C,B,size,hija,i+3)
+   M.foliar(desde,'r'+rama+'.'+i)
   }
   if(!hija)vara(b,A(yu?1:.4),g)
  }
@@ -147,7 +149,7 @@ function coronas(b){
   const o=yu?tronco(.69-.28*j):v()
   const lateral=tallo(M,u=>at(o,D(a),L*u,y,L*(yu?.97*u*u+.26*u:.081*u-.22*onda(u))),.001*G*w*(yu?1.36:.47),yu?0x88644b:0xc0915b,.84,10)
   if(!j)b.ancla=lateral(.64)
-  copa(M,lateral(1),G*(yu?.78:san?.52:.48),true)
+  copa(M,lateral(1),G*(yu?.78:san?.52:.48),true,j+1)
  }
 }
 // Láminas ovadas, cordadas y obcordadas. La hendidura de H. kerrii
@@ -158,6 +160,7 @@ function lamina(b,M,p,a,ang,L,W,edad){
  const cor=n===52,inv=n===54,yy=n===49,dir=D(a),z=D(a+PI/2)
  const verde=mix(color,0x8ebe4d,(yy?.85:.36)*(1-edad))
  const N=[15,10,6][M.lod],K=[12,8,6][M.lod]
+ const inicioHoja=M.pos.length/3
  M.banda(N,K,(u,f)=>{
   const e=ang-(.38+.32*sed)*u
   const x=cos(f),k=abs(x),q=sin(f),h=onda(u)**(inv||cor?.61:.68)
@@ -173,6 +176,7 @@ function lamina(b,M,p,a,ang,L,W,edad){
   if(!cor&&q>.97)c=mix(c,0xa4c776,yy?.14:.24)
   M.punto(at(p,dir,dist-notch*(1-cos(ang))-fold*sin(e),z,W*w*x,y,up+notch*sin(ang)+fold*cos(e)),c,.94+.13*q+.11*sin(PI*u))
  })
+ M.foliar(inicioHoja,a)
 }
 function zamioculca(b){
  const {m,parte,r,t}=b,G=.29+.71*S(t,1.33,5.78),R=.047*G
@@ -187,8 +191,10 @@ function zamioculca(b){
   for(let j=0;j<7;j++)for(let s of [-1,1]){
    const q=P(.31+.107*j+s*.019),A=a+s*(1.48-.125*j),l=g*(.081+.027*r(10*i+j))*(1-.19*(j/6)**3)
    const tip=at(q,D(A),l*.075,y,l*.066)
+   const desde=M.pos.length/3
    M.tallo([q,tip],l*.028,0x698342,l*.019,5)
    lamina(b,M,tip,A,.51+.135*j+.51*(1-g),l,l*.249,g)
+   M.foliar(desde,'h'+i+'.'+j+'.'+s)
   }
  }
  const u=S(t,4.87,6.26)
@@ -200,6 +206,7 @@ function zamioculca(b){
 }
 function perla(b,M,p,a,L){
  const red=b.n===50,d=D(a),z=D(a+PI/2),N=[10,7,5][M.lod],K=[10,8,6][M.lod]
+ const inicioHoja=M.pos.length/3
  M.banda(N,K,(u,f)=>{
   const W=red?L*.427*onda(u)**.55:L*.164*onda(u)**.65*(1.14-.49*u)
   const q=sin(f),x=cos(f),angle=red?-.35:1.09-1.82*u
@@ -209,6 +216,7 @@ function perla(b,M,p,a,L){
   const c=mix(tono,0x335333,S(x,.88,.98))
   M.punto(at(p,d,h-W*q*sin(angle),y,alt+W*q*cos(angle),z,W*x),c,.86+.14*q)
  })
+ M.foliar(inicioHoja,a)
 }
 function umbel(b,M,p,w,h){
  const {n,t}=b,sec=S(t,6.97,7.96)
@@ -279,12 +287,14 @@ function cadenas(b){
    for(let k=0;k<(cur?1:2);k++){
     const A=a+(cur?oro*i:(k===0?1:-1)*(1.37+.24*sin(i*2)))+.18*sin(i*4)
     const l=L*edad*(.83+.25*r(j*N+i))*(1-.22*u**4)
+    const desde=M.pos.length/3
     if(cur)perla(b,M,o,A,l)
     else{
      const p=at(o,D(A),l*.137,y,l*(hoya?.074:-.04))
      M.tallo([o,p],l*.033,0x718046,l*.022,6)
      lamina(b,M,p,A,hoya?.72+.16*sin(i+j):-.66,l,l*(jade?.54:hoya?.271:.55),edad)
     }
+    M.foliar(desde,'h'+j+'.'+i+'.'+k)
    }
    if((cur?j%2===0&&i===4:hoya?j<2&&i===3:i===4||i===6)&&t>4.56){
     const h=S(t,4.56+.14*j,6.04+.1*j),R=h*edad*(hoya?.038:cur?.014:.022)

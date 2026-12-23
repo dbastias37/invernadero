@@ -121,6 +121,7 @@ export function modelar(b){
  const H0=altura*.001*mad+2.15*brote,R0=(radio*.001*mad+brote)*(1-.14*estres)
  const S=esp*.001*mad*(V&&k===0?.59:V&&k===7?1.78:V&&k===15?1.24:1)
  for(let idx=0;idx<=ram;idx++){
+  const broteLateral=m.pos.length/3
   const secundario=idx>0,A=idx*tau/ram||0
   const u=secundario?curva(t,3.1+.84*r(301+idx),5.84+.49*r(25+idx)):1
   if(u<.001)continue
@@ -183,6 +184,7 @@ export function modelar(b){
     const tang=normal.clone().cross(lado)
     const f=juvenil*min(1,rel(q)*1.43)*(k===8?.64:1)
     let o=punto(q,a)
+    const inicioHoja=m.pos.length/3
     const tam=f*min(R*.91*PI/N,H*.5/rows)
     if(mam||k===11||k===8){
      const centro=offset(o,normal,tam*.14,y,k===8?-tam*.36:0)
@@ -212,8 +214,10 @@ export function modelar(b){
      const largo=S*f*1.47
      pua(m,o,offset(v(),normal,largo*.76,y,-largo*.78),lado,largo*.115,P,normal.clone().multiplyScalar(largo*.96))
     }
+    m.foliar(inicioHoja,'a'+idx+'.'+i+'.'+j,'Espinas')
    }
   }
+  if(secundario)m.foliar(broteLateral,'b'+idx,'Brote')
   if(t>4.72&&!secundario){
    const lat=k===3||k===4||k===11||alto
    for(let j=0;j<flores;j++){

@@ -4,8 +4,7 @@ import {grupo,caja,cil,bola,arco,aro,torno,soldar} from '../estudio/taller.js'
 import {Malla,v,polar,y,offset,tinta} from '../estudio/malla.js'
 import {macetas,cuerdas,centros,diametros} from './catalogo.js'
 import {follaje} from './follaje.js'
-import {mano20} from '../qx/manos.js'
-import {anillas} from '../agarres.js'
+export {tijeras} from '../poda/tijeras.js'
 const {PI,sin,cos}=Math,tau=2*PI
 const acabados=[0xc19047,0xa8b6b5,0xbb704b,0x875531,0xddad75,0x394241]
 const mapas=new Map()
@@ -157,21 +156,4 @@ export function bolsa(g,q){
  anillo(g,q,0,-.136,-.036,true)
  for(const d of [-1,1])bola(g,0x285b45,.012*d,-.163,.002,.013,.025,.002).rotation.z=-d*.61
  soldar(g)
-}
-export function tijeras(){
- const g=new T.Group(),mano=mano20({largo:.34}),theta=.21
- mano.update(anillas(theta));g.add(mano.root)
- const util=grupo(g)
- for(const d of [-1,1]){
-  const a=grupo(util,0,0,d*.0022)
-  a.rotation.z=d*theta
-  caja(a,0xc8dad9,-.032,0,0,.107,.011,.004,.002)
-  arco(a,0x207061,[[.006,0,0],[.028,.013*d,0],[.052,.025*d,0]],.006)
-  const ojo=aro(a,0x247964,.091,.024*d,0,.021,.0045)
-  ojo.rotation.x=0;ojo.scale.x=d>0?1.16:2.62
- }
- cil(util,0xe3b463,0,0,0,.008,.014).rotation.x=PI/2
- soldar(util)
- g.position.set(.129,-.13,-.49);g.rotation.set(-.32,-.78,-.22)
- return g
 }

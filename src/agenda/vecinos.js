@@ -38,7 +38,8 @@ export function iniciarLlamado(s,dia){
 export function pasoVecinal(p){
  const c=p.cuidados
  const paso=(accion,util,guia)=>({accion,util,guia})
- if(p.alta)return paso('devolver',null,'E en Rescate para devolver la planta a '+p.nombre+'.')
+ if(p.alta)return paso('devolver',null,'E en Rescate para devolver la planta a '+p.nombre+'.'+
+  (p.hojasCortadas?.length?'':' Antes puedes podar con las tijeras de Cuidados.'))
  if(!p.revisada)return paso('sonda','sonda','Toma la sonda y arrástrala hacia abajo sobre la planta.')
  if(p.sucio)return paso('lavar','pileta','Frota el rociador en la pileta azul de la derecha.')
  if(p.cuarentena){

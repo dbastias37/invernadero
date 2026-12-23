@@ -1,5 +1,6 @@
 // Índices de juego, sin equivalencia química. El suelo conserva sus reservas
 // al rotar cultivos, mientras que la planta conserva su historial sanitario.
+import {deterioro} from '../poda/estado.js'
 import {cuidarVecino} from '../agenda/vecinos.js'
 import {fresco,nuevo} from './ficha.js'
 import {especies,banda,limitar} from '../cultivo/especies.js'
@@ -27,6 +28,7 @@ function paciente(){
  p.cuidados={...nuevo(p),foco:'oidio',severidad:60}
  return p
 }
+export const prepararRescate=s=>iniciar(s).rescate
 export const rescate=s=>s.cuidados?s.cuidados.rescate:paciente()
 
 function infectar(p,k,latente=0){
@@ -175,7 +177,12 @@ export function avanzarCuidados(s,mundo,seg,horaInicio,ausente=false){
    const ml=Math.ceil((objetivo-p.agua)*reserva(p.lugar)/100)
    if(ml>0){c.anterior=p.agua;p.agua=objetivo;t.ml+=ml;c.goteo=s.segundos}
   }
+  const antes=c.estres
   evaluar(p,e,seg,ausente)
+  // Conservar el tejido necrosado tras corregir el ambiente. El daño leve
+  // sigue siendo reversible y no afecta a brotes sin hojas verdaderas.
+  if(p.edad>=2&&!ausente&&(antes<36&&c.estres>=36||antes<65&&c.estres>=65))
+   p.danoFoliar=Math.max(p.danoFoliar||0,deterioro(p))
  }
  if(!ausente){
   t.tic+=seg

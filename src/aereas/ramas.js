@@ -104,5 +104,14 @@ export function cortar(p,ramas,id,k){
  p.podas??={}
  p.podas[id]={n:k,t:edadGuias(p)}
  for(const q of ramas)if(q.padre===id&&q.nudo>k)delete p.podas[q.id]
+ // El tejido que vuelva a nacer por debajo de la sección es nuevo.
+ const porId=new Map(ramas.map(q=>[q.id,q]))
+ function retirado(clave){
+  const partes=/^g(\d+)\.(\d+)\.\d+$/.exec(clave)
+  const rama=partes&&porId.get(+partes[1])
+  return rama&&afectado(rama,+partes[2],id,k)
+ }
+ if(p.hojasCortadas)p.hojasCortadas=p.hojasCortadas.filter(h=>!retirado(h))
+ if(p.hojasAfectadas)for(const h of Object.keys(p.hojasAfectadas))if(retirado(h))delete p.hojasAfectadas[h]
  return true
 }

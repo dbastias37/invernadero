@@ -25,7 +25,7 @@ function preparar(geo){
   const inicio=i
   while(i<cerca.length&&cerca[i]<fin)i+=3
   if(simplificar){
-   simplificar(lejos,b,fin)
+   simplificar(lejos,b,fin,bandas.retirados)
    continue
   }
   const columnas=cerrar?m:m-1

@@ -52,6 +52,7 @@ function hoja(b,o,a,g,h,C,i){
 function follaje(b,p,a,g,h,i){
  const {k,m,r,variante,t,e:{perfil:P}}=b
  if(g<.002)return
+ const inicioHoja=m.pos.length/3
  const brote=k===64||k===71?0xb66a39:0xb2ca61
  const C=mix(mix(P[7],k===66?0x49787b:0x839037,variante*.23+.16*r(i)),brote,.57*max(0,1-g))
  const d=polar(a)
@@ -77,6 +78,7 @@ function follaje(b,p,a,g,h,i){
    }
   }
  }else hoja(b,p,a,g,h,C,i)
+ m.foliar(inicioHoja,'h'+i+'.'+Math.round(a*1e5))
 }
 // Corola de pétalos superpuestos. El borde se repliega hacia dentro al envejecer.
 function corola(M,o,a,r,n,col,abre,edad=0,grande=false){
@@ -267,6 +269,7 @@ function palma(b){
   if(u<.001)continue
   const L=(.164+.001*P[1]*g)*u*(1-.31*z*z)*(.87+.19*r(j))
   const o=v(0,H-R*.47*(1-z),0)
+  const inicioHoja=m.pos.length/3
   const A=rama(m,16,x=>{
    const a=.62+.9*z+.63*(1-g)-x*(.92-.6*z+.19*estres)
    return add(o,V,L*x*cos(a),y,L*x*sin(a))
@@ -283,6 +286,7 @@ function palma(b){
     m.punto(add(p,U,size*x,V,w,Z,-sg*w*.47,y,lift+abs(w)*.43),c,.78+.16*x+.04*q)
    },false)
   }
+  m.foliar(inicioHoja,'f'+j)
  }
  for(let j=0;j<4;j++)racimo(b,v(0,H*.98,0),1.2+j*PI/2,j)
 }
@@ -306,11 +310,13 @@ function roseta(b){
    return add(q,d,L*x*cos(A),Z,z*w,y,L*x*sin(A)+w*(pu?.44*abs(z):.19*z*z))
   }
   const N=m.lod?10:22,M=m.lod?1:2
+  const inicioHoja=m.pos.length/3
   m.banda(N,M*2+1,(x,_,j)=>m.punto(shape(x,j/M-1),C,.72+x*.18+.054*j),false)
   if(pu&&m.lod<2)for(let j=2;j<N-1;j+=2)for(let side of [-1,1]){
    const p=shape(j/N,side)
    m.tallo([p,add(p,Z,side*W*.24,y,W*.125),add(p,Z,side*W*.27,d,-.34*W,y,W*.2)],W*.082,0xa18347,.00001,3)
   }
+  m.foliar(inicioHoja,'h'+i)
  }
  const f=s(t,3.55,5.72)
  if(f<.001)return

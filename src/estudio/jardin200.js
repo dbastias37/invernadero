@@ -39,19 +39,21 @@ function hoja(b,id,p,a,L,W,ang,C,comp=false){
  }
 }
 
-function peciolo(b,id,p,a,L,W,E,C){
+function peciolo(b,id,p,a,L,W,E,C,clave){
  if(L<.00016)return
  const {m}=b,D=d(a),compound=[32,33,35].includes(id)
  const n=id===35?4:id===33?3:2
  const k=compound?.68:id===26?.34:id===38?.23:.15
  const axis=tira(compound?2*n+1:3,u=>add(p,D,k*u*L*cos(E),y,L*k*u*(sin(E)+.11*(1-u))))
  const w=L*(id===38?.021:compound?.011:.016)
+ const inicioHoja=m.pos.length/3
  m.tallo(axis,w,mix(C,0xaac96d,.27),w*.49,5)
  if(compound)for(let j=0;j<n;j++)for(let side of [-1,1]){
   const q=axis[2*j+2],ang=a+side*(1.32-j*.072)
   hoja(b,id,q,ang,L*(.24+.052*j/n),W*(.84+.14*j/n),E*.61,C,true)
  }
  hoja(b,id,axis.at(-1),a,L*(1-k),W,E,C,compound)
+ m.foliar(inicioHoja,clave)
 }
 
 const oroFloral=0xf2bb35
@@ -239,7 +241,7 @@ export function modelar(b){
   const q=eje[h],a=par?h*PI/2:h*oro
   m.huevo(q,ra,ra*.8,ra,0x79944a,8)
   for(let z=0;z<(par?2:1);z++){
-   peciolo(b,id,q,a+z*PI,.00067*L,.00069*W,.32+.12*h,verde)
+   peciolo(b,id,q,a+z*PI,.00067*L,.00069*W,.32+.12*h,verde,'b'+h+'.'+z)
   }
  }
  const nudos=[]
@@ -258,7 +260,7 @@ export function modelar(b){
    m.huevo(q,ra*.59*u,ra*.71*u,ra*.59*u,0x678540,7)
    if(id!==29)for(let f=0;f<(par?2:1);f++){
     const dir=(par?PI/2:oro)*j+f*PI
-    peciolo(b,id,q,dir,L*u*.001,W*u*.001,.28+j/K*.34,verde)
+    peciolo(b,id,q,dir,L*u*.001,W*u*.001,.28+j/K*.34,verde,'t'+j+'.'+f)
    }
    if([27,32].includes(id)){
     const sp=add(q,d(a+.99),.006*u,y,-.003*u)
@@ -277,7 +279,7 @@ export function modelar(b){
   if(!u)continue
   const l=L*u*.001,w=W*u*.001
   const c=mix(verde,0xc6d456,.14*r(i)+.21*(1-u))
-  if(id===29)peciolo(b,id,B,az,l,w,.32+.38*r(41+i),c)
+  if(id===29)peciolo(b,id,B,az,l,w,.32+.38*r(41+i),c,'r'+i)
   if(i>=N)continue
   const span=A*u*.001*(.69+.31*r(i+49))
   const altura=id===29?H*.00084*u:htotal*u*(1-k/K)*(.43+.56*r(i+19))
@@ -299,7 +301,7 @@ export function modelar(b){
     const ang=az+(j%4===0?.53:1.42)*(j===4?-1:1)
     m.huevo(node,thick*.81,thick*.73,thick*.81,tone,6)
     for(let f=0;f<num;f++){
-     peciolo(b,id,node,ang+f*tau/num,l*.78*q,w*.81*q,.26+.17*r(i+j),c)
+     peciolo(b,id,node,ang+f*tau/num,l*.78*q,w*.81*q,.26+.17*r(i+j),c,'h'+i+'.'+j+'.'+f)
     }
    }
   }

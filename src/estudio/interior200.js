@@ -81,15 +81,18 @@ function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0){
   const u=j/(espac+1.5),h=rota?.218:.85
   m.tallo(tira(5,k=>pos(u+min(.155,.72*(1-u))*h*k,k*s*h)),R*(n===85?.79:.42),nerv,R*.06,4)
  }
+ if(!sp)m.foliar(base,a)
 }
 function nueva(b,m,p,a,L,W,E,B,pet,gr,ap=.7){
  const {n}=b, R=min(.007,max(.00002,W*.058)),sed=b.estres
+ const inicioHoja=m.pos.length/3
  const C=[92,95,94].includes(n)?0x934465:0x679347
  const pc=eje(m,k=>at(p,D(a),pet*k*(cos(ap)-.07*sin(PI*k)),y,pet*(k*sin(ap)+.061*sin(k*PI)-sed*.21*k*k)),6,R,C,.74)
  const tip=pc(1)
  if(m===b.parte)b.ancla=pc(.39)
  if(n===84||n===85)m.huevo(tip,R*1.32,R*1.65,R*1.32,0x7b874e,7)
  hoja(b,m,tip,a,L,W,E,B,gr)
+ m.foliar(inicioHoja,a)
 }
 function roseta(b){
  const {n,t,r,m,parte,variante:V}=b
@@ -134,7 +137,9 @@ function roseta(b){
     const tip=P(1),M=j?m:parte
     if(!j)b.ancla=tip
     M.huevo(tip,.006*u,.005*u,.006*u,0x81a446)
+    const desde=M.pos.length/3
     for(let h=0;h<10;h++)hoja(b,M,tip,h*oro,u*(.062+.046*r(h)),.0042*u,.64+.115*h,-1.23)
+    M.foliar(desde,'r'+j)
    }
   }
  }else if(n===93||n===92){
@@ -169,7 +174,9 @@ function tronco(b){
     const h=j===0&&k<4?u:u*S(t,1.12+k*.16+j*.24,2.03+k*.2+j*.23)
     if(!h)continue
     const X=j===0&&k===4?parte:m,l=L*h*(.73+.36*r(11*j+k))
+    const desde=X.pos.length/3
     nueva(b,X,rama(dr?.76+k*.24/(M-1):.09+k*.91/(M-1)),dr?k*oro+a:a+(k%2?1:-1)*(1.28-k*.07),l,W*l,dr?.49+.096*k:.35-.064*k,dr?-2.51+.13*k:-.84,h*P,min(1,.3+h))
+    X.foliar(desde,'t'+j+'.'+k)
    }
   }
   return
@@ -193,8 +200,14 @@ function tronco(b){
     hoja(b,A,pt(1),az,w,w*W,.31+.21*k,-.92,u)
    }
   }else{
+   const desde=A.pos.length/3
    nueva(b,A,q,a,l,l*W,(aro?.42:.24)+.65*k,(n===86?-.29:-1.06)+.38*k,P*u,aro&&i<3?.5:u,.46+k*.35)
-   if(n===94)nueva(b,m,q,a+PI,l,l*W,.24+.65*k,-1.06+.38*k,P*u,u,.46+k*.35)
+   A.foliar(desde,'h'+i)
+   if(n===94){
+    const opuesta=m.pos.length/3
+    nueva(b,m,q,a+PI,l,l*W,.24+.65*k,-1.06+.38*k,P*u,u,.46+k*.35)
+    m.foliar(opuesta,'o'+i)
+   }
    if(aro&&i%2===1){
     const u0=S(t,1.75+k*4.4,3.25+k*4.55)
     if(u0)eje(m,x=>at(q,D(a+1.43),u0*(.029*sin(x*PI)+.139*x),y,-u0*q.y*x, D(a),.026*u0*x*sin(x*6)),11,.0037*u0,0x906843,.58)
@@ -252,6 +265,7 @@ function palmas(b){
    if(!u)continue
    const X=!i&&j===3?parte:m,az=a+j*oro,R=(are?.572:.365)*u*(.85+.25*r(i*100+j))
    const O=st(.64+.36*j/(J-1))
+   const inicioHoja=X.pos.length/3
    const fr=eje(X,k=>at(O,D(az),R*k*(1-.068*j),y,R*((.69+.093*j)*k-(.91-.063*j)*k*k)),18,.005*u,c,.14,6)
    if(X===parte)b.ancla=fr(.12)
    const pares=are?13:9
@@ -259,6 +273,7 @@ function palmas(b){
     let f=.22+.77*(k+(s===1?.23:0))/pares,l=R*(are?.41:.343)*(.44+.56*sin(f*PI))*(V&&!are?1.21:1)
     hoja(b,X,fr(f),az+s*(1.35-.43*f),l,l*(are?.071:.115),.57-.46*f,-.74,u)
    }
+   X.foliar(inicioHoja,'f'+i+'.'+j)
   }
  }
 }

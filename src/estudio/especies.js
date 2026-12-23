@@ -26,6 +26,7 @@ function raquis(b,id,p,a,u,tipo,longitud,ang,n){
  if(u<=.0001)return
  let {m}=b,dir=polar(a),l=longitud*u
  const pos=eje(12,k=>offset(p,dir,l*k*cos(ang),y,l*(k*sin(ang)+.18*sin(k*PI))))
+ const inicioHoja=m.pos.length/3
  const tag=tipo==='tagete',papa=tipo==='papa',color=tag?0x377035:papa?0x497c34:0x4a852c
  m.tallo(pos.path,l*(tag?.013:.019),0x799841,l*.005,5)
  for(let j=0;j<n;j++)for(let s of [-1,1]){
@@ -34,6 +35,7 @@ function raquis(b,id,p,a,u,tipo,longitud,ang,n){
   hoja(b,id+'.'+j+(s>0?'d':'i'),pos(v),a+s*(1.26-.45*v),largo,largo*(tag?.14:papa?.34:.29),ang*.4-.1,color,tipo,curva(u,v*.47,.84))
  }
  hoja(b,id,pos(.89),a,l*(tag?.48:.63),l*(tag?.073:papa?.204:.181),ang-.27,color,tipo,curva(u,.29,1))
+ m.foliar(inicioHoja,id)
 }
 
 function tagete(b){

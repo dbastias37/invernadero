@@ -21,6 +21,7 @@ export function embrion(m,base,centro,radio){
 }
 export function lamina(b,m,p,a,L,W,E,B,c,tipo,vein){
  if(L<.0001)return
+ const inicioHoja=m.pos.length/3
  const d=polar(a),side=polar(a+PI/2),mini=['petalo','caliz','cot','fino'].includes(tipo)
  const compuesta=b.recorrido&&m.lod===1&&(tipo==='cilantro'||tipo==='foliolo')
  const V=vein||tinta(c,0xd1e58d,.5),N=compuesta||mini?7:[26,16,9][m.lod],K=compuesta||mini?2:[5,3,2][m.lod]
@@ -56,6 +57,7 @@ export function lamina(b,m,p,a,L,W,E,B,c,tipo,vein){
    m.tallo(ramal,grosor*.34,V,min(.000024,grosor*.1),4)
   }
  }
+ if(!['petalo','caliz','cot'].includes(tipo))m.foliar(inicioHoja,a)
 }
 export function semilla20(b,o,ap){
  const {m,e,j,r,variante}=b,[h,w,d]=e.mm.map(x=>x*.0005*(b.cubierta??1))

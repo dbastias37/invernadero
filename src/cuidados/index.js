@@ -62,6 +62,7 @@ export function crearCuidados(ctx){
  function tomar(k){
   if(!modelos.has(k))modelos.set(k,enMano(k))
   mano=modelos.get(k)
+  if(k==='rescate')mano.actualizarRescate(rescate(s()))
   if(ctx.equipar(marca+k,mano))ctx.sonido('elegir')
  }
  function interactuar(id,texto,direccion,orden,largo=46){
@@ -206,7 +207,7 @@ export function crearCuidados(ctx){
  function sincronizar(){
   const v=s(),t=v.cuidados,p=paciente(),r=p||rescate(v)
   puesto.planta.visible=!!r&&(!!p||actual()!=='rescate')
-  if(r)puesto.sintomas(p&&!p.tratada&&!p.corregida&&!p.alta?p.caso:r.cuidados.foco,r.clave,r.semillaVisual)
+  if(r)puesto.sintomas(p&&!p.tratada&&!p.corregida&&!p.alta?p.caso:r.cuidados.foco,r.clave,r.semillaVisual,r)
   puesto.barrera.visible=!!r?.cuidados.barrera
   if(p){
    const {completados,total,nombre}=estadoLlamado(v),{util}=pasoVecinal(p)
@@ -291,6 +292,7 @@ export function crearCuidados(ctx){
  function objetivo(){
   if(!activo)return
   const h=actual()
+  if(ctx.util==='tijeras')return 'Apunta a una planta y pulsa E para podar. Q para guardar las tijeras.'
   if(h==='carro')return 'Rueda para girar · E o Q para estacionar.'
   if(h==='traslado')return ctx.datos.cuidados.observacion?'Regresa a su celda de origen.':'Bandeja de observación en el centro del carro.'
   if(h==='rescate')return 'Busca una maceta con tierra aplanada. Arrastra hacia abajo para plantar.'

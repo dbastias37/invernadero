@@ -5,8 +5,9 @@ import {ramifica,edadGuias} from '../aereas/ramas.js'
 import * as T from 'three'
 import {detalleCultivo,ejemplaresFoto} from './detalle.js'
 import {transicion} from './transicion.js'
-import {planta} from '../estudio/botanica.js'
-import {crearRaiz} from '../estudio/herbario.js'
+import {tejido} from './tejido.js'
+import {firmaPoda} from '../poda/estado.js'
+export {tejido}
 import {limpiar,limitesVisibles} from '../estudio/malla.js'
 import {cargar} from '../estudio/marbetes.js'
 import {artePlano,papelRaiz} from '../estudio/papelRaiz.js'
@@ -40,15 +41,6 @@ export function ubicaciones(objetos){
  }
  return {espacios,libres,nombre}
 }
-export function tejido(e,f,enMundo=false){
- if(e.inicial){
-  const raiz=new T.Group()
-  const datos=planta(raiz,e,{...f,macetaReal:enMundo,cultivar:f.variante,contexto:'estudio',corte:!enMundo})
-  if(enMundo&&e.clave==='F030')raiz.userData.organos=datos.organos
-  return raiz
- }
- return crearRaiz(e,{modo:'ciclo',...f,corte:false,macetaReal:enMundo}).raiz
-}
 // Quitar únicamente el tejido que quedaría visible por debajo del recipiente.
 // Las hojas colgantes conservan su caída al exterior.
 function recortar(g,r,escala){
@@ -80,7 +72,7 @@ export function huerto(lugares){
   const cortes=p.recogida?.unidades.filter(u=>u.extraida&&u.organo).map(u=>u.organo)||[]
   const q=p.acompanante
   const cae=ramifica(p)
-  const identidad=[cae?JSON.stringify([p.podas,x.altura]):'',p.id,q?.id,q?.clave,q?.variante,cortes.join(','),p.clave,p.variante,estres,p.plaga,p.cuidados?.foco,p.tratada,x.o.parent?.id,x.o.level].join('/')
+  const identidad=[firmaPoda(p),firmaPoda(q),cae?JSON.stringify([p.podas,x.altura]):'',p.id,q?.id,q?.clave,q?.variante,cortes.join(','),p.clave,p.variante,estres,p.plaga,p.cuidados?.foco,p.tratada,x.o.parent?.id,x.o.level].join('/')
   const firma=[identidad,cae?Math.floor(edadGuias(p)*25):Math.floor(pose*25),q&&Math.floor(q.edad*25)].join('/')
   const previa=vistos.get(k)
   if(previa?.identidad===identidad){
@@ -99,7 +91,7 @@ export function huerto(lugares){
   g.add(base)
   const lod=1
   const sintomas=p.plaga&&!p.tratada?[{tipo:p.cuidados?.foco||problema(p),severidad01:(p.cuidados?.severidad??20)/100,organo:'brote'}]:[]
-  const raiz=cae?follaje(p,x.radio,x.altura,x.pared,false,!!estres).g:tejido(e,{pose,organos:cortes.map(id=>({id,cosechado:true})),variante:p.variante,semillaVisual:p.semillaVisual,estres,lod,sintomas,recorrido:true},true)
+  const raiz=cae?follaje(p,x.radio,x.altura,x.pared,false,!!estres).g:tejido(e,{ejemplar:p,pose,organos:cortes.map(id=>({id,cosechado:true})),variante:p.variante,semillaVisual:p.semillaVisual,estres,lod,sintomas,recorrido:true},true)
   const limites=limitesVisibles(raiz),size=limites.getSize(new T.Vector3())
   const alto=Math.max(.063,(o.parent?.shelves[o.level]?.clear||1.25)-y-.022)
   const escala=Math.min(1,alto/Math.max(e.clave==='O101'?.46:.001,limites.max.y),r*(q?1.03:celda(k)?2.05:3.65)/Math.max(.001,size.x,size.z))
@@ -119,7 +111,7 @@ export function huerto(lugares){
   if(q){
    raiz.position.x=-r*.49
    const ficha=porClave.get(q.clave)
-   const segunda=tejido(ficha,{pose:q.edad,variante:q.variante,semillaVisual:q.semillaVisual,
+   const segunda=tejido(ficha,{ejemplar:q,pose:q.edad,variante:q.variante,semillaVisual:q.semillaVisual,
     estres,lod:1,sintomas,recorrido:true},true)
    const caja=limitesVisibles(segunda),tam=caja.getSize(new T.Vector3())
    const factor=Math.min(1,alto/Math.max(.001,caja.max.y),r*1.03/Math.max(.001,tam.x,tam.z))
@@ -238,14 +230,15 @@ export function vitrina(canvas){
  async function mostrar(e,variante,modo,p){
   const ticket=++seq
   const pose=p?p.edad:e.clave==='O101'?6.55:7
-  const key=[e.clave,variante,modo,p?.id,pose,p?.agua<e.humedad[0],p?.plaga].join('-')
+  const key=[e.clave,variante,modo,p?.id,firmaPoda(p),pose,p?.agua<e.humedad[0],p?.plaga].join('-')
   if(key===ultimo)return
   if(modo==='sobre'&&!e.inicial)await cargar(e,variante)
   if(ticket!==seq)return
   quitar()
-  const f={modo,pose,variante,serie:variante?1:0,lod:0,semillaVisual:p?.semillaVisual||7481,estres:p&&p.agua<e.humedad[0]?.63:0}
+  const f={ejemplar:p,modo,pose,variante,serie:variante?1:0,lod:0,semillaVisual:p?.semillaVisual||7481,estres:p&&p.agua<e.humedad[0]?.63:0}
   let raiz
   if(modo==='sobre'&&e.inicial){raiz=new T.Group();sobre(raiz,papel(e,variante),{abertura:0})}
+  else if(modo!=='sobre'&&ramifica(p))raiz=follaje(p,.1,1.65,false,true,!!f.estres).g
   else raiz=tejido(e,f)
   ajustar();anterior=raiz;ultimo=key
   v.montar(raiz,modo==='sobre'?.3:.27,modo==='sobre'?.101:e.roca?.54:.28,true,1.02)

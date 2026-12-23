@@ -36,6 +36,7 @@ export function hojasSedum(m,a,b,inicio,id,color,escala,detalle,cantidad=10){
   const fin=m.punto(offset(origen,dir,l,alto,l*.08),tinta(tono,0xdbdfad,.23))
   for(let i=0;i<caras;i++)m.ind.push(ultimo+i,fin,ultimo+(i+1)%caras)
   m.bandas.push(ini,fin-ini+1)
+  m.foliar(ini,cantidad===1?'s'+id+'.'+k:'g'+id+'.'+(1+Math.floor(k/cantidad))+'.'+j)
  }
  if(!detalle&&cantidad>1&&m.rejillas){
   m.rejillas.push({b:primero,fin:m.pos.length/3,simplificar:anilloLejano})
@@ -44,8 +45,9 @@ export function hojasSedum(m,a,b,inicio,id,color,escala,detalle,cantidad=10){
 
 // Los dos polos y un anillo bastan a distancia. Cada hoja sigue unida al
 // mismo tramo, incluidos los brotes que todavía están creciendo.
-function anilloLejano(indices,inicio,fin){
+function anilloLejano(indices,inicio,fin,retirados){
  for(let i=inicio;i<fin;i+=10){
+  if(retirados?.[i])continue
   const fila=i+5,punta=i+9
   for(let j=0;j<4;j++){
    const a=fila+j,b=fila+(j+1)%4

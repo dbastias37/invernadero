@@ -1,9 +1,10 @@
 import * as T from 'three'
+import {impedimento} from '../poda/estado.js'
 import {crearPoda} from './poda.js'
 import {borde,radioTierra} from './interior.js'
 import {decodificar,macetas,lugar,hueco} from './catalogo.js'
 import {posicionValida,altura} from './motor.js'
-import {ramifica,estructura} from './ramas.js'
+import {ramifica} from './ramas.js'
 import {conjunto,tijeras} from './modelos.js'
 import {prepararEntrega} from './entrega.js'
 import {limpiar,v} from '../estudio/malla.js'
@@ -13,7 +14,7 @@ import {aro,cil,arco,grupo} from '../estudio/taller.js'
 const empacada='bolsa-aerea'
 export function crearAereas(ctx){
  const {scene,ctrl,objects,vivero,juego,sonido,avisar}=ctx
- const poda=crearPoda(ctx),tijera=tijeras(),activos=new Map(),raices=new T.Group()
+ const tijera=tijeras(),poda=crearPoda(ctx,tijera),activos=new Map(),raices=new T.Group()
  const s=()=>juego.leer().vivero,acuerdo=()=>juego.leer().mercado?.acuerdo?.lote||[]
  const leer=id=>s().aereas?.find(f=>f.id===id)
  const espacios=vivero.lugares.espacios
@@ -159,19 +160,29 @@ export function crearAereas(ctx){
   if(enMano&&ctx.util===empacada)return accion(['mostrador','caja'].includes(k)?'E · Dejar la planta y la bolsa sobre el mostrador':'Lleva la planta y la bolsa al mostrador · Q Devolver',()=>{
    if(['mostrador','caja'].includes(k))depositar()
   },135)
+  if(ctx.util==='tijeras'&&!ctrl.moving&&!ctx.enModal){
+   const carro=ctx.cuidados.ejemplar()
+   const planta=carro||ctx.huerto.ejemplar(h)
+   if(!planta)return
+   const lugar=planta.lugar
+   if(!carro&&ctx.datos.cuidados?.observacion?.id===planta.id)return accion('La planta está en el carro de cuidados.')
+   if(acuerdo().some(a=>a.lugar===lugar))return accion('Planta reservada · Termina la venta')
+   const aviso=impedimento(planta)
+   if(aviso)return accion(aviso)
+   const nombre=porClave.get(planta.clave).nombre
+   if(ramifica(planta)){
+    const a=hueco(s(),lugar)
+    if(!a)return
+    const modelo=macetas[a.i],alto=altura(a.f,a.j),config=decodificar(a.f.sku)
+    return accion('E · Podar '+nombre,()=>poda.abrir(planta,modelo,config,alto))
+   }
+   return accion('E · Podar '+nombre+(carro?' · Carro de cuidados':''),()=>poda.abrir(planta))
+  }
   if(ctrl.moving||!h?.o?.aerea||h.hit.distance>2.86)return
   const a=hueco(s(),k)
   if(!a)return
   const {f,i}=a,q=decodificar(f.sku),m=macetas[q.i]
   const reservada=acuerdo().some(x=>x.lugar===k)
-  if(ctx.util==='tijeras'){
-   if(p?.muerta)return accion('La planta no está viva.')
-   if(reservada)return accion('Planta reservada · Termina la venta')
-   if(!ramifica(p))return accion('Las tijeras sirven para las guías colgantes.')
-   const alto=altura(f,a.j)
-   if(!estructura(p,m.r,alto,m.pared).some(r=>r.puntos.length>=5))return accion('Deja crecer algunos nudos más.')
-   return accion('E · Podar '+porClave.get(p.clave).nombre,()=>poda.abrir(p,macetas[i],q,alto))
-  }
   if(ctx.util)return
   if(reservada)return accion('E · Descolgar y guardar las cuerdas en la bolsa',()=>empacar(k,a,p))
   const mover=()=>empezar(f)
@@ -183,7 +194,7 @@ export function crearAereas(ctx){
   if(p){
    const estado=p.muerta?'Revisa la planta':p.plaga?'Revisa las hojas':p.agua<porClave.get(p.clave).humedad[0]?'Falta agua':Math.round(p.agua)+' %'
    const precio=p.precio?' · $'+p.precio.toLocaleString('es-CL')+' · T Cambiar':p.edad>=5?' · T Precio':''
-   return accion(porClave.get(p.clave).nombre+' · '+estado+precio+' · E Mover'+(ramifica(p)?' · Tijeras para podar':''),mover,54)
+   return accion(porClave.get(p.clave).nombre+' · '+estado+precio+' · E Mover · Tijeras para podar',mover,54)
   }
   return accion(m.nombre+' · E Mover · '+(s().medio?.suelos[k]?.llano?'Lista para plantar':'Llena con sustrato'),mover,40)
  }
@@ -196,8 +207,8 @@ export function crearAereas(ctx){
   if(!p)return 'Venta completada · Prueba otro soporte con la rueda en Aéreas.'
   if(acuerdo().some(a=>a.id===p.id))return entregas.has(p.lugar)?
    'Mira la caja y arrastra la boleta hacia arriba para cobrar.':'Con las manos libres, pulsa E en el potus para guardar las cuerdas en una bolsa.'
-  if(ctx.util==='tijeras')return p.podas?'Q para dejar las tijeras · Acércate a la clienta para ofrecer el potus.':'Apunta al potus y pulsa E · Selecciona un tramo con clic y confirma con E.'
-  if(!p.podas)return 'Elige Tijeras de poda en la categoría Aéreas de la rueda.'
+  if(ctx.util==='tijeras')return p.podas||p.hojasCortadas?.length?'Q para dejar las tijeras · Acércate a la clienta para ofrecer el potus.':'Apunta al potus y pulsa E · Selecciona un tramo con clic y confirma con E.'
+  if(!p.podas&&!p.hojasCortadas?.length)return 'Elige Tijeras de poda en la categoría Aéreas de la rueda.'
   return 'Acércate a la clienta y ofrece el potus con precio.'
  }
  return {iniciar,salir,poda,herramientas,foco,objetivo,depositada:k=>entregas.has(k),

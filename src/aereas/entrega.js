@@ -15,7 +15,7 @@ export function prepararEntrega({sku,i,p},mano=false){
  bolsa(paquete,config)
  vaso(mac,m)
  cil(mac,0x50342b,0,borde(m.h)-.005,0,radioTierra(m.r),.01,radioTierra(m.r)-.005)
- const planta=ramifica(p)?follaje(p,m.r,.52,false).g:tejido(porClave.get(p.clave),{pose:p.edad,variante:p.variante,semillaVisual:p.semillaVisual,lod:1,estres:0},true)
+ const planta=ramifica(p)?follaje(p,m.r,.52,false).g:tejido(porClave.get(p.clave),{ejemplar:p,pose:p.edad,variante:p.variante,semillaVisual:p.semillaVisual,lod:1,estres:0},true)
  if(!ramifica(p)){
   const size=new T.Box3().setFromObject(planta).getSize(new T.Vector3())
   planta.scale.setScalar(Math.min(1,m.r*2.5/Math.max(.001,size.x,size.z)))

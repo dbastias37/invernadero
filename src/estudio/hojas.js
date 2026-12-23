@@ -23,7 +23,7 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
  // En la tienda las láminas angostas no necesitan doce divisiones transversales.
  const estrecha=['petalo','bractea','tagete','lavanda'].includes(forma)
  const anchoMedio=f.macetaReal&&!m.laminas?(estrecha?2:4):6
- const Nfilas=[lechuga?29:sol?24:carnosa?16:forma==='girasol'?38:16,14,5][m.lod],mitad=[lechuga?9:['petalo','bractea','tagete'].includes(forma)?3:5,anchoMedio,2][m.lod], M=2*mitad
+ const Nfilas=[lechuga?70:sol?24:carnosa?16:forma==='girasol'?38:16,14,5][m.lod],mitad=[lechuga?9:['petalo','bractea','tagete'].includes(forma)?3:5,anchoMedio,2][m.lod], M=2*mitad
  const detalle=m.laminas&&!['bractea','petalo'].includes(forma)
  if(detalle&&m.lod<2)m.laminas.push({b:ini,n:Nfilas,m:M+2,doble:true,carnosa})
  const arco=(carnosa?.21:lechuga?.33:.13)+curvaExtra
@@ -35,11 +35,14 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
   if(carnosa)an*=.42+1.22*u
   if(forma==='girasol')an*=1.43-.95*u+.042*sin(24*PI*u)
   if(sol)an*=.87+.18*sin(7*PI*u)
-  let ondeo=sin((borde[forma]||2)*tau*u+k*1.6)
-  an*=1+ondeo*(lechuga?.088:sol||forma==='tagete'?.13:.018)
-  if(detalle&&!carnosa)an*=1+.022*k*k*sin((borde[forma]||3)*2*tau*u+k)
+  // Una ondulación necesita más de dos muestras en la vista de recorrido.
+  const frecuencia=lechuga?3.85+torsion*2:borde[forma]||2
+  const fase=lechuga?torsion*9+.69*sin(11*u+k):0
+  const ondeo=sin(frecuencia*tau*u+k*1.6+fase)
+  an*=1+ondeo*(lechuga?.047:sol||forma==='tagete'?.13:.018)
+  if(detalle&&!carnosa)an*=1+(lechuga?.013:.022)*k*k*sin((borde[forma]||3)*2*tau*u+k)
   let doblez=arco*sin(PI*u)*.52+.11*u*u+(carnosa?.18*u**6:0)
-  let altura=w*an*((.13+pulgon*.36+(1-g)*.5)*k*k+(lechuga?.17:.024)*ondeo*k*k)
+  let altura=w*an*((.13+pulgon*.36+(1-g)*.5)*k*k+(lechuga?.085:.024)*ondeo*k*k)
   if(detalle&&!carnosa)altura+=w*an*(.024*cos((u-.15*abs(k))*14*PI)*abs(k)+.035*Math.exp(-22*k*k))
   altura+=z*turgencia*an*(carnosa?.38+sqrtPos(1-k*k):1-.5*k*k)
   let t=torsion*u+giro,ancho=k*w*an
@@ -84,6 +87,7 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
  }
  m.organo(id,p,ini,{foco:punto(.56).toArray(),punta:punto(1).toArray(),longitud:l,torsion})
  for(let s of lista)marcar(b,id,s,punto,w,l)
+ if(/^h\d+$/.test(id))m.foliar(ini,id)
  if(f.aislarOrgano===id)b.rango=[ini,m.pos.length/3]
 }
 function sqrtPos(x){return Math.sqrt(max(0,x))}

@@ -139,6 +139,7 @@ function enredadera(b){
   const rad=(1-.43*h/altura)*w
   m.huevo(p,rad*1.24,rad*1.5,rad*1.24,C,8)
   const L=g*(i===0?.038:.075+.021*r(12+i))
+  const inicioHoja=m.pos.length/3
   const petalo=rama(m,u=>at(p,polar(a),L*u*.45,y,L*(.52*u-.215*u*u+.36*u*(1-g)-.22*sed*u)),6,g*.00129,C,.76)
   for(let s of [-1,1]){
    const q=petalo(.59),lat=polar(a+s*PI/2)
@@ -146,6 +147,7 @@ function enredadera(b){
    superficie(m,6,2,(u,k)=>m.punto(at(p,polar(a+s*.79),.014*g*u,y,g*.004*k*sin(PI*u),lat,g*(.006*u-.002*k*sin(PI*u))),0x73a046))
   }
   palma(b,petalo(1),a,L,g,mad,i===0)
+  m.foliar(inicioHoja,'h'+i)
   if(i>0){
    const aa=a+.92,D=polar(aa),E=polar(aa+1.57),l=(.056+.04*r(31+i))*g
    const volutas=u=>Math.max(0,(u-.38)/.62)*tau*(1.4+1.4*mad)
@@ -188,6 +190,7 @@ function helechos(b,abanico){
   const p=ejeB(.076+.85*r(100+i))
   const L=g*(abanico?.222:.326)*(i===0?.63:.75+.33*r(42+i))
   const A=1.37+.11*sin(a),F=-(.14+g*(.56+1.43*r(30+i)+(abanico?0:.33*V))+.69*sed)
+  const inicioHoja=M.pos.length/3
   const stem=rama(M,u=>at(p,D,L*(sin(A+F*u)-sin(A))/F,y,L*(cos(A)-cos(A+F*u))/F),[32,18,12][K],abanico?.00118:.0017,ca,.37,6)
   if(i===2)b.ancla=stem(.145)
   if(g<1){
@@ -234,6 +237,7 @@ function helechos(b,abanico){
     }
    }
   }
+  M.foliar(inicioHoja,'f'+i)
  }
 }
 
@@ -287,8 +291,10 @@ function orquidea(b,n){
    const h=e+f*u,amp=g*W*sin(PI*u)**(P?.38:.62)
    return at(o,polar(a),g*L*(sin(h)-sin(e))/f,y,g*L*(cos(e)-cos(h))/f+amp*(.25*abs(k)+.06*k*sin(9*u)),polar(a+PI/2),amp*k)
   }
+  const inicioHoja=m.pos.length/3
   superficie(m,[24,14,8][K],[7,4,2][K],(u,k)=>m.punto(loc(u,k),col,.82+.125*u+.069*abs(k)+.02*cos(k*19)))
   rama(m,u=>loc(u,0),[24,14,8][K],g*.00117,0x80a354,.09,6)
+  m.foliar(inicioHoja,a)
  }
  const base=rama(m,u=>v(.005*sin(2*u),(.014+.021*adulto)*u,.007*u),8,.008,0x7e9b47,.83)
  for(let i=0;i<7;i++){

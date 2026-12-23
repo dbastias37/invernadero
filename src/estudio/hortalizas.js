@@ -17,8 +17,10 @@ export function roseta(b){
   const ang=.23+s*.95+.23*r(i+100)+h*.1
   let l=L*[.34,.13,.27,.17,.14][j],q=offset(p,dir,l*cos(ang),y,l*sin(ang))
   const vein=j===3?0xf6debc:tinta(c,0xe3ed94,.62)
+  const inicioHoja=mat.pos.length/3
   mat.tallo([p,q],L*.024,vein,L*.012)
   lamina(b,mat,q,a,L-l,an*(j===2&&V?.66:1),ang-.16,head?-.31+2.01*h-.58*ap*h:-(.27+.23*r(i+23)),c,['espinaca','col','rucula','radicchio','escarola'][j],vein)
+  mat.foliar(inicioHoja,'h'+i)
   if(i===(head?5:0))b.ancla=q
  }
 }
@@ -65,8 +67,10 @@ export function albahaca(b){
    let k=(i+1)/n,A=i*PI/2+s*PI+a+.24,L=.094*gr*(1-.54*k*k)*(branch?.78:1)*(V?.81:1)
    const mat=!branch&&k>.775?parte:m
    const sitio=p(k),peciolo=offset(sitio,polar(A),L*.146,y,L*(.061+.063*k))
+   const desde=mat.pos.length/3
    mat.tallo([sitio,peciolo],.017*L,color,.011*L,5)
    lamina(b,mat,peciolo,A,L*.91,L*.34,.43+.55*k,-1.2,tinta(color,0xc3c853,r(i+branch)*.13),'basil')
+   mat.foliar(desde,'b'+branch+'.'+i+'.'+s)
   }
   if(t>7){
    const u=curva(t,7+branch*.029,7.62+branch*.043),q=k=>offset(p(1),y,.103*u*k),mat=branch?m:parte
@@ -120,11 +124,13 @@ export function allium(b){
    if(puerro)lamina(b,M,q(.81+.019*k),A,L,L*.073,ang,-1.48+1.24*k/n,c,'cinta')
    else{
     const w=L*.017,drop=bulbo?curva(t,6.51,7)*(.75-.47*k/n):.02
+    const inicioHoja=M.pos.length/3
     M.banda(17,10,(s,a)=>{
      const x=ang-.43*s*(1-k/n)-drop*curva(s,.08,.69)
      const C=offset(q(.94),sp,L*s*cos(x),y,L*s*sin(x))
      M.punto(offset(C,polar(A+PI/2),w*cos(a)*(1-s**5),sp,w*sin(a)*(1-s**5)),tinta(c,0xb8974b,drop*s))
     })
+    M.foliar(inicioHoja,'h'+u+'.'+k)
    }
   }
  }
