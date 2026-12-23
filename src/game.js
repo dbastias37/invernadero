@@ -317,7 +317,7 @@ function start(){
   if(pasoLibre()&&k==='KeyB')banco.abrir()
   if(pasoLibre()&&k==='KeyF')meson.abrir()
  }
- function guardarParaCambiarEdicion(){
+ function guardarParaCambiarEdicion(siguienteDemo){
   if(ocupado||personas.abierto||ctrl.moving||mundo.enModal||meson.abierto||banco.abierto){
    avisar('Termina la acción actual antes de cambiar de edición.');return false
   }
@@ -328,10 +328,17 @@ function start(){
    }
   }
   guardarPosicion();amiga.guardar()
+  if(juego.ensayo||(siguienteDemo&&juego.espacio&&estado.sede!=='hoja')){
+   mostrarPortada()
+   return modo==='inicio'
+  }
   return true
  }
+ function actualizarMenuEdicion(){
+  if(modo==='inicio'&&['inicio','campanas'].includes(menu.pagina))menu.abrir(menu.pagina)
+ }
  function teclado(e){
-  if(teclaEdicion(e,guardarParaCambiarEdicion,avisar))return
+  if(teclaEdicion(e,guardarParaCambiarEdicion,actualizarMenuEdicion,avisar))return
   despertar(e)
   const bloquear=()=>{e.preventDefault();e.stopImmediatePropagation()}
   if(ocupado){bloquear();return}

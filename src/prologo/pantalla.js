@@ -29,7 +29,7 @@ export function tienda(ctx,pc,acciones){
  const b=escritorio.pagina.getContext('2d')
  let seccion='Insumos',carro=[],zonas=[],encima='',variedades={},desde=0,busqueda='',buscando=false,lista=[],mensaje='',correo=false
  const p=()=>ctx.datos.prologo,c=()=>ctx.datos.compras
- const soportes=aereas.filter(p=>incluyeAerea(p.i))
+ const soportes=pared=>aereas.filter(p=>p.pared===pared&&incluyeAerea(p.i))
 
  let orden=0,filtro=0,ancla=null,comparando=false
  const ordenes=['Catálogo','Precio ↑','Precio ↓','A → Z']
@@ -326,7 +326,7 @@ export function tienda(ctx,pc,acciones){
   const p=aereas[q.i]
   caja(870,160,365,435,blanco,5)
   for(const [j,tipo] of ['Techo','Pared'].entries()){
-   const t=tipo+' · '+soportes.filter(p=>p.pared===!!j).length
+   const t=tipo+' · '+soportes(!!j).length
    const activa=!!j===muro
    boton('tipo'+j,t,882+j*173,171,166,40,()=>{muro=!!j;escoger(0)},activa?tinta:arena,activa?papel:tinta,19)
   }
@@ -349,7 +349,7 @@ export function tienda(ctx,pc,acciones){
   texto(q.u===2?'Recambio · Serie '+p.forma:'Cuerda '+(q.c+1)+'/50   ·   Argolla '+(q.a+1)+'/10',885,568,18,teja,'bold',329)
  }
  function cargar(e){
-  if(seccion==='Aéreas')return soportes.filter(p=>p.pared===muro).map(p=>producto(p.i,receta))
+  if(seccion==='Aéreas')return soportes(muro).map(p=>producto(p.i,receta))
   const base=fichas(),extra=ofertas(ctx,seccion==='Bodega')
   if(seccion==='Bodega'){
    const inventario=[...base,...extra].filter(q=>existencias(q,e)||q.razon?.includes('instalad'))

@@ -44,15 +44,16 @@ export function recibirPase(avisar){
  if(autorizada)avisar(demo?'Edición demo':'Edición completa')
 }
 
-export function teclaEdicion(e,guardar,avisar){
- if(!autorizada||e.code!=='F5'||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return false
+export function teclaEdicion(e,guardar,actualizar,avisar){
+ if(!autorizada||e.code!=='F9'||!e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)return false
  e.preventDefault();e.stopImmediatePropagation()
- if(e.repeat||!guardar())return true
+ const siguiente=!demo
+ if(e.repeat||!guardar(siguiente))return true
  try{
-  sessionStorage.setItem(preferencia,demo?'completa':'demo')
-  const marco=window.frameElement
-  if(marco?.hasAttribute('srcdoc'))marco.srcdoc=marco.srcdoc
-  else location.reload()
- }catch{avisar('No se pudo cambiar de edición en esta pestaña.')}
+  sessionStorage.setItem(preferencia,siguiente?'demo':'completa')
+ }catch{avisar('No se pudo cambiar de edición en esta pestaña.');return true}
+ demo=siguiente
+ actualizar()
+ avisar(demo?'Edición demo':'Edición completa')
  return true
 }
