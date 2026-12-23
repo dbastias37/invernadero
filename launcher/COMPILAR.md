@@ -1,6 +1,6 @@
 # Invernadero · Launcher 1.2
 
-Usa el archivo dist/index.html de [Invernadero](https://github.com/dbastias37/invernadero). Esta entrega incluye en el EXE el juego de la revisión e01a2a1f615d53fdb41d7ab3b33135ec878f3b99. Los archivos de arte e iconos necesarios para compilar están en esta carpeta.
+Usa el archivo dist/index.html de [Invernadero](https://github.com/dbastias37/invernadero). El EXE incluye una copia de la demo de la primera tienda para jugar sin conexión. Los archivos de arte e iconos necesarios para compilar están en esta carpeta.
 
 ## Compilación cruzada utilizada
 

@@ -162,6 +162,7 @@ figcaption {text-align:center; font:italic 19px/2.6 var(--serif); color:var(--sa
 .guia, dialog {background:var(--pino); color:var(--crema)}
 .guia {padding-block:clamp(70px,7vw,115px)}
 .guia em {color:var(--miel)}
+.alcance-demo {max-width:61ch; margin-top:1.25em; color:#f2f0dd}
 .plataformas {display:grid; grid-template-columns:1fr 1fr; margin-top:58px}
 .plataformas article {padding-right:13%; display:flex; flex-direction:column}
 .plataformas article + article {border-left:1px solid #fff9eb45; padding-inline:13% 0}

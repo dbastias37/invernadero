@@ -1,3 +1,4 @@
+import {incluyeEspecie} from '../demo/catalogo.js'
 import {compatible} from '../aereas/catalogo.js'
 import {catalogo,coste,codigo} from '../vivero/catalogo.js'
 import {fichaMercado,nivelMercado} from '../ventas/fichas.js'
@@ -17,14 +18,14 @@ const iniciales=productos.slice(0,2)
 export const listo=c=>iniciales.every(p=>c[p.id])&&!!(c.tierra||c.discos)
 export const disponible=(p,c)=>p.id==='tierra'||p.id==='discos'||p.extra&&!p.unico||!c[p.id]||!!p.clave
 export const filtrar=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-export function semillas(estado,busqueda='',v={}){
+export function semillas(estado,busqueda='',v={},inventario=false){
  const texto=filtrar(busqueda),nivel=nivelMercado(estado)
- return catalogo.filter(f=>filtrar([f.nombre,f.latin,f.clave,f.grupo,...f.formas].join(' ')).includes(texto))
+ return catalogo.filter(f=>(inventario||incluyeEspecie(f.clave))&&filtrar([f.nombre,f.latin,f.clave,f.grupo,...f.formas].join(' ')).includes(texto))
  .map(f=>{
   const variante=v[f.clave]||0,n=compatible(30,f.clave)?1:fichaMercado(f.clave)?.nivel||1
   return {id:codigo(f.clave,variante),nombre:f.nombre,clave:f.clave,precio:coste(f,variante),
    variante,formas:f.formas,detalle:f.formas[variante]+' · '+(f.sobre?f.unidades+' semillas':f.inicio),donde:f.zona||f.grupo,
-   nivel:n,bloqueada:n>nivel}
+   nivel:n,bloqueada:n>nivel||!incluyeEspecie(f.clave),razon:!incluyeEspecie(f.clave)?'Disponible en el juego completo.':''}
  }).sort((a,b)=>a.nivel-b.nivel)
 }
 export function presupuesto(c,seleccion){

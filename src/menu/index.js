@@ -1,3 +1,4 @@
+import {esDemo} from '../demo/edicion.js'
 import tabla from './tabla.webp'
 import estilo from './estilo.css'
 import {fuentes,patronNombre} from '../fachada/index.js'
@@ -59,10 +60,10 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
   const e=juego.leer()
   if(p==='inicio'){
    contenido(`<h1>Invernadero</h1>${filo}`+
-    nav(boton('campanas','Campañas'),boton('tutorial','Tutorial'),boton('libre','Recorrido libre'),boton('ajustes','Configuración'),boton('creditos','Créditos')))
+    nav(boton('campanas',esDemo()?'Jugar la demo':'Campañas'),boton('tutorial','Tutorial'),boton('libre','Recorrido libre'),boton('ajustes','Configuración'),boton('creditos','Créditos')))
   }else if(p==='campanas'){
    lista=juego.listar()
-   contenido(titulo('Campañas','Invernadero')+nav(...lista.map(tarjeta))+volver)
+   contenido(titulo('Campañas',esDemo()?'Demo · Primera florería':'Invernadero')+nav(...lista.map(tarjeta))+volver)
    // Conserva el nombre completo aun con cuatro rótulos de dos líneas.
    const filas=zona.querySelector('nav')
    if(filas.offsetHeight>zona.clientHeight*.68)filas.classList.add('compacta')

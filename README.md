@@ -2,7 +2,9 @@
 
 Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio. En **Invernadero**, el simulador de jardinería de María Paz y Diego, cada tienda da nombre a su campaña.
 
-**[Descargar Invernadero para Windows x64 · ZIP de 11,6 MB](https://raw.githubusercontent.com/dbastias37/invernadero/main/descargas/Invernadero-Windows-x64.zip)**
+La demo de navegador y Windows recorre el primer capítulo con 20 especies. Después de la primera venta y la foto para Cata, puedes seguir cultivando, podando y atendiendo en tu florería sin límite de días. La Placita, Pasaje Claro y el resto del catálogo forman parte del juego completo.
+
+**[Descargar Invernadero para Windows x64 · ZIP de 13,7 MB](https://raw.githubusercontent.com/dbastias37/invernadero/main/descargas/Invernadero-Windows-x64.zip)**
 
 1. Extrae el ZIP y abre **Invernadero.exe**.
 2. Pulsa **Actualizar y jugar** para abrir la última versión de `main`. Si estás sin conexión, pulsa **Jugar** para usar la copia incluida o la última que descargaste.

@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Invernadero · Simulador de jardinería</title>
-  <meta name="description" content="Recupera una florería de barrio, cuida tus plantas y atiende a los vecinos. Juega la demo de Invernadero en tu navegador o descarga el launcher para Windows.">
+  <meta name="description" content="Juega el primer capítulo de Invernadero en tu navegador o en Windows. Abre tu florería, cultiva una selección de especies y cuida las plantas del barrio.">
   <meta name="theme-color" content="#142f23">
   <meta property="og:title" content="Invernadero · Simulador de jardinería">
-  <meta property="og:description" content="Una antigua florería de barrio vuelve a abrir sus puertas. Juega la demo en tu navegador o en Windows.">
+  <meta property="og:description" content="Tu primera florería te espera. Juega el capítulo de apertura de Invernadero en el navegador o en Windows. El juego completo llegará a Steam.">
   <meta property="og:image" content="launcher/portada.webp">
   <link rel="icon" href="launcher/icono.svg" type="image/svg+xml">
   <link rel="preload" href="web/fuentes/Fraunces_700Bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -66,12 +66,12 @@
         <div class="ancho introduccion" id="presentacion">
           <p class="rotulo"><svg aria-hidden="true"><use href="#rama"/></svg>Simulador de jardinería</p>
           <h1 id="titulo">Invernadero</h1>
-          <p class="historia">Dejaste la oficina y compraste una antigua florería de barrio. Cultiva tus primeras plantas, recupera la tienda y abre sus puertas a los vecinos.</p>
+          <p class="historia">Dejaste la oficina y compraste una antigua florería de barrio. En la demo juegas el capítulo de apertura. Prepara tus primeras macetas y abre la tienda para recibir a tus vecinos.</p>
           <div class="acciones">
             <button class="boton principal" data-jugar><svg aria-hidden="true"><use href="#play"/></svg>Jugar demo online</button>
-            <a class="boton secundario" href="descargas/Invernadero-Windows-x64.zip" download><svg aria-hidden="true"><use href="#windows"/></svg>Descargar para Windows<svg class="bajar" aria-hidden="true"><use href="#descarga"/></svg></a>
+            <a class="boton secundario" href="descargas/Invernadero-Windows-x64.zip" download><svg aria-hidden="true"><use href="#windows"/></svg>Descargar demo para Windows<svg class="bajar" aria-hidden="true"><use href="#descarga"/></svg></a>
           </div>
-          <p class="steam">Próximamente en <strong>Steam</strong></p>
+          <p class="steam"><span>El juego completo llegará pronto a <strong>Steam</strong></span></p>
           <p id="ayuda-descarga" role="status" hidden>Extrae el ZIP, abre <strong>Invernadero.exe</strong> y pulsa <strong>Actualizar y jugar</strong>. <a href="#como-jugar">Ver instrucciones</a></p>
           <noscript>Activa JavaScript para jugar en el navegador. También puedes descargar la versión para Windows.</noscript>
         </div>
@@ -132,7 +132,7 @@
               <span><svg aria-hidden="true"><use href="#ampliar"/></svg></span>
             </a>
             <h3>¿Qué vas a sembrar?</h3>
-            <p>Abre un sobre de lavanda, tagetes o tomates cherry. Hay una gran variedad de semillas y, a medida que ganas experiencia, desbloqueas nuevas especies. Prepara el sustrato, siembra y observa cómo cambia <a class="detalle" href="capturas/web/bancal.webp" data-titulo="Las primeras plantas del bancal" aria-haspopup="dialog" data-alt="Lavanda en flor, tomates y hortalizas en un bancal bajo el techo de vidrio">tu bancal</a> con los días.</p>
+            <p>¿Vas a cultivar flores para el mostrador o algo para cosechar? Elige un sobre de la selección de la demo. Prepara el sustrato, siembra y observa cómo cambia <a class="detalle" href="capturas/web/bancal.webp" data-titulo="Las primeras plantas del bancal" aria-haspopup="dialog" data-alt="Lavanda en flor, tomates y hortalizas en un bancal bajo el techo de vidrio">tu bancal</a> con los días.</p>
           </article>
           <article>
             <a class="foto" href="capturas/web/luces.webp" data-titulo="Luces de cultivo al atardecer" aria-haspopup="dialog" aria-label="Ampliar foto. Tres paneles de distintos colores iluminan las plantas de un bancal">
@@ -212,7 +212,8 @@
       <section id="como-jugar" class="guia">
         <div class="ancho">
           <p class="rotulo"><svg aria-hidden="true"><use href="#rama"/></svg>Cómo jugar</p>
-          <h2>Tu primera <em>jornada</em></h2>
+          <h2>La demo de <em>tu primera florería</em></h2>
+          <p class="alcance-demo">En el navegador y en Windows juegas el mismo capítulo. Puedes cultivar <strong>20 especies</strong> y elegir entre maceteros de suelo, de techo y de pared. Tienes todas las herramientas para ajustar la luz, inspeccionar hojas, podar y preparar encargos.</p>
           <div class="plataformas">
             <article>
               <h3><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="M8 21h8m-4-3v3m-2-14 5 3.5-5 3.5Z"/></svg>En el navegador</h3>
@@ -225,7 +226,7 @@
               <p>Extrae el ZIP y abre <strong>Invernadero.exe</strong>. El launcher busca cambios al abrirse y descarga las novedades del juego automáticamente.</p>
               <p>Elige <strong>Actualizar y jugar</strong> para entrar con la última versión. Sin conexión, pulsa <strong>Jugar</strong> para usar la copia local.</p>
               <a class="boton secundario" href="descargas/Invernadero-Windows-x64.zip" download><svg aria-hidden="true"><use href="#descarga"/></svg>Descargar launcher</a>
-              <small>Windows 10 u 11 de 64 bits · ZIP de 11,6 MB<br>Requiere Edge o Chrome con WebGL 2. Ejecutable sin firma digital.</small>
+              <small>Windows 10 u 11 de 64 bits · ZIP de 13,7 MB<br>Requiere Edge o Chrome con WebGL 2. Ejecutable sin firma digital.</small>
             </article>
           </div>
         </div>
@@ -236,6 +237,14 @@
           <h2>Preguntas <em>frecuentes</em></h2>
         </div>
         <div class="respuestas">
+          <details>
+            <summary>¿Puedo seguir jugando después del primer capítulo?</summary>
+            <p>Sí. La historia de la demo llega hasta la foto que le envías a Cata después de tu primera venta. Puedes seguir en esa florería sin límite de días para cosechar lo que sembraste, recibir encargos y cuidar de Amiga.</p>
+          </details>
+          <details>
+            <summary>¿Qué me espera en la versión completa?</summary>
+            <p>Podrás llevar tus plantas a La Placita, con sus pedidos para la feria, y abrir otra tienda en Pasaje Claro, donde los vecinos buscan regalos y plantas para el balcón. También tendrás más semillas y maceteros para elegir. Si te gusta cuidar este rincón del barrio, podrás apoyar el proyecto comprando el juego completo cuando llegue a Steam.</p>
+          </details>
           <details id="actualizar">
             <summary>¿Tengo que descargar el launcher con cada actualización?</summary>
             <p>Solo si cambia el propio launcher. En ese caso, cierra el juego y el launcher, descarga el ZIP nuevo, extráelo y reemplaza <strong>Invernadero.exe</strong>.</p>

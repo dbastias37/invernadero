@@ -13,6 +13,7 @@ import {porClave} from '../vivero/catalogo.js'
 import {nueva} from '../vivero/motor.js'
 import {restringida} from '../cosechas/motor.js'
 import {iniciar,tendencias} from '../barrio/jornada.js'
+import {esDemo} from '../demo/edicion.js'
 
 const dormidas=e=>Object.values(e.red?.reposo||{})
 export const ventasRed=e=>dormidas(e).reduce((n,s)=>n+s.campana.ventas,e.campana.ventas)
@@ -61,6 +62,10 @@ export function destino(e,k,lugar){
  if(!e||!Object.hasOwn(claves,k))return {pendiente:'Dirección desconocida.'}
  const l=e.logistica,a=e.campana,s=e.red?.reposo[k]
  const actual=e.sede===claves[k],alquilada=!!l.sedes[claves[k]],precio=alquilada?0:2500000
+ if(!actual&&k!=='hoja'&&esDemo()){
+  const pendiente=nombres[k]+' forma parte de la campaña completa.'
+  return {nombre:nombres[k],actual,alquilada,precio,fueraDeDemo:true,pendiente,faltas:[pendiente]}
+ }
  const p=e.vivero.plantas[lugar],j=dias(e)
  const riego=e.vivero.riego||dormidas(e).some(d=>d.vivero.riego)
  const apoyo=['cuidar','vender'].includes(a.delegacion?.modo)

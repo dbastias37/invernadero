@@ -81,9 +81,16 @@ export function crearGestion({ctx,caja,texto,boton,avisar,refrescar}){
   const s=e.balance.sedes[barrio],actual=e.balance.sedes[e.sede]
   titulo(d.nombre,385,243,478)
   texto(lugares[barrio],385,280,22,oliva,'',802)
-  const t=d.actual?'Estás aquí':barrio==='hoja'?'Local propio':d.alquilada?'En arriendo':'Disponible'
+  const t=d.actual?'Estás aquí':d.fueraDeDemo?'Campaña completa':barrio==='hoja'?'Local propio':d.alquilada?'En arriendo':'Disponible'
   texto(t,1198,243,20,teja,'bold',245,'right')
   caja(385,305,812,2,linea)
+  if(d.fueraDeDemo){
+   titulo('Otro barrio te espera',385,385,800)
+   texto(d.pendiente,385,447,25,tinta,'',808)
+   texto('En la demo puedes seguir cultivando y atendiendo en tu primera tienda.',385,496,22,oliva,'',808)
+   boton('gestion-regresar','Ver mi florería',385,587,357,53,()=>elegirBarrio(e.sede))
+   return
+  }
   if(d.actual||s){
    const inf=d.informe||d.estado
    texto(d.informe?'Último regreso':'Estado del cultivo',385,334,23,tinta,'bold')
@@ -111,7 +118,7 @@ export function crearGestion({ctx,caja,texto,boton,avisar,refrescar}){
   }
   caja(385,555,812,2,linea)
   if(d.actual){
-   texto('Elige otra sucursal a la izquierda para trasladarte.',385,588,22,oliva,'',808)
+   texto('Consulta las otras sucursales a la izquierda.',385,588,22,oliva,'',808)
    boton('gestion-local','Preparar mi ausencia',385,615,357,51,()=>elegir(1),tinta,papel,22)
    texto('Al salir   ·   '+modos[actual.modo],765,640,21,tinta,'bold',430)
    return
@@ -211,9 +218,9 @@ export function crearGestion({ctx,caja,texto,boton,avisar,refrescar}){
   caja(26,161,310,520,hoja,17)
   titulo('Mis locales',49,202,252)
   destinos.forEach((k,i)=>{
-   const y=241+107*i,s=e.balance.sedes[k]
+   const y=241+107*i,s=e.balance.sedes[k],d=ctx.destino(k)
    botonOpcion('gestion-'+k,nombres[k]+(e.sede===k?'  ·  aquí':''),45,y,272,48,()=>elegirBarrio(k),pagina===0&&barrio===k)
-   texto(s?s.ventas+' ventas  ·  '+peso(s.ingresos):'Depósito '+peso(ctx.destino(k).precio),48,y+74,19,oliva,'',265)
+   texto(d.fueraDeDemo?'Campaña completa':s?s.ventas+' ventas  ·  '+peso(s.ingresos):'Depósito '+peso(d.precio),48,y+74,19,oliva,'',265)
   })
   caja(45,562,273,2,linea)
   texto('Disponible en caja',49,598,21,oliva)

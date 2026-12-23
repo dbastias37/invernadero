@@ -1,3 +1,4 @@
+import {recibirPase,teclaEdicion} from './demo/edicion.js'
 import {circuitosTecho} from './fotones/filas.js'
 import {sombrasCultivo} from './fotones/sombraCopa.js'
 import {crearOclusion} from './oclusion.js'
@@ -315,7 +316,21 @@ function start(){
   if(pasoLibre()&&k==='KeyB')banco.abrir()
   if(pasoLibre()&&k==='KeyF')meson.abrir()
  }
+ function guardarParaCambiarEdicion(){
+  if(ocupado||personas.abierto||ctrl.moving||mundo.enModal||meson.abierto||banco.abierto){
+   avisar('Termina la acción actual antes de cambiar de edición.');return false
+  }
+  if(juego.espacio){
+   const guardada=mundo.guardar(false,true)
+   if(!guardada||!juego.persistente||ctrl.guardarDistribucion()===false){
+    avisar('No se pudo guardar la campaña. Se mantiene la edición actual.');return false
+   }
+  }
+  guardarPosicion();amiga.guardar()
+  return true
+ }
  function teclado(e){
+  if(teclaEdicion(e,guardarParaCambiarEdicion,avisar))return
   despertar(e)
   const bloquear=()=>{e.preventDefault();e.stopImmediatePropagation()}
   if(ocupado){bloquear();return}
@@ -449,6 +464,7 @@ function start(){
  }
  if(__TEST__)window.lab={amiga,jardin,lluvia,vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
  mostrarPortada()
+ recibirPase(avisar)
  requestAnimationFrame(frame)
  if(__TEST__&&location.hash==='#recorrido'){iniciarMundo(true);carga.hidden=true}
  else transicion('Abriendo el invernadero…',()=>{})

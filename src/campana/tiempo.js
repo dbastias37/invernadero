@@ -6,6 +6,7 @@ import {avanzarCuidados} from '../cuidados/motor.js'
 import {porClave} from '../vivero/catalogo.js'
 import {adelantar} from '../vivero/motor.js'
 import {asiento,disponible} from '../logistica/base.js'
+import {esDemo} from '../demo/edicion.js'
 
 // Consolidar fracciones de la misma cuenta de luz para que el guardado
 // no crezca una fila por peso. Los contadores por edificio son independientes.
@@ -47,7 +48,8 @@ export function transcurrir(ctx,{segundos,hora,posiciones,transporte},ausente=fa
  const inicio=Number.isFinite(hora)?hora:e.campana.mundo?.visita?.hora??(8+e.reloj.cultivoSeg/120)%24
  for(const [k,pos] of Object.entries(posiciones||{}))if(e.vivero.plantas[k])e.vivero.plantas[k].pos=pos
  let {costo,cambios}=simular(e,segundos,inicio,ausente,ausente,transporte)
- for(const [k,sucursal] of Object.entries(e.red?.reposo||{})){
+ // Las sucursales ya compradas se conservan como estaban mientras se juega la demo.
+ for(const [k,sucursal] of Object.entries(esDemo()?{}:e.red?.reposo||{})){
   const d=sucursal.campana.delegacion
   if(ausente||!d||d.modo==='cerrar'){
    const r=simular(sucursal,segundos,inicio,true,ausente)

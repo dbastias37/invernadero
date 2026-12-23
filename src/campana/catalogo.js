@@ -1,3 +1,4 @@
+import {incluyeEspecie} from '../demo/catalogo.js'
 import {clientesLocal} from './ventas.js'
 import {catalogo as vivero} from '../vivero/catalogo.js'
 import {congelar} from '../logistica/base.js'
@@ -69,12 +70,15 @@ const agua={'Escaso':'regar muy poco','Regular':'regar con regularidad','Frecuen
 function solicitud(turno,stock){
  if(turno<primerasVisitas.length)return primerasVisitas[turno]
  if(turno%6===1){
-  const [especie,texto]=recuerdos[(Math.floor(turno/6)-1)%recuerdos.length]
+  const pistas=recuerdos.filter(([id])=>incluyeEspecie(porId.get(id).clave))
+  const [especie,texto]=pistas[(Math.floor(turno/6)-1)%pistas.length]
   return {especie,texto}
  }
  // Alternar pedidos de nombre, de ambiente y de familia. Cada tercer turno
  // un vecino descubre lo que está en la vitrina, incluso si acaba de cambiar.
- const f=turno%3===0&&stock.length?porId.get(stock[turno%stock.length].especie):catalogo[(turno*97+29)%catalogo.length]
+ const oferta=catalogo.filter(f=>incluyeEspecie(f.clave))
+ const vitrina=stock.filter(p=>incluyeEspecie(porId.get(p.especie).clave))
+ const f=turno%3===0&&vitrina.length?porId.get(vitrina[turno%vitrina.length].especie):oferta[(turno*97+29)%oferta.length]
  if(turno%4===1)return {luz:f.luz,riego:f.riego,texto:'Tengo '+sol[f.luz]+' y puedo '+agua[f.riego]+'. ¿Qué me recomiendas?'}
  if(turno%4===2)return {grupo:f.grupo,riego:f.riego,texto:'Me interesa la sección «'+f.grupo+'». ¿Algo que pueda '+agua[f.riego]+'?'}
  const texto=[

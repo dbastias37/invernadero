@@ -1,3 +1,4 @@
+import {incluyeEspecieBarrio} from '../demo/catalogo.js'
 import casos from '../../prompts/casos.json' with {type:'json'}
 import {catalogo,porId,rasgos} from './catalogo.js'
 import {detalles} from './detalles.js'
@@ -14,7 +15,7 @@ export const etapas=[
   ['Coleccionistas',880,8,6,3]
 ].map(([nombre,xp,visitas,cantidad,criterios],i)=>({nombre,xp,visitas,cantidad,criterios,nivel:i+1}))
 export const etapa=s=>etapas.filter(e=>s.xp>=e.xp).at(-1)
-export const disponibles=s=>catalogo.filter(p=>p.nivel<=etapa(s).nivel)
+export const disponibles=s=>catalogo.filter(p=>p.nivel<=etapa(s).nivel&&incluyeEspecieBarrio(p.id))
 export const clp=v=>'$'+v.toLocaleString('es-CL')
 const unir=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1)
 export const requisitos=q=>q.id?porId[q.id].nombre:unir(q.rasgos.map(k=>rasgos[k].nombre))
@@ -76,10 +77,10 @@ export function tendencias(s){
 }
 function referencia(s,lista){
   // La previsión de la libreta y las peticiones comparten estos pesos.
-  const popular=s.foco.map(id=>porId[id])
+  const popular=s.foco.filter(incluyeEspecieBarrio).map(id=>porId[id])
   const escaparate=lista.filter(p=>listos(s,p.id,75)>0)
   const u=azar(s)
-  if(u<.52)return sortear(s,popular,p=>(6-s.foco.indexOf(p.id))*Math.sqrt(p.demanda*afinidad(s,p)))
+  if(u<.52&&popular.length)return sortear(s,popular,p=>(6-s.foco.indexOf(p.id))*Math.sqrt(p.demanda*afinidad(s,p)))
   return sortear(s,u<.78&&escaparate.length?escaparate:lista,p=>p.demanda*afinidad(s,p))
 }
 function buscarRasgos(s,p,cantidad,lista){
@@ -99,7 +100,7 @@ function buscarRasgos(s,p,cantidad,lista){
 function visita(s){
   const nivel=etapa(s),lista=disponibles(s),npc=vecinoLibre(s)
   const i=s.numero-s.citas
-  const expuestas=s.fisica?catalogo.filter(p=>listos(s,p.id,75)>0):[]
+  const expuestas=s.fisica?catalogo.filter(p=>incluyeEspecieBarrio(p.id)&&listos(s,p.id,75)>0):[]
   const feria=s.sede==='placita',pasaje=s.sede==='pasaje'
   const p=i===1&&expuestas.length?uno(s,expuestas):!feria&&!pasaje&&s.dia===1&&i===1?catalogo[1]:referencia(s,lista)
   const exacta=i===1||(i!==2&&azar(s)<.46)
@@ -146,7 +147,7 @@ function recibir(s){
 export function abrir(s,dia){
   s.dia++
   s.registro=s.registro.filter(a=>a.dia>s.dia-7)
-  if(!s.fisica||!s.foco)s.foco=tendencias(s)
+  if(!s.fisica||!s.foco||s.foco.some(id=>!incluyeEspecieBarrio(id)))s.foco=tendencias(s)
   const hoy=q=>dia==null||q.diaCita==null||q.diaCita<=dia
   s.retiros=s.encargos.filter(hoy).sort((u,v)=>Number(u.tipoCita==='pedido')-Number(v.tipoCita==='pedido'))
   s.encargos=s.encargos.filter(q=>!hoy(q))
@@ -294,7 +295,7 @@ export function agregar(s,id,n,salud){
 }
 export function comprar(s,id,n){
   const p=ficha(id)
-  if(!p||p.nivel>etapa(s).nivel||!Number.isInteger(n)||n<1||n>6||s.saldo<p.costo*n)return false
+  if(!p||!incluyeEspecieBarrio(p.id)||p.nivel>etapa(s).nivel||!Number.isInteger(n)||n<1||n>6||s.saldo<p.costo*n)return false
   s.saldo-=p.costo*n
   const lote={uid:++s.serial,id,n,salud:100,paso:0}
   s.cultivos.push(lote)

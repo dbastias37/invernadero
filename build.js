@@ -7,8 +7,8 @@ const test=process.argv.includes('--test')
 const taller=process.argv.includes('--taller')
 if(test&&taller)throw new Error('El Taller solo admite la compilación de producción.')
 const leer=ruta=>readFile(ruta,'utf8')
-const {outputFiles}=await build({plugins:[laminas],entryPoints:['src/game.js'],bundle:true,target:'es2021',
-  minify:true,write:false,loader:{'.webp':'dataurl','.woff2':'dataurl','.css':'text'},define:{__TEST__:String(test)}})
+const {outputFiles}=await build({plugins:[laminas],entryPoints:['src/inicio.js'],bundle:true,target:'es2021',
+  minify:true,write:false,loader:{'.webp':'dataurl','.woff2':'dataurl','.css':'text'},define:{__TEST__:String(test),__DEMO__:String(!test||process.argv.includes('--demo'))}})
 const license=await leer('node_modules/three/LICENSE')+'\n'+await leer('web/fuentes/fraunces-LICENSE.txt')
 const {documento}=await import('./src/estudio/build.js')
 const banco=gzipSync(await documento(true),{level:9,memLevel:9}).toString('base64')

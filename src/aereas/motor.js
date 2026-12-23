@@ -5,7 +5,7 @@ export function validar(s,k,clave){
  if(!k?.startsWith('aerea-'))return
  const h=hueco(s,k)
  if(!h?.f.pos||h.i==null||h.i<0)return 'Instala el colgante e inserta una maceta.'
- if(clave&&!compatible(h.i,clave))return macetas[h.i].pared?'Este soporte admite suculentas y colgantes.':'Elige una planta de caída larga, como potus o collar de perlas.'
+ if(clave&&!compatible(h.i,clave))return macetas[h.i].pared?'Este soporte admite suculentas y colgantes.':'Elige una planta de caída larga, como potus o cola de burro.'
 }
 export function altura(f,j){
  const p=macetas[decodificar(f.sku).i]

@@ -6,6 +6,7 @@ import {tipos,valido} from './bancales/planos.js'
 import ejemplo from './campana/ejemplo.json' with {type:'json'}
 import {crearCampana} from './campana/index.js'
 import {porClave} from './vivero/catalogo.js'
+import {esDemo} from './demo/edicion.js'
 
 // El archivo contiene solo datos. Las claves de destino se construyen aquí,
 // nunca se leen rutas ni nombres de almacenamiento enviados por el archivo.
@@ -19,13 +20,14 @@ const formato='invernadero.partida'
 const formatoInvalido='Copia incompatible o incompleta. La partida sigue intacta.'
 const sinEspacio='No se pudo guardar la copia. Revisa el espacio disponible en el navegador.'
 const revisa='La partida cambió en otra pestaña. Vuelve a cargar antes de continuar.'
+const copiaFueraDeDemo='Esta copia se guardó en otra sucursal. Vuelve a la primera florería y expórtala allí para abrirla en la demo. Tu partida sigue intacta.'
 function exigir(ok,causa=formatoInvalido){
  if(!ok)throw new Error(causa)
 }
 const registro=x=>x&&typeof x==='object'&&!Array.isArray(x)
 const rango=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b
 const esId=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,88}$/.test(s)
-const errorVisible=e=>[formatoInvalido,sinEspacio,revisa].includes(e?.message)?e.message:formatoInvalido
+const errorVisible=e=>[formatoInvalido,sinEspacio,revisa,copiaFueraDeDemo].includes(e?.message)?e.message:formatoInvalido
 
 function soloDatos(x,nivel=0){
  exigir(nivel<=44)
@@ -165,6 +167,13 @@ export function exportarRespaldo(almacen,vista,prefs,objetos,espacio=1){
 export function restaurarRespaldo(almacen,texto,vista,prefs,objetos,espacio=1){
  const partida=clavePartida(espacio)
  const copia=validarRespaldo(texto,objetos)
+ if(esDemo()&&copia.estado.sede!==claves.hoja){
+  // Viajar dentro de la copia antes de escribir el espacio o sus preferencias.
+  let dato=JSON.stringify(copia.estado)
+  const juego=crearCampana({almacen:{getItem:()=>dato,setItem:(_,v)=>{dato=v}}})
+  exigir(copia.planos.hoja&&juego.accion('viajar',{destino:'hoja'}).ok,copiaFueraDeDemo)
+  copia.estado=JSON.parse(dato)
+ }
  const original=almacen.getItem(partida)
  const respaldo=exportarRespaldo(almacen,vista,prefs,objetos,espacio)
  const id=globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)

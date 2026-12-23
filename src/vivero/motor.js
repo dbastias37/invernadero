@@ -1,3 +1,4 @@
+import {incluyeEspecie} from '../demo/catalogo.js'
 import {avanzarGuias,ritmoCultivo} from '../aereas/ramas.js'
 import {validar,retirarVenta} from '../aereas/motor.js'
 import {componer,humedad,nombrePareja} from '../bancales/rosetas.js'
@@ -99,6 +100,7 @@ export function operar(original,orden,lugares){
   for(const f of catalogo.slice(0,6))sumar(codigo(f.clave,0),f.unidades)
   s.regalo=true;mensaje='Cata te dejó seis sobres. Están en Existencias.';break
  case 'comprar':{
+  if(!incluyeEspecie(clave))return rechazar('Esta especie está disponible en el juego completo.')
   const precio=coste(e,variante)
   if(s.saldo<precio)return rechazar('Saldo insuficiente.')
   s.saldo-=precio;sumar(key,e.unidades)

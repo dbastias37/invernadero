@@ -1,3 +1,4 @@
+import {esDemo} from '../demo/edicion.js'
 import ejemplo from '../campana/ejemplo.json' with {type:'json'}
 import {entregarFeria} from './motor.js'
 import {iniciarVida,pesoUnitario} from './producto.js'
@@ -15,11 +16,12 @@ export function diaDeFeria(){
  const f=v.feria
  Object.assign(f.puestos.inclinado,{x:-2.83,z:1.07,a:0,paso:4})
  Object.assign(f.puestos.baldes,{x:-1.36,z:1.08,a:0,paso:4})
+ const demo=esDemo()
  const grupo=(clave,tipo,n,g=pesoUnitario(clave))=>Array.from({length:n},(_,i)=>iniciarVida(
   {id:'practica-'+clave+'-'+i,gramos:g+(i*7)%13},{clave,tipo,id:'lote-'+clave,origen:500+i}))
  for(let i=0;i<2;i++)Object.assign(f.bandejas[i],{puesto:'inclinado',nivel:i,dentro:false,
-  unidades:i?grupo('F079','frutos',12):grupo('F030','tomate',12)})
- f.puestos.baldes.cubos=[grupo('F001','hojas',10),grupo('F073','frutos',11),grupo('F075','frutos',12),grupo('F061','frutos',12)]
+  unidades:i?grupo(demo?'F019':'F079',demo?'papas':'frutos',12):grupo('F030','tomate',12)})
+ f.puestos.baldes.cubos=[grupo('F001','hojas',10),grupo('F073','frutos',11),grupo(demo?'F014':'F075',demo?'raiz':'frutos',12),grupo('F061','frutos',12)]
  f.puestos.baldes.cubos[0][2].vida=.12
  f.bandejas[2].dentro=false
  a.mercado.semilla=8089

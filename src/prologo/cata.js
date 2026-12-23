@@ -1,4 +1,5 @@
 import {crearVoz} from './voz.js'
+import {esDemo} from '../demo/edicion.js'
 const estilos=`
 .cata-tel,.cata-guia{position:fixed;z-index:37;color:#f9f4dc;font:500 clamp(14px,1.1vw,19px)/1.35 Arial,sans-serif;pointer-events:none}
 .cata-tel{right:1.25vw;top:19%;width:clamp(228px,20vw,352px);border-radius:20px;background:#133b32f7;box-shadow:0 12px 50px #0b261d63;overflow:hidden;border:2px solid #fff0cc33}
@@ -46,12 +47,12 @@ export function telefono(ctx,alResponder){
   estado=id;tiempo=seg;mensaje=texto
   if(id==='inicial'||id==='patas'||id==='caja'||id==='foto')efecto()
   else ctx.sonido('hoja')
-  label.textContent=titulo;msg.textContent=ctx.tactil&&id==='album'?'Manda una del espacio que dejó. Apunta a la repisa y elige Más → Enviar foto.':texto;pie.replaceChildren();tel.hidden=suspendida
+  label.textContent=titulo;msg.textContent=texto;pie.replaceChildren();tel.hidden=suspendida
   foto.hidden=!imagen
   if(imagen)foto.src=imagen
   respuestas.forEach((s,i)=>{
    const linea=document.createElement('div'),k=document.createElement('b')
-   k.textContent=String(i+1);if(id==='foto')k.textContent='M'
+   k.textContent=(id==='foto'||id==='album')?'M':String(i+1)
    linea.dataset.elige=i+1;linea.append(k,s);pie.append(linea)
   })
   if(voz.disponible&&id!=='espera'){
@@ -66,6 +67,9 @@ export function telefono(ctx,alResponder){
  }
  function ocultar(){
   voz.callar();estado='';tiempo=0;tel.hidden=true;opciones=[];llamada=false
+ }
+ function pedirFoto(){
+  mostrar('album','Cata','Entonces manda una del espacio que dejó. Apunta a la repisa donde estaba la planta.',['Tomar la foto'])
  }
  function pregunta(){
   const s=p()
@@ -84,6 +88,7 @@ export function telefono(ctx,alResponder){
  }
  function responder(n){
   if(!opciones[n-1])return false
+  if(estado==='album')return fotoVenta()
   const s=p()
   s.historial.push('Tú · '+opciones[n-1])
   if(estado==='inicial'){
@@ -93,6 +98,8 @@ export function telefono(ctx,alResponder){
    mostrar('respuesta','Fin de la llamada',s.broma?'Vas a tener que aprender al tiro a barrer. ¡Suerte hoy!':'Que te vaya bonito. Y guarda la nota, por si se te olvida lo del sobre.',[],4)
   }else if(estado==='foto'){
    s.foto=2;mostrar('espera','Escribiendo…','·  ·  ·',[],1.6)
+  }else if(estado==='finDemo'){
+   s.finDemo=true;ocultar()
   }
   alResponder();ctx.guardar()
   return true
@@ -108,7 +115,7 @@ export function telefono(ctx,alResponder){
  function tecla(k){
   if(suspendida)return false
   if(k==='KeyV')return escuchar()
-  if(estado==='foto')return k==='KeyM'&&responder(1)
+  if(estado==='foto'||estado==='album')return k==='KeyM'&&responder(1)
   return /^(Digit|Numpad)[12]$/.test(k)&&responder(+k.at(-1))
  }
  function imagenLocal(){
@@ -131,13 +138,16 @@ export function telefono(ctx,alResponder){
   if(tiempo>0&&(tiempo-=dt)<=0){
    if(estado==='espera')mostrar('ah','Cata','Ah.',[],1.25)
    else if(estado==='ah'){
-    mostrar('album','Cata','Entonces manda una del espacio que dejó. Apunta a la repisa y pulsa M para tomar la foto.')
+    pedirFoto()
     p().foto=3;ctx.guardar()
    }else ocultar()
   }
-  if(!ctx.enModal&&!estado&&ctx.juego.leer().ventas&&!p().foto){
+  if(ctx.enModal||estado)return
+  if(ctx.juego.leer().ventas&&!p().foto){
    p().foto=1;mostrar('foto','Cata','¡La primera venta! ¿Me mandas una foto de la planta?',['Ya se la llevaron.'])
    ctx.guardar()
+  }else if(esDemo()&&!ctx.juego.ensayo&&p().foto===4&&!p().finDemo){
+   mostrar('finDemo','Fin del primer capítulo · Demo','Guarda esa foto. Un día vas a tener más de una vitrina y te va a gustar acordarte de esta. Por ahora, el barrio es tuyo.',['Seguir en mi florería'])
   }
  }
  function fotoVenta(){
@@ -156,7 +166,7 @@ export function telefono(ctx,alResponder){
   ocultar();suspendida=false
   if(p().llamada===1||p().llamada===2)pregunta()
   else if(p().foto===1)mostrar('foto','Cata','¡La primera venta! ¿Me mandas una foto de la planta?',['Ya se la llevaron.'])
-  else if([2,3].includes(p().foto))mostrar('album','Cata','Manda una del espacio que dejó. Apunta a la repisa y pulsa M para tomar la foto.')
+  else if([2,3].includes(p().foto))pedirFoto()
  }
  return {iniciar,ocultar,llamar,entrega,paso,tecla,fotoVenta,voz,pausa(v){if(v)voz.callar();suspendida=v;tel.hidden=v||!estado},get visible(){return !!estado},get enLlamada(){return llamada}}
 }

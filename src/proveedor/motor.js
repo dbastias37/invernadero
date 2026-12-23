@@ -1,3 +1,4 @@
+import {incluyeAerea} from '../demo/catalogo.js'
 import {recibirMascota} from '../amiga/catalogo.js'
 import {decodificar,recibir} from '../aereas/catalogo.js'
 import {entregarFeria} from '../feria/motor.js'
@@ -18,6 +19,7 @@ export function encargar(ctx,{lineas,revision},vista){
  const extras=listado(vista),opciones=[...base,...extras],elegidos=new Set()
  const pedido=lineas.map(({id,precio,clave,variante})=>{
   let p=id?.startsWith('aerea.')?decodificar(id):clave?semillas(vista,clave,{[clave]:variante}).find(q=>q.id===id):opciones.find(q=>q.id===id)
+  if(id?.startsWith('aerea.'))exigir(p&&incluyeAerea(p.i),'PEDIDO','Este soporte está disponible en el juego completo.')
   if(id==='kit'&&e.vivero.medio?.martillo)p={...p,precio:p.precio-8990}
   exigir(p&&p.precio===precio&&Number.isSafeInteger(precio)&&precio>0&&!p.bloqueada&&seVende(p,m.compras),'PRECIO',p?.razon||'Revisa la disponibilidad y el precio de cada artículo.')
   if(!clave&&!id.startsWith('aerea.')&&id!=='discos'&&id!=='tierra'&&!id.startsWith('cosechera.')){

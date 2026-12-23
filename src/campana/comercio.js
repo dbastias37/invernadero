@@ -1,3 +1,4 @@
+import {incluyeEspecie} from '../demo/catalogo.js'
 import {asiento,exigir,idNuevo,lugar} from '../logistica/base.js'
 import {crearItem,alta,consumir} from '../logistica/stock.js'
 import {labores,restaurar,encargar,exhibir,reservar,atender} from '../logistica/ventas.js'
@@ -44,6 +45,7 @@ export function ponerEnVitrina(ctx,p){
 }
 export function pedir(ctx,f,cliente){
  const {e}=ctx, {pedidos,stock}=e.campana
+ exigir(incluyeEspecie(f.clave),'ETAPA','Esta especie está disponible en el juego completo.')
  const puesto=libre(pedidos)
  if(!cliente)exigir(stock.length+pedidos.filter(p=>!p.cliente).length<6,'SIN_ESPACIO','Vende una planta para liberar un lugar en la vitrina.')
  const id=idNuevo(e.logistica,'pedido'), planta=idNuevo(e.logistica,'planta')

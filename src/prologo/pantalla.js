@@ -1,3 +1,4 @@
+import {incluyeAerea} from '../demo/catalogo.js'
 import {plantipedia} from '../plantipedia/app.js'
 import {crearLumina} from '../fotones/lumina.js'
 import {tiendaMascotas} from '../amiga/mostrador.js'
@@ -24,6 +25,7 @@ export function tienda(ctx,pc,acciones){
  const b=escritorio.pagina.getContext('2d')
  let seccion='Insumos',carro=[],zonas=[],encima='',variedades={},desde=0,busqueda='',buscando=false,lista=[],mensaje='',correo=false
  const p=()=>ctx.datos.prologo,c=()=>ctx.datos.compras
+ const soportes=aereas.filter(p=>incluyeAerea(p.i))
 
  let orden=0,filtro=0,ancla=null,comparando=false
  const ordenes=['Catálogo','Precio ↑','Precio ↓','A → Z']
@@ -282,7 +284,7 @@ export function tienda(ctx,pc,acciones){
    boton('especies','Ver plantas compatibles',22,704,263,39,()=>{
     restablecer('Semillas');compatibles=true;dibujar()
    },tinta,papel,19)
-   texto(muro?'Semiaéreas   ·   Suculentas y colgantes en pared lateral':'Techo   ·   Potus, tradescantia, collares y otras colgantes',306,723,20,tinta,'bold',670)
+   texto(muro?'Semiaéreas   ·   Suculentas y colgantes en pared lateral':'Techo   ·   Guías de potus o tallos de cola de burro',306,723,20,tinta,'bold',670)
   }else if(!mensaje&&seccion==='Semillas'&&compatibles){
    boton('regresar','‹   Volver a Aéreas',22,704,224,39,()=>cambiar('Aéreas'),tinta,papel,19)
    texto(muro?'Para soportes de pared':'Para macetas de techo',275,723,20,tinta,'bold',456)
@@ -319,7 +321,8 @@ export function tienda(ctx,pc,acciones){
  function armar(q){
   const p=aereas[q.i]
   caja(870,160,365,435,blanco,5)
-  for(const [j,t] of ['Techo · 30','Pared · 15'].entries()){
+  for(const [j,tipo] of ['Techo','Pared'].entries()){
+   const t=tipo+' · '+soportes.filter(p=>p.pared===!!j).length
    const activa=!!j===muro
    boton('tipo'+j,t,882+j*173,171,166,40,()=>{muro=!!j;escoger(0)},activa?tinta:arena,activa?papel:tinta,19)
   }
@@ -342,8 +345,8 @@ export function tienda(ctx,pc,acciones){
   texto(q.u===2?'Recambio · Serie '+p.forma:'Cuerda '+(q.c+1)+'/50   ·   Argolla '+(q.a+1)+'/10',885,568,18,teja,'bold',329)
  }
  function cargar(e){
-  if(seccion==='Aéreas')return aereas.filter(p=>p.pared===muro).map(p=>producto(p.i,receta))
-  const base=fichas(),extra=ofertas(ctx)
+  if(seccion==='Aéreas')return soportes.filter(p=>p.pared===muro).map(p=>producto(p.i,receta))
+  const base=fichas(),extra=ofertas(ctx,seccion==='Bodega')
   if(seccion==='Bodega'){
    const inventario=[...base,...extra].filter(q=>existencias(q,e)||q.razon?.includes('instalad'))
    const stock={}
@@ -352,7 +355,7 @@ export function tienda(ctx,pc,acciones){
     const [clave,variante]=id.split('-')
     stock[clave]??=Number(variante)
    }
-   return inventario.concat(semillas(e,'',{...stock,...variedades}).filter(q=>q.clave in stock))
+   return inventario.concat(semillas(e,'',{...stock,...variedades},true).filter(q=>q.clave in stock))
   }
   if(seccion==='Semillas')return semillas(e,'',variedades).filter(q=>!compatibles||compatible(muro?30:0,q.clave))
   if(seccion==='Buscar'){
@@ -571,7 +574,7 @@ export function tienda(ctx,pc,acciones){
    texto(peso(q.precio*q.n),1208,y+40,25,tinta,'bold',186,'right')
    if(q.estado==='Recibido'||q.estado==='Devuelto'){
     const item=decodificar(q.id)||(q.clave?semillas(e,q.clave,{[q.clave]:q.variante}).find(p=>p.id===q.id):catalogo.find(p=>p.id===q.id||(!q.id&&p.nombre===q.nombre)))
-    if(item&&!falta(item))boton('repetir'+i,'Repetir',657,y+11,128,38,()=>agregar(item,q.n,true),arena,tinta,19)
+    if(item&&(!q.id?.startsWith('aerea.')||incluyeAerea(item.i))&&!falta(item))boton('repetir'+i,'Repetir',657,y+11,128,38,()=>agregar(item,q.n,true),arena,tinta,19)
    }
   })
  }

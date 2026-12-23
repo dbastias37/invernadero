@@ -2,8 +2,9 @@ import {espacioParaCita} from '../barrio/jornada.js'
 import {exigir} from '../logistica/base.js'
 import {hitos,sedeActual} from '../campana/red.js'
 import {vecino} from '../barrio/retratos.js'
+import {esDemo} from '../demo/edicion.js'
 
-export const disponible=(sede,dia,s,h)=>sede==='hoja'&&s?.fisica&&
+export const disponible=(sede,dia,s,h)=>!esDemo()&&sede==='hoja'&&s?.fisica&&
  (h?.jornadas>=3||h?.subgrupos>=6)&&
  (!s.carta||s.carta.respuesta==='despues'&&s.carta.dia<dia)
 

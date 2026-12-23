@@ -1,3 +1,4 @@
+import {incluyeMaceta} from '../demo/catalogo.js'
 import {estadoEnvio,proximo} from '../proveedor/reparto.js'
 import {ofertasFeria} from '../feria/catalogo.js'
 import {macetas,maxBancales} from '../bancales/catalogo.js'
@@ -14,7 +15,7 @@ export const plazo=p=>{
  if(p.clave||p.id==='tierra'||p.id==='discos')return 60
  return p.id.startsWith('maceta.')||p.id==='cuadro'||p.id==='adorno'?120:180
 }
-export function listado(e){
+export function listado(e,inventario=false){
  const c=e.mundo?.compras||{},opciones=[],juego='maceta.cacao.9u'
  const grupos=new Map()
  for(const p of macetas){
@@ -24,12 +25,14 @@ export function listado(e){
  }
  for(const grupo of grupos.values()){
   const p=grupo.find(p=>!c['maceta.'+p.id]&&!pendiente(e,'maceta.'+p.id))||grupo[0]
+  const incluida=incluyeMaceta(p)
+  if(!inventario&&!incluida)continue
   const ml=p.ml||[1000,3000,6000][p.v]
   const tam=p.ml?ml/1000+' L':'Ø '+Math.round(p.w*100)+' cm'
   const id='maceta.'+p.id
   opciones.push({id,nombre:p.nombre+' · '+tam,precio:p.precio,categoria:'Maceteros',modelo:'macetero.'+p.tipo+'.'+ml+'ml',
    detalle:p.tipo==='trenza'?'Funda decorativa para una maceta':p.tipo==='pliegue'&&p.ml===1500?'Para dos rosetas compatibles':'Altura '+Math.round(100*p.h)+' cm · Drenaje inferior',
-   donde:'Al fondo del invernadero, junto al vidrio',unico:true,bloqueada:!!c[id]||p.tipo==='cacao'&&pendiente(e,juego),razon:'Sin más espacio para este tamaño.'})
+   donde:'Al fondo del invernadero, junto al vidrio',unico:true,bloqueada:!incluida||!!c[id]||p.tipo==='cacao'&&pendiente(e,juego),razon:incluida?'Sin más espacio para este tamaño.':'Disponible en el juego completo.'})
  }
  opciones.push({id:juego,nombre:'Cacao · Juego de 9',precio:9990,categoria:'Maceteros',modelo:'macetero.cacao.9u',unico:true,
   bloqueada:macetas.some(p=>p.tipo==='cacao'&&(c['maceta.'+p.id]||pendiente(e,'maceta.'+p.id))),razon:'Ya tienes macetas de esta serie.',
@@ -51,7 +54,7 @@ export function listado(e){
   return {...p,maximo:p.maximo||1,categoria:p.categoria||'Equipos',bloqueada:!!razon,razon,plazo:plazo(p)/60+' min',extra:true}
  })
 }
-export const ofertas=ctx=>listado(ctx.juego.leer())
+export const ofertas=(ctx,inventario=false)=>listado(ctx.juego.leer(),inventario)
 export function historial(ctx){
  const e=ctx.juego.leer()
  const fin=proximo(e)

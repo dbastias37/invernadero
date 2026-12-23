@@ -1,3 +1,4 @@
+import {incluyeEspecie} from '../demo/catalogo.js'
 import {fuente,robotoLista} from './tipo.js'
 import {crearIndice,buscar,consulta,listasParaVender} from './indice.js'
 import {rasgos} from '../barrio/catalogo.js'
@@ -60,6 +61,7 @@ export function plantipedia(panel){
     const cantidad=listaVenta.get(r.f.clave)||0
     if(cantidad>=estado.pedido.cantidad)return 0
     if(cantidad)return 1
+    if(!incluyeEspecie(r.f.clave))return 4
     return r.nivel>nivel?3:2
    }
    resultados.sort((a,b)=>prioridad(a)-prioridad(b)||a.venta.precio-b.venta.precio)
@@ -170,7 +172,7 @@ export function plantipedia(panel){
     texto(partes.slice(1).join(' '),92,y+41,18,tinta,550,239)
    }else texto(f.nombre,92,y+28,20,tinta,550,239)
    const listas=listaVenta.get(f.clave)
-   const venta=listas?listas+(listas===1?' lista':' listas'):r.nivel>nivel?'Nivel '+r.nivel:'En tienda'
+   const venta=listas?listas+(listas===1?' lista':' listas'):!incluyeEspecie(f.clave)?'Juego completo':r.nivel>nivel?'Nivel '+r.nivel:'En tienda'
    texto(q?venta+' · Ref. $'+r.venta.precio.toLocaleString('es-CL'):r.taxon.familia,92,y+(partes.length>1?66:57),17,musgo,400,239)
    zona(id,0,y,349,84,()=>ir(r))
   }

@@ -1,4 +1,5 @@
 import {archivoLocal} from '../respaldo.js'
+import {esDemo} from '../demo/edicion.js'
 const sesiones=new WeakMap()
 export function archivo({ctx,caja,texto,boton,avisar}){
  const e=ctx.juego.leer()
@@ -24,7 +25,7 @@ export function archivo({ctx,caja,texto,boton,avisar}){
   ['exportar','Guardar una copia','Descarga la campaña completa con todas sus sucursales.'],
   ['importar','Abrir una copia','Recupera el progreso desde un archivo JSON de este juego.'],
   ['recuperar','Volver a la anterior','Recupera tu partida después de probar otro archivo.'],
-  ['muestra','Probar el día 4','Seis cultivos maduros, goteo, obras y viajes disponibles.']
+  ['muestra','Probar el día 4',esDemo()?'Seis cultivos maduros y goteo en la florería de barrio.':'Seis cultivos maduros, goteo, obras y viajes disponibles.']
  ]
  acciones.forEach(([op,nombre,descripcion],i)=>{
   const y=280+i*92

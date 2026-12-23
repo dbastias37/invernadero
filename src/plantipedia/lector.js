@@ -1,3 +1,4 @@
+import {incluyeEspecie} from '../demo/catalogo.js'
 import {rasgos} from '../barrio/catalogo.js'
 import {colgantes} from '../aereas/catalogo.js'
 import {parientes} from './indice.js'
@@ -137,7 +138,7 @@ export function lector(panel,p,estado,acciones){
   texto(f.latin,x,189,22,musgo,420,493)
   const familia='Familia  ·  '+taxon.familia+'  →'
   if(!estado.pedido)accion('familia',familia,891,166,334,45,()=>filtrarTaxon({campo:'familia',valor:taxon.familia}),{color:hoja,t:19,peso:500})
-  texto(f.clave+'   /   Nivel '+r.nivel,1202,141,18,musgo,500,155,'right')
+  texto(f.clave+'   /   '+(incluyeEspecie(f.clave)?'Nivel '+r.nivel:'Juego completo'),1202,141,18,musgo,500,230,'right')
   const largos=[100,156,125,133,137]
   let l=x
   for(const [i,n] of apartados.entries()){

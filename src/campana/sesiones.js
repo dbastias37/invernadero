@@ -2,6 +2,7 @@ import {diaDePoda} from '../aereas/practica.js'
 import {crearCampana} from './index.js'
 import {espacios} from './espacios.js'
 import {diaDeFeria} from '../feria/practica.js'
+import {esDemo} from '../demo/edicion.js'
 
 const fallo=mensaje=>({ok:false,mensaje})
 const salir='Sal de la campaña antes de elegir otra.'
@@ -32,6 +33,11 @@ export function sesiones(almacen){
   if(!espacios.includes(n))return fallo(cambio)
   const j=consultar(n)
   if(!j.leer()||j.leer().id!==id)return fallo(cambio)
+  if(esDemo()&&j.leer().sede!=='hoja'){
+   // El viaje ordinario conserva la otra sede y comprueba los cobros pendientes.
+   const regreso=j.accion('viajar',{destino:'hoja'})
+   if(!regreso.ok)return fallo('Esta partida se conserva en '+j.destino(j.leer().sede).nombre+'. Para volver a la demo, regresa al primer local desde la edición completa. '+regreso.mensaje)
+  }
   return activar(j,n)
  }
  function accion(tipo,datos={}){

@@ -11,7 +11,7 @@ María Paz y Diego     ·     Launcher 1.2 para Windows x64
 No necesitas cuenta, token, Git ni Node. La actualización automática descarga
 el juego. El ejecutable del launcher se reemplaza por separado.
 
-El respaldo incluido es la versión e01a2a1f. Si una actualización falla,
+El respaldo incluido permite jugar la demo de la primera tienda sin internet. Si una actualización falla,
 se conserva la copia anterior. Versiones locales permite restaurar el juego
 incluido o probar un archivo ZIP o HTML de confianza.
 
