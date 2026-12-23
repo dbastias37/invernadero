@@ -33,8 +33,8 @@ export function crearAgenda(ctx){
   paso()
  }
  Promise.all([document.fonts?.ready,robotoLista]).then(()=>{anterior=null;firma='';paso()})
- function foco(){
-  if(ctx.enModal||ctx.ctrl.moving||ctx.util||!apunta(ctx.camera)||!apunta(ctx.camera,ctx.hit()?.hit?.distance))return
+ function foco(rayo,h){
+  if(ctx.enModal||ctx.ctrl.moving||ctx.util||!apunta(ctx.camera,undefined,rayo?.ray.direction)||!apunta(ctx.camera,(h||ctx.hit())?.hit?.distance,rayo?.ray.direction))return
   return {id:'agenda',prioridad:108,abrirAgenda:true,texto:'E · Agenda de la florería · '+rotuloFecha(ctx.juego.leer().dia),usar:editor.abrir}
  }
  return {iniciar,paso,foco,salir(){grupo.visible=false;anterior=null;editor.cerrar()},

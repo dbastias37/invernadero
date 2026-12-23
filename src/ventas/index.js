@@ -19,7 +19,7 @@ const cantidad=(n,palabra)=>n+' '+palabra+(n===1?'':'s')
 export function crearVentas(ctx){
  const {juego,ctrl,barrio,scene,objects,camera,sonido,avisar}=ctx
  const libreta=pizarra(ctx),mural=crearMural(ctx)
- const voz=burbujas(),tags=rotulos(objects),boleta=impresora(objects)
+ const voz=burbujas(ctx),tags=rotulos(objects),boleta=impresora(objects)
  const cesta=modeloCesta(),enManos=cesta.clone()
  enManos.position.set(.107,-.33,-.62)
  enManos.rotation.x=.18

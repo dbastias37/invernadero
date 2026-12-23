@@ -68,8 +68,8 @@ export function crearGestos({scene,camera,ctrl}){
  anillo.rotation.x=-Math.PI/2;anillo.raycast=()=>{};anillo.visible=false
  scene.add(anillo)
  function apuntar(p,radio,alisar=false){
-  anillo.visible=!!p
-  if(!p)return
+  anillo.visible=!!p&&!gesto?.breve
+  if(!anillo.visible)return
   anillo.position.copy(p);anillo.position.y+=alisar?.014+radio*.105:.004
   anillo.scale.setScalar(radio)
  }
@@ -78,6 +78,13 @@ export function crearGestos({scene,camera,ctrl}){
   gesto={accion,fin,u,origen,color}
   ultimo=t
   mostrar()
+ }
+ // Un toque realiza la operación de inmediato. La mano termina el movimiento
+ // sobre el punto tocado sin bloquear la cámara ni encolar otra operación.
+ function toque(accion,fin){
+  anillo.visible=false
+  animar(accion,fin,0)
+  gesto.breve=true
  }
  function puntoSalida(){
   const o=ctrl.moving
@@ -142,7 +149,9 @@ export function crearGestos({scene,camera,ctrl}){
  }
  function paso(dt){
   t+=dt
-  if(t-ultimo>.14)gesto=null
+  const duracion=gesto?.breve ? .24 : .14
+  if(gesto?.breve)gesto.u=limite((t-ultimo)/duracion)
+  if(t-ultimo>duracion)gesto=null
   const acc=gesto?.accion
   const inclinar=acc==='verterTierra'
   const golpe=acc==='armar'||acc==='extraer'||acc==='trasplantar'
@@ -159,7 +168,7 @@ export function crearGestos({scene,camera,ctrl}){
   if(!gesto)g.visible=false
   else mostrar()
  }
- return {paso,animar,apuntar,parar(){
+ return {paso,animar,apuntar,toque,parar(){
   gesto=null;inclinacion=0;g.visible=anillo.visible=false
   ctrl.arms.grip.rotation.set(0,0,0)
  }}

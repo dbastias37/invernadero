@@ -175,11 +175,11 @@ export function crearFotones(ctx){
  function guardar(){
   refrescar();lectura=null;ctx.guardar()
  }
- function actual(){
+ function actual(rayo=ctx.ray,bajoDedo){
   if(!objetivos.length||ctx.ctrl.moving||ctx.util)return
-  const hit=ctx.ray.intersectObjects(objetivos,true)[0]
+  const hit=rayo.intersectObjects(objetivos,true)[0]
   if(!hit)return
-  const idLuz=dato(hit.object,'puesto'),objeto=ctx.hit()
+  const idLuz=dato(hit.object,'puesto'),objeto=bajoDedo||ctx.hit()
   if(!d.lamparas[idLuz])return
   if(objeto?.hit?.distance<hit.distance-.015&&!(d.lamparas[idLuz]?.equipo==='pinza'&&objeto.o===espacios.get(d.lamparas[idLuz].celdas[0])?.o))return
   const id=idLuz
@@ -327,7 +327,11 @@ export function crearFotones(ctx){
  const implementos=()=>Object.entries(nombres).filter(([k])=>disponibles(k)>0)
   .map(([k,n])=>[uso+k,n,k==='fotometro'?'sonda':'foco',()=>elegir(k).usar(),
    ''])
- return {implementos,iniciar,salir,paso,foco,objetivo,rueda,fuentes,get vista(){return ventana.vista},
+ function focoTactil(rayo,h){
+  const f=d&&actual(rayo,h)
+  if(f)return control(f)
+ }
+ return {implementos,iniciar,salir,paso,foco,focoTactil,objetivo,rueda,fuentes,get vista(){return ventana.vista},
   aislar(){
    const seleccion=ventana.detalle
    if(!seleccion)return

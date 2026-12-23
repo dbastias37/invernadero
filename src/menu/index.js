@@ -55,7 +55,7 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
  }
  function mostrar(p){
   clearTimeout(pendiente)
-  captura=null;pagina=p;panel.hidden=false;zona.dataset.pagina=p
+  captura=null;pagina=p;panel.hidden=false;zona.dataset.pagina=p;zona.scrollTop=0
   const e=juego.leer()
   if(p==='inicio'){
    contenido(`<h1>Invernadero</h1>${filo}`+
@@ -92,6 +92,15 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
     ['Bandejas','mano','Con E coloca y saca macetas. R levanta la bandeja completa. Cosecha con la bandeja en la mano o pasa productos desde el canasto con E. Usa T para tomar una pieza. El mesón recibe bandejas y los baldes solo alimentos sueltos.'],
     ['Venta por kilo','caja','Monta el módulo lavable y la balanza. Abre la tienda. E agrega a la bolsa y R devuelve una pieza al puesto. Pesa con E, retira la bolsa y tira de la boleta. La fruta se pudre rápido adentro. E separa los descartes para la compostera.']
    ]
+   if(matchMedia('(pointer:coarse)').matches){
+    guia[0][2]='Firma la licencia, elige tu personaje y cierra el correo. Apunta al notebook y toca Abrir. En Casa&Jardín pide mesón, bandeja y tierra o discos. Toca una respuesta para hablar con Cata.'
+    guia[1][2]='Camina con la palanca y arrastra la imagen para mirar. Mantén el botón dorado para mover muebles. En Más elige Girar. Arrastra y toca Fijar. Luego toca Dejar.'
+    guia[2][2]='Toca Útiles. Desliza arriba o abajo hasta Siembra y de lado para recorrer los sobres. Elige la turba y toca una celda por disco. Humedécela antes de sembrar. Si usas tierra, toca cada celda llena para aplanarla.'
+    guia[5][2]='Apunta a una maceta sana y elige Más → Precio. Ajusta con − y +. Desliza desde Usar para atar la etiqueta. Toca la respuesta al cliente y tira de la boleta hacia arriba desde Usar.'
+    guia[6][2]='En Casa&Jardín, abre Cosecha. Pide bandejas y un puesto. Abre las cajas en la vereda. Elige el sitio con el botón dorado, gira desde Más y confirma. Arma con el martillo.'
+    guia[7][2]='El botón dorado coloca y saca macetas. Para levantar la pila o tomar una sola pieza, abre Más. Pasa productos del canasto a la bandeja y de la bandeja a los baldes.'
+    guia[8][2]='Monta la balanza y abre la tienda. Usa el botón dorado para agregar, pesar y retirar la bolsa. En Más puedes devolver una pieza. Desliza hacia arriba desde Usar para cobrar.'
+   }
    const [t,k,m]=guia[n]
    contenido(titulo(t,'Guía '+(n+1)+' / '+guia.length)+`<div class="hojita">${icono(k)}</div><p class="texto">${m}</p>`+
     doble(opcion(n?'guia'+(n-1):'tutorial','Anterior'),opcion(n===guia.length-1?'tutorial':'guia'+(n+1),n===guia.length-1?'Terminar':'Siguiente')))

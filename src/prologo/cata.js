@@ -46,7 +46,7 @@ export function telefono(ctx,alResponder){
   estado=id;tiempo=seg;mensaje=texto
   if(id==='inicial'||id==='patas'||id==='caja'||id==='foto')efecto()
   else ctx.sonido('hoja')
-  label.textContent=titulo;msg.textContent=texto;pie.replaceChildren();tel.hidden=suspendida
+  label.textContent=titulo;msg.textContent=ctx.tactil&&id==='album'?'Manda una del espacio que dejó. Apunta a la repisa y elige Más → Enviar foto.':texto;pie.replaceChildren();tel.hidden=suspendida
   foto.hidden=!imagen
   if(imagen)foto.src=imagen
   respuestas.forEach((s,i)=>{
@@ -56,7 +56,7 @@ export function telefono(ctx,alResponder){
   })
   if(voz.disponible&&id!=='espera'){
    const audio=document.createElement('div')
-   audio.dataset.elige='voz';audio.textContent='V  Escuchar mensaje'
+   audio.dataset.elige='voz';audio.textContent=ctx.tactil?'Escuchar mensaje':'V  Escuchar mensaje'
    pie.append(audio)
    if(p().voz)voz.leer(texto)
   }

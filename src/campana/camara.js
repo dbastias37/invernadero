@@ -29,6 +29,11 @@ export function crearCamara(ctx,libreta){
  function zoom(n){
   if(camera.zoom!==n){camera.zoom=n;camera.updateProjectionMatrix()}
  }
+ function rueda(n){
+  if(!activo())return
+  nivel=limite(nivel-Math.sign(n)*.25,1,5)
+  zoom(nivel);return true
+ }
  function cerrar(){
   if(activo())ctx.equipar(null)
   if(!objetivo)return
@@ -61,7 +66,7 @@ export function crearCamara(ctx,libreta){
   if(ctrl.moving||ctx.util){avisar('Deja lo que tienes en la mano antes de sacar la cámara.');return true}
   if(!ctx.equipar('objetivo'))return true
   ctx.huerto.efecto.parar()
-  visor??=visorFoto(tecla)
+  visor??=visorFoto(tecla,rueda)
   objetivo=crearObjetivo(ctx.renderer)
   zoomPrevio=camera.zoom;zoom(nivel);ctrl.ajustes.foto=true
   visor.visible(true);avisar('')
@@ -116,5 +121,5 @@ export function crearCamara(ctx,libreta){
  }
  return {tecla,foco,disparar,dibujar,get activa(){return activo()},salir:cerrar,pausa(b){if(b)cerrar()},
   paso(){if(objetivo&&!activo())cerrar()},
-  rueda(n){if(activo()){nivel=limite(nivel-Math.sign(n)*.25,1,5);zoom(nivel);return true}}}
+  rueda}
 }

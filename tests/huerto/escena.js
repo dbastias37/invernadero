@@ -20,7 +20,7 @@ const ctrl=controls(canvas,scene,camera,building,objects,clocks())
 const juego=crearCampana({almacen:null}),lugares=ubicaciones(objects)
 const mundo=huerto(lugares),vivero={lugares,mundo}
 const ray=new T.Raycaster(),v=(...p)=>new T.Vector3(...p)
-const ctx={scene,camera,ctrl,objects,vivero,juego,ray,hit:ctrl.pick,
+const ctx={canvas,scene,camera,ctrl,objects,vivero,juego,ray,hit:ctrl.pick,
  datos:{huerto:{},compras:{kit:1}},avisar:console.log,sonido:()=>{},util:null,
  equipar(u,m){ctx.util=u;ctx.modelo=m},
  viveroAccion:orden=>juego.accion('vivero',{orden,lugares:[...lugares.espacios.keys()]})}
@@ -96,7 +96,13 @@ function tomar(id){
  if(id)ctrl.begin(objects.get(id))
  frame()
 }
-window.t={ctrl,ctx,sistema,taller,apuntar,apuntarSobre,hacer,tomar,sobre,frame,
+function tocarEscena(x,y){
+ const r=canvas.getBoundingClientRect(),dedo=new T.Raycaster()
+ dedo.setFromCamera(new T.Vector2(2*(x-r.left)/r.width-1,1-2*(y-r.top)/r.height),camera)
+ dedo.far=3.48
+ return sistema.tocar(dedo,ctrl.pick(dedo))
+}
+window.t={ctrl,ctx,sistema,taller,apuntar,apuntarSobre,hacer,tomar,sobre,frame,tocarEscena,
  esperar:segundos=>ctx.viveroAccion({tipo:'tiempo',segundos}),leer:()=>juego.leer().vivero}
 `
 const {outputFiles}=await build({stdin:{contents:fuente,resolveDir:process.cwd()},bundle:true,write:false,minify:true,target:'es2021'})
@@ -104,6 +110,77 @@ const browser=await chromium.launch({headless:true,executablePath:process.env.BR
 try{
  const page=await browser.newPage()
  page.on('pageerror',e=>console.error(e))
+ await page.setContent('<canvas style="margin:17px;width:704px;height:396px"></canvas>')
+ await page.addScriptTag({content:outputFiles[0].text})
+ const tactil=await page.evaluate(()=>{
+  const {ctx,ctrl,tocarEscena,apuntar,frame,tomar,leer,hacer}=window.t
+  const mesa=[10.08,5.76],repisa=[11.6,2.14]
+  ctx.tactil=true
+  const r=ctx.canvas.getBoundingClientRect()
+  function tocar(p,esperado=true){
+   const {x,y}=p.project(ctx.camera)
+   const responde=tocarEscena(Math.round(r.left+(x+1)*r.width/2),Math.round(r.top+(1-y)*r.height/2))
+   if(responde!==esperado)throw Error('Toque en '+[x,y]+' · '+JSON.stringify([ctx.util,leer().medio?.suelos]))
+   frame()
+  }
+  function celda(k,esperado,desplazamiento=0){
+   const {x,y,z,o}=ctx.vivero.lugares.espacios.get(k)
+   tocar(o.node.localToWorld(o.node.position.clone().set(x+desplazamiento,y,z)),esperado)
+  }
+  const centro=()=>ctx.camera.localToWorld(ctx.camera.position.clone().set(0,0,-1))
+  const orden=(tipo,lugar,ml)=>{
+   const r=ctx.viveroAccion({manual:true,tipo,lugar,ml})
+   if(!r.ok)throw Error(r.mensaje)
+  }
+  orden('abrirSaco')
+  orden('verterTierra','celda-6',100)
+  orden('verterTierra','celda-1',99)
+  orden('verterTierra','vivero-3',1500)
+  apuntar(mesa,'celda-6')
+  celda('celda-1',false)
+  celda('vivero-3')
+  if(leer().medio.suelos['celda-6'].llano)throw Error('Se aplanó la celda de la mira')
+  orden('verterTierra','celda-1',1)
+  frame()
+  celda('celda-1')
+  celda('celda-1',false)
+  if(leer().medio.suelos['celda-6'].llano)throw Error('Toque repetido alcanzó la mira')
+  ctx.comprar('discos',3000)
+  apuntar(repisa,'repisa-fondo',[0,1.317,.188])
+  tocar(centro())
+  apuntar(mesa,'celda-6')
+  const mirada=()=>[ctrl.player.yaw,ctrl.player.pitch].join()
+  const previa=mirada()
+  if(tocarEscena(r.left+2,r.top+2))throw Error('Un toque vacío accionó el cultivo')
+  celda('celda-6',false)
+  celda('celda-10')
+  celda('celda-10',false)
+  ctx.enModal=true
+  celda('celda-2',false)
+  ctx.enModal=false
+  if(mirada()!==previa)throw Error('El toque desplazó la cámara')
+  // Desde este ángulo el tabique de la celda 3 asoma bajo la boca de la 2.
+  apuntar([10.95,4.02],'celda-6')
+  celda('celda-2',true,.028)
+  tomar('spray')
+  apuntar(mesa,'celda-10');hacer('verterAgua',2)
+  tomar()
+  const caja=ctx.objects.get('repisa-fondo').node.getObjectByName('Semillero · dos niveles')
+  const sobre=caja.children.find(o=>o.visible&&o.userData.clave==='F001-0')
+  apuntar(repisa,'repisa-fondo',[0,1.317,.188])
+  tocar(sobre.localToWorld(sobre.position.clone().set(0,.065,0)))
+  apuntar(mesa,'celda-1')
+  const antes=leer().lotes['F001-0']
+  celda('celda-2',false)
+  celda('celda-10')
+  celda('celda-10',false)
+  const {medio,lotes,plantas}=leer()
+  return [medio.suelos['vivero-3'].llano,medio.suelos['celda-1'].llano,medio.suelos['celda-6'].llano,
+   medio.discosUsados,medio.suelos['celda-2'].disco,antes-(lotes['F001-0']||0),Object.keys(plantas)]
+ })
+ assert.deepEqual(tactil,[true,true,false,2,true,1,['celda-10']])
+ console.log('Toques fuera de la mira · Aplanado, discos, sobres, siembra y rechazos sin duplicar acciones OK')
+ await page.reload()
  await page.setContent('<canvas></canvas>')
  await page.addScriptTag({content:outputFiles[0].text})
  const resultado=await page.evaluate(()=>{

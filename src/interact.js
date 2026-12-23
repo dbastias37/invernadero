@@ -288,15 +288,16 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(antes<0&&player.x>=0&&ajustes.feria&&!ajustes.feria.permitirEntrada())player.x=antes
   if(travel)relocate()
  }
+ const muebleAlMantener=h=>(ajustes.tactil?h.o:root(h.o))?.kind==='large'
  function update(){
   look()
-  if(pressed&&performance.now()-pressed.start>=400&&root(pressed.h.o)?.kind==='large'){
+  if(pressed&&performance.now()-pressed.start>=400&&muebleAlMantener(pressed.h)){
    begin(root(pressed.h.o));pressed=null
   }
   if(moving){
    const o=moving.o
    hint.visible=false
-   if(turning)tell((blocked?'Sin espacio en esa dirección     ·     ':'')+'Arrastra para girar     ·     E   Fijar ángulo')
+   if(turning&&!ajustes.tactil)tell((blocked?'Sin espacio en esa dirección     ·     ':'')+'Arrastra para girar     ·     E   Fijar ángulo')
    else tell()
    if(travel){
     relocate();drawPlacement(o)
@@ -364,7 +365,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   heldKeys.delete(codigo(e))
   if(codigo(e)==='KeyE'&&pressed){
    let {h,start}=pressed;pressed=null;look()
-   if(!moving&&root(h.o)?.kind==='large'&&performance.now()-start>=400)begin(root(h.o))
+   if(!moving&&muebleAlMantener(h)&&performance.now()-start>=400)begin(root(h.o))
    else dispatch(h)
   }
  }
@@ -394,10 +395,11 @@ export function controls(canvas,scene,camera,building,objects,clock){
    player.pitch=T.MathUtils.clamp(player.pitch-e.movementY*.00245*ajustes.sensibilidad,-1.53,1.53)
   }
  }
- canvas.onwheel=e=>{if(enMeson)return;
-  if(turning)return
-  if(travel)travel.reach=T.MathUtils.clamp(travel.reach+Math.sign(e.deltaY)*.09,.63,3.25)
-  else dist=T.MathUtils.clamp(dist+Math.sign(e.deltaY)*.039,-.075,.32)
+ canvas.onwheel=e=>ajustarDistancia(e.deltaY)
+ function ajustarDistancia(delta){
+  if(turning||enMeson)return
+  if(travel)travel.reach=T.MathUtils.clamp(travel.reach+Math.sign(delta)*.09,.63,3.25)
+  else dist=T.MathUtils.clamp(dist+Math.sign(delta)*.039,-.075,.32)
  }
- return {obstaculos:blocks,registrarAccesorio,get devuelto(){return devuelto},get corriendo(){return !travel&&(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))},pick,consumirE(){pressed=null},guardarDistribucion:()=>moving?false:save(),suspender,seleccionar,ajustes,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
+ return {ajustarDistancia,obstaculos:blocks,registrarAccesorio,get devuelto(){return devuelto},get corriendo(){return !travel&&(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))},pick,consumirE(){pressed=null},guardarDistribucion:()=>moving?false:save(),suspender,seleccionar,ajustes,player,step,update,arms,actuators,get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
 }

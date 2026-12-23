@@ -1,3 +1,5 @@
+import {pantallaTactil} from '../tactil/panel.js'
+import {guiaMovil,pistaMovil} from '../tactil/pistas.js'
 import {resumen} from '../misiones/panel.js'
 import {grupo,paso as hito} from '../misiones/lista.js'
 import {rotuloFecha} from '../agenda/fechas.js'
@@ -8,7 +10,7 @@ import {etapa} from '../barrio/jornada.js'
 const hora=h=>[Math.floor(h),Math.floor(h*60)%60].map(n=>String(n).padStart(2,'0')).join(':')
 const nombre={pc:'Notebook',almaciguero:'Bandeja de almácigos',saco:'Saco de sustrato',regadera:'Regadera',spray:'Pulverizador',pala:'Pala',balde:'Balde',martillo:'Martillo',agua:'Lavadero',caja:'Caja registradora',meson:'Mesón de cultivo',escritorio:'Escritorio',mostrador:'Mostrador'}
 export function crearHUD({accion,opciones,ctrl,objects}){
- const {tecla,prefs}=opciones
+ const {tecla,prefs}=opciones,tactil=pantallaTactil()
  const panel=document.createElement('section');panel.id='tablero';panel.hidden=true
  panel.innerHTML='<div class="columnaDia"><div class="cinta estado"></div><aside class="tarea" aria-label="Misiones" hidden></aside></div><div class="cinta saldo"></div><div class="mira"></div><aside class="fichaPlano" hidden></aside><div class="meta"></div><div class="medida" hidden><i></i></div><nav class="cinta atajos"></nav><aside class="guia" hidden></aside>'
  const aviso=document.createElement('div');aviso.id='aviso';aviso.setAttribute('role','status');aviso.hidden=true
@@ -22,16 +24,17 @@ export function crearHUD({accion,opciones,ctrl,objects}){
  }
  function avisar(s){
   clearTimeout(demora)
-  aviso.textContent=s;aviso.hidden=!s
+  aviso.textContent=tactil&&s?pistaMovil(s):s;aviso.hidden=!s
   if(s)demora=setTimeout(()=>aviso.hidden=true,Math.min(9500,2600+s.length*20))
  }
  const teclaEn=k=>'<kbd>'+tecla(k)+'</kbd>'
  const boton=(k,t,i)=>'<button data-tecla="'+k+'">'+icono(i)+teclaEn(k)+' '+t+'</button>'
  panel.onclick=e=>{
   const a=e.target.closest('button')
+  if(a?.dataset.tecla==='cerrarGuia'||e.target===panel&&tactil){$('guia').hidden=true;return}
   if(a){a.blur();accion(a.dataset.tecla)}
  }
- panel.querySelector('.guia').innerHTML=`<h3>La primera hoja</h3>
+ panel.querySelector('.guia').innerHTML=tactil?guiaMovil:`<h3>La primera hoja</h3>
  <b>En el invernadero</b>
  <p>Pulsa la rueda para abrir los útiles. Gírala para recorrerlos. Mantén el clic izquierdo y desliza arriba o abajo para cambiar de grupo. Haz clic izquierdo para equipar y pulsa Q para guardar. También puedes entrar con E por la puerta Solo personal. Abre el notebook con E. Pide mezcla con A o discos con D y confirma con Enter. Abre el pedido en la vereda. Vuelve al invernadero y apunta el plano del mesón al piso. R gira y E instala cuando esté azul. En Archivo puedes probar el día 4.</p>
  <p><b>Planos de cultivo</b> · Elige el plano azul o los rollos en Herramientas. Con E marca dos esquinas o usa T para el cajón. Mira el plano y pulsa E para moverlo, R para girar y E para guardar. Pide el kit y abre la caja de Q-Express en la vereda. Arrastra de lado sobre el plano para instalar.</p>
@@ -52,6 +55,15 @@ export function crearHUD({accion,opciones,ctrl,objects}){
  window.addEventListener('blur',()=>$('guia').hidden=true)
  function meta(e,guia,pista){
   const p=ctrl.player
+  if(tactil){
+   if(ctrl.turning)return ctrl.blocked?'Sin espacio en esa dirección':'Arrastra para girar y toca Fijar'
+   if(pista.texto)return html(pistaMovil(pista.texto))
+   const art=objects.get(ctrl.hover)
+   if(!ctrl.moving&&Object.hasOwn(ctrl.actuators,ctrl.hover))return ctrl.actuators[ctrl.hover].target?'Cerrar puerta':'Abrir puerta'
+   if(ctrl.moving)return 'Apunta para dejar · Más → Girar'
+   if(!pista.util&&prefs.ayudas&&art&&!art.fixed)return (art.kind==='large'?'Mantén Tomar para mover':'Tomar')+' · '+html(nombre[ctrl.hover]||(art.pot?'Maceta':art.type))
+   return ''
+  }
   if(ctrl.turning)return ''
   if(pista.texto)return html(pista.texto)
   const id=ctrl.hover,art=objects.get(id)
@@ -85,7 +97,12 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   const h=reloj.hour
   const sub=e?html(e.nombre)+(e.sede==='placita'?' · La Placita':e.sede==='pasaje'?' · Pasaje Claro':'')+' · '+(!e.restaurada?'En obras':e.abierta?e.mercado?.soloRetiros?'Solo retiros':'Abierta':'Cerrada'):guia?'Tutorial':'Recorrido libre'
   panel.style.setProperty('--escala',prefs.hud/100)
-  pintar('estado',icono(reloj.clima?.agua>.1?'lluvia':reloj.clima?.nubes>.5?'nube':h>6&&h<20?'sol':'luna')+'<div><span>'+(e?'Día '+e.dia+' · '+rotuloFecha(e.dia,true)+' · ':'')+hora(h)+(reloj.clima?' · '+(reloj.clima.tipo==='sol'&&(h<6||h>20)?'Despejado':reloj.clima.nombre):'')+'</span><small>'+(reloj.clima?.techo||sub)+(reloj.preview!=null?' · Ensayo solar':'')+'</small></div>')
+  const corto=(e?'Día '+e.dia+' · ':'')+hora(h)
+  const inferior=reloj.clima?.techo||sub
+  const clima=icono(reloj.clima?.agua>.1?'lluvia':reloj.clima?.nubes>.5?'nube':h>6&&h<20?'sol':'luna')
+  const fecha=tactil?corto:(e?'Día '+e.dia+' · '+rotuloFecha(e.dia,true)+' · ':'')+hora(h)+
+   (reloj.clima?' · '+(reloj.clima.tipo==='sol'&&(h<6||h>20)?'Despejado':reloj.clima.nombre):'')
+  pintar('estado',clima+'<div><span>'+fecha+'</span><small>'+inferior+(reloj.preview!=null?' · Ensayo solar':'')+'</small></div>')
   const nivel=e?.mercado&&etapa(e.mercado)
   pintar('saldo',e?icono('caja')+'<div><span>'+pesos(e.saldo)+'</span>'+(nivel?'<small>Nivel '+nivel.nivel+' · '+e.mercado.xp+' XP</small>':'')+'</div>':'')
   const f=pista.plano
@@ -94,7 +111,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   const lista=!f&&prefs.ayudas&&(e?pista.misiones?.():guia&&recorrido())
   if(ultimaLista!==lista){
    ultimaLista=lista
-   pintar('tarea',lista?resumen(lista,!e):'')
+   pintar('tarea',lista?resumen(lista,!e,tactil):'')
   }
   pintar('meta',meta(e,guia,pista))
   const boquilla=pista.boquilla,mira=$('mira')
@@ -109,9 +126,9 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   const progreso=pista.progreso
   $('medida').hidden=!Number.isFinite(progreso)||progreso<=0
   if(!$('medida').hidden)$('medida i').style.width=Math.min(100,100*progreso)+'%'
-  pintar('atajos',boquilla?'Puedes soltar y retomar el trazo':pista.ubicando?'<kbd>H</kbd> Guía y plano':e?(prefs.ayudas?'<kbd>H</kbd> Guía y plano   ·   '+raton(prefs.quieto)+' Clic central · Herramientas':''):
+  pintar('atajos',tactil?'':boquilla?'Puedes soltar y retomar el trazo':pista.ubicando?'<kbd>H</kbd> Guía y plano':e?(prefs.ayudas?'<kbd>H</kbd> Guía y plano   ·   '+raton(prefs.quieto)+' Clic central · Herramientas':''):
     boton('KeyB','Banco botánico','hoja')+boton('KeyF','Mesón de práctica','mano')+boton('Escape','Pausa','pausa'))
   panel.classList.toggle('campana',!!e)
  }
- return {paso,avisar,visible(b){panel.hidden=!b;if(!b)$('guia').hidden=true},reiniciar(){fase=0;guiaAnterior=ultimaLista=null;pintar('tarea','')}}
+ return {paso,avisar,abrirGuia(){const g=$('guia');g.hidden=false;g.scrollTop=0},visible(b){panel.hidden=!b;if(!b)$('guia').hidden=true},reiniciar(){fase=0;guiaAnterior=ultimaLista=null;pintar('tarea','')}}
 }

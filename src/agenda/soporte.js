@@ -74,12 +74,12 @@ export function montarPizarra(scene,canvas){
   grupo.updateWorldMatrix(true,true)
  }
  const direccion=new T.Vector3()
- function apunta(camera,limite=3.48){
+ function apunta(camera,limite=3.48,vector){
   // Intersección con la cara de escritura únicamente desde el salón.
   const p=camera.position,c=grupo.position,k=grupo.scale.x
   const distancia=c.x-cara.position.z*k-p.x
   if(!grupo.visible||distancia<=0||distancia>3.48)return false
-  const d=camera.getWorldDirection(direccion)
+  const d=vector||camera.getWorldDirection(direccion)
   if(d.x<=0)return false
   const t=distancia/d.x
   return t<=3.48&&t<=limite+.005&&Math.abs(p.z+t*d.z-c.z)<(ancho/2+.01)*k&&

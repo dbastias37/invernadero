@@ -1,3 +1,4 @@
+import {panelMovil,pantallaTactil} from './tactil/panel.js'
 // Los dispositivos comparten con la partida las pulsaciones y los gestos.
 // Ningún control alternativo ejecuta directamente una acción comercial.
 const botones={0:'KeyE',1:'KeyQ',2:'KeyR',3:'KeyT',6:'ShiftLeft',8:'KeyM',9:'Escape',10:'ShiftLeft',12:'Digit2',13:'KeyH',14:'Digit1',15:'Digit3'}
@@ -13,44 +14,14 @@ export function leerMando(pad){
  if(y>.32)teclas.add('KeyS')
  return {teclas,u,v,mano:pulsado(7),rueda:Number(pulsado(5))-Number(pulsado(4)),alternar:pulsado(11)}
 }
-const tactilCSS=`
-#mandosHoja{pointer-events:none;position:fixed;inset:0;z-index:24;color:#fff9dd;--d:clamp(36px,min(7.6vh,9vw),55px);font:600 calc(var(--d)*.4) Arial,JardinHoja,sans-serif;user-select:none;-webkit-user-select:none}
-#mandosHoja[hidden]{display:none}
-#mandosHoja button,#mandosHoja .palanca{pointer-events:auto;touch-action:none;padding:0;color:inherit;font:inherit;border:1.5px solid #ffe1a7ac;background:#153c33ac;border-radius:50%;width:var(--d);height:var(--d);box-shadow:0 2px 6px #112f2455;-webkit-tap-highlight-color:transparent}
-#mandosHoja button.activo,#mandosHoja .palanca.activo i{background:#f3ce87;color:#173c2f}
-#mandosHoja .palanca{position:absolute;left:max(3vw,env(safe-area-inset-left));bottom:24%;width:calc(var(--d)*2.9);height:calc(var(--d)*2.9);background:#153c3359}
-#mandosHoja .palanca i{position:absolute;inset:32%;background:#fff2cfa8;border:1px solid #fff2cf;border-radius:50%}
-#mandosHoja nav{position:absolute;display:flex;gap:5px}
-#mandosHoja .mano{right:max(2vw,env(safe-area-inset-right));bottom:24%;flex-direction:column;align-items:end}
-#mandosHoja .mano div{display:flex;gap:5px}
-#mandosHoja .mano [data-accion="arrastre"]{background:#985b30d9;border-radius:2em;width:calc(2 * var(--d) + 5px);font-size:.9em}
-#mandosHoja .mano [data-accion="arrastre"].activo{background:#e7c892}
-#mandosHoja .atajos{left:max(2vw,env(safe-area-inset-left));bottom:calc(24% + 3 * var(--d) + 6px)}
-#mandosHoja .info{right:max(2vw,env(safe-area-inset-right));bottom:calc(24% + 3 * var(--d) + 17px)}
-@media(max-height:510px){#mandosHoja{--d:34px}#mandosHoja .atajos,#mandosHoja .info{bottom:calc(24% + 3 * var(--d) + 16px)}}
-`
-function interfaz(){
- const g=document.createElement('div')
- g.id='mandosHoja';g.hidden=true
- const boton=(accion,signo,titulo)=>'<button type="button" tabindex="-1" data-accion="'+accion+'" aria-label="'+titulo+'">'+signo+'</button>'
- g.innerHTML='<style>'+tactilCSS+'</style>'+
-  '<div class="palanca" data-accion="andar" aria-label="Caminar. Empuja hasta el borde para correr"><i></i></div>'+
-  '<nav class="atajos">'+[1,2,3].map(i=>boton('Digit'+i,i,'Respuesta '+i)).join('')+'</nav>'+
-  '<nav class="mano"><div>'+boton('retroceder','-','Rueda atrás')+boton('avanzar','+','Rueda adelante')+'</div>'+
-  '<div>'+boton('KeyQ','Q','Devolver')+boton('KeyR','R','Girar')+boton('KeyE','E','Tomar o confirmar')+'</div>'+
-  '<div>'+boton('KeyT','T','Precio o tomar una unidad')+boton('arrastre','Mano','Arrastra para trabajar o girar')+'</div></nav>'+
-  '<nav class="info">'+boton('KeyM','M','Mensaje de Cata')+boton('KeyH','H','Guía')+boton('Escape','II','Volver o pausar')+'</nav>'
- document.body.append(g)
- return g
-}
 export function crearAcceso(ctx){
  const {canvas,ctrl}=ctx
- const tactil=!!navigator.maxTouchPoints||matchMedia('(any-pointer: coarse)').matches
- const panel=tactil?interfaz():null
+ const tactil=ctx.tactil??pantallaTactil()
+ const movil=tactil?panelMovil():null,panel=movil?.g
  const contactos=new Map(),pulsadas=new Map(),flechas=new Set()
  let activo=false,suspendido=false,manos=null,indice=null,alternando=false,anterior=0,demora=0,esperar=false
- let restoX=0,restoY=0
- const disponible=()=>activo&&!suspendido&&!ctx.enModal&&!document.hidden
+ let restoX=0,restoY=0,directo=null
+ const disponible=()=>activo&&!suspendido&&!ctx.enModal&&!ctx.rueda?.tactil&&!document.hidden&&(ctx.puedeElegir?.()??true)
  const teclaFisica=k=>ctx.prefs?.teclas?.[k]||k
  function enviar(k,abajo){
   const code=teclaFisica(k)
@@ -108,6 +79,9 @@ export function crearAcceso(ctx){
   if(manos==='fijo')ctx.avisar('Mano fija · Mueve las flechas o el ratón. Espacio o Insert para soltar.')
  }
  function limpiar(){
+  movil?.desplegar(false)
+  if([...contactos.values()].some(c=>c.k==='KeyE'))ctrl.consumirE?.()
+  if(contactos.has(manos))ctx.cancelarGesto?.()
   terminar()
   for(const f of [...pulsadas.keys()])cambiar(f,new Set())
   for(const {el} of contactos.values())el?.classList.remove('activo')
@@ -117,8 +91,8 @@ export function crearAcceso(ctx){
  }
  function actualizar(){
   const ok=disponible()
-  if(panel)panel.hidden=!ok
-  if(!ok&&(contactos.size||pulsadas.size||manos!==null||indice!=null))limpiar()
+  if(panel&&panel.hidden===ok)panel.hidden=!ok
+  if(!ok&&(movil?.abierto||contactos.size||pulsadas.size||manos!==null||indice!=null))limpiar()
   return ok
  }
  function mando(dt){
@@ -181,7 +155,7 @@ export function crearAcceso(ctx){
  function andar(c,x,y){
   const b=c.el.getBoundingClientRect()
   const u=(x-b.left)/b.width*2-1,v=(y-b.top)/b.height*2-1
-  const r=Math.hypot(u,v),k=30/Math.max(1,r)
+  const r=Math.hypot(u,v),k=b.width*.29/Math.max(1,r)
   c.el.querySelector('i').style.transform='translate('+u*k+'px,'+v*k+'px)'
   const t=new Set()
   if(u<-.27)t.add('KeyA')
@@ -191,20 +165,33 @@ export function crearAcceso(ctx){
   if(r>.87)t.add('ShiftLeft')
   cambiar(c.id,t)
  }
+ // Los botones breves se confirman al soltar. La palanca, la mano
+ // y Tomar conservan su duración real, incluso con otro dedo en pantalla.
+ function pulsar(k){
+  cambiar('toque',new Set([k]))
+  cambiar('toque',new Set())
+ }
  function tocar(e){
   if(e.pointerType!=='touch'||!disponible())return
   const id=e.pointerId,x=e.clientX,y=e.clientY,el=e.target.closest('[data-accion]')
   const k=el?.dataset.accion||'mirar'
   if(!el&&e.target!==canvas)return
   e.preventDefault()
-  const c={id,el,k,x,y,distancia:0}
+  if(movil.abierto&&!el?.closest('.acciones')&&k!=='cerrar'){movil.desplegar(false);return}
+  const otros=[...contactos.values()]
+  // Dos dedos para caminar y mirar o trabajar. Un segundo dedo sobre
+  // la escena invalida el toque, para no sembrar al soltar un gesto.
+  for(const otro of otros)otro.multiple=true
+  if(otros.some(c=>c.k===k))return
+  const c={id,el,k,x,y,x0:x,y0:y,inicio:e.timeStamp,multiple:!!otros.length,arrastro:false}
   contactos.set(id,c)
   el?.classList.add('activo')
   e.currentTarget.setPointerCapture?.(id)
   if(k==='andar')andar(c,x,y)
-  else if(k==='arrastre'||k==='mirar'&&ctrl.turning)tomar(id)
-  else if(k==='avanzar'||k==='retroceder')rueda(k==='avanzar'?1:-1)
-  else if(k!=='mirar')cambiar(id,new Set([k]))
+  else if(k==='arrastre'&&(directo||ctx.util==='huerto-sobre'||ctx.util==='discos-turba')){
+   c.breve=true;c.objetivo=directo
+  }else if(k==='arrastre'||k==='mirar'&&ctrl.turning)tomar(id)
+  else if(k==='KeyE')cambiar(id,new Set([k]))
   actualizar()
  }
  function deslizar(e){
@@ -212,26 +199,78 @@ export function crearAcceso(ctx){
   if(!c||!disponible())return
   e.preventDefault()
   const x=e.clientX,y=e.clientY
-  c.distancia+=Math.hypot(x-c.x,y-c.y)
+  const avanza=Math.hypot(x-c.x0,y-c.y0)>7
   if(c.k==='andar')andar(c,x,y)
-  else if(c.k==='mirar'||manos===c.id)mover((x-c.x)*2.3,(y-c.y)*2.3)
+  else if(c.k==='mirar'||manos===c.id){
+   if(!c.arrastro&&!avanza)return
+   if(c.k!=='mirar'||manos===null||manos===c.id)mover((x-c.x)*2.3,(y-c.y)*2.3)
+  }
+  if(avanza)c.arrastro=true
   c.x=x;c.y=y
+ }
+ function indicar(x,y){
+  if(ctx.prefs?.quieto||panel.hidden)return
+  const el=document.createElement('i')
+  el.className='pulso';el.style.left=x+'px';el.style.top=y+'px';panel.append(el)
+  el.animate([{opacity:1,scale:.7},{opacity:0,scale:1.45}],{duration:260}).onfinish=()=>el.remove()
+ }
+ function abrirUtiles(){
+  if(manos!==null)return
+  if(!ctx.rueda?.abrirTactil())ctx.avisar('Termina la acción actual para abrir los útiles.')
  }
  function levantar(e){
   const c=contactos.get(e.pointerId)
   if(!c)return
   contactos.delete(c.id)
-  if(c.k==='mirar'&&c.distancia<=5&&e.type==='pointerup'&&!contactos.size&&disponible())ctx.tocarPlanta?.(c.x,c.y)
-  if(manos===c.id)terminar()
-  if(c.k==='andar')c.el.querySelector('i').style.transform=''
+  const dx=e.clientX-c.x0,dy=e.clientY-c.y0
+  const arriba=dy<-22&&-dy>Math.abs(dx)
+  const valido=e.type==='pointerup'&&disponible()
+  const toque=valido&&!c.arrastro&&Math.hypot(dx,dy)<=9
   c.el?.classList.remove('activo')
+  if(c.k==='andar')c.el.querySelector('i').style.transform=''
+  if(manos===c.id){
+   if(!valido)ctx.cancelarGesto?.()
+   terminar()
+  }
+  if(!valido&&c.k==='KeyE')ctrl.consumirE?.()
   cambiar(c.id,new Set())
+  if(!valido||!disponible())return
+  if(c.breve){
+   if(toque)ctx.aplicarEnMira(c.objetivo)
+  }else if(c.k==='mirar'){
+   if(toque&&!c.multiple&&e.timeStamp-c.inicio<460&&ctx.tocarEscena?.(c.x0,c.y0))indicar(c.x0,c.y0)
+  }else if(c.k==='utiles'){
+   if(toque||arriba)abrirUtiles()
+  }else if(c.k==='opciones'){
+   if(toque||arriba)movil.desplegar(true)
+  }else if(c.k==='cerrar')movil.desplegar(false)
+  else if(toque&&!['andar','KeyE','arrastre'].includes(c.k)){
+   movil.desplegar(false)
+   if(c.k==='menos'||c.k==='mas')ctx.ajustarTactil?.(c.k==='menos'?1:-1)
+   else if(c.k==='guia'){limpiar();ctx.abrirGuia?.()}
+   else pulsar(c.k)
+  }
+  actualizar()
  }
- if(tactil)for(const superficie of [panel,canvas]){
-  superficie.addEventListener('pointerdown',tocar)
-  superficie.addEventListener('pointermove',deslizar)
-  for(const tipo of ['pointerup','pointercancel','lostpointercapture'])superficie.addEventListener(tipo,levantar)
+ if(tactil){
+  ctx.pulsarTactil=k=>{if(disponible()&&!movil.abierto)pulsar(k)}
+  window.addEventListener('resize',limpiar)
+  for(const superficie of [panel,canvas]){
+   superficie.addEventListener('pointerdown',tocar)
+   superficie.addEventListener('pointermove',deslizar)
+   for(const tipo of ['pointerup','pointercancel','lostpointercapture'])superficie.addEventListener(tipo,levantar)
+   superficie.addEventListener('touchstart',e=>{
+    if(activo&&!ctx.enModal&&e.cancelable)e.preventDefault()
+   },{passive:false})
+   superficie.addEventListener('contextmenu',e=>e.preventDefault())
+  }
  }
- return {iniciar(){activo=true;suspendido=false;esperar=false;actualizar()},salir(){activo=false;limpiar();actualizar()},
+ return {iniciar(){
+   activo=true;suspendido=false;esperar=false;directo=null
+   if(movil){document.body.classList.add('modoTactil');movil.actualizar({},ctx)}
+   actualizar()
+  },
+  salir(){activo=false;limpiar();actualizar();if(movil)document.body.classList.remove('modoTactil')},
+  contextual(pista){directo=pista.directo;movil?.actualizar(pista,ctx)},
   pausa(b){suspendido=!!b;if(b)limpiar();actualizar()},paso}
 }

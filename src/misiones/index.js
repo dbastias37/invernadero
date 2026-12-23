@@ -25,7 +25,7 @@ export function crearMisiones(ctx,pasoLibre){
   ]
   const puesto=ventas.estadoMostrador()
   grupos=jornada(e,{
-   ...puesto,datos,salon,util,enObras,obras:tareas,pistaObra:enObras?obras.objetivo():'',
+   ...puesto,datos,salon,util,tactil:ctx.tactil,enObras,obras:tareas,pistaObra:enObras?obras.objetivo():'',
    accion:letra(ctx.prefs.teclas.KeyE||'KeyE'),hora:ctx.clock.natural,cepellon:huerto.llevaCepellon,
    caja:ctx.objects.get('caja').parent?.id==='mostrador',acceso:pasoLibre(),
    reparto:reparto.objetivo(),feria:e.cliente?.feria&&feria.objetivo(),otras:extras

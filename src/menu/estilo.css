@@ -147,3 +147,33 @@ body>output{bottom:16%!important;z-index:6;font-family:JardinHoja,Georgia,serif!
 #tablero .fichaPlano.invalido{border-color:#ff957c;background-color:#682d29ee}
 #tablero:has(.guia:not([hidden])) .fichaPlano{visibility:hidden}
 @media(max-width:800px),(max-height:500px){#tablero .fichaPlano{font-size:.68em;gap:.3em .7em;top:calc(3vh + 4.9em);padding:.55em .8em}}
+
+/* En teléfonos el cartel vertical deja filas demasiado finas. Se conserva
+   el fondo del local y se distribuyen las acciones a la altura del pulgar. */
+@media(pointer:coarse) and (max-height:580px),(pointer:coarse) and (max-width:580px){
+ #portada #tabla{height:auto;max-height:90vh;left:max(4vw,env(safe-area-inset-left));width:min(470px,80vw);margin:0;top:47%;animation:none}
+ #portada.pausa #tabla{left:50%;margin-left:0;transform:translate(-50%,-50%)}
+ #portada #tabla:before,#portada #tabla:after,#portada #tabla>img,#portada #letras .rama{display:none}
+ #portada #letras{position:relative;inset:auto;font-size:clamp(17px,4.9vh,22px);padding:13px 16px;max-height:calc(100vh - 67px - env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;justify-content:flex-start;background:linear-gradient(145deg,#1c493df5,#0e302af7);border:1px solid #dfc186a3;border-radius:22px}
+ #portada #letras>*{flex-shrink:0}
+ #portada #letras :is(.titulo,.tienda){margin:.1em 0 .18em}
+ #portada #letras .filo{margin:.15em 0;max-height:12px}
+ #portada #letras nav{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}
+ #portada #letras nav button:last-child:nth-child(odd){grid-column:1/-1}
+ #portada #letras button{min-height:44px;transform:none;box-sizing:border-box;padding:5px 9px;background:#ffefcb0f;border-radius:13px}
+ #portada #letras button.elegida{color:#ffebba;background:#edd29b26;outline:1px solid #f3d99e66;outline-offset:-1px}
+ #portada #letras .acciones{font-size:.94em;margin-bottom:0}
+ #portada #letras .acciones button{padding:6px 18px}
+ #portada #letras :is(.texto,.fina,.espacio strong,.espacio small){font-size:14px;line-height:1.24}
+ #portada #letras .espacio small{font-size:11px}
+ #portada #letras input[type=range]{height:30px}
+ #portada #letras .ajustes{font-size:15px}
+ #portada #letras .fuentes{gap:.22em;flex-wrap:wrap;justify-content:center}
+ #portada .esquina{bottom:env(safe-area-inset-bottom);right:max(12px,env(safe-area-inset-right));font-size:14px}
+ #portada .esquina button{min-height:44px}
+ #portada .esquina svg{width:21px;height:21px}
+}
+@media(pointer:coarse) and (max-width:520px){
+ #portada #tabla{width:92vw;left:4vw}
+ #portada #letras nav{grid-template-columns:1fr}
+}

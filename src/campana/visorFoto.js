@@ -1,20 +1,23 @@
 import css from './visorFoto.css'
 
-export function visorFoto(tecla){
+export function visorFoto(tecla,rueda){
  const visor=document.createElement('section')
  visor.id='visorFoto';visor.hidden=true;visor.setAttribute('aria-label','Visor de la cámara')
  visor.innerHTML='<style>'+css+'</style>'+
   '<div class="cuadro"><i></i><i></i><i></i><i></i></div>'+
   '<header><button data-tecla="KeyT" title="Cambiar el enfoque"><kbd>T</kbd> <b class="af"></b></button>'+
-  '<div class="sujeto"></div><span><button data-tecla="KeyR"><kbd>R</kbd> Restablecer</button>　<button data-tecla="KeyF"><kbd>F</kbd> Salir</button></span></header>'+
-  '<footer><span><kbd class="largo">Rueda　</kbd><b class="aumento"></b></span>'+
+  '<div class="sujeto"></div><span class="opciones"><button data-tecla="KeyR"><kbd>R</kbd> Restablecer</button><button data-tecla="KeyF"><kbd>F</kbd> Salir</button></span></header>'+
+  '<footer><span class="zoom"><kbd class="largo">Rueda　</kbd><button aria-label="Alejar" data-zoom="1">−</button><b class="aumento"></b><button aria-label="Acercar" data-zoom="-1">+</button></span>'+
   '<span class="ajuste"><button aria-label="Abrir diafragma" data-tecla="ArrowLeft"><kbd>←</kbd></button><b class="apertura"></b><button aria-label="Cerrar diafragma" data-tecla="ArrowRight"><kbd>→</kbd></button></span>'+
   '<span class="ajuste"><button aria-label="Bajar exposición" data-tecla="ArrowDown"><kbd>↓</kbd></button><b class="luz"></b><button aria-label="Subir exposición" data-tecla="ArrowUp"><kbd>↑</kbd></button></span>'+
   '<button class="boton" data-tecla="Enter">Disparar<span class="largo">· Clic o Enter</span></button></footer><progress hidden max="1"></progress>'
  const $=s=>visor.querySelector(s)
  visor.onclick=e=>{
   const b=e.target.closest('button')
-  if(b){b.blur();tecla(b.dataset.tecla)}
+  if(!b)return
+  b.blur()
+  if(b.dataset.zoom)rueda(Number(b.dataset.zoom))
+  else tecla(b.dataset.tecla)
  }
  document.body.append(visor)
  const parte={af:$('.af'),sujeto:$('.sujeto'),aumento:$('.aumento'),apertura:$('.apertura'),luz:$('.luz')}

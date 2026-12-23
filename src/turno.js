@@ -13,6 +13,7 @@ import {crearRueda} from './menu/rueda.js'
 import {crearInspeccion} from './inspeccion/index.js'
 import {crearCamara} from './campana/camara.js'
 import {crearAcceso} from './acceso.js'
+import {pantallaTactil} from './tactil/panel.js'
 import {crearReparto} from './proveedor/escena.js'
 import {crearLibreta} from './campana/libreta.js'
 import {crearAuxilio} from './auxilio/index.js'
@@ -42,10 +43,11 @@ export function crearTurno(base){
  const sol=new T.DirectionalLight(0xfff3de,2)
  sol.position.set(-1,3,2);mano.add(sol,new T.HemisphereLight(0xfff8ee,0x987766,1.82))
  const datos=datosIniciales()
- const ctx={...base,T,ray,datos,ojo,mirar,guardar,equipar,comprar,modal,viveroAccion,
+ const ctx={...base,tactil:pantallaTactil(),T,ray,datos,ojo,mirar,guardar,equipar,comprar,modal,viveroAccion,
   get util(){return util},get enModal(){return enModal},
   hitos:()=>juego.leer().hitos,destino:juego.destino,
   hit:()=>hitActual??=ctrl.pick()}
+ ctrl.ajustes.tactil=ctx.tactil
  const techo=crearTecho(ctx)
  const prologo=crearPrologo(ctx),obras=crearObras(ctx),huerto=crearHuerto(ctx),ventas=crearVentas(ctx)
  ctx.huerto=huerto;ctx.recibirEquipo=()=>prologo.recibir()
@@ -99,6 +101,7 @@ export function crearTurno(base){
    if(util)equipar(null)
    if(activo)huerto.paso(0)
   }})
+ Object.assign(ctx,{rueda,techo,cancelarGesto:soltar})
  function mirar(x,y,z){
   const p=ctrl.player
   p.yaw=Math.atan2(p.x-x,p.z-z);p.pitch=Math.atan2(y-1.62,Math.hypot(p.x-x,p.z-z))
@@ -166,10 +169,14 @@ export function crearTurno(base){
   techo.iniciar(false)
   guardar()
  }
+ function iniciarLibre(){
+  techo.iniciar(true)
+  acceso.iniciar()
+ }
  function salir(traslado=false){
   rueda.cerrar()
   techo.salir()
-  if(!activo)return
+  if(!activo){acceso.salir();return}
   soltar()
   if(!traslado){
    if(!guardar(true))return false
@@ -186,7 +193,7 @@ export function crearTurno(base){
  }
  function pausa(b){
   if(b){rueda.cerrar();techo.soltar()}
-  if(!activo)return
+  if(!activo){acceso.pausa(b);return}
   suspendido=b
   if(b){soltar();guardar()}
   for(const m of modulos)m.pausa?.(b)
@@ -355,12 +362,50 @@ export function crearTurno(base){
   }
   return inspeccion.elegir()
  }
- ctx.tocarPlanta=(x,y)=>{
-  if(!seleccionable())return
+ // Un toque breve apunta al píxel elegido, sin alterar la mirada ni
+ // repetir la acción de la mira si el dedo no alcanza ningún objeto.
+ ctx.tocarEscena=(x,y)=>{
+  if(suspendido||enModal||ctrl.turning||pulsado||rueda.abierta||techo.subida||
+     prologo.ubicando||reparto.dialogo||feria.editando||bancales.editando||camara.activa||focos[0]?.id?.startsWith('nudo-'))return false
+  ctrl.look()
+  const r=canvas.getBoundingClientRect()
+  if(!r.width||!r.height||x<r.left||x>r.right||y<r.top||y>r.bottom)return false
+  rayoClick.setFromCamera(new T.Vector2(2*(x-r.left)/r.width-1,1-2*(y-r.top)/r.height),camera)
+  rayoClick.far=ray.far
+  const h=ctrl.pick(rayoClick)
+  if(activo&&huerto.tocar(rayoClick,h))return true
+  if(ctrl.moving||util)return false
+  if(activo){
+   const foco=agenda.foco(rayoClick,h)||fotones.focoTactil(rayoClick,h)
+   if(foco){foco.usar();return true}
+   // La sonda de cuidados también consulta el rayo compartido.
+   const antes=hitActual
+   let vista
+   try{
+    hitActual=h;ray.ray.copy(rayoClick.ray)
+    vista=inspeccion.elegir(h)
+   }finally{ray.setFromCamera(centro,camera);hitActual=antes}
+   if(vista){inspeccion.abrir(vista);return true}
+  }
+  if(h.door){ctrl.dispatch(h);return true}
+  // Los objetos con una acción de campaña propia se resuelven con el
+  // botón principal. No saltarse cobros ni levantar un almácigo al errar.
+  if(h.o?.kind==='small'&&!h.o.fixed&&(!activo||Object.hasOwn(fisicos,h.o.id)||h.o.mascota)){
+   ctrl.dispatch(h);return !!ctrl.moving
+  }
+  return false
+ }
+ ctx.aplicarEnMira=id=>{
+  if(!puede()||pulsado||rueda.abierta)return
   ctrl.look();buscar()
-  if(accionDirecta(focos[0]))return focos[0].usar()
-  const vista=seleccionar(x,y)
-  if(vista)inspeccion.abrir(vista)
+  const f=focos[0]
+  if(f?.id===id&&f?.tocar)f.tocar()
+  else if(f?.texto)avisar(f.texto)
+ }
+ ctx.ajustarTactil=sentido=>{
+  if(util==='escalera')return ctx.pulsarTactil(sentido<0?'ArrowUp':'ArrowDown')
+  if(activo&&puede()&&!rueda.abierta&&modulos.some(m=>m.rueda?.(sentido*96)))return
+  if(ctrl.moving&&!ctrl.turning)ctrl.ajustarDistancia(-sentido)
  }
  canvas.addEventListener('mousedown',e=>{
   if(!puede()||e.button!==0)return
@@ -404,7 +449,8 @@ export function crearTurno(base){
  },true)
  window.addEventListener('blur',soltar)
  function paso(dt){
-  if(!activo||suspendido)return
+  if(!activo){acceso.paso(dt);return}
+  if(suspendido)return
   ray.setFromCamera(centro,camera);hitActual=null
   for(const m of modulos)m.paso?.(dt)
   if(enModal){focos=[];return}
@@ -422,6 +468,18 @@ export function crearTurno(base){
   if((ultimaHora+=dt)>3){ultimaHora=0;guardar()}
  }
  function pista(){
+  const p=pistaActual()
+  if(ctx.tactil){
+   const f=previo||focos[0],id=f?.id
+   const ajuste=util==='escalera'||!!ctrl.moving&&!ctrl.turning||!!f?.abrirLuz||id?.startsWith('nudo-')||
+    util==='rodillo'||util==='cuidados-carro'||/Rueda (para ver más|Una|Par|Cajón)/.test(p.texto)
+   const directo=f?.tocar&&f.gesto?id:null
+   const accion=f?.abrirLuz?'Ajustar':f?.abrirAgenda||id==='notebook'?'Abrir':f?.usar?'Acción':null
+   acceso.contextual({texto:p.texto,ubicando:p.ubicando,boquilla:p.boquilla,ajuste,accion,directo})
+  }
+  return p
+ }
+ function pistaActual(){
   if(enModal)return {}
   const cubierta=!prologo.ubicando&&techo.pista()
   if(cubierta)return cubierta
@@ -442,6 +500,6 @@ export function crearTurno(base){
   return {texto:((foco?.texto||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,
    get objetivo(){return objetivoAnterior()},misiones:misiones.leer,util,plano:foco?.plano}
  }
- return {ctx,agenda,misiones,reparto,techo,selector,galeria,camara,aereas,inspeccion,rueda,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
+ return {ctx,agenda,misiones,reparto,techo,selector,galeria,camara,aereas,inspeccion,rueda,iniciar,iniciarLibre,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
   prologo,huerto,ventas,feria,obras,barrios,expansion,bancales,cuidados,cosechas,fotones,get activo(){return activo},get enModal(){return enModal}}
 }

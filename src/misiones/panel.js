@@ -23,10 +23,15 @@ function nota(grupos){
  const textos={citas:g.pasos.length===1?'1 cita hoy':g.pasos.length+' citas hoy',evento:g.aviso,vecinal:'Rescate vecinal',reparto:'Q-Express',cierre:'Fin de jornada',proximas:'Próximas citas'}
  return '<span>'+html(textos[g.id])+'</span>'
 }
-export function resumen(grupos,tutorial=false){
+export function resumen(grupos,tutorial=false,tactil=false){
  const g=grupos[0]
  if(!g)return ''
  const foco=g.actual<0?g.pasos.length-1:g.actual
+ if(tactil){
+  const accion=tutorial?'div':'button'
+  const atributos=tutorial?'':' type="button" data-tecla="Tab" aria-label="Ver todas las misiones"'
+  return '<'+accion+atributos+' class="pendiente">'+gema+'<span class="texto">'+html(g.pasos[foco]?.texto||g.titulo)+'</span>'+cuenta(g)+'</'+accion+'>'
+ }
  // Mantener un hito anterior y los siguientes sin llenar la vista de texto.
  const inicio=Math.max(0,Math.min(foco-1,g.pasos.length-4))
  const filas=g.pasos.slice(inicio,inicio+4).map((p,i)=>fila(p,i+inicio===g.actual,false)).join('')

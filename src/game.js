@@ -76,7 +76,7 @@ function start(){
  const menu=crearMenu({juego,sonido,opciones:config,actualizar,verFachada,ir,avisar})
  const personas=crearPersonas({renderer,ctrl,sonido})
  const vivero=crearVivero(objects,juego,clock,ctrl)
- const mundo=crearTurno({lluvia,prefs,amiga,puedeElegir:()=>modo!=='inicio'&&!pausa&&!ocupado&&!personas.abierto&&!meson.abierto&&!banco.abierto,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar})
+ const mundo=crearTurno({abrirGuia:hud.abrirGuia,lluvia,prefs,amiga,puedeElegir:()=>modo!=='inicio'&&!pausa&&!ocupado&&!personas.abierto&&!meson.abierto&&!banco.abierto,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar})
  window.addEventListener('keydown',teclado,true)
  const meson=instalarMeson(renderer,ctrl,objects,prefs),banco=instalarBanco(ctrl,meson,canvas)
  globalThis.segundaHojaGrabados=atlas
@@ -162,14 +162,14 @@ function start(){
   }
   hud.reiniciar();personas.aplicar(perfil)
   retomar()
-  if(libre)mundo.techo.iniciar(true)
+  if(libre)mundo.iniciarLibre()
   if(!libre){
    mundo.iniciar(perfil)
    if(Object.keys(estado.vivero.plantas).length)mundo.inspeccion.preparar()
   }
   amiga.iniciar(libre||juego.ensayo?null:estado.id)
   amiga.grupo.visible=libre||(!juego.ensayo&&estado.restaurada)
-  if(libre&&!practicar)avisar('Clic central y luego K para abrir las acciones de Amiga.')
+  if(libre&&!practicar)avisar(mundo.ctx.tactil?'Toca Útiles y elige Amiga.':'Clic central y luego K para abrir las acciones de Amiga.')
   if(practicar)meson.abrir()
  }
  const due=createFrameLimiter()
@@ -207,7 +207,8 @@ function start(){
   if(pausa&&(id==='practicar'||id==='guiar')){
    if(id==='guiar'){
     guia=true;prefs.ayudas=true;actualizar()
-    avisar(pasoLibre()?'Sigue las pistas de la guía.':'Mira los objetos para ver qué puedes hacer con ellos. Mantén H para orientarte.')
+    if(mundo.ctx.tactil)hud.abrirGuia()
+    else avisar(pasoLibre()?'Sigue las pistas de la guía.':'Mira los objetos para ver qué puedes hacer con ellos. Mantén H para orientarte.')
    }
    retomar();if(id==='practicar')meson.abrir();return
   }
@@ -336,7 +337,7 @@ function start(){
    if(k==='KeyE')ctrl.consumirE()
    bloquear();return
   }
-  if(k==='Escape'&&ctrl.moving){bloquear();ctrl.cancel();return}
+  if((k==='Escape'||pasoLibre()&&k==='KeyQ')&&ctrl.moving){bloquear();ctrl.cancel();return}
   if(k==='KeyP'||k==='Escape'){bloquear();if(!e.repeat)accion(k);return}
   if(mundo.activo&&['KeyN','KeyB','KeyF','KeyO','KeyG','KeyJ','KeyL','KeyZ'].includes(k)){
    bloquear()
@@ -372,8 +373,8 @@ function start(){
  function draw(delta=0){
   if(__TEST__&&window.lab?.paused)renderer.shadowMap.needsUpdate=true
   if(!cerrando&&!mundo.enModal)ctrl.update()
-  if(mundo.activo&&!ocupado)mundo.paso(delta)
-  else if(!mundo.activo)mundo.huerto.aguaLibre(delta,mundo.techo.aguaLibre)
+  if(!ocupado)mundo.paso(delta)
+  if(!mundo.activo)mundo.huerto.aguaLibre(delta,mundo.techo.aguaLibre)
   if(modo!=='inicio'&&!ocupado&&!mundo.enModal){
    amiga.grupo.visible=pasoLibre()||(!juego.ensayo&&estado?.restaurada===true)
    const inicio=rendimiento.activo?performance.now():0

@@ -293,7 +293,23 @@ Si te quedas sin fondos para seguir cultivando, busca el buzón de Cata junto a 
 | H | Mantener para ver la guía y el plano |
 | Esc o P | Salir de una interacción o pausar |
 
-Durante la caminata, el mando estándar usa el stick izquierdo para andar, el derecho para mirar, LT para correr, RT con el stick para trabajar y A, B, X e Y para E, Q, R y T. La cruceta permite responder o ver la guía. La capa táctil aparece en dispositivos compatibles. Se recomienda teclado y mouse para la campaña completa.
+Durante la caminata, el mando estándar usa el stick izquierdo para andar, el derecho para mirar, LT para correr, RT con el stick para trabajar y A, B, X e Y para E, Q, R y T. La cruceta permite responder o ver la guía.
+
+### Jugar desde el celular
+
+En el launcher Android 1.0 elige **Actualizar y jugar** para descargar la versión de `main`. **Jugar** abre la copia que ya tienes. El mismo HUD aparece al abrir la demo en un navegador táctil.
+
+| Gesto | Resultado |
+| --- | --- |
+| Mueve la palanca izquierda y arrastra la escena con el otro dedo | Caminas y miras a la vez. Empuja la palanca hasta el borde para correr. |
+| Toca **Útiles** en el borde inferior o desliza hacia arriba desde ahí | Abres la rueda. Desliza en vertical para cambiar de sección y en horizontal para recorrer los objetos. |
+| Toca un objeto visible | Lo eliges. Para salir sin elegir, mantén el dedo quieto un instante y desliza hacia abajo, toca la cruz o toca fuera. |
+| Apunta y toca el botón dorado | Tomas, abres, dejas o confirmas. Mantén pulsado sobre un mueble para trasladarlo. En **Más** (•••) puedes girarlo. Arrastra, toca **Fijar** y luego **Dejar**. |
+| Toca los discos de turba o elígelos en **Siembra** | Toca una celda vacía por disco. Si usas sustrato, toca la tierra llena para aplanarla. Elige un sobre y toca la tierra preparada o el disco hidratado para sembrar. |
+| Mantén **Usar** o desliza desde el botón | Controlas el flujo del riego o del sustrato. Desliza para barrer, pintar o sacar la boleta. Los controles − y + aparecen al poder ajustar la tarea. |
+| Toca la misión, una respuesta o una planta | Abres la lista del día, respondes al cliente o inspeccionas la planta con las manos libres. |
+
+**Más** reúne la guía y el plano, el modo foto y las opciones del objeto actual. **Guardar** o **Devolver** libera las manos. La pausa queda arriba a la derecha.
 
 **Campañas** muestra cuatro espacios independientes. Elige un nombre para tu tienda al crear la campaña o selecciona una tienda para continuar. Si ya tenías una partida, la encontrarás en el espacio 1 del mismo navegador y ruta. El juego guarda automáticamente. Con **Esc → Guardar partida** guardas en el espacio activo y con **Salir de la campaña** guardas y vuelves al selector. Abrir una copia desde el notebook también afecta solo al espacio activo. El aviso de guardado temporal indica que el navegador impide escribir en disco. En una campaña nueva la primera licencia es gratuita. Cambiar el nombre o la letra después cuesta $69.000 del juego.
 

@@ -14,7 +14,7 @@ function entrega(e,q){
  if(estadoEnvio(e,q)==='Mañana')return 'El camión ya pasó. Mañana llegará el siguiente reparto.'
  return 'Espera el camión en la vereda y abre la caja cuando la dejen en el suelo.'
 }
-export function paquetes(e,{datos,reparto,accion}){
+export function paquetes(e,{datos,reparto,accion,tactil}){
  const grupos=[],{compras:c,prologo:p}=datos
  const cajas=e.envios.filter(q=>!q.recibido)
  const inicial=q=>!e.vivero.regalo&&q.items.some(i=>basicos.has(i.id))
@@ -26,13 +26,13 @@ export function paquetes(e,{datos,reparto,accion}){
   const llega=inicio.find(q=>q.suelo)||inicio[0]
   const ayuda=llega?.suelo?entrega(e,llega):reparto||llega&&entrega(e,llega)
   const pasos=[
-   paso('Lee el correo de Cata',p.correo,'Pulsa Enter para cerrar el correo.'),
-   paso('Pide el equipo inicial',equipado(pedido),'Abre el notebook con '+accion+'. Elige A para sustrato o D para turba y confirma con Enter.',
+   paso('Lee el correo de Cata',p.correo,tactil?'Toca el botón de cierre del correo.':'Pulsa Enter para cerrar el correo.'),
+   paso('Pide el equipo inicial',equipado(pedido),tactil?'Abre el notebook. En Casa&Jardín elige el kit con sustrato o con discos y confirma la compra.':'Abre el notebook con '+accion+'. Elige A para sustrato o D para turba y confirma con Enter.',
     [paso('Mesón plegable',pedido.meson),paso('Bandeja de almácigos',pedido.bandeja),paso('Sustrato o discos de turba',pedido.tierra||pedido.discos)]),
-   paso('Responde a Cata',p.llamada===3,'Elige 1 o 2 en la llamada.'),
+   paso('Responde a Cata',p.llamada===3,tactil?'Toca una respuesta en la llamada.':'Elige 1 o 2 en la llamada.'),
    paso('Recibe el pedido en la vereda',equipado(c),ayuda||'Abre las cajas que deje Q-Express.',inicio.flatMap(q=>q.suelo?gestos(q):[])),
-   paso('Instala el mesón negro',p.instalado,'Entra al invernadero, apunta al piso y confirma con '+accion+' cuando el plano esté azul.'),
-   paso('Abre el regalo de Cata'+(p.paso?' · '+p.paso+'/7':''),false,accion+' sobre la caja del mesón. Sigue las flechas hasta sacar los sobres.')
+   paso('Instala el mesón negro',p.instalado,tactil?'Apunta al piso del invernadero y toca Instalar cuando el plano esté azul.':'Entra al invernadero, apunta al piso y confirma con '+accion+' cuando el plano esté azul.'),
+   paso('Abre el regalo de Cata'+(p.paso?' · '+p.paso+'/7':''),false,tactil?'Mira la caja del mesón, toca Abrir y sigue las flechas para sacar los sobres.':accion+' sobre la caja del mesón. Sigue las flechas hasta sacar los sobres.')
   ]
   if(inicio.length&&faltan.length)pasos[1].ayuda='Falta pedir '+faltan.join(', ')+'. Revisa la cesta del notebook.'
   grupos.push(grupo('inicio','Tu primer invernadero',pasos,c.meson&&!p.instalado?4:p.llamada&&p.llamada<3?2:llega?.suelo&&!equipado(c)?3:-1))
@@ -51,19 +51,26 @@ export function paquetes(e,{datos,reparto,accion}){
 const maceta=k=>!sector(k)&&!alveolo(k)&&k!=='patio'
 const sembrada=p=>!p.muerta
 const nombre=p=>porClave.get(p.clave).nombre
-function preparar(m,suelos,discos,util,accion,sinTierra,haySemillas){
+function preparar(m,suelos,discos,{util,accion,tactil},sinTierra,haySemillas){
  const disco=suelos.find(k=>m.suelos[k].disco)
  const lista=suelos.some(k=>listo(m,k))
  const turba=!!disco&&!suelos.some(k=>!m.suelos[k].disco&&listo(m,k))||!lista&&!m.apertura&&discos
+ const conDiscos=util==='discos-turba',conSobre=util==='huerto-sobre'
+ const colocar=tactil
+  ?conDiscos?'Toca una celda vacía de la bandeja.':'Toca la caja de turba de la repisa superior o elige Turba en Útiles → Siembra.'
+  :conDiscos?'Arrastra hacia abajo sobre una celda vacía.':accion+' en la caja de turba de la repisa superior.'
+ const sembrar=tactil
+  ?conSobre?'Toca una celda lista para sembrar.':'Elige un sobre en Útiles → Siembra y toca una celda lista.'
+  :conSobre?'Mantén clic sobre la celda lista.':'Clic central, grupo Siembra. Elige un sobre y mantén clic en la celda.'
  const pasos=turba?[
-  paso('Coloca un disco en la bandeja',disco,util==='discos-turba'?'Arrastra hacia abajo sobre una celda vacía.':accion+' en la caja de turba de la repisa superior.'),
-  paso('Hidrata el disco',suelos.some(k=>m.suelos[k].disco&&listo(m,k)),'Guarda los discos con Q. Usa el pulverizador hasta que se hinche.')
+  paso('Coloca un disco en la bandeja',disco,colocar),
+  paso('Hidrata el disco',suelos.some(k=>m.suelos[k].disco&&listo(m,k)),tactil?'Con el pulverizador, apunta al disco y mantén Usar hasta que se hinche.':'Guarda los discos con Q. Usa el pulverizador hasta que se hinche.')
  ]:[
   paso(sinTierra?'Consigue sustrato':'Abre el saco de sustrato',m.apertura||lista,sinTierra?'Pide sustrato o turba en el notebook.':'Tira del hilo del saco en la repisa del fondo.'),
-  paso('Llena una celda del almácigo',suelos.some(k=>lleno(m,k)),accion+' para tomar el saco. Mantén clic sobre una celda del mesón negro.'),
-  paso('Aplana la tierra',lista,'Guarda el saco con Q y arrastra la mano sobre la tierra.')
+  paso('Llena una celda del almácigo',suelos.some(k=>lleno(m,k)),tactil?'Toma el saco, apunta a una celda y mantén Usar.':accion+' para tomar el saco. Mantén clic sobre una celda del mesón negro.'),
+  paso('Aplana la tierra',lista,tactil?'Devuelve el saco y toca la tierra de una celda llena.':'Guarda el saco con Q y arrastra la mano sobre la tierra.')
  ]
- pasos.push(paso('Siembra una semilla',false,!haySemillas?'Pide un sobre en Casa&Jardín.':util==='huerto-sobre'?'Mantén clic sobre la celda lista.':'Clic central, grupo Siembra. Elige un sobre y mantén clic en la celda.'),
+ pasos.push(paso('Siembra una semilla',false,!haySemillas?'Pide un sobre en Casa&Jardín.':sembrar),
   paso('Comprueba la humedad',false,'Usa el pulverizador si falta agua.'))
  return grupo('siembra','Tu primer almácigo',pasos)
 }
@@ -93,7 +100,7 @@ function estructura(e,{datos,accion,util},m,bancal,plantula){
 }
 
 export function cultivo(e,c){
- const v=e.vivero,m=v.medio||nuevoMedio(),{datos,util,accion,expuestas}=c
+ const v=e.vivero,m=v.medio||nuevoMedio(),{datos,expuestas}=c
  const {compras}=datos
  const plantas=Object.values(v.plantas).filter(sembrada)
  const suelos=Object.keys(m.suelos).filter(k=>!v.plantas[k])
@@ -130,7 +137,7 @@ export function cultivo(e,c){
  if(conVenta)return grupos
  if(!plantas.length){
   const discos=(compras.discos||0)*12>(m.discosUsados||0)
-  grupos.push(preparar(m,suelos,discos,util,accion,!compras.tierra&&!m.mezcla,Object.values(v.lotes).some(n=>n>0)))
+  grupos.push(preparar(m,suelos,discos,c,!compras.tierra&&!m.mezcla,Object.values(v.lotes).some(n=>n>0)))
   return grupos
  }
  if(lista||macetero){
@@ -151,7 +158,7 @@ export function cultivo(e,c){
   grupos.push(grupo('trasplante',usarSector?'Del almácigo al bancal':'Trasplanta a una maceta',[
    paso('Siembra '+nombre(p),true),
    paso(usarSector?'Llena un sector':'Llena una maceta',llena,m.apertura?'Vierte el sustrato hasta el borde.':'Tira del hilo del saco de sustrato de la repisa.'),
-   paso('Nivela la tierra',preparado,'Guarda el saco con Q y alisa con la mano.'),
+   paso('Nivela la tierra',preparado,c.tactil?'Devuelve el saco y toca la tierra para aplanarla.':'Guarda el saco con Q y alisa con la mano.'),
    paso('Espera a que crezca el brote',brote,'Mantén la humedad. Mientras crece puedes trabajar en el salón.'),
    paso('Trasplanta con la pala',false,c.cepellon?'Mantén clic sobre el destino preparado.':'Rodea el cepellón con la pala y bájalo sobre tierra nivelada.')
   ]))

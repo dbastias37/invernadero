@@ -1,5 +1,6 @@
 import {grabado} from './grabados.js'
 import {raton} from './raton.js'
+import {gestosRueda} from './ruedaTactil.js'
 import css from './rueda.css'
 import {iconosAmiga,insigniaAmiga} from '../amiga/menu.js'
 const trazos={
@@ -25,11 +26,21 @@ const trazos={
  foco:'M15 25C0 8 23-3 30 12q2 8-5 13ZM15 30h10m-8 5h6M20 24v-9m-4 0 4 3 4-3',
 }
 const mod=(n,m)=>(n%m+m)%m
+const deslizar='<svg aria-hidden="true" viewBox="0 0 18 18"><path d="M9 2v14M5 6l4-4 4 4M5 12l4 4 4-4"/></svg>'
 export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,actual,liberar}){
  const estilo=document.createElement('style'),panel=document.createElement('section')
  estilo.textContent=css;panel.id='implementos';panel.hidden=true;panel.setAttribute('aria-live','polite')
- panel.innerHTML='<div class="arco"></div><div class="flechas"><span>‹</span><span>›</span></div><div class="marca"></div><div class="piezas"></div><div class="nombre"></div><div class="pista"></div>'
- panel.insertAdjacentHTML('beforeend','<button type="button" class="atajoAmiga" hidden>'+insigniaAmiga+'<span></span><kbd>K</kbd></button><div class="detalleAmiga"></div><div class="raciones"></div>')
+ panel.innerHTML=`<div class="bandaRueda">
+  <div class="arco"></div><div class="flechas"><span>‹</span><span>›</span></div>
+  <div class="marca"></div><div class="piezas"></div><div class="nombre"></div>
+  <button type="button" class="atajoAmiga" hidden>${insigniaAmiga}<span></span><kbd>K</kbd></button>
+  <div class="detalleAmiga"></div><div class="raciones"></div><div class="pista"></div>
+  <button type="button" class="soloTactil seccionRueda" aria-label="Sección siguiente"></button>
+  <button type="button" class="soloTactil cerrarRueda" aria-label="Cerrar rueda"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+  <button type="button" class="soloTactil anteriorRueda" aria-label="Objeto anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button type="button" class="soloTactil siguienteRueda" aria-label="Objeto siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="soloTactil avisoCerrar">Baja el dedo para cerrar</div>
+ </div>`
  document.body.append(estilo,panel)
  const el=k=>panel.querySelector('.'+k)
  let arrastreHecho=false,giroHecho=false
@@ -37,6 +48,8 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
  const memoria=new Map(),atajo=el('atajoAmiga')
  let grupoAmiga=-1,grupoAnterior=0,refresco,recienAbierta=false
  const enAmiga=()=>categoria===grupoAmiga
+ const esTactil=()=>panel.classList.contains('tactil')
+ const limpiarGesto=gestosRueda(panel,{girar,cambiar,cerrar})
  function estadoAmiga(){
   if(panel.hidden||!enAmiga())return
   if(!amiga.grupo.visible){cerrar();return}
@@ -59,18 +72,20 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
  const capturar=e=>{e.preventDefault();e.stopImmediatePropagation()}
  function cerrar(){
   clearTimeout(espera);clearInterval(refresco);panel.hidden=true;pulsado=-1;recienAbierta=false
+  if(esTactil()){limpiarGesto();panel.classList.remove('tactil')}
   document.body.classList.remove('con-rueda')
  }
  function renovar(){
   clearTimeout(espera)
-  if(pulsado<0)espera=setTimeout(cerrar,enAmiga()?11200:5300)
+  if(!esTactil()&&pulsado<0)espera=setTimeout(cerrar,enAmiga()?11200:5300)
  }
  function posicion(n){
+  if(esTactil())return 'translate(calc('+n+' * var(--paso)), '+(n*n*2.5)+'px)'
   const a=n*.32
   return 'translate('+Math.sin(a)*17.5+'em,'+(1-Math.cos(a))*8+'em) rotate('+n*9+'deg) scale('+(n===0?1.17:1-Math.abs(n)*.098)+')'
  }
  function pintar(giro=0,salto=0){
-  const lista=items(),n=lista.length,nombre=grupos[categoria][0],obj=lista[indice]
+  const lista=items(),n=lista.length,nombre=grupos[categoria][0],obj=lista[indice],tactil=esTactil()
   memoria.set(nombre,obj[0])
   el('marca').textContent=nombre+'    ·    '+(indice+1)+' / '+n
   panel.classList.toggle('con-amiga',enAmiga())
@@ -87,15 +102,23 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
   el('nombre').textContent=obj[1]
   const ayuda=prefs.ayudas&&!enAmiga()
   const gesto=ayuda&&!arrastreHecho?'Mantén clic y desliza para cambiar de grupo':ayuda&&!giroHecho?'Gira la rueda para recorrer los útiles':'Arrastra para cambiar de grupo'
-  el('pista').innerHTML=enAmiga()
+  if(tactil){
+   giro=Math.sign(giro)
+   panel.classList.toggle('unObjeto',n===1)
+   el('seccionRueda').hidden=grupos.length===1
+   el('pista').innerHTML=(grupos.length>1?'<span>'+deslizar+' Secciones</span>':'')+
+    (n>1?'<span class="horizontal">'+deslizar+' Objetos</span>':'')+'<span>Mantén y baja para cerrar</span>'
+  }else el('pista').innerHTML=enAmiga()
    ?'<span><b>Clic izquierdo</b> Elegir</span><span><b>K</b> Volver</span>'
    :raton(prefs.quieto)+'<span>'+gesto+'</span><span><b>Clic izquierdo</b> Equipar</span>'
   if(obj[4])el('pista').textContent=obj[4]
   const fila=el('piezas');fila.replaceChildren()
   for(let j=-Math.min(2,Math.floor((n-1)/2));j<=Math.min(2,Math.floor(n/2));j++){
-   const i=mod(indice+j,n),a=lista[i],pieza=document.createElement(enAmiga()?'button':'div')
-   if(enAmiga()){
-    pieza.type='button';pieza.title=a[1];pieza.dataset.orden=a[0].slice(6)
+   const i=mod(indice+j,n),a=lista[i],pieza=document.createElement(enAmiga()||tactil?'button':'div')
+   if(enAmiga()||tactil){
+    pieza.type='button';pieza.title=a[1]
+    if(enAmiga())pieza.dataset.orden=a[0].slice(6)
+    if(a[4])pieza.setAttribute('aria-disabled','true')
     pieza.setAttribute('aria-label',a[1])
     pieza.onmousedown=e=>{if(e.button===0)e.preventDefault()}
     pieza.onclick=()=>{indice=i;elegir()}
@@ -111,11 +134,11 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
    pieza.style.transform=posicion(j);fila.append(pieza)
    if(!prefs.quieto&&(giro||salto))pieza.animate([
     {transform:posicion(j+giro)+' translateY('+salto*2+'em)',opacity:salto||Math.abs(j+giro)>2?.12:.9},
-    {transform:posicion(j),opacity:1}],{duration:235,easing:'cubic-bezier(.19,.76,.21,1)'})
+    {transform:posicion(j),opacity:1}],{duration:tactil?150:235,easing:'cubic-bezier(.19,.76,.21,1)'})
   }
   renovar()
  }
- function abrir(){
+ function abrir(tactil=false){
   if(!permitido())return false
   grupos=opciones().filter(g=>g[1].length)
   if(!grupos.length)return false
@@ -124,8 +147,15 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
   indice=Math.max(0,items().findIndex(a=>a[0]===id))
   grupoAmiga=grupos.findIndex(([nombre])=>nombre==='Amiga')
   grupoAnterior=categoria
+  panel.classList.toggle('tactil',tactil)
   panel.hidden=false;document.body.classList.add('con-rueda')
   pintar();return true
+ }
+ function abrirTactil(){
+  if(esTactil())return true
+  if(!abrir(true))return false
+  sonido('hoja')
+  return true
  }
  function girar(n){
   if(panel.hidden&&!abrir())return false
@@ -190,5 +220,5 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
  },{passive:false})
  window.addEventListener('blur',cerrar)
  document.addEventListener('visibilitychange',cerrar)
- return {cerrar,girar,tecla,get abierta(){return !panel.hidden}}
+ return {cerrar,girar,tecla,abrirTactil,get tactil(){return esTactil()},get abierta(){return !panel.hidden}}
 }

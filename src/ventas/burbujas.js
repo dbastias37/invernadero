@@ -1,5 +1,5 @@
 // El jugador sigue mirando y caminando durante toda la conversación.
-export function burbujas(){
+export function burbujas(ctx){
  const dialogo=document.createElement('aside')
  dialogo.id='vozVecinal'
  dialogo.setAttribute('aria-live','polite')
@@ -43,6 +43,14 @@ export function burbujas(){
   }
   frase.append(texto)
   for(const [tecla,respuesta] of opciones){
+   if(ctx?.tactil){
+    if(tecla==='±')continue
+    const a=document.createElement('button')
+    a.type='button';a.textContent=respuesta
+    a.onclick=()=>ctx.pulsarTactil(tecla==='T'?'KeyT':'Digit'+tecla)
+    pie.append(a)
+    continue
+   }
    const a=document.createElement('span'),k=document.createElement('kbd')
    k.textContent=tecla
    a.append(k,respuesta)

@@ -19,6 +19,7 @@ const libre=k=>!sector(k)&&!alveolo(k)
 const limitar=x=>Math.max(0,Math.min(1,x))
 const texto=(texto,prioridad=42)=>({texto,prioridad})
 const claveSobre='huerto-sobre',claveTurba='discos-turba'
+const gestosDeUnToque=new Set(['ponerDisco','alisar','plantar'])
 const herramientaAgua=k=>Object.hasOwn(depositos,k)
 const alcance=2.86
 const fotos=new Set(['pala','spray','saco','regadera','balde','martillo'])
@@ -201,9 +202,17 @@ export function crearHuerto(ctx){
     confirmar()
    }
   }
-  return {id,texto:rotulo,prioridad,progreso,gesto:usarGesto,soltar,fijar:arrastre>0}
+  // El toque confirma la misma operación que el gesto terminado. Los
+  // vertidos y el riego siguen contabilizando solo el tiempo real de uso.
+  function tocar(){
+   sonido('hoja')
+   efecto.toque(accion,fin)
+   confirmar()
+  }
+  return {id,texto:rotulo,prioridad,progreso,gesto:usarGesto,soltar,fijar:arrastre>0,
+   tocar:gestosDeUnToque.has(accion)?tocar:null}
  }
- function zona(h){
+ function zona(h,rayo){
   const {hit,o}=h||{}
   if(!o||!hit||hit.distance>alcance||!o.node.visible||o.cultivo)return null
   if(o===bandeja||o===cajon||o.indiceBancal){
@@ -218,6 +227,15 @@ export function crearHuerto(ctx){
     return clave(b.n,celda(q.x,b.w)+b.w*celda(q.z,b.d))
    }
    if(o===bandeja){
+    // Desde un costado el rayo puede tocar un tabique o el fondo de la
+    // celda vecina. Proyecta el toque a la altura de la boca solo si
+    // la primera superficie visible sí pertenece a esta bandeja.
+    if(rayo){
+     const origen=o.node.worldToLocal(rayo.ray.origin.clone()),boca=espacios.get('celda-0').y
+     if(origen.y<=boca||origen.y<=q.y)return null
+     q.lerp(origen,(boca-q.y)/(origen.y-q.y))
+     if(Math.abs(q.x)>o.w/2||Math.abs(q.z)>o.d/2)return null
+    }
     const x=Math.min(3,Math.max(0,Math.round(q.x/.089+1.5)))
     const z=Math.min(2,Math.max(0,Math.round(q.z/.089+1)))
     return 'celda-'+(x+4*z)
@@ -269,7 +287,8 @@ export function crearHuerto(ctx){
   if(alveolo(k)&&!e.sobre)return texto(e.inicio+' · Usa una maceta en vez de la bandeja',66)
   if(e.aerea&&medio().suelos[k])return texto('El clavel de aire necesita un soporte sin tierra',66)
   if(!e.aerea&&!listo(medio(),k))return texto('Prepara el sustrato · Q para guardar el sobre',66)
-  return herramienta('plantar',k,'Mantén clic · '+(e.sobre?'Sembrar ':'Plantar ')+e.nombre+' · Quedan '+s().lotes[c],.63,pto,()=>{
+  const indicacion=ctx.tactil?(e.aerea?'Toca el soporte':'Toca la tierra'):'Mantén clic'
+  return herramienta('plantar',k,indicacion+' · '+(e.sobre?'Sembrar ':'Plantar ')+e.nombre+' · Quedan '+s().lotes[c],.63,pto,()=>{
    if(ejecutar({tipo:'plantar',lugar:k,clave,variante:+i},false)){
     avisar(e.nombre+' · '+(s().plantas[k].agua<e.humedad[0]?'Dale su primer riego':'En tierra, con humedad suficiente'))
     if(!s().lotes[c])guardarSobre()
@@ -340,10 +359,19 @@ export function crearHuerto(ctx){
    avisar(roseta(p)?'Prueba una Pliegue de 1,5 L con otra roseta compatible.':'Cepellón en la pala · Llévalo a un lugar preparado')
   },{arrastre:13})
  }
- function foco(){
-  efecto.apuntar(null)
+ function tocar(rayo,h){
+  if(!activo||ctx.enModal||ctrl.turning||pan||gesto||!rayo||!h||h.door)return false
+  if(ctrl.moving&&ctrl.moving.id!=='pala'||ctx.util&&ctx.util!==claveTurba&&ctx.util!==claveSobre)return false
+  const f=foco(rayo,h)
+  if(!f?.tocar)return false
+  f.tocar()
+  return true
+ }
+ function foco(rayo,impacto){
+  if(!rayo)efecto.apuntar(null)
   if(!activo||ctrl.turning||ctrl.moving?.kind==='large'||ctx.enModal)return null
-  const h=ctx.hit(),o=h.o,mano=ctrl.moving?.id,m=medio()
+  // Nunca usar la mira como sustituto de un toque que cayó en el vacío.
+  const h=rayo?impacto:ctx.hit(),o=h.o,mano=ctrl.moving?.id,m=medio()
   if(ctx.util==='semillero')return sobres.foco()
   if(Object.hasOwn(insumos,ctx.util)){
    const material=ctx.util,k=zona(h),p=s().plantas[k],f=insumos[material]
@@ -352,20 +380,25 @@ export function crearHuerto(ctx){
     ()=>ejecutar({tipo:'enmendar',material,lugar:k,id:p?.id}),{prioridad:85})
   }
   if(ctx.util===claveTurba){
-   const k=zona(h)
-   if(!alveolo(k)||m.suelos[k]||s().plantas[k])return texto('Busca una celda vacía de la bandeja · Q para dejar los discos',65)
+   const k=zona(h,rayo)
+   if(!alveolo(k)||m.suelos[k]||s().plantas[k])return texto(ctx.tactil?'Toca una celda vacía de la bandeja · Quedan '+quedanDiscos():'Busca una celda vacía de la bandeja · Q para dejar los discos',65)
    const pto=punto(k)
-   efecto.apuntar(pto,.036)
-   return herramienta('ponerDisco',k,'Arrastra hacia abajo · Coloca un disco · Quedan '+quedanDiscos(),0,pto,()=>{
+   if(!rayo)efecto.apuntar(pto,.036)
+   return herramienta('ponerDisco',k,(ctx.tactil?'Toca una celda':'Arrastra hacia abajo')+' · Coloca un disco · Quedan '+quedanDiscos(),0,pto,()=>{
     if(ejecutar({tipo:'ponerDisco',lugar:k,paquetes:ctx.datos.compras.discos})&&!quedanDiscos())ctx.equipar(null)
    },{arrastre:21,eje:'golpe'})
   }
   if(ctx.util&&ctx.util!==claveSobre)return null
   if(!mano&&!ctx.util){
-   if(turba.apunta(h))return {...texto('E · Tomar discos de turba · Quedan '+quedanDiscos(),67),
-    usar(){ctx.equipar(claveTurba,turba.mano);avisar('Lleva los discos a la bandeja de almácigos.')}}
-   const c=sobres.detectar(ctx.ray,h.hit)
-   if(c)return tomarSobre(c)
+   if(turba.apunta(h)){
+    const usar=()=>{ctx.equipar(claveTurba,turba.mano);avisar('Lleva los discos a la bandeja de almácigos.')}
+    return {...texto('E · Tomar discos de turba · Quedan '+quedanDiscos(),67),usar,tocar:usar}
+   }
+   const c=sobres.detectar(rayo||ctx.ray,h.hit)
+   if(c){
+    const f=tomarSobre(c)
+    return {...f,tocar:f.usar}
+   }
   }
   if(mano&&!fotos.has(mano))return null
   if(mano==='saco'&&!m.apertura)return abrir()
@@ -381,7 +414,7 @@ export function crearHuerto(ctx){
     o.node.localToWorld(v(0,1.1565,-.035)),ml=>ejecutar({tipo:'llenarAgua',ml,herramienta:mano},false),
     {flujo:mano==='spray'?940:2600,nivel:volumen/tope})
   }
-  const k=zona(h)
+  const k=zona(h,rayo)
   if(!k){
    if(ctx.util===claveSobre&&sobres.elegido)return texto('Sobre · '+porClave.get(sobres.elegido.split('-')[0]).nombre+' · Q para guardar',26)
    if(mano==='pala'&&pan)return texto('Busca sustrato ya nivelado · Q devuelve el cepellón',26)
@@ -390,9 +423,9 @@ export function crearHuerto(ctx){
   }
   const x=espacios.get(k),pto=punto(k),p=s().plantas[k],t=m.suelos[k]
   const etiqueta=sector(k)?'Cajón '+x.n:alveolo(k)?'Celda '+x.n:(porId.get(k)?.nombre||'Maceta')+' '+litros(capacidad(k))
-  efecto.apuntar(pto,x.r*.92,!!t&&!t.llano&&lleno(m,k))
+  if(!rayo)efecto.apuntar(pto,x.r*.92,!!t&&!t.llano&&lleno(m,k))
   if(p&&ctx.juego.leer().mercado?.acuerdo?.lote.some(item=>item.id===p.id))return null
-  if(mano==='pala'){
+  if(mano==='pala'&&!rayo){
    const f=pala(k,p,pto)
    if(f)return f
   }
@@ -419,8 +452,8 @@ export function crearHuerto(ctx){
   }
   if(t&&!lleno(m,k))return texto(etiqueta+' · Falta '+litros(capacidad(k)-t.ml)+' de mezcla',43)
   if(t&&!t.llano){
-   if(mano&&mano!=='pala')return texto('Q para dejar la herramienta · Luego alisa con la mano',66)
-   return herramienta('alisar',k,'Clic + arrastre · Aplanar tierra de '+etiqueta,.43,pto,
+   if(mano&&mano!=='pala')return texto(ctx.tactil?'Devuelve la herramienta y toca la tierra para aplanarla.':'Q para dejar la herramienta · Luego alisa con la mano',66)
+   return herramienta('alisar',k,(ctx.tactil?'Toca la tierra para aplanar · ':'Clic + arrastre · Aplanar tierra de ')+etiqueta,.43,pto,
     ()=>ejecutar({tipo:'alisar',lugar:k}),{arrastre:alveolo(k)?10:21})
   }
   if(t)return texto(etiqueta+' · Lista · '+Math.round(t.agua)+' % · Usa un sobre o la pala')
@@ -437,17 +470,17 @@ export function crearHuerto(ctx){
   if(!plantas.length){
    if(s().cosecha.length&&!ctx.util&&!ctrl.moving)return 'Cosecha en el canasto. Cultiva una planta viva en maceta para abrir la florería.'
    const discos=Object.values(m.suelos).filter(t=>t.disco)
-   if(discos.some(t=>t.llano))return ctx.util===claveSobre?'Mantén clic para sembrar en el disco húmedo.':'Toma un sobre y siembra en el disco hidratado.'
-   if(discos.length)return 'Q para dejar los discos. Riega cada uno con el aspersor hasta que se hinche.'
-   if(ctx.util===claveTurba)return 'Arrastra hacia abajo en una celda del almácigo para colocar el disco.'
-   if(quedanDiscos()&&!m.apertura)return 'E sobre la caja de turba en el centro de la repisa superior.'
+   if(discos.some(t=>t.llano))return ctx.util===claveSobre?(ctx.tactil?'Toca el disco húmedo para sembrar.':'Mantén clic para sembrar en el disco húmedo.'):'Toma un sobre y siembra en el disco hidratado.'
+   if(discos.length)return ctx.tactil?'Guarda los discos. Usa el pulverizador hasta que se hinchen.':'Q para dejar los discos. Riega cada uno con el aspersor hasta que se hinche.'
+   if(ctx.util===claveTurba)return ctx.tactil?'Toca una celda vacía para colocar el disco.':'Arrastra hacia abajo en una celda del almácigo para colocar el disco.'
+   if(quedanDiscos()&&!m.apertura)return ctx.tactil?'Toca la caja de turba de la repisa superior.':'E sobre la caja de turba en el centro de la repisa superior.'
    if(!m.apertura&&soloKit()&&!m.mezcla)return 'Pide más discos o un saco en el notebook para volver a sembrar.'
    if(!m.apertura)return 'En la repisa del fondo, arrastra el hilo del saco y tómalo con E.'
    if(!Object.values(m.suelos).some(a=>a.llano)){
-    if(Object.keys(m.suelos).some(k=>lleno(m,k)))return 'Q para dejar el saco. Arrastra la mano por la tierra.'
-    return 'Con el saco, apunta a una celda del mesón negro y mantén clic.'
+    if(Object.keys(m.suelos).some(k=>lleno(m,k)))return ctx.tactil?'Devuelve el saco y toca la tierra para aplanarla.':'Q para dejar el saco. Arrastra la mano por la tierra.'
+    return ctx.tactil?'Con el saco, apunta a una celda y mantén Usar.':'Con el saco, apunta a una celda del mesón negro y mantén clic.'
    }
-   if(ctx.util===claveSobre)return 'Mantén clic sobre la tierra nivelada para sembrar.'
+   if(ctx.util===claveSobre)return ctx.tactil?'Toca la tierra nivelada para sembrar.':'Mantén clic sobre la tierra nivelada para sembrar.'
    return 'Elige un sobre en Siembra. La lechuga crece rápido.'
   }
   const enferma=plantas.find(p=>p.plaga&&!p.cuarentena)
@@ -483,7 +516,7 @@ export function crearHuerto(ctx){
    sobresDisponibles.unshift([id,f.titulo,'saco',()=>tomarInsumo(id)])
   return [...sobresDisponibles,...sobres.opciones()]
  }
- return {implementos,get sobreEnMano(){return sobres.elegido},get llevaCepellon(){return !!pan},
+ return {implementos,tocar,get sobreEnMano(){return sobres.elegido},get llevaCepellon(){return !!pan},
   aguaLibre(dt,balde=0){perfil.agua.balde=balde;agua.paso(perfil,dt)},iniciar,salir,paso,foco,zona,ejemplar,efecto,animar:efecto.animar,objetivo,pausa(on){if(on){gesto=null;efecto.parar();agua.parar()}},
   rueda(dy){return activo&&!ctrl.moving&&!ctx.util&&sobres.detectar(ctx.ray,ctx.hit().hit)&&sobres.rueda(dy)}}
 }

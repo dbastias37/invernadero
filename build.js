@@ -18,7 +18,7 @@ const programa=codificar(comprimido)
 if(!comprimido.equals(decodificar(programa,alfabeto,comprimido.length)))throw Error('Programa incompleto')
 const html=`<!doctype html><html lang="es-CL"><meta charset=utf-8><title>Invernadero</title>
 <meta name="invernadero-guardado" content="invernadero.campana.v1">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>body{margin:0;background:#163b32;color:#f4efe3;font:18px Arial,sans-serif}canvas{width:100%;height:100%;display:block;outline:none;touch-action:none}${await leer('src/menu/carga.css')}</style>
 <!-- ${license} --><body>${await leer('src/menu/carga.html')}<canvas tabindex="0" aria-label="Invernadero"></canvas>
 <script type="text/plain" id="bancoHTML">${banco}</script>

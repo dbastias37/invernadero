@@ -33,3 +33,85 @@ body.con-rueda #tablero .fichaPlano{visibility:hidden}
 #implementos:not(.con-amiga) .pista{bottom:.58em}
 @keyframes mostrarArrastre{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
 @media(prefers-reduced-motion:no-preference){.ratonGuia:not(.fijo) g{animation:mostrarArrastre 2.2s ease-in-out infinite}}
+
+/* Al abrir desde el tirador, toda la pantalla recibe gestos y solo se dibuja la banda inferior. */
+#implementos .bandaRueda{display:contents}
+#implementos .soloTactil{display:none}
+#implementos.tactil{
+ inset:0;width:auto;height:auto;transform:none;filter:none;pointer-events:auto;touch-action:none;
+ display:flex;align-items:end;justify-content:center;overflow:hidden;font:14px/1.2 Arial,sans-serif;
+ padding:0 max(7px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left));
+ background:linear-gradient(transparent 46%,#061c174d);-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent
+}
+#implementos.tactil[hidden]{display:none}
+#implementos.tactil .bandaRueda{
+ display:block;position:relative;box-sizing:border-box;width:min(100%,454px);container-type:inline-size;
+ padding:110px 10px 0;border:1px solid #ebcc89a1;border-radius:22px;
+ background:linear-gradient(145deg,#234d42f7,#102e27f7);box-shadow:0 4px 20px #071e1973,inset 0 1px 1px #fff1b81c;
+ transform:translateY(var(--bajar,0))
+}
+#implementos.tactil :is(.arco,.flechas,.atajoAmiga kbd){display:none}
+#implementos.tactil button{cursor:pointer;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
+#implementos.tactil button:focus-visible{outline:2px solid #ffedaa}
+#implementos.tactil button.soloTactil:not([hidden]){
+ position:absolute;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;
+ padding:0;color:#f6dba6;background:none;border:none;border-radius:50%
+}
+#implementos.tactil button.soloTactil:active,#implementos.tactil .atajoAmiga:active{background:#fff5cf23}
+#implementos.tactil button.soloTactil svg{width:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#implementos.tactil button.cerrarRueda{right:1px;top:0}
+#implementos.tactil button.anteriorRueda{left:0;top:60px}
+#implementos.tactil button.siguienteRueda{right:0;top:60px}
+#implementos.tactil.unObjeto button:is(.anteriorRueda,.siguienteRueda){display:none}
+#implementos.tactil .atajoAmiga{
+ top:0;left:3px;height:44px;min-width:44px;box-sizing:border-box;justify-content:center;
+ padding:0 8px;background:none;border:none;font:600 12px Arial,sans-serif
+}
+#implementos.tactil .atajoAmiga svg{width:28px;height:28px}
+#implementos.tactil .marca{
+ top:0;height:44px;max-width:calc(100% - 174px);line-height:44px;padding:0;overflow:hidden;
+ white-space:nowrap;text-overflow:ellipsis;background:none;border:none;
+ font-size:13px;letter-spacing:.02em;text-transform:none;color:#f9dc9c
+}
+#implementos.tactil .bandaRueda:has(.seccionRueda:not([hidden])) .marca::after{
+ content:'';display:inline-block;width:6px;height:6px;margin:0 2px 3px 9px;
+ border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)
+}
+#implementos.tactil button.seccionRueda.soloTactil{top:0;left:50%;width:min(205px,100% - 174px);transform:translateX(-50%);border-radius:22px}
+#implementos.tactil .piezas{top:76px;--paso:clamp(53px,15.4cqw,68px)}
+#implementos.tactil .pieza{top:-24px;left:-24px;width:48px;height:48px;padding:0;font:inherit;pointer-events:auto}
+#implementos.tactil .pieza.elegida{top:-27px;left:-27px;width:54px;height:54px}
+#implementos.tactil .pieza[aria-disabled]{opacity:.55}
+#implementos.tactil .nombre{
+ position:static;width:auto;font:18px/25px JardinHoja,Georgia,serif;color:#fff5d7;text-shadow:0 1px 3px #091b16
+}
+#implementos.tactil :is(.detalleAmiga,.raciones){position:static;white-space:normal;font-size:12px;line-height:16px;text-wrap:balance}
+#implementos.tactil .raciones{margin-top:2px}
+#implementos.tactil .pista{
+ position:static;width:auto;padding:0;margin:6px 3px 0;min-height:31px;line-height:1.2;
+ font-size:clamp(11px,3.6cqw,12px);color:#d1e0d3;border-top:1px solid #efd59238
+}
+#implementos.tactil .pista span{white-space:nowrap}
+#implementos.tactil .pista svg{width:14px;vertical-align:-3px;stroke:#efd18a;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#implementos.tactil .pista .horizontal svg{transform:rotate(90deg)}
+#implementos.tactil.bajando .avisoCerrar{
+ display:block;position:absolute;top:-37px;left:50%;transform:translateX(-50%);white-space:nowrap;
+ font-size:13px;background:#13362ff5;color:#ffdf9f;padding:7px 14px;border:1px solid #efd59270;border-radius:20px
+}
+@container (max-width:365px){
+ #implementos.tactil .pieza:not(.elegida){width:44px;height:44px;left:-22px;top:-22px}
+ #implementos.tactil .atajoAmiga span,#implementos.tactil.con-amiga .atajoAmiga svg{display:none}
+ #implementos.tactil.con-amiga .atajoAmiga::before{content:'';width:10px;height:10px;border:solid #f9dc9c;border-width:0 2px 2px 0;transform:rotate(135deg)}
+ #implementos.tactil .marca{max-width:calc(100% - 100px)}
+ #implementos.tactil button.seccionRueda.soloTactil{width:min(205px,100% - 100px)}
+}
+@container (max-width:330px){
+ #implementos.tactil button.soloTactil:is(.anteriorRueda,.siguienteRueda){display:none}
+ #implementos.tactil .piezas{--paso:clamp(53px,18.6cqw,61px)}
+}
+@media(max-height:410px){
+ #implementos.tactil .bandaRueda{padding-top:104px}
+ #implementos.tactil .piezas{top:73px}
+ #implementos.tactil .nombre{font-size:17px;line-height:23px}
+ #implementos.tactil .pista{margin-top:3px;min-height:26px}
+}
