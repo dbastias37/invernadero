@@ -409,8 +409,11 @@ export function crearVentas(ctx){
    return n?'Lleva al mostrador '+cantidad(n,'maceta')+' de '+f.nombre+'.':
     'Mira la caja y arrastra la boleta hacia arriba para cobrar '+clp(s.acuerdo.total-(s.acuerdo.anticipo||0))+'.'
   }
-  if(e.cliente)return charlaPosible()?'Responde con 1, 2 o 3. Puedes señalar una planta distinta para ofrecerla.':
-   e.cliente.nombre+' · '+requisitos(s.actual)+' × '+s.actual.n+' · Busca a tu cliente en el salón.'
+  if(e.cliente&&s.actual){
+   if(charlaPosible())return 'Responde con 1, 2 o 3. Puedes señalar una planta distinta para ofrecerla.'
+   const pista=!e.cliente.feria&&!s.actual.id?'Notebook → Plantipedia → Ver pedido.':'Busca a tu cliente en el salón.'
+   return e.cliente.nombre+' · '+requisitos(s.actual)+' × '+s.actual.n+' · '+pista
+  }
   if(e.abierta)return 'Atendiste las visitas de hoy. Cierra la tienda para descansar.'
   const p=plantas().find(apta)
   if(!expuestas().length&&p)return p.precio?'Lleva la maceta etiquetada a una repisa o isla del salón.':

@@ -1,3 +1,4 @@
+import {plantipedia} from '../plantipedia/app.js'
 import {crearLumina} from '../fotones/lumina.js'
 import {tiendaMascotas} from '../amiga/mostrador.js'
 import {macetas as aereas,producto,inicial,cuerdas,metales,diametros,anillos,trenzas,modos,decodificar,compatible} from '../aereas/catalogo.js'
@@ -30,12 +31,14 @@ export function tienda(ctx,pc,acciones){
  let album=null,visible=false,elegido=0,cantidad=1,prueba=-1,foto=false,arrastre=null,tiempo=0,ultima='Insumos',sucia=false
  const blanco='#ffffff',arena='#e5ece7',fondo='#f4f4ee'
  const panel={ctx,caja,texto,boton,avisar,cerrar,refrescar:dibujar,desde:()=>desde,b}
+ const wikiActiva=()=>visible&&!correo&&escritorio.app==='Plantipedia'
+ const wiki=plantipedia({...panel,zona,sobre:()=>encima,activa:wikiActiva,escritorio:()=>escritorio.abrir('')})
  const lumina=crearLumina(panel)
  const locales=crearGestion(panel),mascotas=tiendaMascotas(panel)
  const estudio=expositor(()=>{if(visible&&!correo)dibujar()})
  const sumados=q=>carro.filter(t=>t.id===q.id).length
  const total=()=>presupuesto(c(),carro).costo
- const productosActivos=()=>!['Lumina','Mascotas','Cesta','Entregas','Cata','Archivo','Locales','Correo'].includes(seccion)
+ const productosActivos=()=>!['Plantipedia','Lumina','Mascotas','Cesta','Entregas','Cata','Archivo','Locales','Correo'].includes(seccion)
  const lineas=()=>seccion==='Cesta'?6:5
  const seleccion=()=>lista[elegido]
  const unico=q=>q.categoria==='Aéreas'||q.id.startsWith('cosechera.')?false:q.extra||q.maximo===1||(!q.clave&&!['discos'].includes(q.id))
@@ -126,7 +129,7 @@ export function tienda(ctx,pc,acciones){
   ctx.guardar();escritorio.abrir('')
  }
  function ocultar(){
-  escritorio.ocultar()
+  wiki.salir();escritorio.ocultar()
   visible=buscando=sucia=comparando=false;arrastre=ancla=null
   estudio.quitar()
  }
@@ -149,6 +152,7 @@ export function tienda(ctx,pc,acciones){
   acciones.voz.callar()
   if(productosActivos()&&seccion!=='Buscar')ultima=seccion
   restablecer(sec)
+  if(sec==='Plantipedia')return wiki.iniciar()
   if(sec==='Mascotas')mascotas.iniciar()
   if(sec==='Locales')locales.iniciar()
   if(sec==='Cata'){
@@ -220,6 +224,7 @@ export function tienda(ctx,pc,acciones){
   if(correo||!dir||!escritorio.app||escritorio.app==='Entrar'||seccion==='Correo')return
   const punto=e&&escritorio.punto(pc.cursor(e,ctx.camera,ctx.canvas))
   if(e&&!punto)return
+  if(wikiActiva())return wiki.mover(dir,punto)
   if(productosActivos()&&punto&&enVisor(...punto)&&!foto&&!comparando){
    estudio.aumentar(-dir*.14);dibujar();return
   }
@@ -592,6 +597,8 @@ export function tienda(ctx,pc,acciones){
  function dibujar(){
   if(!visible)return
   zonas=[];sucia=false
+  if(wikiActiva()){wiki.dibujar();escritorio.pintar(seccion);return}
+  wiki.salir()
   if(correo){pantallaCorreo();pc.hoja.getContext('2d').drawImage(escritorio.pagina,0,0,1260,750);pc.actualizar();return}
   if(!escritorio.app||escritorio.app==='Entrar'){escritorio.pintar();return}
   if(seccion==='Correo'){pantallaCorreo();escritorio.pintar(seccion);return}
@@ -650,6 +657,7 @@ export function tienda(ctx,pc,acciones){
   }
   if(clic){
    buscando=false
+   if(wikiActiva()&&z?.id!=='buscarWiki'&&z?.id!=='borrar')wiki.soltar()
    arrastre=z?.id==='modelo'?{x:punto[0],y:punto[1],dx:0,dy:0}:null
    z?.fn()
   }
@@ -668,6 +676,7 @@ export function tienda(ctx,pc,acciones){
  }
  function tecla(e){
   const k=e.code
+  if(wikiActiva())return wiki.tecla(e)
   if(correo||escritorio.app==='Correo'){
    if(['Escape','Enter','Space','KeyE'].includes(k))guardarCorreo()
    if(k==='KeyR')variar()
@@ -685,6 +694,7 @@ export function tienda(ctx,pc,acciones){
   }
   if(k==='KeyE'&&escritorio.app==='Entrar')return escritorio.entrar()
   if(k==='Escape'&&(!escritorio.app||escritorio.app==='Entrar'))return cerrar()
+  if(k==='KeyN'&&!escritorio.app)return escritorio.abrir('Plantipedia')
   if(k==='KeyP')return escritorio.abrir('Mascotas')
   if(k==='KeyL')return escritorio.abrir('Locales')
   if(k==='KeyG')return escritorio.abrir('Archivo')
@@ -722,5 +732,5 @@ export function tienda(ctx,pc,acciones){
    dibujar()
   }
  }
- return {escritorio,abrir,tecla,apuntar,mover,paso,ocultar,reiniciar(){ocultar();escritorio.reiniciar();navegacion=null;carro=[];variedades={};album=null;ultima='Insumos'},get correo(){return correo},get buscando(){return buscando}}
+ return {escritorio,abrir,tecla,apuntar,mover,paso,ocultar,campoWiki:e=>wikiActiva()&&wiki.esCampo(e),reiniciar(){ocultar();wiki.reiniciar();escritorio.reiniciar();navegacion=null;carro=[];variedades={};album=null;ultima='Insumos'},get correo(){return correo},get buscando(){return buscando||wikiActiva()&&wiki.buscando}}
 }

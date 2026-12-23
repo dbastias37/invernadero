@@ -1,11 +1,12 @@
 import {gzipSync} from 'node:zlib'
 import {build} from 'esbuild'
+import {laminas} from './scripts/comprimir-laminas.js'
 import {readFile,mkdir,writeFile} from 'node:fs/promises'
 const test=process.argv.includes('--test')
 const taller=process.argv.includes('--taller')
 if(test&&taller)throw new Error('El Taller solo admite la compilación de producción.')
 const leer=ruta=>readFile(ruta,'utf8')
-const {outputFiles}=await build({entryPoints:['src/game.js'],bundle:true,target:'es2021',
+const {outputFiles}=await build({plugins:[laminas],entryPoints:['src/game.js'],bundle:true,target:'es2021',
   minify:true,write:false,loader:{'.webp':'dataurl','.css':'text'},define:{__TEST__:String(test)}})
 const license=await leer('node_modules/three/LICENSE')
 const {documento}=await import('./src/estudio/build.js')

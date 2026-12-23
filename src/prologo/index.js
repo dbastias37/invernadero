@@ -114,7 +114,12 @@ export function crearPrologo(ctx){
  }
  const capturar=e=>{e.preventDefault();e.stopImmediatePropagation()}
  window.addEventListener('keydown',e=>{
-  if(!activo||!modal||e.altKey||e.metaKey||e.ctrlKey)return
+  if(!activo||!modal)return
+  if(modal==='pc'&&catalogo.campoWiki(e)&&!['Escape','Enter','Tab'].includes(e.code)){
+   e.stopImmediatePropagation()
+   return
+  }
+  if(e.altKey||e.metaKey||e.ctrlKey)return
   capturar(e)
   if(e.repeat&&!catalogo.buscando)return
   const k=e.code

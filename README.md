@@ -24,6 +24,19 @@ En **Configuración → Imagen e interfaz → Transparencia de brazos** puedes a
 
 **Mantén H** para leer la guía y ver el plano con tu ubicación. El mesón, el lavadero y las herramientas cambian de posición al moverlos. Las indicaciones de la mira dependen de lo que lleves en la mano y del objeto al que apuntes.
 
+## Plantipedia
+
+Abre el notebook con **E**, inicia sesión y elige **Plantipedia**, el ícono del libro con un brote. También puedes pulsar **N** desde el escritorio. El índice reúne las 303 fichas, incluidas las plantas que todavía no puedes comprar.
+
+- Busca por nombre, código, familia o pista. Prueba «campana roja» o «interior y poca agua». En **Filtros** puedes combinar las 32 características que usan los clientes.
+- En **Por cliente** puedes practicar con seis consultas. Cuando alguien espere una planta en el salón, **Ver pedido** compara sus requisitos con el catálogo y muestra primero las macetas aptas que tienes. Revisa la cantidad, el precio de tu etiqueta y el presupuesto antes de ofrecer el lote.
+- Pulsa la foto para verla completa. **Cuidados** usa las medidas del juego y distingue el horario del brote del de la planta adulta. **Cultivo** separa las acciones de la partida de las técnicas de multiplicación en jardinería.
+- En **Familia** puedes explorar el orden, la familia, el género y la especie. La acelga y la betarraga, por ejemplo, tienen fichas distintas de *Beta vulgaris*.
+
+La rueda recorre el índice o el artículo según dónde dejes el cursor. **A+** agranda el texto, **/** abre el buscador, **Tab** cambia de sección y **Esc** sale de la vista activa.
+
+Las fotografías funcionan sin conexión. Son referencias de la especie y pueden mostrar una variedad distinta, una flor o la cosecha. **Fuentes** incluye los créditos, las licencias y las lecturas de cada ficha. Solo los enlaces externos necesitan internet.
+
 ## La feria en la vereda
 
 En **Tutorial → Practicar la feria** empiezas frente a los dos puestos con una balanza instalada y un pedido de cuatro naranjas. La práctica tiene su propia caja y conserva tu campaña aparte.
@@ -295,6 +308,8 @@ npm test
 npm run build
 ```
 
+La primera compilación convierte las fotos de Plantipedia y las ilustraciones de los sobres a AVIF. Conserva los originales y guarda una copia comprimida en `node_modules/.cache/invernadero/` para acelerar las siguientes compilaciones.
+
 La compilación genera el archivo local `dist/Invernadero.html` y sincroniza las dos entradas publicadas, `jugar/Invernadero.html` y `dist/index.html`. El modo de prueba escribe `dist/test.html` por separado.
 
 Para publicar una versión nueva, ejecuta `npm run taller`. El comando recompila el juego y prepara `exportar/Invernadero.zip` con un único `index.html`. Ejecuta `npm test` y guarda en el mismo commit el código y las dos entradas publicadas. Así, el ZIP de la rama queda listo para el Taller. Solo se versiona `index.html` dentro de `dist/`.
@@ -304,6 +319,7 @@ Para repetir las pruebas de navegador, instala Chromium de Playwright una vez o 
 ```sh
 npx playwright install chromium
 npm run smoke
+node tests/plantipedia/notebook.js
 node tests/campana/ambiente.js
 node src/estudio/manos/build.js
 node src/estudio/manos/build.js --test

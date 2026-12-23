@@ -7,7 +7,8 @@ const apps=[
  ['Locales','Sucursales','#674ea0','M3 21V8l9-5 9 5v13ZM7 21v-7h5v7m4-11h1m-9 0h1'],
  ['Mascotas','Mascotas','#a23d63','M5 17Q12 5 19 17Q21 22 12 20Q3 22 5 17M3 9a1.6 2 0 1 0 .01 0M9 4a1.6 2 0 1 0 .01 0M15 4a1.6 2 0 1 0 .01 0M21 9a1.6 2 0 1 0 .01 0'],
  ['Archivo','Mis archivos','#c87925','M2 6h8l2 2h10v12H2ZM2 11h20'],
- ['Lumina','Lúmina','#245546','M4 5h16v7H4ZM8 15l-3 5M12 15v6M16 15l3 5']
+ ['Lumina','Lúmina','#245546','M4 5h16v7H4ZM8 15l-3 5M12 15v6M16 15l3 5'],
+ ['Plantipedia','Plantipedia','#246044','M3 16Q8 15 12 18Q16 15 21 16V21Q16 20 12 22Q8 20 3 21ZM12 21V9M12 12Q4 12 3 4Q12 4 12 12ZM12 9Q13 2 21 2Q20 10 12 9Z']
 ]
 const lienzo=()=>Object.assign(document.createElement('canvas'),{width:1260,height:750})
 function paisaje(){
@@ -147,6 +148,13 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
    rect(445,627,370,51,'#112e36c9',25)
    zona('abrirweb',445,627,370,51,()=>abrir('Insumos'))
    texto('Enter   Abrir Tienda',630,653,22,'#fcffe9',true)
+   const pedido=e.cliente&&!e.cliente.feria
+   rect(787,174,436,146,'#102e3ee6',12)
+   zona('consejoWiki',787,174,436,146,()=>abrir('Plantipedia'))
+   icon(apps.findIndex(a=>a[0]==='Plantipedia'),805,188,42)
+   texto('Plantipedia',862,211,26,'#f8dc9e')
+   texto(pedido?'¿Qué planta le sirve a '+e.cliente.nombre+'?':'¿Dudas con los cuidados?',810,255,22,'white',false,389)
+   texto(pedido?'Abre «Ver pedido» y compara opciones.':'Busca por especie o pistas del cliente.',810,290,21,'#dbefdb',false,389)
   }else{
    const indice=apps.findIndex(a=>a[0]===app),web=app==='Insumos'
    const x=llena?0:left,y=llena?0:top,w=llena?1260:1060,h=llena?694:600
@@ -185,10 +193,10 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
   texto(hora,1026,722,23,'white',true)
   zona('salir',1090,694,170,56,cerrar);texto('Esc   Salir',1171,722,21,'white',true)
   if(inicio){
-   rect(0,223,419,471,'#102e39fa')
-   texto(nombre,32,269,26,'white',false,362)
+   rect(0,176,419,518,'#102e39fa')
+   texto(nombre,32,222,26,'white',false,362)
    for(const [i,[k,n]] of apps.entries()){
-    const y=293+47*i
+    const y=246+47*i
     zona('menu'+i,10,y,400,46,()=>abrir(k))
     icon(i,29,y+6,34);texto(n,88,y+23,23)
    }
