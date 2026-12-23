@@ -1,7 +1,7 @@
 import {anchoRepisa} from '../estudio/pliegos.js'
 import {acelerarSeleccion} from './seleccion.js'
 import {follaje,transicionGuia} from '../aereas/follaje.js'
-import {ramifica} from '../aereas/ramas.js'
+import {ramifica,edadGuias} from '../aereas/ramas.js'
 import * as T from 'three'
 import {detalleCultivo,ejemplaresFoto} from './detalle.js'
 import {transicion} from './transicion.js'
@@ -81,11 +81,11 @@ export function huerto(lugares){
   const q=p.acompanante
   const cae=ramifica(p)
   const identidad=[cae?JSON.stringify([p.podas,x.altura]):'',p.id,q?.id,q?.clave,q?.variante,cortes.join(','),p.clave,p.variante,estres,p.plaga,p.cuidados?.foco,p.tratada,x.o.parent?.id,x.o.level].join('/')
-  const firma=[identidad,cae?Math.floor((p.impulso||0)*42):0,Math.floor(pose*25),q&&Math.floor(q.edad*25)].join('/')
+  const firma=[identidad,cae?Math.floor(edadGuias(p)*25):Math.floor(pose*25),q&&Math.floor(q.edad*25)].join('/')
   const previa=vistos.get(k)
   if(previa?.identidad===identidad){
    if(previa.tierra)teñir(previa.tierra,p.agua)
-   if(previa.firma===firma){pendientes.delete(k);return}
+   if(previa.firma===firma||cae&&!q&&previa.ejemplares.get(p.id)?.userData.completa){pendientes.delete(k);return}
    // Solo diferir el crecimiento visual, nunca una venta, corte o traslado.
    // Las nuevas revisiones reemplazan la tarea de la misma maceta.
    if(escalonar){pendientes.set(k,p);return}
@@ -144,7 +144,7 @@ export function huerto(lugares){
   const animaciones=[],edades=new Map([[p.id,p.edad]])
   if(q)edades.set(q.id,q.edad)
   if(previa){
-   if(cae&&previa.ejemplares.has(p.id)&&previa.impulso<p.impulso){
+   if(cae&&previa.ejemplares.has(p.id)&&previa.impulso<edadGuias(p)){
     const animar=transicionGuia(previa.ejemplares.get(p.id),raiz,Math.min(5,Math.max(.8,previa.segundos)))
     if(animar)animaciones.push(animar)
    }
@@ -164,7 +164,7 @@ export function huerto(lugares){
   const minimo=cae?Math.min(0,limites.min.y):0
   const copa={ancho:Math.max(.038,2.32*(q?Math.max(r*.49+radio,1.52*r):radio)),
    alto:Math.max(.018,altoPareja-minimo,limites.max.y*escala-minimo),minimo}
-  vistos.set(k,{g,copa,detalle,identidad,firma,impulso:p.impulso,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
+  vistos.set(k,{g,copa,detalle,identidad,firma,impulso:cae?edadGuias(p):0,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
  }
  function alturas(){
   for(const {o}of lugares.espacios.values())o.alturaCultivo=0

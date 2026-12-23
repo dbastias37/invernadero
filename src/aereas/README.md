@@ -10,6 +10,12 @@ En **Tutorial → Macetas y poda** puedes practicar sin cambiar la campaña. Emp
 4. Recibe el pedido en el muelle. Abre la rueda, cambia de categoría con las flechas arriba y abajo, elige **Aéreas** y confirma con clic izquierdo o E. Mira al techo o a una pared lateral de la tienda o del invernadero. Un aro verde indica que hay espacio. En el techo puedes ajustar la altura con la rueda. Pulsa E para instalar o Q para cancelar.
 5. Apunta al soporte vacío con manos libres y pulsa E para encajar un recambio. Llena con el saco, nivela, planta y riega como en una maceta de mesa. Cada recipiente de un triple se cultiva por separado. Para mover el conjunto, vuelve a pulsar E con las manos libres.
 
+## Crecimiento de las colgantes
+
+Las nueve colgantes empiezan con un esqueje visible. Al enraizar salen guías largas, brotes cortos alrededor del borde y ramificaciones laterales. Cada especie tiene su propia longitud de caída. Las hojas y los tallos comparten una malla por ejemplar y conservan los mismos nudos en la tienda y en el visor.
+
+En un soporte de techo o pared el desarrollo y el rebrote avanzan al 65 % del ritmo base, antes de aplicar los efectos de luz, agua y plagas. Las mismas especies en macetas de mesa mantienen su ritmo habitual.
+
 ## Cortar una guía
 
 Las tijeras están en la rueda, en Aéreas. Se activan en potus, filodendro corazón, tradescantia, cola de burro, collar de perlas, collar de bananas, collar de corazones, flor de cera y cactus muérdago. Las suculentas compactas de pared conservan la inspección normal.

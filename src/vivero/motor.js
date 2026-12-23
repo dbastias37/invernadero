@@ -1,4 +1,4 @@
-import {avanzarGuias} from '../aereas/ramas.js'
+import {avanzarGuias,ritmoCultivo} from '../aereas/ramas.js'
 import {validar,retirarVenta} from '../aereas/motor.js'
 import {componer,humedad,nombrePareja} from '../bancales/rosetas.js'
 // La lógica del vivero no depende de Three, del DOM ni del reloj del navegador.
@@ -39,7 +39,7 @@ export function adelantar(s,seg){
    const limit=celda(planta.lugar)?3:planta.manual?limiteCosecha(planta):7
    planta.agua=p.agua
    avanzarGuias(planta,paso,duracion)
-   let resta=paso
+   let resta=paso*ritmoCultivo(planta)
    while(resta>1e-7&&planta.edad<limit){
     const i=Math.floor(planta.edad),tiempo=planta.manual&&i>=5?faseCosecha(planta,i)||duracion:especie.fasesSeg?.[i]||duracion
     const falta=(i+1-planta.edad)*tiempo
