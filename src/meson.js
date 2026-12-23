@@ -2,6 +2,7 @@ import * as T from 'three'
 import {cuerpo,taller,V} from './estudio/manos/escena.js'
 import {montaje} from './estudio/manos/acciones.js'
 import {clips,Secuencia} from './estudio/manos/motor.js'
+import {crearTransparenciaBrazos} from './qx/transparencia.js'
 
 // El mesón comparte el renderer, los modelos y las manos del recorrido.
 // Esta jornada es de práctica. Los ensayos no emiten órdenes de inventario.
@@ -9,7 +10,8 @@ const recorrido=['cinta','caja','alcanzar','hilo','saco','sacar','vaciar','alisa
  'pellizcar','tomarAgua','regar','pulverizar','palanca','abrazar','enmacetar','maceta','hoja','tijera','entregar']
 const sugerida={pala:'sacar',saco:'hilo',aspersor:'pulverizar',regadera:'regar',notebook:'abrir',
  plato:'plato',bandeja:'pellizcar',meson:'cinta',registro:'cinta'}
-export function instalarMeson(renderer,ctrl,objects){
+export function instalarMeson(renderer,ctrl,objects,prefs){
+ const brazos=crearTransparenciaBrazos()
  const panel=document.createElement('section')
  panel.id='practica'
  panel.innerHTML=`<style>
@@ -53,6 +55,7 @@ export function instalarMeson(renderer,ctrl,objects){
   vista=v
   if(!actor)return
   actor.body.visible=v===2
+  brazos.ajustar(v===1?prefs.transparenciaBrazos:0)
   $('ojos').setAttribute('aria-pressed',v===1)
   $('exterior').setAttribute('aria-pressed',v===2)
   cam.aspect=innerWidth/innerHeight
@@ -121,7 +124,12 @@ export function instalarMeson(renderer,ctrl,objects){
   ctrl.suspender(true);abierto=true
   $('abrirMeson').hidden=true;$('herramientas').hidden=false
   if(document.pointerLockElement)document.exitPointerLock()
-  if(!practica){practica=new T.Scene();taller(practica);actor=cuerpo(practica)}
+  if(!practica){
+   practica=new T.Scene();taller(practica);actor=cuerpo(practica)
+   for(const {mesh,upper,lower,shoulder,elbow,rib} of actor.limbs){
+    for(const pieza of [mesh,upper,lower,shoulder,elbow,rib])brazos.vincular(pieza)
+   }
+  }
   const objeto=ctrl.moving||objects.get(ctrl.hover)
   const id=sugerida[objeto?.type]||(objeto?.pot?'maceta':null)
   elegir(id||recorrido.find(k=>!operaciones.has(k))||'cinta',true)

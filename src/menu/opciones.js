@@ -1,5 +1,6 @@
 export const enlaces={KeyW:'Avanzar',KeyS:'Retroceder',KeyA:'Izquierda',KeyD:'Derecha',KeyE:'Acción',KeyR:'Girar',KeyC:'Atender'}
 const clave='invernadero.preferencias.v2'
+const transparenciaInicial=25
 export const letra=k=>k==='Space'?'Espacio':k.replace(/^(Key|Digit)/,'')
 export function opciones(){
  let prefs={musica:55,ambiente:52,efectos:60,hud:100,sensibilidad:100,calidad:100,ayudas:true,quieto:matchMedia('(prefers-reduced-motion: reduce)').matches,teclas:{},silencio:false}
@@ -7,6 +8,8 @@ export function opciones(){
   const guardado=JSON.parse(localStorage.getItem(clave))
   if(guardado&&guardado.teclas)Object.assign(prefs,guardado)
  }catch{}
+ const porcentaje=prefs.transparenciaBrazos
+ prefs.transparenciaBrazos=Number.isFinite(porcentaje)?Math.max(0,Math.min(100,Math.round(porcentaje))):transparenciaInicial
  return {prefs,guardar(){try{localStorage.setItem(clave,JSON.stringify(prefs))}catch{}},
   tecla:accion=>letra(prefs.teclas[accion]||accion),
   mapa:()=>Object.fromEntries([...Object.keys(enlaces).map(k=>[k,'SinAsignar']),...Object.keys(enlaces).map(k=>[prefs.teclas[k]||k,k])]),

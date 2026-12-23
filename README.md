@@ -20,6 +20,8 @@ Descarga [Invernadero.html](jugar/Invernadero.html) con **Download raw file** y 
 
 En la campaña encarnas a quien acaba de dejar la oficina. Elige el nombre y la tipografía de la florería. Luego crea a tu jardinera o jardinero. El perchero con el delantal y el sombrero, junto al escritorio, te deja volver a probar ropa de trabajo, guantes, pelo, accesorios y rasgos. Las mangas y los guantes se ven en primera persona.
 
+En **Configuración → Imagen e interfaz → Transparencia de brazos** puedes ajustar cuánto se ve a través de las mangas y los guantes. Empiezas con un 25 %. Con 0 % se ven opacos y con 100 % se ocultan. Las herramientas y los objetos que llevas siguen visibles. Puedes cambiarlo desde la pausa y se guarda automáticamente.
+
 **Mantén H** para leer la guía y ver el plano con tu ubicación. El mesón, el lavadero y las herramientas cambian de posición al moverlos. Las indicaciones de la mira dependen de lo que lleves en la mano y del objeto al que apuntes.
 
 ## La feria en la vereda

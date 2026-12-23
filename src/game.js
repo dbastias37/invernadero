@@ -28,6 +28,7 @@ import {sesiones} from './campana/sesiones.js'
 import {claveVisita} from './campana/espacios.js'
 import {crearMusica} from './musica.js'
 import {opciones} from './menu/opciones.js'
+import {brazosJugador} from './qx/transparencia.js'
 import {crearMenu} from './menu/index.js'
 import {crearHUD} from './menu/hud.js'
 
@@ -64,6 +65,7 @@ function start(){
  ctrl.ajustes.amiga=amiga
  function actualizar(){
   config.guardar()
+  brazosJugador.ajustar(prefs.transparenciaBrazos)
   ctrl.ajustes.sensibilidad=prefs.sensibilidad/100;ctrl.ajustes.teclas=config.mapa()
   document.body.classList.toggle('quieto',prefs.quieto)
   musica.ajustar({musica:prefs.silencio?0:prefs.musica/100,efectos:prefs.efectos/100,ambiente:prefs.ambiente/100})
@@ -76,7 +78,7 @@ function start(){
  const vivero=crearVivero(objects,juego,clock,ctrl)
  const mundo=crearTurno({lluvia,prefs,amiga,puedeElegir:()=>modo!=='inicio'&&!pausa&&!ocupado&&!personas.abierto&&!meson.abierto&&!banco.abierto,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar})
  window.addEventListener('keydown',teclado,true)
- const meson=instalarMeson(renderer,ctrl,objects),banco=instalarBanco(ctrl,meson,canvas)
+ const meson=instalarMeson(renderer,ctrl,objects,prefs),banco=instalarBanco(ctrl,meson,canvas)
  globalThis.segundaHojaGrabados=atlas
  const practica=document.querySelector('#practica')
  const despertar=e=>{

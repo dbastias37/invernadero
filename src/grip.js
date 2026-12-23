@@ -1,6 +1,7 @@
 import {rodear,envolver} from './agarres.js'
 import * as T from 'three'
 import {mano20} from './qx/manos.js'
+import {brazosJugador} from './qx/transparencia.js'
 import {caja20,palanca20} from './qx/poses20.js'
 
 const v=(...a)=>new T.Vector3(...a), pi=Math.PI
@@ -160,6 +161,8 @@ export function handsLayer(){
   grip.add(h.root)
   h.codo=new T.Mesh(redondo,tela);h.codo.position.y=-largo;h.cuff.add(h.codo)
   h.brazo=new T.Mesh(tubo,tela);scene.add(h.brazo)
+  brazosJugador.vincular(h.codo)
+  brazosJugador.vincular(h.brazo)
   h.lado=mirror?-1:1
   h.hombro=v(h.lado*.213,-.203,.106)
   h.muneca=v();h.inversa=empty()

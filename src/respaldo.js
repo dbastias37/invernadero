@@ -92,6 +92,10 @@ function validarLocal({campana:a,vivero:s},id){
 function ajustes(p){
  exigir(registro(p)&&registro(p.teclas))
  const salida={teclas:{}}
+ if(p.transparenciaBrazos!=null){
+  exigir(Number.isInteger(p.transparenciaBrazos)&&rango(p.transparenciaBrazos,0,100))
+  salida.transparenciaBrazos=p.transparenciaBrazos
+ }
  for(const k of ['musica','ambiente','efectos','hud','sensibilidad','calidad']){
   if(p[k]==null)continue
   exigir(rango(p[k],k==='hud'||k==='calidad'||k==='sensibilidad'?1:0,300));salida[k]=p[k]

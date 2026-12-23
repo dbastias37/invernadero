@@ -98,9 +98,11 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
   }else if(p==='ajustes'){
    contenido(titulo('Configuración','Preferencias')+nav(boton('audio','Sonido'),boton('imagen','Imagen e interfaz'),boton('controles','Controles'),volver))
   }else if(p==='audio'||p==='imagen'){
-   const items=p==='audio'?[['musica','Música',0,100],['ambiente','Ambiente',0,100],['efectos','Efectos',0,100]]:[['calidad','Resolución',50,100],['hud','Tamaño del HUD',80,140],['sensibilidad','Sensibilidad',30,200]]
+   const items=p==='audio'?[['musica','Música',0,100],['ambiente','Ambiente',0,100],['efectos','Efectos',0,100]]:
+    [['calidad','Resolución',50,100],['hud','Tamaño del HUD',80,140],['sensibilidad','Sensibilidad',30,200],
+     ['transparenciaBrazos','Transparencia de brazos',0,100,1]]
    contenido(titulo(p==='audio'?'Sonido':'Imagen e interfaz','Configuración')+
-    '<div class="ajustes">'+items.map(([id,label,min,max])=>`<label>${label}<span>${prefs[id]} %</span><input type="range" data-clave="${id}" min="${min}" max="${max}" value="${prefs[id]}" step="5"></label>`).join('')+'</div>'+
+    '<div class="ajustes">'+items.map(([id,label,min,max,paso=5])=>`<label>${label}<span>${prefs[id]} %</span><input type="range" data-clave="${id}" min="${min}" max="${max}" value="${prefs[id]}" step="${paso}"></label>`).join('')+'</div>'+
     '<div class="corta">'+nav(p==='audio'?boton('silenciar',prefs.silencio?'Activar música':'Silenciar música'):boton('ayudas',prefs.ayudas?'Ocultar ayudas':'Mostrar ayudas')+boton('quieto',prefs.quieto?'Activar movimiento':'Reducir movimiento'),volver)+'</div>')
   }else if(p==='controles'){
    contenido(titulo('Controles','Configuración')+`<div class="mandos">${Object.entries(enlaces).map(([k,v])=>opcion('tecla'+k,v+'<kbd>'+tecla(k)+'</kbd>')).join('')}</div>

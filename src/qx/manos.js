@@ -2,6 +2,7 @@
 // Las medidas del molde están en centímetros. El juego y el renderer usan metros.
 import * as T from 'three';
 import {mesh,material,pack,form} from './forma.js';
+import {brazosJugador} from './transparencia.js'
 
 const V=(...a)=>new T.Vector3(...a), unit=v=>V(...v).multiplyScalar(.01);
 const group=(parent,name,x=0,y=0,z=0)=>{const g=new T.Group();g.name=name;g.position.set(x*.01,y*.01,z*.01);parent.add(g);return g};
@@ -89,9 +90,10 @@ function colorear(root){
   }
  })
 }
-export function mano20({electric=false,mirror=false,detalle=2,largo=.53}={}){
+export function mano20({electric=false,mirror=false,detalle=2,largo=.53,primeraPersona=true}={}){
  const root=new T.Group(),draw=skin20(root,{mirror,detail:detalle,electric});
  const cuff=sleeve(root,mirror,electric,largo);
+ if(primeraPersona)root.getObjectsByProperty('isMesh',true).forEach(brazosJugador.vincular)
  const pt=V(),a=V(),b=V(),m=new T.Matrix4();
  const previous=new Float64Array(69).fill(NaN);
  let lastPose,ultimoVestuario;

@@ -95,7 +95,7 @@ export function cuerpo(scene){
  }
  sello(body,'Invernadero',0,.309,-.167,.178,.05).rotation.y=pi
  const limbs=[-1,1].map(a=>{
-   let h=mano20({mirror:a<0,detalle:2});raiz.add(h.root);h.cuff.visible=false
+   let h=mano20({mirror:a<0,detalle:2,primeraPersona:false});raiz.add(h.root);h.cuff.visible=false
    const mesh=h.root.getObjectByName('Guante continuo')
    mesh.material=new T.MeshStandardMaterial({color:0xf4b571,roughness:.79});mesh.castShadow=true
    const upper=C(raiz,shirt,0,0,0,.067,1,.054),elbow=S(raiz,shirt,0,0,0,.054),shoulder=S(raiz,shirt,0,0,0,.067)

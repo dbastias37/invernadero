@@ -20,6 +20,15 @@ function licencia(nombre){
  const copia=exportarRespaldo(a,vista)
  return {datos,a,j,vista,copia}
 }
+test('El respaldo conserva la transparencia de brazos y sigue aceptando partidas anteriores',()=>{
+ const {a,vista,copia}=licencia('Helechos')
+ assert.equal(validarRespaldo(copia).preferencias.transparenciaBrazos,undefined)
+ for(const n of [0,37,100]){
+  const texto=exportarRespaldo(a,vista,{teclas:{},transparenciaBrazos:n})
+  assert.equal(validarRespaldo(texto).preferencias.transparenciaBrazos,n)
+ }
+ for(const n of [-1,101,'20'])assert.throws(()=>exportarRespaldo(a,vista,{teclas:{},transparenciaBrazos:n}))
+})
 test('Una licencia nueva conserva el plano y permite recuperar la anterior',()=>{
  const uno=licencia('La Huerta'),dos=licencia('El Vivero')
  const id=restaurarRespaldo(uno.a,dos.copia,uno.vista)
