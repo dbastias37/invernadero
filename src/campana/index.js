@@ -1,3 +1,5 @@
+import {agendar,actualizarAgenda} from '../agenda/motor.js'
+import {hayRetiros} from '../agenda/comercio.js'
 import {repartir} from '../proveedor/reparto.js'
 import {tiendaAmiga} from '../amiga/catalogo.js'
 import {clavePartida} from './espacios.js'
@@ -69,7 +71,7 @@ function publicar(e){
  if(!e)return null
  const {id,nombre,fuente,cliente,dia,abierta,restaurada,ventas,pedidos}=e.campana
  return congelar(structuredClone({id,nombre,fuente,cliente,dia,abierta,restaurada,stock:existencias(e),ventas,vivero:e.vivero,
-  mascotas:e.campana.mascotas,mundo:e.campana.mundo,mercado:e.campana.mercado,fisica:e.campana.fisica,ausente:e.campana.ausente,
+  agenda:e.campana.agenda,mascotas:e.campana.mascotas,mundo:e.campana.mundo,mercado:e.campana.mercado,fisica:e.campana.fisica,ausente:e.campana.ausente,
   tiempo:e.reloj.cultivoSeg,reparto:e.campana.reparto,envios:e.campana.envios||[],balance:balanceCampana(e),sede:sedeActual(e),hitos:hitos(e),herbario:e.herbario,album:e.album,saldo:e.logistica.disponibleCLP,revision:e.revision,
   pedidos:pedidos.map(({ciclo,...resto})=>({...resto,etapa:ciclo?.cultivo.plantas[ciclo.id]?.fase??null}))}))
 }
@@ -77,9 +79,13 @@ function actuar(ctx,tipo,datos){
  const {e}=ctx,a=e.campana,cliente=a.cliente
  const pedido=a.pedidos.find(p=>datos.id===p.id)
  const f=porId.get(datos.especie)
+ const cambiarFecha=()=>{
+  if(a.cambioPendiente){a.dia++;delete a.cambioPendiente}
+ }
  const terminar=()=>{a.ultimaVisita=cliente.nombre;a.turno++;a.visita=null}
  const retirar=()=>{a.pedidos=a.pedidos.filter(p=>p!==pedido)}
  if(tipo==='nueva')return 'Bienvenido a '+a.nombre+'.'
+ if(tipo==='agenda')return agendar(e,datos)
  if(tipo==='fotografiar')return fotografiar(e,datos)
  if(tipo==='delegar')return activarDelegacion(ctx,datos)
  if(tipo==='reparto')return repartir(ctx,datos)
@@ -108,6 +114,7 @@ function actuar(ctx,tipo,datos){
    if(a.abierta&&!a.mercado?.acuerdo){
     cambiarCartel(ctx,{estado:'cerrado'})
     a.abierta=false
+    cambiarFecha()
    }
   }
   return msg
@@ -144,16 +151,12 @@ function actuar(ctx,tipo,datos){
   exigir(tipo==='dormir'||a.abierta!==abrir,'ETAPA','El cartel ya está en esa posición.')
   const fisica=abrir&&a.mercado&&Object.values(e.vivero.plantas).some(p=>apta(p)&&p.precio>0&&a.mercado.expuestas?.includes(p.id))
   const retiros=abrir&&!!datos.retiros
-  if(retiros)exigir(a.mercado&&((a.mercado.jornada==null&&a.mercado.encargos.length)||
-   (a.mercado.actual?.retiro&&!a.mercado.fin)),'ETAPA','No hay retiros para esta apertura.')
-  if(a.mercado&&abrir){
-   a.mercado.soloRetiros=retiros
-   if(retiros&&a.mercado.actual)a.mercado.cupo=a.mercado.citas
-  }
+  if(retiros)exigir(hayRetiros(a),'ETAPA','No hay retiros para esta apertura.')
+  if(a.mercado&&abrir)a.mercado.soloRetiros=retiros
   cambiarCartel(ctx,{estado:retiros?'retiros':abrir?'abierto':'cerrado'},fisica)
   a.abierta=abrir
   if(abrir)a.apertura++
-  else if(a.cambioPendiente){a.dia++;delete a.cambioPendiente}
+  else cambiarFecha()
   if(tipo!=='dormir')return retiros?'Abierto solo para retiros.':abrir?'¡Abrimos!':'La tienda está cerrada.'
   a.dia++
   e.reloj.cultivoSeg+=2880
@@ -248,6 +251,7 @@ export function crearCampana({almacen=almacenamiento(),espacio=1}={}){
    const e=tipo==='nueva'?comenzar(datos):structuredClone(actual)
    const c={opId:'jornada-'+(e.revision+1),tipo}
    const mensaje=actuar({e,c,eventos:[],variedades},tipo,datos)
+   actualizarAgenda(e,actual)
    registrar(e,actual,tipo)
    e.revision++
    comprobar(e)

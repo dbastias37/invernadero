@@ -299,7 +299,7 @@ function start(){
    draw()
    await esperar(450)
    await animar(1900,t=>velo.style.opacity=1-T.MathUtils.smoothstep(t,0,1))
-   avisar('Día '+estado.dia+' · 08:00 · Buenos días')
+   avisar('Día '+estado.dia+' · 08:00 · '+(mundo.agenda.recordatorio()||'Buenos días'))
   }finally{
    mundo.prologo.cerrarTapa(mundo.ctx.datos.apagado?1:0)
    delete camera.userData.inicioPC
@@ -408,7 +408,7 @@ function start(){
  function frame(now){
   requestAnimationFrame(frame)
   if(__TEST__&&window.lab.paused){anterior=now;return}
-  if(document.hidden||banco.abierto||pausa&&!menu.previa&&!ocupado){anterior=now;acc=0;hud.visible(false);return}
+  if(document.hidden||mundo.agenda.abierta||banco.abierto||pausa&&!menu.previa&&!ocupado){anterior=now;acc=0;hud.visible(false);return}
   if(!due(now,60))return
   const delta=anterior?Math.min(.4,Math.max(0,(now-anterior)/1000)):0;anterior=now
   if(mundo.aereas.poda.dibujar()||mundo.inspeccion.dibujar(now)){hud.visible(false);acc=0;return}

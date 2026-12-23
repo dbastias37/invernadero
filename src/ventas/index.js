@@ -1,3 +1,5 @@
+import {enRebaja,precioVenta} from '../agenda/comercio.js'
+import {eventoEn,rotuloFecha,nombreEvento} from '../agenda/fechas.js'
 import {bolsa as bolsaFeria} from '../feria/manos.js'
 import {frescura} from '../feria/producto.js'
 import {crearMural} from './mural.js'
@@ -47,7 +49,7 @@ export function crearVentas(ctx){
   const ubicaciones={}
   for(const o of objects.values())if(o.cultivo&&o.pot)ubicaciones[o.cultivo.id]=o.id
   if(!mercado())orden('preparar',{ubicaciones})
-  tags.actualizar(leer().vivero)
+  tags.actualizar(leer().vivero,enRebaja(leer()))
   visita=etiqueta=cobro=comentario=trato=null
   preguntas=0
   barrio.mirarVitrina(c=>{
@@ -96,7 +98,7 @@ export function crearVentas(ctx){
   const r=orden('etiquetar',{id:etiqueta.id,lugar:etiqueta.lugar,precio:etiqueta.valor,angulo:etiqueta.angulo})
   etiqueta=null
   if(r.ok){
-   tags.actualizar(leer().vivero)
+   tags.actualizar(leer().vivero,enRebaja(leer()))
    sonido('hoja')
    avisar(r.mensaje+(objects.get(etiquetaAtada)?.aerea?' · Cuélgala en el salón para exhibirla.':' · Lleva la maceta a una vitrina, repisa o isla de la tienda.'))
   }
@@ -144,9 +146,9 @@ export function crearVentas(ctx){
    return
   }
   const d=evaluarLote(q,lote)
-  trato={lote,total:d.acepta?d.total:d.limite,acepta:d.acepta}
+  trato={lote,total:d.acepta?d.total:d.limite,acepta:d.acepta,rebaja:q.rebaja}
   decir(d.texto+(d.acepta?' ¿Cerramos en '+clp(d.total)+'?':' ¿Me lo dejas en '+clp(d.limite)+'?'),
-    'Tú · '+nombreMaceta(p)+' por '+clp(d.total)+'.',60)
+    'Tú · '+nombreMaceta(p)+' por '+clp(d.total)+(q.rebaja?' con 20 % de descuento.':'.'),60)
  }
  function terminar(tipo){
   const nombre=leer().cliente.nombre
@@ -295,9 +297,9 @@ export function crearVentas(ctx){
  function paso(dt){
   const e=leer()
   if(!e?.mercado||ctx.enModal){voz.ocultar();return}
-  tags.actualizar(e.vivero)
+  tags.actualizar(e.vivero,enRebaja(e))
   libreta.paso(e);mural.paso(e)
-  if(visita!==e.cliente?.id){
+  if(visita!==e.cliente?.id||trato&&trato.rebaja!==e.mercado.actual?.rebaja){
    visita=e.cliente?.id;trato=comentario=cobro=null;preguntas=0
   }
   if(comentario&&!trato&&(demora-=dt)<=0)comentario=null
@@ -340,7 +342,7 @@ export function crearVentas(ctx){
    boleta.confirmar(alInicio.nombre,cosecha?cosecha.monto:acuerdo.total-(acuerdo.anticipo||0))
    if(cosecha)ctx.equipar(null)
    else if(ctrl.moving&&alInicio.mercado.acuerdo.lote.some(x=>x.lugar===ctrl.moving.id))ctrl.cancel()
-   tags.actualizar(leer().vivero)
+   tags.actualizar(leer().vivero,enRebaja(leer()))
    avisar(r.mensaje)
    sonido('monedas')
    voz.ocultar()
@@ -385,7 +387,8 @@ export function crearVentas(ctx){
   const p=senalada()
   if(p&&apta(p)){
    const nombre=nombreMaceta(p)
-   const etiqueta=p.precio?clp(p.precio)+' · T · Cambiar precio':'T · Atar precio'
+   const rebaja=enRebaja(e)
+   const etiqueta=p.precio?(rebaja?'−20 % · ':'')+clp(precioVenta(p.precio,rebaja))+' · T · Cambiar precio':'T · Atar precio'
    const reservada=s.acuerdo?.lote.some(x=>x.id===p.id)
    return {id:'precio-'+p.id,prioridad:51,texto:nombre+' · '+(reservada?'Reservada para '+(e.cliente?.nombre||'retiro'):etiqueta)+
     (ctrl.moving?' · E · Dejar':' · E · Tomar')}
@@ -409,18 +412,24 @@ export function crearVentas(ctx){
    return n?'Lleva al mostrador '+cantidad(n,'maceta')+' de '+f.nombre+'.':
     'Mira la caja y arrastra la boleta hacia arriba para cobrar '+clp(s.acuerdo.total-(s.acuerdo.anticipo||0))+'.'
   }
+  const evento=eventoEn(e,e.dia)
+  const especial=evento&&evento.tipo!=='vecinal'&&!evento.terminado
+  const titulo=especial&&evento.iniciado?nombreEvento[evento.tipo]+' · '+s.numero+'/'+s.cupo+' · ':''
   if(e.cliente&&s.actual){
-   if(charlaPosible())return 'Responde con 1, 2 o 3. Puedes señalar una planta distinta para ofrecerla.'
+   if(charlaPosible())return titulo+'Responde con 1, 2 o 3. Puedes señalar una planta distinta para ofrecerla.'
    const pista=!e.cliente.feria&&!s.actual.id?'Notebook → Plantipedia → Ver pedido.':'Busca a tu cliente en el salón.'
-   return e.cliente.nombre+' · '+requisitos(s.actual)+' × '+s.actual.n+' · '+pista
+   return titulo+e.cliente.nombre+' · '+requisitos(s.actual)+' × '+s.actual.n+' · '+pista
   }
+  if(especial&&e.abierta&&s.soloRetiros)return 'Vuelve a abrir con el letrero de lado para recibir a los demás clientes.'
+  if(especial&&evento.tipo==='nocturna'&&!evento.iniciado)return 'Venta nocturna · Abre al público desde las 19:00 para recibir tres visitas más.'
+  if(especial&&!e.abierta)return nombreEvento[evento.tipo]+' · Gira el letrero de lado para atender.'
   if(e.abierta)return 'Atendiste las visitas de hoy. Cierra la tienda para descansar.'
   const p=plantas().find(apta)
   if(!expuestas().length&&p)return p.precio?'Lleva la maceta etiquetada a una repisa o isla del salón.':
     'Mira la planta en maceta, pulsa T y anuda su precio.'
   if(s.encargos.length){
    const q=s.encargos[0]
-   return 'Próximo retiro · '+requisitos(q)+' × '+q.n
+   return (q.tipoCita==='pedido'?'Pedido':'Retiro')+(q.diaCita?' · '+rotuloFecha(Math.max(q.diaCita,e.dia),true):'')+' · '+requisitos(q)+' × '+q.n
   }
   return null
  }

@@ -1,3 +1,5 @@
+import {crearAgenda} from './agenda/index.js'
+import {hayRetiros} from './agenda/comercio.js'
 import {crearFilas} from './fotones/filas.js'
 import {enSala} from './obras/recinto.js'
 import {gruposAmiga} from './amiga/menu.js'
@@ -56,7 +58,8 @@ export function crearTurno(base){
  const aereas=ctx.aereas=crearAereas(ctx)
  const selector=crearSelector(ctx),galeria=crearGaleria(ctx)
  const filas=crearFilas(ctx)
- const modulos=[filas,selector,galeria,aereas,feria,inspeccion,camara,reparto,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
+ const agenda=crearAgenda(ctx)
+ const modulos=[agenda,filas,selector,galeria,aereas,feria,inspeccion,camara,reparto,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
  const fisicos={pala:'Pala',regadera:'Regadera',spray:'Pulverizador',balde:'Balde',saco:'Saco de sustrato',martillo:'Martillo'}
  const disponible=()=>!reparto.dialogo&&!techo.subida&&!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
   (!ctrl.moving||Object.hasOwn(fisicos,ctrl.moving.id))&&!huerto.llevaCepellon&&
@@ -155,7 +158,7 @@ export function crearTurno(base){
    const {x,z,yaw,pitch}=v;Object.assign(ctrl.player,{x,z,yaw,pitch});clock.natural=v.hora
   }
   ctrl.look()
-  for(const m of [expansion,aereas,ventas,obras,selector,galeria,prologo,bancales,huerto,cuidados,filas,fotones,cosechas,feria,barrios,auxilio,libreta,reparto,acceso])m.iniciar?.()
+  for(const m of [expansion,aereas,ventas,agenda,obras,selector,galeria,prologo,bancales,huerto,cuidados,filas,fotones,cosechas,feria,barrios,auxilio,libreta,reparto,acceso])m.iniciar?.()
   techo.iniciar(false)
   guardar()
  }
@@ -235,7 +238,7 @@ export function crearTurno(base){
   if(Math.abs(q.z-pos.z)>.60||Math.abs(q.y-pos.y)>.32)return
   const e=juego.leer(),ahora=performance.now()
   if(!e.abierta&&ahora>consulta){faltan=pendientes();consulta=ahora+450}
-  const citas=e.mercado&&((e.mercado.jornada==null&&e.mercado.encargos.length)||(e.mercado.actual?.retiro&&!e.mercado.fin))
+  const citas=hayRetiros(e)
   const texto=e.abierta?'Arrastra de lado para cerrar':faltan.length?'Falta · '+faltan[0]+(faltan.length>1?'  ·  E  Ver todo':''):'De lado para abrir'+(citas?' · Arriba solo retiros':'')
   return {id:'horario',prioridad:32,texto,progreso:giro,usar:()=>{
    if(!e.abierta&&faltan.length)avisar(faltan.join(' · '))
@@ -301,9 +304,10 @@ export function crearTurno(base){
  }
  const puede=()=>!techo.subida&&activo&&!suspendido&&!enModal&&!ctrl.turning
  const rayoClick=new T.Raycaster()
+ const accionDirecta=f=>f?.abrirLuz||f?.abrirAgenda
  const seleccionable=()=>puede()&&!rueda.abierta&&!ctrl.moving&&!util&&!focos[0]?.id?.startsWith('nudo-')
  function seleccionar(x,y){
-  if(!seleccionable()||focos[0]?.abrirLuz)return
+  if(!seleccionable()||accionDirecta(focos[0]))return
   if(!document.pointerLockElement&&x!=null&&y!=null){
    const r=canvas.getBoundingClientRect()
    rayoClick.setFromCamera(new T.Vector2(2*(x-r.left)/r.width-1,1-2*(y-r.top)/r.height),camera)
@@ -316,14 +320,14 @@ export function crearTurno(base){
  ctx.tocarPlanta=(x,y)=>{
   if(!seleccionable())return
   ctrl.look();buscar()
-  if(focos[0]?.abrirLuz)return focos[0].usar()
+  if(accionDirecta(focos[0]))return focos[0].usar()
   const vista=seleccionar(x,y)
   if(vista)inspeccion.abrir(vista)
  }
  canvas.addEventListener('mousedown',e=>{
   if(!puede()||e.button!==0)return
   ctrl.look();buscar();pulsado=true;dx=dy=0
-  pendiente=focos[0]?.abrirLuz?focos[0]:seleccionar(e.clientX,e.clientY);recorrido=0;ctrl.ajustes.sobrePlanta=!!pendiente
+  pendiente=accionDirecta(focos[0])?focos[0]:seleccionar(e.clientX,e.clientY);recorrido=0;ctrl.ajustes.sobrePlanta=!!pendiente
   ctrl.ajustes.gestoFijo=!!focos.find(f=>f.gesto)?.fijar||focos[0]?.id==='horario'
  },true)
  window.addEventListener('mousemove',e=>{
@@ -346,7 +350,7 @@ export function crearTurno(base){
   if(pulsado&&pendiente&&seleccionable()){
    const vista=pendiente
    soltar()
-   if(vista.abrirLuz)vista.usar()
+   if(accionDirecta(vista))vista.usar()
    else inspeccion.abrir(vista)
    return
   }
@@ -396,6 +400,6 @@ export function crearTurno(base){
    (e.abierta?'Atiende en el mostrador':'Gira el letrero junto a la entrada')
   return {texto:((foco?.texto||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,objetivo,util,plano:foco?.plano}
  }
- return {ctx,reparto,techo,selector,galeria,camara,aereas,inspeccion,rueda,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
+ return {ctx,agenda,reparto,techo,selector,galeria,camara,aereas,inspeccion,rueda,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
   prologo,huerto,ventas,feria,obras,barrios,expansion,bancales,cuidados,cosechas,fotones,get activo(){return activo},get enModal(){return enModal}}
 }

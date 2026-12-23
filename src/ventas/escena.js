@@ -1,3 +1,4 @@
+import {precioVenta} from '../agenda/comercio.js'
 import {presentarLote} from '../feria/cosecha2.js'
 import {tipos,contenido} from '../cosechas/modelos.js'
 import {T,box,group,tube,ball,batch,sign,writing,ivory,green} from '../art.js'
@@ -35,22 +36,23 @@ export function acercarse(o){
 }
 export function rotulos(objects){
  const tags=new Map()
- let anterior=null
+ let anterior=null,descuento=false
  function limpiar(){
   for(const v of tags.values())v.tag.destruir()
   tags.clear()
   anterior=null
  }
- function actualizar(vivero){
-  if(vivero===anterior)return
-  anterior=vivero
+ function actualizar(vivero,rebaja=false){
+  if(vivero===anterior&&descuento===rebaja)return
+  anterior=vivero;descuento=rebaja
   const plantas=vivero.plantas
   for(const [lugar,v] of tags)if(!plantas[lugar]||v.id!==plantas[lugar].id||
-    v.precio!==plantas[lugar].precio||v.angulo!==plantas[lugar].angulo){
+    v.precio!==precioVenta(plantas[lugar].precio,rebaja)||v.angulo!==plantas[lugar].angulo){
    v.tag.destruir()
    tags.delete(lugar)
   }
-  for(const {lugar,id,precio,angulo=0} of Object.values(plantas)){
+  for(const {lugar,id,precio:base,angulo=0} of Object.values(plantas)){
+   const precio=precioVenta(base,rebaja)
    const o=objects.get(lugar)
    if(!o?.pot||!precioValido(precio)||tags.has(lugar))continue
    const radio=(o.w-(o.pot==='patio'?.022:0))/2

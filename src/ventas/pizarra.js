@@ -1,3 +1,4 @@
+import {rotuloFecha} from '../agenda/fechas.js'
 import {lienzoImpreso,texturaImpresa} from '../impresion.js'
 import {fuenteRotulo} from '../rotulos.js'
 import {T,group,box,green,ivory} from '../art.js'
@@ -21,7 +22,7 @@ export function pizarra(ctx){
  papel.rotation.x=-Math.PI/2
  raiz.add(papel)
  for(let i=0;i<8;i++)box(raiz,0xbd854e,-.266,.008,-.176+i*.05,.04,.008,.005)
- let pagina=0,anterior='',progreso=0,lista=[],hecho=false
+ let pagina=0,anterior='',progreso=0,lista=[],hecho=false,ultima=null,hoja=-1
  const fondos=['#225448','#9b553c','#526139']
  const cabeceras=['Lo que buscan hoy','Retiros pendientes','Más vendidas']
  function tinta(texto,x,y,tam,ancho,color='#214739',derecha=false){
@@ -30,15 +31,17 @@ export function pizarra(ctx){
   c.fillText(texto,x,y,ancho)
  }
  function pintar(e){
+  if(ultima===e&&hoja===pagina)return
+  ultima=e;hoja=pagina
   const s=e.mercado
-  const firma=[pagina,e.dia,s.dia,s.numero,s.xp,s.encargos.length,s.foco.join(),s.fin?.tipo].join('/')
+  const firma=[pagina,e.dia,s.dia,s.numero,s.xp,s.encargos.length,s.foco.join(),s.fin?.tipo,pagina===1?s.encargos.map(q=>q.npc+'-'+q.diaCita).join():''].join('/')
   if(firma===anterior)return
   anterior=firma
-  const retiros=[...(s.actual?.retiro&&!s.fin?[s.actual]:[]),...s.retiros,...s.encargos]
+  const retiros=[...((s.actual?.retiro||s.actual?.tipoCita)&&!s.fin?[s.actual]:[]),...s.retiros,...s.encargos]
   const semana=balance(s)
   lista=[
    tendencias(e).map(f=>[f.nombre,clp(f.precio)]),
-   retiros.map(q=>[vecino(q.npc).nombre+' · '+requisitos(q)+(q.anticipo?' · Abono '+clp(q.anticipo):''),'× '+q.n]),
+   retiros.slice(0,5).map(q=>[(q.diaCita?rotuloFecha(Math.max(e.dia,q.diaCita),true)+' · ':'')+vecino(q.npc).nombre+' · '+requisitos(q)+(q.anticipo?' · Abono '+clp(q.anticipo):''),'× '+q.n]),
    semana.ventas.slice(0,5).map(([id,n])=>[fichaMercado(id).nombre,'× '+n])
   ][pagina]
   c.fillStyle='#fff2d1';c.fillRect(0,0,1024,768)
@@ -52,7 +55,7 @@ export function pizarra(ctx){
    tinta(lista[i][1],975,y,55,217,'#96492f',true)
    c.fillStyle='#ceb997';c.fillRect(53,y+17,925,2)
   }
-  tinta(['Referencia por maceta','Por orden de retiro','Últimos siete días de atención'][pagina],55,730,40,759,'#776446')
+  tinta(['Referencia por maceta',retiros.length>5?'Ver las '+retiros.length+' citas en la agenda':'Por orden de retiro','Últimos siete días de atención'][pagina],55,730,40,759,'#776446')
   tinta((pagina+1)+' / 3',974,730,40,162,'#776446',true)
   map.needsUpdate=true
  }
@@ -75,5 +78,5 @@ export function pizarra(ctx){
    soltar(){progreso=0;hecho=false;papel.rotation.y=papel.position.x=0;papel.position.y=.0075}}
  }
  return {foco,paso(e){raiz.visible=true;pintar(e)},
-  salir(){anterior='';raiz.visible=false;pagina=0}}
+  salir(){anterior='';ultima=null;raiz.visible=false;pagina=0}}
 }

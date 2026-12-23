@@ -7,6 +7,7 @@ const js=await build({stdin:{resolveDir:process.cwd(),contents:`
 import * as T from 'three'
 import {crearCuidados} from './src/cuidados/index.js'
 import {cuidar} from './src/cuidados/motor.js'
+import {iniciarLlamado,estadoLlamado} from './src/agenda/vecinos.js'
 import {nueva} from './src/vivero/motor.js'
 import {nuevoMedio} from './src/huerto/medio.js'
 const s=nueva()
@@ -54,6 +55,38 @@ function gesto(k,dx,dy){
  f.soltar()
 }
 renderer.render(scene,cam)
+window.prestar=()=>{
+ cuidados.salir()
+ delete ctx.datos.compras['salud.carro']
+ cuidados.iniciar()
+ if(cuidados.implementos().length)throw Error('El carro no fue comprado.')
+ iniciarLlamado(s,1)
+ const pista=apuntar('rescate')
+ if(!pista?.texto.includes('sonda')||cuidados.ejemplar()?.caso!=='acaros')throw Error('Falta la guía de la bandeja.')
+ renderer.render(scene,cam)
+}
+window.vecindario=()=>{
+ const devolver=()=>{
+  const pista=apuntar('rescate')
+  if(!pista?.texto.includes('Devolver'))throw Error('Falta el alta. '+pista?.texto)
+  pista.usar()
+ }
+ equipar('sonda');gesto('rescate',0,100)
+ equipar('aro');gesto('rescate',0,100)
+ equipar('acaros');gesto('rescate',120,0)
+ gesto('lavar',100,0)
+ equipar('sonda');gesto('rescate',0,100);gesto('rescate',0,100)
+ equipar('aro');gesto('rescate',0,-100);devolver()
+ cuidados.salir();cuidados.iniciar()
+ for(const k of ['horquilla','N']){
+  equipar('sonda');gesto('rescate',0,100)
+  equipar(k);gesto('rescate',120,100)
+  equipar('sonda');gesto('rescate',0,100);devolver()
+ }
+ cuidados.paso(.01)
+ return {fin:estadoLlamado(s,1).terminado,visible:scene.getObjectByName('Carro de cuidados').visible,
+  propietario:!!ctx.datos.compras['salud.carro'],guardadas:cuidados.implementos().length}
+}
 window.probar=()=>{
  const antes=s.saldo
  for(const k of utiles)equipar(k)
@@ -134,4 +167,12 @@ try{
  const estado=await page.evaluate(()=>window.probar())
  assert.deepEqual(estado,{aislado:true,rescate:'O001',goteo:true,costo:0,n:11})
  console.log(estado)
+ await page.reload()
+ await page.addScriptTag({content:js.outputFiles[0].text})
+ await page.evaluate(()=>window.prestar())
+ if(process.env.CAPTURA_VECINAL)await page.screenshot({path:process.env.CAPTURA_VECINAL})
+ const jornada=await page.evaluate(()=>window.vecindario())
+ assert.deepEqual(jornada,{fin:true,visible:false,propietario:false,guardadas:0})
+ assert.deepEqual(errores,[])
+ console.log(jornada)
 } finally {await browser.close()}

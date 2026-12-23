@@ -14,7 +14,7 @@ export function parte({campana:a,vivero:s}){
  const listas=sanas.filter(p=>p.edad>=7&&!p.recogida&&limiteCosecha(p)===7)
  const flores=vivas.filter(flor)
  const anteriores=Array.isArray(a.floresSalida)?new Set(a.floresSalida):null
- const encargos=(m?.encargos?.length||0)+(m?.retiros?.length||0)+Number(!!(m?.actual?.retiro&&!m.fin))
+ const encargos=(m?.encargos?.length||0)+(m?.retiros?.length||0)+Number(!!((m?.actual?.retiro||m?.actual?.tipoCita)&&!m.fin))
  const ml=Math.max(0,(s.cuidados?.ml||0)-(a.mlSalida||0))
  return {
   delegadas:d.ventas||0,recaudado:d.ingresos||0,comision:d.comision||0,mlManual:d.ml||0,ultima:d.ultima||'',aviso:d.aviso||'',

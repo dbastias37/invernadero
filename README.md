@@ -24,6 +24,20 @@ En **Configuración → Imagen e interfaz → Transparencia de brazos** puedes a
 
 **Mantén H** para leer la guía y ver el plano con tu ubicación. El mesón, el lavadero y las herramientas cambian de posición al moverlos. Las indicaciones de la mira dependen de lo que lleves en la mano y del objeto al que apuntes.
 
+## Agenda del ventanal
+
+Desde el salón, mira el ventanal que separa la tienda del invernadero. En el local inicial, busca la pizarra blanca a la izquierda de la puerta. Pulsa **E** o haz clic para abrirla. El día 1 corresponde al viernes 1 de enero de 2027. **Hoy** te devuelve a la casilla marcada con «Tú estás aquí». Puedes usar las flechas del teclado para recorrer los días y **Esc** para volver al salón.
+
+Elige una casilla para programar hasta tres citas y un evento especial en la misma fecha. Cada sucursal guarda su propia agenda. Las citas pendientes pasan a la próxima jornada si no alcanzas a atenderlas.
+
+- **Pedido.** Elige la especie y la cantidad. El vecino vendrá cuando abras al público. Si falta la planta, puedes aceptar el encargo y reservarla para otro día.
+- **Retiro.** Prepara las macetas y atiende en el mesón. Para abrir solo para retiros, desliza el letrero de la entrada hacia arriba. Usa **Cambiar fecha** para mover una cita pendiente conservando su abono.
+- **Llamado vecinal.** El barrio puede traer tres plantas por jornada, hasta cuatro fechas cada mes. Ve al carro de cuidados y mira la bandeja izquierda. Toma la sonda con **E** y arrástrala hacia abajo sobre la planta. Sigue las pistas del carro y pulsa **E** para devolverla después del alta. El barrio presta el carro si hace falta y aporta los insumos de cada caso. Puedes retomar los tratamientos pendientes al día siguiente.
+- **Venta nocturna.** Abre al público desde las 19:00 o mantén abierto el local para recibir tres visitas extra.
+- **Venta rebajada.** Al abrir al público recibes dos visitas extra. Las macetas tienen un 20 % de descuento en la etiqueta y en caja. Se conserva el precio que fijaste.
+
+Las ventas especiales terminan con el último cliente o cuando terminas la jornada. Si dan las doce mientras atiendes, el cambio de fecha espera al cierre de la tienda.
+
 ## Plantipedia
 
 Abre el notebook con **E**, inicia sesión y elige **Plantipedia**, el ícono del libro con un brote. También puedes pulsar **N** desde el escritorio. El índice reúne las 303 fichas, incluidas las plantas que todavía no puedes comprar.

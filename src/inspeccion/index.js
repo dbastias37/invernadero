@@ -135,7 +135,7 @@ export function crearInspeccion(ctx){
     if(e)return {p:{clave:e.clave,edad:u.pose,variante:u.variante||0,semillaVisual:u.semillaVisual},exposicion:u.fase==='vitrina'?'Vitrina':'Pedido'}
    }
   }
-  if(h===ctx.hit()&&ctx.datos.compras?.['salud.carro']){
+  if(h===ctx.hit()&&ctx.cuidados?.ejemplar){
    const p=ctx.cuidados.ejemplar()
    if(p)return {p,r:.087}
   }

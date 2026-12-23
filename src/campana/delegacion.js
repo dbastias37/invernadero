@@ -27,7 +27,7 @@ function escaparate({campana:a,vivero:v},ids=a.mercado?.expuestas||[]){
  const candidatas=Object.values(v.plantas).filter(p=>ids.includes(p.id)&&precioValido(p.precio)&&apta(p)&&
   !p.reserva&&!p.acompanante?.reserva&&!m.acuerdo?.lote?.some(l=>l.id===p.id))
  const citas=[...(m.encargos||[]),...(m.retiros||[])]
- if(m.actual?.retiro&&!m.fin)citas.push(m.actual)
+ if((m.actual?.retiro||m.actual?.tipoCita)&&!m.fin)citas.push(m.actual)
  for(const cita of citas.sort((u,v)=>Number(!!v.id)-Number(!!u.id))){
   let n=cita.n
   for(let i=candidatas.length-1;i>=0&&n>0;i--){

@@ -1,3 +1,4 @@
+import {actualizarVenta,enRebaja,precioVenta} from '../agenda/comercio.js'
 import {atraer} from '../feria/venta.js'
 import {nombrePareja} from '../bancales/rosetas.js'
 import {apta,referencia,firma,misma,liquidar} from './caja.js'
@@ -6,7 +7,7 @@ export {apta,referencia} from './caja.js'
 // Las decisiones sobreviven a guardar/cargar. Ni la cámara ni el render cobran.
 import {asiento,exigir} from '../logistica/base.js'
 import {catalogo,porClave} from '../vivero/catalogo.js'
-import {iniciar,abrir,continuar,tendencias,etapa,siguienteDia,agregar,anotar,despedir,ofrecer,compatible,clp} from '../barrio/jornada.js'
+import {iniciar,abrir,continuar,tendencias,etapa,siguienteDia,agregar,anotar,espacioParaCita,despedir,ofrecer,compatible,clp} from '../barrio/jornada.js'
 import {vecino} from '../barrio/retratos.js'
 import {perfil,evaluar,precioValido,pensamiento,porCodigo} from '../precios/mercado.js'
 import {fichaMercado} from '../ventas/fichas.js'
@@ -14,7 +15,7 @@ import {trabajarCosecha} from '../cosechas/motor.js'
 import {gestionar} from './vivero.js'
 
 export function evaluarLote(q,lote){
- const p=lote[0],f=fichaMercado(p.clave),total=lote.reduce((s,p)=>s+p.precio,0)
+ const p=lote[0],f=fichaMercado(p.clave),total=lote.reduce((s,p)=>s+precioVenta(p.precio,q.rebaja),0)
  const persona={...perfil(q.npc),presupuesto:q.tope}
  const ref=lote.reduce((s,p)=>s+referencia(p),0)
  // Un lote puede superar el límite de seis dígitos de una tarjeta.
@@ -35,7 +36,8 @@ function stockFisico(s,vivero,ids){
 }
 function reprogramar(s){
  // Una cita sin resolver vuelve íntegra. Nunca añadir visitas espontáneas.
- const anteriores=[...(s.actual?.retiro&&!s.fin?[s.actual]:[]),...s.retiros]
+ const anteriores=[...((s.actual?.retiro||s.actual?.tipoCita)&&!s.fin?[s.actual]:[]),...s.retiros]
+ for(const q of anteriores)delete q.rebaja
  s.encargos=[...anteriores,...s.encargos]
  s.acuerdo=null
 }
@@ -48,15 +50,28 @@ export function clientesLocal(e){
   s.actual=null
   s.retiros=[]
  }
+ // Las reservas de partidas anteriores no llevaban fecha explícita.
+ for(const q of s.encargos){
+  q.diaCita??=s.jornada==null?a.dia:s.jornada+1
+  if(q.diaCita<a.dia)q.diaCita=a.dia
+ }
  if(!a.abierta)return null
  if(!s.actual){
   stockFisico(s,e.vivero,s.expuestas)
-  abrir(s)
-  if(s.soloRetiros)s.cupo=s.citas
+  abrir(s,a.dia)
   s.jornada=a.dia
   s.stock=[]
  }
+ actualizarVenta(a)
+ // Tras la última cita de una apertura restringida o el inicio de la venta
+ // nocturna pueden quedar más visitas en la misma jornada, sin abrir otra.
+ if(s.fin&&s.numero<s.cupo){
+  stockFisico(s,e.vivero,s.expuestas)
+  continuar(s)
+  s.stock=[]
+ }
  if(s.fin)return null
+ if(enRebaja(a))s.actual.rebaja=true
  const feria=atraer(e)
  if(feria)return feria
  const q=s.actual,nombre=vecino(q.npc).nombre
@@ -161,7 +176,7 @@ export function atenderLocal(ctx,d){
  if(d.tipo==='encargar'||d.tipo==='pasar'){
   let nota=''
   if(d.tipo==='encargar'){
-   exigir(s.encargos.length<3,'ETAPA','Ya hay tres retiros agendados para mañana.')
+   exigir(espacioParaCita(s,a.dia+1),'ETAPA','Ya hay tres citas mañana. Mueve una en la agenda.')
    if(q.id&&!q.retiro){
     // El anticipo es una obligación de la sede y queda fuera del efectivo
     // disponible hasta entregar una planta sana en el mostrador.
@@ -170,7 +185,7 @@ export function atenderLocal(ctx,d){
     e.logistica.anticiposCLP+=q.anticipo
    }
    if(q.anticipo)nota=' · Abono reservado '+clp(q.anticipo)
-   exigir(anotar(s),'ETAPA','La visita ya terminó.')
+   exigir(anotar(s,a.dia+1),'ETAPA','La visita ya terminó.')
   }else{
    if(q.anticipo){
     e.logistica.anticiposCLP-=q.anticipo

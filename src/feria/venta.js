@@ -8,7 +8,7 @@ import {listaPuesto} from './motor.js'
 // con abono, las conversaciones y la lista de plantas quedan intactas.
 export function atraer(e){
  const {campana:a,vivero:v}=e,s=a.mercado,f=v.feria
- if(!f||!a.abierta||s.soloRetiros||s.acuerdo||s.actual?.retiro||s.fin||!v.preparacion?.balanza)return
+ if(!f||!a.abierta||s.soloRetiros||s.acuerdo||s.actual?.retiro||s.actual?.tipoCita||s.fin||!v.preparacion?.balanza)return
  if(f.visita&&f.visita.dia!==a.dia)delete f.visita
  if(f.visita)return f.visita
  const turno=s.dia+'-'+s.numero

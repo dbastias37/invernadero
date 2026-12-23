@@ -1,5 +1,7 @@
 // Índices de juego, sin equivalencia química. El suelo conserva sus reservas
 // al rotar cultivos, mientras que la planta conserva su historial sanitario.
+import {cuidarVecino} from '../agenda/vecinos.js'
+import {fresco,nuevo} from './ficha.js'
 import {especies,banda,limitar} from '../cultivo/especies.js'
 import {problemas} from '../cultivo/sanidad.js'
 import {porClave} from '../vivero/catalogo.js'
@@ -10,9 +12,7 @@ const acotar=n=>limitar(n,0,100)
 export const nombresNPK={N:'Nitrógeno',P:'Fósforo',K:'Potasio'}
 const nutrientes=['N','P','K','micro']
 const stock=['N','P','K','micro','pulgon','acaros','oidio']
-const fresco=()=>({N:58,P:55,K:60,micro:50,ph:6.5,aire:95,sales:0,maleza:false})
 const deSuelo=[...nutrientes,'ph','aire','sales']
-const nuevo=(p,medio)=>({...fresco(),...medio,edad:p.edad,estres:0,exposicion:{},revisiones:0})
 export const medioDe=c=>Object.fromEntries([...deSuelo,'maleza','vermiculita'].map(k=>[k,c[k]]))
 const mezcla=(a,b,r)=>({...b,...(a.vermiculita&&r>0?{vermiculita:true}:{}),...Object.fromEntries(deSuelo.map(k=>[k,a[k]*r+b[k]*(1-r)]))})
 const perfil=e=>especies[e.id]||especies[e.roca?'echeveria_elegans':e.frutal?'solanum_lycopersicum_cherry':e.clave.startsWith('O')?'tagetes_patula':'lactuca_sativa_hoja']
@@ -206,7 +206,10 @@ export function opciones(s,p,producto,alcance){
  const compatibles=grupo.filter(q=>q.cuidados?.barrera&&q.cuidados.foco===producto&&q.cuidados.confirmado)
  return {compatibles,excluidas:grupo.length-compatibles.length}
 }
-export function cuidar(s,{accion,lugar:k,id,producto,alcance}){
+export function cuidar(s,orden){
+ return orden.lugar==='vecinal'?cuidarVecino(s,orden,aplicar):aplicar(s,orden)
+}
+function aplicar(s,{accion,lugar:k,id,producto,alcance}){
  const t=iniciar(s)
  if(accion==='riego'){
   if(!s.riego){

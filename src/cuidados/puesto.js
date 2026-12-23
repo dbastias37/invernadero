@@ -1,6 +1,7 @@
 import {tejido} from '../vivero/escena.js'
 import {porClave} from '../vivero/catalogo.js'
-import {limitesVisibles} from '../estudio/malla.js'
+import {problemas} from '../cultivo/sanidad.js'
+import {limpiar,limitesVisibles} from '../estudio/malla.js'
 import {chorro as caida} from '../agua/chorros.js'
 import {nutriente,pulverizador,sonda,horquilla} from './envases.js'
 import {T,group,cyl,box,ball,ring,tube,beam,batch,green,ivory,copper,clay,pine,iron,sign,writing,wood,standard} from '../art.js'
@@ -51,24 +52,25 @@ function pieza(g,k,c){
  }
 }
 
-function tagete(g){
+function macetaRescate(g){
  const maceta=group(g)
  cyl(maceta,clay,0,.058,0,.096,.116,.076,40)
  for(const [y,r,t,color] of [[.009,.078,.004,0x9c4a33],[.088,.092,.002,ivory],[.095,.093,.002,ivory],[.113,.094,.008,clay]])
   ring(maceta,color,0,y,0,r,t,40)
  cyl(maceta,0x56402a,0,.117,0,.091,.004,.091,40)
  batch(maceta)
- const copas=new Map()
- return enferma=>{
-  if(!copas.has(enferma)){
-   const planta=tejido(porClave.get('O001'),{pose:4,variante:0,semillaVisual:3297,estres:0,lod:1,organos:[],
-    sintomas:enferma?[{tipo:'oidio',severidad01:.6,organo:'brote'}]:[]},true)
-   const tam=limitesVisibles(planta).getSize(new T.Vector3())
-   planta.scale.setScalar(Math.min(1,.25/Math.max(tam.x,tam.z),.36/tam.y))
-   planta.position.y=.119
-   g.add(planta);copas.set(enferma,planta)
-  }
-  for(const [estado,planta] of copas)planta.visible=estado===enferma
+ let anterior,planta
+ return (tipo,clave='O001',semillaVisual=3297)=>{
+  const estado=clave+'-'+semillaVisual+'-'+(tipo||'')
+  if(estado===anterior)return
+  anterior=estado
+  if(planta){planta.removeFromParent();limpiar(planta)}
+  planta=tejido(porClave.get(clave),{pose:4,variante:0,semillaVisual,estres:0,lod:1,organos:[],
+   sintomas:tipo?[{tipo,severidad01:.65,organo:problemas[tipo].organo}]:[]},true)
+  const tam=limitesVisibles(planta).getSize(new T.Vector3())
+  planta.scale.setScalar(Math.min(1,.25/Math.max(tam.x,tam.z),.36/tam.y))
+  planta.position.y=.119
+  g.add(planta)
  }
 }
 
@@ -79,7 +81,7 @@ export function enMano(k){
  if(k==='rescate'){
   obj.scale.setScalar(1)
   obj.position.y=-.065
-  tagete(obj)(false)
+  macetaRescate(obj)()
  }else{
   if(k==='aro')obj.position.z=-.105
   if(k==='sonda')obj.position.y=.024
@@ -195,7 +197,7 @@ export function montar(scene){
  box(fijo,nogal,0,1.662,-.357,1.148,.035,.094,.008)
  box(fijo,oscuro,0,1.576,-.36,1.026,.133,.046,.016)
  for(const y of [1.522,1.63])box(fijo,metal,0,y,-.336,1,.004,.004)
- sign(fijo,0,1.576,-.334,.726,.099,0,writing('Cuidado de plantas','#ffe8b5'))
+ const titulo=sign(fijo,0,1.576,-.334,.726,.099,0,writing('Cuidado de plantas','#ffe8b5'))
  for(const s of [-1,1]){
   const x=s*.428
   box(fijo,ivory,x,1.576,-.333,.068,.02,.005,.002)
@@ -283,12 +285,36 @@ export function montar(scene){
   tiempoLavado+=dt
   caudal.mostrar('llave',boca,superficie,tiempoLavado,{ancho:.014,radio:.005})
  }
- const planta=group(raiz,-.343,.74,.239),sintomas=tagete(planta)
- sintomas(true)
+ // Durante una jornada vecinal se ilumina la placa del próximo útil.
+ const indicador=group(raiz)
+ const oro=standard(0xffdc76,{emissive:0xd38015,emissiveIntensity:.58})
+ for(const lado of [-1,1]){
+  box(indicador,oro,0,lado*.03,0,.194,.004,.004,.002)
+  box(indicador,oro,lado*.095,0,0,.004,.061,.004,.002)
+ }
+ batch(indicador);indicador.visible=false
+ let anterior=''
+ function orientar(texto,util){
+  if(texto!==anterior){
+   anterior=texto
+   const mapa=titulo.material.map,{width:w,height:h}=mapa.image,b=mapa.image.getContext('2d')
+   b.clearRect(0,0,w,h)
+   writing(texto||'Cuidado de plantas','#ffe8b5')(b,w,h)
+   mapa.needsUpdate=true
+  }
+  indicador.visible=!!util
+  if(!util)return
+  const zona=zonas.find(a=>a.k===util)
+  const bandeja=util==='rescate'||util==='pileta'
+  indicador.scale.x=bandeja?1.53:1
+  indicador.position.set(zona.x,bandeja?.707:zona.y-.099,bandeja?.413:zona.z+.075)
+ }
+ const planta=group(raiz,-.343,.74,.239),sintomas=macetaRescate(planta)
+ sintomas('oidio')
  const barrera=group(raiz,-.343,.923,.24)
  pieza(barrera,'aro',ocre);batch(barrera)
  barrera.scale.set(1.27,2.18,1.27)
- return {raiz,objetos,zonas,planta,sintomas,barrera,lavar,ruedas}
+ return {raiz,objetos,zonas,planta,sintomas,barrera,lavar,ruedas,orientar}
 }
 
 export function maquina(scene){

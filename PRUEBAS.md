@@ -1,5 +1,11 @@
 # Validación de Segunda Hoja
 
+## Agenda del ventanal
+
+- `node --test tests/agenda/*.test.js` comprueba las fechas de campaña, años bisiestos, cuatro llamados por mes, guardado por sucursal, la cola de citas, abonos, descuentos, turnos de noche y los tratamientos del carro.
+- Tras `node build.js --test`, ejecuta `node tests/agenda/navegador.js` para entrar al local sin red y probar el ventanal con E y clic, los cinco tipos de anotación, el cambio de mes, una recarga y dos tamaños de pantalla móvil.
+- `AGENDA=1 node tests/ventas/recorrido.js` recorre una venta rebajada desde la reserva hasta la boleta. `node tests/cuidados/escena.js` usa las herramientas sobre las tres plantas vecinales, también con un carro prestado.
+
 ## Campaña integrada
 
 El HTML portátil se genera con `npm run build`. Para la compilación de diagnóstico se usa `node build.js --test`. Chromium de Playwright o un ejecutable indicado en `BROWSER` permite repetir los recorridos. Para automatizar las pruebas se usó Chromium de escritorio con WebGL por software. El HTML portátil se abrió directamente desde el disco, sin servidor ni peticiones de red.

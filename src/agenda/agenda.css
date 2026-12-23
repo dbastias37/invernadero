@@ -1,0 +1,106 @@
+#agendaLocal {
+ --hoja:#194f42;--vino:#95334d;--raya:#d9ceba;--gris:#605f54;
+ --letra:JardinHoja,Georgia,serif;
+ color:#263f38;font:clamp(14px,min(1.31vw,2.5vh),22px)/1.35 RobotoPlantipedia,Arial,sans-serif;
+ width:min(95vw,193vh,1680px);max-width:none;max-height:96dvh;
+ overflow:visible;padding:0;border:none;background:transparent;user-select:none
+}
+#agendaLocal::backdrop{background:#091f1eca;backdrop-filter:blur(5px)}
+#agendaLocal *{box-sizing:border-box}
+#agendaLocal [hidden]{display:none!important}
+#agendaLocal button,#agendaLocal select{
+ cursor:pointer;border:0;border-radius:5px;color:inherit;font:inherit;background:none;
+ padding:.4em;touch-action:manipulation
+}
+#agendaLocal button:disabled{opacity:.5;cursor:default}
+#agendaLocal :focus-visible{outline:3px solid #c76c3e;outline-offset:1px}
+#agendaLocal button:hover:enabled{background:#1b554511}
+#agendaLocal h2,#agendaLocal h3,#agendaLocal p{margin:0}
+#agendaLocal h2{font:normal 1.9em/1 var(--letra)}
+#agendaLocal h3{font:normal 1.55em/1.04 var(--letra)}
+#agendaLocal svg{width:1.45em;height:1.45em;flex:none}
+#agendaLocal .mesa{display:grid;grid-template-columns:minmax(0,2.38fr) minmax(18.4em,1fr);gap:1.6em;align-items:stretch}
+#agendaLocal .placa{
+ align-self:center;position:relative;background:#fffdf9;border-radius:9px;overflow:hidden;
+ box-shadow:0 3px 0 #bcbdb7,0 6px 0 #416157,0 1.2em 2.5em #03161161
+}
+#agendaLocal canvas{height:auto;aspect-ratio:3/2}
+#agendaLocal .tornillo{position:absolute;width:.82%;aspect-ratio:1;border-radius:50%;background:linear-gradient(125deg,#a37837,#ffe8ac 47%,#c89f5a 70%,#a88852);box-shadow:0 1px 2px #2812107a}
+#agendaLocal .casillas{position:absolute;display:grid;grid-template-columns:repeat(7,1fr)}
+#agendaLocal .casillas button{border-radius:0;outline-offset:-3px;padding:0}
+#agendaLocal .casillas button:hover{background:#137e6211;box-shadow:inset 0 0 0 2px #2875607d}
+#agendaLocal .mes{display:flex;position:absolute;right:3.4%;top:3.55%;align-items:center;gap:.4em;color:var(--hoja)}
+#agendaLocal .mes button{border:1px solid #ced9cd;display:grid;place-items:center;padding:.38em .52em}
+#agendaLocal .mes button[data-orden=hoy]{padding:.46em .98em;font-weight:bold}
+#agendaLocal .mes svg{width:1.22em;height:1.22em}
+#agendaLocal .nota{
+ position:relative;display:flex;flex-direction:column;background:linear-gradient(112deg,#fffbef,#fcf5e4);
+ color:#213f36;box-shadow:.1em .2em .1em #c7bfae,-.09em .31em #f7f1dd,0 1em 2.2em #07171160;
+ border-radius:3px;min-height:0
+}
+#agendaLocal .nota::before{content:"";position:absolute;z-index:1;width:32%;height:1.44em;left:35%;top:-.68em;
+ background:repeating-linear-gradient(-45deg,#9ab5a780 0 2px,#a8c4b5b0 2px 5px),#c3d5c8aa;transform:rotate(-4deg);
+ clip-path:polygon(0 0,100% 0,98% 26%,100% 45%,98% 75%,100% 100%,0 100%,1% 67%,0 43%,1% 22%)}
+#agendaLocal .nota header{padding:1.3em 2.3em 1em 1.3em;border-bottom:1px solid var(--raya)}
+#agendaLocal .nota header small{display:block;font-size:.72em;font-weight:bold;letter-spacing:.13em;text-transform:uppercase;color:var(--vino);margin-bottom:.37em}
+#agendaLocal .cerrar{display:grid;place-items:center;position:absolute;right:.4em;top:.66em}
+#agendaLocal .contenido{position:absolute;inset:0;padding:1em 1.25em;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#9cae9c transparent}
+#agendaLocal .detalle{position:relative;flex:1;min-height:0}
+#agendaLocal .subtitulo{font-size:.76em;color:#65634f;letter-spacing:.105em;text-transform:uppercase;font-weight:bold;display:block;margin:.1em 0 .45em}
+#agendaLocal .fila{
+ display:flex;align-items:center;width:100%;gap:.76em;text-align:left;padding:.63em .18em;
+ border-radius:0;border-bottom:1px solid var(--raya)
+}
+#agendaLocal .fila>svg:first-child{color:var(--tinta);width:1.68em;height:1.68em}
+#agendaLocal .fila>svg:last-child{width:1.08em;height:1.08em;color:#6d7467;margin-left:auto}
+#agendaLocal .fila b,#agendaLocal .inscrito b{display:block;font-size:1.03em}
+#agendaLocal .fila small,#agendaLocal .inscrito small{display:block;color:var(--gris);font-size:.83em;line-height:1.25;margin-top:.14em}
+#agendaLocal .contenido p{font-size:.92em;line-height:1.42;margin:.6em 0 .94em;text-wrap:pretty}
+#agendaLocal .contenido .ayuda{font-size:.85em;color:var(--gris)}
+#agendaLocal .inscrito{border-left:.23em solid var(--tinta);padding-left:.68em;margin:0 0 1em;overflow-wrap:anywhere}
+#agendaLocal .inscrito b{color:var(--tinta)}
+#agendaLocal .simple{color:var(--hoja);margin:.2em .6em 0 0;font-size:.83em;font-weight:bold;text-decoration:underline;text-underline-offset:.19em;padding:.24em 0}
+#agendaLocal .eliminar{color:var(--vino)}
+#agendaLocal .contenido .volver{margin:0 0 1em}
+#agendaLocal .principal{font-weight:bold;color:#fff9e8;background:var(--hoja);width:100%;padding:.7em .5em;margin:.6em 0 .2em}
+#agendaLocal .principal:hover:enabled{background:#256550}
+#agendaLocal label{font-weight:bold;display:block;font-size:.9em;margin:.4em 0}
+#agendaLocal select{display:block;width:100%;max-width:100%;background:#fffdf7;border:1px solid #aea991;margin:.3em 0 .7em;padding:.58em;font-weight:normal}
+#agendaLocal .nota footer{display:flex;align-items:center;justify-content:space-between;gap:.3em;padding:.98em 1.38em;font-weight:bold;color:var(--hoja);font-size:.88em;border-top:1px solid var(--raya)}
+#agendaLocal .cupo{display:flex;gap:.34em}
+#agendaLocal .cupo i{display:block;width:.75em;height:.75em;border-radius:50%;border:1.5px solid var(--hoja)}
+#agendaLocal .cupo .marcado{background:var(--hoja)}
+#agendaLocal .mensaje{display:block;color:var(--hoja);font-size:.9em;font-weight:bold;background:#e2ecde;padding:.55em .8em;margin-bottom:.8em}
+#agendaLocal .mensaje.error{color:#8b2944;background:#fce1de}
+#agendaLocal .mensaje:empty{display:none}
+@media(max-width:980px),(max-height:540px){
+ #agendaLocal{font-size:14px;width:97vw}
+ #agendaLocal .mesa{gap:.86em;grid-template-columns:minmax(0,2fr) minmax(17.6em,1fr)}
+ #agendaLocal .nota header{padding:.9em 2.3em .7em 1em}
+ #agendaLocal .nota header h2{font-size:1.52em}
+ #agendaLocal .nota footer{padding:.69em 1em}
+ #agendaLocal .contenido{padding:.78em 1em}
+ #agendaLocal .mes{gap:.2em}
+ #agendaLocal .mes button{padding:.24em .46em}
+ #agendaLocal .mes button[data-orden=hoy]{padding:.24em .72em}
+ #agendaLocal .nota::before{height:1em;top:-.43em}
+}
+@media(max-aspect-ratio:11/10),(max-width:640px){
+ #agendaLocal{width:min(95vw,83vh);overflow-y:auto;padding:.4em}
+ #agendaLocal .mesa{grid-template-columns:100%;gap:1.1em}
+ #agendaLocal .nota{height:max(19em,calc(91dvh - min(62vw,55vh)))}
+ #agendaLocal .mes{top:2%;font-size:clamp(12px,3.4vw,17px)}
+ #agendaLocal .mes button{padding:.22em .3em}
+ #agendaLocal .casillas button{min-height:0}
+}
+@media(min-aspect-ratio:21/10) and (min-width:641px){
+ #agendaLocal{width:min(97vw,204vh)}
+ #agendaLocal .mesa{grid-template-columns:minmax(0,1fr) 34%;min-height:84vh}
+}
+
+@media(min-width:641px) and (max-height:540px){
+ #agendaLocal .fila:enabled small{display:none}
+ #agendaLocal .fila{min-height:2.8em;padding:.47em .18em}
+ #agendaLocal .contenido{padding:.55em .9em}
+ #agendaLocal .nota header{padding-top:.78em;padding-bottom:.5em}
+}

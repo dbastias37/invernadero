@@ -38,7 +38,13 @@ function decir(s,t,q,extra={}){
 }
 function vecinoLibre(s){
   const vistos=new Set([...s.recientes,...s.encargos.map(q=>q.npc),...s.retiros.map(q=>q.npc)])
-  const opciones=Array.from({length:96},(_,i)=>i).filter(id=>!vistos.has(id))
+  const vecinos=Array.from({length:96},(_,i)=>i)
+  let opciones=vecinos.filter(id=>!vistos.has(id))
+  if(!opciones.length){
+    // Con un calendario lleno se puede visitar la tienda antes de otra cita.
+    const hoy=new Set([...s.recientes,...s.retiros.map(q=>q.npc)])
+    opciones=vecinos.filter(id=>!hoy.has(id))
+  }
   const vuelven=opciones.filter(id=>s.memoria[id])
   const nuevos=opciones.filter(id=>!s.memoria[id])
   // Una fracción del barrio recuerda su última compra. Nunca se repite en
@@ -130,21 +136,26 @@ function recibir(s){
   s.respuesta=null
   const q=s.retiros.shift()
   if(q){
-    q.retiro=true
-    q.inicio=q.oficina?q.resumen:decir(s,'retiro',q)+' '+q.resumen
+    q.retiro=q.tipoCita!=='pedido'
+    q.inicio=q.oficina||!q.retiro?q.resumen:decir(s,'retiro',q)+' '+q.resumen
     s.recientes=[...s.recientes,q.npc].slice(-12)
   }
   s.actual=q||visita(s)
   s.actual.intentos=0
 }
-export function abrir(s){
+export function abrir(s,dia){
   s.dia++
   s.registro=s.registro.filter(a=>a.dia>s.dia-7)
   if(!s.fisica||!s.foco)s.foco=tendencias(s)
-  s.retiros=s.encargos
-  s.encargos=[]
+  const hoy=q=>dia==null||q.diaCita==null||q.diaCita<=dia
+  s.retiros=s.encargos.filter(hoy).sort((u,v)=>Number(u.tipoCita==='pedido')-Number(v.tipoCita==='pedido'))
+  s.encargos=s.encargos.filter(q=>!hoy(q))
   s.citas=s.retiros.length
   s.cupo=s.citas+etapa(s).visitas
+  if(s.fisica){
+    s.cupoCompleto=s.cupo
+    s.cupoRetiros=s.retiros.filter(q=>q.tipoCita!=='pedido').length
+  }
   s.numero=0
   recibir(s)
 }
@@ -170,10 +181,20 @@ export function continuar(s){
   else recibir(s)
   return true
 }
-export function anotar(s){
-  if(s.fin||s.encargos.length>=3)return false
+export const espacioParaCita=(s,dia,excepto)=>s.encargos.filter(q=>q!==excepto&&(dia==null||q.diaCita==null||q.diaCita===dia)).length<3
+export function anotar(s,dia){
+  if(s.fin||!espacioParaCita(s,dia))return false
   const q=s.actual
-  s.encargos.push({...q,resumen:q.resumen||q.inicio,recuerdo:null})
+  const cita={...q,resumen:q.resumen||q.inicio,recuerdo:null}
+  if(dia!=null){
+    cita.diaCita=dia
+    if(q.tipoCita==='pedido')cita.resumen='Encargué '+q.n+(q.n===1?' maceta de ':' macetas de ')+requisitos(q)+'.'
+    cita.tipoCita='retiro'
+    cita.idCita??='local-'+s.dia+'-'+s.numero
+    delete cita.rebaja
+  }
+  s.encargos.push(cita)
+  if(dia!=null)s.encargos.sort((a,b)=>a.diaCita-b.diaCita)
   s.fin={tipo:'encargo',mensaje:decir(s,q.retiro?'posponer':'encargo',q)}
   return true
 }

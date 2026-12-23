@@ -3,6 +3,7 @@ import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import path from 'node:path'
 
+const agenda=process.env.AGENDA==='1'
 const browser=await chromium.launch({executablePath:process.env.BROWSER||undefined,args:['--no-sandbox','--enable-unsafe-swiftshader']})
 try{
  const page=await browser.newPage({viewport:{width:720,height:410}})
@@ -18,12 +19,12 @@ try{
  await page.evaluate(()=>{lab.paused=true})
  // Preparar una partida de campaña ya restaurada. No se toca la evolución
  // de los clientes, el precio, la interacción ni la lógica de caja.
- const prueba=await page.evaluate(async()=>{
+ const prueba=await page.evaluate(async agenda=>{
   const {juego:j,barrio,ctrl,objects,mundo,vivero,menu,T}=lab
   const {ctx,ventas}=mundo
   const orden=(tipo,d)=>{const r=j.accion(tipo,d);if(!r.ok)throw Error(tipo+' · '+r.mensaje)}
   const lugar='vivero-4'
-  orden('nueva',{nombre:'Casa del Sol',fuente:'tinta',fisica:true})
+  orden('nueva',{espacio:1,nombre:'Casa del Sol',fuente:'tinta',fisica:true})
   orden('restaurar',{fisica:true})
   const viveroAccion=(tipo,datos)=>orden('vivero',{orden:{tipo,lugar,id:1,...datos},lugares:[lugar]})
   viveroAccion('regalo')
@@ -74,7 +75,15 @@ try{
   if(!precio)throw Error('Etiqueta · '+JSON.stringify(mundo.pista()))
   const tag=!!objects.get(lugar).node.getObjectByName('Etiqueta de precio')
   ventas.registrar()
+  if(agenda){
+   orden('agenda',{accion:'cita',tipo:'retiro',dia:1,especie:'lactuca_sativa_hoja'})
+   orden('agenda',{accion:'evento',tipo:'rebajas',dia:1})
+  }
   orden('abrir')
+  if(agenda){
+   paso()
+   if(!j.leer().cliente.retira||j.leer().mercado.cupo!==6)throw Error('No llegó el retiro al turno de rebajas.')
+  }
   const saldo=j.leer().saldo
   let inspeccion=false
   for(let i=0;i<700&&!barrio.listo;i++){
@@ -110,13 +119,17 @@ try{
   const e=j.leer()
   return {precio,tag,pagina,retiros,inspeccion,inicio,pregunta,trato,total:acuerdo.total,pista,ventas:e.ventas,
    diferencia:e.saldo-saldo,vacia:!e.vivero.plantas[lugar],xp:e.mercado.xp,entrega:e.mercado.entrega}
- })
+ },agenda)
  console.log(prueba)
  assert.equal(prueba.precio,2290)
  assert.ok(prueba.tag)
  assert.match(prueba.pagina,/buscan hoy/)
  assert.match(prueba.retiros,/Retiros pendientes/)
- assert.ok(prueba.inspeccion)
+ if(agenda){
+  assert.equal(prueba.total,1832)
+  assert.match(prueba.trato,/20 % de descuento/)
+  assert.match(prueba.pista.texto,/1\.832/)
+ }else assert.ok(prueba.inspeccion)
  assert.doesNotMatch(prueba.inicio+prueba.pregunta+prueba.trato,/undefined|null|NaN/)
  assert.notEqual(prueba.inicio,prueba.pregunta)
  assert.notEqual(prueba.pregunta,prueba.trato)
