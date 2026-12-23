@@ -104,7 +104,7 @@ Las hojas, flores y tallos crecen entre dos mediciones del vivero. Las plantas c
 
 Tras cerrar el correo inicial, mira el notebook y pulsa **E**. En **G · Archivo** elige **Probar el día 4** y **Confirmar carga**. Cuando se recargue el juego, vuelve al mismo espacio en **Campañas**. Encontrarás la florería reparada, seis cultivos maduros, dos macetas y el goteo instalado. Puedes probar la primera ampliación y visitar los otros barrios.
 
-El ensayo usa su propia licencia. En **Archivo** puedes **Volver a la anterior** para recuperar la campaña previa. **Guardar una copia** descarga un archivo JSON con las sedes y las fotos. Para restaurarlo, usa **Abrir una copia**, revisa la florería y el día y confirma la carga. Deja espacio libre en el almacenamiento del navegador.
+El ensayo usa su propia licencia. En **Archivo** puedes **Volver a la anterior** para recuperar la campaña previa. **Guardar una copia** descarga un archivo JSON con las sedes y las miniaturas del álbum. Los JPG en alta resolución se descargan por separado desde el álbum. Para restaurarlo, usa **Abrir una copia**, revisa la florería y el día y confirma la carga. Deja espacio libre en el almacenamiento del navegador.
 
 ## El último pendiente
 
@@ -176,7 +176,9 @@ Si reservas una especie concreta, se aparta un anticipo del 25 % sobre la refere
 
 Al abrir el regalo de Cata aparecen dos libros sobre el escritorio. Míralos y pulsa **E** para leerlos. También puedes abrir el **Herbario** con **B** y la **Guía de bolsillo** con **N**. Si miras una planta o llevas un sobre, el herbario busca su ficha. Dentro del libro, **B** abre el buscador. Revisa el modelo, las raíces, los ejercicios, el diario y el álbum. **Esc** o **Q** cierra el libro.
 
-- **Fotos del cultivo**. Con las manos libres, mira una planta, pulsa **F**, ajusta el aumento con la rueda y arrastra hacia abajo para disparar. Cierra la cámara con **F** o **Q**. Pulsa **B** para abrir el álbum en ese ejemplar. Las dos últimas fotos de esa planta se comparan con día, etapa, agua y avisos. El álbum compartido tiene espacio para hasta 20 fotos y 280.000 caracteres de imagen comprimida. Al llenarse se retiran las más antiguas. La copia del notebook incluye las fotos.
+- **Modo foto**. En campaña, después de abrir el regalo de Cata, pulsa **F** con las manos libres o elige **Biblioteca → Cámara**. Puedes fotografiar cualquier escena. El visor conserva la luz de la jornada, mejora el detalle de las plantas y mantiene cada maceta en su sitio. Al encuadrar un bancal, el enfoque se amplía para cubrir ambas filas. Al salir con **F** o **Q**, el juego recupera el nivel de detalle habitual.
+- **Controles de cámara**. La rueda cambia el zoom de 1× a 5×. **← / →** ajustan la apertura de f/1.8 a f/16. Un número bajo desenfoca más el fondo. **↑ / ↓** aclaran u oscurecen la toma. **T** alterna entre enfoque automático, una planta, grupo y centro. **R** restablece el enfoque y la apertura automáticos y devuelve la exposición a 0 EV. Haz clic, pulsa **Enter** o arrastra hacia abajo para disparar.
+- **Álbum de campo**. Pulsa **B** desde el visor o después de fotografiar. Elige **Ampliar → Descargar JPG** para conservar una foto fuera del juego. El original 4:3 se guarda en este navegador a 1920 × 1440 en escritorio y a 1440 × 1080 en equipos con puntero táctil principal. Las copias de la partida llevan miniaturas de 240 × 180. Se conservan las dos últimas fotos por ejemplar y hasta 20 en total, con un límite conjunto de 280.000 caracteres de miniaturas. Al llenarse el álbum se retiran las tomas más antiguas y sus originales locales.
 - **Componer un cuenco**. Encarga una Pliegue de 1,5 L en el notebook y abre el paquete. Prepara tierra y coloca una roseta. Lleva otra con la pala y arrastra hacia abajo sobre la primera. Necesitan rangos compatibles de luz, riego y espacio. Viajan y se venden juntas con una sola etiqueta. Para separarlas, apunta a una de las rosetas, levántala con la pala y pásala a tierra preparada. Sepáralas antes de cosechar.
 - **Devoluciones**. Si compraste un sobre y sigue cerrado, tómalo de la repisa del fondo y arrástralo hacia abajo frente al buzón verde en la vereda. Casa&Jardín devuelve el importe pagado. Al sembrar se usan primero las unidades sueltas o de regalo. No se reembolsan los regalos ni los sobres abiertos. Se requiere un comprobante de compra de esta versión.
 
@@ -236,7 +238,7 @@ Si te quedas sin fondos para seguir cultivando, busca el buzón de Cata junto a 
 | Espacio o Insert | Fijar o soltar la mano. Las flechas permiten dirigir el gesto |
 | B y N | Abrir el herbario y la guía de bolsillo tras el regalo de Cata |
 | G y L | Abrir Archivo y Locales dentro del notebook |
-| F | Cámara de cultivo en el mundo o cambio de vista en la tienda del notebook |
+| F | Modo foto en campaña o cambio de vista en la tienda del notebook |
 | H | Mantener para ver la guía y el plano |
 | Esc o P | Salir de una interacción o pausar |
 

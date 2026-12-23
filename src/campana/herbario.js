@@ -30,21 +30,43 @@ export function observar(e){
  }
 }
 
-// El rollo conserva las dos tomas más recientes de cada ejemplar.
-// Se acota además el tamaño total para dejar espacio a la partida y su copia.
-export function fotografiar(e,{lugar,id,jpeg}){
- const p0=e.vivero.plantas[lugar]
- const p=p0?.id===id?p0:p0?.acompanante
- exigir(p&&p.id===id&&e.campana.fisica,'ETAPA','Ese ejemplar ya no está ahí.')
- exigir(jpegValido(jpeg),'FOTO','Acerca un poco la cámara y vuelve a intentarlo.')
- const foto={id,clave:p.clave,semilla:p.semillaVisual,dia:e.campana.dia,etapa:etapa(porClave.get(p.clave),p),
-  agua:Math.round(p.agua),aviso:p.avisoCuidados||p.avisoLuz||(p.plaga?'Revisar hojas':''),jpeg}
- const anteriores=(e.album||[]).filter(v=>!mismaPlanta(v,foto))
- const previa=e.album?.findLast(v=>mismaPlanta(v,foto))
- if(previa)anteriores.push(previa)
- e.album=anteriores.concat(foto).slice(-20)
- while(e.album.reduce((s,v)=>s+v.jpeg.length,0)>280000)e.album.shift()
- return 'Foto de '+porClave.get(p.clave).nombre+' · Libro del escritorio · B.'
-}
-export const mismaPlanta=(a,b)=>a.clave===b.clave&&a.id===b.id&&a.semilla===b.semilla
+// Las escenas no tienen identidad botánica. Cada una ocupa su propia página.
+export const mismaPlanta=(a,b)=>a.clave!=null&&a.clave===b.clave&&a.id===b.id&&a.semilla===b.semilla
 export const jpegValido=s=>typeof s==='string'&&s.length<32000&&s.startsWith('data:image/jpeg;base64,/9j/')&&/^[A-Za-z0-9+/=]+$/.test(s.slice(23))
+const maxFotos=20,maxCaracteres=280000
+const espacio=album=>album.reduce((s,v)=>s+v.jpeg.length,0)
+const fotoValida=f=>jpegValido(f?.jpeg)&&
+ (f.tipo===undefined||(['escena','conjunto'].includes(f.tipo)&&f.clave===undefined&&f.id===undefined))&&
+ (f.cantidad===undefined||f.tipo==='conjunto'&&Number.isSafeInteger(f.cantidad)&&f.cantidad>=2)&&
+ (f.apertura===undefined||Number.isFinite(f.apertura)&&f.apertura>0)&&
+ (f.exposicion===undefined||Number.isFinite(f.exposicion))&&
+ (f.original===undefined||Number.isSafeInteger(f.original)&&f.original>0)
+export const albumValido=album=>Array.isArray(album)&&album.length<=maxFotos&&album.every(fotoValida)&&espacio(album)<=maxCaracteres
+
+// En la partida solo se guardan miniaturas. El original es una referencia local.
+export function fotografiar(e,{lugar,id,jpeg,tipo,cantidad,apertura,exposicion,original}){
+ exigir(e.campana.fisica,'ETAPA','La cámara se usa en la florería.')
+ const foto={dia:e.campana.dia,jpeg}
+ if(tipo!==undefined)foto.tipo=tipo
+ if(cantidad!==undefined)foto.cantidad=cantidad
+ if(apertura!==undefined)foto.apertura=apertura
+ if(exposicion!==undefined)foto.exposicion=exposicion
+ if(original!==undefined)foto.original=original
+ exigir(fotoValida(foto),'FOTO','No se pudo guardar la foto. Vuelve a intentarlo.')
+ let titulo=tipo==='conjunto'?'Foto de conjunto':'Foto de la escena'
+ if(tipo===undefined){
+  const raiz=e.vivero.plantas[lugar]
+  const p=raiz?.id===id?raiz:raiz?.acompanante
+  exigir(p&&p.id===id,'ETAPA','Ese ejemplar ya no está ahí.')
+  const ficha=porClave.get(p.clave)
+  Object.assign(foto,{id,clave:p.clave,semilla:p.semillaVisual,etapa:etapa(ficha,p),
+   agua:Math.round(p.agua),aviso:p.avisoCuidados||p.avisoLuz||(p.plaga?'Revisar hojas':'')})
+  titulo='Foto de '+ficha.nombre
+ }
+ // Solo se comparan las dos tomas más recientes del mismo ejemplar.
+ const previa=e.album?.findLast(v=>mismaPlanta(v,foto))
+ const anteriores=(e.album||[]).filter(v=>v===previa||!mismaPlanta(v,foto))
+ e.album=anteriores.concat(foto).slice(-maxFotos)
+ while(espacio(e.album)>maxCaracteres)e.album.shift()
+ return titulo+' · Álbum · B.'
+}

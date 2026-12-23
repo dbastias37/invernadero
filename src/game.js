@@ -364,7 +364,8 @@ function start(){
   vivero.mundo.detalle(cam);vitrina.detalle(cam)
   const fijas=modo==='portada'||modo==='notebook'
   sombras(instante,modo,hora,ctrl.actuators.calle.t,ctrl.moving||barrio.posicion||modo==='caja')
-  if(fijas&&renderer.shadowMap.needsUpdate)barrio.sombrasFijas(()=>renderer.render(scene,cam))
+  if(cam===camera&&mundo.camara.activa)mundo.camara.dibujar()
+  else if(fijas&&renderer.shadowMap.needsUpdate)barrio.sombrasFijas(()=>renderer.render(scene,cam))
   else renderer.render(scene,cam)
  }
  function draw(delta=0){
@@ -386,7 +387,6 @@ function start(){
   const reponer=mundo.fotones.aislar()
   try{dibujarEscena(mundo.fotones.vista||camera,modal==='pc'?'notebook':modal||'recorrido',clock.hour,delta)}
   finally{reponer?.()}
-  if(mundo.activo)mundo.camara.revelar()
   if(ctrl.inHand&&!mundo.enModal){
    renderer.autoClear=false;renderer.clearDepth()
    renderer.render(ctrl.arms.scene,ctrl.arms.eye);renderer.autoClear=true

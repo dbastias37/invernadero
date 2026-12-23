@@ -6,6 +6,7 @@ import {exportarRespaldo} from '../../src/respaldo.js'
 const b=await chromium.launch({executablePath:process.env.BROWSER||undefined,args:['--enable-unsafe-swiftshader','--no-sandbox']})
 try{
  const p=await b.newPage({offline:true,reducedMotion:'reduce',viewport:{width:1120,height:680}}),errores=[]
+ p.on('console',msg=>{if(msg.type()==='error'){errores.push(msg.text());console.error(msg.text())}})
  p.on('pageerror',e=>{errores.push(e.message);console.error(e.stack)})
  await p.addInitScript(({estado,planos})=>{
   if(!localStorage.getItem('invernadero.campana.v1')){
@@ -18,7 +19,8 @@ try{
  await p.goto(pathToFileURL('dist/test.html').href)
  await p.waitForFunction(()=>window.lab)
  const espera=()=>p.locator('#germinando').waitFor({state:'hidden'})
- await espera();await p.evaluate(()=>{document.querySelector('[data-id=campanas]').click();document.querySelector('[data-id=espacio1]').click()});await espera()
+ const entrar=async()=>{await espera();await p.evaluate(()=>{document.querySelector('[data-id=campanas]').click();document.querySelector('[data-id=espacio1]').click()});await espera()}
+ await entrar()
  const r=await p.evaluate(()=>{
   const {scene,ctrl,mundo,camera,juego,vivero,draw}=lab,{ctx}=mundo
   scene.updateMatrixWorld(true)
@@ -89,10 +91,13 @@ try{
    Object.assign(ctrl.player,{x,z,bob:0,side:0})
    ctx.mirar(a,b,c);scene.updateMatrixWorld(true);ctrl.update();mundo.paso(.05)
   }
-  const q=objects.get('repisa-fondo').node.localToWorld(new T.Vector3(-.5775,.862,.153))
+  const semillero=objects.get('repisa-fondo').node.getObjectByName('Semillero · dos niveles')
+  const sobre=semillero.children.find(o=>o.visible&&o.userData.clave==='F001-0')
+  const q=sobre.localToWorld(new T.Vector3(0,.065,0))
   mirar(11.6,2.14,q.x,q.y,q.z)
   const estante=mundo.pista().texto
   mundo.tecla('KeyE',{})
+  if(mundo.huerto.sobreEnMano!=='F001-0')throw Error('No se tomó el sobre de lechuga · '+estante)
   mirar(-1.5,3.89,-.38,1.44,3.68)
   const correo=mundo.pista().texto
   for(const n of [24,169]){
@@ -116,8 +121,54 @@ try{
  assert.equal(fotos.length,2)
  assert.notEqual(fotos[0].jpeg,fotos[1].jpeg)
  assert.ok(fotos.every(v=>v.jpeg.length>1800))
- await p.reload();await p.waitForFunction(()=>window.lab)
+ await p.reload();await p.waitForFunction(()=>window.lab);await entrar()
  assert.equal(await p.evaluate(()=>lab.juego.leer().album.length),2)
+ // El original HD debe seguir disponible al volver a abrir el juego.
+ await p.keyboard.press('f')
+ await p.keyboard.press('b')
+ await libro.locator('.lb-derecha .lb-ampliar').click()
+ const visor=p.locator('dialog.fotoOriginal')
+ assert.deepEqual(await visor.locator('img').evaluate(async i=>{await i.decode();return [i.naturalWidth,i.naturalHeight]}),[1920,1440])
+ const [archivo]=await Promise.all([p.waitForEvent('download'),visor.locator('a').click()])
+ assert.match(archivo.suggestedFilename(),/^Invernadero-\d+\.jpg$/)
+ assert.equal(await archivo.failure(),null)
+ await p.keyboard.press('Escape')
+ await visor.waitFor({state:'detached'})
+ await libro.waitFor()
+ await p.keyboard.press('Escape')
+ await libro.waitFor({state:'detached'})
+ const grupo=await p.evaluate(()=>{
+  const {scene,ctrl,mundo,juego,draw,camera}=lab,{ctx}=mundo
+  scene.updateMatrixWorld(true)
+  Object.assign(ctrl.player,{x:11.8,z:5.32,bob:0,side:0})
+  ctx.mirar(11.8,.4,3.6);draw(.02)
+  mundo.tecla('KeyF',{})
+  while(camera.zoom>1.5)mundo.camara.rueda(1)
+  ctx.canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}))
+  window.dispatchEvent(new MouseEvent('mouseup',{button:0}))
+  draw(.02)
+  const anillos=[]
+  scene.traverseVisible(o=>{if(o.geometry?.type==='RingGeometry'&&o.material?.color?.getHex()===0xffec47)anillos.push(o.id)})
+  const {tipo,cantidad,apertura}=juego.leer().album.at(-1)
+  return {tipo,cantidad,apertura,anillos}
+ })
+ assert.deepEqual(grupo,{tipo:'conjunto',cantidad:6,apertura:5.6,anillos:[]})
+ await p.evaluate(()=>{
+  const {ctrl,mundo,draw}=lab
+  Object.assign(ctrl.player,{x:2.15,z:3.65})
+  mundo.ctx.mirar(7,.96,4.2);draw(.02)
+ })
+ await p.keyboard.press('ArrowLeft')
+ await p.keyboard.press('ArrowUp')
+ await p.keyboard.press('Enter')
+ const escena=await p.evaluate(()=>{
+  lab.draw(.02)
+  const {tipo,apertura,exposicion,clave}=lab.juego.leer().album.at(-1)
+  return {tipo,apertura,exposicion,clave,errorGL:lab.renderer.getContext().getError(),total:lab.juego.leer().album.length}
+ })
+ assert.deepEqual(escena,{tipo:'escena',apertura:2.8,exposicion:.5,clave:undefined,errorGL:0,total:4})
+ await p.keyboard.press('f')
+ assert.deepEqual(await p.evaluate(()=>[lab.camera.zoom,lab.ctrl.ajustes.foto,lab.mundo.ctx.util]),[1,false,null])
  assert.deepEqual(errores,[])
- console.log('Dos tomas del cultivo, foco, libro, copia y recarga verificados.')
+ console.log('Cultivo, banco de seis plantas, vista general, ajustes, libro, copia, recarga y descarga HD verificados.')
 }finally{await b.close()}

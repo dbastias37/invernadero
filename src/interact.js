@@ -323,6 +323,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
     }
    }
   }else{
+   if(ajustes.foto){hot=null;hint.visible=false;return}
    hot=focused()
    hint.visible=!!hot.o&&!hot.o.fixed&&hot.o.kind==='small'
    if(hint.visible){

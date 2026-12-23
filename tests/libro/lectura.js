@@ -65,6 +65,33 @@ try{
  await tecla('Escape')
  assert.equal(await p.evaluate(()=>window.leyendo),false)
  assert.equal(await p.evaluate(()=>JSON.stringify(partida)===original),true)
+ await p.setViewportSize({width:1280,height:720})
+ await p.evaluate(()=>{
+  const jpeg=document.createElement('canvas').toDataURL('image/jpeg')
+  const planta={clave:'F001',id:9,semilla:9024,dia:2,etapa:'Brote',agua:65,jpeg}
+  partida.album=[planta,{tipo:'escena',dia:2,jpeg},{...planta,dia:3,agua:48,apertura:2.8,exposicion:.5},
+   {tipo:'conjunto',dia:3,cantidad:6,jpeg,apertura:8,exposicion:0},{tipo:'escena',dia:4,jpeg}]
+  partida.mundo={prologo:{album:jpeg}}
+  window.original=JSON.stringify(partida)
+  libro.abrir('album')
+ })
+ const pagina=raiz.locator('.lb-derecha')
+ assert.match(await pagina.innerText(),/Vista general/)
+ assert.doesNotMatch(await pagina.innerText(),/Agua|Ejemplar|undefined|Cata/)
+ await tecla('ArrowRight')
+ assert.match(await pagina.innerText(),/6 plantas/)
+ assert.match(await pagina.innerText(),/f\/8 · 0 EV/i)
+ assert.equal(await raiz.locator('.lb-fotografia').count(),1)
+ await tecla('ArrowRight')
+ assert.equal(await raiz.locator('.lb-fotografia').count(),2)
+ assert.match(await pagina.innerText(),/f\/2\.8 · \+0\.5 EV/i)
+ assert.match(await raiz.locator('.lb-izquierda').innerText(),/Agua 65 %/)
+ await tecla('ArrowRight')
+ assert.match(await pagina.innerText(),/Vista general/)
+ await tecla('ArrowRight')
+ assert.match(await pagina.innerText(),/La primera venta/)
+ await tecla('Escape')
+ assert.equal(await p.evaluate(()=>JSON.stringify(partida)===original),true)
  assert.deepEqual(errores,[])
  console.log('Guía, herbario, búsqueda, raíces, historial y lectura móvil sin modificar la partida.')
 }finally{await browser.close()}

@@ -70,7 +70,11 @@ function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0){
   }
   const h=base+j*M+i;m.ind.push(h-M-1,h-M,h,h,h-1,h-M-1)
  }
- if(!sp)m.laminas?.push({b:base,n:N,m:M})
+ if(!sp){
+  m.laminas?.push({b:base,n:N,m:M})
+  // Esta cuadrícula se teje a mano para dejar los cortes de la monstera.
+  if(m.lod===1&&!m.laminas)(m.rejillas??=[]).push({b:base,n:N,m:M,cerrar:false,manual:true})
+ }
  const R=W*(mini?.038:.022)
  m.tallo(tira(min(n===91?5:16,N),u=>pos(u,0)),R,nerv,R*.086,n===91?3:5)
  if(!mini&&!cinta&&!sp&&m.lod!==2)for(let j=1;j<=espac;j++)for(let s of [-1,1]){

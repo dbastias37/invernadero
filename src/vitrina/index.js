@@ -1,5 +1,5 @@
 import {cartela,marcador} from '../huerto/cartel.js'
-import {detalleCultivo} from '../vivero/detalle.js'
+import {detalleCultivo,ejemplaresFoto} from '../vivero/detalle.js'
 import {transicion} from '../vivero/transicion.js'
 import * as T from 'three'
 import {fichas} from '../estudio/fichas.js'
@@ -145,6 +145,7 @@ function montar(o,registro,ficha,pedido,venta=false){
    copa.scale.setScalar(escala)
    altura=Math.max(altura,max.y*escala+.005)
    raiz.add(copa)
+   if(!venta)ejemplaresFoto.set(copa,{id,lugar:o.id,bancal:false,vitrina:true})
   }else{limpiar(copa);copa=null}
  }
  o.node.add(raiz)

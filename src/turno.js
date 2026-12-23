@@ -271,7 +271,11 @@ export function crearTurno(base){
  function tecla(k,e){
   if(!activo||suspendido||enModal)return false
   if(libreta.escribir(k,e))return true
-  if(ctx.util==='objetivo'&&(e.repeat&&k==='KeyF'||camara.tecla(k))){soltar();return true}
+  if(camara.activa){
+   if(e.repeat&&k==='KeyF')return true
+   if(!camara.tecla(k,e))return false
+   soltar();return true
+  }
   if(reparto.dialogo&&reparto.tecla(k))return true
   if(k==='KeyQ'){
    if(!e.repeat){
@@ -338,6 +342,7 @@ export function crearTurno(base){
  },{capture:true,passive:false})
  window.addEventListener('mouseup',e=>{
   if(e.button!==0)return
+  if(puede()&&pulsado&&camara.activa&&recorrido<4)camara.disparar()
   if(pulsado&&pendiente&&seleccionable()){
    const vista=pendiente
    soltar()

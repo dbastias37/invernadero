@@ -1,17 +1,24 @@
 import {Vector3,BufferAttribute} from 'three'
 import {cuadriculas} from '../estudio/malla.js'
 
+// Referencias débiles. Las hojas reutilizan la descripción de su contorno
+// para el modo foto, sin generar vértices ni texturas durante el recorrido.
+export const ejemplaresFoto=new WeakMap(),laminasFoto=new WeakMap()
+
 // Un segundo intervalo de índices reutiliza los vértices, colores y destinos
 // de crecimiento. Cambiar de distancia no crea mallas ni dispara subidas a GPU.
 function preparar(geo){
  const bandas=cuadriculas.get(geo)
  if(!bandas)return
  cuadriculas.delete(geo)
+ const hojas=bandas.filter(b=>b.cerrar?b.n>=4&&b.m>=6&&b.n<=18&&b.m<=14:b.n>=3&&b.m>=3)
+ if(hojas.length)laminasFoto.set(geo,hojas)
  const cerca=geo.index.array
  if(cerca.length<1800)return
  const lejos=[]
  let i=0
- for(const {b,n,m,cerrar} of bandas){
+ for(const {b,n,m,cerrar,manual} of bandas){
+  if(manual)continue
   const fin=b+(n+1)*m
   // Conservar cualquier triángulo hecho a mano y los bordes recortados
   // contra el sustrato. Solo simplificamos cuadrículas completas.

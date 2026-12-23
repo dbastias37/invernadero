@@ -7,7 +7,7 @@ import {resolverFeria} from '../feria/venta.js'
 import {activarDelegacion,balanceCampana} from './delegacion.js'
 import {encargar,devolverEnvio,retirar as recibirEnvio,compostar} from '../proveedor/motor.js'
 import {actualizarSellos,devolver} from '../auxilio/devolver.js'
-import {observar,fotografiar,jpegValido} from './herbario.js'
+import {observar,fotografiar,albumValido} from './herbario.js'
 import {recibirCarta} from '../barrios/carta.js'
 import {atenderLocal,apta} from './ventas.js'
 import {hitos,destino,viajar,registrar,ventasRed,sedeActual} from './red.js'
@@ -47,7 +47,7 @@ function comenzar(datos){
 function comprobar(e,cargar=false){
  if(cargar){
   registrar(e)
-  if(e.album)exigir(Array.isArray(e.album)&&e.album.length<=20&&e.album.every(v=>jpegValido(v?.jpeg)),'FOTO')
+  if(e.album)exigir(albumValido(e.album),'FOTO')
  }
  verificar(e)
  sincronizar(e)

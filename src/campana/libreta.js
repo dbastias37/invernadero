@@ -45,18 +45,18 @@ export function crearLibreta(ctx){
  const escritorio=ctx.objects.get('escritorio')
  const guia=ejemplar(escritorio,true),libro=ejemplar(escritorio,false)
  const lectura=encuadernar(ctx)
- let activo=false,disponible=false,ultimaFoto=null
+ let activo=false,disponible=false,fotoNueva=false
  function paso(){
   disponible=activo&&!!ctx.juego.leer()?.vivero.regalo
   guia.visible=libro.visible=disponible
  }
  function abrir(seccion){
   if(!disponible||ctx.enModal||ctx.util==='objetivo'||ctx.ctrl.turning)return
-  if(seccion==='album'&&ultimaFoto){lectura.abrir('album',ultimaFoto);ultimaFoto=null}
+  if(seccion==='album'){lectura.abrir('album');fotoNueva=false}
   else{
    const sobre=ctx.huerto.sobreEnMano?.split('-')[0]
    const objetivo=sobre||ctx.huerto.ejemplar(ctx.hit())?.clave
-   lectura.abrir(seccion,undefined,objetivo)
+   lectura.abrir(seccion,objetivo)
   }
  }
  function foco(){
@@ -68,17 +68,17 @@ export function crearLibreta(ctx){
    const esGuia=t===guia
    return {id:esGuia?'primera-hoja':'herbario',prioridad:110,
     texto:'E · Leer '+t.name+' · '+(esGuia?'N Guía de bolsillo':'B Herbario'),
-    usar:()=>abrir(esGuia?'guia':ultimaFoto?'album':'herbario')}
+    usar:()=>abrir(esGuia?'guia':fotoNueva?'album':'herbario')}
   }
  }
  function escribir(k,e){
   if(!disponible||ctx.util==='objetivo'||ctx.ctrl.turning||ctx.enModal||e.repeat||!['KeyB','KeyN'].includes(k))return false
-  abrir(k==='KeyN'?'guia':ultimaFoto?'album':'herbario')
+  abrir(k==='KeyN'?'guia':fotoNueva?'album':'herbario')
   return true
  }
  guia.visible=libro.visible=false
- return {abrir,iniciar(){activo=true;ultimaFoto=null;paso()},paso,foco,escribir,
-  foto(k){ultimaFoto=k},
+ return {abrir,iniciar(){activo=true;fotoNueva=false;paso()},paso,foco,escribir,
+  foto(){fotoNueva=true},
   salir(){activo=false;paso();lectura.cerrar()},
   pausa(b){if(b)lectura.cerrar()}}
 }

@@ -3,7 +3,7 @@ import {acelerarSeleccion} from './seleccion.js'
 import {follaje,transicionGuia} from '../aereas/follaje.js'
 import {ramifica} from '../aereas/ramas.js'
 import * as T from 'three'
-import {detalleCultivo} from './detalle.js'
+import {detalleCultivo,ejemplaresFoto} from './detalle.js'
 import {transicion} from './transicion.js'
 import {planta} from '../estudio/botanica.js'
 import {crearRaiz} from '../estudio/herbario.js'
@@ -140,6 +140,7 @@ export function huerto(lugares){
   // Las uniones permanecen en coordenadas del recipiente al girar y transportar.
   g.position.set(x.x,y,x.z)
   const detalle=detalleCultivo(g)
+  for(const [id,planta] of ejemplares)ejemplaresFoto.set(planta,{id,lugar:k,bancal:sector(k),vitrina:false})
   const animaciones=[],edades=new Map([[p.id,p.edad]])
   if(q)edades.set(q.id,q.edad)
   if(previa){

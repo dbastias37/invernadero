@@ -33,6 +33,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
  <p>Pulsa la rueda para abrir los útiles. Gírala para recorrerlos. Mantén el clic izquierdo y desliza arriba o abajo para cambiar de grupo. Haz clic izquierdo para equipar y pulsa Q para guardar. También puedes entrar con E por la puerta Solo personal. Abre el notebook con E. Pide mezcla con A o discos con D y confirma con Enter. En Archivo puedes probar el día 4.</p>
  <p><b>Planos de cultivo</b> · Elige el plano azul o los rollos en Herramientas. Con E marca dos esquinas o usa T para el cajón. Mira el plano y pulsa E para moverlo, R para girar y E para guardar. Pide el kit y retíralo en el salón. Arrastra de lado sobre el plano para instalar.</p>
  <p>Vierte la tierra, alisa con la mano, siembra y riega. Trasplanta con la pala. Clic para inspeccionar. B abre el libro y N la guía.</p>
+ <p><b>Modo foto</b> · Después del regalo de Cata, pulsa F con las manos libres. Encuadra con la rueda. T cambia el enfoque, ← y → la apertura y ↑ y ↓ la exposición. Haz clic o pulsa Enter para disparar. B abre el álbum. Elige Ampliar para descargar el JPG.</p>
  <p><b>Goteras</b> · Centra el balde con E. Usa el agua para regar o vacíalo con X en el lavadero. Retira el balde, elige la escalera en Herramientas y apunta al piso. E despliega y sube. G equipa la silicona. Mantén clic sobre la grieta y baja con E.</p>
  <b>En el salón</b>
  <p>Q guarda la escoba. Mantén E sobre la base de la isla, camina con WASD y pulsa E para dejarla. Barre debajo, en los demás sectores y afuera. Arrastra cada montón al recogedor.</p>

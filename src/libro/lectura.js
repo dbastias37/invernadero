@@ -9,6 +9,7 @@ import {especies,fuentes} from '../cultivo/especies.js'
 import {porId} from '../campana/catalogo.js'
 import {porClave,peso,etapa} from '../vivero/catalogo.js'
 import {mismaPlanta} from '../campana/herbario.js'
+import {enlazarOriginal} from '../campana/originales.js'
 
 const pestanas=[
  ['guia','Guía','pluma','#9b5233'],
@@ -105,7 +106,7 @@ export function encuadernar(ctx){
   arte.cancelar();arrastre=null;raiz.remove();izq.replaceChildren();der.replaceChildren()
   ctx.sonido('hoja');ctx.modal(false)
  }
- function abrir(destino,ultima,objetivo){
+ function abrir(destino,objetivo){
   e=ctx.juego.leer()
   try{marcas=new Set(JSON.parse(localStorage.getItem(llave())||'[]'))}catch{marcas=new Set()}
   if(objetivo&&e.herbario?.[objetivo])clave=objetivo
@@ -116,7 +117,7 @@ export function encuadernar(ctx){
    }
   }
   fotos=capturas(e)
-  num=Math.max(0,fotos.findIndex(p=>p[0].clave===ultima))
+  num=0
   ctx.modal(true)
   document.body.append(raiz)
   $('.lb-saldo').textContent='Día '+e.dia+'  ·  '+Object.keys(e.herbario||{}).length+' fichas'
@@ -270,18 +271,33 @@ export function encuadernar(ctx){
  function album(){
   arte.cancelar()
   if(!fotos.length){
-   izq.innerHTML=titulo('Álbum de campo')+exlibris(esc(e.nombre))+detalle('Encuadra el cultivo con F, ajusta la rueda y arrastra hacia abajo. Guarda la cámara con Q.')
+   izq.innerHTML=titulo('Álbum de campo')+exlibris(esc(e.nombre))+detalle('Pulsa F para encuadrar cualquier escena. Usa la rueda para acercarte, ← y → para la apertura y ↑ y ↓ para la exposición. Haz clic o pulsa Enter para tomar la foto. Guarda la cámara con Q.')
    der.innerHTML=volver+sello('Antes y después')+detalle('Fotografía dos veces el mismo ejemplar. Aquí compararás el crecimiento, el agua y los avisos de cada toma.')
    return
   }
   num=(num+fotos.length)%fotos.length
   const par=fotos[num],f=porClave.get(par[0].clave)
-  const copia=(a,s)=>sello(s)+'<h3>'+esc(f?.nombre||'El primer recuerdo')+'</h3>'+
-   '<figure class="lb-fotografia"><img src="'+esc(a.jpeg)+'" alt="Fotografía del cultivo"><figcaption>'+esc(a.nota||'Día '+a.dia+' · '+a.etapa)+'</figcaption></figure>'+
-   (a.nota?detalle('Cata · Entonces manda una del espacio que dejó.'):frase('Ejemplar '+a.id,'Agua '+a.agua+' %')+detalle(a.aviso||'Sin avisos al tomar la foto.'))
-  izq.innerHTML=(par.length===2?copia(par[0],'Toma anterior'):titulo('Álbum de campo')+exlibris(esc(e.nombre))+detalle('La última pareja de fotos del mismo ejemplar quedará junta.'))+
-   '<div class="lb-paginas">'+navegar(num,fotos.length)+'</div>'+toque('derecha','Ver última toma','class="lb-volver"')
-  der.innerHTML=volver+copia(par.at(-1),par[0].nota?'Para Cata':'Última toma')+(f?toque('ficha','Volver a la ficha','data-k="'+f.clave+'" class="lb-texto"'):'')
+  const copia=(a,s)=>{
+   const nombre=f?.nombre||(a.nota?'El primer recuerdo':a.tipo==='conjunto'?'Conjunto de plantas':'Vista general')
+   const motivo=a.cantidad?a.cantidad+' plantas':a.etapa
+   const pie=a.nota||'Día '+a.dia+(motivo?' · '+motivo:'')
+   const ajustes=[]
+   if(a.apertura!=null)ajustes.push('f/'+a.apertura)
+   if(a.exposicion!=null)ajustes.push((a.exposicion>0?'+':'')+Number(a.exposicion.toFixed(2))+' EV')
+   return sello(s)+'<h3>'+esc(nombre)+'</h3>'+
+    '<figure class="lb-fotografia"><img src="'+esc(a.jpeg)+'" alt="'+esc(nombre)+'"><figcaption>'+esc(pie)+'</figcaption></figure>'+
+    (ajustes.length?sello(ajustes.join(' · ')):'')+
+    (a.nota?detalle('Cata · Entonces manda una del espacio que dejó.'):f?frase('Ejemplar '+a.id,'Agua '+a.agua+' %')+detalle(a.aviso||'Sin avisos al tomar la foto.'):'')
+  }
+  izq.innerHTML=(par.length===2?copia(par[0],'Toma anterior'):titulo('Álbum de campo')+exlibris(esc(e.nombre))+detalle('Las dos últimas fotos de un mismo ejemplar se muestran juntas.'))+
+   '<div class="lb-paginas">'+navegar(num,fotos.length)+'</div>'+toque('derecha',par.length===2?'Ver última toma':'Ver foto','class="lb-volver"')
+  der.innerHTML=volver+copia(par.at(-1),par[0].nota?'Para Cata':par.length===2?'Última toma':'Foto de campo')+(f?toque('ficha','Volver a la ficha','data-k="'+f.clave+'" class="lb-texto"'):'')
+  const figuras=raiz.querySelectorAll('.lb-fotografia')
+  par.forEach((a,i)=>{
+   if(!a.original)return
+   figuras[i].dataset.original=''
+   enlazarOriginal(figuras[i],a.original,e.id)
+  })
  }
  function diario(){
   const h=e.hitos,s=e.vivero
@@ -358,7 +374,7 @@ export function encuadernar(ctx){
   ctx.sonido('hoja')
  })
  raiz.addEventListener('pointerdown',ev=>{
-  if(ev.button!==0||ev.target.closest('button,input'))return
+  if(ev.button!==0||ev.target.closest('button,input,.lb-fotografia[data-original]'))return
   const hoja=ev.target.closest('.lb-hoja')
   if(!hoja)return
   arrastre={x:ev.clientX,y:ev.clientY,id:ev.pointerId,modelo:!!ev.target.closest('.lb-ilustracion')}
@@ -393,7 +409,7 @@ export function encuadernar(ctx){
   pasar(Math.sign(ev.deltaY))
  },{passive:false})
  window.addEventListener('keydown',ev=>{
-  if(!raiz.isConnected||ev.altKey||ev.ctrlKey||ev.metaKey)return
+  if(!raiz.isConnected||ev.altKey||ev.ctrlKey||ev.metaKey||document.querySelector('dialog[open]'))return
   ev.stopImmediatePropagation()
   const k=ev.code
   if(ev.target.tagName==='INPUT'){

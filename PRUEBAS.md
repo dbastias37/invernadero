@@ -18,7 +18,7 @@ El HTML portátil se genera con `npm run build`. Para la compilación de diagnó
 | `node tests/browser.js` | Puertas, giro y apoyo de objetos, carga de repisas, instalación del lavadero y recarga |
 | `node tests/estudio/bancoJuego.js` | Entrada y regreso desde el recorrido libre, comparación de colecciones y consulta de la pasiflora. Sin acceso al antiguo cuaderno de compra |
 | `node tests/campana/viajes.js` | Partida preparada con tres cierres. Guía de Cata y herbario, acceso a Locales desde el notebook, delegación, dos arriendos, traslado de una maceta, recarga en Pasaje Claro y regreso sin repetir pagos. El informe conserva una venta por $2.190 y una comisión de $175 |
-| `node tests/campana/fotos.js` | Dos tomas de la misma lechuga, cambio de aumento, comparación en el libro, búsqueda de tomate, copia y recarga. Retiro de un sobre de la repisa y devolución por el precio de compra en el buzón |
+| `node tests/campana/fotos.js` | Dos tomas de la misma lechuga, cambio de aumento, comparación en el libro, búsqueda de tomate, copia y recarga. Descarga del JPG original tras recargar, seis cultivos en foco en el bancal y toma general del salón con cambios de apertura y exposición. Retiro de un sobre de la repisa y devolución por el precio de compra en el buzón |
 | `node tests/audio/navegador.js` | Cinco temas, capas OGG decodificadas sin red, efectos por superficie, límite de repeticiones y silencio |
 | `node tests/barrios/viajes.js` | Entornos propios de cada local y lectura de la carta de la oficina en el muelle de entregas |
 | `node tests/campana/muestra.js` | Generación de una partida del día 4, exportación y primera obra sobre el estado y saldo de la campaña |
@@ -60,7 +60,7 @@ La primera sucursal permite recorrer la historia hasta cobrar y seguir atendiend
 
 | Sección del diseño | Integrado en primera persona | Pendiente |
 | --- | --- | --- |
-| T0 a T5 | Prólogo, discos o saco, bandeja, cajón base y nuevos bancales, primera venta, Cata, libro con muestras 3D, búsqueda, seis ejercicios y fotos tomadas en cualquier etapa | Hasta dos fotos recientes por ejemplar y veinte en total según tamaño. Las fichas reconstruyen brotes y raíces |
+| T0 a T5 | Prólogo, discos o saco, bandeja, cajón base y nuevos bancales, primera venta, Cata, libro con muestras 3D, búsqueda, seis ejercicios y fotos de plantas, bancales y escenas completas | Hasta dos fotos recientes por ejemplar y veinte en total según tamaño. El original se conserva en el navegador y la miniatura viaja en el respaldo. Las fichas reconstruyen brotes y raíces |
 | T6 | Goteo, nutrición, sales, aireación, diagnóstico, contagios, control y rescate, luz, cosecha individual y propagación | Detalle de raíces y síntomas comparable en todas las especies. Las 303 comparten protocolos por tipo de órgano |
 | T7 y T8 | Restauración, pintura, basurero interior, compost, decoración de pie, catálogo del notebook, entregas y devolución de cajas intactas en el muelle, precios y negociación, encargos con abono, retiro exclusivo y reposición de emergencia. Composición de dos suculentas y devolución de sobres cerrados | Tras abrir la caja solo se devuelven sobres cerrados con comprobante. Una visita presencial activa por local |
 | T9 y T10 | Cuatro ampliaciones, lámparas y vidrios por tramo, tres planos y demandas distintas, arriendo y traslados desde Locales, riego por encargo, ventas por comisión, informe de regreso y balance | Los puestos callejeros son ambientales. Los retiros esperan la vuelta del jugador |
