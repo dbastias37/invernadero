@@ -33,6 +33,11 @@ test('Web · solo la portada es navegable y los recursos salen de la misma versi
   }
   const fotos = [...html.matchAll(/href="([^"]+)" data-titulo="[^"]+"/g)].map(m => m[1])
   assert.ok(fotos.length >= 22)
+  const bigotes = 'capturas/web/bigotes.webp'
+  assert.equal(fotos.filter(f => f === bigotes).length, 1)
+  const amiga = html.split('<section id="amiga"')[1].split('</section>')[0]
+  assert.ok(amiga.includes('src="' + bigotes + '"'))
+  assert.ok((await readFile(join(dir, bigotes))).equals(await readFile(bigotes)))
   assert.deepEqual(fotos.sort(), archivos.filter(p => p.startsWith('capturas/web/')).sort())
   for (const ruta of fotos) {
     const foto = await readFile(join(dir, ruta))

@@ -1,4 +1,5 @@
 import {gzipSync} from 'node:zlib'
+import {alfabeto,codificar,decodificar} from './scripts/base85.js'
 import {build} from 'esbuild'
 import {laminas} from './scripts/comprimir-laminas.js'
 import {readFile,mkdir,writeFile} from 'node:fs/promises'
@@ -7,12 +8,14 @@ const taller=process.argv.includes('--taller')
 if(test&&taller)throw new Error('El Taller solo admite la compilación de producción.')
 const leer=ruta=>readFile(ruta,'utf8')
 const {outputFiles}=await build({plugins:[laminas],entryPoints:['src/game.js'],bundle:true,target:'es2021',
-  minify:true,write:false,loader:{'.webp':'dataurl','.css':'text'},define:{__TEST__:String(test)}})
-const license=await leer('node_modules/three/LICENSE')
+  minify:true,write:false,loader:{'.webp':'dataurl','.woff2':'dataurl','.css':'text'},define:{__TEST__:String(test)}})
+const license=await leer('node_modules/three/LICENSE')+'\n'+await leer('web/fuentes/fraunces-LICENSE.txt')
 const {documento}=await import('./src/estudio/build.js')
 const banco=gzipSync(await documento(true),{level:9,memLevel:9}).toString('base64')
 // Una sola página sin red. Comprimir también el código y los recursos del juego.
-const programa=gzipSync(outputFiles[0].contents,{level:9}).toString('base64')
+const comprimido=gzipSync(outputFiles[0].contents,{level:9})
+const programa=codificar(comprimido)
+if(!comprimido.equals(decodificar(programa,alfabeto,comprimido.length)))throw Error('Programa incompleto')
 const html=`<!doctype html><html lang="es-CL"><meta charset=utf-8><title>Invernadero</title>
 <meta name="invernadero-guardado" content="invernadero.campana.v1">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,8 +24,7 @@ const html=`<!doctype html><html lang="es-CL"><meta charset=utf-8><title>Inverna
 <script type="text/plain" id="bancoHTML">${banco}</script>
 <script>
 (async function iniciar(){
- const datos=atob('${programa}'),bytes=new Uint8Array(datos.length)
- for(let i=0;i<datos.length;i++)bytes[i]=datos.charCodeAt(i)
+ const bytes=(${decodificar})('${programa}','${alfabeto}',${comprimido.length})
  const flujo=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
  const juego=document.createElement('script')
  juego.textContent=await new Response(flujo).text()

@@ -32,3 +32,15 @@ test('Taller · rechaza páginas de diagnóstico y archivos incompletos',()=>{
     '<!doctype html><script id="bancoHTML"></script><script>window.lab={}</script>'])
     assert.throws(()=>paqueteTaller(Buffer.from(pagina)),/producción/)
 })
+
+test('El programa incrustado conserva todos los bytes, incluso el último bloque parcial',async()=>{
+  const {alfabeto,codificar,decodificar}=await import('../scripts/base85.js')
+  assert.equal(new Set(alfabeto).size,85)
+  assert.doesNotMatch(alfabeto,/[<>'"\\]/)
+  for(let i=0;i<4;i++){
+    const datos=Buffer.from(Array.from({length:260+i},(_,n)=>n<256?n:255))
+    const texto=codificar(datos)
+    assert.equal(texto.length,Math.ceil(datos.length/4)*5)
+    assert.ok(datos.equals(decodificar(texto,alfabeto,datos.length)))
+  }
+})

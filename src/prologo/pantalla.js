@@ -34,7 +34,7 @@ export function tienda(ctx,pc,acciones){
  const wikiActiva=()=>visible&&!correo&&escritorio.app==='Plantipedia'
  const wiki=plantipedia({...panel,zona,sobre:()=>encima,activa:wikiActiva,escritorio:()=>escritorio.abrir('')})
  const lumina=crearLumina(panel)
- const locales=crearGestion(panel),mascotas=tiendaMascotas(panel)
+ const locales=crearGestion(panel),mascotas=tiendaMascotas({...panel,zona,sobre:()=>encima,activa:()=>visible&&!correo&&escritorio.app==='Mascotas'})
  const estudio=expositor(()=>{if(visible&&!correo)dibujar()})
  const sumados=q=>carro.filter(t=>t.id===q.id).length
  const total=()=>presupuesto(c(),carro).costo
@@ -225,6 +225,7 @@ export function tienda(ctx,pc,acciones){
   const punto=e&&escritorio.punto(pc.cursor(e,ctx.camera,ctx.canvas))
   if(e&&!punto)return
   if(wikiActiva())return wiki.mover(dir,punto)
+  if(seccion==='Mascotas')return mascotas.mover(dir)
   if(productosActivos()&&punto&&enVisor(...punto)&&!foto&&!comparando){
    estudio.aumentar(-dir*.14);dibujar();return
   }
@@ -670,6 +671,7 @@ export function tienda(ctx,pc,acciones){
   }
   if((tiempo-=dt)<=0){
    tiempo=.64
+   if(escritorio.app==='Mascotas'&&mascotas.cambio())sucia=true
    if(seccion==='Lumina'||seccion==='Entregas'||seccion==='Locales'||!escritorio.app||escritorio.app==='Entrar')sucia=true
   }
   if(sucia)dibujar()
@@ -708,6 +710,7 @@ export function tienda(ctx,pc,acciones){
   }
   if(escritorio.app==='Entrar'){if(k==='Enter'||k==='Space')escritorio.entrar();return}
   if(!escritorio.app){if(k==='Enter')escritorio.abrir('Insumos');return}
+  if(seccion==='Mascotas'&&mascotas.tecla(e))return
   if(k==='Escape'&&comparando){comparando=false;dibujar();return}
   if(k==='Escape')return seccion==='Cesta'?cambiar(ultima):cerrar()
   if(k==='Tab'&&escritorio.app==='Insumos'){

@@ -128,6 +128,19 @@ figcaption {text-align:center; font:italic 19px/2.6 var(--serif); color:var(--sa
 #amiga .recorrido {grid-template-columns:1fr 1.12fr}
 #amiga .rotulo {color:#855221}
 #amiga .rotulo svg {width:24px; transform:rotate(-20deg)}
+.bigotes {
+  display:flex; align-items:center; gap:clamp(14px,1.6vw,25px); width:fit-content; margin-top:25px;
+  cursor:zoom-in; line-height:1.25; color:var(--tinta)
+}
+.bigotes img {
+  display:block; width:min(47%,220px); height:auto; border:5px solid #fffcf3;
+  box-shadow:0 5px 12px #5d432523,0 1px 2px #5d432526; transition:transform .25s
+}
+.bigotes strong {font:700 clamp(23px,2vw,30px)/1.25 var(--serif); letter-spacing:-.04em}
+.bigotes span span {display:flex; gap:8px; align-items:center; margin-top:6px; font-size:15px; font-weight:700}
+.bigotes svg {width:17px}
+.bigotes:is(:hover,:focus-visible) img {transform:rotate(-2deg)}
+.bigotes:is(:hover,:focus-visible) span span {text-decoration:underline; text-underline-offset:4px}
 .retratos {position:relative; padding:0 9% 17% 0}
 .retratos .foto {background:#fffcf3; padding:2%; border-radius:0; transform:rotate(2.5deg); box-shadow:0 8px 20px #5d432523,0 1px 3px #5d432526}
 .retratos .foto + .foto {position:absolute; bottom:0; right:0; width:53%; padding:1.35%; transform:rotate(-5deg)}

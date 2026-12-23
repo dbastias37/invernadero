@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {build} from 'esbuild'
 import {laminas} from '../../scripts/comprimir-laminas.js'
-const {outputFiles}=await build({plugins:[laminas],bundle:true,write:false,minify:true,define:{__TEST__:'true'},stdin:{resolveDir:process.cwd(),contents:`
+const {outputFiles}=await build({plugins:[laminas],bundle:true,write:false,loader:{'.webp':'dataurl','.woff2':'dataurl'},minify:true,define:{__TEST__:'true'},stdin:{resolveDir:process.cwd(),contents:`
  import {tienda} from './src/prologo/pantalla.js'
  import ejemplo from './src/campana/ejemplo.json' with {type:'json'}
  import {crearCampana} from './src/campana/index.js'

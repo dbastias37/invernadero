@@ -413,7 +413,7 @@ El modo de capturas regenera las vistas del recorrido. La campaña se prueba sin
 
 ## Amiga en la florería
 
-En campaña, al terminar la restauración, abre **Mascotas** en el escritorio del notebook o pulsa **P** en el PC. Bigotes cobra al comprar y equipa el artículo de inmediato. Usa **Guardar** para retirarlo y **Usar** para recuperarlo. La cama se instala en un rincón libre. Puedes combinar rosita y medalla. La rueda de Amiga sirve una porción del alimento elegido y vuelve a las croquetas básicas al agotarse.
+En campaña, al terminar la restauración, abre **Mascotas** en el escritorio del notebook o pulsa **P** en el PC. Dentro de Bigotes, cambia de categoría con el mouse, las flechas o **Tab**. El saldo se descuenta al comprar. En **Mis pedidos** puedes seguir el reparto de Q-Express. Abre la caja en la vereda para que Amiga pueda usar el artículo. Usa **Guardar** para retirarlo y **Usar** para recuperarlo. La cama se instala en un rincón libre. Puedes combinar rosita y medalla. La rueda de Amiga sirve una porción del alimento elegido y vuelve a las croquetas básicas al agotarse.
 
 Amiga aparece en Recorrido libre y, en campaña, al terminar la restauración. Pulsa el botón central del mouse y selecciona **Amiga** o presiona **K** con la rueda abierta. Gira para elegir una acción y haz clic izquierdo para confirmarla. Puedes llamarla, acariciarla, darle comida o agua, pedirle que baje, jugar con el ovillo, invitarla a descansar o dejarla a su aire.
 
