@@ -1,4 +1,8 @@
 import {esDemo} from '../demo/edicion.js'
+import {atajos} from './ayudas.js'
+import {raton} from './raton.js'
+import {pantallaTactil} from '../tactil/panel.js'
+import gestos from './gestos.css'
 import tabla from './tabla.webp'
 import estilo from './estilo.css'
 import {fuentes,patronNombre} from '../fachada/index.js'
@@ -14,7 +18,7 @@ const titulo=(t,sub)=>`<p class="titulo">${sub}</p><h2>${t}</h2>${filo}`
 const volver=boton('volver','Volver')
 export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar}){
  const {prefs,tecla}=opciones
- const css=document.createElement('style');css.textContent=estilo;document.head.append(css)
+ const css=document.createElement('style');css.textContent=estilo+gestos;document.head.append(css)
  const panel=document.createElement('main')
  panel.id='portada'
  panel.innerHTML=`<div id="particulas" aria-hidden="true"></div>
@@ -83,27 +87,31 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
   }else if(p.startsWith('guia')){
    const n=+p.at(-1)
    const guia=[
-    ['El lunes','tienda','Firma la licencia, elige a tu jardinero o jardinera y cierra el correo. Mira el notebook y pulsa E. En Casa&Jardín, pide mesón, bandeja y tierra. Contesta la llamada de Cata.'],
-    ['El recorrido','mano','Camina con WASD y corre con Shift. Mira con el mouse. Usa E para tomar, dejar o abrir. Q devuelve lo que llevas. Para mover muebles mantén E. Pulsa R, arrastra y confirma el ángulo con E. Vuelve a pulsar E para apoyar.'],
-    ['El primer brote','hoja','Desembala la caja en el mesón. Busca los sobres y el saco en la repisa del invernadero. Abre la costura, vierte y empareja la tierra con la mano. Siembra y riega con agua del lavadero.'],
-    ['De la raíz a la maceta','mano','Compra el kit de cajón en el notebook. Arma el marco con el martillo, llena y nivela cada espacio. Con la pala traslada el cepellón y deja que eche raíces.'],
+    ['El lunes','tienda','Cierra el correo con Enter. Apunta al notebook y pulsa E. Haz clic en Casa&Jardín y pide el mesón, la bandeja y el sustrato o la turba. Responde a Cata y sigue la flecha hasta el pedido.'],
+    ['El recorrido','mano','Camina con WASD y corre con Shift. Arrastra para mirar. Usa E para tomar, dejar o abrir. Q devuelve lo que llevas. Para mover muebles mantén E. Para girar, pulsa R y arrastra de lado. Pulsa E para fijar el ángulo y otra vez para apoyar.'],
+    ['El primer brote','hoja','Abre el saco y mantén el clic sobre una celda para llenarla. Pulsa Q y alisa la tierra de lado a lado. Pulsa la rueda y elige un sobre para sembrar. Con el pulverizador, mantén el clic para regar o recargar en el lavadero.'],
+    ['De la raíz a la maceta','mano','Compra el kit de cajón en el notebook. Arma el marco con el martillo, llena y nivela cada espacio. Apunta la pala a la base del brote. Arrastra hacia arriba para levantar el cepellón y mantén el clic en la tierra preparada para plantarlo.'],
     ['De vuelta al salón','tienda','Los útiles están junto a la puerta de servicio. Recoge la basura, barre, arregla muebles y vidrios, limpia las cuatro caras y pinta los muros. Al mirar el letrero verás lo que falta.'],
-    ['La primera venta','caja','Mira la maceta sana y pulsa T para ajustar la etiqueta. Colócala en exhibición y gira el letrero junto a la puerta. Responde en la conversación, lleva la compra al mostrador y entrega la boleta.'],
+    ['La primera venta','caja','Mira la maceta sana y pulsa T para ajustar la etiqueta. Colócala en exhibición y gira el letrero junto a la puerta. Responde en la conversación, lleva la compra al mostrador y arrastra la boleta hacia arriba para cobrar.'],
     ['La vereda','tienda','En Casa&Jardín, abre Cosecha. Pide bandejas y un puesto. Abre las cajas de Q-Express en la vereda. Busca las maderas junto a los arbustos. E elige el sitio, R gira y E confirma. Arma con el martillo.'],
     ['Bandejas','mano','Con E coloca y saca macetas. R levanta la bandeja completa. Cosecha con la bandeja en la mano o pasa productos desde el canasto con E. Usa T para tomar una pieza. El mesón recibe bandejas y los baldes solo alimentos sueltos.'],
-    ['Venta por kilo','caja','Monta el módulo lavable y la balanza. Abre la tienda. E agrega a la bolsa y R devuelve una pieza al puesto. Pesa con E, retira la bolsa y tira de la boleta. La fruta se pudre rápido adentro. E separa los descartes para la compostera.']
+    ['Venta por kilo','caja','Monta el módulo lavable y la balanza. Abre la tienda. E agrega a la bolsa y R devuelve una pieza al puesto. Pesa con E, retira la bolsa y tira de la boleta hacia arriba. La fruta se pudre rápido adentro. E separa los descartes para la compostera.']
    ]
-   if(matchMedia('(pointer:coarse)').matches){
+   const tactil=pantallaTactil()
+   if(tactil){
     guia[0][2]='Firma la licencia, elige tu personaje y cierra el correo. Apunta al notebook y toca Abrir. En Casa&Jardín pide mesón, bandeja y tierra o discos. Toca una respuesta para hablar con Cata.'
     guia[1][2]='Camina con la palanca y arrastra la imagen para mirar. Mantén el botón dorado para mover muebles. En Más elige Girar. Arrastra y toca Fijar. Luego toca Dejar.'
     guia[2][2]='Toca Útiles. Desliza arriba o abajo hasta Siembra y de lado para recorrer los sobres. Elige la turba y toca una celda por disco. Humedécela antes de sembrar. Si usas tierra, toca cada celda llena para aplanarla.'
+    guia[3][2]='Arma el cajón y prepara la tierra. Apunta la pala al brote y desliza hacia arriba desde Usar. Apunta al lugar preparado y mantén Usar para plantar el cepellón.'
     guia[5][2]='Apunta a una maceta sana y elige Más → Precio. Ajusta con − y +. Desliza desde Usar para atar la etiqueta. Toca la respuesta al cliente y tira de la boleta hacia arriba desde Usar.'
     guia[6][2]='En Casa&Jardín, abre Cosecha. Pide bandejas y un puesto. Abre las cajas en la vereda. Elige el sitio con el botón dorado, gira desde Más y confirma. Arma con el martillo.'
     guia[7][2]='El botón dorado coloca y saca macetas. Para levantar la pila o tomar una sola pieza, abre Más. Pasa productos del canasto a la bandeja y de la bandeja a los baldes.'
     guia[8][2]='Monta la balanza y abre la tienda. Usa el botón dorado para agregar, pesar y retirar la bolsa. En Más puedes devolver una pieza. Desliza hacia arriba desde Usar para cobrar.'
    }
    const [t,k,m]=guia[n]
-   contenido(titulo(t,'Guía '+(n+1)+' / '+guia.length)+`<div class="hojita">${icono(k)}</div><p class="texto">${m}</p>`+
+   const gesto=['clic','lateral','mantener','arriba','lateral','arriba',null,null,'arriba'][n]
+   const dibujo=gesto&&!tactil?raton(prefs.quieto,gesto):icono(k)
+   contenido(titulo(t,'Guía '+(n+1)+' / '+guia.length)+`<div class="hojita">${dibujo}</div><p class="texto">${tactil?m:atajos(m,tecla)}</p>`+
     doble(opcion(n?'guia'+(n-1):'tutorial','Anterior'),opcion(n===guia.length-1?'tutorial':'guia'+(n+1),n===guia.length-1?'Terminar':'Siguiente')))
   }else if(p==='ajustes'){
    contenido(titulo('Configuración','Preferencias')+nav(boton('audio','Sonido'),boton('imagen','Imagen e interfaz'),boton('controles','Controles'),volver))

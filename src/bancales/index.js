@@ -74,7 +74,7 @@ export function crearBancales(ctx){
   piezas.clear()
  }
  function arrastre(id,texto,direccion,fn,pto){
-  return {id,texto,prioridad:71,fijar:true,progreso,
+  return {id,texto,prioridad:71,fijar:true,progreso,movimiento:hecho?'soltar':direccion,
    gesto({inicio,dx=0,dy=0}){
     if(inicio){progreso=0;hecho=false}
     if(hecho)return

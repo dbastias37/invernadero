@@ -76,7 +76,7 @@ export function crearFeria(ctx){
   if(c.clave!==a.unidades[0].clave||a.unidades.length!==c.n)return info('Ajusta la bolsa en el puesto · '+resumen()+' · E Añadir · R Devolver')
   if(ctx.barrio.clienteId!==c.id||!ctx.barrio.listo)return info('Espera a '+c.nombre+' junto a la caja.')
   return info('Clic y arrastre arriba · Entregar y cobrar '+peso(a.total),null,{
-   id:'boleta-feria',prioridad:128,fijar:true,progreso,
+   id:'boleta-feria',prioridad:128,fijar:true,movimiento:'arriba',progreso,
    gesto({dy=0}){
     if(fin)return
     progreso=Math.min(1,progreso+Math.max(0,-dy)/52)

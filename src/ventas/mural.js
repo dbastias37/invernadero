@@ -141,7 +141,7 @@ export function crearMural(ctx){
    const impacto=ctx.ray.intersectObject(tablero,true)[0]
    if(!impacto||impacto.distance>(ctx.hit()?.hit?.distance??Infinity)+.012)return
   }
-  return {id:'mural-pedidos',prioridad:95,fijar:true,
+  return {id:'mural-pedidos',prioridad:95,fijar:true,movimiento:moviendo?'soltar':'libre',
    texto:moviendo?'Suelta para fijar la pizarra':'Pedidos · E para leer · Clic y arrastre para mover',
    usar(){ctx.modal(true);dialogo.showModal()},
    gesto({dx,dy}){

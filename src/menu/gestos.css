@@ -1,0 +1,82 @@
+.ratonGuia{display:inline-block;vertical-align:middle;width:3em;height:2.7em;flex:none;pointer-events:none;overflow:visible}
+.ratonGuia[data-gesto=arriba]{--dy:-6px}
+.ratonGuia[data-gesto=abajo]{--dy:6px}
+.ratonGuia[data-gesto=derecha]{--dx:6px}
+.ratonGuia[data-gesto=izquierda]{--dx:-6px}
+@keyframes deslizarMouse{
+ 0%,12%{transform:translate(calc(-1 * var(--dx,0px)),calc(-1 * var(--dy,0px)));opacity:1}
+ 65%,80%{transform:translate(var(--dx,0px),var(--dy,0px));opacity:1}
+ 90%{transform:translate(var(--dx,0px),var(--dy,0px));opacity:0}
+ 91%{transform:translate(calc(-1 * var(--dx,0px)),calc(-1 * var(--dy,0px)));opacity:0}
+}
+@keyframes ladoMouse{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+@keyframes subirRueda{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
+@keyframes altoMouse{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+@keyframes mirarMouse{0%,100%{transform:translate(-4px,0)}25%{transform:translate(0,-3px)}50%{transform:translate(4px,0)}75%{transform:translate(0,3px)}}
+@keyframes trazarMouse{0%{transform:translate(-4px,6px)}36%{transform:translate(3px,1px)}64%{transform:translate(-2px,-2px)}100%{transform:translate(4px,-6px)}}
+@keyframes pulsarMouse{0%,40%,65%,100%{opacity:.23}46%,59%{opacity:1}}
+@keyframes mantenerMouse{0%,85%,100%{opacity:1}93%{opacity:.45}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.quieto) .ratonGuia:not(.fijo){
+  &[data-gesto]:is([data-gesto=arriba],[data-gesto=abajo],[data-gesto=derecha],[data-gesto=izquierda]) .cuerpoGuia{animation:deslizarMouse 1.6s ease-in-out infinite}
+  &[data-gesto=lateral] .cuerpoGuia{animation:ladoMouse .86s ease-in-out infinite alternate}
+  &[data-gesto=vertical] .cuerpoGuia{animation:altoMouse .86s ease-in-out infinite alternate}
+  &:is([data-gesto=libre],[data-gesto=examinar],[data-gesto=mirar]) .cuerpoGuia{animation:mirarMouse 2.6s linear infinite}
+  &[data-gesto=trazo] .cuerpoGuia{animation:trazarMouse 1.6s ease-in-out infinite alternate}
+  &:is([data-gesto=clic],[data-gesto=derecho]) :is(.botonGuia,.pulsoGuia),&[data-gesto=central] .ruedaGuia{animation:pulsarMouse 1.65s ease-in-out infinite}
+  &[data-gesto=mantener] :is(.pulsoGuia,.botonGuia){animation:mantenerMouse 2.7s ease-in-out infinite}
+  &[data-gesto=rueda] .ruedaGuia{animation:subirRueda .92s ease-in-out infinite alternate}
+ }
+}
+
+/* La ayuda ocupa el rótulo de la mira. Dejar libre el centro para trabajar. */
+#tablero .meta:not(.conGesto) strong{display:none}
+#tablero .meta.conGesto,#tablero .rumbo,.pistaPC{
+ box-sizing:border-box;display:flex;gap:.8em;align-items:center;max-width:min(76vw,42em);
+ color:#fff8e4;text-align:left;text-shadow:0 1px 2px #031e16;pointer-events:none;
+ border:1px solid #f4cf865e;box-shadow:0 .24em .75em #08261c45;
+ background:linear-gradient(103deg,#0c3029f7,#153e32ef);border-radius:.45em 1.3em 1.3em .45em;
+ padding:.56em 1.16em .56em .68em;font:500 clamp(14px,.89em,26px)/1.28 Arial,sans-serif
+}
+#tablero .meta.conGesto .demostracion{display:flex;align-items:center;padding-right:.55em;border-right:1px solid #efd5964a;flex:none}
+#tablero .meta.conGesto .ratonGuia{width:3.35em;height:3em}
+#tablero .meta.conGesto strong,#tablero .rumbo strong{display:block;color:#ffdc95;font-size:.92em;margin-bottom:.13em}
+#letras .texto kbd,#tablero .meta kbd,.pistaPC kbd,.cata-guia kbd,.cata-tel footer b{
+ display:inline-block;padding:.18em .36em;min-width:1.04em;text-align:center;vertical-align:baseline;
+ font:600 .92em/1.08 Arial,sans-serif;border-radius:.32em;border:1px solid #ffe2a1aa;
+ border-bottom-width:2px;background:#ffedba16;color:#ffe09c
+}
+#letras .hojita .ratonGuia{width:2.25em;height:2em}
+#tablero .rumbo{position:absolute;right:1.65vw;top:calc(3vh + 5.55em);font-size:clamp(13px,.8em,23px);max-width:30vw;font-variant-numeric:tabular-nums}
+#tablero .rumbo svg{width:2.35em;height:2.35em}
+#tablero .rumbo span{font-size:.89em}
+#tablero:not(.campana) .rumbo{top:3vh}
+#tablero:not(.campana) .atajos:has(.ratonGuia){font:500 .8em Arial,sans-serif;gap:.48em}
+#tablero .atajos:has(.ratonGuia) kbd{border-bottom-width:2px}
+#tablero .atajos .ratonGuia{width:2.7em;height:2.38em}
+#tablero .atajos kbd+kbd{margin-left:-.31em}
+body.con-rueda #tablero .rumbo,#tablero:has(.guia:not([hidden])) :is(.rumbo,.atajos),
+body:has(.cata-tel:not([hidden]),#vozVecinal.inverso:not([hidden])) #tablero .rumbo{visibility:hidden}
+#tablero.campana:has(.atajos .ratonGuia) .meta{bottom:max(9.1vh,3.4em)}
+#tablero .mira.boquilla~.medida{top:69%}
+.pistaPC{position:fixed;z-index:36;bottom:1.6vh;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;text-align:center;
+ font-size:clamp(13px,2.12vh,21px);padding:.42em 1em;border-radius:.65em}
+.pistaPC[hidden]{display:none}
+.pistaPC .ratonGuia{width:2.4em;height:2.12em}
+.cata-guia .ratonGuia{width:3em;height:2.7em;margin-right:.7em}
+#poda footer .ratonGuia,#lupaBotanica footer .ratonGuia,#simetria .ratonGuia{width:2.3em;height:2.1em;margin-right:.24em}
+@media(max-width:900px),(max-height:560px){
+ #tablero .rumbo{font-size:clamp(11px,2.3vh,14px);gap:.48em;padding:.4em .73em;top:calc(3vh + 5.95em)}
+ #tablero.campana .meta,#tablero .meta.conGesto{max-width:86vw;font-size:clamp(12px,2.55vh,16px)}
+ #tablero.campana .meta{bottom:max(9vh,3em)}
+ #tablero .meta.conGesto .ratonGuia{width:2.9em;height:2.6em}
+ #tablero.campana .atajos{font-size:clamp(11px,2.18vh,14px)}
+}
+@media(max-width:580px){
+ #tablero .rumbo{max-width:43vw;top:calc(3vh + 6.75em)}
+ #tablero .atajos:has(.ratonGuia){white-space:normal}
+ #tablero.campana:has(.atajos .ratonGuia) .meta{bottom:13vh}
+}
+@media(pointer:coarse){
+ #tablero .atajos .ratonGuia,.pistaPC,.cata-guia .ratonGuia,#simetria .ratonGuia{display:none}
+}

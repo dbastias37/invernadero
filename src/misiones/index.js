@@ -14,7 +14,7 @@ export function crearMisiones(ctx,pasoLibre){
   const util=ctx.util||ctrl.moving?.id
   const enObras=['escoba','llave','plumilla','rodillo','isla-1','bolsa0','bolsa3'].includes(util)
   const salon=ctrl.player.x<8.4
-  const tareas=obras.trabajos()
+  const tareas=obras.trabajos(!ctx.tactil&&ctx.prefs.ayudas)
   const extras=[
    ['auxilio','Ayuda de Cata',auxilio.objetivo(),true],
    ['aereas','Macetas colgantes',aereas.objetivo(),true],
@@ -25,7 +25,7 @@ export function crearMisiones(ctx,pasoLibre){
   ]
   const puesto=ventas.estadoMostrador()
   grupos=jornada(e,{
-   ...puesto,datos,salon,util,tactil:ctx.tactil,enObras,obras:tareas,pistaObra:enObras?obras.objetivo():'',
+   ...puesto,datos,salon,util,cliente:ctx.barrio?.posicion,tactil:ctx.tactil,enObras,obras:tareas,pistaObra:enObras?obras.objetivo():'',
    accion:letra(ctx.prefs.teclas.KeyE||'KeyE'),hora:ctx.clock.natural,cepellon:huerto.llevaCepellon,
    caja:ctx.objects.get('caja').parent?.id==='mostrador',acceso:pasoLibre(),
    reparto:reparto.objetivo(),feria:e.cliente?.feria&&feria.objetivo(),otras:extras

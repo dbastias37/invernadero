@@ -1,6 +1,7 @@
+import {raton} from '../menu/raton.js'
 import {libre,pintar} from './esmalte.js'
 
-export function crearDibujo(panel,cambiar){
+export function crearDibujo(panel,cambiar,prefs){
  const editor=document.createElement('article')
  editor.id='simetria'
  editor.innerHTML=`<style>
@@ -14,7 +15,7 @@ export function crearDibujo(panel,cambiar){
  #acabados[data-vidrio]{background:linear-gradient(transparent,#081d19ef 33%);padding-bottom:1vh}
  #niveles{margin-bottom:6px}
  @media(max-height:540px){#simetria canvas{width:min(80vw,max(150px,calc(192vh - 366px)))}#simetria{padding:5px;top:1vh}#niveles{margin-bottom:2px}}
- </style><span>Dibuja en una esquina · Se refleja en las cuatro</span>
+ </style><b></b><span>Dibuja en una esquina · Se refleja en las cuatro</span>
  <canvas width="1200" height="600" aria-label="Dibujo en espejo"></canvas>
  <footer><button>Oro</button><button>Fino</button><button>Deshacer</button><button>Limpiar</button></footer>`
  panel.prepend(editor)
@@ -49,5 +50,7 @@ export function crearDibujo(panel,cambiar){
  canvas.onlostpointercapture=()=>{activo=null}
  return {get trazos(){return trazos},
   iniciar(t){trazos=structuredClone(t||[]);editor.querySelector('span').textContent='Dibuja en una esquina · Se refleja en las cuatro'},
-  mostrar(ver){cancelAnimationFrame(pendiente);pendiente=0;editor.hidden=!ver;activo=null;if(ver)refrescar()}}
+  mostrar(ver){
+   editor.querySelector('b').innerHTML=ver&&prefs?.ayudas?raton(prefs.quieto,'trazo'):''
+   cancelAnimationFrame(pendiente);pendiente=0;editor.hidden=!ver;activo=null;if(ver)refrescar()}}
 }

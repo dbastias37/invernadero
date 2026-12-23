@@ -60,13 +60,15 @@ function start(){
  const ctrl=controls(canvas,scene,camera,building,objects,clock)
  const barrio=crearBarrio(scene,building,objects,ctrl)
  const pasoLibre=()=>modo==='libre'
- const hud=crearHUD({accion,camera,opciones:config,ctrl,objects}),{avisar}=hud
+ const vivero=crearVivero(objects,juego,clock,ctrl)
+ const hud=crearHUD({accion,camera,opciones:config,ctrl,objects,vivero}),{avisar}=hud
  const amiga=crearAmiga({juego,scene,ctrl,objects,barrio,avisar,sonido,
   plantas:()=>estado?.vivero?.plantas}),rendimiento=medidor()
  ctrl.ajustes.amiga=amiga
  function actualizar(){
   config.guardar()
   brazosJugador.ajustar(prefs.transparenciaBrazos)
+  ctrl.ajustes.giroGuiado=prefs.ayudas
   ctrl.ajustes.sensibilidad=prefs.sensibilidad/100;ctrl.ajustes.teclas=config.mapa()
   document.body.classList.toggle('quieto',prefs.quieto)
   musica.ajustar({musica:prefs.silencio?0:prefs.musica/100,efectos:prefs.efectos/100,ambiente:prefs.ambiente/100})
@@ -76,7 +78,6 @@ function start(){
  const verFachada=e=>{fachada.actualizar(e??inicial);renderer.shadowMap.needsUpdate=true}
  const menu=crearMenu({juego,sonido,opciones:config,actualizar,verFachada,ir,avisar})
  const personas=crearPersonas({renderer,ctrl,sonido})
- const vivero=crearVivero(objects,juego,clock,ctrl)
  const mundo=crearTurno({abrirGuia:hud.abrirGuia,lluvia,prefs,amiga,puedeElegir:()=>modo!=='inicio'&&!pausa&&!ocupado&&!personas.abierto&&!meson.abierto&&!banco.abierto,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar})
  window.addEventListener('keydown',teclado,true)
  const meson=instalarMeson(renderer,ctrl,objects,prefs),banco=instalarBanco(ctrl,meson,canvas)

@@ -1,5 +1,6 @@
 import {pantallaTactil} from '../tactil/panel.js'
 import {guiaMovil,pistaMovil} from '../tactil/pistas.js'
+import {crearAyudas} from './ayudas.js'
 import {resumen} from '../misiones/panel.js'
 import {grupo,paso as hito} from '../misiones/lista.js'
 import {rotuloFecha} from '../agenda/fechas.js'
@@ -9,7 +10,7 @@ import {icono,pesos,html} from './dibujo.js'
 import {etapa} from '../barrio/jornada.js'
 const hora=h=>[Math.floor(h),Math.floor(h*60)%60].map(n=>String(n).padStart(2,'0')).join(':')
 const nombre={pc:'Notebook',almaciguero:'Bandeja de almácigos',saco:'Saco de sustrato',regadera:'Regadera',spray:'Pulverizador',pala:'Pala',balde:'Balde',martillo:'Martillo',agua:'Lavadero',caja:'Caja registradora',meson:'Mesón de cultivo',escritorio:'Escritorio',mostrador:'Mostrador'}
-export function crearHUD({accion,opciones,ctrl,objects}){
+export function crearHUD({accion,opciones,ctrl,objects,vivero}){
  const {tecla,prefs}=opciones,tactil=pantallaTactil()
  const panel=document.createElement('section');panel.id='tablero';panel.hidden=true
  panel.innerHTML='<div class="columnaDia"><div class="cinta estado"></div><aside class="tarea" aria-label="Misiones" hidden></aside></div><div class="cinta saldo"></div><div class="mira"></div><aside class="fichaPlano" hidden></aside><div class="meta"></div><div class="medida" hidden><i></i></div><nav class="cinta atajos"></nav><aside class="guia" hidden></aside>'
@@ -38,7 +39,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
  <b>En el invernadero</b>
  <p>Pulsa la rueda para abrir los útiles. Gírala para recorrerlos. Mantén el clic izquierdo y desliza arriba o abajo para cambiar de grupo. Haz clic izquierdo para equipar y pulsa Q para guardar. También puedes entrar con E por la puerta Solo personal. Abre el notebook con E. Pide mezcla con A o discos con D y confirma con Enter. Abre el pedido en la vereda. Vuelve al invernadero y apunta el plano del mesón al piso. R gira y E instala cuando esté azul. En Archivo puedes probar el día 4.</p>
  <p><b>Planos de cultivo</b> · Elige el plano azul o los rollos en Herramientas. Con E marca dos esquinas o usa T para el cajón. Mira el plano y pulsa E para moverlo, R para girar y E para guardar. Pide el kit y abre la caja de Q-Express en la vereda. Arrastra de lado sobre el plano para instalar.</p>
- <p>Vierte la tierra, alisa con la mano, siembra y riega. Trasplanta con la pala. Clic para inspeccionar. B abre el libro y N la guía.</p>
+ <p>Mantén el clic para llenar y regar. Guarda el saco con Q y empareja la tierra de lado a lado. Para recargar el pulverizador o la regadera, mantén el clic en el lavadero. Haz palanca arrastrando la pala hacia arriba y mantén el clic en la tierra nivelada para trasplantar. Clic para inspeccionar. B abre el libro y N la guía.</p>
  <p><b>Modo foto</b> · Después del regalo de Cata, pulsa F con las manos libres. Encuadra con la rueda. T cambia el enfoque, ← y → la apertura y ↑ y ↓ la exposición. Haz clic o pulsa Enter para disparar. B abre el álbum. Elige Ampliar para descargar el JPG.</p>
  <p><b>Goteras</b> · Centra el balde con E. Usa el agua para regar o vacíalo con X en el lavadero. Retira el balde, elige la escalera en Herramientas y apunta al piso. E despliega y sube. G equipa la silicona (T en táctil). Arrastra la boquilla por la línea oscura hasta cubrirla. Puedes soltar y retomar el trazo. Baja con E.</p>
  <b>En el salón</b>
@@ -46,15 +47,15 @@ export function crearHUD({accion,opciones,ctrl,objects}){
  <p>Busca el taller junto a la puerta interior. Repara las vitrinas, rocía y limpia ambas caras de los vidrios y puertas. Pinta las paredes y los cuatro pilares de la vereda.</p>
  <p>Con las manos libres, apunta al toldo o a un faro desde afuera y pulsa E. Usa las flechas para elegir. En la rueda de Decoración hay cuadros y repisas. Lee la pizarra con E o arrástrala para moverla.</p>
  <p><b>Agenda</b> · Pulsa E en la pizarra blanca del ventanal que da al invernadero. Elige una casilla para anotar pedidos, retiros o una venta especial. Hasta cuatro días al mes puedes convocar al barrio para recuperar plantas en el carro de cuidados.</p>
- <p>Con T pon precio y anuda el cordel. Lleva la maceta a la vitrina. Mueve el letrero de lado para abrir o cerrar y hacia arriba para retiros. Para terminar el día, cierra la tienda y termina de atender. En el notebook elige Inicio → Cerrar sesión. Haz clic en Apagar y terminar el día y confirma para volver a las 08:00. Responde con 1, 2 o 3 y tira de la boleta para cobrar.</p>
+ <p>Con T pon precio y anuda el cordel. Lleva la maceta a la vitrina. Mueve el letrero de lado para abrir o cerrar y hacia arriba para retiros. Para terminar el día, cierra la tienda y termina de atender. En el notebook elige Inicio → Cerrar sesión. Haz clic en Apagar y terminar el día y confirma para volver a las 08:00. Responde con 1, 2 o 3 y tira de la boleta hacia arriba para cobrar.</p>
  <p><b>Feria</b> · Cosecha en Casa&Jardín. E apila hasta cinco bandejas o levanta desde la que miras hacia arriba. R toma toda la pila. Usa una bandeja suelta para macetas. En el puesto, E embolsa y R retira la bandeja o devuelve una unidad. T toma una pieza. Pesa adentro y cobra en caja. Lleva los descartes a la compostera.</p>
  <small>WASD caminar · Shift correr · Q devolver · Esc pausar</small>`
+ const ayudas=tactil?null:crearAyudas(panel,opciones,ctrl,objects,vivero)
  const dibujarPlano=plano($('guia'),ctrl,objects)
  window.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!panel.hidden)$('guia').hidden=false})
  window.addEventListener('keyup',e=>{if(e.code==='KeyH')$('guia').hidden=true})
  window.addEventListener('blur',()=>$('guia').hidden=true)
  function meta(e,guia,pista){
-  const p=ctrl.player
   if(tactil){
    if(ctrl.turning)return ctrl.blocked?'Sin espacio en esa dirección':'Arrastra para girar y toca Fijar'
    if(pista.texto)return html(pistaMovil(pista.texto))
@@ -69,27 +70,29 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   const id=ctrl.hover,art=objects.get(id)
   if(Object.hasOwn(ctrl.actuators,id)&&!ctrl.moving)return teclaEn('KeyE')+(ctrl.actuators[id].target?' Cerrar puerta':' Abrir puerta')
   if(pista.util)return '<kbd>Q</kbd> Devolver herramienta'
+  if(e&&prefs.ayudas&&ctrl.moving?.id==='saco')return 'Apunta a una celda, un bancal o una maceta para llenarlos'
+  if(e&&prefs.ayudas&&ctrl.moving?.id==='pala')return 'Apunta a la base de un brote listo para trasplantar'
   if(ctrl.moving)return teclaEn('KeyE')+' Dejar '+teclaEn('KeyR')+' Girar <kbd>'+(e?'Q':'Esc')+'</kbd> Devolver'
   if(id==='camaAmiga'||id==='platoAmiga')return teclaEn('KeyE')+' Tomar '+(id==='camaAmiga'?'cama':'plato')+' de Amiga'
   if(!prefs.ayudas)return ''
   if(art?.kind==='small'&&!art.fixed)return teclaEn('KeyE')+' Tomar · '+(nombre[id]||(art.pot?'Maceta':art.type))
   if(art?.kind==='large'&&!art.fixed)return 'Mantén '+teclaEn('KeyE')+' para mover · '+(nombre[id]||art.type)
-  return !guia&&!e&&p.x<0?'Arrastra para mirar. Camina con WASD.':''
+  return ''
  }
  function recorrido(){
   const p=ctrl.player,usar=tecla('KeyE')
   const pasos=[
-   ['Camina hacia la entrada',p.x> -2.6,'Avanza con '+tecla('KeyW')+' y arrastra para mirar.'],
-   ['Abre la puerta',ctrl.actuators.calle.target||p.x>.55,'Apunta al centro y pulsa '+usar+'.'],
-   ['Entra en la florería',p.x>.55],
-   ['Pasa junto al mostrador',p.x>4,'Ve por la derecha hasta el muro de vidrio.'],
-   ['Abre la puerta del fondo',ctrl.actuators.servicio?.target||p.x>8.65,'Mira a la derecha y pulsa '+usar+'.'],
-   ['Entra en el invernadero',p.x>8.65],
-   ['Busca el mesón negro',ctrl.hover==='meson'||ctrl.moving?.pot,'Mira a la izquierda.'],
-   ['Toma una maceta',ctrl.moving?.pot,'Pulsa '+usar+'. Con F puedes practicar.']
+   ['Camina hacia la entrada',p.x> -2.6,'Avanza con '+tecla('KeyW')+' y arrastra para mirar.','salon'],
+   ['Abre la puerta',ctrl.actuators.calle.target||p.x>.55,'Apunta al centro y pulsa '+usar+'.','salon'],
+   ['Entra en la florería',p.x>.55,'','salon'],
+   ['Pasa junto al mostrador',p.x>4,'Ve por la derecha hasta el muro de vidrio.','invernadero'],
+   ['Abre la puerta del fondo',ctrl.actuators.servicio?.target||p.x>8.65,'Mira a la derecha y pulsa '+usar+'.','invernadero'],
+   ['Entra en el invernadero',p.x>8.65,'','invernadero'],
+   ['Busca el mesón negro',ctrl.hover==='meson'||ctrl.moving?.pot,'Mira a la izquierda.','meson'],
+   ['Toma una maceta',ctrl.moving?.pot,'Pulsa '+usar+'. Con F puedes practicar.','vivero-0']
   ]
   while(pasos[fase]?.[1])fase++
-  if(!guiaAnterior||guiaAnterior[0].hechos!==fase)guiaAnterior=[grupo('tutorial','Conoce la florería',pasos.map(([t,,a],i)=>hito(t,i<fase,a)))]
+  if(!guiaAnterior||guiaAnterior[0].hechos!==fase)guiaAnterior=[grupo('tutorial','Conoce la florería',pasos.map(([t,,a,destino],i)=>({...hito(t,i<fase,a),destino})))]
   return guiaAnterior
  }
  function paso(e,reloj,guia=false,pista={}){
@@ -113,7 +116,9 @@ export function crearHUD({accion,opciones,ctrl,objects}){
    ultimaLista=lista
    pintar('tarea',lista?resumen(lista,!e,tactil):'')
   }
-  pintar('meta',meta(e,guia,pista))
+  const texto=meta(e,guia,pista)
+  if(tactil)pintar('meta',texto)
+  const consejo=ayudas?.actualizar(e,lista?.[0],pista,texto,guia)
   const boquilla=pista.boquilla,mira=$('mira')
   if(boquilla){
    mira.classList.add('boquilla')
@@ -126,9 +131,13 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   const progreso=pista.progreso
   $('medida').hidden=!Number.isFinite(progreso)||progreso<=0
   if(!$('medida').hidden)$('medida i').style.width=Math.min(100,100*progreso)+'%'
-  pintar('atajos',tactil?'':boquilla?'Puedes soltar y retomar el trazo':pista.ubicando?'<kbd>H</kbd> Guía y plano':e?(prefs.ayudas?'<kbd>H</kbd> Guía y plano   ·   '+raton(prefs.quieto)+' Clic central · Herramientas':''):
-    boton('KeyB','Banco botánico','hoja')+boton('KeyF','Mesón de práctica','mano')+boton('Escape','Pausa','pausa'))
+  const mapa='<kbd>H</kbd> Guía y plano'
+  const barra=boquilla?'Puedes soltar y retomar el trazo':consejo?consejo+(e?'　'+mapa:''):
+   e?(!prefs.ayudas?'':pista.ubicando||ctrl.turning||ctrl.examinando||pista.cepellon||pista.movimiento?mapa:
+    mapa+'　'+raton(prefs.quieto,'central')+' Clic central · Herramientas'):
+    boton('KeyB','Banco botánico','hoja')+boton('KeyF','Mesón de práctica','mano')+boton('Escape','Pausa','pausa')
+  pintar('atajos',tactil?'':barra)
   panel.classList.toggle('campana',!!e)
  }
- return {paso,avisar,abrirGuia(){const g=$('guia');g.hidden=false;g.scrollTop=0},visible(b){panel.hidden=!b;if(!b)$('guia').hidden=true},reiniciar(){fase=0;guiaAnterior=ultimaLista=null;pintar('tarea','')}}
+ return {paso,avisar,abrirGuia(){const g=$('guia');g.hidden=false;g.scrollTop=0},visible(b){panel.hidden=!b;if(!b)$('guia').hidden=true},reiniciar(){ayudas?.reiniciar();fase=0;guiaAnterior=ultimaLista=null;pintar('tarea','')}}
 }

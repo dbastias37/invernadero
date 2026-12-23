@@ -207,6 +207,8 @@ try{
   Object.assign(ctrl.player,{x,z:z-1.25,bob:0,side:0})
   ctx.mirar(x,.2,z);scene.updateMatrixWorld(true);ctrl.update();mundo.paso(.02)
   for(const [dx,dy] of [[0,120],[-120,0],[120,0],[0,-120]]){
+   const sentido=dx<0?'izquierda':dx>0?'derecha':dy<0?'arriba':'abajo'
+   if(mundo.pista().movimiento!==sentido)throw Error('Falta el gesto de la caja hacia '+sentido)
    ctx.canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}))
    mundo.paso(.02)
    window.dispatchEvent(new MouseEvent('mousemove',{movementX:dx,movementY:dy}))
@@ -288,6 +290,8 @@ try{
  assert.equal((await historia()).paso||0,0)
  const gestos=[[0,190],[-190,0],[190,0],[0,-190],[0,190],[-190,0],[0,-190]]
  for(const [i,[x,y]] of gestos.entries()){
+  const sentido=x<0?'izquierda':x>0?'derecha':y<0?'arriba':'abajo'
+  assert.equal(await p.locator('.cata-guia svg.ratonGuia').getAttribute('data-gesto'),sentido)
   await arrastrar(x,y)
   await p.waitForFunction(n=>lab.mundo.ctx.datos.prologo.paso===n,i+1)
   if(i<6)assert.equal((await datos()).vivero.regalo,false)

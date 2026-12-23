@@ -268,7 +268,8 @@ export function crearTurno(base){
   if(!e.abierta&&ahora>consulta){faltan=pendientes();consulta=ahora+450}
   const citas=hayRetiros(e)
   const texto=e.abierta?'Arrastra de lado para cerrar':faltan.length?'Falta · '+faltan[0]+(faltan.length>1?'  ·  E  Ver todo':''):'De lado para abrir'+(citas?' · Arriba solo retiros':'')
-  return {id:'horario',prioridad:32,texto,progreso:giro,usar:()=>{
+  return {id:'horario',prioridad:32,texto,progreso:giro,
+   movimiento:!e.abierta&&faltan.length?null:retiro?'arriba':'lateral',usar:()=>{
    if(!e.abierta&&faltan.length)avisar(faltan.join(' · '))
    else avisar(texto)
   },gesto:g=>{
@@ -484,7 +485,7 @@ export function crearTurno(base){
   const cubierta=!prologo.ubicando&&techo.pista()
   if(cubierta)return cubierta
   if(!activo)return {}
-  if(prologo.ubicando)return {texto:focos[0]?.texto||'Vuelve al salón por la puerta',plano:focos[0]?.plano,misiones:misiones.leer,ubicando:true}
+  if(prologo.ubicando)return {texto:focos[0]?.texto||'Vuelve al salón por la puerta',plano:focos[0]?.plano,movimiento:focos[0]?.movimiento,teclasFisicas:true,misiones:misiones.leer,ubicando:true}
   const foco=previo||focos[0],e=juego.leer()
   const ver=seleccionable()&&inspeccion.elegir()
   const foto=(ver?' · Clic para inspeccionar':'')+(!ctrl.moving&&!util&&e.vivero.regalo&&e.vivero.plantas[huerto.zona(ctx.hit())]?' · F Cámara':'')
@@ -498,6 +499,8 @@ export function crearTurno(base){
     (e.abierta?'Atiende en el mostrador':'Gira el letrero junto a la entrada')
   }
   return {texto:((foco?.texto||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,
+   movimiento:foco?.movimiento||(ver||accionDirecta(foco)?'clic':null),
+   teclasFisicas:!!foco?.plano,cepellon:huerto.llevaCepellon,
    get objetivo(){return objetivoAnterior()},misiones:misiones.leer,util,plano:foco?.plano}
  }
  return {ctx,agenda,misiones,reparto,techo,selector,galeria,camara,aereas,inspeccion,rueda,iniciar,iniciarLibre,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,

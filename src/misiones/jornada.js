@@ -1,6 +1,6 @@
 import {disponible as carta} from '../barrios/carta.js'
 import {eventoEn,nombreEvento,rotuloFecha} from '../agenda/fechas.js'
-import {grupo,paso,tramo} from './lista.js'
+import {hacia,grupo,paso,tramo} from './lista.js'
 import {cultivo,paquetes} from './cultivo.js'
 import {comercio,rescate} from './ventas.js'
 
@@ -10,7 +10,7 @@ function restauracion(c){
  const falta=lista=>lista.find(p=>!p.hecho)?.texto
  const guia=(lista,util)=>falta(lista)?'Usa '+util+' para '+falta(lista)+'.':''
  const tareas=[
-  paso('Mueve la isla central',isla[0].hecho,'Mantén '+c.accion+' en la base, camina un metro y suelta con '+c.accion+'.'),
+  hacia('isla-1',paso('Mueve la isla central',isla[0].hecho,'Mantén '+c.accion+' en la base, camina un metro y suelta con '+c.accion+'.')),
   tramo('Barre el salón y la vereda',pisos,guia(pisos,'la escoba')+' Lleva cada montón al recogedor.'),
   paso('Retira la bolsa de hojas',hojas[0].hecho,'Está junto a la entrada. Llévala al basurero del invernadero.'),
   tramo('Retira la greda rota',greda,greda[0].hecho?'Lleva la bolsa al basurero del fondo.':'Recoge los trozos junto a la pared sin estantes.'),
@@ -21,7 +21,10 @@ function restauracion(c){
  const herramienta={escoba:tareas[0].hecho?1:0,bolsa0:2,bolsa3:3,llave:4,plumilla:5,rodillo:6}
  const indice=herramienta[c.util]
  if(indice!=null&&c.pistaObra&&!tareas[indice].hecho)tareas[indice].ayuda=c.pistaObra.replace(/^\d+ \/ \d+ sectores · /,'')
- return grupo('obras','Restaura la tienda',tareas,indice)
+ const trabajo=grupo('obras','Restaura la tienda',tareas,indice)
+ const i=trabajo.actual
+ if(i>0)tareas[i].destino=c.obras[i].find(p=>!p.hecho)?.destino
+ return trabajo
 }
 
 function apertura(e,c,obras){
@@ -33,10 +36,10 @@ function apertura(e,c,obras){
  }
  if(!e.restaurada||obras?.actual>=0)tareas.push(paso('Termina la restauración',!obras||obras.actual<0,'Busca los útiles en Taller con el clic central o en Solo personal.'))
  if(!e.ventas)tareas.push(paso('Exhibe una planta con precio',c.expuestas.length,'Usa una maceta sana y arraigada. Pulsa T para atar el precio.'))
- if(!c.caja)tareas.push(paso('Devuelve la caja al mostrador',false,'Coloca la registradora sobre el mesón de atención.'))
+ if(!c.caja)tareas.push(hacia(c.util==='caja'?'mostrador':'caja',paso('Devuelve la caja al mostrador',false,'Coloca la registradora sobre el mesón de atención.')))
  if(!c.acceso)tareas.push(paso('Despeja el paso al mostrador',false,'Mueve los muebles que bloquean el camino desde la entrada.'))
  const retiro=e.mercado?.encargos.some(q=>(q.diaCita??e.dia)<=e.dia&&q.tipoCita!=='pedido')
- tareas.push(paso('Abre la tienda',e.abierta,'Arrastra de lado el letrero de la entrada.'+(retiro?' Hacia arriba abre solo para retiros.':'')))
+ tareas.push(hacia('letrero',paso('Abre la tienda',e.abierta,'Arrastra de lado el letrero de la entrada.'+(retiro?' Hacia arriba abre solo para retiros.':''))))
  return grupo('abrir','Antes de abrir',tareas)
 }
 

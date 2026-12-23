@@ -62,7 +62,7 @@ export function pizarra(ctx){
  raiz.visible=false
  function foco(){
   if(!raiz.visible||ctx.util||ctx.ctrl.moving||ctx.hit()?.hit?.object!==papel)return null
-  return {id:'libreta-mercado',prioridad:65,fijar:true,progreso,
+  return {id:'libreta-mercado',prioridad:65,fijar:true,movimiento:'lateral',progreso,
    texto:cabeceras[pagina]+' · Clic y arrastre lateral para pasar la hoja',
    gesto:g=>{
     if(hecho)return

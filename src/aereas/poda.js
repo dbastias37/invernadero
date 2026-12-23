@@ -1,3 +1,4 @@
+import {raton} from '../menu/raton.js'
 import * as T from 'three'
 import {v,limpiar,zonasPoda} from '../estudio/malla.js'
 import {porClave} from '../vivero/catalogo.js'
@@ -39,6 +40,10 @@ export function crearPoda(ctx,tijera){
   if(datos||ctx.enModal)return
   retomar=!!document.pointerLockElement
   ctx.modal(true);datos={p,modelo,config,altura};el.hidden=false;el.focus()
+  if(ctx.prefs?.ayudas&&!ctx.tactil){
+   const mouse=k=>raton(ctx.prefs.quieto,k)
+   q('footer').innerHTML=mouse('clic')+'Fijar corte　'+mouse('libre')+'Arrastrar para girar　'+mouse('rueda')+'Acercar　·　Mayús + arrastre para desplazar　'+mouse('derecho')+'Salir'
+  }else q('footer').textContent='Arrastra para girar　 ·　 Rueda para acercar　 ·　 Mayús + arrastre para desplazar　 ·　 Clic derecho para salir'
   q('h2').textContent=porClave.get(p.clave).nombre
   q('em').textContent=modelo?modelo.nombre+' · '+(modelo.pared?'Pared':'Techo'):
    p.lugar==='vecinal'?'Rescate vecinal · '+p.nombre:p.lugar==='rescate'?'Carro de cuidados':

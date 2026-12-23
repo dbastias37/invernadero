@@ -145,7 +145,7 @@ export function crearTecho(ctx){
    if(sellado.activo){
     const progreso=avance(t)/tramos
     const guia=sellado.boquilla.aprieta&&!sellado.boquilla.cerca?'Vuelve a la línea oscura':'Arrastra por la fisura'
-    return {texto:guia+' · '+Math.round(progreso*100)+' % · E bajar',progreso,boquilla:sellado.boquilla}
+    return {movimiento:'trazo',texto:guia+' · '+Math.round(progreso*100)+' % · E bajar',progreso,boquilla:sellado.boquilla}
    }
    const texto=t.sello?'Sello · '+t.sello+' lluvias restantes':distancia()>.92?
     (l.n<l.ideal?'Vuelve a desplegar en el peldaño '+l.ideal:'Acerca la escalera a la grieta'):
@@ -157,7 +157,7 @@ export function crearTecho(ctx){
    return {texto:(cara(l,p)?'E subir':'Ponte frente a los peldaños')+' · R mover y ajustar · X plegar'}
   }
   if(ctrl.moving===balde){
-   if(ctrl.pick().o===lavadero&&nivel()>0)return {texto:'X vaciar en el lavadero · '+litros(nivel())+(!libre&&nivel()<depositos.balde?' · Clic recargar':'')}
+   if(ctrl.pick().o===lavadero&&nivel()>0)return {movimiento:!libre&&nivel()<depositos.balde?'mantener':null,texto:'X vaciar en el lavadero · '+litros(nivel())+(!libre&&nivel()<depositos.balde?' · Mantén clic para recargar':'')}
    if(t.lloviendo&&!t.sello&&t.punto){
     const q=ctrl.destination(balde)
     if(q&&!q.parent&&Math.hypot(q.point.x-t.punto.x,q.point.z-t.punto.z)<.13)return {texto:'E · Recoger la gotera · '+litros(nivel())+' / 10 L'}

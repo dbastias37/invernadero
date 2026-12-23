@@ -17,6 +17,8 @@ const estilos=`
 .cata-tel header span{flex:1}
 .cata-tel header em{font-style:normal;font-size:.95em;color:#f9cd71}
 .cata-guia{bottom:3vh;left:50%;width:min(90vw,680px);transform:translateX(-50%);text-align:center;background:#163c31f2;border-radius:20px;padding:1em}
+.cata-guia:not([hidden]){box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.3em}
+.cata-guia>div{flex:1}
 .cata-guia strong,.cata-guia small,.cata-guia span{display:block}
 .cata-guia strong{font:700 1.47em Georgia;color:#ffe5ac}
 .cata-guia small{margin:.42em auto;font-size:.98em}

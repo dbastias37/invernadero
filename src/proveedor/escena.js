@@ -141,6 +141,7 @@ export function crearReparto(ctx){
    (paso+1)+'/4  ·  '+leyendas[paso]+(paso===0?' · Arriba para devolver':'')
   return {id:'despacho-'+numero+'-'+paso,prioridad:105,fijar:true,progreso:Math.max(avance,retorno),
    texto:items[0].nombre+'  ·  '+instruccion,soltar,
+   movimiento:listo?'soltar':devolucion?'izquierda':['abajo','izquierda','derecha','arriba'][paso],
    usar(){ctx.avisar(items.map(p=>p.nombre).join(' · '))},
    gesto({dx,dy}){
     if(listo||actual?.numero!==numero||actual.paso!==paso)return

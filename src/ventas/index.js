@@ -352,7 +352,7 @@ export function crearVentas(ctx){
   const e=leer(),s=e?.mercado
   if(!s||ctrl.turning)return null
   if(etiqueta)return {id:'nudo-'+etiqueta.id,prioridad:130,fijar:true,texto:'Clic y arrastre lateral · Anudar el cordel',
-   progreso:etiqueta.progreso,gesto:atar,usar:()=>avisar('Arrastra con el clic para hacer el nudo.')}
+   movimiento:'lateral',progreso:etiqueta.progreso,gesto:atar,usar:()=>avisar('Arrastra con el clic para hacer el nudo.')}
   const hoja=mural.foco()||libreta.foco()
   if(hoja)return hoja
   if(cesta.visible&&!ctx.util&&!ctrl.moving){
@@ -380,7 +380,7 @@ export function crearVentas(ctx){
     if(falta)return {id:'caja',prioridad:100,texto:falta,usar:()=>avisar(falta)}
     return {id:'cobro-'+(cosecha?.id||e.cliente.id),prioridad:120,fijar:true,
      texto:'Clic y arrastre hacia arriba · Sacar boleta de '+clp(cosecha?cosecha.monto:s.acuerdo.total-(s.acuerdo.anticipo||0)),
-     progreso:cobro?.progreso??0,gesto:g=>pagar(g,cosecha),usar:()=>avisar('Tira de la boleta hacia arriba con el clic.')}
+     movimiento:'arriba',progreso:cobro?.progreso??0,gesto:g=>pagar(g,cosecha),usar:()=>avisar('Tira de la boleta hacia arriba con el clic.')}
    }
   }
   if(ctx.util)return null

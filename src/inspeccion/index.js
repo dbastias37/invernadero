@@ -1,3 +1,4 @@
+import {raton} from '../menu/raton.js'
 import * as T from 'three'
 import {v} from '../estudio/malla.js'
 import {catalogo} from '../vivero/catalogo.js'
@@ -103,6 +104,10 @@ export function crearInspeccion(ctx){
    for(const b of botones)b.hidden=!muestra.vistas[b.dataset.ir]||p.edad<1.3&&['hoja','enves'].includes(b.dataset.ir)
    q('footer').textContent=matchMedia('(pointer:coarse)').matches?'Toca para enfocar  ·  Arrastra para girar  ·  Pellizca para ampliar':
     'Clic para enfocar  ·  Arrastra para girar  ·  Rueda para ampliar  ·  Clic derecho para salir'
+   if(ctx.prefs?.ayudas&&!ctx.tactil){
+    const mouse=k=>raton(ctx.prefs.quieto,k)
+    q('footer').innerHTML=mouse('clic')+'Enfocar　'+mouse('libre')+'Arrastrar para girar　'+mouse('rueda')+'Ampliar　'+mouse('derecho')+'Salir'
+   }
    el.hidden=false;el.focus({preventScroll:true})
    ir('planta',true)
    tiempo=ultimo=anterior=0

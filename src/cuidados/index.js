@@ -67,6 +67,7 @@ export function crearCuidados(ctx){
  }
  function interactuar(id,texto,direccion,orden,largo=46){
   return {id:marca+id,prioridad:88,texto:arrastre[direccion]+' · '+texto,fijar:true,progreso,soltar,
+   movimiento:direccion==='subir'?'arriba':direccion==='bajar'?'abajo':'lateral',
    gesto({dx,dy}){
     if(hecho)return
     const recorrido=direccion==='subir'?-dy:direccion==='bajar'?dy:Math.abs(dx)
@@ -179,7 +180,7 @@ export function crearCuidados(ctx){
   if(!activo||ctx.enModal||ctx.ctrl.moving)return
   const h=actual()
   if(ctx.util&&!h)return
-  if(h==='carro')return {texto:'WASD · Mover carro   Rueda · Girar   E / Q · Soltar',prioridad:150,usar:movimiento.soltar}
+  if(h==='carro')return {movimiento:'rueda',texto:'WASD · Mover carro   Rueda · Girar   E / Q · Soltar',prioridad:150,usar:movimiento.soltar}
   const a=puntero(),t=s().cuidados
   const k=ctx.huerto.zona(ctx.hit())
   if(propio()){

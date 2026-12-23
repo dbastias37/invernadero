@@ -102,7 +102,7 @@ export function crearAuxilio(ctx){
   if(ctx.util==='huerto-sobre'){
    const k=ctx.huerto.sobreEnMano,numero=ctx.juego.leer().vivero.sellos?.[k]?.at(-1)
    if(!numero)return {...base,texto:'Casa&Jardín · Solo recibimos sobres comprados y sin abrir.'}
-   return {...base,id:'retorno-'+numero,progreso:avance,fijar:true,soltar,
+   return {...base,id:'retorno-'+numero,progreso:avance,fijar:true,movimiento:'abajo',soltar,
     texto:'Casa&Jardín · Arrastra el sobre hacia abajo para devolverlo y recuperar el pago.',
     gesto({dy}){
      if(bloqueado||ctx.huerto.sobreEnMano!==k)return
@@ -117,7 +117,7 @@ export function crearAuxilio(ctx){
     }}
   }
   if(!disponible&&!pendiente)return {...base,texto:'Buzón de Cata · Ayuda de emergencia y devolución de sobres cerrados.'}
-  return {...base,progreso:avance,fijar:true,soltar,
+  return {...base,progreso:avance,fijar:true,movimiento:pendiente?'arriba':'derecha',soltar,
    texto:pendiente?'Cata · Clic y arrastra ↑ para retirar el lote sin costo':'Cata · Clic y arrastra la carta → para pedir insumos sin costo',
    gesto({dx=0,dy=0}){
     if(bloqueado)return

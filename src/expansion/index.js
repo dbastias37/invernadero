@@ -38,7 +38,7 @@ export function crearExpansion(ctx){
    if(t<0||t>2.2||Math.hypot(x-u.x*t,z-u.z*t)>.128||Math.abs(y-u.y*t)>.354)continue
    const h=ctx.hit()
    if(h?.door||h?.hit?.distance<t-.06)continue
-   return {id:'techo-'+i,prioridad:80,fijar:true,
+   return {id:'techo-'+i,prioridad:80,fijar:true,movimiento:'vertical',
     texto:'Tramo '+(i+1)+' · Sombra '+Math.round(d.sombras[i]*100)+' % · Tira hacia abajo para extender o sube para recoger',
     gesto:({dy})=>{
      if(!dy)return

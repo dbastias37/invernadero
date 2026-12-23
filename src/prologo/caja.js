@@ -1,3 +1,4 @@
+import {raton} from '../menu/raton.js'
 import {T,group,box,sign,pi} from '../art.js'
 import {mano20} from '../qx/manos.js'
 import {clips} from '../estudio/manos/motor.js'
@@ -44,6 +45,8 @@ export function paquete(ctx,terminar){
  pie.className='cata-guia';pie.hidden=true
  pie.innerHTML='<div><strong></strong><span></span><small>Arrastra con clic izquierdo o mantén la flecha indicada. Esc para volver.</small><div><i></i></div></div>'
  document.body.append(pie)
+ const muestra=document.createElement('b')
+ pie.prepend(muestra)
  const [titulo,frase]=pie.querySelectorAll('strong,span'),barra=pie.querySelector('i')
  let anims,ultimo='',abierta=false,progreso=0,arrastre=null,flecha='',activo=false
  const datos=()=>ctx.datos.prologo
@@ -79,6 +82,13 @@ export function paquete(ctx,terminar){
   letrero.visible=i===6
   letrero.position.y=.128+k*.18
   letrero.rotation.x=-1.33+k*.33
+  if(muestra.dataset.paso!==dir){
+   muestra.dataset.paso=dir
+   const modo={'↓':'abajo','↑':'arriba','←':'izquierda','→':'derecha'}[dir]
+   muestra.innerHTML=ctx.prefs.ayudas&&!ctx.tactil?raton(ctx.prefs.quieto,modo):''
+   pie.querySelector('small').innerHTML=matchMedia('(pointer:coarse)').matches?'Desliza en la dirección indicada.':
+    'Arrastra con el clic izquierdo o mantén <kbd>'+dir+'</kbd>　·　<kbd>Esc</kbd> Volver'
+  }
   titulo.textContent=dir+'   '+accion+'   ·   '+(i+1)+' / 7'
   frase.textContent=i===6?'La pala y la regadera van a la repisa del fondo. Los seis sobres quedan a media altura.':''
   barra.style.width=((i+k)*100/7)+'%'
@@ -89,7 +99,7 @@ export function paquete(ctx,terminar){
  }
  function abrir(){
   if(!activo)return false
-  abierta=true;pie.hidden=false;flecha='';arrastre=null;progreso=datos().avances||0
+  muestra.dataset.paso='';abierta=true;pie.hidden=false;flecha='';arrastre=null;progreso=datos().avances||0
   ultimo='';actualizar();encuadrar()
   return true
  }

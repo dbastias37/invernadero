@@ -112,7 +112,7 @@ export function libretaViaje(ctx,raiz){
   if(o.x>=0||d.z<=0)return
   const t=(z-.082-o.z)/d.z
   if(t<.02||t>3.1||Math.abs(o.x+d.x*t-x)>.477||Math.abs(o.y+d.y*t-y)>.655)return
-  return {id:'parte-viaje',prioridad:104,fijar:true,progreso:Math.abs(mov),
+  return {id:'parte-viaje',prioridad:104,fijar:true,movimiento:'lateral',progreso:Math.abs(mov),
    texto:'Arrastra la hoja de lado · '+(pagina?'Ver el parte del local':'Antes de salir hacia '+ctx.destino(clave).nombre),
    usar:()=>ctx.avisar(lectura),
    gesto({dx}){

@@ -174,19 +174,25 @@ export function crearObras(ctx){
  }
  // Una sola lectura de las superficies para el letrero y la lista diaria.
  // Un piso barrido aún necesita que el montón llegue al recogedor.
- function trabajos(){
+ function trabajos(guiar=false){
   if(!d)return []
-  const parte=(texto,hecho)=>({texto,hecho})
+  const punto=({x,y,z},nombre,alto=y)=>({x,y:alto,z,nombre})
+  // La placa de la puerta gira con la hoja. Usar su cara actual, no las
+  // coordenadas locales de la bisagra ni una posición fija en el muro.
+  const vidrio=p=>punto(p.puerta?p.placa.localToWorld(new T.Vector3(0,0,.11)):p,p.nombre||'Vidrio '+(p.indice+1)+' · '+p.lado)
+  const parte=(texto,hecho,donde)=>guiar&&!hecho&&donde?{texto,hecho,destino:donde()}:{texto,hecho}
+  const basura=(i,nombre)=>esBolsa(ctx.util)?punto(cubo.position,'Basurero',.63):punto(bolsas[i].position,nombre)
   return [
    [parte('correr la isla central para barrer debajo',!faltaMover())],
-   suelos.map(p=>parte('barrer '+p.nombre,listo(p.id))),
-   [parte('sacar la bolsa de hojas junto a la entrada',listo('bolsa0'))],
-   [parte('recoger la greda rota junto a la pared sin estantes',listo('recoger')),
-    parte('sacar la bolsa de greda',listo('bolsa3'))],
-   [...tablones.map((_,i)=>parte('reparar vidrio '+(i+1),listo('vidrio'+i))),
-    ...escaparates.map(v=>parte('ajustar '+v.texto.toLowerCase(),listo(v.id)))],
-   vidrios.map(p=>parte('limpiar '+(p.nombre||'vidrio '+(p.indice+1)+' · '+p.lado),p.m.lista())),
-   paredes.map((p,i)=>parte('pintar '+(p.nombre||'pared '+(i?'del taller':'de las repisas')),p.m.lista()||!!d.capas[p.id]?.previa))
+   suelos.map((p,i)=>parte('barrer '+p.nombre,listo(p.id),()=>punto(montones[i].position,p.m.lista()?'Montón de hojas':'Hojas '+p.nombre))),
+   [parte('sacar la bolsa de hojas junto a la entrada',listo('bolsa0'),()=>basura(0,'Bolsa de hojas'))],
+   [parte('recoger la greda rota junto a la pared sin estantes',listo('recoger'),()=>punto(pedazos.position,'Greda rota')),
+    parte('sacar la bolsa de greda',listo('bolsa3'),()=>basura(1,'Bolsa de greda'))],
+   [...tablones.map((t,i)=>parte('reparar vidrio '+(i+1),listo('vidrio'+i),()=>punto(t.position,'Tablones · Vidrio '+(i+1),1))),
+    ...escaparates.map(v=>parte('ajustar '+v.texto.toLowerCase(),listo(v.id),()=>v.id))],
+   vidrios.map(p=>parte('limpiar '+(p.nombre||'vidrio '+(p.indice+1)+' · '+p.lado),p.m.lista(),()=>vidrio(p))),
+   paredes.map((p,i)=>parte('pintar '+(p.nombre||'pared '+(i?'del taller':'de las repisas')),p.m.lista()||!!d.capas[p.id]?.previa,
+    ()=>punto(p,p.nombre||(i?'Pared del taller':'Pared de las repisas'))))
   ]
  }
  function faltas(){
@@ -334,7 +340,7 @@ export function crearObras(ctx){
  }
  function arrastrar(id,texto,fin,{longitud=111,fx='hoja',herramienta,prioridad=74}={}){
   if(herramienta!==undefined&&herramienta!==ctx.util)return {id,texto:'Busca en el taller · '+etiquetas[herramienta]+' · '+texto,prioridad:24}
-  return {id,texto,prioridad,fijar:true,progreso:valor(id),gesto:g=>{
+  return {id,texto,prioridad,fijar:true,movimiento:esBolsa(ctx.util)?'abajo':'lateral',progreso:valor(id),gesto:g=>{
    if(listo(id))return
    const delta=Math.hypot(g.dx,g.dy)
    if(delta<.1)return
@@ -393,7 +399,7 @@ export function crearObras(ctx){
    return a
   }
   const texto=(pared?(p.pilar?p.nombre+' · ':'')+coloresPared(valorColor)+' · Pasa el rodillo':papel?'Barre '+nombre:'Pasa la plumilla · '+nombre)+' · '+porcentaje+' %'
-  return {id,prioridad:76,texto,progreso:porcentaje/100,gesto:g=>{
+  return {id,prioridad:76,texto,movimiento:pared?'vertical':'lateral',progreso:porcentaje/100,gesto:g=>{
    if(g.inicio||ultimo?.id!==id){ultimo={id,...xy};return}
    if(pared&&!d.capas[id]){d.capas[id]={color:valorColor};p.estilo(...valorColor)}
    const revision=p.m.revision
@@ -439,7 +445,7 @@ export function crearObras(ctx){
   const m=previas[tipo]
   if(!libre)return ayuda('Deja libre el acceso y separa el caballete de los muebles.')
   m.visible=true;m.position.set(x,0,z);m.rotation.y=giro
-  return {id:'caballete-'+tipo,prioridad:81,fijar:true,texto:'Arrastra hacia abajo para desplegar el caballete',progreso:arrastre,gesto:g=>{
+  return {id:'caballete-'+tipo,prioridad:81,fijar:true,movimiento:'abajo',texto:'Arrastra hacia abajo para desplegar el caballete',progreso:arrastre,gesto:g=>{
    if(g.inicio)arrastre=0
    arrastre=limite(arrastre+g.dy/63,0,1)
    if(arrastre<1||restantes(tipo)<=0)return

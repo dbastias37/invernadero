@@ -32,7 +32,7 @@ export function crearSelector(ctx){
  const dibujo=crearDibujo(panel,trazos=>{
   estilos.aplicar('vidrio',libre,trazos)
   aceptar.disabled=!trazos.length
- })
+ },ctx.prefs)
  const grupos=[0,10,18,26,34,42,libre]
  let nivel=1,restaurar
  grupos.forEach((i,j)=>{

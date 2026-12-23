@@ -1,4 +1,5 @@
 import {incluyeAerea} from '../demo/catalogo.js'
+import {raton} from '../menu/raton.js'
 import {plantipedia} from '../plantipedia/app.js'
 import {crearLumina} from '../fotones/lumina.js'
 import {tiendaMascotas} from '../amiga/mostrador.js'
@@ -22,6 +23,9 @@ const cierres=['Para todo lo demás, también.','Si es por las plantas, ahora at
 export const nota=['Guardé el sobre más chico dentro del más grande.','Me pareció un sistema excelente hasta que tuve que escribirte esto.']
 export function tienda(ctx,pc,acciones){
  const escritorio=escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar:dibujar,guardarWeb,restaurarWeb})
+ const guia=document.createElement('aside')
+ guia.className='pistaPC';guia.hidden=true
+ document.body.append(guia)
  const b=escritorio.pagina.getContext('2d')
  let seccion='Insumos',carro=[],zonas=[],encima='',variedades={},desde=0,busqueda='',buscando=false,lista=[],mensaje='',correo=false
  const p=()=>ctx.datos.prologo,c=()=>ctx.datos.compras
@@ -131,7 +135,7 @@ export function tienda(ctx,pc,acciones){
   ctx.guardar();escritorio.abrir('')
  }
  function ocultar(){
-  wiki.salir();escritorio.ocultar()
+  guia.hidden=true;wiki.salir();escritorio.ocultar()
   visible=buscando=sucia=comparando=false;arrastre=ancla=null
   estudio.quitar()
  }
@@ -598,8 +602,35 @@ export function tienda(ctx,pc,acciones){
     texto('La primera venta',745,656,20,tinta,'italic serif',214,'center')
    }
   }
+ // En el notebook los atajos pertenecen a la aplicación abierta, no a
+ // los controles reasignables de la cámara de primera persona.
+ function sugerencia(){
+  if(ctx.tactil||!ctx.prefs?.ayudas||buscando||escritorio.confirmando)return ''
+  if(correo)return '<kbd>R</kbd> Cambiar el cierre　·　<kbd>Enter</kbd> Guardar y cerrar'
+  if(encima==='modelo'&&productosActivos()&&escritorio.app==='Insumos'&&!foto&&!comparando)
+   return raton(ctx.prefs.quieto,'libre')+'Arrastra para girar　·　Rueda para acercar'
+  if(p().llamada===1||p().llamada===2)return '<kbd>1</kbd> o <kbd>2</kbd>　Responde a Cata'
+  if(listo(c())||ctx.juego.leer().vivero.regalo)return ''
+  const app=escritorio.app
+  if(app==='Entrar')return '<kbd>Enter</kbd> Iniciar sesión'
+  if(!app)return '<kbd>Enter</kbd> Abrir Tienda'
+  if(app!=='Insumos'&&app!=='Cesta')return ''
+  if(seccion==='Cesta'&&carro.length)return '<kbd>Enter</kbd> Confirmar pedido　·　<kbd>Esc</kbd> Revisar la tienda'
+  if(!productosActivos()&&seccion!=='Cesta')return ''
+  if(enViaje(productos[0])&&enViaje(productos[1])&&(enViaje(productos[2])||enViaje(discos)))return '<kbd>Esc</kbd> Salir a buscar el pedido'
+  return 'Primer kit　 <kbd>A</kbd> Con sustrato　 <kbd>D</kbd> Con discos de turba'
+ }
+ function guiar(){
+  const texto=sugerencia()
+  if(guia.dataset.texto!==texto){
+   guia.dataset.texto=texto
+   guia.innerHTML=texto&&!texto.startsWith('<svg')?raton(ctx.prefs.quieto,'clic')+'<span>'+texto+'</span>':texto
+  }
+  guia.hidden=!texto
+ }
  function dibujar(){
   if(!visible)return
+  guiar()
   zonas=[];sucia=false
   if(wikiActiva()){wiki.dibujar();escritorio.pintar(seccion);return}
   wiki.salir()
@@ -666,8 +697,10 @@ export function tienda(ctx,pc,acciones){
    z?.fn()
   }
  }
+ let ultimoPaso
  function paso(dt){
   if(!visible||correo)return
+  if(p().llamada!==ultimoPaso){ultimoPaso=p().llamada;guiar()}
   if(arrastre&&(arrastre.dx||arrastre.dy)){
    estudio.girar(-arrastre.dx*.012,arrastre.dy*.012)
    arrastre.dx=arrastre.dy=0;sucia=true

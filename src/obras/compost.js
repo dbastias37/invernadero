@@ -78,7 +78,7 @@ export function crearCompost(ctx,padre){
   if(n===0&&!hojas&&!s.restosOrganicos)return aviso('Compostera vacía · Reúne hojas del salón o restos al cosechar.')
   const queda=Math.ceil(c.lista-e.tiempo)
   if(n===2&&queda>0)return aviso('Compost en reposo · '+Math.floor(queda/60)+' min '+String(queda%60).padStart(2,'0')+' s')
-  return {id:'compost-'+n,prioridad:100,fijar:true,progreso:avance,
+  return {id:'compost-'+n,prioridad:100,fijar:true,movimiento:n===1?'lateral':'abajo',progreso:avance,
    texto:['Arrastra abajo para vaciar '+(hojas?'la bolsa de hojas':'restos de la cosecha · '+s.restosOrganicos+' disponibles'),'Gira la manivela con una pasada lateral','Tira hacia abajo para recoger 3 L de compost'][n],
    gesto({dx,dy}){
     if(termino)return

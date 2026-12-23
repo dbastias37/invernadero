@@ -14,6 +14,8 @@ Necesitas Windows 10 u 11 de 64 bits y Edge o Chrome con WebGL 2. Puedes descarg
 
 ![La florería Jardín de Cata el día de la apertura](capturas/web/floreria.webp)
 
+**Ayudas en PC** · La flecha indica por qué puerta pasar y dónde está el siguiente objetivo. Al apuntar a una tarea, el mouse destaca el botón y muestra el gesto. Mantén el clic para llenar o regar, arrastra de lado para alisar y hacia arriba para levantar el cepellón o sacar una boleta. Mantén **H** para consultar la guía y el plano. En **Configuración → Imagen e interfaz** puedes reducir el movimiento u ocultar las ayudas.
+
 **Vitrinas** · Desde la vereda, mira un vidrio lateral con las manos libres y pulsa **E**. Usa las flechas para probar diseños en ambas vitrinas. Empiezas con diez y desbloqueas ocho por nivel hasta llegar a cincuenta. En **Dibujar**, cada trazo se refleja en las cuatro esquinas. Pulsa **E** para guardar o **Esc** para cancelar.
 
 ## Portada y demo online

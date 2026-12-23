@@ -73,7 +73,7 @@ export function crearCosechas(ctx){
  }
  function mover(id,eje,texto,pedido,d,pto,animacion='cosechar'){
   const prioridad=pedido==='recoger'?90:pedido==='collar'||pedido==='desmontar'?89:76
-  return {id,prioridad,fijar:true,texto:texto+' · Clic y arrastra '+ejes[eje],
+  return {id,prioridad,movimiento:eje,fijar:true,texto:texto+' · Clic y arrastra '+ejes[eje],
    progreso:arrastre?.id===id?arrastre.n:0,
    soltar,
    gesto({inicio,dx=0,dy=0}){

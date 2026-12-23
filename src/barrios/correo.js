@@ -77,6 +77,7 @@ export function crearCorreo(ctx,raiz){
    'Arrastra la carta · ← Invitar a elegir   → Aceptar dos   ↓ Mañana':
    'Tu antigua oficina · Desliza el sobre hacia arriba para leer'
   return {id:'correo-oficina',prioridad:109,fijar:true,texto,progreso,
+   movimiento:ocupado?null:abierto?'libre':'arriba',
    usar:()=>ctx.avisar(abierto?mensaje.join(' '):texto),
    gesto(g){
     if(hecho||ocupado)return

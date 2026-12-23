@@ -115,9 +115,11 @@ try{
   const acuerdo=j.leer().mercado.acuerdo
   if(!acuerdo)throw Error('Negociación · '+contenido())
   const pista=mundo.pista()
+  lab.hud.paso(j.leer(),lab.clock,false,pista)
+  const icono=document.querySelector('#tablero .meta svg')?.dataset.gesto
   gesto(0,-75)
   const e=j.leer()
-  return {precio,tag,pagina,retiros,inspeccion,inicio,pregunta,trato,total:acuerdo.total,pista,ventas:e.ventas,
+  return {precio,tag,pagina,retiros,inspeccion,inicio,pregunta,trato,total:acuerdo.total,pista,icono,ventas:e.ventas,
    diferencia:e.saldo-saldo,vacia:!e.vivero.plantas[lugar],xp:e.mercado.xp,entrega:e.mercado.entrega}
  },agenda)
  console.log(prueba)
@@ -133,6 +135,7 @@ try{
  assert.doesNotMatch(prueba.inicio+prueba.pregunta+prueba.trato,/undefined|null|NaN/)
  assert.notEqual(prueba.inicio,prueba.pregunta)
  assert.notEqual(prueba.pregunta,prueba.trato)
+ assert.equal(prueba.icono,'arriba')
  assert.equal(prueba.ventas,1)
  assert.equal(prueba.diferencia,prueba.total)
  assert.ok(prueba.vacia&&prueba.xp>0)

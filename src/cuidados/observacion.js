@@ -61,7 +61,7 @@ export function observacion(ctx,puesto){
   const texto=subir?mesa?'Levanta la planta para devolverla a su lugar':'Lleva el cepellón a la mesa de aislamiento':
    mesa?'Asienta el cepellón y retira el aro':'Deja el cepellón sobre la bandeja central'
   return {id:'traslado-aislado-'+p.id+'-'+subir,texto:(subir?'Arrastra ↑ · ':'Arrastra ↓ · ')+texto,
-   fijar:true,prioridad:89,progreso:t,soltar(){fin=false;t=0},
+   fijar:true,prioridad:89,movimiento:subir?'arriba':'abajo',progreso:t,soltar(){fin=false;t=0},
    gesto({dy}){
     if(fin)return
     t=Math.min(1,Math.max(0,t+(subir?-dy:dy)/69))

@@ -209,7 +209,11 @@ export function crearHuerto(ctx){
    efecto.toque(accion,fin)
    confirmar()
   }
-  return {id,texto:rotulo,prioridad,progreso,gesto:usarGesto,soltar,fijar:arrastre>0,
+  // El flujo depende del tiempo. En los gestos de distancia sugerimos una
+  // pasada natural para cada herramienta, sin exigir un eje adicional.
+  const movimiento=gesto?.id===id&&gesto.terminado?'soltar':!arrastre?'mantener':
+   eje==='golpe'?'abajo':accion==='extraer'||accion==='extraerRoseta'?'arriba':'lateral'
+  return {id,texto:rotulo,prioridad,progreso,movimiento,gesto:usarGesto,soltar,fijar:arrastre>0,
    tocar:gestosDeUnToque.has(accion)?tocar:null}
  }
  function zona(h,rayo){
@@ -307,7 +311,7 @@ export function crearHuerto(ctx){
   const caudal=(capacidad(k)>=6000?830:alveolo(k)?51:233)*potencia
   if(!p&&mezcla.has(k))pto.y=mezcla.get(k).raiz.getWorldPosition(v()).y+.003
   if(mano==='spray'&&p&&ctx.hit().hit)pto.copy(ctx.hit().hit.point)
-  return herramienta('verterAgua',k,'Mantén clic · Regar · '+Math.round(humedad)+' % · Quedan '+litros(agua),1,pto,
+  return herramienta('verterAgua',k,'Mantén clic · '+(mano==='spray'?'Pulverizar':'Regar')+' · '+Math.round(humedad)+' % · Quedan '+litros(agua),1,pto,
    ml=>ejecutar({tipo:'verterAgua',lugar:k,id:p?.id,ml,herramienta:mano},false),
    {flujo:caudal*(mano==='spray'?.66:1),potencia,ancho,nivel:humedad/limite})
  }
@@ -352,7 +356,7 @@ export function crearHuerto(ctx){
    },{arrastre:20,prioridad:73})
   }
   if(p.edad<(alveolo(k)?3:sector(k)?4:2))return texto(nota(p),66)
-  return herramienta('extraer',k,'Clic + arrastre · Rodear y levantar el cepellón',.53,pto,()=>{
+  return herramienta('extraer',k,'Arrastra hacia arriba · Haz palanca con la pala y levanta el cepellón',.53,pto,()=>{
    if(!vista(k)||s().plantas[k]?.id!==p.id)return
    pan=semillaEnMano(ctrl.moving,p,vista(k))
    vista(k).visible=false
@@ -418,7 +422,7 @@ export function crearHuerto(ctx){
   if(!k){
    if(ctx.util===claveSobre&&sobres.elegido)return texto('Sobre · '+porClave.get(sobres.elegido.split('-')[0]).nombre+' · Q para guardar',26)
    if(mano==='pala'&&pan)return texto('Busca sustrato ya nivelado · Q devuelve el cepellón',26)
-   if(herramientaAgua(mano))return texto('Agua · '+litros(m.agua[mano])+' · Recarga en el lavadero',26)
+   if(herramientaAgua(mano))return texto((mano==='spray'?'Pulverizador':mano==='balde'?'Balde':'Regadera')+' · '+litros(m.agua[mano])+(m.agua[mano]?' · Apunta al sustrato o a la planta':' · Busca el lavadero para recargar'),26)
    return null
   }
   const x=espacios.get(k),pto=punto(k),p=s().plantas[k],t=m.suelos[k]
@@ -441,7 +445,7 @@ export function crearHuerto(ctx){
    if(cuenco(k)&&roseta(p)&&p.edad>=2&&!p.precio)return texto(nota(p)+' · Añade otra roseta con la pala',49)
    return texto(nota(p)+(libre(k)&&p.edad>=5?' · T para etiquetar':''),42)
   }
-  if(t?.disco&&!t.llano)return texto('Disco de turba · Usa el aspersor para hincharlo · '+t.ml+' %',66)
+  if(t?.disco&&!t.llano)return texto('Disco de turba · Usa el pulverizador para hincharlo · '+t.ml+' %',66)
   if(ctx.util===claveSobre)return plantar(k,pto)
   if(mano==='saco'&&!lleno(m,k)){
    const stock=suelto()+m.mezcla

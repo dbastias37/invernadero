@@ -244,7 +244,7 @@ export function crearFotones(ctx){
   if(instaladas.some(l=>l.celdas.some(i=>celdas.includes(i))))return {...plano,texto:'Ya hay luz · Q y apunta a la polea para desmontar'}
   if(!disponibles(t))return {...plano,texto:'Sin existencias · Pide otra lámpara en Casa&Jardín.'}
   return {...plano,fijar:true,texto:'Arrastra ↓ para anclar · '+nombres[t]+(pinza?' · Una maceta':celdas.length===1?' · Media pareja':''),
-   progreso:arrastre/88,soltar,gesto:({dy})=>{
+   movimiento:'abajo',progreso:arrastre/88,soltar,gesto:({dy})=>{
     if(hecho)return
     arrastre=limite(arrastre+dy,0,88)
     if(arrastre<88)return
@@ -277,14 +277,14 @@ export function crearFotones(ctx){
  function control({mando,id,l}){
   const ficha={id:uso+id+mando,prioridad:89,fijar:true,soltar,abrirLuz:true,usar:()=>ventana.abrir(id,l,activas.get(id))}
   if(mando==='polea')return {...ficha,texto:'Rueda · Altura '+Math.round(l.altura*100)+' cm · Arrastra ↑ para desmontar',
-   progreso:arrastre/96,gesto:({dy})=>{
+   movimiento:'arriba',progreso:arrastre/96,gesto:({dy})=>{
     if(hecho)return
     arrastre=limite(arrastre-dy,0,96)
     if(arrastre<96)return
     hecho=true;desmontar(id)
    }}
   const q=programa(l,s().plantas),tramo=hora(q.inicio)+'–'+hora(q.fin)
-  if(mando==='reloj')return {...ficha,texto:'E · Reloj · Rueda inicio '+tramo+' · Arrastra ↔ duración '+horas(q)+' h',
+  if(mando==='reloj')return {...ficha,movimiento:'lateral',texto:'E · Reloj · Rueda inicio '+tramo+' · Arrastra ↔ duración '+horas(q)+' h',
    gesto:({dx})=>{
     arrastre+=dx
     const n=Math.trunc(arrastre/19)

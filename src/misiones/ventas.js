@@ -8,7 +8,7 @@ import {precioValido} from '../precios/mercado.js'
 import {porClave} from '../vivero/catalogo.js'
 import {sector,alveolo} from '../huerto/medio.js'
 import {etiqueta,mala} from '../feria/producto.js'
-import {grupo,paso} from './lista.js'
+import {hacia,grupo,paso} from './lista.js'
 
 const tipo=q=>q.tipoCita==='pedido'?'Pedido':q.retiro||q.tipoCita?'Retiro':'Venta'
 const nombre=q=>vecino(q.npc).nombre
@@ -77,15 +77,16 @@ function atender(e,c,f){
  const producto=q.n+' × '+(q.id?requisitos(q):f.especie||requisitos(q))
  const lista=f.listas===q.n
  const llevar=a?.lote.filter(x=>c.enCaja.includes(x.id)).length||0
+ const siguiente=a?.lote.find(x=>!c.enCaja.includes(x.id))
  const cobrar=a?clp(Math.max(0,a.total-(a.anticipo||0))):''
  const ayuda=!q.id?'Busca '+requisitos(q).toLowerCase()+'. ':''
  const guia=c.trato?'Pulsa 1 para aceptar el trato o 2 para cambiar la oferta.':c.cerca?
   'Pulsa 2 para ofrecer el lote.':'Acércate al cliente en el salón.'
  const pasos=[
   paso(producto,lista||c.trato,ayuda+f.ayuda+(!lista&&!c.trato?' Puedes agendar con 2.':'')),
-  paso('Acuerda la venta',a,guia),
-  paso('Lleva al mostrador'+(a?' · '+llevar+'/'+q.n:''),a&&llevar===q.n,'Lleva las macetas acordadas a la caja.'),
-  paso('Cobra'+(a?' '+cobrar:''),false,'En la caja, arrastra la boleta hacia arriba.')
+  hacia(!c.cerca&&c.cliente&&{x:c.cliente.x,z:c.cliente.z,y:1.38,nombre:e.cliente.nombre},paso('Acuerda la venta',a,guia)),
+  hacia(siguiente&&c.util===siguiente.lugar?'mostrador':siguiente?.lugar,paso('Lleva al mostrador'+(a?' · '+llevar+'/'+q.n:''),a&&llevar===q.n,'Lleva las macetas acordadas a la caja.')),
+  hacia('caja',paso('Cobra'+(a?' '+cobrar:''),false,'En la caja, arrastra la boleta hacia arriba.'))
  ]
  return grupo('cliente',tipo(q)+' de '+e.cliente.nombre,pasos)
 }
@@ -94,8 +95,8 @@ function feria(e,c){
  const listas=b?.unidades?.length===q.n&&b.unidades.every(x=>x.clave===q.clave&&!mala(x))
  return grupo('cliente','Feria · '+q.nombre,[
   paso('Embolsa '+q.n+' × '+etiqueta(q.clave),listas,c.feria||'Usa el puesto de la vereda.'),
-  paso('Pesa la bolsa',listas&&b.peso,'Usa la balanza del mostrador.'),
-  paso('Cobra en caja',false,'Retira la bolsa y tira de la boleta hacia arriba.')
+  hacia('mostrador',paso('Pesa la bolsa',listas&&b.peso,'Usa la balanza del mostrador.')),
+  hacia('caja',paso('Cobra en caja',false,'Retira la bolsa y tira de la boleta hacia arriba.'))
  ])
 }
 
@@ -159,8 +160,8 @@ export function comercio(e,c){
  if(fin){
   grupos.push(grupo('cierre','Fin de la jornada',[
    paso('Visitas atendidas · '+s.cupo+'/'+s.cupo,true),
-   paso('Cierra la tienda',!e.abierta,'Desliza el letrero de lado.'),
-   paso('Termina el día',false,'Notebook → Inicio → Cerrar sesión → Apagar y terminar el día.')
+   hacia('letrero',paso('Cierra la tienda',!e.abierta,'Desliza el letrero de lado.')),
+   hacia('pc',paso('Termina el día',false,'Notebook → Inicio → Cerrar sesión → Apagar y terminar el día.'))
   ]))
  }else if(masPublico||e.abierta&&s.soloRetiros&&s.fin){
   grupos.push(grupo('publico','Abre al público',[

@@ -106,7 +106,7 @@ export function planoMeson(ctx,mesa,alInstalar){
   }
   if(ctx.ray.ray.direction.y>.12){
    mostrar?.(null)
-   return {id:'buscar-piso',texto:'Baja la mirada para colocar el mesón'}
+   return {id:'buscar-piso',movimiento:globalThis.document?.pointerLockElement?'mirar':'abajo',texto:'Baja la mirada para colocar el mesón'}
   }
   const {error}=proyectar()
   return {id:'instalar-meson',usar:instalar,

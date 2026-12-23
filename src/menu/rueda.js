@@ -110,7 +110,7 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
     (n>1?'<span class="horizontal">'+deslizar+' Objetos</span>':'')+'<span>Mantén y baja para cerrar</span>'
   }else el('pista').innerHTML=enAmiga()
    ?'<span><b>Clic izquierdo</b> Elegir</span><span><b>K</b> Volver</span>'
-   :raton(prefs.quieto)+'<span>'+gesto+'</span><span><b>Clic izquierdo</b> Equipar</span>'
+   :raton(prefs.quieto,ayuda&&arrastreHecho&&!giroHecho?'rueda':'vertical')+'<span>'+gesto+'</span><span><b>Clic izquierdo</b> Equipar</span>'
   if(obj[4])el('pista').textContent=obj[4]
   const fila=el('piezas');fila.replaceChildren()
   for(let j=-Math.min(2,Math.floor((n-1)/2));j<=Math.min(2,Math.floor(n/2));j++){

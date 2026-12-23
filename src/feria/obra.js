@@ -63,7 +63,7 @@ export function obra(ctx,accion){
    const texto=p.paso<0?'Q · Libera las manos y elige el sitio con E':'Usa el martillo del escritorio o de la rueda.'
    return {...base,texto,usar(){ctx.avisar(texto)}}
   }
-  return {...base,texto:(p.paso+1)+'/4 · '+etapas[p.paso]+' · Arrastra el martillo hacia abajo',progreso,fijar:true,
+  return {...base,texto:(p.paso+1)+'/4 · '+etapas[p.paso]+' · Arrastra el martillo hacia abajo',progreso,fijar:true,movimiento:terminado?'soltar':'abajo',
    usar(){ctx.avisar('Mantén el clic y baja el martillo.')},
    gesto({dy=0}){
     if(terminado)return

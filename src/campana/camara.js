@@ -74,7 +74,7 @@ export function crearCamara(ctx,libreta){
  }
  function foco(){
   if(!activo())return
-  return {id:'foto',prioridad:500,fijar:true,texto:nombre+' · Clic o Enter para fotografiar · F salir',
+  return {id:'foto',prioridad:500,fijar:true,movimiento:'clic',texto:nombre+' · Clic o Enter para fotografiar · F salir',
    progreso:recorrido,gesto:({dy})=>{
     if(usado||pendiente)return
     recorrido=limite(recorrido+dy/74,0,1)
