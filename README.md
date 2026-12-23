@@ -24,6 +24,14 @@ En **Configuración → Imagen e interfaz → Transparencia de brazos** puedes a
 
 **Mantén H** para leer la guía y ver el plano con tu ubicación. El mesón, el lavadero y las herramientas cambian de posición al moverlos. Las indicaciones de la mira dependen de lo que lleves en la mano y del objeto al que apuntes.
 
+## Misiones diarias
+
+Sigue la gema dorada bajo el reloj. El rombo del paso actual tiene un doble contorno. Al completarlo se rellena y el texto queda en negrita. Pulsa **Tab** o toca **Ver todas** para consultar la lista completa con el tiempo en pausa. Vuelve al juego con **Tab**, **Esc** o la cruz de la esquina.
+
+La primera jornada te guía desde el correo de Cata hasta la vitrina. Puedes adelantar la restauración mientras crece el almácigo. La lista indica las partes pendientes del salón y qué hace falta para abrir.
+
+Los pedidos y retiros muestran el nombre, la especie o las características, la cantidad y las macetas que faltan. Las ventas se anotan al cobrar la boleta. **Lo más buscado** sugiere qué cultivar para la vitrina y es opcional. Los eventos de la pizarra aparecen el día que corresponden.
+
 ## Agenda del ventanal
 
 Desde el salón, mira el ventanal que separa la tienda del invernadero. En el local inicial, busca la pizarra blanca a la izquierda de la puerta. Pulsa **E** o haz clic para abrirla. El día 1 corresponde al viernes 1 de enero de 2027. **Hoy** te devuelve a la casilla marcada con «Tú estás aquí». Puedes usar las flechas del teclado para recorrer los días y **Esc** para volver al salón.
@@ -182,7 +190,7 @@ Puedes responder en cuanto el vecino entre y se acerque. **1** pregunta por sus 
 
 Tras el acuerdo, lleva las macetas al mostrador y espera a que llegue la persona. Mira la registradora y arrastra la boleta hacia arriba. El cobro y la salida de los ejemplares quedan registrados juntos. Cata vuelve a escribir después de la primera venta. Usa **M** para responderle y para fotografiar el espacio que quedó libre cuando te lo pida.
 
-Atiende a una persona a la vez. El barrio tiene seis niveles, de tres a ocho visitas por jornada más los retiros. Los pedidos llegan a seis unidades. Las 303 especies se habilitan por experiencia. Para cerrar, vuelve a girar el letrero. Con la tienda cerrada, arrástralo hacia abajo para iniciar otra jornada.
+Atiende a una persona a la vez. El barrio tiene seis niveles, de tres a ocho visitas por jornada más los retiros. Los pedidos llegan a seis unidades. Las 303 especies se habilitan por experiencia. Para cerrar, vuelve a girar el letrero. Con la tienda cerrada y sin clientes, elige **Inicio → Cerrar sesión → Apagar y terminar el día** en el notebook.
 
 Si reservas una especie concreta, se aparta un anticipo del 25 % sobre la referencia limitada al presupuesto del cliente. El importe queda pendiente hasta entregar. Puedes reprogramar y conservarlo o cancelar y devolverlo. Con una cita vigente arrastra el letrero **hacia arriba** para atender solo retiros. La libreta del mostrador indica los abonos. El margen de cada jornada usa costos de referencia por especie. Las compras se descuentan una vez.
 
@@ -204,7 +212,7 @@ Al abrir el regalo de Cata aparecen dos libros sobre el escritorio. Míralos y p
 - **Sombras de las plantas**. Las hojas y las flores oscurecen el sustrato y el follaje inferior. Al mover el foco, cambiar la altura o apagar una fila, la sombra se ajusta gradualmente. El contacto bajo la planta sigue visible con las luces apagadas.
 - **Ajustes rápidos**. La rueda sobre el cuerpo cambia la potencia, sobre la polea ajusta la altura y sobre el reloj mueve el inicio. Arrastra el reloj de lado para ajustar la duración o la polea hacia arriba para desmontar. Los dos interruptores de cada sala solo controlan las filas del techo. Reducir el movimiento desactiva las partículas sobre las hojas.
 - **Más espacio de cultivo**. Elige un plano en Herramientas. Marca dos esquinas del piso con **E** para guardar un bancal de 2 × 2 a 4 × 8 celdas. La ficha azul indica sus medidas, capacidad, sacos y precio. Para ampliar un bancal existente, vacíalo y rodea su superficie con el nuevo trazado. El presupuesto descuenta las piezas que puedes reutilizar.
-- **Mover e instalar**. Mira el plano con las manos libres y pulsa **E** para moverlo, **R** para girar, **E** para guardar o **Q** para cancelar el cambio. **H** muestra los planos en azul. Antes de pagar, **T** sobre un plano lo retira. Encarga el bancal en **Notebook → Obras** y recoge la caja en el muelle. Puedes cambiar la ubicación incluso durante el envío. El kit conserva sus medidas y, si corresponde, el bancal que amplía. Arrastra de lado sobre el plano para colocar las tablas y usa el martillo.
+- **Mover e instalar**. Mira el plano con las manos libres y pulsa **E** para moverlo, **R** para girar, **E** para guardar o **Q** para cancelar el cambio. **H** muestra los planos en azul. Antes de pagar, **T** sobre un plano lo retira. Encarga el bancal en **Notebook → Obras** y abre la caja en la vereda. Puedes cambiar la ubicación incluso durante el envío. El kit conserva sus medidas y, si corresponde, el bancal que amplía. Arrastra de lado sobre el plano para colocar las tablas y usa el martillo.
 - **Cosecha**. Para producir tomates usa una cama profunda o la línea Patio. Gira y tira de cada fruto. Para cosechar **papas** en el cajón, encaja el collar hacia abajo y cubre la base con 24 L de mezcla. El primer collar viene con el kit. Cuando maduren los tubérculos, arrastra la pala primero de lado y luego hacia abajo. **Suelta la pala con Q**. Apunta a una papa descubierta y arrástrala hacia arriba con la mano. Repite con las otras dos. Las hojas y espigas se cortan. Los hijuelos y esquejes vuelven a la repisa de propagación.
 - **Pedido de Rosa**. Tras vender una planta viva, pide el módulo lavable y la balanza en Cosecha. Abre el envío y monta ambas piezas en el extremo del mostrador. Toma el canasto del mesón negro, lava los alimentos, pésalos y cierra el lote. En la caja contesta a Rosa con **1**, **2** o **3** para aceptar, negociar o rechazar. Retira la boleta para cobrar.
 

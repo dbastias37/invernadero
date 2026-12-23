@@ -46,6 +46,7 @@ export function clientesLocal(e){
  if(s.jornada!==a.dia&&s.jornada!=null){
   reprogramar(s)
   s.foco=tendencias(s)
+  delete s.cobrosHoy
   s.jornada=null
   s.actual=null
   s.retiros=[]
@@ -227,6 +228,10 @@ export function atenderLocal(ctx,d){
   s.fin.total=r.total
   delete s.precios[f.id]
   liquidar(ctx,s,lote,r.total,d.cliente)
+  // Historial breve del turno. Una reserva, una despedida y una oferta
+  // todavía sin boleta no cuentan como entregas en la lista diaria.
+  s.cobrosHoy??=[]
+  s.cobrosHoy.push({nombre:a.cliente.nombre,clave:lote[0].clave,n:lote.length})
   const xp=s.fin.xp,desbloqueo=etapa(s)!==antes?' · Nivel '+etapa(s).nivel+' · '+etapa(s).nombre:''
   return siguiente(s,e,d.expuestas)+'  +'+clp(r.total)+' · +'+xp+' XP'+desbloqueo
  }

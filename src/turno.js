@@ -1,3 +1,4 @@
+import {crearMisiones} from './misiones/index.js'
 import {crearAgenda} from './agenda/index.js'
 import {hayRetiros} from './agenda/comercio.js'
 import {crearFilas} from './fotones/filas.js'
@@ -59,6 +60,8 @@ export function crearTurno(base){
  const selector=crearSelector(ctx),galeria=crearGaleria(ctx)
  const filas=crearFilas(ctx)
  const agenda=crearAgenda(ctx)
+ Object.assign(ctx,{auxilio,reparto,fotones})
+ const misiones=crearMisiones(ctx,accesoMostrador)
  const modulos=[agenda,filas,selector,galeria,aereas,feria,inspeccion,camara,reparto,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
  const fisicos={pala:'Pala',regadera:'Regadera',spray:'Pulverizador',balde:'Balde',saco:'Saco de sustrato',martillo:'Martillo'}
  const disponible=()=>!reparto.dialogo&&!techo.subida&&!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
@@ -147,6 +150,7 @@ export function crearTurno(base){
   for(const k in datos)delete datos[k]
   const e=juego.leer()
   id=e.id;sede=e.sede;ultima='';ultimaHora=0
+  misiones.reiniciar();distribucion=null;despejado=true
   if(e.ausente){
    const r=juego.accion('reanudar',{ahora:Date.now()})
    if(r.mensaje)avisar(r.mensaje)
@@ -174,6 +178,7 @@ export function crearTurno(base){
     return false
    }
   }
+  misiones.diario.cerrar()
   equipar(null)
   for(const m of modulos)m.salir?.()
   ctrl.ajustes.campana=false
@@ -195,12 +200,28 @@ export function crearTurno(base){
    if(r.mensaje)avisar(r.mensaje)
   }
  }
+ // La búsqueda de camino puede recorrer el salón completo. Sólo repetirla
+ // al cambiar los obstáculos, y comprobar siempre al accionar el letrero.
+ let distribucion=null,despejado=true
+ function accesoMostrador(forzar=false){
+  if(!forzar&&ctrl.moving)return despejado
+  let firma=''
+  for(const o of objects.values()){
+   const p=o.node.position
+   if(!o.parent&&!o.prologoInactivo&&o.node.visible&&p.x>.09&&p.x<8.5)
+    firma+=o.id+','+p.x+','+p.z+','+o.node.rotation.y+','+o.w+','+o.d+'|'
+  }
+  if(!forzar&&distribucion===firma)return despejado
+  distribucion=firma
+  const caja=frente(objects),fin=camino(objects,{x:1.29,z:4.8},caja).at(-1)
+  despejado=!!fin&&Math.hypot(fin.x-caja.x,fin.z-caja.z)<=.16
+  return despejado
+ }
  function pendientes(){
   const e=juego.leer(),faltas=[...(obras.faltas?.()||[])]
   if(objects.get('caja').parent?.id!=='mostrador')faltas.push('Devolver la caja al mostrador')
   if(!e.ventas&&!ventas.exhibidas())faltas.push('Una planta sana y con precio en exhibición')
-  const caja=frente(objects),fin=camino(objects,{x:1.29,z:4.8},caja).at(-1)
-  if(!fin||Math.hypot(fin.x-caja.x,fin.z-caja.z)>.16)faltas.push('Despejar el paso hasta el mostrador')
+  if(!accesoMostrador(true))faltas.push('Despejar el paso hasta el mostrador')
   return faltas
  }
  const abrigo=perchero(base.scene)
@@ -278,6 +299,10 @@ export function crearTurno(base){
    if(e.repeat&&k==='KeyF')return true
    if(!camara.tecla(k,e))return false
    soltar();return true
+  }
+  if(k==='Tab'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+   if(!e.repeat&&!pulsado&&!ctrl.turning&&!techo.subida&&!selector.activa)misiones.diario.abrir()
+   return true
   }
   if(reparto.dialogo&&reparto.tecla(k))return true
   if(k==='KeyQ'){
@@ -391,15 +416,18 @@ export function crearTurno(base){
   const foco=previo||focos[0],e=juego.leer()
   const ver=seleccionable()&&inspeccion.elegir()
   const foto=(ver?' · Clic para inspeccionar':'')+(!ctrl.moving&&!util&&e.vivero.regalo&&e.vivero.plantas[huerto.zona(ctx.hit())]?' · F Cámara':'')
-  const inicial=reparto.objetivo()||prologo.objetivo?.()||auxilio.objetivo?.()
-  const cultivos=huerto.objetivo?.()
-  const tienda=obras.objetivo?.()
-  const enObras=['escoba','rodillo','plumilla','llave'].includes(util)||ctrl.moving?.id==='isla-1'||foco?.id==='correr'
-  const objetivo=(enObras&&tienda)||aereas.objetivo()||feria.objetivo()||inicial||barrios.objetivo?.()||expansion.objetivo?.()||fotones.objetivo?.()||cuidados.objetivo?.()||cosechas.objetivo?.()||(e.abierta?ventas.objetivo?.():null)||
-   (ctrl.player.x<8.4?tienda||ventas.objetivo?.()||cultivos:cultivos||tienda||ventas.objetivo?.())||
-   (e.abierta?'Atiende en el mostrador':'Gira el letrero junto a la entrada')
-  return {texto:((foco?.texto||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,objetivo,util,plano:foco?.plano}
+  function objetivoAnterior(){
+   const inicial=reparto.objetivo()||prologo.objetivo?.()||auxilio.objetivo?.()
+   const cultivos=huerto.objetivo?.()
+   const tienda=obras.objetivo?.()
+   const enObras=['escoba','rodillo','plumilla','llave'].includes(util)||ctrl.moving?.id==='isla-1'||foco?.id==='correr'
+   return (enObras&&tienda)||aereas.objetivo()||feria.objetivo()||inicial||barrios.objetivo?.()||expansion.objetivo?.()||fotones.objetivo?.()||cuidados.objetivo?.()||cosechas.objetivo?.()||(e.abierta?ventas.objetivo?.():null)||
+    (ctrl.player.x<8.4?tienda||ventas.objetivo?.()||cultivos:cultivos||tienda||ventas.objetivo?.())||
+    (e.abierta?'Atiende en el mostrador':'Gira el letrero junto a la entrada')
+  }
+  return {texto:((foco?.texto||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,
+   get objetivo(){return objetivoAnterior()},misiones:misiones.leer,util,plano:foco?.plano}
  }
- return {ctx,agenda,reparto,techo,selector,galeria,camara,aereas,inspeccion,rueda,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
+ return {ctx,agenda,misiones,reparto,techo,selector,galeria,camara,aereas,inspeccion,rueda,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
   prologo,huerto,ventas,feria,obras,barrios,expansion,bancales,cuidados,cosechas,fotones,get activo(){return activo},get enModal(){return enModal}}
 }

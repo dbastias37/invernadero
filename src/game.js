@@ -309,6 +309,7 @@ function start(){
  }
  function accion(k){
   if(ocupado||mundo.enModal||personas.abierto)return
+  if(k==='Tab'&&mundo.activo){mundo.tecla(k,{});return}
   if(k==='Escape'||k==='KeyP'){pausar();return}
   if(pasoLibre()&&k==='KeyB')banco.abrir()
   if(pasoLibre()&&k==='KeyF')meson.abrir()
@@ -408,7 +409,7 @@ function start(){
  function frame(now){
   requestAnimationFrame(frame)
   if(__TEST__&&window.lab.paused){anterior=now;return}
-  if(document.hidden||mundo.agenda.abierta||banco.abierto||pausa&&!menu.previa&&!ocupado){anterior=now;acc=0;hud.visible(false);return}
+  if(document.hidden||mundo.agenda.abierta||mundo.misiones.diario.abierta||banco.abierto||pausa&&!menu.previa&&!ocupado){anterior=now;acc=0;hud.visible(false);return}
   if(!due(now,60))return
   const delta=anterior?Math.min(.4,Math.max(0,(now-anterior)/1000)):0;anterior=now
   if(mundo.aereas.poda.dibujar()||mundo.inspeccion.dibujar(now)){hud.visible(false);acc=0;return}

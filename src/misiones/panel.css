@@ -1,0 +1,69 @@
+/* La lista sigue la altura real del reloj, incluso con el HUD al 140 %. */
+#tablero .columnaDia{position:absolute;left:1.65vw;top:2.9vh;display:flex;flex-direction:column;align-items:flex-start;gap:.58em}
+#tablero .columnaDia .estado{position:relative;top:auto;left:auto}
+#tablero .tarea,#misionesDia{--miel:#ffda85;--luz:#fff0c7;--suave:#f7e5bc;--linea:#edc27557;color:var(--luz);font:400 16px/1.32 Arial,JardinHoja,sans-serif;box-sizing:border-box;text-shadow:0 1px 3px #041b13}
+#tablero .tarea{position:relative;isolation:isolate;width:min(20.7em,30vw);font-size:clamp(13px,.79em,min(1.38vw,2.48vh));padding:.8em 1.18em .72em 1em;background:linear-gradient(102deg,#0b2c25f2,#102e26e3 58%,#102c24bd);border:1px solid #eed69038;border-radius:.24em 1.18em 1.18em .24em;box-shadow:0 .2em 1em #071f182e,inset 2px 0 #e3b76299}
+#tablero .tarea header,#tablero .tarea h3,#misionesDia h3{display:flex;align-items:center;gap:.5em;margin:0}
+#tablero .tarea header{font:400 1.03em/1.2 JardinHoja,Georgia,serif;color:var(--suave);padding-bottom:.46em;border-bottom:1px solid var(--linea)}
+#tablero .tarea .cuenta,#misionesDia .cuenta{font:500 .83em/1.15 Arial,sans-serif;letter-spacing:.04em;color:var(--miel);margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+#tablero .tarea h3,#misionesDia h3{color:var(--miel);font:600 1.18em/1.2 JardinHoja,Georgia,serif;padding:.46em 0 .23em}
+#tablero .tarea .gema,#misionesDia .gema{width:1.48em;height:1.48em;flex:none;margin-left:-.18em}
+:is(#tablero .tarea,#misionesDia) ul{list-style:none;padding:0;margin:0}
+:is(#tablero .tarea,#misionesDia) li{display:flex;gap:.77em;align-items:flex-start;margin:.39em 0;font-weight:400;text-wrap:pretty;overflow-wrap:anywhere}
+:is(#tablero .tarea,#misionesDia) li i{flex:0 0 auto;box-sizing:border-box;width:.49em;height:.49em;margin:.39em 0 0 .29em;border:1.4px solid var(--miel);transform:rotate(45deg)}
+:is(#tablero .tarea,#misionesDia) li.hecha{font-weight:700;color:var(--miel)}
+:is(#tablero .tarea,#misionesDia) li.hecha>i{background:var(--miel);box-shadow:0 0 .38em #efba4c50}
+:is(#tablero .tarea,#misionesDia) li.siguiente>i{outline:1px solid #ffd57970;outline-offset:2px}
+:is(#tablero .tarea,#misionesDia) li small{display:block;font-size:.9em;line-height:1.34;color:var(--suave);margin-top:.18em}
+:is(#tablero .tarea,#misionesDia) .lector{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#tablero .tarea footer{display:flex;align-items:center;justify-content:space-between;gap:.65em;font-size:.84em;color:var(--miel);padding-top:.52em;margin-top:.68em;border-top:1px solid var(--linea)}
+#tablero .tarea footer button{color:var(--suave);gap:.5em;white-space:nowrap;font-size:1em}
+#tablero .tarea footer kbd{font-size:.9em}
+#tablero .tarea footer span{text-align:right}
+body.con-rueda #tablero .tarea{visibility:hidden}
+body:has(#vozVecinal.inverso:not([hidden])) #tablero .tarea{position:fixed;top:calc(3vh + 4.8em);right:1.65vw}
+body:has(#vozVecinal.inverso:not([hidden])):has(.cata-tel:not([hidden])) #tablero .tarea{visibility:hidden}
+#misionesDia{width:min(94vw,43em);max-height:88vh;padding:0;border:1px solid #e8c4799e;border-radius:.6em 1.6em 1.6em .6em;background:linear-gradient(120deg,#133d31,#0c2924);font-size:clamp(15px,2.05vh,22px);box-shadow:0 1em 5em #02191170}
+#misionesDia[open]{display:flex;flex-direction:column}
+#misionesDia::backdrop{background:#051c198f}
+#misionesDia header,#misionesDia footer{padding:1em 1.6em;display:flex;gap:1em;align-items:center;border-bottom:1px solid var(--linea)}
+#misionesDia header small{color:var(--suave);font-size:.9em}
+#misionesDia h2{font:400 1.9em/1.2 JardinHoja,Georgia,serif;margin:.08em 0 0;color:var(--miel)}
+#misionesDia button{margin-left:auto;background:none;color:var(--miel);border:1px solid var(--linea);border-radius:50%;width:2.7em;height:2.7em;padding:.48em;cursor:pointer;font:inherit;flex-shrink:0}
+#misionesDia button:hover,#misionesDia button:focus-visible{background:#ffe3a423}
+#misionesDia .lista{overflow:auto;overscroll-behavior:contain;scrollbar-color:#eac38291 transparent;outline:none;padding:0 1.65em .8em}
+#misionesDia section{padding:.55em 0 .65em}
+#misionesDia section+section{border-top:1px solid var(--linea)}
+#misionesDia h3{font-size:1.38em}
+#misionesDia h3 .cuenta{font-size:.63em}
+#misionesDia section p{font-size:.94em;margin:.2em 0 .85em;color:var(--suave)}
+#misionesDia section>ul>li{margin:.65em 0}
+#misionesDia ul ul{font-size:.88em;margin:.45em 0 .2em;line-height:1.4}
+#misionesDia ul ul li:first-letter{text-transform:uppercase}
+#misionesDia footer{margin-top:auto;border-top:1px solid var(--linea);border-bottom:0;font-size:.85em;color:var(--suave);gap:.5em}
+#misionesDia footer svg{width:1.45em;color:var(--miel)}
+#misionesDia footer span+span{margin-left:auto}
+@media(max-width:900px){#tablero .tarea{width:min(22em,39vw);font-size:clamp(12px,.85em,15px)}}
+@media(max-width:580px){#tablero .tarea{width:46vw;font-size:12px}#tablero .tarea footer span{display:none}}
+@media(max-height:570px),(max-width:580px){
+ #tablero .columnaDia{gap:.42em}
+ #tablero .tarea{padding:.56em .85em;font-size:clamp(11px,2.6vh,14px)}
+ #tablero .tarea h3{font-size:1.07em}
+ #tablero .tarea li:not(.siguiente):has(~.siguiente),#tablero .tarea li.siguiente~li~li{display:none}
+ #tablero .tarea header,#tablero .tarea footer{padding-block:.15em}
+ #tablero .tarea footer{margin-top:.3em}
+ #misionesDia{max-height:94vh;font-size:14px}
+ #misionesDia header,#misionesDia footer{padding:.6em 1em}
+ #misionesDia h2{font-size:1.5em}
+ #misionesDia .lista{padding:0 1em}
+}
+@media(pointer:coarse){
+ #tablero .tarea footer kbd,#misionesDia footer span+span{display:none}
+ #tablero .tarea footer button{min-height:2em}
+}
+@media(pointer:coarse) and (max-height:570px){
+ #tablero .tarea{width:39vw}
+ #tablero .tarea li:not(.siguiente),#tablero .tarea footer span{display:none}
+ #tablero .tarea footer{position:absolute;right:.95em;top:.1em;border:none}
+ #tablero .tarea header .cuenta{margin:0}
+}

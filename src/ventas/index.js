@@ -434,5 +434,6 @@ export function crearVentas(ctx){
   return null
  }
  const implementos=()=>leer().vivero.cosecha.length?[[cestaId,'Canasto de cosecha','balde',()=>ctx.equipar(cestaId,enManos)]]:[]
- return {cesta,boleta,implementos,iniciar,salir,pausa:b=>{if(b)voz.ocultar()},paso,foco,tecla,rueda,objetivo,registrar,exhibidas:()=>expuestas().length}
+ return {cesta,boleta,implementos,iniciar,salir,pausa:b=>{if(b)voz.ocultar()},paso,foco,tecla,rueda,objetivo,registrar,exhibidas:()=>expuestas().length,
+  estadoMostrador:()=>({expuestas:ids(),enCaja:mercado()?.acuerdo?enCaja():[],cerca:!!charlaPosible(),etiqueta:!!etiqueta,trato:!!trato})}
 }

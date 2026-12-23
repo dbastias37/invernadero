@@ -1,3 +1,5 @@
+import {resumen} from '../misiones/panel.js'
+import {grupo,paso as hito} from '../misiones/lista.js'
 import {rotuloFecha} from '../agenda/fechas.js'
 import {raton} from './raton.js'
 import {plano} from './plano.js'
@@ -8,10 +10,10 @@ const nombre={pc:'Notebook',almaciguero:'Bandeja de almácigos',saco:'Saco de su
 export function crearHUD({accion,opciones,ctrl,objects}){
  const {tecla,prefs}=opciones
  const panel=document.createElement('section');panel.id='tablero';panel.hidden=true
- panel.innerHTML='<div class="cinta estado"></div><div class="cinta saldo"></div><div class="mira"></div><aside class="tarea"></aside><aside class="fichaPlano" hidden></aside><div class="meta"></div><div class="medida" hidden><i></i></div><nav class="cinta atajos"></nav><aside class="guia" hidden></aside>'
+ panel.innerHTML='<div class="columnaDia"><div class="cinta estado"></div><aside class="tarea" aria-label="Misiones" hidden></aside></div><div class="cinta saldo"></div><div class="mira"></div><aside class="fichaPlano" hidden></aside><div class="meta"></div><div class="medida" hidden><i></i></div><nav class="cinta atajos"></nav><aside class="guia" hidden></aside>'
  const aviso=document.createElement('div');aviso.id='aviso';aviso.setAttribute('role','status');aviso.hidden=true
  document.body.append(panel,aviso)
- let demora,fase=0
+ let demora,fase=0,ultimaLista,guiaAnterior
  const $=k=>panel.querySelector('.'+k)
  const pintar=(k,s)=>{
   const el=$(k)
@@ -32,7 +34,7 @@ export function crearHUD({accion,opciones,ctrl,objects}){
  panel.querySelector('.guia').innerHTML=`<h3>La primera hoja</h3>
  <b>En el invernadero</b>
  <p>Pulsa la rueda para abrir los útiles. Gírala para recorrerlos. Mantén el clic izquierdo y desliza arriba o abajo para cambiar de grupo. Haz clic izquierdo para equipar y pulsa Q para guardar. También puedes entrar con E por la puerta Solo personal. Abre el notebook con E. Pide mezcla con A o discos con D y confirma con Enter. En Archivo puedes probar el día 4.</p>
- <p><b>Planos de cultivo</b> · Elige el plano azul o los rollos en Herramientas. Con E marca dos esquinas o usa T para el cajón. Mira el plano y pulsa E para moverlo, R para girar y E para guardar. Pide el kit y retíralo en el salón. Arrastra de lado sobre el plano para instalar.</p>
+ <p><b>Planos de cultivo</b> · Elige el plano azul o los rollos en Herramientas. Con E marca dos esquinas o usa T para el cajón. Mira el plano y pulsa E para moverlo, R para girar y E para guardar. Pide el kit y abre la caja de Q-Express en la vereda. Arrastra de lado sobre el plano para instalar.</p>
  <p>Vierte la tierra, alisa con la mano, siembra y riega. Trasplanta con la pala. Clic para inspeccionar. B abre el libro y N la guía.</p>
  <p><b>Modo foto</b> · Después del regalo de Cata, pulsa F con las manos libres. Encuadra con la rueda. T cambia el enfoque, ← y → la apertura y ↑ y ↓ la exposición. Haz clic o pulsa Enter para disparar. B abre el álbum. Elige Ampliar para descargar el JPG.</p>
  <p><b>Goteras</b> · Centra el balde con E. Usa el agua para regar o vacíalo con X en el lavadero. Retira el balde, elige la escalera en Herramientas y apunta al piso. E despliega y sube. G equipa la silicona. Mantén clic sobre la grieta y baja con E.</p>
@@ -57,23 +59,26 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   if(pista.util)return '<kbd>Q</kbd> Devolver herramienta'
   if(ctrl.moving)return teclaEn('KeyE')+' Dejar '+teclaEn('KeyR')+' Girar <kbd>'+(e?'Q':'Esc')+'</kbd> Devolver'
   if(id==='camaAmiga'||id==='platoAmiga')return teclaEn('KeyE')+' Tomar '+(id==='camaAmiga'?'cama':'plato')+' de Amiga'
-  if(guia&&!e){
-   if(fase===0&&p.x> -2.6)fase=1
-   if(fase===1&&ctrl.actuators.calle.target)fase=2
-   if(fase===2&&p.x>.55)fase=3
-   if(fase===3&&p.x>4)fase=4
-   if(fase===4&&ctrl.actuators.servicio?.target)fase=5
-   if(fase===5&&p.x>8.65)fase=6
-   if(fase===6&&ctrl.hover==='meson')fase=7
-   return ['Camina hacia la puerta con W. Arrastra para mirar.','Apunta al centro de la puerta y pulsa E.',
-    'Cruza la puerta de la florería.','Ve por la derecha del mostrador hasta el muro de vidrio.',
-    'Abre con E la puerta del fondo, al lado derecho.','Entra en el invernadero.',
-    'Busca las macetas del mesón negro a la izquierda.','Toma una maceta con E. Con F puedes practicar.'][fase]
-  }
   if(!prefs.ayudas)return ''
   if(art?.kind==='small'&&!art.fixed)return teclaEn('KeyE')+' Tomar · '+(nombre[id]||(art.pot?'Maceta':art.type))
   if(art?.kind==='large'&&!art.fixed)return 'Mantén '+teclaEn('KeyE')+' para mover · '+(nombre[id]||art.type)
-  return !e&&p.x<0?'Arrastra para mirar. Camina con WASD.':''
+  return !guia&&!e&&p.x<0?'Arrastra para mirar. Camina con WASD.':''
+ }
+ function recorrido(){
+  const p=ctrl.player,usar=tecla('KeyE')
+  const pasos=[
+   ['Camina hacia la entrada',p.x> -2.6,'Avanza con '+tecla('KeyW')+' y arrastra para mirar.'],
+   ['Abre la puerta',ctrl.actuators.calle.target||p.x>.55,'Apunta al centro y pulsa '+usar+'.'],
+   ['Entra en la florería',p.x>.55],
+   ['Pasa junto al mostrador',p.x>4,'Ve por la derecha hasta el muro de vidrio.'],
+   ['Abre la puerta del fondo',ctrl.actuators.servicio?.target||p.x>8.65,'Mira a la derecha y pulsa '+usar+'.'],
+   ['Entra en el invernadero',p.x>8.65],
+   ['Busca el mesón negro',ctrl.hover==='meson'||ctrl.moving?.pot,'Mira a la izquierda.'],
+   ['Toma una maceta',ctrl.moving?.pot,'Pulsa '+usar+'. Con F puedes practicar.']
+  ]
+  while(pasos[fase]?.[1])fase++
+  if(!guiaAnterior||guiaAnterior[0].hechos!==fase)guiaAnterior=[grupo('tutorial','Conoce la florería',pasos.map(([t,,a],i)=>hito(t,i<fase,a)))]
+  return guiaAnterior
  }
  function paso(e,reloj,guia=false,pista={}){
   dibujarPlano(e)
@@ -86,7 +91,11 @@ export function crearHUD({accion,opciones,ctrl,objects}){
   const f=pista.plano
   pintar('fichaPlano',f?'<strong>'+html(f.nombre)+'</strong><span>'+html(f.medidas)+'</span><small>'+html(f.capacidad)+'</small><b>'+html(f.detalle)+'</b>':'')
   $('fichaPlano').classList.toggle('invalido',!!f?.error)
-  pintar('tarea',!f&&prefs.ayudas&&pista.objetivo?icono('hoja')+'<span>'+html(pista.objetivo)+'</span>':'')
+  const lista=!f&&prefs.ayudas&&(e?pista.misiones?.():guia&&recorrido())
+  if(ultimaLista!==lista){
+   ultimaLista=lista
+   pintar('tarea',lista?resumen(lista,!e):'')
+  }
   pintar('meta',meta(e,guia,pista))
   const progreso=pista.progreso
   $('medida').hidden=!Number.isFinite(progreso)||progreso<=0
@@ -95,5 +104,5 @@ export function crearHUD({accion,opciones,ctrl,objects}){
     boton('KeyB','Banco botánico','hoja')+boton('KeyF','Mesón de práctica','mano')+boton('Escape','Pausa','pausa'))
   panel.classList.toggle('campana',!!e)
  }
- return {paso,avisar,visible(b){panel.hidden=!b;if(!b)$('guia').hidden=true},reiniciar(){fase=0}}
+ return {paso,avisar,visible(b){panel.hidden=!b;if(!b)$('guia').hidden=true},reiniciar(){fase=0;guiaAnterior=ultimaLista=null;pintar('tarea','')}}
 }

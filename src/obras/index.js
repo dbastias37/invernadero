@@ -172,20 +172,28 @@ export function crearObras(ctx){
   limpiarCristal.parar();gotas.visible=false;mundo.visible=false;fachada.obra(false)
   arrastre=anim=rocio=0;ultimo=modelo=d=null
  }
+ // Una sola lectura de las superficies para el letrero y la lista diaria.
+ // Un piso barrido aún necesita que el montón llegue al recogedor.
+ function trabajos(){
+  if(!d)return []
+  const parte=(texto,hecho)=>({texto,hecho})
+  return [
+   [parte('correr la isla central para barrer debajo',!faltaMover())],
+   suelos.map(p=>parte('barrer '+p.nombre,listo(p.id))),
+   [parte('sacar la bolsa de hojas junto a la entrada',listo('bolsa0'))],
+   [parte('recoger la greda rota junto a la pared sin estantes',listo('recoger')),
+    parte('sacar la bolsa de greda',listo('bolsa3'))],
+   [...tablones.map((_,i)=>parte('reparar vidrio '+(i+1),listo('vidrio'+i))),
+    ...escaparates.map(v=>parte('ajustar '+v.texto.toLowerCase(),listo(v.id)))],
+   vidrios.map(p=>parte('limpiar '+(p.nombre||'vidrio '+(p.indice+1)+' · '+p.lado),p.m.lista())),
+   paredes.map((p,i)=>parte('pintar '+(p.nombre||'pared '+(i?'del taller':'de las repisas')),p.m.lista()||!!d.capas[p.id]?.previa))
+  ]
+ }
  function faltas(){
   if(!d)return []
-  const faltan=[]
-  const polvo=suelos.findIndex(p=>!listo(p.id))
-  if(faltaMover())faltan.push('correr la isla central para barrer debajo')
-  if(polvo!==-1)faltan.push('barrer '+suelos[polvo].nombre)
-  else if(!listo('bolsa0'))faltan.push('sacar la bolsa de hojas junto a la entrada')
-  if(!listo('recoger'))faltan.push('recoger la greda rota junto a la pared sin estantes')
-  else if(!listo('bolsa3'))faltan.push('sacar la bolsa de greda')
-  for(const [i] of tablones.entries())if(!listo('vidrio'+i))faltan.push('reparar vidrio '+(i+1))
-  for(const v of escaparates)if(!listo(v.id))faltan.push('ajustar '+v.texto.toLowerCase())
-  for(const p of vidrios)if(!p.m.lista())faltan.push('limpiar '+(p.nombre||'vidrio '+(p.indice+1)+' · '+p.lado))
-  for(const [i,p] of paredes.entries())if(!p.m.lista()&&!d.capas[p.id]?.previa)faltan.push('pintar '+(p.nombre||'pared '+(i?'del taller':'de las repisas')))
-  return faltan
+  const [isla,piso,bolsa,greda,...otras]=trabajos()
+  const primero=lista=>lista.find(p=>!p.hecho)
+  return [primero(isla),primero(piso)||primero(bolsa),primero(greda),...otras.flat()].filter(p=>p&&!p.hecho).map(p=>p.texto)
  }
  function objetivo(){
   if(!d)return null
@@ -513,5 +521,5 @@ export function crearObras(ctx){
   for(const p of visibles)p.visible=false
   return ()=>{for(const p of visibles)p.visible=true}
  }
- return {implementos,iniciar,salir,foco,paso,objetivo,faltas,rueda,previsualizarVidrio}
+ return {implementos,iniciar,salir,foco,paso,objetivo,faltas,trabajos,rueda,previsualizarVidrio}
 }
