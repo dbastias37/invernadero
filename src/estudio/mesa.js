@@ -173,7 +173,7 @@ export async function iniciarHuerta(){
     await cargar(e,variante)
     if(!img.isConnected)return
     let thumb=document.createElement('canvas');thumb.width=256;thumb.height=352
-    thumb.getContext('2d').drawImage(artePlano(e,variante,serie),0,0,256,352)
+    thumb.getContext('2d').drawImage(artePlano(e,variante,serie,false,512),0,0,256,352)
     miniaturas.set(key,thumb.toDataURL('image/webp',.92))
    }
    img.src=miniaturas.get(key)

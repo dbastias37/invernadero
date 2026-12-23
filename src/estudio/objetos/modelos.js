@@ -1,5 +1,6 @@
 import {metal,esmaltado} from '../../materiales/herrajes.js'
 import {proyectarCaja} from '../../materiales/carpinteria.js'
+import {lienzoImpreso,texturaImpresa} from '../../impresion.js'
 import {fuenteRotulo} from '../../rotulos.js'
 // Invernadero · piezas métricas, en el eje y origen de su objeto jugable.
 // El modelado se expresa en milímetros. Las mallas terminadas quedan en metros.
@@ -50,14 +51,13 @@ function perfil(g,c,p,d,r=1,x=0,y=0,z=0){
  const geo=new T.ExtrudeGeometry(forma,{depth:d-2*r,bevelEnabled:r>0,bevelThickness:r,bevelSize:r,bevelSegments:3,curveSegments:12})
  return malla(g,c,geo.translate(0,0,-d*.5+r),x,y,z)
 }
-function mapa(w,h,paint){
- const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
+function mapa(w,h,paint,ancho=w){
+ const canvas=lienzoImpreso(w,h,ancho)
  paint(canvas.getContext('2d'),w,h)
- const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
- return tex
+ return texturaImpresa(canvas)
 }
 function rotulo(g,x,y,z,w,h,fondo,letra,s,fuente='bold',tam=.72){
- const tex=mapa(768,Math.max(64,Math.round(768*h/w)),(b,W,A)=>{
+ const tex=mapa(1152,Math.max(96,Math.round(1152*h/w)),(b,W,A)=>{
   b.fillStyle=fondo;b.fillRect(0,0,W,A)
   b.textAlign='center';b.textBaseline='middle';b.fillStyle=letra
   b.font=fuenteRotulo(A*tam,fuente)
@@ -183,8 +183,7 @@ function registro(g){
  caja(panel,esmalte,0,0,0,334,17,184,8,2)
  caja(panel,tinta,0,8,0,320,5,170,2)
  const filas=[['C','7','8','9','÷','%'],['−','4','5','6','×','M'],['+','1','2','3','−','↵'],['AC','0','00',',','+','=']]
- const atlas=mapa(768,384,b=>{
-  b.scale(.5,.5)
+ const atlas=mapa(1536,768,b=>{
   b.textAlign='center';b.textBaseline='middle';b.font=fuenteRotulo(138)
   filas.forEach((fila,j)=>fila.forEach((v,i)=>{
    b.fillStyle=i===0?'#d36541':i===5?'#447768':'#fff0cc';b.fillRect(i*256,j*192,256,192)
@@ -204,7 +203,7 @@ function registro(g){
  caja(g,negro,0,345,-87,190,6,18,3)
  const papel=articulacion(g,0,347,-87,'Salida de la boleta')
  papel.visible=false
- const tex=mapa(512,440,()=>{})
+ const tex=texturaImpresa(lienzoImpreso(512,440,1024))
  const geo=new T.PlaneGeometry(146,124,1,24),p=geo.attributes.position
  for(let i=0;i<p.count;i++){
   const t=p.getY(i)/124+.5
@@ -399,7 +398,7 @@ function aspersor(g){
     b.ellipse((i%2?33:-33)-.96*(i-6)**2+20,74-i*23,17,41,i%2?1:-.74,0,TAU);b.fill()
    }b.restore()
   }
- })
+ },1536)
  malla(g,new T.MeshStandardMaterial({map:etiqueta}),new T.CylinderGeometry(55.4,55.4,36,44,1,true,-.88,1.76),0,49)
  for(let i=0;i<9;i++)caja(g,verde,0,24+i*7,-55,i%2?6:13,1,1)
  const cabeza=articulacion(g,0,0,0,'Cabezal extraíble')

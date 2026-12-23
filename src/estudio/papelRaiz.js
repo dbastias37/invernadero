@@ -1,18 +1,22 @@
+import {fuenteRotulo} from '../rotulos.js'
+import {anchoSobre,pliego} from './pliegos.js'
+import {lienzoImpreso} from '../impresion.js'
 import {marbete,laminaImpresa} from './marbetes.js'
 import {componer} from './laminas.js'
 import {envolver} from './envoltorio.js'
 import {azar,tau,cos,sin} from './malla.js'
 import {perfil} from './cultivos.js'
-const cache=new Map()
-export function artePlano(e,variante,serie,rev=false){
+export function artePlano(e,variante,serie,rev=false,ancho=anchoSobre){
+ const key=['raiz',e.clave??e.i,variante,serie,rev,ancho].join(':')
+ return pliego(key,()=>imprimirSobre(e,variante,serie,rev,ancho))
+}
+function imprimirSobre(e,variante,serie,rev,ancho){
  const titulo=e.j===12&&variante?"Ají":e.nombre
- const key=[e.i,variante,serie,rev].join('-')
- if(cache.has(key))return cache.get(key)
- const {i}=e,a=document.createElement('canvas');a.width=640;a.height=880
+ const {i}=e,a=lienzoImpreso(640,880,ancho)
  const c=a.getContext('2d'),p=serie===1,bg=p?'#52213f':'#ffcc30',paper='#fff7df',ink='#164435',red='#a22e20'
  const {r,l,c:color}=perfil(e,variante),col='#'+color.toString(16).padStart(6,'0')
  function rect(x,y,w,h,co){c.fillStyle=co;c.fillRect(x,y,w,h)}
- function txt(s,y,n,co=ink,font='bold'){c.font=font+' '+n+'px Arial';c.fillStyle=co;c.textAlign='center';c.fillText(s,320,y,p&&!rev?473:534)}
+ function txt(s,y,n,co=ink,font='bold'){c.font=fuenteRotulo(n,font);c.fillStyle=co;c.textAlign='center';c.fillText(s,320,y,p&&!rev?473:534)}
  function line(x,y,a,b,w,co){c.beginPath();c.strokeStyle=co;c.lineWidth=w;c.moveTo(x,y);c.lineTo(a,b);c.stroke()}
  function leaf(x,y,w,h,ang,co){c.beginPath();c.ellipse(x,y,w,h,ang,0,tau);c.fillStyle=co;c.fill()}
  rect(0,0,640,880,bg)
@@ -70,8 +74,7 @@ export function artePlano(e,variante,serie,rev=false){
  txt((p?'SELECCIÓN':'TEMPORADA')+'   •   '+(e.sembrar===false?e.inicio.toUpperCase():'20 SEMILLAS'),838,26,p?paper:ink)
  if(e.sembrar!==false)for(let j=0;j<75;j++)for(let y of [2,860])rect(8*j+22,y,3,17,'#ffffff44')
  for(let j=0;j<8400;j++)rect(azar(j,12)*640,azar(j,22)*880,1.6,1.5,'#ffeab82c')
- if(cache.size>=10)cache.delete(cache.keys().next().value)
- cache.set(key,a);return a
+ return a
 }
 export function papelRaiz(g,e,f){
  const arte=rev=>artePlano(e,f.variante??0,f.serie??0,rev)

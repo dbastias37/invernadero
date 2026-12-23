@@ -1,6 +1,7 @@
 import {madera,proyectarCaja} from './materiales/carpinteria.js'
 export {lacado} from './materiales/carpinteria.js'
 export {metal,esmaltado,loza} from './materiales/herrajes.js'
+import {lienzoImpreso,texturaImpresa} from './impresion.js'
 import {lineaRotulo} from './rotulos.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -169,8 +170,15 @@ export function batch(g){
  return g
 }
 export function sign(g,x,y,z,w,h,rot,draw){
- const map=texture(1024,Math.max(96,Math.round(1024*h/w)),draw)
- const m=standard(0xffffff,{map,alphaTest:.35,side:T.DoubleSide})
+ const alto=Math.max(96,Math.round(1024*h/w))
+ const ancho=Math.min(w>=.7?2048:w>=.3?1536:1280,Math.floor(2048*1024/alto))
+ const papel=lienzoImpreso(1024,alto,ancho),b=papel.getContext('2d')
+ draw(b,1024,alto)
+ // Los rótulos que se actualizan después usan las medidas reales del lienzo.
+ b.resetTransform?.()
+ const map=texturaImpresa(papel)
+ // Conservar la cobertura parcial de los bordes incluso sin MSAA.
+ const m=standard(0xffffff,{map,transparent:true,depthWrite:false,forceSinglePass:true,side:T.DoubleSide})
  let o=geom(g,new T.PlaneGeometry(w,h),m,x,y,z);o.rotation.y=rot;o.castShadow=false;return o
 }
 export function writing(text,ink='#f9e6b8'){

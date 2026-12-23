@@ -1,10 +1,10 @@
+import {lienzoImpreso,texturaImpresa} from '../impresion.js'
 import * as T from 'three'
 import {fuenteRotulo,lineaRotulo} from '../rotulos.js'
 
 function imprimir(nombre,cultivando){
  if(typeof document==='undefined')return null
- const papel=document.createElement('canvas')
- papel.width=512;papel.height=176
+ const papel=lienzoImpreso(512,176,1024)
  const b=papel.getContext('2d')
  b.fillStyle=cultivando?'#ffedbd':'#fff5d8';b.fillRect(0,0,512,176)
  b.strokeStyle='#ad793f';b.lineWidth=4;b.strokeRect(9,9,494,158)
@@ -22,9 +22,7 @@ function imprimir(nombre,cultivando){
  }
  if(lineas.length===1)lineaRotulo(b,texto,256,88,464,88,tinta)
  else lineas.forEach((s,i)=>lineaRotulo(b,s,256,53+70*i,464,61,tinta))
- const map=new T.CanvasTexture(papel)
- map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
- return map
+ return texturaImpresa(papel)
 }
 
 export function cartela(nombre,ancho,cultivando){

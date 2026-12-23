@@ -1,3 +1,6 @@
+import {fuenteRotulo} from '../rotulos.js'
+import {anchoSobre,pliego} from './pliegos.js'
+import {lienzoImpreso,texturaImpresa} from '../impresion.js'
 import {envolver} from './envoltorio.js'
 import * as T from 'three'
 import {caja,grupo,arco,verde,papel,laton,madera} from './taller.js'
@@ -57,20 +60,20 @@ function dibujo(c,i,u,v,escala){
 // Impresión únicamente sobre papel o etiqueta. La planta siempre es geometría.
 export function imprimir(g,o,w,h,z,yy,atras=false,extra=''){
  if(typeof document==='undefined')return
- const a=document.createElement('canvas');a.width=640;a.height=Math.min(1152,Math.ceil(640*h/w))
- const ctx=a.getContext('2d'),H=a.height,s=o.sku,e=fichas.find(e=>e.id===o.especie)
+ const H=Math.min(1152,Math.ceil(640*h/w)),a=lienzoImpreso(640,H,960)
+ const ctx=a.getContext('2d'),s=o.sku,e=fichas.find(e=>e.id===o.especie)
  const premium=o.linea==='seleccion',pat=/patrocinio|sustrato/.test(s)
  let ink=premium?'#f1d59b':pat?'#55301e':'#1e493b'
  ctx.fillStyle=premium?'#153f38':'#f7edcf';ctx.fillRect(0,0,640,H)
  ctx.strokeStyle=ink;ctx.lineWidth=4;ctx.strokeRect(14,14,612,H-28)
  ctx.textAlign='center'
- function texto(str,Y,n,font='bold Georgia',color=ink){
-  ctx.fillStyle=color;ctx.font=font.replace(' ',' '+n+'px ');ctx.fillText(str,320,Y,566)
+ function texto(str,Y,n,font='bold',color=ink){
+  ctx.fillStyle=color;ctx.font=fuenteRotulo(n,font);ctx.fillText(str,320,Y,566)
  }
  if(e){
-  texto(premium?'✧   S E L E C C I Ó N   ✧':'T E M P O R A D A',.11*H,28,'bold Arial')
+  texto(premium?'✧   S E L E C C I Ó N   ✧':'T E M P O R A D A',.11*H,28)
   texto(e.nombre.split(' · ')[0],.229*H,64)
-  texto(e.latin,.287*H,30,'italic Georgia')
+  texto(e.latin,.287*H,30,'italic')
   if(atras){
    texto(e.semillasPorSobre+' semillas',.46*H,39)
    texto(e.siembra,.56*H,32);texto('Porte de estudio · '+Math.round(e.porte*100)+' cm',.64*H,31)
@@ -78,14 +81,14 @@ export function imprimir(g,o,w,h,z,yy,atras=false,extra=''){
   }else{
    ctx.fillStyle=premium?'#f2e2b4':'#ebd7a8';ctx.beginPath();ctx.arc(320,H*.55,192,0,tau);ctx.fill()
    dibujo(ctx,e.i,320,H*.55,1.12)
-   texto(e.semillasPorSobre+' UNIDADES',.84*H,23,'bold Arial')
+   texto(e.semillasPorSobre+' UNIDADES',.84*H,23)
   }
   texto('Casa&Jardín',H*.924,41)
  }else if(pat){
   marca(ctx,320,H*.149,Math.min(1.81,H/280),ink)
   texto(o.nombre.split(' · ').at(-1),.4*H,Math.min(59,H*.103))
   if(s==='patrocinio.furgon'){
-   texto('SUSTRATOS',.77*H,42,'bold Arial')
+   texto('SUSTRATOS',.77*H,42)
   }else if(s.includes('patrocinio')){
    for(let j=0;j<3;j++){
     let x=52+j*185
@@ -116,29 +119,30 @@ export function imprimir(g,o,w,h,z,yy,atras=false,extra=''){
    else ctx.fillRect(26+j*59,28,59,s.endsWith('bicolor')?(j<5?H*.44:H*.89):H*.89)
   }
  }else if(s==='cata.nota'){
-  texto('Abre por arriba,',H*.36,52,'italic Georgia');texto('por favor.',H*.57,52,'italic Georgia');texto('Cata',H*.81,42)
+  texto('Abre por arriba,',H*.36,52,'italic');texto('por favor.',H*.57,52,'italic');texto('Cata',H*.81,42)
  }else{
   texto(extra||o.nombre,H*.33,Math.min(65,H*.176))
   if(H>410)dibujo(ctx,s.includes('guia')?0:s.includes('telefono')?4:1,320,H*.568,Math.min(H/780,1.16))
-  texto(s==='telefono'?'Entregado en recepción':s.startsWith('sanidad.')?'USO SIMULADO':'S E G U N D A   H O J A',H*.89,Math.min(32,H*.114),'bold Arial')
+  texto(s==='telefono'?'Entregado en recepción':s.startsWith('sanidad.')?'USO SIMULADO':'S E G U N D A   H O J A',H*.89,Math.min(32,H*.114))
  }
  for(let j=0;j<6200;j++){ctx.fillStyle=j%2?'#fde8ca14':'#4f261311';ctx.fillRect(azar(7,j)*640,azar(5,j)*H,2,2)}
- const tex=new T.CanvasTexture(a);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
+ const tex=texturaImpresa(a)
  const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:tex,roughness:.82}))
  mesh.position.set(0,yy,z);if(atras)mesh.rotation.y=PI
  g.add(mesh)
 }
 // Arte de imprenta original. Impresión plana proyectada sobre el troquel de papel.
-const cachePapel=new Map()
-export function lamina(o,dorso){
- const key=o.sku+dorso
- if(cachePapel.has(key))return cachePapel.get(key)
+export function lamina(o,dorso=false,ancho=anchoSobre){
+ const key=['inicial',o.sku,o.linea,dorso,ancho].join(':')
+ return pliego(key,()=>imprimirSobre(o,dorso,ancho))
+}
+function imprimirSobre(o,dorso,ancho){
  const e=fichas.find(x=>x.id===o.especie),i=e.i,p=o.linea==='seleccion'
- const a=document.createElement('canvas');a.width=800;a.height=1100
+ const a=lienzoImpreso(800,1100,ancho)
  const c=a.getContext('2d'),tinta=p?'#59234b':'#a72d1f',fondo=p?'#51203f':'#ffd244',blanco='#fffae7',verde='#113e2f'
  function caja(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
  function texto(s,Y,n,col=verde,font='bold',x=400,W=718){
-  c.fillStyle=col;c.textAlign='center';c.font=font+' '+n+'px '+(font==='italic'?'Georgia':'Arial');c.fillText(s,x,Y,W)
+  c.fillStyle=col;c.textAlign='center';c.font=fuenteRotulo(n,font);c.fillText(s,x,Y,W)
  }
  function oval(x,y,w,h,a,col){c.beginPath();c.ellipse(x,y,w,h,a,0,tau);c.fillStyle=col;c.fill()}
  function linea(x,y,u,v,w,col){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
@@ -214,7 +218,7 @@ export function lamina(o,dorso){
    caja(46,101,357,67,verde);texto('INVERNADERO',146,33,blanco,'bold',224)
    texto(e.semillasPorSobre+' semillas',1069,34,blanco)
   }else{
-   caja(31,74,141,138,tinta);texto('INVERNADERO',153,23,blanco,'bold',101)
+   caja(31,74,141,138,tinta);texto('INVERNADERO',153,23,blanco,'bold',101,129)
    texto(nombres[i],146,77,tinta,'bold',470,560);texto(tipos[i],201,43,verde,'italic',470)
    texto('TEMPORADA     /     '+e.semillasPorSobre+' SEMILLAS',1056,32,verde)
   }
@@ -231,7 +235,7 @@ export function lamina(o,dorso){
  for(let j=0;j<75;j++)for(let yy of [6,1072])caja(8+j*10.5,yy,3,22,'#ffffff44')
  c.setLineDash([12,9]);linea(0,49,800,49,3,p?'#f2cad5':'#8f4d16')
  for(let j=0;j<9000;j++)caja(azar(1,j)*800,azar(4,j)*1100,2,2,j%2?'#fff6df15':'#5620040e')
- cachePapel.set(key,a);return a
+ return a
 }
 export function sobre(g,o,f){
  let u=Math.min(1,Math.max(0,f.abertura??+(f.variante?.estadoEnvase==='abierto')))

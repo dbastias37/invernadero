@@ -1,3 +1,4 @@
+import {texturaImpresa} from '../impresion.js'
 import * as T from 'three'
 import atlas from './estampas.json' with {type:'json'}
 const lista=new Map()
@@ -42,7 +43,7 @@ export function marbete(g,arte){
  for(let rev of [false,true]){
   const geo=new T.ShapeGeometry(shape),pos=geo.attributes.position
   for(let i=0;i<pos.count;i++)geo.attributes.uv.setXY(i,.5+pos.getX(i)/.08*(rev?-1:1),pos.getY(i)/.11)
-  const map=new T.CanvasTexture(arte(rev));map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+  const map=texturaImpresa(arte(rev))
   const card=new T.Mesh(geo,new T.MeshStandardMaterial({map,roughness:.91,side:rev?T.BackSide:T.FrontSide}))
   card.position.z=rev?-.00045:.00045;card.castShadow=true;g.add(card)
  }

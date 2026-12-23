@@ -1,3 +1,4 @@
+import {lienzoImpreso,texturaImpresa} from '../impresion.js'
 import {fuenteRotulo} from '../rotulos.js'
 import {T,group,geom,box,cyl,tube,batch,wood,green,ivory,iron} from '../art.js'
 import {pendientes,posicionPizarra} from './pendientes.js'
@@ -77,10 +78,8 @@ export function crearMural(ctx){
   const cinta=box(g,0x895533,0,0,0,.032,1,.01)
   return {g,cinta,s}
  })
- const hoja=document.createElement('canvas')
- hoja.width=1536;hoja.height=880
- const textura=new T.CanvasTexture(hoja)
- textura.colorSpace=T.SRGBColorSpace;textura.anisotropy=4
+ const hoja=lienzoImpreso(1536,880,2048)
+ const textura=texturaImpresa(hoja)
  const cara=geom(tablero,new T.PlaneGeometry(1.835,1.054),new T.MeshBasicMaterial({map:textura}),0,0,.034)
  cara.castShadow=false
  const dialogo=document.createElement('dialog')

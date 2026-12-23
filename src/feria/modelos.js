@@ -1,5 +1,6 @@
+import {lienzoImpreso,texturaImpresa} from '../impresion.js'
 import {lineaRotulo} from '../rotulos.js'
-import {T,group,box,ball,beam,cyl,ring,tube,wood,green,ivory,copper,iron,pi,batch,sign,writing,texture,standard,geom} from '../art.js'
+import {T,group,box,ball,beam,cyl,ring,tube,wood,green,ivory,copper,iron,pi,batch,sign,writing,standard,geom} from '../art.js'
 import {peso} from '../vivero/catalogo.js'
 import {ancho,fondo,alto,tonos,celda,balde,anguloBalde,etapas,repisas,inclinacion} from './catalogo.js'
 import {etiqueta,tarifa,fase,kilos} from './producto.js'
@@ -188,15 +189,15 @@ function pizarrin(g,x,y,z){
  a.rotation.x=-.18
  box(a,claro,0,0,0,.41,.14,.024,.008)
  box(a,0x18392e,0,0,.011,.386,.121,.011,.004)
- const mapa=texture(512,154,()=>{})
- geom(a,new T.PlaneGeometry(.38,.115),standard(0xffffff,{map:mapa,transparent:true,depthWrite:false}),0,0,.018)
+ const mapa=texturaImpresa(lienzoImpreso(512,154,1024))
+ geom(a,new T.PlaneGeometry(.38,.115),standard(0xffffff,{map:mapa}),0,0,.018)
  let anterior
  return (us,espera)=>{
   const u=us?.[0],valor=(u?.clave||'')+'-'+espera+'-'+us?.some(t=>fase(t)===3)
   if(valor===anterior)return
   anterior=valor
   const b=mapa.image.getContext('2d')
-  b.clearRect(0,0,512,154)
+  b.fillStyle='#18392e';b.fillRect(0,0,512,154)
   lineaRotulo(b,u?etiqueta(u.clave):espera,256,42,480,66,'#fff2cd')
   const precio=u?peso(tarifa(u.clave))+' / kg':'•  •  •'
   lineaRotulo(b,precio,256,113,468,58,us?.some(t=>fase(t)===3)?'#ff9971':'#f5ca67')

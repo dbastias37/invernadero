@@ -1,3 +1,4 @@
+import {lienzoImpreso,texturaImpresa} from '../impresion.js'
 import {fuenteRotulo} from '../rotulos.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -7,9 +8,7 @@ const alto=.625, tope=.085
 
 // Tinta en una sola cara. El reverso, los cantos y la perforación son de cartón.
 function imprimir(precio){
- const papel=document.createElement('canvas')
- papel.width=512
- papel.height=320
+ const papel=lienzoImpreso(512,320,768)
  const c=papel.getContext('2d')
  c.fillStyle='#ffedc8'
  c.fillRect(0,0,512,320)
@@ -63,10 +62,7 @@ function imprimir(precio){
  c.translate(256,270)
  c.rotate(Math.PI/4)
  c.fillRect(-8,-8,16,16)
- const mapa=new T.CanvasTexture(papel)
- mapa.colorSpace=T.SRGBColorSpace
- mapa.anisotropy=4
- return mapa
+ return texturaImpresa(papel)
 }
 
 function carton(){

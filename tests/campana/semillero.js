@@ -35,8 +35,28 @@ try{
  for(let i=0;i<12&&!/Siembra/.test(await panel.locator('.marca').textContent());i++)await tecla('ArrowDown')
  await panel.locator('.elegida img').waitFor({timeout:5000})
  await captura('siembra')
+ await p.evaluate(()=>{
+  const {ctx}=lab.mundo,original=ctx.equipar
+  ctx.equipar=(id,modelo)=>{
+   ctx.equipar=original
+   window.sobre=modelo
+   return original(id,modelo)
+  }
+ })
  await clic('left')
  assert.equal(await p.evaluate(()=>lab.mundo.huerto.sobreEnMano),'F001-0')
+ await p.waitForFunction(()=>window.sobre?.getObjectByName('Frente impreso'))
+ const caras=await p.evaluate(()=>['Frente impreso','Dorso con solapa'].map(nombre=>{
+  const {map}=window.sobre.getObjectByName(nombre).material
+  const {width:w,height:h}=map.image
+  // Centro del título de la lechuga. El papel vacío también tiene grano.
+  const y=nombre==='Frente impreso'?.074:.18
+  const {data}=map.image.getContext('2d').getImageData(w*.32,h*y,w*.42,h*.055)
+  let tinta=0
+  for(let i=0;i<data.length;i+=4)if(data[i+1]<125)tinta++
+  return [w,h,tinta>1000,map.generateMipmaps,map.anisotropy>=8]
+ }))
+ assert.deepEqual(caras,Array(2).fill([1440,1980,true,true,true]))
  await p.evaluate(()=>lab.draw(.05))
  await captura('mano')
  await tecla('q')
@@ -60,6 +80,16 @@ try{
  assert.equal(resultado.pos?.lado,1)
  assert.equal(resultado.filas.length,6)
  assert.equal(new Set(resultado.filas).size,2)
+ await p.waitForFunction(()=>lab.scene.getObjectByName('Semillero · dos niveles')
+  .children.filter(o=>o.name==='Sobre'&&o.visible).every(o=>o.material.map))
+ const impresos=await p.evaluate(()=>{
+  const caras=lab.scene.getObjectByName('Semillero · dos niveles').children.filter(o=>o.name==='Sobre'&&o.visible)
+  return caras.every(o=>{
+   const a=o.material.map.image
+   return a instanceof HTMLCanvasElement&&a.width===640&&a.height===880
+  })
+ })
+ assert.ok(impresos,'La repisa usa portadas impresas sin comprimir')
  await captura('mural')
  await p.evaluate(()=>{
   const g=lab.scene.getObjectByName('Semillero · dos niveles')

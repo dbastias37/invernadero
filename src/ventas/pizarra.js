@@ -1,3 +1,4 @@
+import {lienzoImpreso,texturaImpresa} from '../impresion.js'
 import {fuenteRotulo} from '../rotulos.js'
 import {T,group,box,green,ivory} from '../art.js'
 import {balance,clp,requisitos} from '../barrio/jornada.js'
@@ -13,11 +14,8 @@ export function pizarra(ctx){
  raiz.name='Precios y encargos del barrio'
  box(raiz,green,0,0,0,.561,.004,.43,.002)
  box(raiz,ivory,0,.004,0,.544,.006,.418,.002)
- const folio=document.createElement('canvas')
- folio.width=1024;folio.height=768
- const c=folio.getContext('2d'),map=new T.CanvasTexture(folio)
- map.colorSpace=T.SRGBColorSpace
- map.anisotropy=8
+ const folio=lienzoImpreso(1024,768,2048)
+ const c=folio.getContext('2d'),map=texturaImpresa(folio)
  const papel=new T.Mesh(new T.PlaneGeometry(.54,.405),new T.MeshBasicMaterial({map}))
  papel.position.y=.0075
  papel.rotation.x=-Math.PI/2

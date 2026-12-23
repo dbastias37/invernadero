@@ -1,3 +1,4 @@
+import {anchoRepisa} from '../estudio/pliegos.js'
 import {acelerarSeleccion} from './seleccion.js'
 import {follaje,transicionGuia} from '../aereas/follaje.js'
 import {ramifica} from '../aereas/ramas.js'
@@ -210,12 +211,17 @@ export function miniatura(e,v=0){
  }
  return miniaturas.get(k)
 }
-async function imprimir(e,v){
+export async function frenteSobre(e,v=0){
  if(!e.inicial)await cargar(e,v)
- const hoja=e.inicial?lamina(papel(e,v),false):artePlano(e,v,v?1:0)
- const a=document.createElement('canvas');a.width=136;a.height=187
- a.getContext('2d').drawImage(hoja,0,0,a.width,a.height)
- return a.toDataURL('image/webp',.89)
+ return e.inicial?lamina(papel(e,v),false,anchoRepisa):artePlano(e,v,v?1:0,false,anchoRepisa)
+}
+async function imprimir(e,v){
+ const hoja=await frenteSobre(e,v)
+ const a=document.createElement('canvas');a.width=272;a.height=374
+ const b=a.getContext('2d')
+ b.imageSmoothingQuality='high'
+ b.drawImage(hoja,0,0,a.width,a.height)
+ return a.toDataURL('image/webp',.96)
 }
 export function vitrina(canvas){
  const v=visor(canvas)

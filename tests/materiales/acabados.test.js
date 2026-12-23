@@ -82,7 +82,11 @@ test('Las cubiertas conservan apoyos, herrajes y el rótulo editable al agrupar'
   const scene=new T.Scene(),todos=objects(scene)
   scene.updateMatrixWorld(true)
   const placa=scene.getObjectByName('Placa del mostrador')
-  assert.equal(placa.material.map.image.width,1024)
+  const {map,transparent,depthWrite,alphaTest}=placa.material
+  assert.equal(map.image.width,2048)
+  assert.equal(map.minFilter,T.LinearMipmapLinearFilter)
+  assert.ok(map.generateMipmaps&&map.anisotropy>=8)
+  assert.ok(transparent&&!depthWrite&&alphaTest===0,'El borde de las letras conserva coberturas parciales')
   for(const id of ['mostrador','isla-1','vitrina-1','repisa-frontal-0','escritorio']){
    const {node,shelves}=todos.get(id)
    const mallas=node.children.filter(o=>o.isMesh&&o.material.map?.name==='Roble aceitado')

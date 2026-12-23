@@ -1,10 +1,11 @@
+import {texturaImpresa} from '../impresion.js'
 import {semillero} from './semillero.js'
 import * as T from 'three'
 import {sacoFlexible} from '../sacos.js'
 import {mano20} from '../qx/manos.js'
 import {papel20} from '../qx/poses20.js'
 import {limpiar,v} from '../estudio/malla.js'
-import {miniatura,envase} from '../vivero/escena.js'
+import {frenteSobre,envase} from '../vivero/escena.js'
 import {porClave} from '../vivero/catalogo.js'
 import {pasosMarco} from './medio.js'
 
@@ -108,14 +109,12 @@ export function tarjetero(repisa,ctx){
   if(!k)return
   const [clave,variante]=k.split('-')
   const e=porClave.get(clave)
-  const img=new Image()
-  img.onload=()=>{
-   if(cara.userData.clave!==k)return
-   const tex=new T.Texture(img)
-   tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;tex.needsUpdate=true
-   mat.map=tex;mat.color.set(0xffffff);mat.needsUpdate=true
-  }
-  miniatura(e,+variante).then(src=>{img.src=src}).catch(()=>{mat.color.set(e.color??0xe0b780)})
+  frenteSobre(e,+variante).then(hoja=>{
+   if(cara.userData.clave!==k||mat.map)return
+   mat.map=texturaImpresa(hoja);mat.color.set(0xffffff);mat.needsUpdate=true
+  }).catch(()=>{
+   if(cara.userData.clave===k&&!mat.map)mat.color.set(e.color??0xe0b780)
+  })
  }
  function actualizar(s){
   if(ctx.util!=='semillero')restaurar()
