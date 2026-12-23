@@ -1,3 +1,5 @@
+import {SuperficieReflectante} from '../materiales/mapas.js'
+import {tejer,remates} from '../materiales/yute.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -65,8 +67,9 @@ export function recipiente(g,o,f){
  if(tipo==='pliegue')perfilExt=[[b,0],[1.07*r,h*.57],[r,h]]
  if(tipo==='surco')perfilExt=Array.from({length:91},(_,j)=>[b+(r-b)*j/90+.0023*(1-cos(j*tau/5)),j*h/90])
  if(tipo==='patio')perfilExt=[[b,0],[r*.974,h*.88],[r*1.04,h*.9],[r*1.04,h*.97],[r,h]]
- let mat=new T.MeshStandardMaterial({color:c,side:T.DoubleSide,flatShading:tipo==='pliegue',roughness:tipo==='cacao'?.41:.89})
- terminarPieza(torno(z,mat,fondoCerrado(perfilExt,[[i,h],[i,h-.009],[i*k,pared]],tipo!=='trenza'),n),tipo,h)
+ const mat=new SuperficieReflectante({color:c,side:T.DoubleSide,flatShading:tipo==='pliegue',roughness:tipo==='cacao'?.41:.89})
+ const cuerpo=torno(z,mat,fondoCerrado(perfilExt,[[i,h],[i,h-.009],[i*k,pared]],tipo!=='trenza'),n)
+ terminarPieza(cuerpo,tipo,h)
  if(tipo==='basalto'){
   let m=new Malla(1)
   for(let j=0;j<(f.lod?40:580);j++){
@@ -76,17 +79,10 @@ export function recipiente(g,o,f){
   m.montar(z,'Grano')
  }
  if(tipo==='trenza'){
-  const fibra=r*.023
-  for(let j=0;j<17;j++)aro(z,j%2?0xcf9e64:0xd4ae79,0,r*.047+(h-r*.094)*j/16,0,b+(r-b)*j/17,r*.047)
-  for(let j=0;j<59;j++){
-   let p=Array.from({length:19},(_,l)=>{
-    let a=j*tau/59+sin(l*PI/2)*.044,d=b+(r-b)*l/18+r*(.042+cos(l*PI)*.016)
-    return [d*cos(a),fibra+(h-2*fibra)*l/18,d*sin(a)]
-   })
-   arco(z,j%2?0xb6804c:0xe0b87e,p,fibra,21)
-  }
+  tejer(cuerpo,h)
+  remates(z,h,r,b)
  }
- if(['trenza','patio'].includes(tipo))for(let s of [-1,1])arco(z,c,[[s*.94*r,h*.74,-r*.33],[s*1.13*r,h*1.13,-r*.23],[s*1.13*r,h*1.13,r*.23],[s*.94*r,h*.74,r*.33]],.065*r)
+ if(tipo==='patio')for(let s of [-1,1])arco(z,c,[[s*.94*r,h*.74,-r*.33],[s*1.13*r,h*1.13,-r*.23],[s*1.13*r,h*1.13,r*.23],[s*.94*r,h*.74,r*.33]],.065*r)
  if(f.lleno&&tipo!=='trenza')tierra(z,i,prof+pared,f)
  if(f.apilar&&tipo==='greda')recipiente(grupo(g,0,.34*h,0),o,{...f,apilar:false})
 }

@@ -1,9 +1,13 @@
 import {circuitosTecho} from './fotones/filas.js'
 import {prepararSalones} from './barrios/arquitectura.js'
-import {T,pi,geom,group,box,cyl,ring,tube,ball,beam,contact,batch,glass,pane,wood,lime,green,pine,ivory,copper,iron,clay,rand,sign,writing,standard} from './art.js'
+import {T,pi,geom,group,box,cyl,ring,tube,ball,beam,contact,batch,glass,pane,wood,lime,lacado,metal,esmaltado,green,pine,ivory,rand,sign,writing,standard} from './art.js'
 import {pintura,tabla} from './fachada/molduras.js'
 import {shop,panes,doors} from './level.js'
 import {invernadero} from './expansion/estructura.js'
+const verde=lacado(green),pino=lacado(pine),paneles=[lacado(0x789787),lacado(0x7a9a8a)]
+const cobre=metal(0xc88044),laton=metal(0xeab565),hierro=metal(0x414945,.44,.43)
+const campana=esmaltado(pine),casquillo=esmaltado(green)
+
 // Filete de esmalte en los paños de la vitrina.
 function botanical(g,z0,z1){
  const gold=0xf7db9c
@@ -14,9 +18,9 @@ function botanical(g,z0,z1){
  if(z0<2)sign(g,-.012,1.573,(z0+z1)/2,1.43,.116,-pi/2,writing('F L O R E R Í A','#fff0c3'))
 }
 function entry(g,x,z0,z1,front){
- let mid=(z0+z1)/2,w=z1-z0,c=front?green:pine
+ let mid=(z0+z1)/2,w=z1-z0,c=front?verde:pino
  const low=front?.41:.53,top=front?2.48:2.77
- box(g,front?green:ivory,x,low/2,mid,.13,low,w)
+ box(g,front?verde:ivory,x,low/2,mid,.13,low,w)
  pane(g,x,(low+top)/2,mid,w,top-low,pi/2)
  for(let y of [low,top,top-.46])box(g,c,x,y,mid,.148,.067,w)
  for(let z of [z0,z1])box(g,c,x,(low+top)/2,z,.155,top-low,.078)
@@ -25,12 +29,12 @@ function entry(g,x,z0,z1,front){
  if(front){
   botanical(g,z0,z1)
   box(g,0x446958,-.071,.213,mid,.024,.246,w-.19,.012)
-  box(g,green,-.089,.213,mid,.026,.205,w-.24)
+  box(g,verde,-.089,.213,mid,.026,.205,w-.24)
  }
 }
 function salon(g){
  const white=lime(0xf3e4cd),base=wood(0xab805d)
- box(g,0x85634c,4.2,-.065,4.8,8.4,.112,9.6)
+ box(g,0x533a29,4.2,-.065,4.8,8.4,.112,9.6)
  for(let j=0;j<48;j++){
   let x=0
   while(x<8.399){
@@ -45,24 +49,24 @@ function salon(g){
  for(let s of [-1,1]){
   let z=4.8+s*4.8
   box(g,white,4.2,1.55,z+s*.06,8.4,3.1,.12)
-  for(let [y,h] of [[.12,.24],[2.99,.12],[1,.065]])box(g,green,4.2,y,z-s*.04,8.4,h,.09)
-  for(let i=0;i<24;i++)box(g,i%2?0x709181:0x759484,.173+.35*i,.57,z-s*.02,.342,.78,.046)
+  for(let [y,h] of [[.12,.24],[2.99,.12],[1,.065]])box(g,verde,4.2,y,z-s*.04,8.4,h,.09)
+  for(let i=0;i<24;i++)box(g,paneles[i%2],.173+.35*i,.57,z-s*.02,.342,.78,.046,.003)
  }
  for(let front of [true,false]){
-  let x=front?0:shop.anchoX,c=front?green:white,top=front?2.48:2.77
+  let x=front?0:shop.anchoX,c=front?verde:white,top=front?2.48:2.77
   for(let [a,b] of front?[[0,.42],[3.46,3.9],[5.7,6.14],[9.18,9.6]]:[[0,.6],[3.95,4.45],[7.6,7.95],[9.25,9.6]])
    box(g,c,x,1.55,(a+b)/2,.157,3.1,b-a)
   box(g,c,x,(top+3.1)/2,4.8,.19,3.1-top,9.6)
   for(let p of panes.filter(p=>p.x===x))entry(g,x,p.desdeZ,p.hastaZ,front)
   const door=doors[front?0:1]
-  for(let z of [door.zInicio,door.zFin])box(g,green,x,1.23,z,.19,2.46,.079)
-  box(g,green,x,2.43,(door.zInicio+door.zFin)/2,.19,.087,door.zFin-door.zInicio)
+  for(let z of [door.zInicio,door.zFin])box(g,verde,x,1.23,z,.19,2.46,.079)
+  box(g,verde,x,2.43,(door.zInicio+door.zFin)/2,.19,.087,door.zFin-door.zInicio)
   if(!front)box(g,white,x,2.61,8.6,.14,.34,1.3)
  }
  for(let z of [.2,3.68,5.92,9.4]){
-  box(g,pine,-.1,1.25,z,.18,2.5,.29,.014)
-  box(g,green,-.193,1.28,z,.03,1.9,.19,.008)
-  for(let [y,h] of [[.15,.3],[.36,.07],[2.38,.14],[2.47,.08]])box(g,green,-.125,y,z,.24,h,.4,.009)
+  box(g,pino,-.1,1.25,z,.18,2.5,.29,.014)
+  box(g,verde,-.193,1.28,z,.03,1.9,.19,.008)
+  for(let [y,h] of [[.15,.3],[.36,.07],[2.38,.14],[2.47,.08]])box(g,verde,-.125,y,z,.24,h,.4,.009)
  }
  // Vetas de humedad en el zócalo del local original.
  for(let i=0;i<64;i++){
@@ -71,7 +75,7 @@ function salon(g){
  }
  box(g,pintura(0x245648,false),-.097,2.847,4.8,.20,.777,9.67)
  for(let y of [2.51,3.18])box(g,0xe0ba75,-.20,y,4.8,.018,.017,9.53)
- for(let y of [2.46,3.25,3.34])box(g,pine,-.119,y,4.8,.38,.088,9.75,.012)
+ for(let y of [2.46,3.25,3.34])box(g,pino,-.119,y,4.8,.38,.088,9.75,.012)
  sign(g,-.221,1.339,3.68,.216,.137,-pi/2,writing('147','#efd299'))
 }
 export function makeBuilding(scene){
@@ -79,10 +83,10 @@ export function makeBuilding(scene){
  salon(g)
  for(let x of [1.8,4.48,7.1])for(let z of [2.26,7.34]){
   let h=x<8.4?3.09:3.0
-  cyl(g,iron,x,h-.19,z,.011,.38)
-  cyl(g,green,x,h-.38,z,.055,.108)
-  cyl(g,pine,x,h-.49,z,.067,.153,.247,32)
-  ring(g,copper,x,h-.567,z,.245,.011)
+  cyl(g,hierro,x,h-.19,z,.011,.38)
+  cyl(g,casquillo,x,h-.38,z,.055,.108)
+  cyl(g,campana,x,h-.49,z,.067,.153,.247,32)
+  ring(g,cobre,x,h-.567,z,.245,.011)
 
  }
  batch(g)
@@ -97,17 +101,17 @@ export function makeBuilding(scene){
  let leaves=[]
  for(let d of doors)for(let [j,z] of d.bisagrasZ.entries()){
   let pivot=group(scene,d.x,0,z),s=j?-1:1,w=(d.zFin-d.zInicio)/d.hojas
-  let leaf=group(pivot,0,0,s*w/2),c=d.id==='calle'?green:pine
+  let leaf=group(pivot,0,0,s*w/2),c=d.id==='calle'?verde:pino
   for(let a of [-1,1]){
    box(leaf,c,0,1.2,a*(w/2-.04),.081,2.4,.08,.009)
-   if(a===1)for(let y of [.32,1.15,1.98])cyl(leaf,copper,.043,y,-s*w/2,.023,.13)
+   if(a===1)for(let y of [.32,1.15,1.98])cyl(leaf,cobre,.043,y,-s*w/2,.023,.13)
    let u=s*(w/2-.145)
-   tube(leaf,0xd89d54,[[a*.037,.94,u],[a*.107,.96,u],[a*.107,1.38,u],[a*.037,1.4,u]],.019)
-   box(leaf,copper,a*.041,1.15,u,.009,.39,.071,.004)
+   tube(leaf,laton,[[a*.037,.94,u],[a*.107,.96,u],[a*.107,1.38,u],[a*.037,1.4,u]],.019)
+   box(leaf,cobre,a*.041,1.15,u,.009,.39,.071,.004)
   }
   for(let [y,h] of [[.16,.32],[2.344,.112],[1.92,.049]])box(leaf,c,0,y,0,.083,h,w-.15,.006)
   pane(leaf,0,1.304,0,w-.15,1.984,pi/2).name='Vidrio de la hoja'
-  box(leaf,copper,0,.075,0,.088,.054,w-.2)
+  box(leaf,cobre,0,.075,0,.088,.054,w-.2,.003)
   batch(leaf);leaves.push({pivot,leaf,x:d.x,z,s,w,door:d.id})
  }
  const salonActivo=prepararSalones(g)

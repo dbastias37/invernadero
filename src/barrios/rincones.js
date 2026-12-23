@@ -239,7 +239,7 @@ export function ambientar(raiz,sede){
    if(!o.isMesh)return
    o.geometry.dispose()
    if(o.material.map||o.material.vertexColors){
-    o.material.map?.dispose()
+    if(!o.material.map?.userData.compartido)o.material.map?.dispose()
     o.material.dispose()
    }
   })

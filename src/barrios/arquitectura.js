@@ -1,6 +1,7 @@
-import {T,group,box,cyl,ring,tube,ball,sign,batch,writing,pi,wood,lime,ivory,iron,green,pine,copper,clay,texture,standard,geom} from '../art.js'
+import {T,group,box,cyl,ring,tube,ball,sign,batch,writing,pi,wood,lime,ivory,metal,lacado,green,pine,texture,standard,geom} from '../art.js'
 import {locales} from './plantas.js'
 
+const hierro=metal(0x435050),cobre=metal(0xd99554),verde=lacado(green),pino=lacado(pine)
 const azul=0x224761,esmalte=0x528f90,oro=0xeab24e,burdeo=0x993c2c
 
 function mosaico(g){
@@ -33,13 +34,13 @@ function puesto(g){
  mosaico(g)
  const [x,z,w,d]=locales.placita.fijos[0],a=group(g,x,0,z)
  const cedro=wood(0xb27a47)
- box(a,green,0,.43,0,w-.04,.86,d-.04,.021)
+ box(a,verde,0,.43,0,w-.04,.86,d-.04,.021)
  box(a,cedro,0,.868,0,w,.074,d,.009)
  for(const k of [-1,1])box(a,cedro,.31,1.69,k*1.156,.065,2.82,.075,.009)
  for(let i=0;i<3;i++){
   const z=i*.792-.792
   box(a,cedro,-.457,.468,z,.027,.608,.735,.008)
-  box(a,pine,-.477,.468,z,.017,.544,.666,.008)
+  box(a,pino,-.477,.468,z,.017,.544,.666,.008)
  }
  // Marquesina ligera de la frutería. El área bajo el toldo es un sólido
  // de la planta, no ocupa las superficies donde se entrega la mercadería.
@@ -51,10 +52,10 @@ function puesto(g){
  }
  const placa=group(a,-.372,1.786,0)
  placa.rotation.y=-pi/2
- box(placa,green,0,0,0,2.14,.354,.054,.013)
+ box(placa,verde,0,0,0,2.14,.354,.054,.013)
  for(const s of [-1,1]){
-  box(placa,copper,0,s*.145,.031,2.06,.011,.008)
-  cyl(placa,iron,s*.828,.316,0,.008,.292)
+  box(placa,cobre,0,s*.145,.031,2.06,.011,.008)
+  cyl(placa,hierro,s*.828,.316,0,.008,.292)
  }
  sign(placa,0,.006,.03,1.86,.282,0,writing('Fruta de estación'))
  for(let j=0;j<3;j++){
@@ -92,7 +93,7 @@ function medianeras(g){
    box(a,ivory,r*.573,1.22,.073,.075,2.433,.097,.006)
   }
   box(a,ivory,0,2.449,.073,1.26,.123,.095)
-  box(a,copper,s*.378,1.032,.105,.061,.221,.028,.008)
+  box(a,cobre,s*.378,1.032,.105,.061,.221,.028,.008)
   ball(a,oro,s*.378,1.024,.161,.048)
   box(a,azul,0,2.704,.053,.502,.206,.052,.008)
   sign(a,0,2.708,.082,.443,.164,0,writing(s===1?'145':'149'))
@@ -154,12 +155,12 @@ export function prepararMostrador(o){
  const pieza=(largo-base)/2
  for(const s of [-1,1]){
   const z=(largo+base)*.25*s
-  box(extra,iron,0,.065,z,.635,.13,pieza)
-  box(extra,green,0,.519,z,.698,.92,pieza-.015,.009)
+  box(extra,hierro,0,.065,z,.635,.13,pieza)
+  box(extra,verde,0,.519,z,.698,.92,pieza-.015,.009)
   box(extra,tabla,0,o.h-.0425,z,o.w,.085,pieza,.009)
   for(const t of [-1,1]){
-   for(const y of [.133,.915])box(extra,copper,t*.362,y,z,.02,.018,pieza-.048)
-   for(let j=0;j<4;j++)box(extra,pine,t*.354,.499,z+.151*(j-1.5),.019,.675,.126,.003)
+   for(const y of [.133,.915])box(extra,cobre,t*.362,y,z,.02,.018,pieza-.048)
+   for(let j=0;j<4;j++)box(extra,pino,t*.354,.499,z+.151*(j-1.5),.019,.675,.126,.003)
   }
  }
  batch(extra)

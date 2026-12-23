@@ -1,3 +1,4 @@
+import {luzReflejada} from './materiales/mapas.js'
 import {circuitosTecho} from './fotones/filas.js'
 import {T,geom,glass,group,v,color,rand,pi,texture} from './art.js'
 import {solar} from './time.js'
@@ -86,6 +87,7 @@ export function lighting(scene,renderer,lamps){
   skyMat.uniforms.zenith.value.set(0x0a1833).lerp(color(0x428cc7),day)
   skyMat.uniforms.sun.value.set(...dir);skyMat.uniforms.day.value=day
   const gris=c?.cubierto||0
+  luzReflejada(day,gris)
   skyMat.uniforms.nubosidad.value.set(c?.fase||0,c?.nubes||0,gris,c?.velo||0)
   sun.intensity*=c?.sol??1
   skyLight.intensity*=1-.22*gris

@@ -161,7 +161,12 @@ export function crearObras(ctx){
   for(const {g} of escaparates)g.visible=false
   for(const n of Object.values(previas))n.visible=false
   for(const n of [...galeria.children]){
-   n.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})
+   n.traverse(o=>{
+    if(!o.isMesh)return
+    o.geometry.dispose()
+    if(!o.material.map?.userData.compartido)o.material.map?.dispose()
+    o.material.dispose()
+   })
    n.removeFromParent()
   }
   limpiarCristal.parar();gotas.visible=false;mundo.visible=false;fachada.obra(false)

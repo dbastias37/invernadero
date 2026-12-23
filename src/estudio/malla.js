@@ -122,8 +122,12 @@ export function medir(g){
   llamadas++;vertices+=geo.attributes.position.count
   triangulos+=(geo.index||geo.attributes.position).count/3
   for(let a of [geo.index,...Object.values(geo.attributes)])if(a&&!usados.has(a)){memoria+=a.array.byteLength;usados.add(a)}
-  let t=o.material.map
-  if(t&&!usados.has(t)){memoria+=t.image.width*t.image.height*4;usados.add(t)}
+  for(const t of [o.material.map,o.material.normalMap,o.material.envMap]){
+   if(t?.image&&!usados.has(t)){
+    memoria+=t.image.data?.byteLength??t.image.width*t.image.height*4
+    usados.add(t)
+   }
+  }
  })
  return {vertices,triangulos,llamadas,memoria,medidas:box.getSize(v()).toArray(),centro:box.getCenter(v()).toArray()}
 }

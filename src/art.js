@@ -1,10 +1,14 @@
+import {madera,proyectarCaja} from './materiales/carpinteria.js'
+export {lacado} from './materiales/carpinteria.js'
+export {metal,esmaltado,loza} from './materiales/herrajes.js'
 import {lineaRotulo} from './rotulos.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 export {T}
 export const pi=Math.PI, v=(...a)=>new T.Vector3(...a), color=c=>new T.Color(c)
-let seed=843
+// Conserva el estado del escenario al independizar la semilla de la madera.
+let seed=2018555395
 export function rand(){ seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296 }
 export function group(g,x=0,y=0,z=0){let a=new T.Group;g.add(a);a.position.set(x,y,z);return a}
 export function texture(w,h,paint){
@@ -14,24 +18,21 @@ export function texture(w,h,paint){
  m.wrapS=m.wrapT=T.RepeatWrapping;return m
 }
 export function standard(c,options){return new T.MeshStandardMaterial({color:c,roughness:.84,...options})}
-const grains=texture(512,128,(b,w,h)=>{
- b.fillStyle='#eedbc6';b.fillRect(0,0,w,h)
- for(let i=0;i<430;i++){
-  let y=rand()*h,a=rand()*12
-  b.beginPath()
-  for(let x=0;x<=w;x+=4)b.lineTo(x,y+2*Math.sin(x/53+y*.036)+a*.11*Math.sin(x/22+a))
-  b.lineWidth=rand()*1.8;b.strokeStyle=rand()>.42?'#54342319':'#fffbef33';b.stroke()
- }
-})
 function patina(){
  return texture(512,512,(b,w,h)=>{
  b.fillStyle='#faf9f4';b.fillRect(0,0,w,h)
  for(let i=0;i<23500;i++){b.fillStyle=i%7?'#704a3819':'#8b756916';b.fillRect(w*rand(),h*rand(),1+rand(),rand()*2)}
- for(let i=0;i<400;i++){let x=w*rand(),y=h*rand(),r=rand()*50,g=b.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#a2897512');g.addColorStop(1,'#c5aa8500');b.fillStyle=g;b.fillRect(x-r,y-r,r*2,r*2)}
+ for(let i=0;i<400;i++){let x=w*rand(),y=h*rand(),r=rand()*50,g=b.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#a2897508');g.addColorStop(1,'#c5aa8500');b.fillStyle=g;b.fillRect(x-r,y-r,r*2,r*2)}
  })
 }
 const specks=patina()
-export const wood=c=>standard(c,{map:grains}),lime=c=>standard(c,{map:specks})
+specks.userData.compartido=true
+export const wood=c=>madera(c)
+export function lime(c){
+ const m=standard(c,{map:specks})
+ m.userData.trama='cal'
+ return m
+}
 export const glass=new T.ShaderMaterial({
  side:T.DoubleSide,transparent:true,depthWrite:false,uniforms:{day:{value:1},lluvia:{value:0},tiempo:{value:0}},
  vertexShader:`varying vec3 n,p;varying vec2 q;void main(){q=uv;n=mat3(modelMatrix)*normal;p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
@@ -79,10 +80,36 @@ export function geom(g,geo,c,x=0,y=0,z=0){
  let m=new T.Mesh(geo,c);m.position.set(x,y,z);g.add(m)
  m.castShadow=!c.transparent;m.receiveShadow=!c.isMeshBasicMaterial;return m
 }
+const biselados=new WeakMap()
 export function box(g,c,x,y,z,w,h,d,r=0){
- return geom(g,r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),c,x,y,z)
+ const geo=r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d)
+ if(c.userData?.trama)proyectarCaja(geo,c.userData.trama,x+g.position.x,y+g.position.y,z+g.position.z,w,h,d)
+ if(r&&c.userData?.trama&&c.userData.trama!=='cal'){
+  // Luz en los biseles y sombra en su cara inferior, incluso con luz difusa.
+  const {normal}=geo.attributes,tono=new Float32Array(normal.count*3)
+  for(let i=0;i<normal.count;i++){
+   const nx=Math.abs(normal.getX(i)),ny=normal.getY(i),nz=Math.abs(normal.getZ(i))
+   const bisel=1-Math.max(nx,Math.abs(ny),nz)
+   const k=1+bisel*(ny<0?-.90:.52)
+   tono.fill(k,i*3,i*3+3)
+  }
+  geo.setAttribute('color',new T.BufferAttribute(tono,3))
+  if(!biselados.has(c)){
+   const acabado=c.clone();acabado.vertexColors=true
+   biselados.set(c,acabado)
+  }
+  c=biselados.get(c)
+ }
+ return geom(g,geo,c,x,y,z)
 }
-export function cyl(g,c,x,y,z,r,h,b=r,n=20){return geom(g,new T.CylinderGeometry(r,b,h,n),c,x,y,z)}
+export function cyl(g,c,x,y,z,r,h,b=r,n=20){
+ const geo=new T.CylinderGeometry(r,b,h,n)
+ if(c.userData?.trama==='madera'){
+  const {uv,position}=geo.attributes
+  for(let i=0;i<(n+1)*2;i++)uv.setXY(i,position.getY(i)/1.1,uv.getX(i))
+ }
+ return geom(g,geo,c,x,y,z)
+}
 export function ball(g,c,x,y,z,w,h=w,d=w,n=12){let o=geom(g,new T.SphereGeometry(1,n,Math.max(6,n/2)),c,x,y,z);o.scale.set(w,h,d);return o}
 export function ring(g,c,x,y,z,r,t,n=32){let o=geom(g,new T.TorusGeometry(r,t,7,n),c,x,y,z);o.rotation.x=pi/2;return o}
 export function beam(g,c,a,b,w,d=w){
@@ -112,7 +139,9 @@ export function batch(g){
  const inv=g.matrixWorld.clone().invert()
  g.traverse(o=>{
   if(!o.isMesh||o.material.transparent||o.material.isMeshBasicMaterial)return
-  const m=o.material, key=[m.map?.uuid,m.side,m.roughness,m.metalness,m.emissive.getHex(),o.castShadow].join('/')
+  const m=o.material, key=[m.map?.uuid,m.normalMap?.uuid,m.normalScale?.x,m.normalScale?.y,
+   m.bumpMap?.uuid,m.bumpScale,m.envMap?.uuid,m.envMapIntensity,m.side,m.roughness,m.metalness,
+   m.emissive.getHex(),m.emissiveIntensity,m.flatShading,o.castShadow,o.receiveShadow].join('/')
   if(!groups.has(key))groups.set(key,[])
   groups.get(key).push(o)
  })
@@ -122,12 +151,20 @@ export function batch(g){
    const a=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()
    a.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld))
    const colors=new Float32Array(a.attributes.position.count*3)
-   for(let i=0;i<colors.length;i+=3)o.material.color.toArray(colors,i)
+   const tinta=o.material.color,previo=o.material.vertexColors&&a.attributes.color
+   for(let i=0;i<colors.length;i+=3){
+    if(previo){
+     colors[i]=tinta.r*previo.getX(i/3)
+     colors[i+1]=tinta.g*previo.getY(i/3)
+     colors[i+2]=tinta.b*previo.getZ(i/3)
+    }else tinta.toArray(colors,i)
+   }
    a.setAttribute('color',new T.BufferAttribute(colors,3))
    o.removeFromParent();return a
   })
   const m=arr[0].material.clone();m.vertexColors=true;m.color.set(0xffffff)
-  geom(g,mergeGeometries(chunks),m).castShadow=arr[0].castShadow
+  const lote=geom(g,mergeGeometries(chunks),m)
+  lote.castShadow=arr[0].castShadow;lote.receiveShadow=arr[0].receiveShadow
  }
  return g
 }

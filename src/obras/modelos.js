@@ -1,7 +1,7 @@
 import {fuenteRotulo} from '../rotulos.js'
 import {modelo as objetoDetallado} from '../estudio/objetos/modelos.js'
 // Objetos del salón. Se comparten entre los soportes y la capa de manos.
-import {T,pi,group,box,cyl,ring,tube,ball,beam,contact,batch,wood,green,pine,ivory,copper,iron,clay,sign,writing,standard} from '../art.js'
+import {T,pi,group,box,cyl,ring,tube,ball,beam,contact,batch,wood,loza,metal,green,pine,ivory,copper,iron,clay,sign,writing,standard} from '../art.js'
 import {mano20} from '../qx/manos.js'
 import {power,barGrip} from '../grip.js'
 
@@ -190,10 +190,11 @@ export function decoracion(tipo){
   box(g,madera,0,-.135,.135,.602,.045,.27,.01)
   for(const s of [-1,1])beam(g,copper,[.212*s,-.288,.015],[.212*s,-.149,.19],.016)
   const b=group(g,0,-.11,.128)
-  cyl(b,ivory,0,.092,0,.092,.181,.068)
-  cyl(b,turquesa,0,.209,0,.041,.061,.092)
-  for(let j=0;j<3;j++)ring(b,turquesa,0,.055+j*.015,0,.077+j*.002,.005)
-  ring(b,oro,0,.246,0,.041,.006)
+  const marfil=loza(ivory),barniz=loza(turquesa)
+  cyl(b,marfil,0,.092,0,.092,.181,.068,44)
+  cyl(b,barniz,0,.209,0,.041,.061,.092,44)
+  for(let j=0;j<3;j++)ring(b,barniz,0,.055+j*.015,0,.077+j*.002,.005)
+  ring(b,metal(oro),0,.246,0,.041,.006)
   for(let j=-2;j<=2;j++){
    const x=j*.057,y=.43-Math.abs(j)*.043
    beam(b,pine,[0,.219,0],[x,y,.025],.005)

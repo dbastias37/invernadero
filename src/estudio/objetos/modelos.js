@@ -1,3 +1,5 @@
+import {metal,esmaltado} from '../../materiales/herrajes.js'
+import {proyectarCaja} from '../../materiales/carpinteria.js'
 import {fuenteRotulo} from '../../rotulos.js'
 // Invernadero · piezas métricas, en el eje y origen de su objeto jugable.
 // El modelado se expresa en milímetros. Las mallas terminadas quedan en metros.
@@ -8,8 +10,8 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 const PI=Math.PI,H=PI/2,TAU=2*PI
 const verde=0x245349,menta=0x599582,tinta=0x142d2c,marfil=0xffebc6,negro=0x202926,rojo=0xcf5737
 const acabado=(color,metalness,roughness)=>new T.MeshStandardMaterial({color,metalness,roughness})
-const oro=acabado(0xdaa058,.46,.32),cromo=acabado(0xb5c1bc,.5,.29),acero=acabado(0x82948e,.48,.4),goma=acabado(0x222c2a,0,.86)
-const esmalte=acabado(verde,.16,.34),crema=acabado(marfil,.14,.39)
+const oro=metal(0xdaa058,.46,.32),cromo=metal(0xb5c1bc,.5,.29),acero=metal(0x82948e,.48,.4),goma=acabado(0x222c2a,0,.86)
+const esmalte=esmaltado(verde),crema=esmaltado(marfil)
 const colorBase=new Map()
 function material(c){
  if(c.isMaterial)return c
@@ -23,7 +25,9 @@ function malla(g,c,geo,x=0,y=0,z=0){
  const a=new T.Mesh(geo,material(c));a.position.set(x,y,z);a.castShadow=a.receiveShadow=true;g.add(a);return a
 }
 function caja(g,c,x,y,z,w,h,d,r=0,n=1){
- return malla(g,c,r?new RoundedBoxGeometry(w,h,d,n,r):new T.BoxGeometry(w,h,d),x,y,z)
+ const geo=r?new RoundedBoxGeometry(w,h,d,n,r):new T.BoxGeometry(w,h,d)
+ if(c.userData?.trama)proyectarCaja(geo,c.userData.trama,x,y,z,w,h,d,.001)
+ return malla(g,c,geo,x,y,z)
 }
 function cil(g,c,x,y,z,r,h,b=r,n=24){
  return malla(g,c,new T.CylinderGeometry(r,b,h,n),x,y,z)

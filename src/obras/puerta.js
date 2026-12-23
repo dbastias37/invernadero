@@ -1,10 +1,10 @@
-import {T,group,geom,box,cyl,ball,ring,tube,batch,sign,wood,pi,standard} from '../art.js'
+import {T,group,geom,box,cyl,ball,ring,tube,batch,sign,wood,pi,metal,lacado} from '../art.js'
 import {lineaRotulo} from '../rotulos.js'
 
 const roble=wood(0xb87b4a),miel=wood(0xe3ad73),nogal=wood(0x80462e)
-const pino=0x245749,relieve=0x397567,filo=0x59907a,sombra=0x12362e
-const laton=standard(0xe7b56c,{metalness:.36,roughness:.33})
-const bronce=standard(0xac713b,{metalness:.36,roughness:.33})
+const pino=lacado(0x245749),relieve=lacado(0x397567),filo=lacado(0x59907a),sombra=0x12362e
+const laton=metal(0xe7b56c)
+const bronce=metal(0xac713b)
 
 // Marcos de una pieza, con ingletes continuos incluso sobre el arco.
 function moldura(g,c,y,z,w,h,ancho,arco=0){

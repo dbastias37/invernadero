@@ -1,4 +1,4 @@
-import {T,geom,box,cyl,standard,wood,pi} from './art.js'
+import {T,geom,box,cyl,metal,standard,wood,pi} from './art.js'
 
 // La pieza descansa sobre el costado de la cabeza y el ensanche del mango.
 // Eje X a lo largo del mango. Z positivo hacia la cara de golpe.
@@ -6,11 +6,11 @@ export const ejeMango=.026
 export const apoyoMango=-.101
 export const radioMango=.0186
 export function martillo(g){
- const acero=standard(0x485459,{metalness:.34,roughness:.44})
- const pulido=standard(0x9eafb3,{metalness:.33,roughness:.27})
+ const acero=metal(0x485459,.49,.44)
+ const pulido=metal(0x9eafb3,.57,.27)
  const goma=standard(0x1c5146,{roughness:.84})
  const oscuro=standard(0x163832,{roughness:.82})
- const cobre=standard(0xe8a74f,{roughness:.51})
+ const cobre=metal(0xe8a74f)
  const fresno=wood(0xd49556)
  function mango(material,perfil,factor=.9){
   const geo=new T.LatheGeometry(perfil.map(([x,r])=>new T.Vector2(r,x)),32)
@@ -79,7 +79,9 @@ function garra(g,material,signo){
  if(signo<0)indices.reverse()
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
- geo.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(vertices.length/3*2),2))
+ const uv=[]
+ for(let i=0;i<vertices.length;i+=3)uv.push(vertices[i+2]/.38,(vertices[i]+vertices[i+1])/.19)
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  geo.setIndex(indices);geo.computeVertexNormals()
  geom(g,geo,material)
 }

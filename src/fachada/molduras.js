@@ -159,43 +159,30 @@ export function aviso(scene){
  return {g,estados}
 }
 
-// Acabados compartidos. Variamos el recorte de cada tabla para que los nudos
-// de la madera no se alineen de fila en fila.
-const roble=texture(1024,192,(b,w,h)=>{
- const azar=ruido(250)
- b.fillStyle='#f4e1c9';b.fillRect(0,0,w,h)
- for(let i=0;i<590;i++){
-  const y=azar()*h,r=azar(),fase=azar()*pi*2
-  b.beginPath()
-  for(let x=0;x<=w;x+=6){
-   let p=y+2.1*Math.sin(x/98+y/18)+.59*Math.sin(x/16+fase)
-   for(const [u,t] of [[232,43],[800,145]]){
-    const dif=y-t
-    p+=dif*.8*Math.exp(-Math.pow((x-u)/83,2)-Math.pow(dif/38,2))
-   }
-   b.lineTo(x,p)
-  }
-  b.lineWidth=.36+r*r*3.6
-  b.strokeStyle=i%3?'#58301a16':'#fffbdf39';b.stroke()
- }
- for(const [x,y] of [[232,43],[800,145]]){
-  b.strokeStyle='#623b2b29';b.fillStyle='#4a261622'
-  for(let i=1;i<=4;i++){
-   b.beginPath();b.ellipse(x,y,9*i,3.14*i,.012,0,2*pi);b.stroke()
-   if(i<3)b.fill()
-  }
- }
- for(let j=0;j<5000;j++){
-  b.fillStyle=j%4?'#5b301620':'#fff8c941'
-  b.fillRect(azar()*w,azar()*h,.5+azar()*4,.33+azar())
- }
-})
+// La tarima comparte el roble de la carpintería a una escala más ancha.
+// La ranura de 2 mm queda dentro de la tabla. Se conserva el plano de apoyo.
+const pisos=new Map()
 export function tabla(g,tono,x,z,largo){
- const material=standard(tono,{map:roble,bumpMap:roble,bumpScale:.005,roughness:.67})
- const mesh=box(g,material,x,-.02,z,largo-.003,.04,.198)
- const uv=mesh.geometry.getAttribute('uv')
+ if(!pisos.has(tono)){
+  const mat=wood(tono)
+  mat.normalScale.setScalar(.63);mat.roughness=.65;mat.vertexColors=true
+  pisos.set(tono,mat)
+ }
+ const geo=new T.PlaneGeometry(1,1,3,3)
+ const {position,uv}=geo.attributes,colores=new Float32Array(position.count*3)
  const u=(x*12.71+z*8.32)%1,v=(x*6.33+z*5.87)%1
- for(let i=0;i<uv.count;i++)uv.setXY(i,u+uv.getX(i)*largo/3.3,v+uv.getY(i)*.74)
+ for(let i=0;i<position.count;i++){
+  const a=position.getX(i),b=position.getY(i)
+  const canto=Math.abs(a)>.4||Math.abs(b)>.4
+  const dx=Math.sign(a)*(largo*.5-(Math.abs(a)>.4?.001:.004))
+  const dz=Math.sign(b)*(Math.abs(b)>.4?.099:.0965)
+  position.setXYZ(i,dx,dz,canto?-.002:0)
+  uv.setXY(i,u+dx/3.08,v+dz/.74)
+  colores.fill(canto?.64:1,i*3,i*3+3)
+ }
+ geo.setAttribute('color',new T.BufferAttribute(colores,3))
+ geo.rotateX(-pi/2)
+ geom(g,geo,pisos.get(tono),x,0,z)
 }
 export const lona=texture(192,192,(b,w,h)=>{
  const luz=b.createLinearGradient(0,0,w,0)
