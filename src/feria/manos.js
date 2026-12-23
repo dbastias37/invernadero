@@ -2,20 +2,20 @@ import {T,group} from '../art.js'
 import {mano20} from '../qx/manos.js'
 import {under,cradle} from '../grip.js'
 import {fruta,bolsaPapel} from './modelos.js'
-import {fase} from './producto.js'
+import {firmaFruta} from './cosecha2.js'
 import {limpiar} from '../estudio/malla.js'
 
 export const bolsa='bolsa-feria',pieza='pieza-feria'
 export function manosFeria(ctx){
  const enMano=new T.Group(),carga=group(enMano)
- let manos,paquete,firma='',seleccion=null,oculta=null
+ let vista='',manos,paquete,firma='',seleccion=null,oculta=null
  function liberar(){
-  if(oculta)oculta.visible=true
-  oculta=null;seleccion=null
+  if(oculta){oculta.visible=true;oculta.parent?.actualizarApoyo?.()}
+  oculta=null;seleccion=null;vista=''
  }
  function ocultar(){
   const origen=ctx.objects.get(seleccion.id||'feria-'+seleccion.puesto)
-  origen?.node.traverse(o=>{if(o.userData.unidad===seleccion.unidad){o.visible=false;oculta=o}})
+  origen?.node.traverse(o=>{if(o.userData.unidad===seleccion.unidad){o.visible=false;oculta=o;o.parent?.actualizarApoyo?.()}})
  }
  function postura(esBolsa){
   manos??=[-1,1].map(lado=>{
@@ -40,9 +40,15 @@ export function manosFeria(ctx){
   if(paquete){paquete.removeFromParent();limpiar(paquete);paquete=null}
   firma=''
  }
+ function mostrarUnidad(u){
+  const clave=firmaFruta(u)
+  if(vista===clave)return
+  vista=clave
+  carga.clear().add(fruta(u))
+ }
  function tomar(u,desde){
   liberar();seleccion={...desde,unidad:u.id};ocultar()
-  carga.clear();carga.add(fruta(u));postura(false)
+  mostrarUnidad(u);postura(false)
   ctx.equipar(pieza,enMano)
   ctx.avisar('E · Dejar en una bandeja o balde · Q para devolver')
  }
@@ -54,7 +60,13 @@ export function manosFeria(ctx){
  function actualizar(){
   if(ctx.util!==pieza&&seleccion)liberar()
   if(seleccion&&!oculta?.parent)ocultar()
-  const a=ctx.juego.leer().vivero.feria?.bolsa
+  const feria=ctx.juego.leer().vivero.feria,a=feria?.bolsa
+  if(seleccion){
+   const {id,puesto,nivel,unidad}=seleccion
+   const lista=id?feria?.bandejas.find(b=>b.id===id)?.unidades:feria?.puestos[puesto]?.cubos?.[nivel]
+   const actual=lista?.find(u=>u.id===unidad)
+   if(actual)mostrarUnidad(actual)
+  }
   const esBolsa=ctx.util===bolsa
   ctx.ctrl.ajustes.llevaBolsa=esBolsa
   const mesa=ctx.cosechas.mesa
@@ -63,7 +75,7 @@ export function manosFeria(ctx){
    retirar()
    if(esBolsa)ctx.equipar(null)
   }else{
-   const clave=a.unidades.map(u=>u.id+fase(u)).join('/')+'-'+a.total
+   const clave=a.unidades.map(u=>u.id+':'+firmaFruta(u)).join('/')+'-'+a.total
    if(clave!==firma){
     retirar();firma=clave;paquete=bolsaPapel(a.unidades,a.peso,a.total)
     paquete.name='Bolsa de papel'

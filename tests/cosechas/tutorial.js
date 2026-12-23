@@ -65,6 +65,10 @@ try{
   const antes=e().saldo
   const s=()=>e().vivero
   const papa=()=>s().plantas['sector-0']
+  // La luz del bancal modifica el ritmo de crecimiento de la papa.
+  function crecerHasta(edad){
+   for(let n=0;n<40&&papa()?.edad<edad;n++)esperar(60)
+  }
   const comprobar=(ok,msg)=>{
    if(!ok)throw Error(msg+' · '+JSON.stringify([mundo.pista(),document.querySelector('#aviso').textContent,
     Object.values(s().plantas).map(p=>[p.clave,p.lugar,p.edad,p.agua,p.plaga,p.avisoLuz,p.avisoCuidados])]))
@@ -77,7 +81,10 @@ try{
   soltar()
   apuntar(mesa,'celda-6');hacer('alisar')
   apuntar(mesa,'vivero-3');hacer('alisar')
-  apuntar(repisa,'repisa-fondo',[-.2475,.862,.153]);tecla('KeyE')
+  const estante=objects.get('repisa-fondo').node
+  const sobre=estante.getObjectByName('Semillero · dos niveles').children.find(o=>o.visible&&o.userData.clave==='F019-0')
+  const centro=estante.worldToLocal(sobre.localToWorld(new T.Vector3(0,.065,0)))
+  apuntar(repisa,'repisa-fondo',centro.toArray());tecla('KeyE')
   apuntar(mesa,'celda-6');hacer('plantar')
   tomar('spray',[12.44,1.64])
   apuntar(mesa,'celda-6');hacer('verterAgua',40)
@@ -94,7 +101,7 @@ try{
   apuntar(cama,'sector-0');hacer('trasplantar')
 
   comprobar(papa()?.edad===3,'Falta el cepellón de la papa en el cajón')
-  esperar(350)
+  crecerHasta(4)
   comprobar(papa()?.edad>=4&&!papa().plaga,'La papa debe quedar establecida y sana')
   soltar();apuntar(cama,'sector-0')
   arrastrar(7,0,14)
@@ -109,7 +116,7 @@ try{
   tomar('saco',[11.16,2.22]);apuntar(cama,'sector-0');arrastrar(7,0,14)
   comprobar(papa().aporcada,'Faltó aporcar la planta')
   soltar()
-  esperar(1010)
+  crecerHasta(7)
   comprobar(papa().edad===7,'La planta no llegó a madurez')
   tomar('pala',[11.29,1.58]);apuntar(cama,'sector-0')
   arrastrar(6,12,0);arrastrar(6,0,12)

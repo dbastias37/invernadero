@@ -57,7 +57,7 @@ const lugares=ubicaciones(objects),mundo=huerto(lugares),vivero={lugares,mundo}
 const ray=new T.Raycaster(),v=(...p)=>new T.Vector3(...p)
 ray.far=3.48
 const ctx={scene,building,camera,ctrl,objects,vivero,juego,ray,hit:ctrl.pick,
- datos:{compras:{kit:1}},avisar:console.log,sonido:()=>{},util:null,
+ datos:{compras:{kit:1},huerto:{}},avisar:console.log,sonido:()=>{},util:null,
  equipar(u,m){ctx.util=u;ctx.modelo=m},barrio:{mirarVitrina(){}},
  viveroAccion:orden=>juego.accion('vivero',{orden,lugares:[...lugares.espacios.keys()]})}
 juego.suscribir(e=>mundo.sincronizar(e.vivero))
@@ -114,15 +114,20 @@ try{
   tomar('pala');apuntarPapa();recolectar(66,0);recolectar(0,66)
   tomar()
   const piezas=estado().vivero.plantas[k].recogida.unidades
+  const modelos=[]
   for(const u of piezas){
    const modelo=ctx.scene.getObjectByName(u.id)
    if(!modelo)throw Error('Falta '+u.id)
+   modelos.push(modelo.getObjectByName('Cosecha 2.0 · F019').geometry)
    apuntar(desde,modelo.getWorldPosition(v()))
    recolectar(0,-61)
   }
   const l=estado().vivero.cosecha[0]
   if(!l)throw Error('Falta lote')
   const cesta=ctx.scene.getObjectByName('Canasto de cosecha')
+  const papas=cesta.getObjectByName('unidades-cosecha')
+  if(!papas?.visible||papas.children.length!==modelos.length||
+   papas.children.some(p=>!modelos.includes(p.children[0].geometry)))throw Error('Cambió el modelo al pasar al canasto')
   apuntar([10.5,5.8],cesta.localToWorld(v(0,.135,0)))
   accion('cesta')
   if(ctx.util!=='canasto-cosecha')throw Error('Canasto no equipado')

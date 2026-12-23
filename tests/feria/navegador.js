@@ -1,5 +1,6 @@
 import {diaDeFeria} from '../../src/feria/practica.js'
 import {alto} from '../../src/feria/catalogo.js'
+import {comprobarEncaje} from '../../src/feria/pilas.js'
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
@@ -42,6 +43,24 @@ await listo()
 await page.waitForFunction(()=>lab.mundo.activo)
 await instalar()
 assert.match(await ev(()=>tick()[0]),/Naranja 12\/12/)
+const alturas=await ev(()=>{
+ const caja=bandeja(2),u={id:'prueba-altura',clave:'F019',vida:1,gramos:149}
+ const papa=caja.llenar([u])
+ const repetida=caja.llenar([u])
+ const modelo=caja.caja.getObjectByName('Cosecha 2.0 · F019')
+ const medida=modelo.parent.position.y+modelo.geometry.boundingBox.max.y*modelo.parent.scale.y
+ const alta=caja.llenar([{...u,clave:'F003'}])
+ const vacia=caja.llenar(f().bandejas[2].unidades)
+ return {papa,repetida,medida,alta,vacia}
+})
+assert.equal(alturas.papa,alturas.medida)
+assert.equal(alturas.repetida,alturas.papa)
+assert.ok(alturas.papa>0&&alturas.papa<alto&&alturas.alta>alto)
+assert.equal(alturas.vacia,0)
+const encajar=alturaCarga=>comprobarEncaje([{alturaCarga}],[{}],b=>b)
+assert.equal(encajar(alturas.papa),undefined)
+assert.match(encajar(alturas.alta),/sobresale/)
+console.log('Altura real de la cosecha para el apilado',alturas)
 const cobro=await ev(()=>{
  const caja=()=>lab.juego.leer().saldo
  const antes=caja(),n=lab.juego.leer().cliente.n
@@ -125,7 +144,8 @@ await ev(e=>localStorage.setItem('invernadero.campana.v1',JSON.stringify(e)),est
 async function reanudar(){
 await page.reload({timeout:90000})
 await listo()
-await ev(()=>{document.querySelector('[data-id=campanas]').click();document.querySelector('[data-id=espacio1]').click()})
+await page.locator('[data-id=campanas]').click()
+await page.locator('[data-id=espacio1]').click()
 await listo()
 await page.waitForFunction(()=>lab.mundo.activo)
 await instalar()

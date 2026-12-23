@@ -1,6 +1,8 @@
+import {fruta,firmaFruta} from './cosecha2.js'
+export {fruta}
 import {lienzoImpreso,texturaImpresa} from '../impresion.js'
 import {lineaRotulo} from '../rotulos.js'
-import {T,group,box,ball,beam,cyl,ring,tube,wood,green,ivory,copper,iron,pi,batch,sign,writing,standard,geom} from '../art.js'
+import {T,contact,group,box,ball,beam,cyl,ring,tube,wood,green,ivory,copper,iron,pi,batch,sign,writing,standard,geom} from '../art.js'
 import {peso} from '../vivero/catalogo.js'
 import {ancho,fondo,alto,tonos,celda,balde,anguloBalde,etapas,repisas,inclinacion} from './catalogo.js'
 import {etiqueta,tarifa,fase,kilos} from './producto.js'
@@ -62,87 +64,9 @@ export function canastilla(color){
   return g
  })
 }
-const colores={13:0xef8424,3:0x922442,14:0xc12b42,15:0xe4cca0,17:0xca8646,19:0xc48c43,30:0xe64126,
- 31:0xa4c936,32:0xffab13,33:0xd52b22,34:0x6a366e,35:0xaccd49,36:0xffad29,37:0x819d34,39:0xf7b72c,
- 42:0x42813e,43:0xeabe68,44:0x41793a,45:0x356636,46:0xf19532,47:0xe8b271,48:0xa6b44d,
- 61:0xd92938,62:0xf5c492,66:0xbd2b4e,67:0x3f264c,68:0xba173a,69:0x382645,70:0x91b858,71:0x455795,72:0xa74252,
- 73:0xffd93d,74:0x9eb634,75:0xf78313,76:0xff962b,77:0xefbc5b,78:0xf69e23,79:0xd33c2c,80:0xacca41,81:0xe7c739,
- 82:0xf58c57,83:0xe59954,84:0xb72132,85:0x821932,86:0x79416b,87:0xcc9859,88:0x975730,89:0x80522e,90:0x8e4b30,
- 91:0xf47622,92:0x78446e,93:0xc23a38,94:0x677936,95:0x67315b,96:0x437037,97:0x96af54,98:0xe99820,99:0xffb433,100:0xa68149}
-export function fruta(u){
- const k=u.clave,n=Number(k.slice(1)),estado=fase(u),hoja=u.tipo==='hojas'||[4,11,12,64,101,102].includes(n)
- return copiar(k+'-'+estado,()=>{
-  const g=new T.Group()
-  const tono=c=>new T.Color(c).lerp(new T.Color(estado===3?0x483224:0x9c5a22),[0,.14,.48,.88][estado]).getHex()
-  const verde=tono(0x598636),c=tono(k==='X093'?0xdf365f:colores[n]||(n<30?0xd6ae75:0x729a35))
-  if(hoja){
-   for(let i=0;i<12;i++){
-    const a=i*2.4,r=.037-i*.0029
-    const m=ball(g,tono(i%3===0?0x408740:i%3===1?0x8fc33c:0x68ae48),Math.sin(a)*r,.048,Math.cos(a)*r,.027,.049,.012,7)
-    m.rotation.set(.89-i*.068,a,.08,'YXZ')
-   }
-  }else if([66,67,68,69,71,95].includes(n)){
-   for(let j=0;j<14;j++){
-    const a=2.4*j,r=.013+j*.002
-    ball(g,c,r*Math.sin(a),.025+j*.005,r*Math.cos(a),.022,.023,.022,8)
-   }
-   cyl(g,verde,0,.108,0,.004,.04)
-  }else if([13,15,16,31,32,34,37,39,42,45,49,50,51,52,53,54].includes(n)){
-   const a=group(g,0,.046,0)
-   a.rotation.set(.12,.43,1.41)
-   const r=[34,39].includes(n)?.039:.025
-   cyl(a,c,0,0,0,r,.128,[13,15,31,32].includes(n)?.007:r*.84,12)
-   ball(a,c,0,-.062,0,r*.73,.018,r*.73)
-   ball(a,verde,0,.065,0,r,.011,r)
-   cyl(a,verde,0,.077,0,.005,.02)
-  }else if(u.tipo==='papas'||u.tipo==='raiz'&&![3,14,17].includes(n)){
-   ball(g,c,0,.04,0,.065,.04,.049,10)
-   for(let i=0;i<6;i++)ball(g,tono(0x977044),.043*Math.cos(2.4*i),.069,.032*Math.sin(2.4*i),.004,.003,.004,6)
-  }else{
-   const pera=[80,92,96].includes(n),fresa=n===61||n===62,limon=n===73||n===74
-   const r=fresa?.044:n===30?.048:.06
-   const pieza=ball(g,c,0,r,0,r,r*(limon?1.19:.95),r,14)
-   const pos=pieza.geometry.attributes.position
-   for(let i=0;i<pos.count;i++){
-    const y=pos.getY(i),x=pos.getX(i),z=pos.getZ(i),a=Math.atan2(z,x)
-    const k=(1+(pera?-.4:fresa?.36:0)*y)*(1+.028*Math.cos(5*a))
-    pos.setXYZ(i,k*x,y+(pera?.4*y:0)-(!limon&&!pera&&!fresa?.2*Math.pow(Math.max(y,0),16):0),k*z)
-   }
-   pieza.geometry.computeVertexNormals()
-   const h=pera?.135:r*1.89
-   if(n===30||fresa||n===91||n===33){
-    for(let j=0;j<6;j++){
-     const a=j*pi/3
-     ball(g,verde,.015*Math.sin(a),h-.002,.015*Math.cos(a),.008,.005,.019,6).rotation.y=a
-    }
-    if(fresa)for(let i=0;i<16;i++){
-     const y=i/11-.64,r=.044*Math.sqrt(1-y*y)*(1+.36*y)
-     ball(g,tono(0xf3cb89),r*Math.sin(i*2.4),.044+y*.043,r*Math.cos(i*2.4),.002,.003,.002,5)
-    }
-   }else if([43,44,46].includes(n)){
-    for(let j=0;j<8;j++)ball(g,tono(n===44?0x628e32:c),.039*Math.sin(j*pi/4),.055,.039*Math.cos(j*pi/4),.026,.052,.026,8)
-   }else{
-    cyl(g,tono(0x704329),0,h,0,.003,.031).rotation.z=-.29
-    const m=ball(g,verde,.021,h+.009,0,.026,.004,.011,7)
-    m.rotation.z=.33
-   }
-  }
-  if(estado>=2){
-   const y=hoja?.084:u.tipo==='papas'?.077:n===30?.084:.10
-   for(let i=0;i<(estado===3?6:2);i++){
-    const a=i*2.4
-    ball(g,estado===3&&i%2?0x979577:0x5b3824,.02*Math.sin(a),y,.021*Math.cos(a),.013,.009,.014,7)
-   }
-  }
-  batch(g)
-  // Una medición por modelo y fase, antes de aplicarle la escala de su lote.
-  g.userData.alto=new T.Box3().setFromObject(g).max.y
-  return g
- })
-}
 function presentar(g,us,modo){
- const clave=us.map(u=>(u.id||u.clave)+':'+fase(u)).join('/')
- if(clave===g.userData.lista)return g.userData.alto
+ const clave=us.map(u=>(u.id||'')+':'+firmaFruta(u)).join('/')
+ if(clave===g.userData.lista)return false
  g.userData.lista=clave;g.userData.alto=0;g.clear()
  for(const [i,u] of us.entries()){
   const a=fruta(u)
@@ -158,18 +82,50 @@ function presentar(g,us,modo){
   }else{
    const {x,z}=celda(i)
    a.position.set(x+.006*Math.sin(i),.022,z+.008*Math.cos(i))
-   a.scale.setScalar(1.06+.03*(u.gramos%3))
-   g.userData.alto=Math.max(g.userData.alto,a.position.y+a.scale.y*a.userData.alto)
+   a.scale.setScalar(1.04+.02*((u.gramos||0)%3))
+   // El encaje de la bandeja superior usa la altura real de cada pieza.
+   const altura=a.children[0].geometry.boundingBox.max.y
+   g.userData.alto=Math.max(g.userData.alto,a.position.y+a.scale.y*altura)
   }
   a.rotation.y=i*2.12
   g.add(a)
  }
  g.updateWorldMatrix(true,true)
- return g.userData.alto
+ return true
 }
+
+// Una sola pasada para las doce sombras de apoyo. La matriz se actualiza al
+// cambiar el contenido o al levantar/devolver una pieza, nunca por fotograma.
+let plantilla
 export function carga(g){
- const fruta=group(g)
- return us=>presentar(fruta,us,'caja')
+ const contenido=group(g)
+ plantilla??=contact(new T.Group(),0,0,0,1,1,.68)
+ const sombras=new T.InstancedMesh(plantilla.geometry,plantilla.material,12)
+ sombras.name='Contacto de cosecha'
+ sombras.userData.compartido=true
+ sombras.raycast=()=>{}
+ sombras.frustumCulled=false
+ sombras.count=0
+ g.add(sombras)
+ const piso=new T.Object3D(),dim=new T.Vector3()
+ function apoyo(){
+  let i=0
+  for(const p of contenido.children){
+   if(!p.visible)continue
+   p.children[0].geometry.boundingBox.getSize(dim)
+   piso.position.copy(p.position);piso.position.y=.0226
+   piso.rotation.set(-Math.PI/2,p.rotation.y,0,'YXZ')
+   piso.scale.set(Math.min(.177,dim.x*1.47),Math.min(.177,dim.z*1.47),1)
+   piso.updateMatrix()
+   sombras.setMatrixAt(i++,piso.matrix)
+  }
+  sombras.count=i;sombras.instanceMatrix.needsUpdate=true
+ }
+ contenido.actualizarApoyo=apoyo
+ return us=>{
+  if(presentar(contenido,us,'caja'))apoyo()
+  return contenido.userData.alto
+ }
 }
 const cedro=wood(0xbb7948),claro=wood(0xe2ae70),oscuro=wood(0x794526),miel=wood(0xd39554)
 function tonel(g){

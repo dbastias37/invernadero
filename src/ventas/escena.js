@@ -1,3 +1,4 @@
+import {presentarLote} from '../feria/cosecha2.js'
 import {tipos,contenido} from '../cosechas/modelos.js'
 import {T,box,group,tube,ball,batch,sign,writing,ivory,green} from '../art.js'
 import {crearEtiqueta} from '../precios/etiqueta.js'
@@ -85,8 +86,9 @@ export function modeloCesta(){
  return g
 }
 export function mostrarCesta(g,lote,vacia=false){
+ const real=presentarLote(g,vacia?null:lote)
  const nombre='producto-'+(lote.cerrado?'paquete':lote.tipo||'hojas')
- for(const a of g.children)if(a.name.startsWith('producto-'))a.visible=!vacia&&a.name===nombre
+ for(const a of g.children)if(a.name.startsWith('producto-'))a.visible=!real&&!vacia&&a.name===nombre
 }
 
 export function impresora(objects){

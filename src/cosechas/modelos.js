@@ -1,3 +1,4 @@
+import {fruta,presentarLote} from '../feria/cosecha2.js'
 import {T,group,box,cyl,ball,ring,batch,sign,writing,tube,green,pine,ivory,iron} from '../art.js'
 
 export function papa(g,x,y,z,n=0){
@@ -111,7 +112,8 @@ export function prepararMesa(o){
   agua.visible=gesto?.pedido==='limpiar'&&gesto.n>0&&!gesto.hecho
   bulto.visible=!!(enMano&&l?.alimento&&l.limpio&&!l.cerrado)
   bulto.position.set(0,l?.pesado ? .036 : -.028,l?.pesado ? .176 : -.123)
-  for(const a of bulto.children)a.visible=a.name==='producto-'+(l?.cerrado?'paquete':l?.tipo)
+  const real=bulto.visible&&presentarLote(bulto,l)
+  for(const a of bulto.children)if(a.name.startsWith('producto-'))a.visible=!real&&a.name==='producto-'+(l?.cerrado?'paquete':l?.tipo)
   const n=mesa.lecturaBolsa||bulto.visible&&l.pesado||0
   if(valor!==n){
    valor=n
@@ -160,7 +162,11 @@ export function prepararCultivo(x,p){
   const altura=p.collar ? .146 : .027
   for(const [i,u] of p.recogida.unidades.entries()){
    if(u.extraida)continue
-   const a=batch(papa(g,u.x,altura,u.z,i))
+   const a=group(g,u.x,altura,u.z)
+   const pieza=fruta({...u,clave:'F019',variante:p.variante,vida:1})
+   pieza.rotation.y=i*2.15
+   pieza.position.y=-pieza.children[0].geometry.boundingBox.max.y/2
+   a.add(pieza)
    a.scale.setScalar(Math.cbrt(u.gramos/148))
    a.name=u.id
    unidades.set(u.id,a)
@@ -170,6 +176,7 @@ export function prepararCultivo(x,p){
  return {g,unidades,liberar(){
   g.removeFromParent()
   g.traverse(obj=>{
+   if(obj.userData.compartido)return
    obj.geometry?.dispose()
    if(obj.material?.vertexColors)obj.material.dispose()
   })
