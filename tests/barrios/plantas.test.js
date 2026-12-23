@@ -34,7 +34,7 @@ test('Las patas del módulo de lavado giran con la caja y se liberan en la sede 
  o.moduloLavado.visible=false
  assert.ok(!touches(conAnexo(o,base),1.67,2.43))
 })
-test('Migrar un plano anterior conserva las cargas y aparta la maceta del nuevo muelle',()=>{
+test('Migrar un plano anterior conserva las cargas y aparta la maceta del atril',()=>{
  const anterior=Object.getOwnPropertyDescriptor(globalThis,'localStorage'),datos=new Map()
  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{setItem:(k,v)=>datos.set(k,v),getItem:k=>datos.get(k)??null}})
  try{
@@ -50,7 +50,7 @@ test('Migrar un plano anterior conserva las cargas y aparta la maceta del nuevo 
   crear('agua',11.7,7.15,1,.7)
   const soporte=crear('vitrina-1',.81,2.26,.54,2.05)
   const hija=crear('cacao',.05,.14,.15,.15,soporte)
-  const suelo=crear('patio',5.67,8.65,.3,.3)
+  const suelo=crear('patio',5.25,9.04,.3,.3)
   const sitio=installation(objetos,scene)
   sitio.seleccionar('id');sitio.save()
   const clave='invernadero.segunda-hoja.local.id.pasaje'

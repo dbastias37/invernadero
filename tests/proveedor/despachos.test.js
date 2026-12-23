@@ -1,3 +1,4 @@
+import {repartir} from '../proveedor/repartir.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {semillero} from '../campana/avanzada.js'
@@ -7,7 +8,7 @@ const pedir=(j,lineas,revision=j.leer().revision)=>j.accion('encargarInsumos',{l
 const esperar=(j,segundos)=>j.accion('vivero',{orden:{tipo:'tiempo',segundos}})
 const abrir=(j,q,paso)=>j.accion('recibirEnvio',{numero:q.numero,paso})
 const compostera={id:'compostera',precio:42990},tierra={id:'tierra',precio:9990}
-test('Proveedor · se ordena por hora de entrega, admite dos sacos y reanuda la solapa tras recargar',()=>{
+test('Proveedor · agrupa plazos en un solo viaje, admite dos sacos y reanuda la solapa tras recargar',()=>{
  const {j,almacen}=semillero()
  const {saldo,revision,vivero}=j.leer()
  const orden=[compostera,tierra,tierra]
@@ -18,6 +19,7 @@ test('Proveedor · se ordena por hora de entrega, admite dos sacos y reanuda la 
  assert.equal(abrir(j,sacos,0).ok,false)
  assert.ok(esperar(j,180).ok)
  assert.equal(abrir(j,equipo,0).ok,false)
+ repartir(j)
  for(const n of [0,1])assert.ok(abrir(j,sacos,n).ok)
  const k=crearCampana({almacen})
  assert.equal(k.leer().vivero.sustrato,vivero.sustrato)
@@ -25,7 +27,7 @@ test('Proveedor · se ordena por hora de entrega, admite dos sacos y reanuda la 
  for(const n of [2,3])assert.ok(abrir(k,sacos,n).ok)
  assert.equal(abrir(k,sacos,3).ok,false)
  assert.equal(k.leer().vivero.sustrato,vivero.sustrato+20000)
- assert.deepEqual(historial({juego:k,datos:{prologo:{}}}).map(x=>x.estado),['Recibido','Recibido','En el muelle'])
+ assert.deepEqual(historial({juego:k,datos:{prologo:{}}}).map(x=>x.estado),['Recibido','Recibido','En la vereda'])
  for(const n of [0,1,2,3])assert.ok(abrir(k,equipo,n).ok)
  assert.equal(k.leer().saldo,saldo-42990-19980)
  assert.equal(k.leer().mundo.compras.compostera,1)
@@ -44,6 +46,7 @@ test('Compost · solo admite hojas o restos disponibles y respeta el tiempo de m
  assert.equal(compostar(0,true),false)
  assert.ok(pedir(j,[compostera]).ok)
  assert.ok(esperar(j,180).ok)
+ repartir(j)
  const [q]=j.leer().envios
  for(let n=0;n<4;n++)assert.ok(abrir(j,q,n).ok)
  const {id,mundo,vivero}=j.leer()
@@ -68,6 +71,7 @@ test('Proveedor · la caja intacta revierte cada pago, libera el equipo y no se 
  const devolver=k=>k.accion('devolverEnvio',{numero:q.numero})
  assert.equal(devolver(j).ok,false)
  assert.ok(esperar(j,180).ok)
+ repartir(j)
  assert.ok(devolver(j).ok)
  const k=crearCampana({almacen})
  assert.equal(k.leer().saldo,antes.saldo)
@@ -77,6 +81,8 @@ test('Proveedor · la caja intacta revierte cada pago, libera el equipo y no se 
  assert.equal(abrir(k,q,0).ok,false)
  assert.ok(pedir(k,[compostera]).ok)
  assert.ok(esperar(k,180).ok)
+ assert.ok(k.accion('amanecer').ok)
+ repartir(k)
  const nuevo=k.leer().envios.at(-1)
  assert.ok(abrir(k,nuevo,0).ok)
  assert.equal(k.accion('devolverEnvio',{numero:nuevo.numero}).ok,false)
@@ -87,6 +93,7 @@ test('Proveedor · reembolso sin stock ni doble asiento de una caja con varias u
  assert.ok(pedir(j,[tierra,tierra]).ok)
  const [q]=j.leer().envios
  assert.ok(esperar(j,60).ok)
+ repartir(j)
  assert.ok(j.accion('devolverEnvio',{numero:q.numero}).ok)
  assert.equal(j.leer().saldo,antes.saldo)
  assert.equal(j.leer().vivero.sustrato,antes.vivero.sustrato)

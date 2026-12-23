@@ -10,7 +10,7 @@ import {crearRueda} from './menu/rueda.js'
 import {crearInspeccion} from './inspeccion/index.js'
 import {crearCamara} from './campana/camara.js'
 import {crearAcceso} from './acceso.js'
-import {crearMuelle} from './proveedor/muelle.js'
+import {crearReparto} from './proveedor/escena.js'
 import {crearLibreta} from './campana/libreta.js'
 import {crearAuxilio} from './auxilio/index.js'
 import {crearExpansion} from './expansion/index.js'
@@ -50,15 +50,15 @@ export function crearTurno(base){
  const cuidados=crearCuidados(ctx),fotones=crearFotones(ctx),cosechas=crearCosechas(ctx)
  Object.assign(ctx,{ventas,expansion,bancales,cuidados,prologo,obras,cosechas})
  const feria=ctx.feria=crearFeria(ctx)
- const auxilio=crearAuxilio(ctx),libreta=crearLibreta(ctx),muelle=crearMuelle(ctx),acceso=crearAcceso(ctx)
+ const auxilio=crearAuxilio(ctx),libreta=crearLibreta(ctx),reparto=crearReparto(ctx),acceso=crearAcceso(ctx)
  const camara=crearCamara(ctx,libreta)
  const inspeccion=crearInspeccion(ctx)
  const aereas=ctx.aereas=crearAereas(ctx)
  const selector=crearSelector(ctx),galeria=crearGaleria(ctx)
  const filas=crearFilas(ctx)
- const modulos=[filas,selector,galeria,aereas,feria,inspeccion,camara,muelle,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
+ const modulos=[filas,selector,galeria,aereas,feria,inspeccion,camara,reparto,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
  const fisicos={pala:'Pala',regadera:'Regadera',spray:'Pulverizador',balde:'Balde',saco:'Saco de sustrato',martillo:'Martillo'}
- const disponible=()=>!techo.subida&&!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
+ const disponible=()=>!reparto.dialogo&&!techo.subida&&!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
   (!ctrl.moving||Object.hasOwn(fisicos,ctrl.moving.id))&&!huerto.llevaCepellon&&
   !util?.startsWith('bolsa')&&!['cuidados-traslado','cuidados-rescate','cuidados-carro'].includes(util)
  function grupos(){
@@ -155,7 +155,7 @@ export function crearTurno(base){
    const {x,z,yaw,pitch}=v;Object.assign(ctrl.player,{x,z,yaw,pitch});clock.natural=v.hora
   }
   ctrl.look()
-  for(const m of [expansion,aereas,ventas,obras,selector,galeria,prologo,bancales,huerto,cuidados,filas,fotones,cosechas,feria,barrios,auxilio,libreta,muelle,acceso])m.iniciar?.()
+  for(const m of [expansion,aereas,ventas,obras,selector,galeria,prologo,bancales,huerto,cuidados,filas,fotones,cosechas,feria,barrios,auxilio,libreta,reparto,acceso])m.iniciar?.()
   techo.iniciar(false)
   guardar()
  }
@@ -272,6 +272,7 @@ export function crearTurno(base){
   if(!activo||suspendido||enModal)return false
   if(libreta.escribir(k,e))return true
   if(ctx.util==='objetivo'&&(e.repeat&&k==='KeyF'||camara.tecla(k))){soltar();return true}
+  if(reparto.dialogo&&reparto.tecla(k))return true
   if(k==='KeyQ'){
    if(!e.repeat){
     soltar()
@@ -381,7 +382,7 @@ export function crearTurno(base){
   const foco=previo||focos[0],e=juego.leer()
   const ver=seleccionable()&&inspeccion.elegir()
   const foto=(ver?' · Clic para inspeccionar':'')+(!ctrl.moving&&!util&&e.vivero.regalo&&e.vivero.plantas[huerto.zona(ctx.hit())]?' · F Cámara':'')
-  const inicial=prologo.objetivo?.()||muelle.objetivo()||auxilio.objetivo?.()
+  const inicial=reparto.objetivo()||prologo.objetivo?.()||auxilio.objetivo?.()
   const cultivos=huerto.objetivo?.()
   const tienda=obras.objetivo?.()
   const enObras=['escoba','rodillo','plumilla','llave'].includes(util)||ctrl.moving?.id==='isla-1'||foco?.id==='correr'
@@ -390,6 +391,6 @@ export function crearTurno(base){
    (e.abierta?'Atiende en el mostrador':'Gira el letrero junto a la entrada')
   return {texto:((foco?.texto||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,objetivo,util,plano:foco?.plano}
  }
- return {ctx,techo,selector,galeria,camara,aereas,inspeccion,rueda,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
+ return {ctx,reparto,techo,selector,galeria,camara,aereas,inspeccion,rueda,iniciar,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
   prologo,huerto,ventas,feria,obras,barrios,expansion,bancales,cuidados,cosechas,fotones,get activo(){return activo},get enModal(){return enModal}}
 }

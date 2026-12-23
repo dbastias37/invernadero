@@ -2,7 +2,7 @@ import {prepararEntrega} from '../aereas/entrega.js'
 import {obstaculos,senda,parada} from '../feria/visita.js'
 import {bolsaPapel} from '../feria/modelos.js'
 import {T,contact,group} from '../art.js'
-import {leafRect} from '../physics.js'
+import {leafRect,touches} from '../physics.js'
 import {limpiar} from '../estudio/malla.js'
 import {plantarVenta} from '../vitrina/index.js'
 import {figura,tipo} from './figura.js'
@@ -19,7 +19,7 @@ const separacion=(a,b)=>hypot(a.x-b.x,a.z-b.z)
 export function crearBarrio(scene,building,objects,ctrl){
  const raiz=group(scene),visitas=[],reserva=new Map()
  raiz.name='Vecinos'
- let calle=[]
+ let calle=[],reparto=[]
  const puerta=ctrl?.actuators?.calle||{t:0,target:0}
  let actual=null,reloj=0,automatico=false,consulta=null
  function vecino(indice,x,z,rumbo){
@@ -91,6 +91,22 @@ export function crearBarrio(scene,building,objects,ctrl){
     const mitad=(Math.abs(b.cos)*b.w+Math.abs(b.sin)*b.d)/2,alto=(Math.abs(b.sin)*b.w+Math.abs(b.cos)*b.d)/2
     const borde=b.x-mitad-.39,t=curva((alto+1.55-abs(b.z-z))/1.18)
     x+=min(0,borde-x)*t
+   }
+  }
+  // Rodear al repartidor a paso normal. Si no queda un lateral libre,
+  // el cruce se hace por turnos. No desplazar al peatón hacia la calzada.
+  const trabajador=reparto.find(b=>b.empleado)
+  if(trabajador&&abs(z-trabajador.z)<1.85){
+   const rutaLibre=u=>u>=-4.44&&u<=-.59&&!calle.some(b=>touches(b,u,z,.34))
+   const lado=p.x<trabajador.x?-1:1
+   const libre=[lado,-lado].map(d=>trabajador.x+d*1.22).find(rutaLibre)
+   if(libre!=null&&abs(x-trabajador.x)<1.22){
+    const m=curva((1.85-abs(z-trabajador.z))/1.1)
+    x+=(libre-x)*m
+   }
+   x=p.x+max(-dt*1.6,min(dt*1.6,x-p.x))
+   if(reparto.some(b=>b.empleado&&touches(b,x,z,.32)&&!touches(b,p.x,p.z,.3))){
+    seguir(v,dt,x,p.z,v.nodo.rotation.y,0);return
    }
   }
   seguir(v,dt,x,z,atan2(dir*pendiente,dir)+dir*.64*atencion,dir*.54*atencion)
@@ -171,7 +187,8 @@ export function crearBarrio(scene,building,objects,ctrl){
    // entre las mismas hojas ni se atraviesa la puerta antes de abrirse.
    const cruce=p.x>-.53&&p.x<1.39&&abs(p.z-4.8)<.88&&puerta.t<.77
    const turno=!v.salida&&x<-.56&&x> -1.78&&visitas.some(w=>w!==v&&w.p.x> -1.23)
-   if(!cruce&&!turno){
+   const ceder=reparto.some(b=>b.empleado&&touches(b,x+paso*sin(giro),z+paso*cos(giro),.48))
+   if(!cruce&&!turno&&!ceder){
     x+=paso*sin(giro);z+=paso*cos(giro)
     if(d<=paso+.001){
      ruta.shift()
@@ -224,7 +241,8 @@ export function crearBarrio(scene,building,objects,ctrl){
  function paso(segundos,{abierta,cliente,portada=false}={}){
   const dt=max(0,min(.2,segundos))
   reloj+=dt
-  calle=portada?[]:obstaculos(objects)
+  reparto=portada?[]:ctrl?.ajustes?.reparto?.()||[]
+  calle=portada?[]:[...obstaculos(objects),...reparto.filter(b=>b.baja)]
   for(const p of peatones)pasear(p,dt,portada)
   if(actual&&(!abierta||!cliente||cliente.id!==actual.cliente.id)){
    retirar(actual)
@@ -264,6 +282,7 @@ export function crearBarrio(scene,building,objects,ctrl){
   mirarVitrina(fn){consulta=fn},
   get mirando(){return actual?.mirando},
   get listo(){return !!actual&&actual.espera>=0},
+  get transeuntes(){return [...peatones,...visitas].map(v=>v.p)},
   get visitantes(){return visitas.map(v=>v.p)},
   get posicion(){return actual?.p??null},
   get clienteId(){return actual?.cliente.id??null},

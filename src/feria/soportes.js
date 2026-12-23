@@ -110,7 +110,7 @@ export function soportes(ctx,accion){
    const q=rayo.at(-ctx.camera.position.y/rayo.direction.y,v())
    const b=rect(q.x,q.z,o.w,o.d,ctrl.angle)
    if(q.x<0){
-    if(q.distanceTo(ctx.camera.position)>3.4||!vereda(b)||touches(b,ctrl.player.x,ctrl.player.z)||libres(o).some(r=>overlap(r,b,.025)))return null
+    if(q.distanceTo(ctx.camera.position)>3.4||!vereda(b)||ctrl.ajustes.reparto?.().some(r=>overlap(b,r,.22))||touches(b,ctrl.player.x,ctrl.player.z)||libres(o).some(r=>overlap(r,b,.025)))return null
     return {point:v(q.x,0,q.z),angle:b.a,level:0,parent:null,exterior:true}
    }
   }

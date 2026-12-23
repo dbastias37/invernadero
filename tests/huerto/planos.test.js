@@ -1,3 +1,4 @@
+import {repartir} from '../proveedor/repartir.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {crearCampana} from '../../src/campana/index.js'
@@ -20,8 +21,8 @@ function local(){
  guardar({prologo:{},compras:{meson:1,bandeja:1,tierra:1}})
  const plano=t=>guardar({...j.leer().mundo,trazado:t})
  const pedir=(id,precio)=>accion('encargarInsumos',{revision:j.leer().revision,lineas:[{id,precio}]}).envios.at(-1)
- const esperar=()=>accion('vivero',{orden:{tipo:'tiempo',segundos:121}})
- const abrir=({numero})=>{for(let paso=0;paso<4;paso++)accion('recibirEnvio',{numero,paso})}
+ const esperar=()=>{accion('vivero',{orden:{tipo:'tiempo',segundos:121}});repartir(j)}
+ const abrir=({numero})=>{repartir(j);for(let paso=0;paso<4;paso++)accion('recibirEnvio',{numero,paso})}
  const instalar=t=>j.accion('vivero',{orden:{...t,tipo:'bancal',manual:true}})
  return {accion,plano,pedir,esperar,abrir,instalar,leer:()=>j.leer(),recargar(){j=crearCampana({almacen})}}
 }

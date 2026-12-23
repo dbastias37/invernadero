@@ -1,4 +1,4 @@
-// El SKU conserva la receta completa en la cesta, el muelle y el guardado.
+// El SKU conserva la receta completa en la cesta, el reparto y el guardado.
 const telas=['Cerámica','Yute','Lino','Algodón','Plástico']
 const tintes=['Marfil','Canela','Salvia','Crudo','Lago']
 const formas=['Nido','Cáliz','Órbita','Canal','Cascada','Constelación','Bolsillo','Colmena','Jardín']

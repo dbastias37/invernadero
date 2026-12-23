@@ -30,7 +30,7 @@ export const locales={
  }
 }
 export const servicios={
- recepcion:[5.75,8.77,1.2,.78],
+ atril:[5.25,9.04,.86,.32],
  utiles:[7.31,9.31,1.83,.29],
  contenedor:[19.76,5.75,.64,.68],
  compostera:[19.76,6.60,.64,.68]

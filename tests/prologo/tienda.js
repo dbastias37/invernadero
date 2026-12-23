@@ -133,7 +133,7 @@ try{
  await p.evaluate(()=>t.t.abrir(false))
  await p.keyboard.press('w')
  await click(1200,115)
- assert.ok(await p.evaluate(()=>t.textos.slice(-35).includes('En ruta')))
+ assert.ok(await p.evaluate(()=>t.textos.slice(-35).includes('En preparación')))
  assert.ok(await p.evaluate(()=>t.textos.slice(-35).some(s=>s.includes('Lechuga de hoja  × 2'))))
  await foto('16-seguimiento')
  if(process.env.TODO){

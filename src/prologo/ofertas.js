@@ -1,3 +1,4 @@
+import {estadoEnvio,proximo} from '../proveedor/reparto.js'
 import {ofertasFeria} from '../feria/catalogo.js'
 import {macetas,maxBancales} from '../bancales/catalogo.js'
 import {BANCAL,cotizacion,valido} from '../bancales/planos.js'
@@ -53,11 +54,12 @@ export function listado(e){
 export const ofertas=ctx=>listado(ctx.juego.leer())
 export function historial(ctx){
  const e=ctx.juego.leer()
+ const fin=proximo(e)
  const presentes=(e.envios||[]).slice().reverse().flatMap(q=>{
-  const tiempo=Math.max(0,Math.ceil(q.llega-e.tiempo))
-  const estado=q.devuelto?'Devuelto':q.recibido?'Recibido':tiempo?'En ruta':'En el muelle'
-  return q.items.map(p=>({...p,estado,dia:q.dia,donde:q.devuelto?'Reembolso completo · Casa&Jardín':q.recibido?p.donde:'Muelle del salón · '+p.donde,
-   restante:tiempo&&!q.recibido?Math.floor(tiempo/60)+' min '+String(tiempo%60).padStart(2,'0')+' s':''}))
+  const tiempo=Math.max(0,Math.ceil(fin-e.tiempo))
+  const estado=estadoEnvio(e,q)
+  return q.items.map(p=>({...p,estado,dia:q.dia,donde:q.devuelto?'Reembolso completo · Casa&Jardín':q.recibido?p.donde:'Q-Express · Frente a la tienda',
+   restante:tiempo&&estado==='En preparación'?Math.floor(tiempo/60)+' min '+String(tiempo%60).padStart(2,'0')+' s':''}))
  })
  return presentes.concat((ctx.datos.prologo.recibos||[]).map(p=>({...p,estado:'Recibido',restante:''})))
 }

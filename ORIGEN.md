@@ -32,3 +32,11 @@ Las tres caras del rótulo incluyen subconjuntos de Cormorant Garamond, Bodoni M
 - Playwright 1.55.1, Apache-2.0. Solo se usa para validar el navegador y obtener capturas.
 
 Las versiones exactas quedan fijadas en `package-lock.json`. El HTML jugable funciona por sí solo y no descarga recursos.
+
+## Reparto de Q-Express en Invernadero
+
+Adaptación de [Q-Express, revisión 3b76ab8](https://github.com/dbastias37/q-express/tree/3b76ab872e14c73f30966d4eddc89c32fa42a93d) a petición de sus creadores. Se conserva la procedencia del material, sin atribuirle otra licencia.
+
+- El camión parte de las dimensiones, piezas, paleta y bisagras de `dist/js/servicios.js` y `dist/js/geometria.js`. La adaptación incorpora acceso trasero de personal con estribos, pulsador de las puertas de carga, rodillos y ruedas móviles.
+- `dist/js/equipo.js` define los tres formatos, la colocación de la guía, el sello y la cinta. Los cuatro recortes de `assets/reparto/` proceden de las regiones logo, simbolo, cinta y logo_tinta de `dist/marca/atlas.png`. El cartón conserva el algoritmo, la semilla y la escala UV del kraft de `dist/marca/materiales.js`.
+- El uniforme incorpora el bordado de `tools/npc22/uniforme.js`. El personaje usa el ciclo de marcha de los vecinos, con anclajes propios para carga, descarga, estribos y accionamiento de puertas.

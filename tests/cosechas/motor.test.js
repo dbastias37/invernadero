@@ -1,3 +1,4 @@
+import {repartir} from '../proveedor/repartir.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {crearCampana} from '../../src/campana/index.js'
@@ -137,21 +138,20 @@ test('Campaña persistente, venta de planta, lavado, balanza, envoltorio y cobro
  assert.equal(lote.monto,1490)
  assert.equal(j.accion('local',{tipo:'cosecha',id}).ok,false)
  assert.equal(j.accion('local',{tipo:'huerta',pedido:'lavable'}).ok,false)
- const comprar=(sku,precio)=>{
-  hacer('encargarInsumos',{revision:j.leer().revision,lineas:[{id:sku,precio}]})
+ const comprar=()=>{
+  hacer('encargarInsumos',{revision:j.leer().revision,lineas:[{id:'lavable',precio:69990},{id:'balanza',precio:29990}]})
   const {numero}=j.leer().envios.at(-1)
   assert.equal(j.accion('recibirEnvio',{numero,paso:0}).ok,false)
   hacer('vivero',{orden:{tipo:'tiempo',segundos:180},lugares:[k,lugar]})
+  repartir(j)
   for(let paso=0;paso<4;paso++){
-   assert.equal(j.accion('local',{tipo:'huerta',pedido:sku}).ok,false)
+   for(const sku of ['lavable','balanza'])assert.equal(j.accion('local',{tipo:'huerta',pedido:sku}).ok,false)
    hacer('recibirEnvio',{numero,paso})
   }
-  assert.equal(j.leer().mundo.compras[sku],1)
+  for(const sku of ['lavable','balanza'])assert.equal(j.leer().mundo.compras[sku],1)
  }
- comprar('lavable',69990)
+ comprar()
  trabajo('lavable')
- assert.equal(j.accion('local',{tipo:'huerta',pedido:'balanza'}).ok,false)
- comprar('balanza',29990)
  trabajo('balanza')
  assert.equal(j.accion('local',{tipo:'huerta',pedido:'pesar',id}).ok,false)
  trabajo('limpiar',{id});trabajo('pesar',{id})

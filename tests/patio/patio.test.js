@@ -56,12 +56,13 @@ test('La pizarra sigue el anticipo y el retiro, sin duplicar al cliente',()=>{
  assert.deepEqual(pendientes(j.leer()),[])
 })
 
-test('Los insumos pasan de viaje a muelle y desaparecen al recibirlos',()=>{
+test('Los insumos pasan de viaje a vereda y desaparecen al recibirlos',()=>{
  const paquete={llega:420,items:[{nombre:'Sustrato'},{nombre:'Bandeja'}]}
  const datos={envios:[paquete],tiempo:282}
  assert.equal(pendientes(datos)[1][4],'3 min')
  datos.tiempo=421
- assert.equal(pendientes(datos)[0][3],'En muelle')
+ paquete.suelo={x:-2,z:7,a:0}
+ assert.equal(pendientes(datos)[0][3],'En la vereda')
  paquete.recibido=true
  assert.deepEqual(pendientes(datos),[])
 })

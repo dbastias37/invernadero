@@ -59,7 +59,7 @@ try{
  await page.setContent('<body style="margin:0"></body>')
  await page.addScriptTag({content:bundle.outputFiles[0].text})
  assert.deepEqual(await page.evaluate(()=>local('hoja')),[])
- assert.match(await page.evaluate(()=>barrios.objetivo()),/muelle/)
+ assert.match(await page.evaluate(()=>barrios.objetivo()),/atril/)
  // Ya no hay llaves, partes ni buzón de oficina en la vereda.
  for(const x of [-3.74,-2.1,-.53])assert.equal(await page.evaluate(x=>mirar(x,1.62,8.2,x,1.62,10),x),null)
  assert.equal(await page.evaluate(()=>mirar(5.25,1.62,4.1,5.25,1.39,9.04)),null)
@@ -84,5 +84,5 @@ try{
  assert.equal(await page.evaluate(()=>carta()),null)
  assert.equal(await page.evaluate(()=>{estado.dia++;barrios.paso(.25);return carta()}),null)
  assert.deepEqual(errores,[])
- console.log('Entornos excluyentes, retiro del llavero y lectura de carta en el muelle comprobados')
+ console.log('Entornos excluyentes, retiro del llavero y lectura de carta en el atril comprobados')
 }finally{await browser.close()}

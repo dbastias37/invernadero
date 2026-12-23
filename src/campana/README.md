@@ -9,7 +9,7 @@ El punto de entrada es `src/game.js`. En la portada se registra la florería y s
 | `campana/index.js` | Crear, comprobar, publicar y guardar la partida local. La partida de primera persona comienza con $12.000.000 CLP y un identificador propio |
 | `campana/jornada.js` | Identidad, perfil, compras, obras, ubicación y recuperación de tiempo al regresar |
 | `prologo/` | Pantalla del notebook, correo, llamada, pedido, apertura del paquete, mensajes y foto |
-| `prologo/pantalla.js`, `prologo/expositor.js` y `proveedor/` | Tienda del notebook con visor 3D y foto, cesta, cobro, plazos y recepción en el muelle |
+| `prologo/pantalla.js`, `prologo/expositor.js` y `proveedor/` | Tienda del notebook con visor 3D y foto, cesta, cobro, plazos y reparto en la vereda |
 | `huerto/` y `vivero/` | Suelo, reservas, semillas, agua, crecimiento, trasplante, revisión de hojas y cosecha |
 | `obras/` | Superficies, avances, colores, acabados, basura, reparación, basurero al fondo del invernadero, compostera y decoración de pie |
 | `barrio/`, `ventas/` y `precios/` | Personas, recorridos, preguntas, demanda, presupuesto, etiquetas y libreta |
@@ -30,11 +30,11 @@ Cada cambio de campaña se aplica a una copia. Si otra pestaña guardó una revi
 
 Las etapas del cajón se montan con seis arrastres separados y quedan asociadas a la pieza del plano de 3 × 2 sectores. Las macetas conservan su identidad al trasladarlas, al mover una repisa cargada y al fijar un giro. No hay cobro al atar una etiqueta ni al aceptar una contraoferta. Se valida de nuevo el lote al retirar la boleta.
 
-El pedido inicial se instala directamente. Las demás compras generan envíos por sede y plazo. El muelle del salón entrega primero la primera caja que llegó. Antes de retirar la cinta se puede devolver el paquete completo con un arrastre hacia arriba y otro a la izquierda, o cancelar hacia abajo. Para abrirlo se baja la cinta, se separan las solapas a izquierda y derecha y se retira el contenido hacia arriba. El último paso incorpora el equipo o la obra sin repetir el pago. En la cosecha de papa, tras la aporca y la maduración, la pala se mueve de lado y hacia abajo. Con Q se libera la mano para extraer cada papa hacia arriba.
+Q-Express reúne los pedidos de Casa&Jardín y de Amiga una vez por día y sede. Sale en cuanto todos los bultos pendientes están preparados. Las compras posteriores esperan hasta el día siguiente. Con E se habla con el repartidor, con E se elige sitio y se confirma sobre la vereda. Q rechaza la ayuda. Las cajas conservan su posición y se pueden abrir en cualquier orden. Antes de retirar la cinta se puede devolver el paquete completo con un arrastre hacia arriba y otro a la izquierda, o cancelar hacia abajo. Para abrirlo se baja la cinta, se separan las solapas a izquierda y derecha y se retira el contenido hacia arriba. El último paso incorpora el equipo o la obra sin repetir el pago. En la cosecha de papa, tras la aporca y la maduración, la pala se mueve de lado y hacia abajo. Con Q se libera la mano para extraer cada papa hacia arriba.
 
 ## Integración entre locales
 
-`barrios/plantas.js` define el salón original, la alcoba de La Placita y las dos alas de Pasaje Claro. El notebook reúne **Viajes e informe**, **Mi ausencia** y **Balance**. Cada arriendo exige tres jornadas positivas y goteo o cuidado encargado. El depósito de $2.500.000 se paga una vez por nueva sede. La carta de la oficina está en el atril del muelle.
+`barrios/plantas.js` define el salón original, la alcoba de La Placita y las dos alas de Pasaje Claro. El notebook reúne **Viajes e informe**, **Mi ausencia** y **Balance**. Cada arriendo exige tres jornadas positivas y goteo o cuidado encargado. El depósito de $2.500.000 se paga una vez por nueva sede. La carta de la oficina está en el atril junto al taller.
 
 La campaña activa y el vivero activo conservan sus rutas anteriores. Las sedes en espera se guardan en `red.reposo`. Solo hay un libro de caja y una licencia activa. El cambio de sede reemplaza la vista después de validar y guardar la operación completa. El plano de cada licencia se guarda con un sufijo por barrio. Una maceta estándar viaja a un lugar equivalente desocupado. Una maceta de catálogo se transfiere con su compra si hace falta. La numeración de ejemplares continúa desde el máximo compartido.
 

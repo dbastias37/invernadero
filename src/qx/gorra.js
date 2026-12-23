@@ -1,8 +1,9 @@
+import {insignia} from './uniforme.js'
 import * as T from 'three';
 import {TAU,PI,sample,shell,mesh,box,sin,cos,mix} from './forma.js';
 
 const azul='#103b46',oro='#ffba39';
-export function gorraEmpresa(g,{n,fino,lejos,bola,hilo}){
+export function gorraEmpresa(g,{n,fino,lejos,bola,hilo},reparto=false){
   const perfil=[[.071,.237,.225],[.093,.241,.229],[.145,.236,.225],
     [.196,.22,.21],[.241,.181,.173],[.273,.114,.109],[.285,.001,.001]];
   function punto(a,t,r=0){
@@ -45,6 +46,10 @@ export function gorraEmpresa(g,{n,fino,lejos,bola,hilo}){
     return [x+.007*sin(a)*sin(2.91*(u-.5)),y,z+.007*sin(a)*cos(2.91*(u-.5))]
   },false),oro);
   if(fino)hilo(g,'#f9df8d',Array.from({length:31},(_,i)=>ala(.012+.976*i/30,.94,.008)),.0016,5,1);
+  if(reparto){
+    insignia(g,(x,y)=>Math.sqrt(Math.max(0,.232**2-x*x))-.011-(y-.145)*.34,0,.177,.099,1,fino,.002)
+    return
+  }
   for(const d of [-1,1]){
     bola(g,'#fff2c6',d*.024,.181+d*.009,.216-d*.004,.015,.035,.009,16).rotation.z=-d*.73
   }

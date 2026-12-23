@@ -178,7 +178,7 @@ export function crearPlanos(ctx,apoyos,construir){
   const {k,b,p}=sel,st=estado(k),kit=cotizacion(leer(),k,b)
   const error=bloqueo(k,b,kit),visual=visuales.includes(datos.visualPlano)?datos.visualPlano:visuales[0]
   const mover=tecla('KeyE')+' Mover'
-  const info=st==='viaje'?'Retira el kit en el muelle':st==='entregado'?'Arrastra de lado para instalar':
+  const info=st==='viaje'?'Recibe el kit en la vereda':st==='entregado'?'Arrastra de lado para instalar':
    k===CAJON?'Notebook · Insumos':'Notebook · Obras'
   let accion=pista(mover+' · '+(error||info))
   if(st==='entregado'&&!error)accion=arrastre('instalar-'+k,mover+' · '+info,'lateral',()=>instalar(k,b))

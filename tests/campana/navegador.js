@@ -163,14 +163,14 @@ try{
  assert.equal(await escritorio(),'')
  assert.equal((await datos()).dia,1)
  await tecla('a')
- assert.match(await p.locator('.cata-tel p').innerText(),/Plantas en persona/)
+ assert.match(await p.locator('.cata-tel p').textContent(),/Plantas en persona/)
  assert.equal(await p.locator('.cata-tel img[hidden]').isVisible(),false)
  await foto('Llamada')
  assert.equal((await datos()).saldo,partida.saldo)
  await tecla('2')
  assert.equal((await historia()).llamada,2)
  assert.equal((await historia()).duda,true)
- assert.match(await p.locator('.cata-tel p').innerText(),/¡Revísalo!/)
+ assert.match(await p.locator('.cata-tel p').textContent(),/¡Revísalo!/)
  const responderCata=async()=>{
   await p.locator('.cata-tel [data-elige="1"]').click()
   assert.equal((await historia()).llamada,3)
@@ -181,7 +181,21 @@ try{
  await p.waitForFunction(()=>!lab.mundo.ctx.enModal)
  const pagado=partida.saldo-181480
  assert.equal((await datos()).saldo,pagado)
- assert.equal((await historia()).recibos.length,3)
+ assert.equal((await datos()).envios[0].items.length,3)
+ await p.evaluate(()=>{
+  const {mundo,ctrl,juego,scene}=lab,{ctx}=mundo
+  for(let i=0;i<500&&!juego.leer().reparto?.fin;i++)mundo.reparto.paso(.2)
+  const {x,z}=juego.leer().envios[0].suelo
+  Object.assign(ctrl.player,{x,z:z-1.25,bob:0,side:0})
+  ctx.mirar(x,.2,z);scene.updateMatrixWorld(true);ctrl.update();mundo.paso(.02)
+  for(const [dx,dy] of [[0,120],[-120,0],[120,0],[0,-120]]){
+   ctx.canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}))
+   mundo.paso(.02)
+   window.dispatchEvent(new MouseEvent('mousemove',{movementX:dx,movementY:dy}))
+   window.dispatchEvent(new MouseEvent('mouseup',{button:0}));mundo.paso(.02)
+  }
+ })
+ assert.ok((await datos()).envios[0].recibido)
  await mirarMesa()
  await tecla('e')
  assert.equal(await p.evaluate(()=>lab.ctrl.moving?.id),'meson')

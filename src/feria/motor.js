@@ -3,7 +3,9 @@ import {nuevoMedio} from '../huerto/medio.js'
 import {porClave} from '../vivero/catalogo.js'
 import {capacidad,etapas,idBandeja,maxCajas,tipos,tonos} from './catalogo.js'
 import {iniciarVida,gramos,mala,rotulo,etiqueta,importe,comestible} from './producto.js'
-import {lugarValido} from './espacio.js'
+import {cajas} from '../proveedor/vereda.js'
+import {overlap} from '../physics.js'
+import {huella,lugarValido} from './espacio.js'
 
 const validar=(ok,texto)=>exigir(ok,'FERIA',texto)
 export const lista=()=>({bandejas:[],puestos:{}})
@@ -25,11 +27,12 @@ export function entregarFeria(e,id){
   const p={tipo:k,x:-1.25,z:k==='baldes'?8.7:.90,a:k==='baldes'?Math.PI:0,paso:-1}
   if(k==='baldes')p.cubos=[[],[],[],[]]
   const otros=Object.values(f.puestos)
+  const libre=()=>lugarValido(p,otros)&&!cajas(e.campana).some(b=>overlap(b,huella(p),.22))
   buscar:for(const z of [p.z,8.55,1.05,2.5,7.1])for(const x of [-1.25,-2.68]){
    Object.assign(p,{x,z,a:z>4.8?Math.PI:0})
-   if(lugarValido(p,otros))break buscar
+   if(libre())break buscar
   }
-  validar(lugarValido(p,otros),'Despeja la zona de entrega de las maderas.')
+  validar(libre(),'Despeja la zona de entrega de las maderas.')
   f.puestos[k]=p
   ;(s.medio??=nuevoMedio()).martillo=true
  }
@@ -72,7 +75,7 @@ export function operarFeria(ctx,d){
  const b=bandeja(f,d.id),p=f.puestos[d.puesto],n=d.nivel,bolsa=f.bolsa
  s.revision++
  if(d.accion==='ubicar'){
-  validar(p&&p.paso<=0&&lugarValido({...p,x:d.x,z:d.z,a:d.a},Object.values(f.puestos)),'Deja la entrada y el frente del puesto libres. Elige un sitio en la vereda.')
+  validar(p&&p.paso<=0&&!cajas(e.campana).some(b=>overlap(b,huella({...p,x:d.x,z:d.z,a:d.a}),.22))&&lugarValido({...p,x:d.x,z:d.z,a:d.a},Object.values(f.puestos)),'Deja la entrada y el frente del puesto libres. Elige un sitio en la vereda.')
   Object.assign(p,{x:d.x,z:d.z,a:d.a,paso:0})
   return 'Maderas listas · Toma el martillo y arma los dos caballetes.'
  }

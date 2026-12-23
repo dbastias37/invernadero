@@ -58,9 +58,9 @@ try{
  if(process.env.CAPTURAS)await p.screenshot({path:'dist/dia4.jpg',quality:94})
  const r=await p.evaluate(()=>{
   const {mundo,juego,ctrl}=lab,{ctx}=mundo
-  Object.assign(ctrl.player,{x:5.893,z:7.58,bob:0,side:0})
+  Object.assign(ctrl.player,{x:-2.42,z:5.44,bob:0,side:0})
   function mover(dx,dy){
-   ctx.mirar(5.893,.76,8.77)
+   ctx.mirar(-2.42,.21,6.81)
    ctrl.update();mundo.paso(.02)
    ctx.canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}))
    mundo.paso(.02)
@@ -76,6 +76,7 @@ try{
   mover(0,120)
   if(paso()!==0)throw Error('Antes del plazo se abrió la caja')
   ctx.viveroAccion({tipo:'tiempo',segundos:2})
+  for(let i=0;i<500&&!juego.leer().reparto?.fin;i++)mundo.reparto.paso(.2)
   const pasos=[]
   for(const [x,y] of [[0,18],[0,120],[-120,0],[120,0],[0,-120]]){
    mover(x,y);mundo.paso(.02);pasos.push(paso())
@@ -88,5 +89,5 @@ try{
  assert.deepEqual(r.pasos,[0,1,2,3,4])
  assert.ok(r.recibido)
  assert.deepEqual(errores,[])
- console.log('Día 4 · Seis cultivos, pedido de ampliación, despacho en el plazo, apertura real en el muelle y cobro único verificados.')
+ console.log('Día 4 · Seis cultivos, pedido de ampliación, despacho en el plazo, apertura real en la vereda y cobro único verificados.')
 }finally{await b.close()}

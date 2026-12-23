@@ -1,3 +1,4 @@
+import {repartir,abrirCaja} from '../proveedor/repartir.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {crearCampana} from '../../src/campana/index.js'
@@ -6,6 +7,7 @@ import {pagar,presupuesto,productos,semillas,listo} from '../../src/prologo/pedi
 function abrir(ctx){
  const r=ctx.viveroAccion({tipo:'tiempo',segundos:180})
  assert.ok(r.ok,r.mensaje)
+ repartir(ctx.juego)
  for(const q of ctx.juego.leer().envios.filter(q=>!q.recibido).sort((a,b)=>a.llega-b.llega)){
   for(let paso=0;paso<4;paso++){
    const r=ctx.juego.accion('recibirEnvio',{numero:q.numero,paso})
@@ -35,16 +37,19 @@ test('Casa&Jardín · el trío del prólogo deja una entrega única y el saldo c
  assert.deepEqual(presupuesto({},carro),{costo:181480,reserva:0})
  assert.equal(pagar(ctx,carro),'')
  assert.equal(carro.length,0)
+ assert.ok(!listo(ctx.abrir().mundo.compras))
+ abrir(ctx)
  const s=ctx.abrir()
  assert.equal(s.saldo,12000000-181480)
  assert.equal(s.vivero.sustrato,10000)
- assert.equal(s.mundo.prologo.recibos.length,3)
+ assert.equal(s.envios[0].items.length,3)
  assert.ok(listo(s.mundo.compras))
  assert.notEqual(pagar(ctx,[productos[0]]),'')
  assert.equal(ctx.abrir().saldo,s.saldo)
  assert.equal(pagar(ctx,[productos[2]]),'')
  assert.equal(ctx.abrir().saldo,s.saldo-9990)
  assert.equal(ctx.abrir().vivero.sustrato,10000)
+ assert.ok(ctx.juego.accion('amanecer').ok)
  abrir(ctx)
  assert.equal(ctx.abrir().vivero.sustrato,20000)
 })
@@ -87,6 +92,9 @@ test('Sacos · entrega, uso ilimitado y efectos persistentes en el suelo',()=>{
  const manual=(tipo,d={})=>ctx.juego.accion('vivero',{orden:{tipo,manual:true,lugar,...d},lugares:[lugar]})
  const ids=['coco','urea','vermiculita']
  assert.equal(pagar(ctx,productos.filter(p=>p.id==='tierra'||ids.includes(p.id))),'')
+ ctx.viveroAccion({tipo:'tiempo',segundos:180})
+ repartir(ctx.juego)
+ abrirCaja(ctx.juego,ctx.juego.leer().envios[0])
  assert.ok(manual('abrirSaco').ok)
  assert.ok(manual('verterTierra',{ml:35000}).ok)
  assert.equal(ctx.abrir().vivero.medio.suelos.patio.ml,35000)

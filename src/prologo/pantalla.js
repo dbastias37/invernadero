@@ -51,8 +51,10 @@ export function tienda(ctx,pc,acciones){
  })
  function entrega(q){
   if(!q)return ''
-  if(['bandeja','meson'].includes(q.id)||(!ctx.juego.leer().vivero.regalo&&!c()[q.id]&&['tierra','discos'].includes(q.id)))return 'Inmediata'
-  return plazo(q)?plazo(q)/60+' min · Muelle':'Muelle · Al pagar'
+  const e=ctx.juego.leer()
+  if(e.reparto?.dia===e.dia)return 'Q-Express · Mañana'
+  if(!e.vivero.regalo&&!c()[q.id]&&['meson','bandeja','tierra','discos'].includes(q.id))return 'Primer reparto'
+  return plazo(q)?plazo(q)/60+' min de preparación':'Q-Express · Hoy'
  }
  function avisar(s){mensaje=s;dibujar()}
  function zona(id,x,y,w,h,fn){zonas.push({id,x,y,w,h,fn})}
@@ -194,8 +196,8 @@ export function tienda(ctx,pc,acciones){
  function trio(conDiscos=false){
   if(listo(c()))return avisar('Ya tienes los tres insumos iniciales.')
   const medio=conDiscos?discos:productos[2]
-  const necesarios=productos.slice(0,2).filter(q=>!c()[q.id]&&!sumados(q))
-  if(!c().discos&&!c().tierra&&!sumados(medio))necesarios.push(medio)
+  const necesarios=productos.slice(0,2).filter(q=>!c()[q.id]&&!enViaje(q)&&!sumados(q))
+  if(!c().discos&&!c().tierra&&!enViaje(medio)&&!sumados(medio))necesarios.push(medio)
   const anteriores=carro.filter(q=>q.id!==(conDiscos?'tierra':'discos'))
   if(anteriores.length+necesarios.length>8)return avisar('Deja espacio en la cesta para el primer pedido.')
   carro=anteriores
@@ -207,7 +209,7 @@ export function tienda(ctx,pc,acciones){
   mensaje=pagar(ctx,carro)
   if(mensaje){ctx.sonido('error');dibujar();return}
   ctx.sonido('monedas');acciones.recibir()
-  if(!listo(c())){mensaje='Pedido registrado. Completa los tres artículos iniciales.';dibujar();return}
+  if(!listo(c()))ctx.avisar(ctx.ultimoPedido)
   cerrar()
  }
  function buscar(){
@@ -267,7 +269,7 @@ export function tienda(ctx,pc,acciones){
  function pie(e){
   const popular=tendencias(e).slice(0,3).map(f=>f.nombre).join('   ·   ')
   const consejo=!listo(c())?'Primera siembra   ·   Necesitas mesón, bandeja y sustrato o discos.':
-    seccion==='Entregas'?'Devoluciones sin abrir · Cajas en el muelle y sobres en el buzón de Cata.':
+    seccion==='Entregas'?'Devoluciones sin abrir · Cajas en la vereda y sobres en el buzón de Cata.':
     seccion==='Bodega'?'Las existencias pertenecen a esta sucursal.':'En demanda   ·   '+popular
   caja(0,696,1260,54,mensaje?'#923a28':'#e2ebe4')
   if(!mensaje&&seccion==='Aéreas'){
@@ -530,8 +532,7 @@ export function tienda(ctx,pc,acciones){
   caja(855,322,344,2,'#b9c7ae')
   texto('Saldo final',854,361,22,tinta)
   texto(peso(saldo),1200,361,25,saldo<0?teja:tinta,'bold',220,'right')
-  const tarda=carro.some(q=>entrega(q)!=='Inmediata')
-  parrafo(tarda?'Los envíos llegan al muelle del salón. Revisa el plazo en Entregas.':'El equipo inicial llega directo al invernadero.',854,428,22,342,27,3)
+  parrafo(e.reparto?.dia===e.dia?'Q-Express ya pasó hoy. Recibirás este pedido mañana en la vereda.':'Q-Express pasa una vez al día. Recibe todas tus cajas en la vereda.',854,428,22,342,27,3)
   boton('seguir','Seguir mirando',852,514,355,51,()=>cambiar(ultima),blanco,tinta)
   boton('pagar','Enter   Confirmar pedido',852,581,355,62,carro.length?confirmar:null,carro.length?tinta:oliva)
  }
@@ -559,7 +560,7 @@ export function tienda(ctx,pc,acciones){
    const titulo=(q.lote?'Paquete '+q.lote+'   ·   ':'')+q.nombre+(q.n>1?'  × '+q.n:'')
    texto(titulo,47,y+26,24,tinta,'bold',590)
    texto('Día '+q.dia+'   ·   '+q.donde,47,y+58,20,oliva,'',720)
-   texto(q.estado,820,y+29,22,q.estado==='En ruta'?teja:tinta,'bold',178)
+   texto(q.estado,820,y+29,22,q.estado==='En reparto'?teja:tinta,'bold',178)
    texto(q.restante||'',820,y+58,20,oliva,'',178)
    texto(peso(q.precio*q.n),1208,y+40,25,tinta,'bold',186,'right')
    if(q.estado==='Recibido'||q.estado==='Devuelto'){

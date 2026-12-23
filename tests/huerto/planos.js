@@ -111,10 +111,11 @@ try{
  await cargar()
  assert.deepEqual(await plano(),nuevo)
  await mirar(15,4.4)
- assert.match(await pista(),/muelle/)
+ assert.match(await pista(),/vereda/)
  await p.evaluate(()=>{
   const {ctx}=lab.mundo
   ctx.viveroAccion({tipo:'tiempo',segundos:121})
+  for(let i=0;i<500&&!lab.juego.leer().reparto?.fin;i++)lab.mundo.reparto.paso(.2)
   window.arrastrar=(dx,dy)=>{
    ctx.canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}))
    frame()
@@ -122,7 +123,7 @@ try{
    window.dispatchEvent(new MouseEvent('mouseup',{button:0}));frame()
   }
   for(const [dx,dy] of [[0,120],[-120,0],[120,0],[0,-120]]){
-   mirar(5.893,8.77,5.893,7.58,.76)
+   mirar(-2.42,6.81,-2.42,5.54,.22)
    arrastrar(dx,dy)
   }
  })
@@ -139,5 +140,5 @@ try{
  assert.equal(final.medio.bancales[0].paso,0)
  assert.equal(await saldo(),inicio-costo)
  assert.deepEqual(errores,[])
- console.log('Herramientas, cancelar, dos visuales, pedido real, traslado en ruta, recarga, muelle e instalación sin recargo OK')
+ console.log('Herramientas, cancelar, dos visuales, pedido real, traslado en ruta, recarga, vereda e instalación sin recargo OK')
 }finally{await browser.close()}

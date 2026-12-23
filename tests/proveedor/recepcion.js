@@ -53,10 +53,17 @@ try{
    window.dispatchEvent(new MouseEvent('mouseup',{button:0}))
    mundo.paso(.02)
   }
-  const abrir=(dx,dy)=>mover(5.893,7.58,5.893,.76,8.77,dx,dy)
+  function descargar(){
+   for(let i=0;i<450&&!envio().suelo;i++)mundo.reparto.paso(.2)
+   if(!envio().suelo)throw Error('No se completó la entrega · '+mundo.reparto.viaje?.fase)
+  }
+  const abrir=(dx,dy)=>{
+   const {x,z}=envio().suelo||{x:-2.42,z:6.81}
+   mover(x,z-1.25,x,.23,z,dx,dy)
+  }
   esperar(179);abrir(0,120)
   if(envio().paso!==0||juego.leer().mundo.compras.compostera)throw Error('Se entregó antes del plazo')
-  esperar(2)
+  esperar(2);descargar()
   // La caja queda intacta si el jugador cancela la devolución.
   abrir(0,-125);abrir(0,125)
   if(envio().paso!==0||envio().recibido)throw Error('La cancelación retiró el envío')
@@ -75,7 +82,10 @@ try{
   const {saldo,vivero:{sustrato,restosOrganicos}}=juego.leer()
   const pedido=juego.accion('encargarInsumos',{revision:juego.leer().revision,lineas:[{id:'tierra',precio:9990}]})
   if(!pedido.ok)throw Error(pedido.mensaje)
-  esperar(61);abrir(0,-125)
+  esperar(61)
+  for(let i=0;i<200;i++)mundo.reparto.paso(.2)
+  if(envio().suelo)throw Error('Pasó dos veces el mismo día')
+  juego.accion('amanecer');descargar();abrir(0,-125)
   if(envio().recibido||juego.leer().saldo!==saldo-9990)throw Error('Faltó confirmar la devolución')
   abrir(-140,0)
   if(!envio().devuelto||juego.leer().saldo!==saldo||juego.leer().vivero.sustrato!==sustrato)

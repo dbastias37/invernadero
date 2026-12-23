@@ -1,3 +1,4 @@
+import {repartir} from '../proveedor/repartir.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {crearCampana} from '../../src/campana/index.js'
@@ -35,6 +36,7 @@ test('El despacho cobra materiales y bandeja. Ubicación libre, reubicación pre
  assert.equal(compra().ok,false)
  assert.equal(j.leer().saldo,saldo-64980)
  assert.ok(j.accion('vivero',{orden:{tipo:'tiempo',segundos:180}}).ok)
+ repartir(j)
  for(const q of j.leer().envios)for(let paso=0;paso<4;paso++)assert.ok(j.accion('recibirEnvio',{numero:q.numero,paso}).ok)
  const {f,bien,hacer}=partida(JSON.parse(almacen.dato))
  const d={puesto:'inclinado',a:0,x:-1.45,z:1}
@@ -182,6 +184,7 @@ test('Varias bandejas del mismo color se despachan juntas y cada una tiene ident
  const r=j.accion('encargarInsumos',{lineas:[linea,linea,{...linea,id:'cosechera.coral'}],revision:j.leer().revision})
  assert.ok(r.ok,r.mensaje)
  j.accion('vivero',{orden:{tipo:'tiempo',segundos:181}})
+ repartir(j)
  const {numero}=j.leer().envios[0]
  for(let paso=0;paso<4;paso++)assert.ok(j.accion('recibirEnvio',{numero,paso}).ok)
  const bandejas=j.leer().vivero.feria.bandejas

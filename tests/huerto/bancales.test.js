@@ -1,3 +1,4 @@
+import {repartir,abrirCaja} from '../proveedor/repartir.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {operar,nueva} from '../../src/vivero/motor.js'
@@ -64,6 +65,8 @@ test('Primer pedido alternativo con discos de turba, hidratación parcial y siem
  const carro=[productos[0],productos[1],discos]
  assert.deepEqual(presupuesto({},carro),{costo:174490,reserva:0})
  assert.equal(pagar(ctx,carro),'')
+ repartir(juego);abrirCaja(juego,juego.leer().envios[0])
+ Object.assign(datos.compras,juego.leer().mundo.compras)
  assert.ok(listo(datos.compras)&&disponible(discos,datos.compras)&&!datos.compras.tierra)
  const lugar='celda-1'
  const acc=(tipo,datos={},ok=true)=>{

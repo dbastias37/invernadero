@@ -1,3 +1,4 @@
+import {repartir} from '../proveedor/reparto.js'
 import {tiendaAmiga} from '../amiga/catalogo.js'
 import {clavePartida} from './espacios.js'
 import {operarFeria,validarFeria} from '../feria/motor.js'
@@ -69,7 +70,7 @@ function publicar(e){
  const {id,nombre,fuente,cliente,dia,abierta,restaurada,ventas,pedidos}=e.campana
  return congelar(structuredClone({id,nombre,fuente,cliente,dia,abierta,restaurada,stock:existencias(e),ventas,vivero:e.vivero,
   mascotas:e.campana.mascotas,mundo:e.campana.mundo,mercado:e.campana.mercado,fisica:e.campana.fisica,ausente:e.campana.ausente,
-  tiempo:e.reloj.cultivoSeg,envios:e.campana.envios||[],balance:balanceCampana(e),sede:sedeActual(e),hitos:hitos(e),herbario:e.herbario,album:e.album,saldo:e.logistica.disponibleCLP,revision:e.revision,
+  tiempo:e.reloj.cultivoSeg,reparto:e.campana.reparto,envios:e.campana.envios||[],balance:balanceCampana(e),sede:sedeActual(e),hitos:hitos(e),herbario:e.herbario,album:e.album,saldo:e.logistica.disponibleCLP,revision:e.revision,
   pedidos:pedidos.map(({ciclo,...resto})=>({...resto,etapa:ciclo?.cultivo.plantas[ciclo.id]?.fase??null}))}))
 }
 function actuar(ctx,tipo,datos){
@@ -81,6 +82,7 @@ function actuar(ctx,tipo,datos){
  if(tipo==='nueva')return 'Bienvenido a '+a.nombre+'.'
  if(tipo==='fotografiar')return fotografiar(e,datos)
  if(tipo==='delegar')return activarDelegacion(ctx,datos)
+ if(tipo==='reparto')return repartir(ctx,datos)
  if(tipo==='encargarInsumos')return encargar(ctx,datos,publicar(e))
  if(tipo==='devolverEnvio')return devolverEnvio(ctx,datos)
  if(tipo==='recibirEnvio')return recibirEnvio(ctx,datos)

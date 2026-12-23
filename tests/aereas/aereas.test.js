@@ -1,3 +1,4 @@
+import {repartir} from '../proveedor/repartir.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {macetas,anillos,cuerdas,compatible,producto,inicial,decodificar,recibir} from '../../src/aereas/catalogo.js'
@@ -17,7 +18,7 @@ test('Recetas · se recuperan los 45 modelos, 50 cuerdas y 10 argollas',()=>{
  }
  assert.equal(decodificar('aerea.12.51.2.1.0.0.0'),undefined)
 })
-test('Muelle · no se altera el precio y el soporte admite recambio al recargar',()=>{
+test('Reparto · no se altera el precio y el soporte admite recambio al recargar',()=>{
  const {j,almacen}=semillero()
  const q=producto(37,{...inicial,u:1}),r=producto(36,{...inicial,u:2})
  const {revision,saldo}=j.leer()
@@ -25,6 +26,7 @@ test('Muelle · no se altera el precio y el soporte admite recambio al recargar'
  assert.ok(j.accion('encargarInsumos',{revision,lineas:[q,r]}).ok)
  assert.equal(j.leer().saldo,saldo-q.precio-r.precio)
  j.accion('vivero',{orden:{tipo:'tiempo',segundos:181}})
+ repartir(j)
  const numero=j.leer().envios.at(-1).numero
  for(let paso=0;paso<4;paso++)assert.ok(j.accion('recibirEnvio',{numero,paso}).ok)
  const k=crearCampana({almacen}),accion=orden=>k.accion('vivero',{orden}).ok

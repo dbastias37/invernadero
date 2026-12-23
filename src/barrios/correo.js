@@ -67,7 +67,7 @@ export function crearCorreo(ctx,raiz){
   if(!pendiente)return
   if(!anuncio&&!e.abierta&&!ctx.enModal&&!ctx.util&&!ctx.ctrl.moving){
    anuncio=true
-   ctx.avisar('Llegó una carta de tu antigua oficina. Está en el atril del muelle de entregas.')
+   ctx.avisar('Llegó una carta de tu antigua oficina. Está en el atril junto al taller.')
   }
  }
  function foco(){

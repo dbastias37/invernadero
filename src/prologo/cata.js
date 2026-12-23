@@ -75,7 +75,7 @@ export function telefono(ctx,alResponder){
    mostrar('inicial','Tu hermana · llamada',nota+' ¿Cuántas patas tiene el mesón que estás mirando?',['Cuatro.','A ver… parece que cuatro.'])
   }else if(s.llamada===2){
    llamada=true
-   mostrar('patas','En llamada', (s.duda?'¡Revísalo!':'Perfecto.')+' El del aviso tenía tres. Te mandé una caja con el vecino. No compres semillas y ábrela por arriba, por favor.',['¿Y si la abro por abajo?','Ya, te aviso cuando llegue.'])
+   mostrar('patas','En llamada', (s.duda?'¡Revísalo!':'Perfecto.')+' El del aviso tenía tres. Te mandé una caja con el equipo de Q-Express. No compres semillas y ábrela por arriba, por favor.',['¿Y si la abro por abajo?','Ya, te aviso cuando llegue.'])
   }
  }
  function llamar(){
@@ -123,7 +123,7 @@ export function telefono(ctx,alResponder){
  function entrega(){
   if(p().avisada)return
   p().avisada=true
-  mostrar('caja','Reparto del barrio','Entregado en recepción. Según el vecino, la recepción es el mesón negro.',[],5,imagenLocal())
+  mostrar('caja','Cata · Tu hermana','Mi regalo venía dentro del pedido. Lo puedes abrir sobre el mesón negro.',[],5,imagenLocal())
   ctx.guardar()
  }
  function paso(dt){

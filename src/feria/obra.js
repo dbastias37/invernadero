@@ -38,6 +38,7 @@ export function obra(ctx,accion){
   const p={x:Math.round(q.x*20)/20,z:Math.round(q.z*20)/20,a:giro,tipo}
   const b=huella(p)
   const valido=ctrl.player.x<0&&lugarValido(p,Object.values(ctx.juego.leer().vivero.feria.puestos))&&
+   !ctrl.ajustes.reparto?.().some(r=>overlap(b,r,.22))&&
    !touches(b,ctrl.player.x,ctrl.player.z,.28)&&
    ![...objects.values()].some(o=>o.type==='cosechera'&&o.node.visible&&!o.parent&&overlap(b,footprint(o),.04))
   actual=valido?p:null

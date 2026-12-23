@@ -270,7 +270,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   // El marco es sólido. Una hoja en movimiento, la carga y un objeto
   // recién soltado sobre la cápsula no arrastran ni encajonan al jugador.
   const closed=leaves.filter(l=>actuators[l.door].t===0).map(l=>l.rect)
-  let b=[...walls,...[...closed,...blocks(moving?.o)].filter(a=>!touches(a,player.x,player.z))]
+  let b=[...walls,...[...closed,...(ajustes.reparto?.()||[]),...blocks(moving?.o)].filter(a=>!touches(a,player.x,player.z))]
   const key=k=>Number(heldKeys.has('Key'+k))
   const antes=player.x
   walk(player,key('W')-key('S'),key('D')-key('A'),b,travel?1.57:(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))?(moving?3.52:4.62):2.46)

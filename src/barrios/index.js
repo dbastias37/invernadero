@@ -20,6 +20,6 @@ export function crearBarrios(ctx){
  return {iniciar,foco:correo.foco,paso(dt){correo.paso();entorno?.paso(dt)},
   salir(){raiz.visible=false},
   objetivo(){
-   if(ctx.ctrl.player.x<8.4&&correo.pendiente)return 'Carta de la oficina · Busca el sobre junto al muelle de entregas del salón'
+   if(ctx.ctrl.player.x<8.4&&correo.pendiente)return 'Carta de la oficina · Busca el sobre en el atril junto al taller'
   }}
 }

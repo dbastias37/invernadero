@@ -13,7 +13,7 @@ export function plano(guia,ctrl,objects){
   ['Notebook y libro','pc'],['Mesón negro','meson'],['Repisa de sobres','repisa-fondo'],['Lavadero','agua'],
   ['Cajón','cajon-01'],['Solo personal',...servicios.utiles],['Mostrador','mostrador'],letrero,
   ['Basurero',...servicios.contenedor],['Vestuario',9.58,.23],['Sustrato','saco'],['Pala','pala'],
-  ['Entregas y carta',...servicios.recepcion],['Compostera',...servicios.compostera],['Buzón de Cata',-.38,3.68],
+  ['Carta',...servicios.atril],['Q-Express',-2.42,6.81],['Compostera',...servicios.compostera],['Buzón de Cata',-.38,3.68],
   ['Taller de luz',16.3,.68],['Cuidados',19,7.6],['Goteo',12.77,7.15]
  ]
  const maquinaria=sitios.slice(-3)

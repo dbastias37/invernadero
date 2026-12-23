@@ -36,6 +36,10 @@ ctx.encargo=(id,precio)=>{
  if(!r.ok)throw Error(id+' '+r.mensaje)
  const q=juego.leer().envios.at(-1)
  ctx.viveroAccion({tipo:'tiempo',segundos:120})
+ if(juego.leer().reparto)juego.accion('amanecer')
+ juego.accion('reparto',{accion:'salir'})
+ juego.accion('reparto',{accion:'dejar',numero:q.numero,punto:{x:-2,z:7,a:0}})
+ juego.accion('reparto',{accion:'cerrar'})
  for(let paso=0;paso<4;paso++){
   const a=juego.accion('recibirEnvio',{numero:q.numero,paso})
   if(!a.ok)throw Error(a.mensaje)

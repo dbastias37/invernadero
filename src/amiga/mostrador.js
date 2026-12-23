@@ -60,9 +60,10 @@ export function tiendaMascotas({ctx,caja,texto,boton,b,refrescar}){
    b.drawImage(foto(q),c-166,211,332,228)
    texto(q.nombre,c,473,34,tinta,'bold serif',w-30,'center')
    texto(q.detalle,c,512,23,uva,'',w-30,'center')
-   const estado=q.unidad?n+(n===1?' porción':' porciones'):n?'En tu colección':'Disponible'
+   const enRuta=e.envios?.some(b=>!b.recibido&&b.items.some(p=>p.id==='mascota.'+q.id))
+   const estado=enRuta?'Q-Express · Pendiente':q.unidad?n+(n===1?' porción':' porciones'):n?'En tu colección':'Disponible'
    texto((activo?'En uso   ·   ':'')+estado,c,552,23,tinta,'bold',w-25,'center')
-   const compra=q.unidad||!n,ancho=compra&&n?200:294
+   const compra=q.unidad||!n&&!enRuta,ancho=compra&&n?200:294
    const inicio=c-(ancho+(compra&&n?149:0))/2
    if(compra){
     if(e.restaurada&&e.saldo>=q.precio)boton('pedir'+q.id,'Comprar '+pesos(q.precio),inicio,580,ancho,60,()=>hacer('comprar'),uva,papel,22)

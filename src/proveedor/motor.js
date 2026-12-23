@@ -1,3 +1,4 @@
+import {recibirMascota} from '../amiga/catalogo.js'
 import {decodificar,recibir} from '../aereas/catalogo.js'
 import {entregarFeria} from '../feria/motor.js'
 import {maxCajas} from '../feria/catalogo.js'
@@ -11,7 +12,6 @@ import {recibirEquipo as instalar} from '../expansion/tienda.js'
 import {recibirEquipo as cosechar} from '../cosechas/tienda.js'
 
 const base=[...productos,discos]
-const muelle='Muelle de entregas · Salón junto al taller'
 export function encargar(ctx,{lineas,revision},vista){
  const {e}=ctx,a=e.campana,m=a.mundo
  exigir(a.fisica&&m?.compras&&revision===e.revision&&Array.isArray(lineas)&&lineas.length>0&&lineas.length<=8,'PEDIDO','Revisa la cesta y vuelve a confirmar.')
@@ -31,7 +31,10 @@ export function encargar(ctx,{lineas,revision},vista){
  const cajas=l=>l.filter(p=>p.id.startsWith('cosechera.')).length
  const viajan=(a.envios||[]).reduce((n,q)=>n+(q.recibido?0:cajas(q.items)),0)
  exigir((e.vivero.feria?.bandejas.length||0)+viajan+cajas(pedido)<=maxCajas,'PEDIDO','Hay espacio para doce bandejas por sucursal.')
- const {costo,reserva}=presupuesto(m.compras,pedido)
+ // No volver a reservar dinero para el equipo inicial que ya se pagó.
+ const reservados={...m.compras}
+ for(const q of a.envios||[])if(!q.recibido)for(const item of q.items)reservados[item.id]=1
+ const {costo,reserva}=presupuesto(reservados,pedido)
  exigir(costo+reserva<=disponible(e.logistica),'FONDOS','Falta saldo para la cesta y los insumos iniciales.')
  const envios=a.envios??=[],agrupados=new Map()
  const apertura=!e.vivero.regalo
@@ -44,13 +47,8 @@ export function encargar(ctx,{lineas,revision},vista){
    const {w,d}=m.trazado
    item.plano={w,d,amplia:cotizacion(vista,BANCAL,m.trazado).amplia||0}
   }
-  if(apertura&&['meson','bandeja','tierra','discos'].includes(id)&&!m.compras[id]){
-   m.compras[id]=1
-   const nota=m.prologo??={}
-   ;(nota.recibos??=[]).unshift({nombre,precio,donde,dia:a.dia})
-   continue
-  }
-  const seg=plazo(p)
+  const inicial=apertura&&['meson','bandeja','tierra','discos'].includes(id)&&!m.compras[id]
+  const seg=inicial?0:plazo(p)
   if(!agrupados.has(seg)){
    const q={numero,dia:a.dia,llega:e.reloj.cultivoSeg+seg,paso:0,items:[]}
    agrupados.set(seg,q);envios.push(q)
@@ -58,12 +56,12 @@ export function encargar(ctx,{lineas,revision},vista){
   agrupados.get(seg).items.push(item)
  }
  a.envios=envios.filter(q=>!q.recibido||envios.indexOf(q)>=envios.length-32)
- const primero=Math.min(...agrupados.keys())
- return !agrupados.size?'Pedido inicial instalado.':primero?muelle+' · Próxima entrega en '+primero/60+' min.':muelle+' · Tienes un paquete listo.'
+ return 'Q-Express · '+(a.reparto?.dia===a.dia?'Próximo reparto mañana.':'Retira tus cajas en la vereda al llegar el camión.')
 }
 function colocar(e,p){
  const {id,clave,numero}=p,a=e.campana,m=a.mundo,c=m.compras,s=e.vivero
- if(id.startsWith('aerea.'))recibir(s,decodificar(id))
+ if(id.startsWith('mascota.'))recibirMascota(a,id.slice(8))
+ else if(id.startsWith('aerea.'))recibir(s,decodificar(id))
  else if(/^(feria|cosechera)\./.test(id))entregarFeria(e,id)
  else if(clave){
   const f=porClave.get(clave)
@@ -90,10 +88,10 @@ function colocar(e,p){
  }else if(['collar','lavable','balanza'].includes(id))cosechar(e,id)
  else instalar(e,id)
 }
-export const siguiente=(envios,tiempo)=>envios?.filter(q=>!q.recibido&&q.llega<=tiempo).sort((a,b)=>a.llega-b.llega)[0]
+const disponibleEnVereda=(e,numero)=>e.campana.envios?.find(q=>q.numero===numero&&q.suelo&&!q.recibido)
 export function retirar(ctx,{numero,paso}){
  const {e}=ctx
- const q=siguiente(e.campana.envios,e.reloj.cultivoSeg)
+ const q=disponibleEnVereda(e,numero)
  exigir(q&&numero===q.numero&&q.paso===paso,'ENTREGA','El paquete cambió. Revisa la etiqueta.')
  if(++q.paso===4){
   for(const p of q.items)colocar(e,p)
@@ -104,20 +102,20 @@ export function retirar(ctx,{numero,paso}){
  return ['','Cinta retirada. Abre la solapa izquierda.','Abre la solapa derecha.','Levanta el contenido de la caja.'][q.paso]
 }
 export function devolverEnvio(ctx,{numero}){
- const {e}=ctx,q=siguiente(e.campana.envios,e.reloj.cultivoSeg)
- exigir(q&&q.numero===numero&&q.paso===0&&q.items.length,'SELLO','Solo se devuelve la caja del muelle con la cinta intacta.')
+ const {e}=ctx,q=disponibleEnVereda(e,numero)
+ exigir(q&&q.numero===numero&&q.paso===0&&q.items.length,'SELLO','Solo se devuelve una caja en la vereda con la cinta intacta.')
  let total=0
  for(const [i,p] of q.items.entries()){
   const pago=e.logistica.caja.find(x=>x.opId===p.numero)
   exigir(pago&&pago.sede===e.sede&&pago.referencia===(p.clave||p.id)&&pago.montoCLP===-p.precio&&p.precio>0&&
-   pago.concepto===(p.clave?'vivero.comprar':'proveedor')&&
+   pago.concepto===(p.id.startsWith('mascota.')?'mascotas':p.clave?'vivero.comprar':'proveedor')&&
    !e.logistica.caja.some(x=>x.concepto==='devolucion.proveedor'&&x.referencia===p.numero),
    'SELLO','No queda un pago por devolver.')
   asiento({...ctx,c:{opId:ctx.c.opId+'-'+i}},'devolucion.proveedor',p.precio,p.numero)
   total+=p.precio
  }
  q.recibido=q.devuelto=true
- return 'Casa&Jardín · Paquete devuelto · Reintegro de '+peso(total)
+ return 'Q-Express · Paquete devuelto · Reintegro de '+peso(total)
 }
 export function compostar(ctx,{paso,hojas}){
  const {e}=ctx,s=e.vivero,c=s.compost??={paso:0}

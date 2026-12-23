@@ -45,7 +45,7 @@ function elegir(sede){
   ubicacion:o.node.position.toArray(),giro:o.node.rotation.y,
   medianera:fijos.some(b=>touches(b,1.4,1.2)),
   fruta:fijos.some(b=>touches(b,7.73,5.21)),
-  recepcion:fijos.some(b=>touches(b,5.75,8.77)),
+  atril:fijos.some(b=>touches(b,5.25,9.04))&&!fijos.some(b=>touches(b,5.75,8.77)),
   contenedor:fijos.some(b=>touches(b,19.76,5.75))}
 }
 function mover(){
@@ -99,7 +99,7 @@ try{
   assert.equal(r.sede,k)
   assert.equal(r.mapa,'Plano · '+({hoja:'Local principal',placita:'La Placita',pasaje:'Pasaje Claro'})[k])
   assert.deepEqual(r.ocupados,[])
-  assert.ok(r.acceso&&r.recepcion&&r.contenedor)
+  assert.ok(r.acceso&&r.atril&&r.contenedor)
   assert.equal(r.medianera,k==='pasaje')
   assert.equal(r.fruta,k==='placita')
   assert.equal(r.mostrador,k==='placita'?4.22:2.78)
@@ -119,5 +119,5 @@ try{
   assert.deepEqual(recuperado.ocupados,[])
  }
  assert.deepEqual(errores,[])
- console.log('Plantas, mostrador, accesos, ruta a caja, muelle y persistencia por sede OK')
+ console.log('Plantas, mostrador, accesos, ruta a caja, atril y persistencia por sede OK')
 }finally{await b.close()}

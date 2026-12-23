@@ -63,7 +63,7 @@ export function cliente(base=0,op={}){
   root.scale.set(profile.ancho,profile.alto,profile.ancho).multiplyScalar(.957);
 
   const vestir=detalles(root,profile), delantal=faldon(torso,profile);
-  function pose({identidad=root,time=0,cycle=0,walk=1,own=0,dosBultos=false,talk=0,mood=[0,0,0],look=0,pitch=0,emote=null}={}){
+  function pose({identidad=root,time=0,cycle=0,walk=1,own=0,reparto=null,dosBultos=false,talk=0,mood=[0,0,0],look=0,pitch=0,emote=null}={}){
     const action=!own&&emote;
     const expr=action&&expression(action);
     const t=time*TAU/18,phi=TAU*cycle,weight=(b?.58:.83)*own,hold=own;
@@ -72,14 +72,15 @@ export function cliente(base=0,op={}){
     const lift=sin(2*phi-PI*.5),step=sin(phi),breath=sin(t*(b?6:7));
     const sway=(.025*step*walk+.01*(1-walk)*sin(4*t))*(b?1.16:1)
       +balanceo*(.012*sin(phi-.22)*walk+.015*sin(t*3-.72)*(1-walk));
-    const hips=.795+walk*(-.014+.012*lift)-weight*.014
+    const bajar=reparto?.bajar||0;
+    const hips=.795-.47*bajar+walk*(-.014+.012*lift)-weight*.014
       +respiracion*.006*sin(t*5-.4)+walk*balanceo*(.005*sin(phi*2-2)+.002*sin(phi*4-.56));
     const waistYaw=walk*.126*cos(phi-.09)*(1-.53*hold)+balanceo*walk*.058*cos(phi+.16);
-    const lean=.038*walk-.056*weight+.012*breath+talk*.017*beat+angry*.068+(expr?.lean||0)
+    const lean=1.01*bajar+.038*walk-.056*weight+.012*breath+talk*.017*beat+angry*.068+(expr?.lean||0)
       +balanceo*(walk*.014*sin(2*phi-.8)+.014*weight)+respiracion*.009*sin(t*5);
     const twist=-(b?.105:.137)*walk*cos(phi-.28)*(1-.74*hold)+.033*sin(t*6)*(1-hold)
       +balanceo*(.043*walk*cos(phi-.77)*(1-.71*hold)+.027*sin(t*5-.29)*(1-walk));
-    torso.position.set(sway,hips+.004*breath+(expr?.lift||0),-.008*weight);
+    torso.position.set(sway,hips+.004*breath+(expr?.lift||0),-.008*weight-.092*bajar);
     torso.rotation.set(lean,twist,-sway*.8+.013*beat*talk,'YXZ');
     torso.updateMatrix();
     face.pivot.position.set(0,.59+.004*breath,.013);
@@ -140,7 +141,13 @@ export function cliente(base=0,op={}){
       const footX=d*((b?.122:.107)+.012*swing*walk+.011*arc*walk*suavidad);
       ankle.position.set(footX,footY,stride*progress*walk+.016*d*(1-walk));
       ankle.rotation.set(tilt,d*(.09+.053*(1-walk)),d*.02*swing*walk,'YXZ');
-      const hip=v(sway+d*.102,hips-.006+d*.01*step*walk,waistYaw*d*.148);
+      if(reparto?.pies){
+        const pie=reparto.pies[d===1?1:0];
+        ankle.position.y=.096+pie.y/root.scale.y;
+        ankle.position.z=pie.z/root.scale.z;
+        ankle.rotation.x=0;
+      }
+      const hip=v(sway+d*(.102+.027*bajar),hips-.006+d*.01*step*walk,waistYaw*d*.148-.092*bajar);
       const knee=hinge(hip,ankle.position,.357,.347,v(.14*d,0,1));
       leg(hip,knee,ankle.position);
       delantal?.rodilla(d,knee);
@@ -161,8 +168,17 @@ export function cliente(base=0,op={}){
         ?(conBolsa?asa.position.clone().add(v(0,.043,-.018)):apoyo.position.clone().add(v(0,-.034,-.054)))
         :v(d*.066,-.045,-.068);
       personal.applyMatrix4(item.matrix);
-      const use=smooth(own/(dosBultos?.66:.93)),free=1-use;
+      // La caja se expresa en metros aunque cambie la complexión del repartidor.
+      // Las palmas apoyan contra los costados, con los pulgares fuera del cartón.
+      if(reparto?.caja){
+        const {w,h,y,z}=reparto.caja;
+        personal.set(d*(w/2+.044*root.scale.x),y+h*.48,z-.065).divide(root.scale);
+        natural.x=mix(natural.x,d*max(abs(natural.x),abs(personal.x)+.058),smooth(own*3));
+      }
+      const use=reparto?.caja?own:smooth(own/(dosBultos?.66:.93)),free=1-use;
       const target=natural.clone().lerp(personal,use);
+      const pulsar=d===1?reparto?.pulsar||0:0;
+      if(pulsar)target.lerp(v(.235,1.483,.43).divide(root.scale),pulsar);
       const pole=v(d*(.42+hold*.22),-.87,-.88);
       const upper=b?.269:.26,lower=b?.266:.259;
       const pose=action&&reach(action,d,torso,face,pitch,shoulder,target,pole,upper+lower-.001);
@@ -179,7 +195,10 @@ export function cliente(base=0,op={}){
         const q=new T.Quaternion().setFromAxisAngle(v(0,0,1),conBolsa?PI/2:1.48);
         wrist.quaternion.slerp(q.premultiply(item.quaternion),use)
       }
-      if(conBolsa)grip(free,0,{curl:2.19},use)
+      if(reparto?.caja)wrist.quaternion.slerp(new T.Quaternion(),use);
+      if(pulsar)wrist.quaternion.slerp(new T.Quaternion(),pulsar);
+      if(pulsar)grip(1,0,{point:1},pulsar);
+      else if(conBolsa)grip(free,0,{curl:2.19},use)
       else grip(free*(1-gesture*.91),use,pose,pose?action.w:0)
     }
     delantal?.coser(phi,walk);

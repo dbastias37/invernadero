@@ -48,6 +48,9 @@ const lineas=[{id:'lavable',precio:69990},{id:'balanza',precio:29990}]
 hacer('encargarInsumos',{revision:juego.leer().revision,lineas})
 const {numero}=juego.leer().envios[0]
 hacer('vivero',{orden:{tipo:'tiempo',segundos:180},lugares:['sector-0','sector-1']})
+hacer('reparto',{accion:'salir'})
+hacer('reparto',{accion:'dejar',numero,punto:{x:-2,z:7,a:0}})
+hacer('reparto',{accion:'cerrar'})
 for(let paso=0;paso<4;paso++)hacer('recibirEnvio',{numero,paso})
 hacer('cerrar')
 const lugares=ubicaciones(objects),mundo=huerto(lugares),vivero={lugares,mundo}

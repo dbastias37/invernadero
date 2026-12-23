@@ -267,7 +267,7 @@ export function cabello(g,id,pelo,acento,p,nivel){
   // estrechan a la altura de las sienes, bajo la banda de la gorra.
   function peinadoTrabajo(){
     const tocado=ficha?.gorro??'empresa';
-    if(tocado==='empresa')gorraEmpresa(g,nivel);
+    if(tocado==='empresa')gorraEmpresa(g,nivel,ficha?.reparto);
     else if(tocado==='visera'||tocado==='invertida')gorra(tocado==='invertida');
     else gorro(tocado);
     if(sinPelo)return;

@@ -74,18 +74,18 @@ function agrupar(modelo){
  }
  return {raiz,carga,actualizar,liberar}
 }
-export function figura(id){
+export function figura(id,operador){
  id=Number.isInteger(id)&&id>=0?id%300:0
- const modelo=nivel(.67,()=>cliente(id%30,{variante:Math.floor(id/30),medio:true}))
+ const modelo=nivel(.67,()=>cliente(id%30,{variante:Math.floor(id/30),medio:true,...operador}))
  const {raiz,carga,actualizar,liberar}=agrupar(modelo)
  let fase=id*.037%1,ritmo=0
- function animar(dt,t,distancia,mirada,espera=-1,lleva=0){
-  fase=(fase+distancia/(1.072*modelo.root.scale.x*(1-.112*lleva)))%1
+ function animar(dt,t,distancia,mirada,espera=-1,lleva=0,reparto=null){
+  fase=(fase+(reparto?.retrocede?-distancia:distancia)/(1.072*modelo.root.scale.x*(1-.112*lleva)))%1
   ritmo+=(Math.min(1,distancia/Math.max(.00001,dt*1.02))-ritmo)*(1-Math.exp(-dt*14))
-  const saluda=espera>=0&&espera<1.72&&!lleva
+  const saluda=!reparto&&espera>=0&&espera<1.72&&!lleva
   const habla=espera<0||lleva?0:Math.max(0,Math.min(1,Math.sin(espera*1.78)*2.8+.4))
   const entrega=carga.children.find(o=>o.name==='Planta y bolsa de trenzado')
-  modelo.pose({time:t+id*.71,cycle:fase,walk:ritmo,look:mirada,own:lleva,dosBultos:!!entrega,pitch:-.23*lleva,talk:habla,
+  modelo.pose({reparto,time:t+id*.71,cycle:fase,walk:ritmo,look:mirada,own:lleva,dosBultos:!!entrega,pitch:-.23*lleva,talk:reparto?.habla??habla,
     mood:[lleva?.63:habla*.28,0,0],
     emote:saluda?{kind:'saludo',t:espera,w:Math.sin(Math.PI*espera/1.72)**2}:null})
   if(entrega){

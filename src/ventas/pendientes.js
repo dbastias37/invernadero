@@ -1,3 +1,4 @@
+import {estadoEnvio,proximo} from '../proveedor/reparto.js'
 import {requisitos,clp} from '../barrio/jornada.js'
 import {vecino} from '../barrio/retratos.js'
 import {fichaMercado} from './fichas.js'
@@ -15,9 +16,10 @@ export function pendientes(e){
  for(const p of e.pedidos||[])lista.push([p.cliente||'Vitrina',fichaMercado(p.especie)?.nombre||p.especie,1,p.fase,''])
  for(const p of e.vivero?.cosecha||[])if(p.feria)
   lista.push(['Rosa · Feria',p.nombre,1,p.feria.acordado?'Por cobrar':'Oferta',clp(p.feria.oferta)])
+ const fin=proximo(e)
  for(const q of e.envios||[])if(!q.recibido){
-  const min=Math.ceil((q.llega-e.tiempo)/60)
-  for(const item of q.items)lista.push(['Casa&Jardín',item.nombre,1,min>0?'En camino':'En muelle',min>0?min+' min':'Retirar caja'])
+  const min=Math.ceil((fin-e.tiempo)/60),estado=estadoEnvio(e,q)
+  for(const item of q.items)lista.push(['Q-Express',item.nombre,1,estado,q.suelo?'Abrir caja':estado==='En preparación'&&min>0?min+' min':'Vereda'])
  }
  return lista
 }

@@ -107,7 +107,7 @@ export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null,enCaja
   delete e.campana.mundo.trazado
  }
  const compras=e.campana.mundo?.compras
- if(orden.tipo==='enmendar')exigir(compras?.[orden.material],'ETAPA','Recibe el saco en el muelle.')
+ if(orden.tipo==='enmendar')exigir(compras?.[orden.material],'ETAPA','Recibe el saco en la vereda.')
  if(orden.tipo==='verterTierra')orden={...orden,ilimitado:!!compras?.tierra}
  const r=operar(s,orden,lugares)
  exigir(r.ok,'VIVERO',r.mensaje)
