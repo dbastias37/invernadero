@@ -4,6 +4,8 @@ import {cabello} from './cabello.js';
 const gauss=(x,y,a,b)=>exp(-x*x/(a*a)-y*y/(b*b));
 const ink='#12101a',gold='#ffba35',cream='#fff1cb',silver='#dde3fc';
 const lados=[-1,1];
+const vidrio=new T.MeshStandardMaterial({color:'#92baca',transparent:true,opacity:.116,depthWrite:false,roughness:.16,side:T.DoubleSide})
+const ahumado=new T.MeshStandardMaterial({color:'#223142',transparent:true,opacity:.90,depthWrite:false,roughness:.19,side:T.DoubleSide})
 
 // Ancho, altura, mandíbula, ojos, separación, cejas, sonrisa,
 // montura, vello facial y pendientes de cada retrato.
@@ -80,7 +82,7 @@ export function rostro(parent,b,skin,p={}){
   const metal=[6,7,8,10,11,14,16,17,19].includes(id)?silver:gold;
   const gafas=ficha?ficha.gafas:p.special?'':librera?'redonda':lentes?(variante===4?'fina':variante===7?'recta':lentes)
     :variante===7&&mirada!=='ala'?'fina':'';
-  const monturaColor=gafas==='fina'?tono(hair,metal,.42):tono('#292438',accent,[2,5,8].includes(variante)?.42:0);
+  const monturaColor=gafas==='hexagonal'||gafas==='aviador'?'#e0ad60':gafas==='carey'?'#753b28':gafas==='fina'?tono(hair,metal,.42):tono('#292438',accent,[2,5,8].includes(variante)?.42:0);
   const tipo=ficha?ficha.tipo:variante===3?(mirada==='óvalo'?'punto':'óvalo')
     :variante===5?'punto':variante===8?(b?'seda':'ojal'):mirada;
   const dx=separa*.001+(variante===2?.003:variante===6?-.003:0),dy=-.012+(id%4-1.5)*.002;
@@ -181,17 +183,33 @@ export function rostro(parent,b,skin,p={}){
     if(gafas){
       const frame=monturaColor,mariposa=gafas==='mariposa',recta=gafas==='recta';
       const specs=group(head,'Marco'+d,d*.082,-.008,.179);specs.rotation.y=.27*d;
-      const radio=gafas==='fina'?.0038:.0056;
+      const hex=gafas==='hexagonal',aviador=gafas==='aviador',carey=gafas==='carey',sol=gafas==='sol'
+      const radio=carey||sol?.0078:hex||aviador||gafas==='fina'?.0038:.0056;
       const sup=(s,k)=>Math.sign(s)*pow(abs(s),k);
-      const montura=shell(n(36,26,16),n(7,5,4),(u,t)=>{
-        const a=-TAU*u,c=cos(a),s=sin(a),r=radio*cos(TAU*t),k=recta?.5:mariposa?.77:1;
-        return [(.061+r)*sup(s,k),((recta?.044:.053)+r)*sup(c,k)+(mariposa?.018*d*s*max(0,c+.7):0),radio*sin(TAU*t)]
-      });
-      mesh(specs,montura,frame);
+      function contorno(u,r){
+        const a=-TAU*u,c=cos(a),s=sin(a),k=recta?.5:sol?.64:carey||mariposa?.77:1
+        const f=hex?.92/cos((u*6%1-.5)*TAU/6):1
+        return [(.061+r)*sup(s,k)*f,((recta||sol?.044:.053)+r)*sup(c,k)*f+
+          (mariposa?.018*d*s*max(0,c+.7):aviador?.012*d*s*max(0,-c):carey?.009*d*s:0)]
+      }
+      const pasos=n(48,30,18)
+      const montura=shell(pasos,n(8,5,4),(u,t)=>[...contorno(u,radio*cos(TAU*t)),radio*sin(TAU*t)])
+      const baseMarco=new T.Color(frame)
+      mesh(specs,montura,carey?(x,y)=>tono(baseMarco,'#ecad58',.75*max(0,sin(270*x+120*y))**2):frame)
+      if(ficha){
+        const cristal=shell(pasos,5,(u,t)=>{
+          const [x,y]=contorno(u,0)
+          return [x*t,y*t,.005*(1-t*t)]
+        })
+        const lente=new T.Mesh(cristal,sol?ahumado:vidrio)
+        lente.userData.flex=true;lente.name='Cristal';specs.add(lente)
+        if(!lejos)hilo(specs,sol?'#91a8aa':'#fff3dd',[[-.038,.019,.005],[-.03,.027,.005],[-.021,.032,.005]],.0019,6,2)
+      }
       hilo(head,frame,[[d*.14,.003,.164],[d*.163,.005,.141],[d*.198,.004,.045],[d*.204,-.011,-.014]],.005,7,3);
       if(!lejos)bola(head,metal,d*.146,.004,.164,.006,.005,.005,8)
     }
   }
+  if(gafas==='aviador')hilo(head,monturaColor,[[-.056,.039,.187],[0,.042,.195],[.056,.039,.187]],.0036,8,4)
   if(gafas)hilo(head,monturaColor,[[-.024,.002,.195],[0,.012,.199],[.024,.002,.195]],.005,8,4);
   if(!lejos&&[6,16,18,28].includes(id)){
     const x=-.107,y=-.057;

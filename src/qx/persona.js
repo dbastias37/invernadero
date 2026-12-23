@@ -1,3 +1,5 @@
+import {deVivero,camisaVivero} from '../personas/ropa.js'
+import {guante} from '../personas/guantes.js';
 import {faldon} from '../personas/delantal.js';
 import * as T from 'three';
 import {v,group,clamp,smooth,mix,cos,sin,abs,sqrt,PI,TAU,min,max,pack} from './forma.js';
@@ -48,11 +50,12 @@ export function cliente(base=0,op={}){
   const name=op.nombre||profile.nombre;
   const b=profile.hombre,root=group(null,name),c={...profile.colores,perfil:profile};
   const torso=group(root,'Torso'),face=rostro(torso,b,c.skin,profile);
-  if(esPersonal(c))uniforme(torso,b,c);
+  if(deVivero(profile))camisaVivero(torso,b,c);
+  else if(esPersonal(c))uniforme(torso,b,c);
   else jacket(torso,b,c);
   const sides=[-1,1].map(d=>{
     const ankle=group(root,'Tobillo'+d);sneaker(ankle,d,b,c);
-    return {d,ankle,leg:extremidad(root,false,d,b,c),arm:extremidad(root,true,d,b,c),...mano(root,d,op.apariencia?.guantes||c.skin,op.oficio==='operador')}
+    return {d,ankle,leg:extremidad(root,false,d,b,c),arm:extremidad(root,true,d,b,c),...(deVivero(profile)?guante(root,d,op.apariencia.guantes):mano(root,d,op.apariencia?.guantes||c.skin,op.oficio==='operador'))}
   });
   const item=group(root,'Maceta en manos');
   // Referencias locales de la base y del centro de las asas, independientes
@@ -150,7 +153,6 @@ export function cliente(base=0,op={}){
       const hip=v(sway+d*(.102+.027*bajar),hips-.006+d*.01*step*walk,waistYaw*d*.148-.092*bajar);
       const knee=hinge(hip,ankle.position,.357,.347,v(.14*d,0,1));
       leg(hip,knee,ankle.position);
-      delantal?.rodilla(d,knee);
       // El objetivo de la muñeca está en coordenadas locales de la carga.
       const shoulder=v(d*(b?.231:.211),.398,.004).applyMatrix4(torso.matrix);
       const swingZ=-d*cos(phi-.36);

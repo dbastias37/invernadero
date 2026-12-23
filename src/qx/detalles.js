@@ -1,3 +1,5 @@
+import {deVivero,patronVivero} from '../personas/ropa.js'
+import {cana} from '../personas/calzado.js'
 // Costura y movimiento secundario del vestuario de Q-Express.
 // Los patrones se toman de las propias filas de vértices de cada prenda.
 import * as T from 'three';
@@ -179,7 +181,7 @@ const sat=x=>Math.max(0,Math.min(1,x)), s=x=>(x=sat(x),x*x*(3-2*x)), mix=(c,d,t)
  function cuffFor(leg,ankle,profile,spec,custom){
   if(!custom&&!profile.oficio&&'SCI'.includes(spec.pierna))return null;
   const p=leg.geometry.attributes.position,arr=p.array,count=p.count/20;
-  const hem=profile.oficio?count-4:custom?18:16,cap=profile.oficio?.078:custom?.049:({B:.134,H:.106,M:.031,T:.075,R:.067,L:.041,S:.029,V:.051})[spec.pie]||.051;
+  const hem=profile.oficio?count-4:custom?18:16,cap=deVivero(profile)?cana(profile):profile.oficio?.078:custom?.049:({B:.134,H:.106,M:.031,T:.075,R:.067,L:.041,S:.029,V:.051})[spec.pie]||.051;
   const v=new V(),center=new V(),target=new V(),sin20=Array.from({length:20},(_,i)=>sin(TAU*i/20)),cos20=Array.from({length:20},(_,i)=>cos(TAU*i/20));
   function middle(row){
    center.set(0,0,0);
@@ -263,7 +265,7 @@ const sat=x=>Math.max(0,Math.min(1,x)), s=x=>(x=sat(x),x*x*(3-2*x)), mix=(c,d,t)
   const col=mix(staff?spec.pantalon:profile.colores.jeans,'#ffdb9a',.28),p=leg.geometry.attributes.position;
   const ids=[],rel=[],colors=[],indices=[],row=20,slot=side===1?5:15;
   const count=p.count/row,high=short?5:staff?count-6:custom?count-5:14;
-  const cv=custom?[.024,.112,.231,.346,.405,.459,.489,.521,.56,.665,.741,.794,.845,.866,.875,.881,.925,.93]:staff?[.024,.112,.231,.346,.404,.406,.44,.482,.523,.572,.604,.607,.679,...(profile.variante===10?[]:[.711,.713,.74,.742,.757,.759]),.798,.843,.868,.877,.925]:short?[.024,.109,({S:.315,C:.464,I:.226}[spec.pierna]-.043),.34]:[.024,.109,.214,.328,.409,.471,.504,.556,.661,.742,.856,.858,.864,.89,.897];
+  const cv=leg.userData.filas?.slice(2)??(custom?[.024,.112,.231,.346,.405,.459,.489,.521,.56,.665,.741,.794,.845,.866,.875,.881,.925,.93]:staff?[.024,.112,.231,.346,.404,.406,.44,.482,.523,.572,.604,.607,.679,...(profile.variante===10?[]:[.711,.713,.74,.742,.757,.759]),.798,.843,.868,.877,.925]:short?[.024,.109,({S:.315,C:.464,I:.226}[spec.pierna]-.043),.34]:[.024,.109,.214,.328,.409,.471,.504,.556,.661,.742,.856,.858,.864,.89,.897]);
   for(let j=3;j<Math.min(count-1,high);j++){
    const length=(cv[j-1]||0)-(cv[j-2]||0);
    if(length<.012||j>=cv.length+2)continue;
@@ -341,19 +343,20 @@ export function detalles(root,profile){
   // Los índices del patrón son los de la prenda a resolución completa.
   // A distancia animamos los mechones y la capucha sin generar nuevos vértices.
   if(!profile.medio&&!profile.lejano){
-   const spec=profile.oficio?corte({perfil:profile}):patron({perfil:profile});
+   const jardin=deVivero(profile)
+   const spec=jardin?patronVivero(profile):profile.oficio?corte({perfil:profile}):patron({perfil:profile});
    const custom=!profile.oficio&&profile.base<2&&!profile.variante;
    const body=profile.oficio?root.getObjectByName('Torso_malla'):torso.children.find(o=>/^Prenda_|^Chaqueta$/.test(o.name)).children.find(o=>o.isMesh);
    const head=root.getObjectByName('Cabeza_malla');
-   hem=softMask(body,profile.oficio?424:custom?0:640,false);
+   if(!jardin)hem=softMask(body,profile.oficio?424:custom?0:640,false);
    locks=softMask(head,3234,true);
-   stitches=softMask(tailor(profile,spec,body,custom),0,false);
+   if(!jardin)stitches=softMask(tailor(profile,spec,body,custom),0,false);
    for(let side of [-1,1]){
     const foot=root.getObjectByName((profile.oficio?'Tobillo':'Zapatilla')+side+'_malla');
-    footwear(foot,profile,spec,custom,side);
+    if(!jardin)footwear(foot,profile,spec,custom,side);
     const leg=root.getObjectByName('Pantalón'+side),cuff=cuffFor(leg,root.getObjectByName('Tobillo'+side),profile,spec,custom);
     if(cuff)cuffs.push(cuff);
-    const sleeve=sleeveDetail(root.getObjectByName('Manga'+side),profile,spec,custom,side);
+    const sleeve=!jardin&&sleeveDetail(root.getObjectByName('Manga'+side),profile,spec,custom,side);
     if(sleeve)sleeves.push(sleeve);
     legs.push(trouserSeam(leg,profile,spec,custom,side))
    }
@@ -361,7 +364,7 @@ export function detalles(root,profile){
   root.getObjectByName('Cabeza').children.forEach(m=>{
    if(m.isGroup&&/^(Coleta|Rodete|Trenza|Mechón|Moño)/.test(m.name))tails.push([m,/^Coleta|^Trenza/.test(m.name)?1.16:/^Moño|^Rodete/.test(m.name)?.58:.91])
   });
-  if(!hem&&!tails.length&&!hood)return;
+  if(!hem&&!tails.length&&!hood&&!legs.length)return;
   // Varias personas pueden compartir la misma malla durante un fotograma.
   // Cada una conserva la velocidad de sus propios resortes.
   const estados=new WeakMap();

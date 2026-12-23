@@ -261,6 +261,25 @@ try{
  assert.equal((await historia()).llamada,3)
  assert.deepEqual(await p.evaluate(()=>lab.mundo.ctx.datos.perfil),perfil)
  assert.ok(Math.abs(await p.evaluate(()=>lab.objects.get('meson').node.rotation.y)-angulo)<.001)
+ // Perchero en la pared del invernadero. Cambiar accesorios sin crear otro perfil.
+ await p.evaluate(()=>{
+  const {ctrl,mundo,scene}=lab
+  Object.assign(ctrl.player,{x:9.57,z:1.42,bob:0,side:0})
+  mundo.ctx.mirar(9.57,1.862,.2)
+  scene.updateMatrixWorld(true)
+  ctrl.update();mundo.paso(1/60)
+ })
+ await tecla('e')
+ await p.waitForFunction(()=>lab.personas.abierto,null,{timeout:5000})
+ await aspecto('zapatos:+')
+ await aspecto('gorro:+')
+ await aspecto('accesorios')
+ await aspecto('collar:+')
+ await aspecto('lentes:+')
+ await aspecto('confirmar')
+ await continuar()
+ const vestido=await p.evaluate(()=>lab.mundo.ctx.datos.perfil)
+ assert.deepEqual(vestido,{...perfil,apariencia:{...perfil.apariencia,zapatos:1,gorro:1,collar:1,lentes:1}})
  assert.deepEqual(errores,[])
  console.log('Inicio, personaje, correo, movimiento, compra, Cata, giro, apertura manual y recarga sin red OK')
 }catch(error){

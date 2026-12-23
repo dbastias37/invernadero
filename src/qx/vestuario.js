@@ -1,3 +1,5 @@
+import {deVivero,anillosVivero,tejidoExtremidad} from '../personas/ropa.js'
+import {zapato} from '../personas/calzado.js'
 import {esPersonal,anillosLaborales,calzadoLaboral} from './uniforme.js';
 import {anillos,remates} from './cortes.js';
 import {vestir} from './prendas.js';
@@ -88,6 +90,7 @@ export function jacket(g,b,c){
   }
 }
 export function sneaker(g,d,b,c){
+  if(deVivero(c.perfil))return zapato(g,d,b,c.perfil);
   if(esPersonal(c))return calzadoLaboral(g,d,b,c);
   if(personalizado(c))return calzar(g,d,b,c);
   const {shoe}=c;
@@ -120,6 +123,7 @@ export function extremidad(parent,arm,d,b,c){
   function row(t,w,col=fabric,ao=1,ratio=1){rows.push({t,w,col,ao,ratio})}
   const trabajo=esPersonal(c),aMedida=!c.perfil?.special&&!trabajo&&personalizado(c);
   if(c.perfil?.special)rows=c.perfil.special.limb(arm,d,c.perfil);
+  else if(deVivero(c.perfil))anillosVivero(arm,c,row);
   else if(trabajo)anillosLaborales(arm,c,row);
   else if(aMedida)anillos(arm,d,c,row);
   else if(arm){
@@ -159,6 +163,7 @@ export function extremidad(parent,arm,d,b,c){
     const tono=acabados?acabados[Math.floor(i/n)][i%n][1]:col;
     return new T.Color(tono).multiplyScalar(ao*(1+(x*d>.98?.045:0)))
   },(arm?'Manga':'Pantalón')+d);
+  if(deVivero(c.perfil))tejidoExtremidad(obj,c.perfil,arm,rows,n);
   const cs=rows.map(({w,ratio,t},j)=>Array.from({length:n},(_,k)=>{
     const a=k/n*TAU,r=w*(b&&arm?1.055:1)*(1+.018*sin(5*a+j*.38));
     const anillo=acabados?r*acabados[j][k][0]:r;

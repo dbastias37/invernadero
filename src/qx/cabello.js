@@ -1,3 +1,4 @@
+import {sombrero} from '../personas/sombreros.js'
 import {group,mesh,box,form,shell,TAU,PI,smooth,mix,max,min,abs,sin,cos} from './forma.js';
 
 import {gorraEmpresa} from './gorra.js';
@@ -6,7 +7,7 @@ const lados=[-1,1],oro='#ffbd39',crema='#fff1d7';
 export function cabello(g,id,pelo,acento,p,nivel){
   const {n,lejos,fino,bola,tira,hilo,aro,tono}=nivel;
   const ficha=p.apariencia, v=ficha?.detalle??p.variante??0, lado=v%2?-1:1;
-  const operador=p.oficio==='operador'&&(!ficha||!!ficha.gorro);
+  const operador=p.oficio==='operador'&&(!ficha||ficha.reparto||!!ficha.gorro);
   const sinPelo=ficha&&id===31;
   const cambio=[2,5,8].includes(v);
   const detalle=v%3===1?p.colores?.coat??acento:v%3===2?p.colores?.shoe??acento:acento;
@@ -23,17 +24,26 @@ export function cabello(g,id,pelo,acento,p,nivel){
     return tira(g,c,pts.map(([x,...resto])=>[x*d,...resto]),[d*ref[0],ref[1],ref[2]],k,s)
   }
   // Casquete que se cierra dentro de la cabeza, con surcos suaves de raíz a punta.
-  const corto=[3,9,13,15,19,23].includes(id);
+  const corto=[3,9,13,15,19,23,32,33].includes(id);
   const r=corto?.224:.227,altura=corto?.24:.244;
   const rim=sin(1.3*id);
   const cupula=shell(n(58,36,22),operador?n(9,6,5):n(18,12,8),(u,t)=>{
     const a=TAU*u,f=cos(a),s=sin(a);
     const linea=1.76-.7*f+([22,24,29].includes(id)?.39:-.19)*max(0,f)**4-.08*(+corto)+.04*rim*s;
     const theta=(1-t)*linea+(operador?t*(1.14-.18*f):0)+.002;
-    const onda=1+.014*cos(a*14+.9*t)*sin(theta)-.16*(1-smooth(t*8));
+    const onda=1+.014*cos(a*14+.9*t)*sin(theta)-.16*(1-smooth(t*8))
+      +(ficha?.008*cos(23*a-1.9*t)*sin(theta):0);
     return [r*onda*sin(theta)*s,.019+altura*cos(theta)*onda,-.013+.213*onda*sin(theta)*f+.034*max(0,-f)*(1-smooth(t*7))]
   });
-  if(!sinPelo)mesh(g,cupula,corto?oscuro:pelo);
+  if(!sinPelo){
+    const raiz=corto?oscuro:pelo
+    if(!ficha)mesh(g,cupula,raiz)
+    else mesh(g,cupula,(x,y,z)=>{
+      const a=Math.atan2(x,z+.013),brillo=.064+.043*sin(a*21+y*9)
+      const tonoRaiz=tono(raiz,luz,brillo+.12*smooth((y-.05)*6))
+      return id===32?tono(tonoRaiz,ficha.piel,.28*(1-smooth((y+.072)*6))):tonoRaiz
+    })
+  }
   function patillas(longitud=.003){
     for(const d of lados)reflejar(d,pelo,[[.136,.14,.079,.02],[.175,.087,.086,.033],[.19,.033,.069,.024],[.184,-longitud,.057,.006]],[.6,0,1])
   }
@@ -266,8 +276,9 @@ export function cabello(g,id,pelo,acento,p,nivel){
   // Para el uniforme los recogidos nacen en la nuca y las melenas se
   // estrechan a la altura de las sienes, bajo la banda de la gorra.
   function peinadoTrabajo(){
-    const tocado=ficha?.gorro??'empresa';
+    const tocado=ficha?.reparto?'empresa':ficha?.gorro??'empresa';
     if(tocado==='empresa')gorraEmpresa(g,nivel,ficha?.reparto);
+    else if(['paja','pescador','canotier','boina'].includes(tocado))sombrero(g,tocado,ficha.tela);
     else if(tocado==='visera'||tocado==='invertida')gorra(tocado==='invertida');
     else gorro(tocado);
     if(sinPelo)return;
@@ -290,9 +301,9 @@ export function cabello(g,id,pelo,acento,p,nivel){
       }
     }else if(id===4||id===30){
       for(const d of lados)rizos(g,.195*d,-.073,-.135,.092,.085,.098,10)
-    }else if(id===12||id===24){
+    }else if(id===12||id===24||id===34){
       for(const d of lados)trenzas(d,false)
-    }else if(id===0){
+    }else if(id===0||id===35){
       bola(g,pelo,0,-.052,-.227,.116,.1,.096,18);
       if(!lejos)for(let j=-2;j<=2;j++){
         const a=.52*j;
@@ -325,9 +336,70 @@ export function cabello(g,id,pelo,acento,p,nivel){
     if(!lejos&&[0,6,14,20].includes(id))for(const h of [0,.014])
       hilo(g,h?detalle:crema,[[.148*lado,.043+h,.129],[.17*lado,.033+h,.121],[.187*lado,.023+h,.109]],.004,7,2)
   }
+  function degradado(atras){
+    // Mechas solapadas desde el nacimiento hasta la coronilla.
+    patillas(atras?.026:.013)
+    // La franja empieza y termina bajo el casquete. Las ondas siguen la
+    // dirección del peine hasta la nuca sin dejar mechones cilíndricos.
+    function ondaPeine(u,t){
+      const a=(u-.5)*PI,frente=cos(a),arco=PI*(t-.5)
+      const surco=sin(46*u+1.3*sin(PI*t)+t*3)
+      const peso=smooth((.5-Math.abs(u-.5))/.17)*smooth(t*7)*smooth((1-t)*4)
+      const h=(atras?.022:.041)*peso+.008*peso*surco
+      const x=.205*sin(a)+frente*(atras?.01:.033)*lado*sin(PI*t)
+      const y=.057+frente*((.222+h)*cos(arco)+.026*sin(2*PI*t))
+      const z=-.018-frente*(.161+.049*sin(PI*t)+h)*sin(arco)
+      return [x,y,z]
+    }
+    mesh(g,shell(72,36,ondaPeine,false),(x,y,z)=>tono(oscuro,pelo,.18+.82*smooth((y-.084)/.124)))
+    for(let i=-2;i<=2;i++){
+      const u=.5+i*.117
+      const puntos=Array.from({length:12},(_,j)=>{
+        const t=.16+j*.055,[x,y,z]=ondaPeine(u+.024*sin(t*PI)*lado,t)
+        const radio=.012*sin(PI*j/11)
+        return [x,y-.002,z,radio+.0001,radio*.46+.0001]
+      })
+      tira(g,tono(pelo,luz,i%2?.5:.3),puntos,[0,1,0],9,2)
+    }
+    if(!atras){
+      reflejar(lado,pelo,[[.149,.161,.098,.005],[.091,.205,.166,.049,.039],
+       [-.014,.193,.198,.061,.041],[-.095,.149,.174,.045,.03],[-.153,.101,.118,.023,.018],[-.174,.083,.092,.001]],[0,.6,1],18,5)
+      reflejar(lado,tono(pelo,luz,.7),[[.135,.205,.145,.001],[.078,.234,.197,.008,.005],
+       [-.006,.22,.231,.011,.006],[-.106,.155,.202,.005,.004],[-.143,.123,.164,.001]],[0,.6,1],10,4)
+    }else cresta(lado,.01)
+  }
+  function corona(){
+    centro(.013)
+    for(const d of lados)for(let j=0;j<2;j++){
+      const pts=[]
+      for(let i=0;i<=32;i++){
+        const t=i/32,a=t*2.31,onda=.012*sin(t*39+j*PI)
+        pts.push([d*(.206+onda)*sin(a),.028+(.239+onda)*cos(a),.062-.168*t+.018*cos(t*39+j*PI),.021,.022])
+      }
+      tira(g,j?luz:pelo,pts,[0,0,1],10,2)
+    }
+    mechones(.8);flor(lado,.204,.056,.012)
+  }
+  function bajo(){
+    lateral(lado)
+    const bun=movil(g,'Rodete bajo',0,-.046,-.184,.032)
+    bola(bun,pelo,0,0,-.044,.131,.112,.104,26)
+    for(let i=-3;i<=3;i++){
+      const t=i*.31
+      tira(bun,i%3?pelo:luz,[[-.089,.056*sin(t),-.061,.016],
+        [-.045+.06*sin(t),.096*sin(t+.56),-.124,.024,.016],
+        [.065*sin(t),.097*sin(t),-.154+.053*t*t,.027,.018],
+        [.082,.08*sin(t-.61),-.093,.013]],[0,0,-1],12,4)
+    }
+    lazo(lado,lado*.104,-.066,-.211);mechones(.94)
+  }
   if(operador)peinadoTrabajo();
   else if(p.oficio==='libreria'||id===30)librera();
   else switch(id){
+    case 32: degradado(false);break;
+    case 33: degradado(true);break;
+    case 34: corona();break;
+    case 35: bajo();break;
     case 0: moño(); lateral(); if(v===4||v===7)flor(lado);else pinzas(); mechones(); break;
     case 1: if(ficha){bucles(.131,.043);patillas(.04)}else gorro('lana'); break;
     case 2: coleta(lado,true); if(cambio){lateral(-lado);pinzas(-lado)}else{centro(.018);flor(-lado)} mechones(1.13);break;

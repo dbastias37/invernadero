@@ -1,4 +1,4 @@
-import {grupos,normalizar,trabajador,perfil,nombre} from './apariencia.js'
+import {grupos,cortesDePelo,normalizar,trabajador,perfil,nombre} from './apariencia.js'
 import {escenaJardinero} from './escena.js'
 import {vestirManos} from '../qx/manos.js'
 import estilos from './estilo.css'
@@ -21,6 +21,7 @@ const campos=new Map(grupos.flatMap(g=>g.campos).map(c=>[c.id,c]))
 const circular=(n,k)=>(n%k+k)%k
 
 export function crearPersonas({renderer,ctrl,sonido=()=>{}}){
+ let estilosPorModelo
  let aceptar=null,datos,grupo,cerca,gesto,dedo,sugerir
  const nodo=document.createElement('section')
  nodo.id='vestidor'
@@ -54,7 +55,7 @@ export function crearPersonas({renderer,ctrl,sonido=()=>{}}){
  const control=id=>consulta('[data-persona="'+id+'"]')
  const pulsado=(id,b)=>control(id).setAttribute('aria-pressed',String(!!b))
  function zoom(v){
-  cerca=v;escena.acercar(v);pulsado('zoom',v)
+  cerca=v;escena.acercar(v);pulsado('zoom',!!v)
   control('zoom').querySelector('span').textContent=v?'Alejar':'Acercar'
  }
  function pose(id){
@@ -64,7 +65,7 @@ export function crearPersonas({renderer,ctrl,sonido=()=>{}}){
  function mostrar(){
   pulsado('jardinera',!(datos.base%2));pulsado('jardinero',datos.base%2)
   for(const g of grupos)pulsado(g.id,g===grupo)
-  opciones.innerHTML=grupo.campos.map(c=>{
+  opciones.innerHTML=grupo.campos.filter(c=>c.id!=='aros'||!(datos.base%2)).map(c=>{
    const n=datos[c.id]
    const swatches=c.colores?.map((col,i)=>
     '<button type="button" data-persona="'+c.id+':'+i+'" aria-pressed="'+(i===n)+'" title="'+c.opciones[i]+'" aria-label="'+c.opciones[i]+'" style="--muestra:'+col+'"></button>').join('')
@@ -86,6 +87,7 @@ export function crearPersonas({renderer,ctrl,sonido=()=>{}}){
  function elegir(per,callback){
   if(aceptar)return
   datos=normalizar(per?.apariencia)
+  estilosPorModelo=[]
   aceptar=callback
   sugerir=!nombre(per?.nombre)
   input.value=nombre(per?.nombre)||trabajador(datos).nombre
@@ -114,7 +116,11 @@ export function crearPersonas({renderer,ctrl,sonido=()=>{}}){
    grupo=g;mostrar();zoom(g.cerca);opciones.scrollTop=0;return
   }
   if(id==='jardinera'||id==='jardinero'){
-   datos.base=datos.base-datos.base%2+Number(id==='jardinero')
+   const previo=datos.base%2,nuevo=Number(id==='jardinero')
+   if(previo===nuevo)return
+   const {peinado,aros,barba}=datos
+   estilosPorModelo[previo]={peinado,aros,barba}
+   datos=normalizar({...datos,base:datos.base-previo+nuevo,peinado:undefined,aros:undefined,barba:0,...estilosPorModelo[nuevo]})
    personalizar();return
   }
   if(id==='zoom'){zoom(!cerca);return}
@@ -126,7 +132,14 @@ export function crearPersonas({renderer,ctrl,sonido=()=>{}}){
   const [clave,valor]=id.split(':'),campo=campos.get(clave)
   if(!campo)return
   const paso=clave==='base'?2:1
-  datos[clave]=campo.colores?Number(valor):circular(datos[clave]+(valor==='+'?paso:-paso),campo.opciones.length)
+  const avance=valor==='+'?paso:-paso
+  if(clave==='peinado'){
+   const lista=cortesDePelo(datos.base)
+   datos.peinado=lista[circular(lista.indexOf(datos.peinado)+avance,lista.length)]
+  }else datos[clave]=campo.colores?Number(valor):circular(datos[clave]+avance,campo.opciones.length)
+  if(clave==='gorro')zoom(true)
+  if(clave==='zapatos')zoom('pies')
+  if(clave==='variante'||clave==='guantes'||clave==='tela')zoom(false)
   personalizar()
  })
  input.addEventListener('input',()=>{sugerir=false;input.setCustomValidity('')})

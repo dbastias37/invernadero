@@ -50,7 +50,7 @@ export function escenaJardinero(renderer,cuadro){
  escena.add(new T.HemisphereLight('#fffbec','#f7dbc8',1.94),luz,borde)
  escena.background=new T.Color('#d5e2cf')
  pedestal(escena)
- let modelo,angulo=-.26,zoom=0,cerca=false,tiempo=0,accion='saludo',desde=0
+ let modelo,angulo=-.26,zoom=0,pies=0,cerca=false,tiempo=0,accion='saludo',desde=0
  function retirar(){
   if(!modelo)return
   modelo.root.removeFromParent()
@@ -75,12 +75,14 @@ export function escenaJardinero(renderer,cuadro){
   modelo.pose({time:tiempo,cycle:tiempo*.96%1,walk,talk,emote:anima,mood:[.45,0,0]})
   const r=cuadro.getBoundingClientRect()
   if(!r.width||!r.height)return
-  zoom+=((cerca?1:0)-zoom)*(1-Math.exp(-dt*8))
+  const ajuste=1-Math.exp(-dt*8)
+  zoom+=((cerca?1:0)-zoom)*ajuste
+  pies+=((cerca==='pies'?1:0)-pies)*ajuste
   const h=modelo.root.scale.y
   cam.aspect=r.width/r.height
   const alto=T.MathUtils.lerp(Math.max(h*2.77,1.8/cam.aspect),Math.max(h*1.12,1.14/cam.aspect),zoom)
-  const foco=T.MathUtils.lerp(h*.91,h*1.514,zoom)
-  cam.position.set(0,foco+.46-.43*zoom,alto/(2*Math.tan(cam.fov*Math.PI/360)))
+  const foco=T.MathUtils.lerp(h*.91,h*1.514,zoom)-h*1.21*pies
+  cam.position.set(0,foco+.46-.43*zoom+.39*pies,alto/(2*Math.tan(cam.fov*Math.PI/360)))
   cam.lookAt(0,foco,0)
   cam.updateProjectionMatrix()
   renderer.getViewport(viewport);renderer.getScissor(scissor);renderer.getSize(tamano)
@@ -94,6 +96,6 @@ export function escenaJardinero(renderer,cuadro){
  return {paso,vestir,retirar,
   acercar(v){cerca=v},girar(dx){angulo+=dx},
   pose(id){accion=id;desde=tiempo},
-  frente(){angulo=-.24}
+  frente(){angulo=-.24;zoom=pies=0}
  }
 }
