@@ -81,6 +81,7 @@ try{
   mundo.ctx.equipar(null)
   Object.assign(ctrl.player,{x:11,z:4});mundo.ctx.mirar(12,1,2)
   mundo.ctx.viveroAccion({tipo:'regalo'})
+  mundo.ctx.datos.prologo.instalado=true
   Object.assign(mundo.ctx.datos.compras,{tierra:1,meson:1,bandeja:1})
   actualizarHUD()
  })

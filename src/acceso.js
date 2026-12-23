@@ -86,7 +86,7 @@ export function crearAcceso(ctx){
  }
  function mover(x,y){
   if(!disponible()||(!x&&!y))return
-  if(manos!==null||ctrl.ajustes.gestoFijo){
+  if(manos!==null||ctrl.ajustes.gestoFijo||ctrl.ajustes.sellando){
    // MouseEvent redondea movementX/Y y puede perder un movimiento fino.
    restoX+=x;restoY+=y
    const dx=Math.trunc(restoX),dy=Math.trunc(restoY)

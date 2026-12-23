@@ -1,14 +1,16 @@
 import {T} from '../art.js'
 import {walls,footprint,connected,touches} from '../physics.js'
 import {litros,depositos} from '../huerto/medio.js'
-import {medidas,nuevoTecho,validar,posicion,vidrio,cara,sellar,paso as peldaño} from './motor.js'
+import {medidas,nuevoTecho,validar,posicion,vidrio,cara,paso as peldaño} from './motor.js'
+import {crearSellado} from './sellado.js'
+import {avance,tramos} from './fisura.js'
 import {tijera,silicona} from './modelos.js'
 
 export function crearTecho(ctx){
- const {lluvia,scene,ctrl,objects,avisar,sonido,camera,canvas}=ctx
+ const {lluvia,scene,ctrl,objects,avisar,sonido,camera}=ctx
  const p=ctrl.player,balde=objects.get('balde'),lavadero=objects.get('agua')
- const escalera=tijera(scene),pistola=silicona()
- let apertura=1,t,libre=false,ml=0,l=null,subida=null,previa=null,error='',angulo=null,ajuste=0,aprieta=false,u=0
+ const escalera=tijera(scene),pistola=silicona(),sellado=crearSellado(ctx,pistola)
+ let apertura=1,t,libre=false,ml=0,l=null,subida=null,previa=null,error='',angulo=null,ajuste=0
  const colocando=()=>ctx.util==='escalera'
  const armada=()=>ctx.util==='silicona'
  const nivel=()=>libre?ml:ctx.juego.leer().vivero.medio?.agua.balde||0
@@ -30,9 +32,7 @@ export function crearTecho(ctx){
   if(i>=0)walls.splice(i,1)
   l=previa=null;escalera.g.visible=false;angulo=null;ajuste=0
  }
- function soltar(){
-  ctrl.ajustes.sellando=aprieta=false;u=0;pistola.apuntar();lluvia.aplicar(0)
- }
+ const soltar=sellado.salir
  function bajar(){
   if(!subida)return
   Object.assign(p,subida.inicio)
@@ -114,14 +114,7 @@ export function crearTecho(ctx){
    }
   }
   ctrl.look()
-  if(!aprieta)return
-  if(!armada()||!apuntando()){soltar();return}
-  u=Math.min(1,u+dt/1.65)
-  pistola.apuntar(u);lluvia.aplicar(u)
-  if(u===1){
-   sellar(t);soltar();ctx.guardar();sonido('hoja')
-   avisar('Grieta sellada · Protegida durante las próximas 6 lluvias')
-  }
+  sellado.actualizar(!s.direccion&&armada()&&apuntando()?t:null)
  }
  function paso(dt){
   if(!t)return
@@ -149,10 +142,15 @@ export function crearTecho(ctx){
   }
   if(subida){
    if(subida.direccion)return {texto:subida.direccion>0?'Subiendo… · E bajar':'Bajando…'}
+   if(sellado.activo){
+    const progreso=avance(t)/tramos
+    const guia=sellado.boquilla.aprieta&&!sellado.boquilla.cerca?'Vuelve a la línea oscura':'Arrastra por la fisura'
+    return {texto:guia+' · '+Math.round(progreso*100)+' % · E bajar',progreso,boquilla:sellado.boquilla}
+   }
    const texto=t.sello?'Sello · '+t.sello+' lluvias restantes':distancia()>.92?
     (l.n<l.ideal?'Vuelve a desplegar en el peldaño '+l.ideal:'Acerca la escalera a la grieta'):
-    !armada()?'G · Tomar pistola de silicona':apuntando()?'Mantén clic para sellar':'Apunta a la grieta del vidrio'
-   return {texto:texto+' · E bajar',progreso:u}
+    !armada()?(navigator.maxTouchPoints?'T':'G')+' · Tomar pistola de silicona':'Apunta a la grieta del vidrio'
+   return {texto:texto+' · E bajar'}
   }
   if(!ctrl.moving&&(!ctx.util||armada())&&cerca()){
    if(apertura<1)return {texto:'Desplegando los dos tramos…'}
@@ -176,7 +174,7 @@ export function crearTecho(ctx){
    if(k==='KeyP'||k==='Escape')return false
    if(!repetir){
     if(k==='KeyE'||k==='KeyQ'){soltar();subida.direccion=-1}
-    if(k==='KeyG'&&!subida.direccion)ctx.equipar('silicona',pistola.g)
+    if((k==='KeyG'||k==='KeyT')&&!subida.direccion)ctx.equipar('silicona',pistola.g)
    }
    return true
   }
@@ -208,14 +206,6 @@ export function crearTecho(ctx){
   if(libre&&armada()&&['Escape','KeyQ'].includes(k)){ctx.equipar(null);return true}
   return false
  }
- canvas.addEventListener('mousedown',e=>{
-  if(e.button===0&&subida&&armada()&&ctx.puedeElegir()&&apuntando()){
-   ctrl.ajustes.sellando=aprieta=true
-   e.preventDefault();e.stopImmediatePropagation()
-  }
- },true)
- window.addEventListener('mouseup',e=>{if(e.button===0&&aprieta)soltar()},true)
- window.addEventListener('blur',soltar)
  return {iniciar,salir,implementos,pista,paso,tecla,soltar,
   get subida(){return subida},get l(){return l},get previa(){return previa},
   get aguaLibre(){return ml},get visita(){return subida?.inicio||p}}

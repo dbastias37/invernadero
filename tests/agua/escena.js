@@ -29,6 +29,7 @@ try{
    verificar(r.ok,tipo+' '+r.mensaje)
   }
   Object.assign(ctx.datos.compras,{meson:1,bandeja:1,tierra:1})
+  ctx.datos.prologo.instalado=true
   accion('regalo');m.prologo.recibir()
   accion('abrirSaco')
   for(const lugar of ['vivero-0','vivero-1','vivero-3']){

@@ -64,7 +64,7 @@ export function crearTurno(base){
  const misiones=crearMisiones(ctx,accesoMostrador)
  const modulos=[agenda,filas,selector,galeria,aereas,feria,inspeccion,camara,reparto,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
  const fisicos={pala:'Pala',regadera:'Regadera',spray:'Pulverizador',balde:'Balde',saco:'Saco de sustrato',martillo:'Martillo'}
- const disponible=()=>!reparto.dialogo&&!techo.subida&&!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
+ const disponible=()=>!prologo.ubicando&&!reparto.dialogo&&!techo.subida&&!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
   (!ctrl.moving||Object.hasOwn(fisicos,ctrl.moving.id))&&!huerto.llevaCepellon&&
   !util?.startsWith('bolsa')&&!['cuidados-traslado','cuidados-rescate','cuidados-carro'].includes(util)
  function grupos(){
@@ -185,10 +185,10 @@ export function crearTurno(base){
   activo=enModal=suspendido=false;focos=[]
  }
  function pausa(b){
-  if(b)rueda.cerrar()
+  if(b){rueda.cerrar();techo.soltar()}
   if(!activo)return
   suspendido=b
-  if(b){techo.soltar();soltar();guardar()}
+  if(b){soltar();guardar()}
   for(const m of modulos)m.pausa?.(b)
  }
  function visibilidad(oculto){
@@ -281,6 +281,12 @@ export function crearTurno(base){
  function buscar(){
   hitActual=null
   ray.setFromCamera(centro,camera)
+  if(prologo.ubicando){
+   const {x,z}=ctrl.player
+   const interior=enSala(x,z),f=interior?obras.foco():prologo.foco()
+   focos=f&&(!interior||f.id==='cuarto-servicio')?[f]:[]
+   return
+  }
   if(util==='objetivo'){focos=[camara.foco()];return}
   if(feria.editando){focos=[feria.foco()].filter(Boolean);return}
   if(bancales.editando){focos=[bancales.foco()].filter(Boolean);return}
@@ -303,6 +309,13 @@ export function crearTurno(base){
   if(k==='Tab'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
    if(!e.repeat&&!pulsado&&!ctrl.turning&&!techo.subida&&!selector.activa)misiones.diario.abrir()
    return true
+  }
+  if(prologo.ubicando){
+   // La calle y el invernadero siguen siendo transitables. No permitir
+   // que la misma E inicie el arrastre del lavadero, ni al soltarla.
+   if(!e.repeat&&prologo.tecla(k))return true
+   if(k==='KeyE'&&!e.repeat){ctrl.look();buscar();soltar();focos[0]?.usar?.()}
+   return !['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyH','KeyP','Escape'].includes(k)
   }
   if(reparto.dialogo&&reparto.tecla(k))return true
   if(k==='KeyQ'){
@@ -327,7 +340,7 @@ export function crearTurno(base){
   }
   return false
  }
- const puede=()=>!techo.subida&&activo&&!suspendido&&!enModal&&!ctrl.turning
+ const puede=()=>!prologo.ubicando&&!techo.subida&&activo&&!suspendido&&!enModal&&!ctrl.turning
  const rayoClick=new T.Raycaster()
  const accionDirecta=f=>f?.abrirLuz||f?.abrirAgenda
  const seleccionable=()=>puede()&&!rueda.abierta&&!ctrl.moving&&!util&&!focos[0]?.id?.startsWith('nudo-')
@@ -410,9 +423,10 @@ export function crearTurno(base){
  }
  function pista(){
   if(enModal)return {}
-  const cubierta=techo.pista()
+  const cubierta=!prologo.ubicando&&techo.pista()
   if(cubierta)return cubierta
   if(!activo)return {}
+  if(prologo.ubicando)return {texto:focos[0]?.texto||'Vuelve al salón por la puerta',plano:focos[0]?.plano,misiones:misiones.leer,ubicando:true}
   const foco=previo||focos[0],e=juego.leer()
   const ver=seleccionable()&&inspeccion.elegir()
   const foto=(ver?' · Clic para inspeccionar':'')+(!ctrl.moving&&!util&&e.vivero.regalo&&e.vivero.plantas[huerto.zona(ctx.hit())]?' · F Cámara':'')

@@ -1,4 +1,5 @@
-import {T,glass,group,ring,ball,tube} from './art.js'
+import {tramos,fisura,cobertura,vacia} from './techo/fisura.js'
+import {T,glass,group,ring,ball,tube,geom} from './art.js'
 import {testero,footprint,huellaMueble} from './physics.js'
 import {buscarPunto,nuevoTecho,vidrio,pendiente,frente,recoger,escurrir} from './techo/motor.js'
 import {depositos} from './huerto/medio.js'
@@ -32,15 +33,41 @@ export function precipitacion(scene,objects,clock){
   const x=.105-i*.035,z=Math.sqrt(.155**2-x**2)
   tube(rebose,agua,[[x,.237,z*.74],[x,.272,z],[x,.245,z+.012],[x,.011,z+.045]],.006)
  }
- const fisura=[[-.13,0,.02],[-.067,0,-.016],[-.03,0,.009],[0,0,0],[.068,0,-.04],[.102,0,-.032]]
- tube(junta,0x2d4242,fisura,.006)
- const parche=tube(junta,0xfff2d9,fisura,.014)
- const marca=ring(junta,new T.MeshBasicMaterial({color:0xffcb6a}),0,-.018,0,.165,.006)
+ const grieta=geom(junta,new T.TubeGeometry(fisura,tramos,.0055,8),new T.MeshBasicMaterial({color:0x172b33}))
+ grieta.name='Fisura del vidrio'
+ const bordeLuz=geom(junta,new T.TubeGeometry(fisura,tramos,.007,8),new T.MeshBasicMaterial({color:0xcbe2e9}))
+ bordeLuz.position.y=.003
+ const cordon=new T.TubeGeometry(fisura,tramos,.009,8)
+ const parche=geom(junta,cordon,new T.MeshPhongMaterial({color:0xfff9ea,emissive:0x727976,specular:0xffffff,shininess:48}))
+ parche.name='Cordón de silicona';parche.position.y=-.003
+ const indices=cordon.index.array.slice(),salto=indices.length/tramos
+ const oro=new T.MeshBasicMaterial({color:0xffc860})
+ const marca=ring(junta,oro,0,-.018,0,.241,.005)
+ const extremos=[0,1].map(u=>{
+  const p=fisura.getPointAt(u)
+  return ring(junta,oro,p.x,-.008,p.z,.014,.002,24)
+ })
+ let anterior
+ function dibujarSello(){
+  const trazo=cobertura(techo)
+  const cerca=equipo?.ctrl.ajustes.sellando
+  marca.visible=!cerca&&!techo.sello&&(fuga.visible||equipo?.buscando())
+  extremos[0].visible=!!cerca&&trazo[0]==='0'
+  extremos[1].visible=!!cerca&&trazo.at(-1)==='0'
+  if(trazo===anterior)return
+  anterior=trazo;parche.visible=trazo!==vacia
+  let n=0
+  for(let i=0;i<tramos;i++)if(trazo[i]==='1'){
+   cordon.index.array.set(indices.subarray(i*salto,(i+1)*salto),n)
+   n+=salto
+  }
+  cordon.index.needsUpdate=true;cordon.setDrawRange(0,n)
+ }
  const balde=objects.get('balde'),recipiente=deposito('balde')
  const bultos=()=>[...objects.values()].filter(o=>!o.parent&&!o.prologoInactivo&&o.node.visible&&o!==balde).map(huellaMueble)
- let techo=nuevoTecho(),equipo=null,progreso=0
+ let techo=nuevoTecho(),equipo=null
  function conectar(datos,interfaz){
-  techo=datos;equipo=interfaz;progreso=0
+  techo=datos;equipo=interfaz
   fuga.visible=piso.visible=junta.visible=false
  }
  function entorno(){
@@ -98,9 +125,7 @@ export function precipitacion(scene,objects,clock){
   const {x,z}=punto,y=vidrio(z)-.023
   junta.position.set(x,y,z)
   junta.rotation.x=Math.atan(pendiente)*Math.sign(z-4.8)
-  marca.visible=!techo.sello&&(activa||equipo?.buscando())
-  parche.visible=!!techo.sello||progreso>0
-  parche.geometry.setDrawRange(0,techo.sello?Infinity:Math.floor(parche.geometry.index.count*progreso/3)*3)
+  dibujarSello()
   const atrapa=recoge()
   let derrame=0
   if(activa){
@@ -144,5 +169,5 @@ export function precipitacion(scene,objects,clock){
   }
   return c
  }
- return {entorno,paso,fuga,trazos,piso,junta,conectar,recoge,bultos,get techo(){return techo},aplicar(u){progreso=u}}
+ return {entorno,paso,fuga,trazos,piso,junta,conectar,recoge,bultos,get techo(){return techo}}
 }

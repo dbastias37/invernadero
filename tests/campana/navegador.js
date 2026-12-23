@@ -29,7 +29,13 @@ const tecla=k=>p.keyboard.press(k)
 const menu=k=>p.locator('#portada [data-id="'+k+'"]').click()
 const foto=async k=>{
  console.log(k)
- if(capturas)await p.screenshot({path:'dist/'+k+'.jpg',quality:92})
+ if(process.env.FOTO_PLANO&&['PlanoMeson','PlanoOcupado','PuertaInterior','Meson'].includes(k)){
+  await p.evaluate(()=>{
+   const {draw,hud,juego,clock,mundo}=lab
+   draw(.016);hud.avisar('');hud.paso(juego.leer(),clock,false,mundo.pista());hud.visible(true)
+  })
+  await p.screenshot({path:'dist/'+k+'.png'})
+ }else if(capturas)await p.screenshot({path:'dist/'+k+'.jpg',quality:92})
  else if(['Personaje','Correo','Caja'].includes(k))await p.evaluate(()=>{
   if(lab.personas.abierto)lab.personas.paso(1/60)
   else lab.draw(1/60)
@@ -139,6 +145,18 @@ try{
  assert.equal((await historia()).correo,true)
  assert.equal(await p.evaluate(()=>lab.objects.get('meson').node.visible),false)
  await comprobarMarcha()
+ // La toma se puede fijar antes de comprar el mesón, incluso en su
+ // antigua posición de entrega. Es permanente durante toda la campaña.
+ const grifo=()=>p.evaluate(()=>{
+  const o=lab.objects.get('agua')
+  return [o.fixed,...o.node.position.toArray(),o.node.rotation.y]
+ })
+ await p.evaluate(()=>{
+  const {objects,ctrl}=lab,agua=objects.get('agua')
+  ctrl.begin(agua);agua.node.position.copy(objects.get('meson').node.position);ctrl.commit()
+ })
+ const fija=await grifo()
+ assert.ok(fija[0])
  // Los atajos antiguos no pueden restaurar, abrir, comprar, vender ni regar.
  for(const k of ['o','n','l','j','g','z'])await tecla(k)
  assert.equal(await p.evaluate(()=>lab.mundo.ctx.enModal||!!document.querySelector('#vivero[open],#libroBotanico[open]')),false)
@@ -196,19 +214,61 @@ try{
   }
  })
  assert.ok((await datos()).envios[0].recibido)
- await mirarMesa()
+ const pendiente=()=>p.evaluate(()=>lab.mundo.prologo.ubicando&&!lab.objects.get('meson').node.visible&&!lab.objects.get('almaciguero').node.visible)
+ assert.ok(await pendiente())
  await tecla('e')
- assert.equal(await p.evaluate(()=>lab.ctrl.moving?.id),'meson')
+ assert.ok(await pendiente(),'No se puede instalar desde la vereda')
+ await continuar()
+ assert.ok(await pendiente(),'Se conserva el pedido abierto, sin materializar la mesa')
+ // E conserva el acceso por las dos puertas antes de colocar la mesa.
+ for(const [id,x,z] of [['calle',0,4.8],['servicio',8.4,8.6]]){
+  await p.evaluate(([x,z])=>{
+   const {ctrl,mundo}=lab
+   Object.assign(ctrl.player,{x:x-1.18,z,bob:0,side:0})
+   mundo.ctx.mirar(x,1.3,z)
+  },[x,z])
+  await tecla('e')
+  assert.equal(await p.evaluate(id=>{
+   const {ctrl}=lab
+   for(let i=0;i<90;i++)ctrl.step()
+   return ctrl.actuators[id].t
+  },id),1)
+  assert.ok(await pendiente())
+ }
+ await p.evaluate(()=>{
+  const {ctrl,mundo,clock}=lab
+  clock.ensayoClima='tormenta'
+  Object.assign(ctrl.player,{x:10.75,z:6.89,bob:0,side:0})
+  mundo.ctx.mirar(8.9,1.24,7.95)
+ })
+ await foto('PuertaInterior')
+ const proyectar=async(x,z)=>p.evaluate(([x,z])=>{
+  const {ctrl,mundo,scene}=lab
+  Object.assign(ctrl.player,{x:10.35,z:6.1,bob:0,side:0})
+  mundo.ctx.mirar(x,0,z)
+  scene.updateMatrixWorld(true);ctrl.update();mundo.paso(.016)
+  return mundo.pista().plano
+ },[x,z])
+ assert.match((await proyectar(9.3,6.1)).detalle,/lavadero/)
+ await foto('PlanoOcupado')
+ await tecla('e')
+ assert.ok(await pendiente())
+ assert.match((await proyectar(9.3,5.21)).detalle,/lavadero/)
+ await tecla('e')
+ assert.ok(await pendiente())
+ assert.ok((await proyectar(10.35,8.45)).error)
+ await tecla('e')
+ assert.ok(await pendiente())
+ await p.mouse.click(576,324,{button:'middle'})
+ assert.equal(await p.evaluate(()=>lab.mundo.rueda.abierta),false)
+ assert.equal((await proyectar(12.05,5.85)).error,false)
  await tecla('r')
- assert.ok(await p.evaluate(()=>lab.ctrl.turning))
- await arrastrar(44,0)
- const angulo=await p.evaluate(()=>lab.ctrl.angle)
- assert.ok(Math.abs(angulo)>.2)
+ const angulo=Math.PI/2
+ assert.equal((await proyectar(12.05,5.85)).error,false)
+ await foto('PlanoMeson')
  await tecla('e')
- assert.equal(await p.evaluate(()=>lab.ctrl.turning),false)
- assert.equal(await p.evaluate(()=>lab.ctrl.moving?.id),'meson','Fijar el ángulo no debe soltar la carga')
- await tecla('e')
- await p.waitForFunction(()=>!lab.ctrl.moving&&lab.mundo.ctx.datos.prologo.instalado)
+ assert.ok(await p.evaluate(()=>!lab.ctrl.moving&&lab.mundo.ctx.datos.prologo.instalado&&lab.objects.get('almaciguero').node.visible))
+ assert.deepEqual(await grifo(),fija)
  assert.ok(Math.abs(await p.evaluate(()=>lab.objects.get('meson').node.rotation.y)-angulo)<.001)
  await mirarMesa()
  // Si se compra mientras Cata habla, su respuesta también debe entregar la caja.
@@ -255,6 +315,7 @@ try{
  await continuar()
  const vuelta=await datos()
  assert.equal(vuelta.id,partida.id)
+ assert.deepEqual(await grifo(),fija)
  assert.deepEqual(vuelta.vivero.lotes,entrega.vivero.lotes)
  assert.equal(vuelta.saldo,pagado)
  assert.equal((await historia()).paso,7)
@@ -280,6 +341,21 @@ try{
  await continuar()
  const vestido=await p.evaluate(()=>lab.mundo.ctx.datos.perfil)
  assert.deepEqual(vestido,{...perfil,apariencia:{...perfil.apariencia,zapatos:1,gorro:1,collar:1,lentes:1}})
+ // También se rescata una distribución antigua marcada como instalada,
+ // con el regalo ya abierto y con sus seis sobres en el inventario.
+ await p.evaluate(()=>{
+  const {objects,ctrl}=lab
+  objects.get('meson').node.position.copy(objects.get('agua').node.position)
+  ctrl.guardarDistribucion()
+ })
+ await continuar()
+ assert.ok(await pendiente())
+ assert.equal((await proyectar(12.05,5.85)).error,false)
+ await tecla('e')
+ assert.equal(await p.evaluate(()=>lab.mundo.prologo.ubicando),false)
+ assert.deepEqual((await datos()).vivero.lotes,entrega.vivero.lotes)
+ assert.equal((await historia()).paso,7)
+ assert.deepEqual(await grifo(),fija)
  assert.deepEqual(errores,[])
  console.log('Inicio, personaje, correo, movimiento, compra, Cata, giro, apertura manual y recarga sin red OK')
 }catch(error){

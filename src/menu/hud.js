@@ -33,11 +33,11 @@ export function crearHUD({accion,opciones,ctrl,objects}){
  }
  panel.querySelector('.guia').innerHTML=`<h3>La primera hoja</h3>
  <b>En el invernadero</b>
- <p>Pulsa la rueda para abrir los útiles. Gírala para recorrerlos. Mantén el clic izquierdo y desliza arriba o abajo para cambiar de grupo. Haz clic izquierdo para equipar y pulsa Q para guardar. También puedes entrar con E por la puerta Solo personal. Abre el notebook con E. Pide mezcla con A o discos con D y confirma con Enter. En Archivo puedes probar el día 4.</p>
+ <p>Pulsa la rueda para abrir los útiles. Gírala para recorrerlos. Mantén el clic izquierdo y desliza arriba o abajo para cambiar de grupo. Haz clic izquierdo para equipar y pulsa Q para guardar. También puedes entrar con E por la puerta Solo personal. Abre el notebook con E. Pide mezcla con A o discos con D y confirma con Enter. Abre el pedido en la vereda. Vuelve al invernadero y apunta el plano del mesón al piso. R gira y E instala cuando esté azul. En Archivo puedes probar el día 4.</p>
  <p><b>Planos de cultivo</b> · Elige el plano azul o los rollos en Herramientas. Con E marca dos esquinas o usa T para el cajón. Mira el plano y pulsa E para moverlo, R para girar y E para guardar. Pide el kit y abre la caja de Q-Express en la vereda. Arrastra de lado sobre el plano para instalar.</p>
  <p>Vierte la tierra, alisa con la mano, siembra y riega. Trasplanta con la pala. Clic para inspeccionar. B abre el libro y N la guía.</p>
  <p><b>Modo foto</b> · Después del regalo de Cata, pulsa F con las manos libres. Encuadra con la rueda. T cambia el enfoque, ← y → la apertura y ↑ y ↓ la exposición. Haz clic o pulsa Enter para disparar. B abre el álbum. Elige Ampliar para descargar el JPG.</p>
- <p><b>Goteras</b> · Centra el balde con E. Usa el agua para regar o vacíalo con X en el lavadero. Retira el balde, elige la escalera en Herramientas y apunta al piso. E despliega y sube. G equipa la silicona. Mantén clic sobre la grieta y baja con E.</p>
+ <p><b>Goteras</b> · Centra el balde con E. Usa el agua para regar o vacíalo con X en el lavadero. Retira el balde, elige la escalera en Herramientas y apunta al piso. E despliega y sube. G equipa la silicona (T en táctil). Arrastra la boquilla por la línea oscura hasta cubrirla. Puedes soltar y retomar el trazo. Baja con E.</p>
  <b>En el salón</b>
  <p>Q guarda la escoba. Mantén E sobre la base de la isla, camina con WASD y pulsa E para dejarla. Barre debajo, en los demás sectores y afuera. Arrastra cada montón al recogedor.</p>
  <p>Busca el taller junto a la puerta interior. Repara las vitrinas, rocía y limpia ambas caras de los vidrios y puertas. Pinta las paredes y los cuatro pilares de la vereda.</p>
@@ -97,10 +97,19 @@ export function crearHUD({accion,opciones,ctrl,objects}){
    pintar('tarea',lista?resumen(lista,!e):'')
   }
   pintar('meta',meta(e,guia,pista))
+  const boquilla=pista.boquilla,mira=$('mira')
+  if(boquilla){
+   mira.classList.add('boquilla')
+   mira.classList.toggle('contacto',boquilla.cerca)
+   mira.style.left=boquilla.x+'px';mira.style.top=boquilla.y+'px'
+   mira.style.width=mira.style.height=2*boquilla.radio+'px'
+  }else if(mira.classList.contains('boquilla')){
+   mira.className='mira';mira.removeAttribute('style')
+  }
   const progreso=pista.progreso
   $('medida').hidden=!Number.isFinite(progreso)||progreso<=0
   if(!$('medida').hidden)$('medida i').style.width=Math.min(100,100*progreso)+'%'
-  pintar('atajos',e?(prefs.ayudas?'<kbd>H</kbd> Guía y plano   ·   '+raton(prefs.quieto)+' Clic central · Herramientas':''):
+  pintar('atajos',boquilla?'Puedes soltar y retomar el trazo':pista.ubicando?'<kbd>H</kbd> Guía y plano':e?(prefs.ayudas?'<kbd>H</kbd> Guía y plano   ·   '+raton(prefs.quieto)+' Clic central · Herramientas':''):
     boton('KeyB','Banco botánico','hoja')+boton('KeyF','Mesón de práctica','mano')+boton('Escape','Pausa','pausa'))
   panel.classList.toggle('campana',!!e)
  }

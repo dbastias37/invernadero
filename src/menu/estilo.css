@@ -82,6 +82,9 @@
 #tablero button:focus-visible,#tablero button:hover{color:var(--oro);text-decoration:underline}
 #tablero kbd{display:inline-block;font:600 .63em/1 Arial,JardinHoja,sans-serif;padding:.24em .31em;border:1px solid #fff2bb9c;border-radius:.27em;min-width:1em;text-align:center;color:#fff0bf;background:#fff6dc15}
 #tablero .mira{position:absolute;left:50%;top:50%;border-radius:50%;background:#fff7db;box-shadow:0 0 .2em 1px #112b20aa;width:.23em;height:.23em;transform:translate(-50%,-50%)}
+#tablero .mira.boquilla{box-sizing:border-box;background:transparent;border:2px solid #ffcc72;box-shadow:0 0 0 1px #142e2b9c,inset 0 0 0 1px #142e2b9c}
+#tablero .mira.boquilla.contacto{border-color:#96ffcd}
+#tablero .mira.boquilla::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;background:#fff8dd;box-shadow:0 0 2px 1px #142e2b;border-radius:50%;transform:translate(-50%,-50%)}
 #tablero .meta{position:absolute;bottom:max(13vh,4.7em);left:50%;transform:translateX(-50%);color:#fff9e3;display:flex;gap:.6em;align-items:center;justify-content:center;width:max-content;max-width:88vw;background:linear-gradient(90deg,transparent,#0e2821ad 12%,#0c271ead 88%,transparent);padding:.36em 2.1em;font-size:1.1em;text-align:center}
 #tablero .meta button{color:#ffe399}
 #aviso{position:fixed;z-index:160;top:12vh;left:50%;transform:translateX(-50%);font-size:clamp(17px,3vh,34px);text-align:center;border-bottom:1px solid #dfba70;color:#ffedb6;background:linear-gradient(90deg,transparent,#102c23ee 8%,#102c23ee 92%,transparent);padding:.44em 1.4em;text-shadow:0 2px 3px #071e17;pointer-events:none}
@@ -103,6 +106,7 @@ body>output{bottom:16%!important;z-index:6;font-family:JardinHoja,Georgia,serif!
 #tablero.campana .atajos{bottom:2.3vh;color:#fff4d4;font:500 .66em Arial,JardinHoja,sans-serif;gap:.6em;padding:.3em 1em;background:#142b24a3;box-shadow:none;border:none;border-radius:.4em}
 #tablero.campana .atajos kbd{font-size:.9em}
 #tablero .medida{position:absolute;left:50%;top:55%;width:min(22vw,235px);height:7px;transform:translateX(-50%);border-radius:8px;background:#0b342cda;overflow:hidden;border:1px solid #fff7d3a1}
+#tablero .boquilla~.medida{top:78%;width:min(32vw,260px)}
 #tablero .medida i{height:100%;display:block;background:#fadb86}
 #tablero .guia{position:absolute;max-width:min(36vw,430px);max-height:92vh;top:50%;left:2.3vw;transform:translateY(-50%);background:#fff7df;color:#173d31;box-shadow:0 12px 48px #0b241f60;border-radius:.2em 1.5em 1.5em .2em;padding:1.3em 1.7em;border-left:.45em solid #a16b44;text-shadow:none;font:normal clamp(10px,min(1.12vw,2.06vh),17px)/1.31 Georgia,JardinHoja,serif}
 #tablero .guia h3{font:normal 2em RomanceHoja,Georgia;margin:0 0 .42em}

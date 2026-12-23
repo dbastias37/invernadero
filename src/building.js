@@ -8,6 +8,12 @@ const verde=lacado(green),pino=lacado(pine),paneles=[lacado(0x789787),lacado(0x7
 const cobre=metal(0xc88044),laton=metal(0xeab565),hierro=metal(0x414945,.44,.43)
 const campana=esmaltado(pine),casquillo=esmaltado(green)
 
+// La bisagra mueve el paño más allá del tabique. Comparte la luz con
+// la cubierta, pero la lluvia nunca alcanza los cristales interiores.
+const interior=glass.clone()
+interior.uniforms.day=glass.uniforms.day
+interior.uniforms.lluvia.value=0
+
 // Filete de esmalte en los paños de la vitrina.
 function botanical(g,z0,z1){
  const gold=0xf7db9c
@@ -21,7 +27,8 @@ function entry(g,x,z0,z1,front){
  let mid=(z0+z1)/2,w=z1-z0,c=front?verde:pino
  const low=front?.41:.53,top=front?2.48:2.77
  box(g,front?verde:ivory,x,low/2,mid,.13,low,w)
- pane(g,x,(low+top)/2,mid,w,top-low,pi/2)
+ const cristal=pane(g,x,(low+top)/2,mid,w,top-low,pi/2)
+ if(!front)cristal.material=interior
  for(let y of [low,top,top-.46])box(g,c,x,y,mid,.148,.067,w)
  for(let z of [z0,z1])box(g,c,x,(low+top)/2,z,.155,top-low,.078)
  for(let j=1;j<4;j++)box(g,c,x,top-.23,z0+j*w/4,.084,.46,.034)
@@ -110,7 +117,9 @@ export function makeBuilding(scene){
    box(leaf,cobre,a*.041,1.15,u,.009,.39,.071,.004)
   }
   for(let [y,h] of [[.16,.32],[2.344,.112],[1.92,.049]])box(leaf,c,0,y,0,.083,h,w-.15,.006)
-  pane(leaf,0,1.304,0,w-.15,1.984,pi/2).name='Vidrio de la hoja'
+  const cristal=pane(leaf,0,1.304,0,w-.15,1.984,pi/2)
+  cristal.name='Vidrio de la hoja'
+  if(d.id==='servicio')cristal.material=interior
   box(leaf,cobre,0,.075,0,.088,.054,w-.2,.003)
   batch(leaf);leaves.push({pivot,leaf,x:d.x,z,s,w,door:d.id})
  }

@@ -112,7 +112,7 @@ export function crearReparto(ctx){
    ctx.guardar()
   }
   ctx.sonido(!r.ok?'error':paso===0?'cinta':paso===3?'elegir':'hoja')
-  ctx.avisar(r.mensaje)
+  ctx.avisar(r.ok&&paso===3&&ctx.prologo.ubicando?'Mesón recibido · Entra al invernadero para colocar el plano.':r.mensaje)
   avance=0;refrescar();animar()
  }
  function foco(){

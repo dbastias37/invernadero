@@ -31,11 +31,11 @@ export function paquetes(e,{datos,reparto,accion}){
     [paso('Mesón plegable',pedido.meson),paso('Bandeja de almácigos',pedido.bandeja),paso('Sustrato o discos de turba',pedido.tierra||pedido.discos)]),
    paso('Responde a Cata',p.llamada===3,'Elige 1 o 2 en la llamada.'),
    paso('Recibe el pedido en la vereda',equipado(c),ayuda||'Abre las cajas que deje Q-Express.',inicio.flatMap(q=>q.suelo?gestos(q):[])),
-   paso('Instala el mesón negro',p.instalado,'Está a la izquierda del escritorio. Pulsa '+accion+' para moverlo y otra vez para dejarlo.'),
+   paso('Instala el mesón negro',p.instalado,'Entra al invernadero, apunta al piso y confirma con '+accion+' cuando el plano esté azul.'),
    paso('Abre el regalo de Cata'+(p.paso?' · '+p.paso+'/7':''),false,accion+' sobre la caja del mesón. Sigue las flechas hasta sacar los sobres.')
   ]
   if(inicio.length&&faltan.length)pasos[1].ayuda='Falta pedir '+faltan.join(', ')+'. Revisa la cesta del notebook.'
-  grupos.push(grupo('inicio','Tu primer invernadero',pasos,p.llamada&&p.llamada<3?2:llega?.suelo&&!equipado(c)?3:-1))
+  grupos.push(grupo('inicio','Tu primer invernadero',pasos,c.meson&&!p.instalado?4:p.llamada&&p.llamada<3?2:llega?.suelo&&!equipado(c)?3:-1))
  }
  const otras=cajas.filter(q=>!inicial(q))
  if(otras.length){

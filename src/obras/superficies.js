@@ -24,6 +24,17 @@ function polvo(b,w,h,r){
   b.lineWidth=1+r();b.strokeStyle='#e4daca33';b.stroke()
  }
 }
+// Polvo seco sin regueros ni cercos de agua en la puerta interior.
+// Se conserva la máscara de limpieza de cada cara de las partidas anteriores.
+function polvoInterior(b,w,h,r){
+ const velo=b.createLinearGradient(0,0,0,h)
+ for(const [t,c] of [[0,'#b39d735e'],[.22,'#bca57d23'],[.76,'#bca57d1f'],[1,'#93795462']])velo.addColorStop(t,c)
+ b.fillStyle=velo;b.fillRect(0,0,w,h)
+ for(let i=0;i<1600;i++){
+  b.fillStyle=i%2?'#e7d5ab36':'#57462d28'
+  b.fillRect(r()*w,r()*h,r()*1.8,r()*1.5)
+ }
+}
 function tierra(b,w,h,r){
  // Un velo de tierra y hojas dispersas hasta los bordes de cada sector.
  b.fillStyle='#69422452';b.fillRect(0,0,w,h)
@@ -84,10 +95,10 @@ function pigmento(tinte,acabado){
 }
 // Cada máscara se dibuja sobre su plano. Paredes, vidrios y piso usan el
 // mismo camino en metros pero conservan estados, pinceles y texturas propios.
-function panel(g,tipo,id,ancho,alto,x,y,z,angulo,area){
+function panel(g,tipo,id,ancho,alto,x,y,z,angulo,area,suciedad=polvo){
  const m=cobertura(ancho,alto,area,32,tipo==='suelo'?90:tipo==='pared'?96:98,tipo==='pared')
  const k=tipo==='suelo'?6:4,w=m.nx*k,h=m.ny*k
- const crudo=lienzo(w,h,({suelo:tierra,vidrio:polvo,pared:muro})[tipo],654+Math.round(100*x+37*z))
+ const crudo=lienzo(w,h,({suelo:tierra,vidrio:suciedad,pared:muro})[tipo],654+Math.round(100*x+37*z))
  const mapa=texture(w,h,b=>b.drawImage(crudo,0,0))
  mapa.wrapS=mapa.wrapT=T.ClampToEdgeWrapping
  mapa.generateMipmaps=false;mapa.minFilter=T.LinearFilter
@@ -195,7 +206,7 @@ export function superficies(g,building){
  // Las dos caras siguen la bisagra, incluso a medio abrir.
  for(const [i,{leaf,door,w}] of building.leaves.entries()){
   for(const s of [1,-1]){
-   const p=panel(leaf,'vidrio','puerta'+i+(s>0?'I':'V'),w-.162,1.966,s*.013,1.304,0,s*pi/2)
+   const p=panel(leaf,'vidrio','puerta'+i+(s>0?'I':'V'),w-.162,1.966,s*.013,1.304,0,s*pi/2,undefined,door==='servicio'?polvoInterior:polvo)
    p.puerta=door;p.placa.raycast=()=>{};p.placa.visible=false
    p.lado=door==='calle'?(s>0?'Salón':'Vereda'):(s>0?'Invernadero':'Salón')
    p.nombre=(door==='calle'?'Puerta '+(i+1):'Puerta de servicio')+' · '+p.lado

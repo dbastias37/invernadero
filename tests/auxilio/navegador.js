@@ -66,9 +66,18 @@ try{
  assert.match(await mirar(),/retirar/)
  await gesto(0,-160)
  const datos=await p.evaluate(()=>({saldo:lab.juego.leer().saldo,compras:lab.juego.leer().mundo.compras,
-  visible:lab.objects.get('meson').node.visible,kit:lab.objects.get('cajon-01').node.visible,
+  visible:lab.objects.get('meson').node.visible,kit:lab.mundo.ctx.datos.planoCajon?.entregado,
   regalo:lab.juego.leer().vivero.regalo,pendiente:lab.juego.leer().vivero.auxilio.pendiente}))
- assert.deepEqual(datos,{saldo:0,compras:{inversion:1,meson:1,bandeja:1,tierra:1,kit:1},visible:true,kit:true,regalo:false,pendiente:false})
+ assert.deepEqual(datos,{saldo:0,compras:{inversion:1,meson:1,bandeja:1,tierra:1,kit:1},visible:false,kit:true,regalo:false,pendiente:false})
+ assert.ok(await p.evaluate(()=>lab.mundo.prologo.ubicando))
+ await p.evaluate(()=>{
+  const {ctrl,mundo}=lab
+  Object.assign(ctrl.player,{x:13.7,z:5.9,bob:0,side:0})
+  mundo.ctx.mirar(14.9,0,5.9)
+  ctrl.update();mundo.paso(.016)
+ })
+ await p.keyboard.press('e')
+ assert.ok(await p.evaluate(()=>lab.objects.get('meson').node.visible&&!lab.mundo.prologo.ubicando))
  assert.deepEqual(errores,[])
  console.log('Buzón · Gastos iniciales, gesto corto, carta, recarga y retiro sin duplicar el regalo.')
 }finally{await b.close()}

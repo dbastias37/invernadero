@@ -1,4 +1,5 @@
 import {T} from '../art.js'
+import {planoMeson} from './meson.js'
 import {escritorio} from './mesa.js'
 import {tienda} from './pantalla.js'
 import {paquete} from './caja.js'
@@ -9,13 +10,15 @@ export function crearPrologo(ctx){
  const {ctrl,camera,canvas,objects,avisar,sonido}=ctx
  const pc=escritorio(objects.get('pc')),mesa=objects.get('meson'),tel=telefono(ctx,alResponder)
  const caja=paquete(ctx,terminar),catalogo=tienda(ctx,pc,{llamar:tel.llamar,cerrar,recibir,voz:tel.voz})
+ const plano=planoMeson(ctx,mesa,instalar)
  const p=()=>ctx.datos.prologo,c=()=>ctx.datos.compras
  const entregada=()=>ctx.juego.leer().vivero.regalo
  let modal='',activo=false,pendiente=false
  const paquetes=['meson','almaciguero','saco','pala','regadera','vivero-0','vivero-1','vivero-2','vivero-3','martillo']
  function sincronizar(){
   const a=c(),recibida=entregada()
-  const visible={meson:a.meson,almaciguero:a.bandeja&&a.meson,saco:a.tierra||ctx.juego.leer().vivero.medio?.mezcla,martillo:a.kit||ctx.juego.leer().vivero.medio?.martillo}
+  const instalado=a.meson&&p().instalado
+  const visible={meson:instalado,almaciguero:a.bandeja&&instalado,saco:a.tierra||ctx.juego.leer().vivero.medio?.mezcla,martillo:a.kit||ctx.juego.leer().vivero.medio?.martillo}
   for(const id of paquetes)objects.get(id).node.visible=id in visible?!!visible[id]:recibida
   const enMesa=!!(listo(a)&&p().instalado&&p().llamada===3&&!recibida)
   caja.mostrar(enMesa)
@@ -23,9 +26,9 @@ export function crearPrologo(ctx){
  }
  function recibir(){
   sincronizar()
-  if(!listo(c()))return
-  if(!p().llamada&&!entregada())tel.llamar()
-  if(!p().instalado)avisar('El mesón negro llegó. Acércate y elige dónde instalarlo con E.')
+  if(!listo(c())&&!plano.pendiente())return
+  if(listo(c())&&!p().llamada&&!entregada())tel.llamar()
+  if(plano.pendiente())avisar('Entra al invernadero para colocar el mesón.')
   else if(ctx.ultimoPedido)avisar(ctx.ultimoPedido)
   ctx.ultimoPedido=''
  }
@@ -57,6 +60,7 @@ export function crearPrologo(ctx){
  function iniciar(){
   activo=true;modal='';pendiente=false;catalogo.reiniciar()
   if(entregada())Object.assign(p(),{correo:true,llamada:3,paso:7,instalado:true,avisada:true})
+  plano.iniciar()
   pc.cerrarTapa(ctx.datos.apagado?1:0);pc.mostrar(true);catalogo.escritorio.reposo();sincronizar();tel.iniciar()
   if(!p().correo){
    const punto=pc.pantalla.localToWorld(new T.Vector3())
@@ -68,27 +72,22 @@ export function crearPrologo(ctx){
   if(listo(c())&&!entregada()&&!p().llamada)tel.llamar()
  }
  function salir(){
-  cerrar();activo=false;pc.mostrar(false);tel.ocultar();caja.mostrar(false)
+  plano.salir();cerrar();activo=false;pc.mostrar(false);tel.ocultar();caja.mostrar(false)
   for(const id of paquetes)objects.get(id).node.visible=true
  }
  function instalar(){
-  ctrl.commit()
-  if(ctrl.moving){avisar('Mueve el mesón a un espacio despejado y confirma con E.');return}
-  p().instalado=true;sincronizar();ctx.guardar()
+  sincronizar();ctx.guardar()
   if(caja.visible)pendiente=true
  }
  function foco(){
   if(!activo||modal||ctx.util)return null
-  if(ctrl.moving){
-   if(ctrl.moving===mesa&&!p().instalado)return {id:'ubicar',prioridad:115,texto:'E   Instalar aquí    ·    R   Girar',usar:instalar}
-   return null
-  }
+  if(plano.pendiente())return plano.foco()
+  if(ctrl.moving)return null
   const o=ctx.hit()?.o,id=o?.id||ctrl.hover
   if(id==='pc'||id==='escritorio'&&ctrl.hover==='pc')return {
    id:'notebook',prioridad:100,texto:'E   Notebook   ·   Escritorio',usar:()=>abrirPC()
   }
   if(!c().meson||!(o===mesa||o?.parent===mesa||ctrl.hover==='meson'))return null
-  if(!p().instalado)return {id:'meson',prioridad:112,texto:'E   Ubicar el mesón negro',usar:()=>{ctrl.look();ctrl.begin(mesa)}}
   if(caja.visible)return {id:'cata',prioridad:111,texto:'E   Abrir la caja de Cata',usar:abrirCaja}
   return null
  }
@@ -99,10 +98,10 @@ export function crearPrologo(ctx){
   if(pendiente&&!modal&&!ctrl.moving){pendiente=false;tel.entrega()}
  }
  function objetivo(){
+  if(plano.pendiente())return 'Entra al invernadero y apunta el plano del mesón al piso.'
   if(entregada())return null
   if(tel.enLlamada)return 'Cata está en línea. Responde con 1 o 2.'
   if(!listo(c()))return 'Notebook del invernadero · Pide mesón y bandeja con saco o discos de turba.'
-  if(!p().instalado)return 'Acércate al mesón negro, a la izquierda del escritorio. E para ubicarlo y E para confirmar.'
   return 'Hay un paquete de Cata sobre el mesón negro. Acércate y usa E.'
  }
  function alResponder(){
@@ -110,6 +109,7 @@ export function crearPrologo(ctx){
  }
  function tecla(k){
   if(tel.tecla(k))return true
+  if(plano.pendiente()&&k==='KeyR'){plano.girar();return true}
   return k==='KeyM'&&tel.fotoVenta()
  }
  const capturar=e=>{e.preventDefault();e.stopImmediatePropagation()}
@@ -151,5 +151,5 @@ export function crearPrologo(ctx){
   tel.voz.callar()
   if(modal==='caja'){caja.tecla('');caja.puntero({type:'pointercancel'})}
  })
- return {cerrarTapa:pc.cerrarTapa,...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa:tel.pausa,get modal(){return modal}}
+ return {cerrarTapa:pc.cerrarTapa,...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa:tel.pausa,get ubicando(){return activo&&plano.pendiente()},get modal(){return modal}}
 }

@@ -33,6 +33,27 @@ try{
   return {techo:lluvia.techo,recoge:lluvia.recoge(),agua:juego.leer().vivero.medio.agua.balde,
    moviendo:ctrl.moving?.id,elevacion:camera.position.y,pista:mundo.pista(),util:mundo.ctx.util}
  })
+ // En tormenta la hoja abierta cruza x=8.405 sin mojarse. El testero
+ // y los faldones siguen recibiendo la lluvia y la misma luz del día.
+ const vidrio=await p.evaluate(()=>{
+  const {clock,ctrl,building,lluvia,juego}=lab
+  const puerta=building.leaves.find(l=>l.door==='servicio')
+  const hoja=puerta.leaf.getObjectByName('Vidrio de la hoja')
+  const testero=building.g.getObjectByName('Testero · vidrio 1')
+  const techo=building.g.getObjectByName('Faldón norte')
+  clock.ensayoClima='tormenta';lluvia.paso(juego.leer(),0)
+  const humedad=[]
+  for(const apertura of [1,0]){
+   ctrl.actuators.servicio.target=apertura
+   for(let i=0;i<90;i++){
+    ctrl.step()
+    humedad.push(hoja.material.uniforms.lluvia.value)
+   }
+  }
+  return [Math.max(...humedad),testero.material.uniforms.lluvia.value,techo.material.uniforms.lluvia.value,
+   hoja.material.uniforms.day===testero.material.uniforms.day]
+ })
+ assert.deepEqual(vidrio,[0,1,1,true])
  await p.evaluate(()=>{
   const {clock,draw,ctrl,objects,lluvia,mundo}=lab
   clock.ensayoClima='lluvia';draw(.1)
@@ -95,11 +116,40 @@ try{
    await tecla('g');await dibujar(0)
    console.log('Pistola',await info())
    await foto('pistola')
-   await p.mouse.move(480,300)
-   await p.mouse.down()
-   await dibujar(.85);await foto('silicona')
+   const curva=await p.evaluate(()=>{
+    const {lluvia,camera}=lab
+    const m=lluvia.junta.getObjectByName('Fisura del vidrio')
+    return m.geometry.parameters.path.getSpacedPoints(32).map(v=>{
+     const {x,y}=m.localToWorld(v).project(camera)
+     return [(1+x)*innerWidth/2,(1-y)*innerHeight/2]
+    })
+   })
+   const mover=i=>p.mouse.move(...curva[i])
+   // Ni mantener apretado ni arrastrar en el vidrio sano sella la grieta.
+   await mover(0);await p.mouse.down();await dibujar(4);await p.mouse.up()
    assert.equal((await info()).techo.sello,0)
-   console.log('fin',await dibujar(.9),await info());await p.mouse.up()
+   assert.equal((await info()).techo.trazo,undefined)
+   await p.mouse.move(375,145);await p.mouse.down()
+   await p.mouse.move(601,145);await p.mouse.up()
+   assert.equal((await info()).techo.trazo,undefined)
+   await mover(0);await p.mouse.down()
+   for(let i=1;i<=12;i++)await mover(i)
+   await dibujar(.85);await foto('silicona')
+   await p.mouse.up()
+   const parcial=(await info()).techo.trazo
+   assert.match(parcial,/^1+0+$/)
+   assert.equal(await p.evaluate(()=>lab.juego.leer().mundo.techo.trazo),parcial)
+   // Empezar por el otro extremo sin pintar el hueco entre los arrastres.
+   await mover(32);await p.mouse.down()
+   for(let i=31;i>=22;i--)await mover(i)
+   await p.mouse.up()
+   assert.match((await info()).techo.trazo,/^1+0+1+$/)
+   assert.equal((await info()).techo.sello,0)
+   await mover(12);await p.mouse.down()
+   for(let i=13;i<=22;i++)await mover(i)
+   await p.mouse.up();await dibujar(.1);await foto('sellada')
+   assert.equal((await info()).techo.trazo,undefined)
+   assert.equal(await p.evaluate(()=>lab.lluvia.fuga.visible),false)
    assert.equal((await info()).techo.sello,6)
    assert.equal(await p.evaluate(()=>lab.juego.leer().mundo.techo.sello),6)
    assert.equal(await p.evaluate(()=>lab.juego.leer().vivero.medio.agua.balde),10000)

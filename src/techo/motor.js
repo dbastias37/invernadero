@@ -7,6 +7,7 @@ export const pendiente=(house.cumbreraY-house.alero)/house.cumbreraZ
 export const vidrio=z=>house.cumbreraY-Math.abs(z-house.cumbreraZ)*pendiente
 export const nuevoTecho=()=>({punto:null,lloviendo:false,sello:0,charco:0,humedad:0,fase:0})
 export function sellar(t){
+ delete t.trazo
  t.sello=6;t.reparadaDuranteLluvia=t.lloviendo
  t.fase=0
 }

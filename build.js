@@ -10,9 +10,9 @@ const {outputFiles}=await build({plugins:[laminas],entryPoints:['src/game.js'],b
   minify:true,write:false,loader:{'.webp':'dataurl','.css':'text'},define:{__TEST__:String(test)}})
 const license=await leer('node_modules/three/LICENSE')
 const {documento}=await import('./src/estudio/build.js')
-const banco=gzipSync(await documento(true),{level:9}).toString('base64')
+const banco=gzipSync(await documento(true),{level:9,memLevel:9}).toString('base64')
 // Una sola página sin red. Comprimir también el código y los recursos del juego.
-const programa=gzipSync(outputFiles[0].contents,{level:6}).toString('base64')
+const programa=gzipSync(outputFiles[0].contents,{level:9}).toString('base64')
 const html=`<!doctype html><html lang="es-CL"><meta charset=utf-8><title>Invernadero</title>
 <meta name="invernadero-guardado" content="invernadero.campana.v1">
 <meta name="viewport" content="width=device-width,initial-scale=1">

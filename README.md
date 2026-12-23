@@ -126,7 +126,9 @@ La rueda reúne los útiles del local, el taller y los insumos recibidos. Al ele
 
 ## Tiempo y crecimiento
 
-La jornada alterna entre cielo despejado, nubes parciales, garúa costera, lluvia y tormenta. Bajo nubosidad parcial, el paso de una nube puede reducir un 35 % la luz solar directa. El fotómetro y los cultivos registran esa variación. Las lámparas conservan su potencia. Con lluvia o tormenta puede aparecer una gotera bajo el techo de vidrio. El charco desaparece al secarse y el siguiente episodio puede comenzar en otro punto. Las macetas siguen necesitando riego.
+La jornada alterna entre cielo despejado, nubes parciales, garúa costera, lluvia y tormenta. Bajo nubosidad parcial, el paso de una nube puede reducir un 35 % la luz solar directa. El fotómetro y los cultivos registran esa variación. Las lámparas conservan su potencia. Con lluvia o tormenta puede aparecer una gotera bajo el techo de vidrio. El charco desaparece al secarse. La puerta entre el salón y el invernadero queda a cubierto aunque esté abierta. Las macetas siguen necesitando riego.
+
+**Reparar una gotera**. Retira el balde, elige la escalera telescópica en Herramientas y apunta al piso bajo la gotera. Pulsa **E** para desplegarla y otra vez frente a los peldaños para subir. Con **G** toma la pistola de silicona. Arrastra con el clic izquierdo por la línea oscura hasta cubrirla entera. En pantalla táctil usa **T** y traza con el dedo. Puedes empezar por cualquier extremo, soltar y retomar el trabajo. La campaña guarda los tramos cubiertos. Al completar el sello se corta la gotera y queda protegido el vidrio durante las próximas seis lluvias. Baja con **E**.
 
 Las hojas, flores y tallos crecen entre dos mediciones del vivero. Las plantas conservan la misma variedad, edad, humedad y órganos cosechados al cambiar de lugar.
 
@@ -141,17 +143,18 @@ El ensayo usa su propia licencia. En **Archivo** puedes **Volver a la anterior**
 1. Lee el mensaje automático del notebook. **R** cambia la despedida. **Enter** lo guarda. Haz clic en la escena para controlar la mirada con el mouse.
 2. Acércate al notebook y pulsa **E**. En Casa&Jardín, **A** agrega el mesón negro, la bandeja y el saco de sustrato de uso ilimitado. Con **D** cambia el pedido inicial a doce discos de turba. También puedes armarlo por separado. **Enter** confirma el despacho. Partes con $12.000.000 CLP. Los tres artículos cuestan $181.480 en total.
 3. Contesta a Cata con **1** o **2**. Puedes seguir comprando mientras hablan. **V** permite escucharla si el navegador ofrece una voz local en español. El notebook conserva los mensajes y los recibos.
-4. Mira el mesón con **E**, camina hasta dejarlo en una posición cómoda y confirma con **E**. Con la llamada resuelta, encontrarás encima el paquete de Cata. Acércate con las manos libres. Arrastra para cortar la cinta, abrir las cuatro solapas, levantar el papel y sacar el regalo. Puedes volver a la caja si te interrumpen.
+4. Abre el pedido de **Q-Express** en la vereda. Entra al invernadero para desplegar el plano del mesón y apunta al piso. **R** lo gira en cuartos de vuelta. El rojo indica que necesitas otra ubicación. Deja libre el frente del lavadero, las puertas y los pasillos. Cuando el plano esté azul, pulsa **E** para instalarlo y seguir con las demás tareas.
+5. Con el equipo inicial reunido y la llamada resuelta, encontrarás el paquete de Cata sobre el mesón. Acércate con las manos libres. Arrastra para cortar la cinta, abrir las cuatro solapas, levantar el papel y sacar el regalo. Puedes volver a la caja si te interrumpen.
 
 ## Comprar y recibir pedidos
 
 La **pizarra de pedidos** cuelga del riel en la pared de vidrio del fondo del invernadero. En campaña, mírala con las manos libres y pulsa **E** para ampliar la lista. Usa las flechas o los botones para cambiar de página. **Esc** cierra la lectura. Con la vista normal, mantén el clic y arrastra la pizarra hacia los lados o en altura. El juego guarda la posición en cada sucursal. El riel acompaña al edificio cuando lo amplías.
 
-La pizarra muestra la visita en curso, los retiros, las reservas con abono y los insumos de Casa&Jardín. Cuando el pedido pasa al muelle, retira la caja en el salón. La libreta del mostrador sigue disponible para revisar la demanda y los precios.
+La pizarra muestra la visita en curso, los retiros, las reservas con abono y los insumos de Casa&Jardín. Cuando llegue el camión, retira la caja en la vereda. La libreta del mostrador sigue disponible para revisar la demanda y los precios.
 
 En la web de **Casa&Jardín** elige un artículo y arrastra el modelo para girarlo. **F** alterna entre la vista 3D y la foto. Prueba el zoom, compara dos artículos o mira cómo queda tu planta en una maceta. **C** abre la cesta. Revisa el importe y confirma con **Enter**.
 
-El primer equipo aparece instalado. Los demás pedidos llegan al **muelle de entregas** del salón, junto al taller. Los artículos con distintos plazos llegan en cajas separadas. Mira la caja con las manos libres. Haz cuatro arrastres, soltando entre uno y otro. Baja la cinta, abre la solapa izquierda hacia la izquierda y la derecha hacia la derecha, y levanta el contenido. Se cobra al comprar. Si interrumpes la apertura, los pasos terminados se conservan.
+Q-Express deja los pedidos en la vereda. Los artículos con distintos plazos llegan en cajas separadas. Mira la caja con las manos libres. Haz cuatro arrastres, soltando entre uno y otro. Baja la cinta, abre la solapa izquierda hacia la izquierda y la derecha hacia la derecha, y levanta el contenido. Se cobra al comprar. Si interrumpes la apertura, los pasos terminados se conservan.
 
 Para **devolver una caja intacta**, arrástrala hacia arriba antes de quitar la cinta. Suelta y arrastra a la izquierda para confirmar la devolución de todo el paquete o hacia abajo para cancelarla.
 
@@ -257,6 +260,7 @@ Si te quedas sin fondos para seguir cultivando, busca el buzón de Cata junto a 
 | WASD y mouse | Caminar y mirar. Si la captura del mouse está bloqueada, arrastra para mirar |
 | Shift izquierdo o derecho | Correr. Con muebles pesados se camina despacio |
 | E | Tomar, apoyar, confirmar o abrir la puerta que miras. Mantén E para mover muebles |
+| R en el plano del mesón | Girar 90° antes de la primera instalación |
 | R, arrastre y E | Orientar un objeto y fijar el ángulo. Vuelve a pulsar E para apoyarlo |
 | Q | Devolver lo que llevas o cancelar un traslado |
 | Clic izquierdo | Inspeccionar un cultivo con las manos libres, arrastrar una herramienta o mantener el flujo |
@@ -293,6 +297,8 @@ Las prácticas conservan los insumos. El inventario de campaña se modifica al t
 Para revisar cuadro por cuadro está disponible el [visor independiente](jugar/Invernadero_02D.html). Consulta [posturas, controles y pruebas](src/estudio/manos/README.md).
 
 ## Una instalación por sucursal
+
+Si tu partida antigua tenía el mesón cruzado con el lavadero o bloqueando su frente, al volver al invernadero podrás colocar el mesón de nuevo. El grifo conserva su ubicación y el mesón conserva su carga.
 
 En el invernadero, apunta a la pileta completa y mantén **E** durante 0,4 segundos. Prueba varias orientaciones. Deja libre un espacio frente a la grifería. **Esc** devuelve la pileta a su posición inicial y permite volver a intentarlo. El primer toque válido de **E** después del traslado conecta la toma permanentemente. La regadera portátil se puede seguir moviendo.
 

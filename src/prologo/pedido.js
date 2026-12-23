@@ -4,7 +4,7 @@ import {fichaMercado,nivelMercado} from '../ventas/fichas.js'
 
 import {insumos} from '../huerto/insumos.js'
 export const productos=[
- ['meson','Mesón plegable',169000,'Negro mate · 120 × 60 cm','Invernadero, frente al escritorio'],
+ ['meson','Mesón plegable',169000,'Negro mate · 120 × 60 cm','Plano para instalar en el invernadero'],
  ['bandeja','Bandeja de almácigos',2490,'12 celdas · 3 × 4','Sobre el mesón negro'],
  ['tierra','Sustrato de almácigo',9990,'Miga de Monte · Uso ilimitado','Repisa del fondo, abajo a la izquierda'],
  ['kit','Kit para cajón',125220,'Tablas, clavos y martillo','Plano del cajón · martillo en el escritorio'],

@@ -73,14 +73,23 @@ export function silicona(){
  for(const s of [-1,1])box(cuerpo,naranja,s*.034,.079,-.125,.008,.017,.23,.003)
  batch(cuerpo)
  let previo
- function apuntar(u=0){
-  const t=Math.min(1,u*5)
+ const punta=new T.Vector3()
+ function apuntar(b,ancho,alto,vertical){
+  const t=b?.aprieta?1:0
   if(previo!==t){mano.update(power(1.72,t));previo=t}
   gatillo.rotation.x=triggerAngle(t)
-  // Barrido de la boquilla a lo largo de la junta.
-  const barrido=Math.sin(Math.PI*u)*.047
-  g.position.set(.178-.064*t-barrido,-.195+.069*t+.009*Math.sin(4*Math.PI*u),-.368-.13*t)
-  g.rotation.set(.155-.05*t,.255+.07*t,-.08,'YXZ')
+  if(!b){
+   g.position.set(.178,-.195,-.368)
+   g.rotation.set(.155,.255,-.08,'YXZ')
+   return
+  }
+  // La punta del cono en coordenadas de la cámara de las manos.
+  // Despejar el centro del pincel para ver el borde de la silicona.
+  const z=.85,escala=2*z*Math.tan(34*pi/180)/alto
+  // Entrar de lado si el jugador subió por un extremo de la fisura.
+  g.rotation.set(vertical?.19:.94,vertical?1.04:.3,-.17,'YXZ')
+  punta.set(0,.09,-.344).applyQuaternion(g.quaternion)
+  g.position.set((b.x-ancho/2+b.radio*(vertical?.88:.24))*escala,(alto/2-b.y-b.radio*(vertical?.24:.88))*escala,-z).sub(punta)
  }
  apuntar()
  return {g,apuntar}

@@ -330,7 +330,7 @@ function start(){
    return
   }
   if(mundo.rueda.tecla(k,e.repeat)){bloquear();return}
-  if(mundo.techo.tecla(k,e)||mundo.activo&&mundo.tecla(k,e)){
+  if((!mundo.prologo.ubicando&&mundo.techo.tecla(k,e))||(mundo.activo&&mundo.tecla(k,e))){
    // Los mandos y el panel táctil disparan directamente sobre window.
    // Una E contextual consumida no debe levantar otro objeto al soltarla.
    if(k==='KeyE')ctrl.consumirE()
