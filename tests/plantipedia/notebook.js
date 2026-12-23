@@ -27,9 +27,12 @@ const {outputFiles}=await build({plugins:[laminas],bundle:true,write:false,minif
  const pc={hoja,cursor:e=>[e.clientX,e.clientY],actualizar(){}}
  const t=tienda(ctx,pc,{llamar(){},voz:{callar(){}},recibir(){},cerrar(){}})
  const b=t.escritorio.pagina.getContext('2d')
- const textos=[],texto=b.fillText.bind(b)
- b.fillText=(s,...args)=>{textos.push(s);texto(s,...args)}
- window.pc={t,textos,estado}
+ const textos=[],texto=b.fillText.bind(b),fuentes=new Set()
+ b.fillText=(s,...args)=>{
+  if(t.escritorio.app==='Plantipedia')fuentes.add(b.font)
+  textos.push(s);texto(s,...args)
+ }
+ window.pc={t,textos,estado,fuentes}
  hoja.onpointerdown=e=>{e.preventDefault();t.apuntar(e,true)}
  hoja.onpointermove=e=>t.apuntar(e)
  document.onkeydown=e=>{
@@ -61,6 +64,7 @@ try{
  const tecla=k=>p.keyboard.press(k)
  await tecla('Enter');await foto('escritorio')
  await p.mouse.click(282,177);assert.equal(await app(),'Plantipedia')
+ await p.waitForFunction(()=>Array.from(document.fonts).some(f=>f.family==='RobotoPlantipedia'&&f.status==='loaded'))
  await foto('ficha');await ver('Pasiflora azul')
  await click(1125,49);await foto('ejemplos');await ver('Pistas del mesón')
  await click(550,201);await ver('2 fichas')
@@ -91,6 +95,9 @@ try{
  await p.mouse.click(31,719);await p.mouse.click(99,598)
  assert.equal(await app(),'Plantipedia')
  assert.equal(await p.evaluate(()=>window.verificarFotos()),303)
+ const fuentes=await p.evaluate(()=>Array.from(pc.fuentes))
+ assert.ok(fuentes.length>3)
+ for(const fuente of fuentes)assert.match(fuente,/RobotoPlantipedia/)
  assert.deepEqual(errores,[])
  console.log('Plantipedia · escritorio, búsqueda, cuidados, cultivo, familia, fuentes, filtros, pedido y 303 fotos sin conexión.')
 }finally{await b.close()}

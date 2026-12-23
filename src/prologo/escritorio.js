@@ -1,3 +1,4 @@
+import {fuente as fuenteWiki} from '../plantipedia/tipo.js'
 // Todo se dibuja sobre el panel físico del notebook, incluso el inicio de
 // sesión. La textura y el cursor comparten el mismo sistema de coordenadas.
 const apps=[
@@ -67,7 +68,8 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
  const abiertas=new Set()
  const rect=(x,y,w,h,c,r=0)=>{b.fillStyle=c;b.beginPath();b.roundRect(x,y,w,h,r);b.fill()}
  function texto(t,x,y,n=20,c='white',centro=false,w=1200){
-  b.font='500 '+n+'px Arial, "Liberation Sans", sans-serif';b.fillStyle=c;b.textBaseline='middle';b.textAlign=centro?'center':'left';b.fillText(t,x,y,w)
+  b.font=app==='Plantipedia'||t==='Plantipedia'?fuenteWiki(n,500):'500 '+n+'px Arial, "Liberation Sans", sans-serif'
+  b.fillStyle=c;b.textBaseline='middle';b.textAlign=centro?'center':'left';b.fillText(t,x,y,w)
  }
  function icon(i,x,y,t){
   const [,,color,d]=apps[i]

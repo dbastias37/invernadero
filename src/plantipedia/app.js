@@ -1,3 +1,4 @@
+import {fuente,robotoLista} from './tipo.js'
 import {crearIndice,buscar,consulta,listasParaVender} from './indice.js'
 import {rasgos} from '../barrio/catalogo.js'
 import {nivelMercado} from '../ventas/fichas.js'
@@ -18,11 +19,12 @@ const limpiar=()=>({texto:'',filtros:[],taxon:null,pedido:null})
 const inicio=()=>({...limpiar(),clave:'O101',tab:0,scroll:0,max:0,desde:0,grande:false})
 const limitar=(v,min,max)=>Math.max(min,Math.min(v,max))
 export function plantipedia(panel){
- const {b,caja,texto,zona,sobre,refrescar,activa,ctx}=panel
+ const {b,caja,zona,sobre,refrescar,activa,ctx}=panel
  const estado=inicio(),historia=[]
  let listaVenta,indice,resultados=[],elegida,modo='',edicion=false,pendientes=[],nivel,cliente
  const p=pincel(panel,album(()=>{if(activa())refrescar()}))
- const {accion,simbolo,marca,foto,parrafo,lineas}=p
+ const {texto,accion,simbolo,marca,foto,parrafo,lineas}=p
+ robotoLista.then(lista=>{if(lista&&indice&&activa())refrescar()})
  const pintarFicha=lector(panel,p,estado,{ir,tab,filtrarTaxon,mover,ampliar:()=>ventana('foto')})
  // Este campo nativo permite IME, pegar y teclado táctil. Solo la textura
  // del notebook es visible. Nunca se insertan consultas en el HTML.
@@ -107,7 +109,7 @@ export function plantipedia(panel){
  function mover(dir,punto){
   if(modo)return
   if(punto&&punto[0]<351)return pagina(dir)
-  estado.scroll=limitar(estado.scroll+dir*145,0,estado.max)
+  estado.scroll=limitar(estado.scroll+dir*120,0,estado.max)
   refrescar()
  }
  function filtrarTaxon(taxon){
@@ -126,59 +128,59 @@ export function plantipedia(panel){
  }
  function cabecera(){
   const n=estado.filtros.length
-  caja(0,0,1260,94,tinta);marca(49,47)
-  texto('Plantipedia',88,48,44,papel,'bold serif',237)
+  caja(0,0,1260,94,'#0e4036');marca(48,46)
+  texto('Plantipedia',86,48,39,papel,660,239)
   zona('inicioWiki',0,0,339,94,todo)
-  caja(351,17,472,60,edicion?'#edbf70':papel,8)
-  caja(354,20,466,54,papel,6)
-  simbolo('buscar',383,46,28,hoja)
+  caja(351,17,472,60,edicion?'#efb85b':papel,5)
+  caja(354,20,466,54,papel,3)
+  simbolo('buscar',383,46,24,hoja)
   const s=estado.texto
-  b.font='23px Arial, "Liberation Sans", sans-serif'
+  b.font=fuente(21)
   const medir=s=>b.measureText(s).width
   const izq=medir(s.slice(0,edicion?campo.selectionStart:s.length))
   const der=medir(s.slice(0,edicion?campo.selectionEnd:s.length))
   const x=409-Math.max(0,der-343)
   b.save();b.beginPath();b.rect(407,20,358,54);b.clip()
   if(edicion)caja(x+izq,30,Math.max(2,der-izq),33,der===izq?hoja:'#c7dfc1')
-  texto(s||(!edicion?'Nombre, familia o característica':''),x,48,23,s?tinta:musgo,'',s?3000:355)
+  texto(s||(!edicion?'Nombre, familia o característica':''),x,48,21,s?tinta:musgo,400,s?Infinity:355)
   b.restore()
   zona('buscarWiki',351,17,472,60,editar)
   if(estado.texto)accion('borrar','',769,23,47,48,()=>{escribir('');editar()},{icono:'cerrar'})
-  accion('filtros','Filtros'+(n?' · '+n:''),838,17,161,60,filtrar,{icono:'filtros',fondo:n?'#f2c48e':'#dbe9d2'})
-  accion('pedido',estado.pedido?'Salir del pedido':cliente?'Ver pedido':'Por cliente',1014,17,226,60,pedido,{icono:'cliente',fondo:'#f9d399',t:22})
+  accion('filtros','Filtros'+(n?' · '+n:''),838,17,161,60,filtrar,{icono:'filtros',fondo:n?'#ffd99e':'#e4f1eb'})
+  accion('pedido',estado.pedido?'Salir del pedido':cliente?'Ver pedido':'Por cliente',1014,17,226,60,pedido,{icono:'cliente',fondo:'#ffcf87',t:21,peso:600})
  }
  function lateral(){
-  caja(0,94,350,656,'#f1f3e9');caja(349,94,2,656,borde)
+  caja(0,94,350,656,'#f5f8f7');caja(349,94,1,656,borde)
   const {taxon,pedido:q,filtros,desde}=estado
   const filtrada=taxon||q||filtros.length||estado.texto
   const titulo=taxon?taxon.valor:q?q.nombre:filtros.length?'Con filtros':'Índice A–Z'
-  texto(titulo,21,133,24,tinta,'bold',201)
-  texto(resultados.length+' '+(resultados.length===1?'ficha':'fichas'),filtrada?285:328,133,19,musgo,'',99,'right')
-  if(filtrada)accion('limpiar','',294,108,44,46,todo,{icono:'cerrar',fondo:'#e4e9dc'})
+  texto(titulo,21,133,22,tinta,620,filtrada?165:195)
+  texto(resultados.length+' '+(resultados.length===1?'ficha':'fichas'),filtrada?285:328,133,17,musgo,450,95,'right')
+  if(filtrada)accion('limpiar','',294,108,44,46,todo,{icono:'cerrar',fondo:'#e6eeea'})
   const lote=resultados.slice(desde,desde+filas)
   for(const [i,r] of lote.entries()){
    const f=r.f,y=168+i*86,id='fila'+i,activa=r===elegida
-   const centro=activa?'#d8e7cf':sobre()===id?'#e3ebdc':null
-   if(centro)caja(8,y,333,84,centro,6)
-   if(activa)caja(8,y+4,5,76,hoja,3)
-   foto(f.clave,22,y+11,62,62,6)
-   const partes=lineas(f.nombre,21,232,'bold')
+   const centro=activa?'#dceee5':sobre()===id?'#eaf2ee':null
+   if(centro)caja(0,y,349,84,centro)
+   if(activa)caja(0,y,5,84,hoja)
+   foto(f.clave,21,y+10,56,64,4)
+   const partes=lineas(f.nombre,20,239,550)
    if(partes.length>1){
-    texto(partes[0],97,y+18,20,tinta,'bold',233)
-    texto(partes.slice(1).join(' '),97,y+41,20,tinta,'bold',233)
-   }else texto(f.nombre,97,y+29,21,tinta,'bold',233)
+    texto(partes[0],92,y+18,18,tinta,550,239)
+    texto(partes.slice(1).join(' '),92,y+41,18,tinta,550,239)
+   }else texto(f.nombre,92,y+28,20,tinta,550,239)
    const listas=listaVenta.get(f.clave)
    const venta=listas?listas+(listas===1?' lista':' listas'):r.nivel>nivel?'Nivel '+r.nivel:'En tienda'
-   texto(q?venta+' · Ref. $'+r.venta.precio.toLocaleString('es-CL'):r.taxon.familia,97,y+(partes.length>1?65:56),19,musgo,'',231)
-   zona(id,8,y,333,84,()=>ir(r))
+   texto(q?venta+' · Ref. $'+r.venta.precio.toLocaleString('es-CL'):r.taxon.familia,92,y+(partes.length>1?66:57),17,musgo,400,239)
+   zona(id,0,y,349,84,()=>ir(r))
   }
   const total=Math.ceil(resultados.length/filas)
   caja(0,689,349,1,borde)
   if(total){
-   texto(1+Math.floor(desde/filas)+'  /  '+total,174,721,22,tinta,'bold',150,'center')
+   texto(1+Math.floor(desde/filas)+'  /  '+total,174,721,19,tinta,530,150,'center')
    for(const [i,d] of [-1,1].entries()){
     const vale=d<0?desde>0:desde+filas<resultados.length
-    accion('pagina'+d,'',18+i*251,698,62,44,vale?()=>pagina(d):null,{icono:i?'adelante':'atras',fondo:vale?'#dbe5d5':'',color:vale?hoja:'#8b9b8c'})
+    accion('pagina'+d,'',18+i*251,698,62,44,vale?()=>pagina(d):null,{icono:i?'adelante':'atras',fondo:vale?'#e4eee9':'',color:vale?hoja:'#8b9b8c'})
    }
   }
  }
@@ -188,24 +190,24 @@ export function plantipedia(panel){
    parrafo('Ninguna ficha de este pedido coincide con tu búsqueda. Puedes volver a ver todas las opciones que sirven para el cliente.',394,287,725,25)
    accion('soloPedido','Ver opciones del pedido',394,439,343,58,()=>{Object.assign(estado,limpiar(),{pedido:q});actualizar()},{fondo:hoja,color:papel})
   }else{
-   texto('No hay coincidencias',394,218,44,tinta,'bold serif')
+   texto('No hay coincidencias',394,218,37,tinta,670)
    parrafo('Prueba con un nombre más corto o quita un filtro. También puedes combinar rasgos como «interior» y «poco riego».',394,267,720,25)
    accion('reinicio','Ver todas las plantas',394,414,278,58,todo,{fondo:hoja,color:papel})
   }
  }
  function sugerencias(){
   caja(0,0,1260,750,papel)
-  texto('Pistas del mesón',41,52,42,tinta,'bold serif')
+  texto('Pistas del mesón',41,52,37,tinta,670)
   accion('cerrarEjemplos','',1170,20,60,55,()=>ventana(''),{icono:'cerrar',fondo:suave})
   texto('Elige una consulta para practicar. Cuando llegue un cliente, podrás usar «Ver pedido».',41,109,23,musgo)
   for(const [i,[frase,claves]] of ejemplos.entries()){
    const id='ejemplo'+i,y=154+i*95
    if(sobre()===id)caja(26,y,1208,94,suave,6)
    simbolo('cliente',67,y+46,30,hoja)
-   texto(frase,104,y+31,24,tinta,'bold serif',877)
+   texto(frase,104,y+31,23,tinta,540,877)
    texto(claves.map(k=>rasgos[k].nombre).join('   ·   '),104,y+63,20,musgo)
    const n=buscar(indice,{filtros:claves}).length
-   texto(n+(n===1?' opción':' opciones')+'    →',1198,y+47,22,hoja,'bold',200,'right')
+   texto(n+(n===1?' opción':' opciones')+'    →',1198,y+47,22,hoja,580,200,'right')
    caja(40,y+94,1174,1,borde)
    zona(id,26,y,1207,94,()=>{
     recordar();salir();Object.assign(estado,limpiar(),{filtros:claves});actualizar()
@@ -214,7 +216,7 @@ export function plantipedia(panel){
  }
  function filtros(){
   caja(0,0,1260,750,papel)
-  texto('Buscar por características',38,49,39,tinta,'bold serif')
+  texto('Buscar por características',38,49,36,tinta,670)
   accion('cerrarFiltros','',1171,19,59,54,()=>ventana(''),{icono:'cerrar',fondo:suave})
   const q=cliente
   const mensaje=q?q.nombre+' pide '+q.detalle+'.': 'Cuando te pidan una planta, combina las pistas del cliente. Si está esperando, usa «Ver pedido».'
@@ -224,17 +226,17 @@ export function plantipedia(panel){
   for(const [i,[k,r]] of opciones.entries()){
    const x=34+300*Math.floor(i/8),y=156+i%8*59
    const elegido=pendientes.includes(k),id='filtro'+k
-   if(sobre()===id||elegido)caja(x,y,291,55,elegido?suave:'#eef2e9',6)
-   caja(x+9,y+13,28,28,elegido?hoja:'#8eaa98',5)
+   if(sobre()===id||elegido)caja(x,y,291,55,elegido?suave:'#f0f5f3',4)
+   caja(x+9,y+13,25,28,elegido?hoja:'#83a394',3)
    if(elegido)simbolo('marca',x+23,y+27,22,papel)
-   else caja(x+11,y+15,24,24,papel,4)
-   texto(r.nombre,x+48,y+28,22,tinta,elegido?'bold':'',237)
+   else caja(x+11,y+15,21,24,papel,1)
+   texto(r.nombre,x+48,y+28,20,tinta,elegido?580:'',237)
    zona(id,x,y,291,55,()=>{
     pendientes=elegido?pendientes.filter(t=>t!==k):[...pendientes,k];refrescar()
    })
   }
   const n=buscar(indice,{...estado,filtros:pendientes}).length
-  caja(0,652,1260,98,'#ebf0e6')
+  caja(0,652,1260,98,'#f1f6f4')
   accion('limpiarTodo','Quitar todos los filtros',36,671,273,59,()=>{pendientes=[];todo()},{color:hoja})
   if(!n)texto('Prueba con menos condiciones.',357,703,23,teja)
   accion('aplicar','Ver '+n+(n===1?' ficha':' fichas'),890,669,327,63,n?aplicar:null,{fondo:n?hoja:'#718475',color:papel,t:24})
@@ -244,7 +246,7 @@ export function plantipedia(panel){
   caja(0,0,1260,750,'#142f29')
   foto(k,15,12,1230,614,0,true)
   accion('cerrarFoto','Cerrar',1082,22,149,51,()=>ventana(''),{icono:'cerrar',fondo:papel})
-  texto(elegida.f.nombre,41,663,32,papel,'bold serif',826)
+  texto(elegida.f.nombre,41,663,32,papel,670,826)
   texto(c.autor+'   ·   '+c.sitio+'   ·   '+c.licencia,42,710,21,'#cfe5d4','',905)
   accion('fuentesFoto','Ver fuentes',984,655,235,58,()=>{modo='';tab(4)},{fondo:suave,icono:'enlace'})
  }
@@ -258,10 +260,10 @@ export function plantipedia(panel){
   if(estado.pedido){
    const q=estado.pedido
    caja(351,94,909,116,papel)
-   texto(q.nombre+'   ·   '+q.detalle,383,119,22,teja,'bold',830)
-   texto(elegida?.f.nombre||'Sin coincidencias',383,163,36,tinta,'bold serif',815)
+   texto(q.nombre+'   ·   '+q.detalle,383,119,20,teja,580,830)
+   texto(elegida?.f.nombre||'Sin coincidencias',383,162,33,tinta,670,815)
    const datos=[q.cantidad+(q.cantidad===1?' unidad':' unidades'),q.tope?'Tope total $'+q.tope.toLocaleString('es-CL'):'',q.salud?'Salud mínima '+q.salud+' %':'',elegida?.f.clave]
-   texto(datos.filter(Boolean).join('   ·   '),383,201,20,musgo,'',817)
+   texto(datos.filter(Boolean).join('   ·   '),383,201,18,musgo,'',817)
   }
   if(historia.length)accion('volver','Volver',571,698,130,44,volver,{icono:'atras',color:hoja,t:19})
  }
