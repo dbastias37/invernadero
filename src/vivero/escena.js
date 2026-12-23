@@ -12,7 +12,8 @@ import {artePlano,papelRaiz} from '../estudio/papelRaiz.js'
 import {lamina,sobre} from '../estudio/imprenta.js'
 import {porClave} from './catalogo.js'
 import {sector} from '../huerto/medio.js'
-import {terreno,teñir,indicador} from '../huerto/terreno.js'
+import {terreno,teñir} from '../huerto/terreno.js'
+import {marcador} from '../huerto/cartel.js'
 import {problema} from '../cuidados/motor.js'
 import {celda} from './motor.js'
 import {visor} from '../estudio/visor.js'
@@ -133,7 +134,7 @@ export function huerto(lugares){
    tierra=terreno(g,k,r,p.semillaVisual)
    tierra.position.y=r*.024
    teñir(tierra,p.agua)
-   if(celda(k)||sector(k))indicador(g,k,e.nombre,r)
+   if(celda(k)||sector(k))marcador(g,e.nombre,r,celda(k))
   }
   // Las uniones permanecen en coordenadas del recipiente al girar y transportar.
   g.position.set(x.x,y,x.z)

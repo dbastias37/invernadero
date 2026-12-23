@@ -1,50 +1,7 @@
-import {T,group,box,cyl,batch,sign,wood,green,pine,copper,ivory,iron,pi,standard} from '../art.js'
-
+import {T,group,box,cyl,batch,wood,green,pine,ivory,iron,pi,standard} from '../art.js'
 import {inicioSala,enSala} from './recinto.js'
+import {puerta} from './puerta.js'
 
-// Letras del rótulo en trazos, independientes de las fuentes del equipo.
-function rotulo(texto){
- const letras={
-  S:'M8 2 Q7 0 4 0 Q0 0 0 3 C0 7 8 5 8 9 Q8 12 4 12 Q1 12 0 10',
-  O:'M0 4 Q0 0 4 0 Q8 0 8 4 V8 Q8 12 4 12 Q0 12 0 8Z',
-  L:'M0 0 V12 H8',P:'M0 12 V0 H5 Q8 0 8 3 Q8 6 5 6 H0',
-  E:'M8 0 H0 V12 H8 M0 6 H6',R:'M0 12 V0 H5 Q8 0 8 3 Q8 6 5 6 H0 M4 6 L8 12',
-  N:'M0 12 V0 L8 12 V0',A:'M0 12 L4 0 L8 12 M2 8 H6',
-  T:'M0 0 H8 M4 0 V12',I:'M4 0 V12',D:'M0 0 H3 Q8 0 8 5 V7 Q8 12 3 12 H0Z'
- }
- return (b,w,h)=>{
-  const escala=Math.min(h/17,w/(12*texto.length))
-  b.translate((w-(12*texto.length-4)*escala)/2,(h-12*escala)/2)
-  b.scale(escala,escala);b.lineWidth=1.85;b.lineJoin=b.lineCap='round';b.strokeStyle='#203f37'
-  for(const c of texto){if(letras[c])b.stroke(new Path2D(letras[c]));b.translate(12,0)}
- }
-}
-function puerta(padre,z,dentro){
- const g=group(padre,7.3,0,z)
- g.rotation.y=dentro?0:pi
- const roble=wood(0xb77e4b)
- box(g,green,0,1.12,0,1.16,2.24,.065)
- for(const s of [-1,1]){
-  box(g,roble,.596*s,1.154,0,.083,2.31,.141,.008)
-  box(g,0x528475,.49*s,1.1,.037,.021,2.11,.012)
- }
- box(g,roble,0,2.272,0,1.26,.083,.14,.009)
- for(const y of [.14,.85,2.1])box(g,pine,0,y,.04,.98,.05,.02)
- for(let j=0;j<6;j++)box(g,iron,0,.34+j*.05,.045,.64,.025,.023,.005)
- box(g,copper,.415,1.035,.055,.07,.223,.023,.01)
- cyl(g,copper,.415,1.08,.094,.03,.078).rotation.x=pi/2
- box(g,0xe5b977,.353,1.08,.139,.175,.031,.037,.012)
- box(g,ivory,0,1.73,.05,.83,.192,.026,.012)
- sign(g,0,1.73,.065,.773,.145,0,rotulo(dentro?'TIENDA':'SOLO PERSONAL'))
- if(!dentro)sign(g,0,1.396,.049,.321,.321,0,(b,w)=>{
-  b.scale(w/100,w/100)
-  b.fillStyle='#ffefcf';b.beginPath();b.arc(50,50,49,0,2*pi);b.fill()
-  b.fillStyle='#b7412e';b.beginPath();b.arc(50,50,45,0,2*pi);b.fill()
-  b.fillStyle='#fff7de'
-  b.fill(new Path2D('M35 79 Q29 72 18 49 Q16 41 23 43 L33 54 V27 A4 4 0 0 1 41 27 V46 H44 V19 A4 4 0 0 1 52 19 V46 H55 V23 A4 4 0 0 1 63 23 V48 H66 V32 A4 4 0 0 1 74 32 V58 Q74 71 66 79 Z'))
- })
- return batch(g)
-}
 export function servicio(mundo,taller,ctx){
  const entrada=puerta(mundo,9.46,false),sala=group(mundo,0,0,inicioSala-10)
  const salida=puerta(sala,10.08,true)

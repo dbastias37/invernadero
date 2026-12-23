@@ -1,3 +1,4 @@
+import {fuenteRotulo} from '../rotulos.js'
 import {modelo as objetoDetallado} from '../estudio/objetos/modelos.js'
 // Objetos del salón. Se comparten entre los soportes y la capa de manos.
 import {T,pi,group,box,cyl,ring,tube,ball,beam,contact,batch,wood,green,pine,ivory,copper,iron,clay,sign,writing,standard} from '../art.js'
@@ -18,7 +19,11 @@ export const colores=[
 export const acabados=['Mate','Satinado','Rayas','Ramas','Azahar','Espiga','Escamas','Vichy','Celosía','Margaritas','Abanicos','Terrazo']
 export const etiquetas={escoba:'Escoba',llave:'Llave',plumilla:'Plumilla',rodillo:'Rodillo',cuadro:'Cuadro',adorno:'Adorno',raices:'Raíces',drenaje:'Drenaje'}
 const útiles=['escoba','llave','plumilla','rodillo']
-const etiqueta=(g,x,y,z,w,texto)=>sign(g,x,y,z,w,.075,0,writing(texto,'#fff1c5','bold Arial'))
+function etiqueta(g,x,y,z,w,texto){
+ box(g,0x173f36,x,y,z-.01,w,.08,.017,.005)
+ for(const s of [-1,1])cyl(g,oro,x+s*(w/2-.02),y,z,.004,.004,.004,8).rotation.x=pi/2
+ sign(g,x,y,z+.001,w-.069,.069,0,writing(texto,'#fff1c5'))
+}
 function pincel(g,tipo,color){
  const pieza=objetoDetallado(tipo,{color})
  g.add(pieza.raiz)
@@ -71,7 +76,7 @@ export function contenedor(padre){
   }
  }
  box(g,green,0,.523,.247,.473,.143,.027,.012)
- sign(g,0,.523,.263,.425,.098,0,writing('RESIDUOS','#fbe6ae','bold Arial'))
+ sign(g,0,.523,.263,.425,.098,0,writing('RESIDUOS','#fbe6ae'))
  for(let i=0;i<5;i++)box(g,green,(i-2)*.093,.278,.244,.026,.262,.022,.009)
  box(g,iron,0,.072,.267,.212,.032,.094,.009)
  for(let i=-3;i<=3;i++)box(g,0x606662,i*.026,.09,.275,.009,.005,.058)
@@ -97,9 +102,9 @@ function ilustracion(b,w,h){
  b.scale(r,r)
  b.fillStyle='#fff0cb';b.fillRect(0,0,720,h/r)
  b.strokeStyle='#bc8b55';b.lineWidth=3;b.strokeRect(25,25,670,h/r-50)
- b.fillStyle='#265345';b.font='bold 26px Georgia';b.textAlign='center'
+ b.fillStyle='#265345';b.font=fuenteRotulo(26);b.textAlign='center'
  b.fillText('FLORA  DE  CHILE',360,101)
- b.font='italic 48px Georgia';b.fillText('Lapageria rosea',360,h/r-86)
+ b.font=fuenteRotulo(48,'italic');b.fillText('Lapageria rosea',360,h/r-86)
  b.fillStyle='#e6be70';b.beginPath();b.arc(442,324,123,0,2*pi);b.fill()
  b.lineWidth=12;b.beginPath();b.moveTo(116,710);b.bezierCurveTo(161,367,589,224,514,387);b.strokeStyle='#355a3b';b.stroke()
  for(const [x,y,a,s] of [[188,525,-1,.86],[321,392,.38,1],[324,400,-.37,1],[156,593,1.3,.98],[411,340,1,.66],[180,536,2,.82]]){
@@ -130,9 +135,9 @@ function lamina(tipo){
    b.beginPath();b.moveTo(54,132);b.quadraticCurveTo(83,12,113,100)
    b.quadraticCurveTo(141,12,173,132);b.fill()
    b.fillStyle=papel;b.beginPath();b.ellipse(117,109,8,19,.73,0,Math.PI*2);b.fill()
-   b.fillStyle=tinta;b.font='bold 50px Georgia';b.fillText('Miga de Monte',363,123,362);b.restore()
+   b.fillStyle=tinta;b.font=fuenteRotulo(50);b.fillText('Miga de Monte',363,123,362);b.restore()
   }
-  b.fillStyle=cafe;b.font='bold 34px Georgia';b.fillText(raices?'RAÍCES EN CAPAS':'AGUA EN CAMINO',300,210)
+  b.fillStyle=cafe;b.font=fuenteRotulo(34);b.fillText(raices?'RAÍCES EN CAPAS':'AGUA EN CAMINO',300,210)
   const rotulos=raices?['Raíz fina','Raíz principal','Reserva']:['Entrada','Filtrado','Salida']
   for(let i=0;i<3;i++){
    const x=52+170*i
@@ -163,11 +168,11 @@ function lamina(tipo){
      }
     }
    }
-   b.fillStyle=cafe;b.font='italic 24px Georgia';b.fillText(rotulos[i],x+78,620,155)
+   b.fillStyle=cafe;b.font=fuenteRotulo(24,'italic');b.fillText(rotulos[i],x+78,620,155)
   }
-  b.fillStyle=verde;b.font='italic 29px Georgia'
+  b.fillStyle=verde;b.font=fuenteRotulo(29,'italic')
   b.fillText(raices?'Cada brote empieza bajo tierra.':'Deja que escurra el exceso.',300,698)
-  b.font='bold 16px Arial';b.fillText('CUADERNOS DE SUELO    ·    '+(raices?'01':'02'),300,742)
+  b.font=fuenteRotulo(16);b.fillText('CUADERNOS DE SUELO    ·    '+(raices?'01':'02'),300,742)
  }
 }
 export function decoracion(tipo){
@@ -217,14 +222,14 @@ export function equipo(padre){
  for(let i=0;i<9;i++)box(bastidor,pine,(i-4)*.203,.83,.044,.194,1.26,.03,.005)
  for(let s of [-1,1])box(bastidor,madera,.913*s,.819,.059,.051,1.64,.119,.005)
  for(let j of [.15,1.529])box(bastidor,madera,0,j,.056,1.85,.041,.132,.006)
- sign(bastidor,0,1.588,.071,1.58,.108,0,writing('TALLER   DE   LA   FLORERÍA','#fff2be','bold Georgia'))
+ sign(bastidor,0,1.588,.071,1.58,.108,0,writing('Taller de la florería','#fff2be'))
  for(const [i,tipo] of útiles.entries()){
   const x=-.678+i*.445
   const y=[1.259,.961,1.019,1.007][i]
   const t=new T.Group()
   pincel(t,tipo,colores[0][1])
   colocar(tipo,t,x,y,.156,.43,i===0?1.36:.72)
-  etiqueta(bastidor,x,1.447,.089,.393,etiquetas[tipo])
+  etiqueta(bastidor,x,1.447,.076,.393,etiquetas[tipo])
   box(bastidor,copper,x,1.07,.11,.055,.059,.147,.008)
  }
  box(bastidor,madera,.164,.277,.178,1.41,.043,.332,.007)
@@ -249,7 +254,7 @@ export function equipo(padre){
   const pieza=decoracion(tipo)
   pieza.scale.setScalar(.54)
   colocar(tipo,pieza,x,1.912,.083,.418,.471)
-  etiqueta(bastidor,x,1.696,.202,.397,etiquetas[tipo])
+  etiqueta(bastidor,x,1.694,.21,.397,etiquetas[tipo])
  }
  batch(bastidor)
  g.updateWorldMatrix(true,true)

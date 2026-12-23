@@ -1,3 +1,4 @@
+import {fuenteRotulo} from '../rotulos.js'
 import {T,group,box,green,ivory} from '../art.js'
 import {balance,clp,requisitos} from '../barrio/jornada.js'
 import {vecino} from '../barrio/retratos.js'
@@ -27,7 +28,7 @@ export function pizarra(ctx){
  const cabeceras=['Lo que buscan hoy','Retiros pendientes','Más vendidas']
  function tinta(texto,x,y,tam,ancho,color='#214739',derecha=false){
   c.fillStyle=color;c.textAlign=derecha?'right':'left'
-  c.font='bold '+tam+'px Georgia,serif'
+  c.font=fuenteRotulo(tam)
   c.fillText(texto,x,y,ancho)
  }
  function pintar(e){

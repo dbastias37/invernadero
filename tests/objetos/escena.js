@@ -32,7 +32,10 @@ try{
   const {mundo,objects,juego,barrio}=lab
   const {ctx}=mundo
   const validar=(ok,m)=>{if(!ok)throw Error(m)}
+  const [espacio]=juego.listar()
+  validar(espacio.partida&&juego.abrir(espacio.n,espacio.partida.id).ok,'Falta la partida de prueba')
   const estado=juego.leer()
+  lab.vivero.seleccionar(estado)
   mundo.iniciar(estado.mundo.perfil)
   const registro=objects.get('caja').registro
   const spray=objects.get('spray')
@@ -62,15 +65,17 @@ try{
   Object.defineProperty(barrio,'listo',{value:true})
   ctx.hit=()=>({o:objects.get('caja')})
   const {ventas}=ctx
-  const impreso=[]
+  const impreso=[],fuentes=[]
   // Comprobar el importe en el lienzo que se utiliza en la propia malla.
   const texto=CanvasRenderingContext2D.prototype.fillText
   CanvasRenderingContext2D.prototype.fillText=function(t,...args){
+   if(t==='$2.190'||t===estado.nombre)fuentes.push(this.font)
    impreso.push(t);return texto.call(this,t,...args)
   }
   ventas.paso(.016)
   CanvasRenderingContext2D.prototype.fillText=texto
   validar(impreso.includes('$2.190')&&impreso.includes(estado.nombre),'Importe o tienda incorrectos')
+  validar(fuentes.every(f=>f.includes('Georgia')),'La pantalla o la boleta cambió de familia tipográfica')
   const cajon=registro.partes[0],act=ventas.foco()
   validar(act?.gesto,act?.texto||'Falta interacción de cobro')
   act.gesto({dy:-21});ventas.paso(.016)

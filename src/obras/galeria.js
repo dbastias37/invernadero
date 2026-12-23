@@ -1,3 +1,4 @@
+import {fuenteRotulo} from '../rotulos.js'
 import {T,group,box,sign,wood,pi,batch} from '../art.js'
 import {footprint,huellaMueble,rect,validGround,connected,touches,overlap} from '../physics.js'
 
@@ -54,8 +55,8 @@ function impresion(id){
   }else{
    const agua=id==='riego'
    b.textAlign='center'
-   letra('CUADERNO  DE  CULTIVO     /     0'+(agua?2:1),300,69,'bold 19px Arial',rojo)
-   letra(agua?'Antes de regar':'De semilla a brote',300,139,'bold 51px Georgia',tinta)
+   letra('CUADERNO  DE  CULTIVO     /     0'+(agua?2:1),300,69,fuenteRotulo(19),rojo)
+   letra(agua?'Antes de regar':'De semilla a brote',300,139,fuenteRotulo(51),tinta)
    linea(45,172,555,172,tinta,2)
    const filas=agua?[['Toca la tierra','Revisa la humedad.'],['Riega despacio','Apunta al sustrato.'],['Deja escurrir','Vacía el plato.']]:
     [['Prepara','Humedece la mezcla.'],['Siembra','Mira la profundidad del sobre.'],['Observa','Mantén la humedad sin encharcar.']]
@@ -71,8 +72,8 @@ function impresion(id){
     else if(agua&&i===2)linea(73,y+49,167,y+49,tinta,6)
     else for(let j=-1;j<=1;j++)elipse(120+23*j,y-26+j*6,5,12,.3,'#327b90')
     b.textAlign='left'
-    letra(t,218,y-9,'bold 36px Georgia',tinta,335)
-    letra(sub,218,y+33,'25px Arial',tinta,340)
+    letra(t,218,y-9,fuenteRotulo(36),tinta,335)
+    letra(sub,218,y+33,fuenteRotulo(25,'normal'),tinta,340)
     linea(45,y+82,555,y+82,'#be9e67',1.5)
    }
   }

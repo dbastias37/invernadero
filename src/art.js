@@ -1,3 +1,4 @@
+import {lineaRotulo} from './rotulos.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -135,7 +136,7 @@ export function sign(g,x,y,z,w,h,rot,draw){
  const m=standard(0xffffff,{map,alphaTest:.35,side:T.DoubleSide})
  let o=geom(g,new T.PlaneGeometry(w,h),m,x,y,z);o.rotation.y=rot;o.castShadow=false;return o
 }
-export function writing(text,ink='#f9e6b8',font='bold Georgia'){
- return (b,w,h)=>{b.fillStyle=ink;b.textAlign='center';b.textBaseline='middle';b.font=font.replace(' ',' '+Math.floor(h*.68)+'px ');b.fillText(text,w/2,h*.53,w*.95)}
+export function writing(text,ink='#f9e6b8'){
+ return (b,w,h)=>lineaRotulo(b,text,w/2,h/2,w*.95,h*.72,ink)
 }
 export const green=0x214c42,pine=0x346556,ivory=0xffefd1,iron=0x343d39,copper=0xbd7741,clay=0xc96d46

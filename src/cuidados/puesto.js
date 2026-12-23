@@ -42,7 +42,7 @@ function pieza(g,k,c){
   }
   box(g,bronce,0,0,.109,.083,.043,.009,.004)
   box(g,green,0,0,.114,.076,.036,.004,.002)
-  sign(g,0,0,.117,.069,.023,0,writing('AISLAR','#ffe6a8','bold Arial'))
+  sign(g,0,0,.117,.069,.023,0,writing('AISLAR','#ffe6a8'))
   for(const x of [-.033,.033])for(const y of [-.014,.014])ball(g,ivory,x,y,.117,.0016)
   for(const x of [-.108,.108]){
    cyl(g,bronce,x,0,0,.007,.075)
@@ -176,7 +176,7 @@ export function montar(scene){
   tube(fijo,metal,[[x-.072,.422,.301],[x-.065,.422,.334],[x,.416,.34],[x+.065,.422,.334],[x+.072,.422,.301]],.008,14)
   box(fijo,metal,x,.349,.31,.213,.056,.009,.004)
   box(fijo,ivory,x,.349,.315,.2,.043,.004)
-  sign(fijo,x,.349,.318,.18,.033,0,writing(s<0?'NUTRICIÓN':'SANIDAD','#245447','bold Arial'))
+  sign(fijo,x,.349,.318,.18,.033,0,writing(s<0?'NUTRICIÓN':'SANIDAD','#245447'))
  }
  box(fijo,madera,0,.688,0,1.2,.058,.796,.014)
  box(fijo,green,0,.641,.354,1.163,.075,.046,.009)
@@ -195,7 +195,7 @@ export function montar(scene){
  box(fijo,nogal,0,1.662,-.357,1.148,.035,.094,.008)
  box(fijo,oscuro,0,1.576,-.36,1.026,.133,.046,.016)
  for(const y of [1.522,1.63])box(fijo,metal,0,y,-.336,1,.004,.004)
- sign(fijo,0,1.576,-.334,.726,.099,0,writing('Cuidado de plantas','#ffe8b5','bold Georgia'))
+ sign(fijo,0,1.576,-.334,.726,.099,0,writing('Cuidado de plantas','#ffe8b5'))
  for(const s of [-1,1]){
   const x=s*.428
   box(fijo,ivory,x,1.576,-.333,.068,.02,.005,.002)
@@ -234,14 +234,14 @@ export function montar(scene){
    }
   }
   box(fijo,c,x-.097,y-.017,z+.126,.009,.046,.007)
-  sign(fijo,x+.003,y-.024,z+.126,.17,.05,0,writing(nombre,'#fff4d9','bold Arial'))
+  sign(fijo,x+.003,y-.024,z+.126,.17,.05,0,writing(nombre,'#fff4d9'))
   zonas.push({k,x,y:y+.075,z:z+.054,w:.107,h:.128})
  }
  for(const [x,k,label] of [[-.343,'rescate','Rescate'],[0,'aislado','Observación'],[.336,'pileta','Enjuague']]){
   zonas.push({k,x,y:.82,z:.272,w:.164,h:.133})
   box(fijo,green,x,.707,.399,.314,.068,.019,.006)
   for(const s of [-1,1])remache(x+s*.145,.707,.41,.004)
-  sign(fijo,x,.707,.41,.259,.053,0,writing(label,'#fff4d9','bold Arial'))
+  sign(fijo,x,.707,.41,.259,.053,0,writing(label,'#fff4d9'))
  }
  // Bandeja de observación separada y pileta para lavar sólo el rociador.
  for(const x of [-.343,0]){
@@ -307,7 +307,7 @@ export function maquina(scene){
  for(const y of [.337,.545])ring(g,iron,-.142,y,.184,.039,.007)
  box(g,pine,.05,.764,.178,.353,.208,.124,.023)
  box(g,ivory,.05,.764,.247,.309,.165,.022,.015)
- sign(g,.05,.807,.261,.265,.055,0,writing('GOTEO','#224c4b','bold Arial'))
+ sign(g,.05,.807,.261,.265,.055,0,writing('GOTEO','#224c4b'))
  cyl(g,copper,.035,.485,.224,.046,.084).rotation.x=Math.PI/2
  const llave=group(raiz,.035,.485,.276)
  ring(llave,0xe66140,0,0,0,.116,.016).rotation.x=0
@@ -323,7 +323,7 @@ export function maquina(scene){
   anterior=abierto
   const tex=rotulo.material.map,b=tex.image
   b.getContext('2d').clearRect(0,0,b.width,b.height)
-  writing(abierto?'En marcha':'Cerrado','#1e4144','bold Arial')(b.getContext('2d'),b.width,b.height)
+  writing(abierto?'En marcha':'Cerrado','#1e4144')(b.getContext('2d'),b.width,b.height)
   tex.needsUpdate=true
   luz.visible=abierto
  }}

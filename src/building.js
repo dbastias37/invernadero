@@ -11,7 +11,7 @@ function botanical(g,z0,z1){
   box(g,gold,-.009,1.313,z,.007,1.396,.009)
  }
  for(let y of [.615,2.011])box(g,gold,-.009,y,(z0+z1)/2,.007,.009,z1-z0-.29)
- if(z0<2)sign(g,-.012,1.573,(z0+z1)/2,1.43,.116,-pi/2,writing('F L O R E R Í A','#fff0c3','bold Georgia'))
+ if(z0<2)sign(g,-.012,1.573,(z0+z1)/2,1.43,.116,-pi/2,writing('F L O R E R Í A','#fff0c3'))
 }
 function entry(g,x,z0,z1,front){
  let mid=(z0+z1)/2,w=z1-z0,c=front?green:pine
@@ -72,7 +72,7 @@ function salon(g){
  box(g,pintura(0x245648,false),-.097,2.847,4.8,.20,.777,9.67)
  for(let y of [2.51,3.18])box(g,0xe0ba75,-.20,y,4.8,.018,.017,9.53)
  for(let y of [2.46,3.25,3.34])box(g,pine,-.119,y,4.8,.38,.088,9.75,.012)
- sign(g,-.221,1.339,3.68,.216,.137,-pi/2,writing('147','#efd299','bold Georgia'))
+ sign(g,-.221,1.339,3.68,.216,.137,-pi/2,writing('147','#efd299'))
 }
 export function makeBuilding(scene){
  let g=group(scene),lamps=standard(0xffeed4,{emissive:0xffda93})

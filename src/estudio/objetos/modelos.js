@@ -1,3 +1,4 @@
+import {fuenteRotulo} from '../../rotulos.js'
 // Invernadero · piezas métricas, en el eje y origen de su objeto jugable.
 // El modelado se expresa en milímetros. Las mallas terminadas quedan en metros.
 import * as T from 'three'
@@ -55,7 +56,7 @@ function rotulo(g,x,y,z,w,h,fondo,letra,s,fuente='bold',tam=.72){
  const tex=mapa(768,Math.max(64,Math.round(768*h/w)),(b,W,A)=>{
   b.fillStyle=fondo;b.fillRect(0,0,W,A)
   b.textAlign='center';b.textBaseline='middle';b.fillStyle=letra
-  b.font=fuente+' '+Math.floor(A*tam)+'px '+(fuente==='italic'?'Georgia,serif':'Arial,sans-serif')
+  b.font=fuenteRotulo(A*tam,fuente)
   b.fillText(s,W/2,A*.535,W*.94)
  })
  return malla(g,new T.MeshStandardMaterial({map:tex,roughness:.48}),new T.PlaneGeometry(w,h),x,y,z)
@@ -180,7 +181,7 @@ function registro(g){
  const filas=[['C','7','8','9','÷','%'],['−','4','5','6','×','M'],['+','1','2','3','−','↵'],['AC','0','00',',','+','=']]
  const atlas=mapa(768,384,b=>{
   b.scale(.5,.5)
-  b.textAlign='center';b.textBaseline='middle';b.font='bold 138px Arial'
+  b.textAlign='center';b.textBaseline='middle';b.font=fuenteRotulo(138)
   filas.forEach((fila,j)=>fila.forEach((v,i)=>{
    b.fillStyle=i===0?'#d36541':i===5?'#447768':'#fff0cc';b.fillRect(i*256,j*192,256,192)
    b.fillStyle=(i===0||i===5)?'#fff5dd':'#09241d';b.fillText(v,i*256+128,j*192+103)
@@ -212,16 +213,16 @@ function registro(g){
   const pantalla=visor.material.map,{width:w,height:h}=pantalla.image
   const v=pantalla.image.getContext('2d')
   v.fillStyle='#122d29';v.fillRect(0,0,w,h);v.fillStyle='#b9ffc4'
-  v.textAlign='center';v.textBaseline='middle';v.font='bold '+Math.floor(h*.87)+'px Arial'
+  v.textAlign='center';v.textBaseline='middle';v.font=fuenteRotulo(h*.81)
   v.fillText(precio,w/2,h*.535,w*.94)
   pantalla.needsUpdate=true
   const b=tex.image.getContext('2d')
   b.fillStyle='#f8ebd0';b.fillRect(0,0,512,440);b.fillStyle='#183b32';b.textAlign='center'
-  b.font='bold 48px Georgia';b.fillText(nombre,256,75,444)
-  b.font='23px monospace';b.fillText('F L O R E R Í A',256,117)
-  b.fillRect(44,141,424,3);b.font='bold 29px monospace';b.fillText('TOTAL',256,194)
-  b.font='bold 54px monospace';b.fillText(precio,256,255,420)
-  b.fillRect(44,275,424,3);b.font='26px monospace';b.fillText('¡Gracias por tu visita!',256,326,426)
+  b.font=fuenteRotulo(48);b.fillText(nombre,256,75,444)
+  b.font=fuenteRotulo(23,'normal');b.fillText('F L O R E R Í A',256,117)
+  b.fillRect(44,141,424,3);b.font=fuenteRotulo(29);b.fillText('TOTAL',256,194)
+  b.font=fuenteRotulo(54);b.fillText(precio,256,255,420)
+  b.fillRect(44,275,424,3);b.font=fuenteRotulo(26,'normal');b.fillText('¡Gracias por tu visita!',256,326,426)
   for(let i=0;i<80;i++)b.fillRect(96+4*i,353,1+(i*i%3),44)
   tex.needsUpdate=true
  }
@@ -383,9 +384,9 @@ function aspersor(g){
  const etiqueta=mapa(1024,380,(b,w,h)=>{
   b.fillStyle='#24594d';b.fillRect(0,0,w,h)
   b.fillStyle='#f0bd71';b.fillRect(0,15,w,6);b.fillRect(0,h-21,w,6)
-  b.textAlign='center';b.font='bold 40px Arial';b.fillText('INVERNADERO',512,91)
-  b.fillStyle='#fff2cf';b.font='italic 146px Georgia,serif';b.fillText('Agua',512,232)
-  b.font='34px Arial';b.fillText('ROCÍO  ·  1 L',512,320)
+  b.textAlign='center';b.font=fuenteRotulo(40);b.fillText('INVERNADERO',512,91)
+  b.fillStyle='#fff2cf';b.font=fuenteRotulo(146,'italic');b.fillText('Agua',512,232)
+  b.font=fuenteRotulo(34,'normal');b.fillText('ROCÍO  ·  1 L',512,320)
   for(const s of [-1,1]){
    b.save();b.translate(512+s*334,194);b.scale(s,1)
    b.strokeStyle='#f6cd8c';b.lineWidth=4;b.beginPath();b.moveTo(-58,119);b.quadraticCurveTo(37,0,24,-93);b.stroke()

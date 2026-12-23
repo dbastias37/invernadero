@@ -1,3 +1,4 @@
+import {cartela,marcador} from '../huerto/cartel.js'
 import {detalleCultivo} from '../vivero/detalle.js'
 import {transicion} from '../vivero/transicion.js'
 import * as T from 'three'
@@ -37,29 +38,15 @@ function sustrato(grupo,radio,humedo,bandeja,semilla){
 }
 
 function etiqueta(grupo,nombre,radio,cultivando,bandeja,anchoMaceta){
- // Los marbetes se leen desde el pasillo. Al girar una maceta viajan con ella.
- if(typeof document==='undefined')return
- const papel=document.createElement('canvas')
- papel.width=384;papel.height=128
- const c=papel.getContext('2d')
- c.fillStyle=cultivando?'#f9e1a1':'#fff3cf'
- c.fillRect(0,0,384,128)
- c.strokeStyle='#936938';c.lineWidth=4;c.strokeRect(7,7,370,114)
- c.fillStyle='#214639';c.font='bold 48px Georgia, serif'
- c.textAlign='center';c.textBaseline='middle'
- c.fillText(nombre.split(' o ')[0],192,66,338)
- const map=new T.CanvasTexture(papel)
- map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
- const ancho=bandeja?.071:Math.min(radio*1.32,.118)
- const letrero=new T.Mesh(new T.PlaneGeometry(ancho,ancho/3),new T.MeshStandardMaterial({map,side:T.DoubleSide}))
- const soporte=new T.Group()
- const r=anchoMaceta/2
- const anclaje=bandeja?[v(.032,-.005,0),v(.041,.052,0)]:[
-  v(radio*.91,-.004,0),v(radio*.98,.011,0),v(r+.002,.012,0),v(r+.006,-.023,0)]
+ if(bandeja)return marcador(grupo,nombre,radio,true,cultivando)
+ const letrero=cartela(nombre.split(' o ')[0],Math.min(radio*1.32,.118),cultivando)
+ const soporte=new T.Group(),r=anchoMaceta/2
+ letrero.rotation.set(0,Math.PI/2,0);letrero.rotateX(-.16)
+ letrero.position.set(r+.013,-.027,0)
+ const dorso=letrero.localToWorld(v(0,0,-letrero.geometry.parameters.depth/2))
+ const anclaje=[
+  v(radio*.91,-.004,0),v(radio*.98,.011,0),v(r+.002,.012,0),v(r+.006,-.021,0),dorso]
  const hilo=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(anclaje),12,.0017,5),new T.MeshStandardMaterial({color:0xc6874e}))
- letrero.rotation.set(0,Math.PI/2,0);letrero.rotateX(bandeja?-.48:-.16)
- letrero.position.set(bandeja?.046:r+.011,bandeja?.05:-.027,0)
- if(bandeja)soporte.rotation.y=-Math.PI/2
  soporte.add(hilo,letrero);grupo.add(soporte)
 }
 

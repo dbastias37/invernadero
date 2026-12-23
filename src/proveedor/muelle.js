@@ -1,3 +1,4 @@
+import {fuenteRotulo} from '../rotulos.js'
 import {group,box,cyl,green,pine,ivory,copper,iron,sign,writing,wood,batch} from '../art.js'
 import {peso} from '../vivero/catalogo.js'
 import {siguiente} from './motor.js'
@@ -62,9 +63,9 @@ export function crearMuelle(ctx){
   if(!actual)return
   const {image:a}=rotulo,b=a.getContext('2d')
   b.fillStyle='#fff4d1';b.fillRect(0,0,a.width,a.height)
-  b.fillStyle='#1a4838';b.font='bold 55px Georgia';b.fillText('Casa&Jardín   /   '+e.nombre,42,83,940)
-  b.font='bold 73px Arial';b.fillText(actual.items[0].nombre,42,195,940)
-  b.fillStyle='#a54329';b.font='46px Arial'
+  b.fillStyle='#1a4838';b.font=fuenteRotulo(55);b.fillText('Casa&Jardín   /   '+e.nombre,42,83,940)
+  b.font=fuenteRotulo(73);b.fillText(actual.items[0].nombre,42,195,940)
+  b.fillStyle='#a54329';b.font=fuenteRotulo(46,'normal')
   b.fillText('Nº '+clave.slice(8)+'     ·     '+actual.items.length+' un.     ·     Día '+actual.dia,42,321,940)
   rotulo.needsUpdate=true
   animar();g.updateWorldMatrix(true,true)

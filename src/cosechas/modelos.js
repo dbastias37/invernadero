@@ -119,7 +119,7 @@ export function prepararMesa(o){
     lectura.removeFromParent();lectura.geometry.dispose()
     lectura.material.map.dispose();lectura.material.dispose()
    }
-   lectura=sign(balanza,0,.057,.332,.205,.046,0,writing(mesa.lecturaBolsa?(n/1000).toFixed(3).replace('.',',')+' kg':n+' g','#a1f5ca',mesa.lecturaBolsa?'bold JardinHoja, monospace':'bold monospace'))
+   lectura=sign(balanza,0,.057,.332,.205,.046,0,writing(mesa.lecturaBolsa?(n/1000).toFixed(3).replace('.',',')+' kg':n+' g','#a1f5ca'))
   }
  }
  const mesa={g,mostrar,lecturaBolsa:0}

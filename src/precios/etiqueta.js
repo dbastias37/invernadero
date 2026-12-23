@@ -1,3 +1,4 @@
+import {fuenteRotulo} from '../rotulos.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -51,7 +52,7 @@ function imprimir(precio){
   c.restore()
  }
  c.fillStyle='#102f28'
- c.font='bold 146px Georgia, "Liberation Serif", serif'
+ c.font=fuenteRotulo(146)
  c.textAlign='center'
  const texto='$'+clp.format(precio)
  const metrica=c.measureText(texto)

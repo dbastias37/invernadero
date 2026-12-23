@@ -285,6 +285,6 @@ export function objects(scene){
  const wear=all.get('isla-1').node
  for(let i=0;i<3;i++)ring(wear,0x9a6c49,.31-i*.264,.79,.31-i*.19,.088+i*.012,.0019)
  let tag=box(wear,ivory,.735,.792,.267,.222,.002,.103);tag.rotation.y=.26
- let t=sign(wear,.735,.794,.267,.218,.081,.26,writing('reservada','#563f36','italic Georgia'));t.rotation.order='YXZ';t.rotation.x=-pi/2
+ let t=sign(wear,.735,.794,.267,.218,.081,.26,writing('reservada','#563f36'));t.rotation.order='YXZ';t.rotation.x=-pi/2
  return all
 }

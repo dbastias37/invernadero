@@ -129,7 +129,7 @@ export function telefonoFeria(caja){
  g.rotation.y=Math.PI/2
  box(g,green,0,.026,0,.136,.072,.225,.015)
  box(g,0x202e33,0,.077,-.021,.112,.056,.081,.008).rotation.x=-.35
- const pantalla=sign(g,0,.105,-.01,.102,.047,0,writing('FERIA','#b8ff9c','bold Arial'))
+ const pantalla=sign(g,0,.105,-.01,.102,.047,0,writing('FERIA','#b8ff9c'))
  pantalla.rotation.x=-1.15
  for(let n=0;n<3;n++)for(let j=0;j<3;j++)box(g,ivory,.029*(j-1),.066,.037+.026*n,.02,.014,.016,.004)
  tube(g,0x973d26,[[-.047,.083,-.074],[-.047,.115,-.083],[.047,.115,-.083],[.047,.083,-.074]],.014)

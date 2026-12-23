@@ -24,6 +24,6 @@ export function perchero(scene){
  cyl(sombrero,0xe2ae60,0,.065,0,.113,.122,.144,32)
  cyl(sombrero,green,0,.028,0,.142,.036,.15,32)
  batch(g)
- sign(g,0,.25,.028,.57,.115,0,writing('Vestuario','#fff6d1','italic Georgia'))
+ sign(g,0,.25,.028,.57,.115,0,writing('Vestuario','#fff6d1'))
  return g
 }

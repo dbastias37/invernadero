@@ -1,3 +1,4 @@
+import {fuenteRotulo} from '../rotulos.js'
 import {T,group,box,cyl,ball,wood,sign,writing,green,pine,copper,iron,ivory,batch,texture} from '../art.js'
 import {mano20} from '../qx/manos.js'
 import {power} from '../grip.js'
@@ -8,7 +9,7 @@ export const precio=tipo=>ficha('foco.'+tipo).precioCLP
 export const pesos=n=>'$'+n.toLocaleString('es-CL')
 const oro=0xe2ad52,teal=0x0c7164,gris=0x445a56
 function letrero(g,s,x,y,z,w,h,tinta='#fff0bf'){
- return sign(g,x,y,z,w,h,0,writing(s,tinta,'bold Arial'))
+ return sign(g,x,y,z,w,h,0,writing(s,tinta))
 }
 function medidor(g){
  box(g,oro,0,0,0,.164,.21,.044,.017)
@@ -95,7 +96,7 @@ export function enMano(tipo){
    b.fillStyle='#d8efd4';b.fillRect(0,0,432,422)
    b.fillStyle='#123d37';b.textAlign='center'
    filas.forEach((l,i)=>{
-    b.font=(i===1?'bold 73':'bold 43')+'px Arial'
+    b.font=fuenteRotulo(i===1?73:43)
     b.fillText(l,216,[52,140,201,267,332,399][i],411)
    })
    fondo.needsUpdate=true

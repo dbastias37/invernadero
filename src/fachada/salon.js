@@ -77,7 +77,7 @@ export function salonRestaurado(scene){
  // En la mampara de servicio, fondo y tipografía se leen desde el salón.
  box(g,green,8.315,2.637,8.6,.051,.283,1.42,.021)
  for(const y of [2.529,2.744])box(g,0xd5a964,8.286,y,8.6,.018,.013,1.356)
- sign(g,8.274,2.638,8.6,1.25,.18,-pi/2,writing('Invernadero','#ffdfa5','bold Georgia'))
+ sign(g,8.274,2.638,8.6,1.25,.18,-pi/2,writing('Invernadero','#ffdfa5'))
  for(const z of [.067,9.533]){
   const s=z>5?-1:1
   for(let [y,h] of [[.166,.036],[.939,.037],[2.886,.04],[3.061,.033]]){

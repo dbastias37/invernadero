@@ -80,18 +80,3 @@ export function tierraVacia(x,k){
  }
  return {raiz,pintar}
 }
-export function indicador(g,clave,nombre,r){
- if(typeof document==='undefined')return
- const papel=document.createElement('canvas');papel.width=512;papel.height=125
- const c=papel.getContext('2d')
- c.fillStyle='#ffefbf';c.fillRect(0,0,512,125)
- c.fillStyle='#234832';c.textAlign='center';c.font='bold 62px Georgia';c.fillText(nombre,252,84,465)
- const mapa=new T.CanvasTexture(papel);mapa.colorSpace=T.SRGBColorSpace
- const w=sector(clave)?.17:.07,alto=sector(clave)?.118:.066
- const tag=new T.Mesh(new T.PlaneGeometry(w,w*.245),new T.MeshStandardMaterial({map:mapa,side:T.DoubleSide}))
- const palito=new T.Mesh(new T.BoxGeometry(.005,alto,.003),new T.MeshStandardMaterial({color:0xbd965d}))
- palito.position.set(-r*.87,alto*.5,0)
- tag.rotation.set(-.52,alveolo(clave)?0:Math.PI/2,0,'YXZ')
- tag.position.set(-r*.87+.002,alto,0)
- g.add(tag,palito)
-}

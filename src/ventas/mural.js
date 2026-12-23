@@ -1,11 +1,12 @@
+import {fuenteRotulo} from '../rotulos.js'
 import {T,group,geom,box,cyl,tube,batch,wood,green,ivory,iron} from '../art.js'
 import {pendientes,posicionPizarra} from './pendientes.js'
 
 const filas=4
 const miel='#ffcc7e',blanco='#fff2cf',menta='#a3dbc4'
 function pintar(b,lista,pagina,dia){
- const trazo=(t,x,y,tam,ancho,color=blanco,fuente='bold Arial,sans-serif',alinear='left')=>{
-  b.fillStyle=color;b.font=fuente.replace(' ', ' '+tam+'px ');b.textAlign=alinear
+ const trazo=(t,x,y,tam,ancho,color=blanco,alinear='left')=>{
+  b.fillStyle=color;b.font=fuenteRotulo(tam);b.textAlign=alinear
   b.fillText(t,x,y,ancho)
  }
  const raya=(y,color)=>{b.fillStyle=color;b.fillRect(56,y,1424,3)}
@@ -26,25 +27,25 @@ function pintar(b,lista,pagina,dia){
   b.restore()
  }
  rama(99,88,1.06)
- trazo('Pedidos',174,126,108,620,blanco,'bold Georgia,serif')
- trazo('Día '+dia,1470,107,56,380,miel,'bold Georgia,serif','right')
+ trazo('Pedidos',174,126,108,620,blanco)
+ trazo('Día '+dia,1470,107,56,380,miel,'right')
  raya(167,miel)
  if(!lista.length){
   rama(769,350,2.3)
-  trazo('Sin pedidos pendientes',768,551,76,1300,blanco,'italic Georgia,serif','center')
-  trazo('Aquí aparecerán los encargos y las entregas.',768,635,44,1300,menta,'bold Arial,sans-serif','center')
+  trazo('Sin pedidos pendientes',768,551,76,1300,blanco,'center')
+  trazo('Aquí aparecerán los encargos y las entregas.',768,635,44,1300,menta,'center')
  }
  for(const [i,[nombre,planta,n,estado,detalle]] of lista.slice(pagina*filas,(pagina+1)*filas).entries()){
   const y=235+i*148
   trazo('×'+n,64,y+39,61,105,miel)
   trazo(nombre,213,y-6,43,770,menta)
   trazo(planta,211,y+57,58,862)
-  trazo(estado,1465,y+4,51,350,miel,'bold Arial,sans-serif','right')
-  if(detalle)trazo(detalle,1465,y+57,37,354,blanco,'bold Arial,sans-serif','right')
+  trazo(estado,1465,y+4,51,350,miel,'right')
+  if(detalle)trazo(detalle,1465,y+57,37,354,blanco,'right')
   raya(y+86,'#97c2a566')
  }
  trazo(lista.length===1?'1 pendiente':lista.length+' pendientes',62,845,44,750,menta)
- trazo((pagina+1)+' / '+Math.max(1,Math.ceil(lista.length/filas)),1470,845,43,360,blanco,'bold Arial,sans-serif','right')
+ trazo((pagina+1)+' / '+Math.max(1,Math.ceil(lista.length/filas)),1470,845,43,360,blanco,'right')
 }
 
 export function crearMural(ctx){

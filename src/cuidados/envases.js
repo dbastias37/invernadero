@@ -1,3 +1,4 @@
+import {fuenteRotulo} from '../rotulos.js'
 import {cristal,liquido} from '../agua/volumen.js'
 import {T,pi,sign,geom,group,box,cyl,ring,tube,ball,wood,standard,texture,green,ivory,iron} from '../art.js'
 
@@ -27,8 +28,8 @@ export function banda(g,k,c,radio,y,h,angulo=0){
   b.beginPath();b.arc(256,120,89,0,2*pi);b.fill()
   b.strokeStyle='#edbc6b';b.lineWidth=5;b.stroke()
   b.textAlign='center';b.textBaseline='middle'
-  b.fillStyle='#fff6da';b.font='bold 130px Georgia,serif';b.fillText(sigla,256,128,135)
-  b.fillStyle='#203d36';b.font='bold 72px Arial,sans-serif';b.fillText(titulo,256,262,348)
+  b.fillStyle='#fff6da';b.font=fuenteRotulo(130);b.fillText(sigla,256,128,135)
+  b.fillStyle='#203d36';b.font=fuenteRotulo(72);b.fillText(titulo,256,262,348)
   for(const s of [-1,1]){
    b.save();b.translate(256+s*140,160);b.scale(s,1)
    b.strokeStyle='#638052';b.lineWidth=5
@@ -117,7 +118,7 @@ export function sonda(g,c){
  box(g,iron,0,.086,.024,.087,.06,.014,.007)
  box(g,0xdbedaf,0,.086,.031,.075,.048,.004,.002)
  sign(g,0,.086,.0335,.072,.045,0,(b,w,h)=>{
-  b.fillStyle='#254436';b.textAlign='center';b.font='bold 94px Arial'
+  b.fillStyle='#254436';b.textAlign='center';b.font=fuenteRotulo(94)
   b.fillText('pH    •    HUM    •    NPK',w/2,114,w*.94)
   for(let i=0;i<21;i++){
    const a=(i-10)*.071
@@ -143,7 +144,7 @@ export function sonda(g,c){
  }
  box(g,green,0,.015,.027,.057,.014,.002,.001)
  sign(g,0,.015,.0285,.052,.012,0,(b,w,h)=>{
-  b.fillStyle='#fff5da';b.textAlign='center';b.font='bold 174px Arial'
+  b.fillStyle='#fff5da';b.textAlign='center';b.font=fuenteRotulo(174)
   b.fillText('SUELO  03',w/2,h*.78,w*.95)
  })
  for(const x of [-.023,.023]){

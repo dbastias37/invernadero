@@ -1,3 +1,4 @@
+import {lineaRotulo} from '../rotulos.js'
 import {T,group,box,ball,beam,cyl,ring,tube,wood,green,ivory,copper,iron,pi,batch,sign,writing,texture,standard,geom} from '../art.js'
 import {peso} from '../vivero/catalogo.js'
 import {ancho,fondo,alto,tonos,celda,balde,anguloBalde,etapas,repisas,inclinacion} from './catalogo.js'
@@ -15,7 +16,7 @@ function copiar(k,crear){
 function placa(g,x,y,z,w,h,texto,color=0x163c35){
  const p=group(g,x,y,z)
  box(p,color,0,0,0,w,h,.018,.006)
- sign(p,0,0,.01,w*.96,h*.84,0,writing(texto,'#fff0c8','bold JardinHoja, Georgia, serif'))
+ sign(p,0,0,.01,w*.90,h*.84,0,writing(texto,'#fff0c8'))
  return p
 }
 export function canastilla(color){
@@ -55,7 +56,7 @@ export function canastilla(color){
    const placa=group(g,0,.092,s*.296)
    placa.rotation.y=s===1?0:pi
    box(placa,ivory,0,0,0,.097,.064,.004,.002)
-   sign(placa,0,0,.0024,.089,.059,0,writing('12','#264a3f','bold JardinHoja, Arial, sans-serif'))
+   sign(placa,0,0,.0024,.089,.059,0,writing('12','#264a3f'))
   }
   return g
  })
@@ -195,10 +196,10 @@ function pizarrin(g,x,y,z){
   if(valor===anterior)return
   anterior=valor
   const b=mapa.image.getContext('2d')
-  b.clearRect(0,0,512,154);b.textAlign='center';b.fillStyle='#fff2cd';b.font='bold 66px JardinHoja, Georgia, serif'
-  b.fillText(u?etiqueta(u.clave):espera,256,65,480)
-  b.fillStyle=us?.some(t=>fase(t)===3)?'#ff9971':'#f5ca67';b.font='bold 67px JardinHoja, Arial, sans-serif'
-  b.fillText(u?peso(tarifa(u.clave))+' / kg':'•  •  •',256,134,468)
+  b.clearRect(0,0,512,154)
+  lineaRotulo(b,u?etiqueta(u.clave):espera,256,42,480,66,'#fff2cd')
+  const precio=u?peso(tarifa(u.clave))+' / kg':'•  •  •'
+  lineaRotulo(b,precio,256,113,468,58,us?.some(t=>fase(t)===3)?'#ff9971':'#f5ca67')
   mapa.needsUpdate=true
  }
 }
@@ -263,9 +264,11 @@ export function exhibidor(tipo){
   })
  }
  for(const x of [-1,1])box(h,cedro,x*(w-.052),1.388,-d,.041,.344,.043)
- box(h,claro,0,1.477,-d,w*2+.096,.208,.055,.023)
- placa(h,0,1.477,-d+.027,w*2+.048,.171,cubos?'Selección de la huerta':'Cosecha del día')
- for(const x of [-1,1])ball(h,copper,x*w,1.475,-d+.045,.009)
+ // Los caballetes asoman 37 mm. Dejar la placa por delante de ambos
+ // para que las esquinas de los postes no tapen el título desde un lado.
+ box(h,claro,0,1.477,-d+.021,w*2+.096,.208,.055,.023)
+ placa(h,0,1.477,-d+.057,w*2+.048,.171,cubos?'Selección de la huerta':'Cosecha del día')
+ for(const x of [-1,1])ball(h,copper,x*w,1.475,-d+.066,.009)
  // Bolsas de papel plegadas en el costado.
  const papel=group(h,w+.008,.82,d*.21)
  box(papel,green,0,0,0,.081,.189,.279,.008)
@@ -297,8 +300,8 @@ export function bolsaPapel(us=[],pesoNeto=0,total=0){
  batch(funda)
  const a=group(g)
  presentar(a,us,'bolsa')
- sign(g,0,.155,.082,.153,.045,0,writing(pesoNeto?kilos(pesoNeto):'Invernadero','#fff1c7','bold JardinHoja, Georgia, serif'))
- sign(g,0,.104,.082,.151,.043,0,writing(total?peso(total):'•  Feria  •','#f2c06c','bold JardinHoja, Georgia, serif'))
+ sign(g,0,.155,.082,.153,.045,0,writing(pesoNeto?kilos(pesoNeto):'Invernadero','#fff1c7'))
+ sign(g,0,.104,.082,.151,.043,0,writing(total?peso(total):'•  Feria  •','#f2c06c'))
  return g
 }
 export function muestraFeria(sku,llena){
