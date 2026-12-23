@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invernadero · Simulador de jardinería</title>
+  <meta name="description" content="Recupera una florería de barrio, cuida tus plantas y atiende a los vecinos. Juega la demo de Invernadero en tu navegador o descarga el launcher para Windows.">
+  <meta name="theme-color" content="#142f23">
+  <meta property="og:title" content="Invernadero · Simulador de jardinería">
+  <meta property="og:description" content="Una antigua florería de barrio vuelve a abrir sus puertas. Juega la demo en tu navegador o en Windows.">
+  <meta property="og:image" content="launcher/portada.webp">
+  <link rel="icon" href="launcher/icono.svg" type="image/svg+xml">
+  <link rel="preload" href="web/fuentes/Fraunces_700Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="web/portada.css">
+  <script defer src="web/portada.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="simbolos" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="casa" viewBox="0 0 54 50">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M2 46h50M5 45V20L26.8 4 49 20v25M15 45V19L27 4l12 15v26M5 20h10m24 0h10M6 32h9m24 0h9M27 45V33"/>
+        <path d="M27 37Q16 36 19 26q9 .5 8 11Zm0-5q0-10 9-10 0 10-9 10Z" fill="currentColor" stroke-width="1.2"/>
+      </g>
+    </symbol>
+    <symbol id="rama" viewBox="0 0 51 26">
+      <path d="M2 22Q18 11 47 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <path fill="currentColor" d="M14 16C7 16 4 10 3 6c8 0 11 5 11 10Zm10-4C17 11 15 6 14 2c7 1 10 5 10 10Zm10-2C28 9 25 4 25 1c5 0 9 5 9 9Zm3 0c1-6 8-7 13-7-3 5-8 8-13 7ZM13 17c6-1 10 0 14 4-7 3-12-1-14-4Zm13-5c6-1 11 1 14 5-7 1-12-1-14-5Z"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4a2 2 0 0 1 3-1.73l13 8a2 2 0 0 1 0 3.46l-13 8A2 2 0 0 1 5 20Z"/></symbol>
+    <symbol id="windows" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M1 3.8 10 2.5V11H1Zm11-1.6L23 .7V11H12ZM1 13h9v8.5l-9-1.3Zm11 0h11v10.3l-11-1.5Z"/></symbol>
+    <symbol id="flecha" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="descarga" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="ampliar" viewBox="0 0 24 24"><path d="M15 4h5v5M9 4H4v5m0 6v5h5m6 0h5v-5"/></symbol>
+    <symbol id="cerrar" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  </svg>
+  <div id="portada">
+    <a class="saltar" href="#presentacion">Saltar al contenido</a>
+    <main>
+      <section class="hero" id="inicio" aria-labelledby="titulo">
+        <img class="ilustracion" alt="" src="launcher/portada.webp" fetchpriority="high" width="1672" height="941">
+        <header class="ancho">
+          <a class="marca" href="#inicio"><svg aria-hidden="true"><use href="#casa"/></svg>Invernadero</a>
+          <nav id="menu" aria-label="Principal">
+            <a href="#el-juego">El juego</a>
+            <a href="#como-jugar">Cómo jugar</a>
+            <a href="#preguntas">Preguntas frecuentes</a>
+          </nav>
+          <button id="sonido" class="redondo" aria-pressed="false" aria-label="Música del juego" title="Activar música del juego">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="silencio" d="m16 10 5 5m0-5-5 5"/><path class="ondas" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+          </button>
+          <button id="navegacion" class="redondo" aria-label="Menú" aria-controls="menu" aria-expanded="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><use href="#cerrar"/></svg>
+          </button>
+          <span id="aviso-sonido" role="status"></span>
+        </header>
+        <div class="ancho introduccion" id="presentacion">
+          <p class="rotulo"><svg aria-hidden="true"><use href="#rama"/></svg>Simulador de jardinería</p>
+          <h1 id="titulo">Invernadero</h1>
+          <p class="historia">Dejaste la oficina y compraste una antigua florería de barrio. Cultiva tus primeras plantas, recupera la tienda y abre sus puertas a los vecinos.</p>
+          <div class="acciones">
+            <button class="boton principal" data-jugar><svg aria-hidden="true"><use href="#play"/></svg>Jugar demo online</button>
+            <a class="boton secundario" href="descargas/Invernadero-Windows-x64.zip" download><svg aria-hidden="true"><use href="#windows"/></svg>Descargar para Windows<svg class="bajar" aria-hidden="true"><use href="#descarga"/></svg></a>
+          </div>
+          <p id="ayuda-descarga" role="status" hidden>Extrae el ZIP, abre <strong>Invernadero.exe</strong> y pulsa <strong>Actualizar y jugar</strong>. <a href="#como-jugar">Ver instrucciones</a></p>
+          <noscript>Activa JavaScript para jugar en el navegador. También puedes descargar la versión para Windows.</noscript>
+        </div>
+        <div class="ancho pie-hero">
+          <a class="explorar" href="#el-juego"><svg aria-hidden="true"><use href="#flecha"/></svg>Descubre el juego</a>
+        </div>
+      </section>
+
+      <section id="el-juego" class="ancho recorrido" aria-label="El juego">
+        <figure>
+          <button class="foto" id="ver-foto" aria-label="Ampliar captura del juego" aria-haspopup="dialog">
+            <img src="capturas/floreria.jpg" width="1440" height="810" alt="Fachada de la florería Segunda Hoja con su toldo a rayas" id="captura">
+            <span><svg aria-hidden="true"><use href="#ampliar"/></svg></span>
+          </button>
+          <figcaption>Captura del juego</figcaption>
+        </figure>
+        <div class="relato">
+          <p class="rotulo"><svg aria-hidden="true"><use href="#rama"/></svg>El juego</p>
+          <div aria-live="polite" aria-atomic="true">
+            <article>
+              <h2>Una florería <em>con tu nombre</em></h2>
+              <p>La pintura está gastada y hay hojas por todo el piso. Remángate, elige un color para la fachada y ponle nombre a tu tienda. Lo verás en el letrero cada mañana al llegar.</p>
+            </article>
+            <article hidden data-foto="manos" data-alt="Vista en primera persona al tomar una maceta de greda">
+              <h2>La primera <em>semilla</em></h2>
+              <p>Abre el regalo que te dejó tu hermana. Con las manos en la tierra, llena una maceta, siembra y riega. Observa las hojas para saber si tu planta necesita más luz o un descanso a la sombra.</p>
+            </article>
+            <article hidden data-foto="manana" data-alt="Mesón, bancales y lavadero bajo el techo de vidrio">
+              <h2>Bajo el <em>techo de vidrio</em></h2>
+              <p>La luz cambia a lo largo del día. Mueve las macetas para aprovechar el sol y busca goteras cuando llueva. Si una hoja se seca, toma las tijeras y elige dónde cortar.</p>
+            </article>
+            <article hidden data-foto="salon" data-alt="Mostrador de madera, caja registradora y acceso al invernadero">
+              <h2>Los encargos <em>del barrio</em></h2>
+              <p>Pon precio a tus plantas y atiende el mesón. Algunos vecinos vienen a buscar un regalo. Otros te confían una planta enferma para que averigües qué le pasa y la ayudes a recuperarse.</p>
+            </article>
+          </div>
+          <div class="pasos" role="group" aria-label="Recorrer capturas del juego">
+            <button class="redondo anterior" aria-label="Captura anterior"><svg aria-hidden="true"><use href="#flecha"/></svg></button>
+            <span class="contador" aria-hidden="true">01 / 04</span>
+            <button class="redondo siguiente" aria-label="Captura siguiente"><svg aria-hidden="true"><use href="#flecha"/></svg></button>
+          </div>
+        </div>
+      </section>
+      <section id="como-jugar" class="guia">
+        <div class="ancho">
+          <p class="rotulo"><svg aria-hidden="true"><use href="#rama"/></svg>Cómo jugar</p>
+          <h2>Tu primera <em>jornada</em></h2>
+          <div class="plataformas">
+            <article>
+              <h3><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="M8 21h8m-4-3v3m-2-14 5 3.5-5 3.5Z"/></svg>En el navegador</h3>
+              <p>Abre la demo en Chrome o Edge de escritorio con WebGL 2. Entra en <strong>Campañas</strong>, elige un espacio libre y pulsa <strong>Nueva campaña</strong>.</p>
+              <p>La partida queda en este navegador. Para continuar, vuelve con el mismo perfil y elige tu florería.</p>
+              <button class="boton principal" data-jugar><svg aria-hidden="true"><use href="#play"/></svg>Jugar demo online</button>
+            </article>
+            <article>
+              <h3><svg aria-hidden="true"><use href="#windows"/></svg>En Windows</h3>
+              <p>Extrae el ZIP y abre <strong>Invernadero.exe</strong>. El launcher busca cambios al abrirse y descarga las novedades del juego automáticamente.</p>
+              <p>Elige <strong>Actualizar y jugar</strong> para entrar con la última versión. Sin conexión, pulsa <strong>Jugar</strong> para usar la copia local.</p>
+              <a class="boton secundario" href="descargas/Invernadero-Windows-x64.zip" download><svg aria-hidden="true"><use href="#descarga"/></svg>Descargar launcher</a>
+              <small>Windows 10 u 11 de 64 bits · ZIP de 11,6 MB<br>Requiere Edge o Chrome con WebGL 2. Ejecutable sin firma digital.</small>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="preguntas" class="ancho dudas">
+        <div>
+          <p class="rotulo"><svg aria-hidden="true"><use href="#rama"/></svg>Ayuda</p>
+          <h2>Preguntas <em>frecuentes</em></h2>
+        </div>
+        <div class="respuestas">
+          <details id="actualizar">
+            <summary>¿Tengo que descargar el launcher con cada actualización?</summary>
+            <p>Solo si cambia el propio launcher. En ese caso, cierra el juego y el launcher, descarga el ZIP nuevo, extráelo y reemplaza <strong>Invernadero.exe</strong>.</p>
+            <p>Para actualizar el juego basta con abrir el launcher y pulsar <strong>Actualizar y jugar</strong>. Si falla la descarga, conserva la versión anterior. En la demo online, guarda y vuelve a abrir la página para jugar la versión publicada.</p>
+          </details>
+          <details>
+            <summary>¿Puedo continuar en PC la partida de la demo?</summary>
+            <p>Sí. Las partidas se guardan por separado. En el notebook de tu florería pulsa <strong>E</strong>, después <strong>G</strong> y elige <strong>Guardar una copia</strong>.</p>
+            <p>En Windows, crea una campaña en un espacio libre y termina de leer el correo inicial. En el notebook, pulsa <strong>E</strong>, luego <strong>G</strong> y elige <strong>Abrir una copia</strong>. Selecciona el archivo JSON que guardaste y confirma la carga.</p>
+          </details>
+          <details>
+            <summary>¿Cómo me oriento dentro de la florería?</summary>
+            <p>Mantén pulsada <strong>H</strong> para ver la guía y el plano de la tienda. Usa <strong>E</strong> para interactuar y <strong>Tab</strong> para consultar las misiones del día.</p>
+          </details>
+          <details>
+            <summary>¿Cómo guardo antes de salir?</summary>
+            <p>Pulsa <strong>Esc</strong> y elige <strong>Guardar partida</strong>. Con <strong>F8</strong> vuelves a la portada de la demo o al launcher en Windows. En la demo también puedes usar la barra superior.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer class="ancho">
+      <a class="marca" href="#inicio"><svg aria-hidden="true"><use href="#casa"/></svg>Invernadero</a>
+      <p>Un juego de María Paz y Diego</p>
+      <a class="arriba" href="#inicio">Volver arriba <svg aria-hidden="true"><use href="#flecha"/></svg></a>
+    </footer>
+  </div>
+  <dialog id="galeria" aria-label="Captura ampliada">
+    <img alt="">
+    <div class="pasos">
+      <button class="redondo anterior" aria-label="Captura anterior"><svg aria-hidden="true"><use href="#flecha"/></svg></button>
+      <span class="contador" aria-hidden="true"></span>
+      <button class="redondo siguiente" aria-label="Captura siguiente"><svg aria-hidden="true"><use href="#flecha"/></svg></button>
+      <button class="redondo cerrar" aria-label="Cerrar galería" autofocus><svg aria-hidden="true"><use href="#cerrar"/></svg></button>
+    </div>
+  </dialog>
+  <section id="demo" hidden aria-label="Demo de Invernadero" data-archivo="dist/index.html">
+    <div class="barra">
+      <button id="volver"><svg aria-hidden="true"><use href="#flecha"/></svg>Volver a la portada</button>
+      <button id="pantalla" hidden><svg aria-hidden="true"><use href="#ampliar"/></svg>Pantalla completa</button>
+    </div>
+    <div id="estado">
+      <svg aria-hidden="true"><use href="#casa"/></svg>
+      <p role="status" tabindex="-1"></p>
+      <button id="reintentar" hidden class="boton principal">Reintentar</button>
+    </div>
+  </section>
+  <dialog id="salir" aria-labelledby="confirmar">
+    <h3 id="confirmar">¿Volver a la portada?</h3>
+    <p>Si aún no guardaste, sigue jugando y pulsa Esc para guardar la partida antes de salir.</p>
+    <form method="dialog" class="acciones">
+      <button class="boton principal" value="seguir" autofocus>Seguir jugando</button>
+      <button class="boton secundario" value="salir">Volver a la portada</button>
+    </form>
+  </dialog>
+</body>
+</html>

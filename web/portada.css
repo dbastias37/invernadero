@@ -1,0 +1,252 @@
+@font-face{font-family:Fraunces;src:url(fuentes/Fraunces_700Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Fraunces;src:url(fuentes/Fraunces_400Regular_Italic.woff2) format("woff2");font-style:italic;font-display:swap}
+@font-face{font-family:DM;src:url(fuentes/DMSans_400Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:DM;src:url(fuentes/DMSans_700Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+
+:root {
+  --pino:#162f25;
+  --papel:#f8f3e6;
+  --tinta:#183e31;
+  --crema:#fff9e7;
+  --miel:#ffd37a;
+  --salvia:#486650;
+  --serif:Fraunces, Georgia, serif;
+  color:var(--tinta);
+  background:var(--papel);
+  font:17px/1.6 DM, Arial, sans-serif;
+  scroll-behavior:smooth;
+}
+* {box-sizing:border-box}
+[hidden], .simbolos {display:none!important}
+#navegacion {display:none}
+body, h1, h2, h3, figure, p {margin:0}
+a, button {color:inherit; text-decoration:none; -webkit-tap-highlight-color:transparent}
+button {font:inherit; cursor:pointer; padding:0; border:none; background:none}
+:focus-visible {outline:3px solid #e38337; outline-offset:5px}
+.hero :focus-visible, .guia :focus-visible, dialog :focus-visible {outline-color:var(--miel)}
+svg {display:block; width:1.3em; height:1.3em; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.marca svg, #estado svg {stroke:none}
+.saltar {position:fixed; top:-10em; left:1em; background:white; padding:.6em; z-index:10}
+.saltar:focus {top:1em}
+.ancho {width:min(85%,1340px); margin-inline:auto}
+h1, h2 {font:700 1em/1.03 var(--serif); letter-spacing:-.058em; text-wrap:balance}
+h2 {font-size:clamp(42px,4.2vw,70px)}
+em {font-weight:400; color:var(--salvia); letter-spacing:-.055em}
+.rotulo {display:flex; align-items:center; gap:13px; font-size:13px; font-weight:700; line-height:1.25; letter-spacing:.18em; text-transform:uppercase; color:var(--salvia); margin-bottom:20px}
+.rotulo svg {width:43px; height:24px; stroke:none}
+
+/* La ilustración del launcher deja libre el lado izquierdo de la mesa. */
+.hero {
+  background:var(--pino);
+  color:var(--crema);
+  isolation:isolate;
+  position:relative;
+  min-height:clamp(660px,86svh,1030px);
+  display:flex;
+  flex-direction:column;
+}
+.ilustracion, .hero::before {position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:63% 57%}
+.hero::before {
+  content:"";
+  z-index:-1;
+  background:linear-gradient(180deg,rgba(12,25,17,.78),transparent 23%,transparent 72%,rgba(10,24,16,.43)),
+             linear-gradient(90deg,rgba(7,22,15,.72),rgba(8,24,14,.6) 28%,rgba(9,24,16,.32) 47%,transparent 69%);
+}
+.hero::after {
+  content:""; width:100%; position:absolute; bottom:-1px; left:0; height:28px;
+  background:url(borde.svg) center bottom / 100% 100% no-repeat; pointer-events:none;
+}
+header, nav, footer, .marca, .acciones, .explorar, .arriba, .boton, .barra, .barra button, h3, .pasos {display:flex; align-items:center}
+header {position:relative; padding-block:28px; gap:36px; z-index:2}
+.marca {gap:12px; font:700 27px/1 var(--serif); letter-spacing:-.055em; width:max-content}
+.marca svg {width:46px; height:45px}
+header .marca svg {color:var(--miel)}
+nav {margin-left:auto; gap:clamp(26px,3vw,58px)}
+nav a, .explorar, .arriba {font-size:16px; font-weight:700}
+nav a {text-shadow:0 1px 5px #1d231bbe}
+nav a:hover, .explorar:hover {color:var(--miel)}
+.redondo {display:grid; place-items:center; width:44px; height:44px; border-radius:50%; border:1px solid; transition:background .18s, color .18s}
+header .redondo {background:#14251850; border-color:#fffbeb94; backdrop-filter:blur(10px)}
+header .redondo:hover, #sonido[aria-pressed=true] {background:var(--crema); color:var(--pino)}
+#sonido[aria-pressed=true] .silencio, #sonido[aria-pressed=false] .ondas {display:none}
+#aviso-sonido:not(:empty) {position:absolute; top:86px; right:0; background:var(--pino); padding:.6em 1em; font-size:14px; border-radius:6px}
+.introduccion {margin-block:auto; padding-block:54px 68px}
+.hero .rotulo, .guia .rotulo {color:var(--miel)}
+.hero .rotulo {font-size:clamp(12px,1vw,16px)}
+h1 {font-size:clamp(72px,8.15vw,137px); margin-left:-.045em; text-shadow:0 3px 24px #1121124d}
+.historia {font-size:clamp(18px,1.45vw,23px); line-height:1.53; max-width:25em; margin-top:21px; text-wrap:pretty; text-shadow:0 1px 6px #172011}
+.acciones {gap:16px; flex-wrap:wrap; margin-top:36px}
+.boton {
+  justify-content:center; gap:12px; border:1.5px solid transparent; border-radius:11px;
+  min-height:60px; width:max-content; padding:14px 26px; font-size:17px; line-height:1.25; font-weight:700;
+  transition:transform .2s, color .2s, background-color .2s;
+}
+.boton:hover {transform:translateY(-3px)}
+.boton:active {transform:translateY(0)}
+.principal {background:var(--miel); color:#172d21; box-shadow:0 3px 10px #15190721}
+.principal:hover {background:#ffe0a3}
+.principal svg {width:1.1em; height:1.1em}
+.secundario {border-color:#fff9e7c9; background:#12241c80; backdrop-filter:blur(8px)}
+.secundario:hover {color:var(--pino); background:var(--crema)}
+.bajar {width:18px; height:18px; margin-left:5px}
+#ayuda-descarga {max-width:32em; font-size:16px; line-height:1.5; margin-top:18px; text-shadow:0 1px 5px #0b1e16}
+#ayuda-descarga a {text-decoration:underline; text-underline-offset:3px; color:var(--miel)}
+.pie-hero {padding-bottom:54px}
+.explorar, .arriba {gap:11px; width:max-content; font-size:15px}
+.explorar svg {transform:rotate(90deg); color:var(--miel)}
+.arriba svg {transform:rotate(-90deg)}
+
+/* Álbum de la florería */
+.recorrido, .dudas {display:grid; align-items:center; gap:9%; padding-block:clamp(92px,8vw,145px)}
+.recorrido {grid-template-columns:1.14fr 1fr}
+figure {position:relative; padding:2% 2% 0; transform:rotate(-2.6deg); background:#fffcf3; box-shadow:0 12px 34px #61482e20,0 2px 4px #61482e24}
+figure::before {
+  content:""; width:32%; height:10%; position:absolute; top:-4%; left:34%; z-index:1; transform:rotate(5deg);
+  background:repeating-linear-gradient(76deg,#c5a66413 0 2px,transparent 3px 5px),#e4cea2c9;
+  clip-path:polygon(0 0,100% 2%,99% 21%,100% 42%,99% 56%,100% 81%,99% 99%,0 100%,1% 73%,0 61%,1% 42%,0 31%,1% 18%);
+}
+.foto {display:block; width:100%; position:relative; cursor:zoom-in}
+.foto img {display:block; width:100%; height:auto; aspect-ratio:16/9}
+.foto span {display:grid; place-items:center; position:absolute; bottom:13px; right:13px; width:40px; height:40px; background:#11261fc7; color:var(--crema); border-radius:50%}
+figcaption {text-align:center; font:italic 19px/2.6 var(--serif); color:var(--salvia)}
+.relato {max-width:490px}
+.relato em, .dudas em {display:block}
+.relato article p, .plataformas p, .respuestas p {margin-top:1.1em}
+.pasos {gap:21px; margin-top:28px}
+.pasos .redondo {border-color:#1e432f5c}
+.pasos .redondo:hover {background:var(--pino); color:var(--crema)}
+.anterior svg, #volver svg {transform:rotate(180deg)}
+.contador {font-size:14px; font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:.09em}
+
+.guia, dialog {background:var(--pino); color:var(--crema)}
+.guia {padding-block:clamp(70px,7vw,115px)}
+.guia em {color:var(--miel)}
+.plataformas {display:grid; grid-template-columns:1fr 1fr; margin-top:58px}
+.plataformas article {padding-right:13%; display:flex; flex-direction:column}
+.plataformas article + article {border-left:1px solid #fff9eb45; padding-inline:13% 0}
+h3 {font:700 clamp(25px,2.1vw,36px)/1.2 var(--serif); letter-spacing:-.045em; gap:16px}
+h3 svg {color:var(--miel); width:1em; height:1em}
+.plataformas p {max-width:32em; color:#f2f0dd}
+.plataformas .boton {margin-top:32px}
+small {font-size:14px; color:#ced8c6; line-height:1.5; margin-top:15px}
+.dudas {grid-template-columns: .8fr 1.35fr; align-items:start}
+details {border-bottom:1px solid #213e3238}
+details:first-child {border-top:1px solid #213e3238}
+summary {display:flex; align-items:center; justify-content:space-between; gap:20px; cursor:pointer; font-size:18px; font-weight:700; line-height:1.35; list-style:none; padding:23px 0}
+summary::-webkit-details-marker {display:none}
+summary::after {content:"+"; font:400 26px/1 DM; color:var(--salvia)}
+details[open] summary::after {content:"−"}
+summary:hover, .arriba:hover {color:#896120}
+.respuestas p {margin:0 5% 20px 0}
+footer {gap:18px; justify-content:space-between; padding-block:32px 42px; border-top:1px solid #213e3238}
+footer p {font-size:15px}
+footer .marca {font-size:22px}
+footer .marca svg {width:36px}
+
+/* Sesión de juego y fotos ampliadas */
+body:has(dialog[open]), body:has(#demo:not([hidden])) {overflow:hidden}
+dialog {padding:0; border:0; max-width:94vw}
+dialog::backdrop {background:#07150ff0}
+#galeria {background:transparent; overflow:visible}
+#galeria img {display:block; width:min(90vw,138vh,1550px); aspect-ratio:16/9}
+#galeria .pasos {justify-content:center; margin-top:18px}
+#galeria .redondo {border-color:#fff9ebbb; background:#0f2619}
+#galeria .redondo:hover {background:var(--crema); color:var(--pino)}
+#galeria .cerrar {position:absolute; right:0}
+#demo {position:fixed; inset:0; display:flex; flex-direction:column; background:var(--pino); color:var(--crema); z-index:10}
+#demo iframe {border:0; width:100%; flex:auto; min-height:0}
+.barra {justify-content:space-between; background:#0d2119; font-size:14px}
+.barra button {gap:9px; padding:10px 18px}
+.barra button:hover {color:var(--miel)}
+#estado {margin:auto; text-align:center; max-width:36em; padding:24px}
+#estado svg {color:var(--miel); width:66px; height:66px; margin:0 auto 1.3em}
+#estado p {outline:none}
+#estado button {margin:1.5em auto 0}
+#salir {padding:34px; max-width:min(94vw,560px); border-radius:14px}
+#salir p {margin-top:14px}
+#salir .boton {font-size:16px; padding:12px 18px; min-height:50px}
+
+@media(max-width:1000px){
+  .ancho {width:89%}
+  header {gap:24px}
+  .hero::before {background:linear-gradient(180deg,#0b2018ad,transparent 25%),linear-gradient(90deg,#0b1e16d9,#0b1e1670 54%,transparent 91%)}
+  h1 {font-size:9.2vw}
+  .recorrido, .dudas {gap:6%}
+  .plataformas article {padding-right:8%}
+  .plataformas article + article {padding-left:8%}
+  .boton {padding:14px 20px; font-size:16px}
+}
+@media(max-width:820px){
+  header {gap:12px; padding-block:20px}
+  .marca {font-size:23px; gap:9px}
+  .marca svg {width:38px; height:40px}
+  #sonido {margin-left:auto}
+  #navegacion {display:grid}
+  #navegacion[aria-expanded=false] use, #navegacion[aria-expanded=true] path {display:none}
+  nav {display:none; flex-direction:column; align-items:stretch; gap:0; position:absolute; top:calc(100% - 8px); right:0; background:var(--pino); padding:8px 24px; border-radius:12px; box-shadow:0 12px 32px #0f26195c}
+  nav.abierto {display:flex}
+  nav a {padding-block:13px}
+  nav a+a {border-top:1px solid #fff9eb45}
+  .recorrido, .dudas, .plataformas {grid-template-columns:1fr; gap:46px}
+  .recorrido, .dudas, .guia .ancho {max-width:585px}
+  .recorrido, .dudas {padding-block:72px}
+  .relato {max-width:none}
+  .relato em {display:inline}
+  figure {width:94%; margin:auto}
+  .plataformas {margin-top:42px}
+  .plataformas article {padding:0}
+  .plataformas article + article {border:none; border-top:1px solid #fff9eb45; padding:42px 0 0}
+  footer {flex-wrap:wrap}
+  footer p {order:3; width:100%}
+  .dudas {gap:30px}
+  .dudas em {display:inline}
+}
+@media(max-width:670px){
+  :root {font-size:16px}
+  .hero {min-height:max(760px,97svh)}
+  .ilustracion {height:58%; object-position:86% 44%}
+  .hero::before {background:linear-gradient(#07180fc2 0%,#07180f14 16%,transparent 28%,#122c2280 41%,var(--pino) 58%)}
+  .introduccion {padding:clamp(216px,31svh,375px) 0 36px; text-align:center; margin-block:auto 0}
+  .hero .rotulo {justify-content:center; margin-bottom:13px; font-size:11px}
+  .rotulo {font-size:12px; margin-bottom:13px}
+  .rotulo svg {width:33px}
+  .hero .rotulo::after {content:""; width:33px; height:20px; transform:scaleX(-1); background:url(rama.svg) center / contain no-repeat}
+  h1 {font-size:14.1vw; margin:0}
+  h2 {font-size:clamp(36px,9.9vw,48px)}
+  .historia {font-size:17px; margin:16px auto 0; max-width:25em; text-wrap:balance; line-height:1.48}
+  .acciones {flex-direction:column; gap:12px; margin-top:26px}
+  .acciones .boton {width:min(100%,355px); min-height:54px}
+  .pie-hero {padding-bottom:43px}
+  .explorar {margin:auto; font-size:14px}
+  .hero::after {height:16px}
+  .guia {padding-block:58px}
+  .recorrido, .dudas {padding-block:56px}
+  .recorrido {gap:38px}
+  figcaption {font-size:16px}
+  summary {font-size:17px}
+  .barra button {padding:11px 9px; gap:4px; font-size:13px}
+  #galeria .pasos {gap:12px}
+  #galeria .cerrar {right:0; top:-56px}
+  #salir {padding:24px}
+}
+@media(max-width:380px) {
+  header {gap:8px}
+  .marca {font-size:20px; gap:6px}
+  .marca svg {width:32px}
+  .historia {font-size:16px}
+  .hero .rotulo {gap:8px; letter-spacing:.13em; font-size:10px}
+  .acciones .boton {padding-inline:12px; gap:9px}
+  .bajar {display:none}
+  .arriba {font-size:13px}
+  .barra button {font-size:12px}
+}
+@media(max-width:670px) and (max-height:740px) {
+  .hero {min-height:710px}
+  .introduccion {padding:175px 0 30px}
+  .ilustracion {height:50%}
+  .hero::before {background:linear-gradient(#07180fc2,transparent 23%,#122c22a8 37%,var(--pino) 50%)}
+}
+@media(prefers-reduced-motion:reduce) {
+  :root {scroll-behavior:auto}
+  *, *::before, *::after {transition:none!important; animation:none!important}
+}

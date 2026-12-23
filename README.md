@@ -14,6 +14,21 @@ Necesitas Windows 10 u 11 de 64 bits y Edge o Chrome con WebGL 2. Puedes descarg
 
 **Vitrinas** · Desde la vereda, mira un vidrio lateral con las manos libres y pulsa **E**. Usa las flechas para probar diseños en ambas vitrinas. Empiezas con diez y desbloqueas ocho por nivel hasta llegar a cincuenta. En **Dibujar**, cada trazo se refleja en las cuatro esquinas. Pulsa **E** para guardar o **Esc** para cancelar.
 
+## Portada y demo online
+
+La [portada](index.html) presenta el juego y ofrece la demo online y la descarga directa del launcher. Para probar la versión de `main`, usa Node.js 20 o posterior y ejecuta estos comandos desde la raíz del repositorio.
+
+```sh
+npm run build:web
+python3 -m http.server 8080 --bind 127.0.0.1 --directory exportar/web
+```
+
+Abre [localhost:8080](http://localhost:8080/). El empaquetado usa el juego ya compilado y el ZIP de Windows del repositorio, sin instalar dependencias. Si cambiaste el código del juego, ejecuta antes `npm ci` y `npm run build`.
+
+Para un alojamiento estático, usa `npm run build:web` y publica **solo `exportar/web/`**. La única página es `index.html`. Al pulsar **Jugar demo online**, la web descarga `demo.bin` y abre el juego en la misma pestaña. Sirve ese archivo como binario normal, sin agregar manualmente una cabecera `Content-Encoding: gzip`. La portada incluye la guía de actualización y el ZIP se descarga desde el mismo sitio.
+
+Las rutas de desarrollo, las pruebas y los otros HTML quedan fuera del sitio. Esto no cambia el acceso al repositorio público. Conserva `dist/index.html` para el launcher y Taller de Juegos.
+
 ## Jugar en el navegador
 
 Descarga [Invernadero.html](jugar/Invernadero.html) con **Download raw file** y ábrelo con doble clic en Chrome o Edge de escritorio con WebGL 2. Incluye la escena, las plantas, el sonido y el código. Se puede jugar sin conexión. **Campañas → Nueva campaña** inicia la historia en el espacio libre que elijas. El recorrido libre sirve para practicar sin tocar la partida.
