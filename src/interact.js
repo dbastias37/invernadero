@@ -258,19 +258,40 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(turning)return
   if(moving){
    const door=!travel&&pick().door
-   if(door){actuators[door].target=1-actuators[door].target;return}
+   if(door){toggleDoor(door);return}
    return commit()
   }
-  if(h?.door){let d=actuators[h.door];d.target=1-d.target}
+  if(h?.door){toggleDoor(h.door)}
   else if(h?.o?.kind==='small')begin(h.o)
  }
+ function toggleDoor(id){
+  const d=actuators[id]
+  if(d.t===0&&d.target===0){
+   const l=leaves.find(l=>l.door===id)
+   d.direction=player.x<=l.x?1:-1
+  }
+  d.target=1-d.target
+ }
+ function doorShape(l,t,direction){
+  const base=leafRect(l,t),a=base.a*(direction||1)
+  return rect(l.x+Math.sin(a)*l.s*l.w/2,l.z+Math.cos(a)*l.s*l.w/2,.26,l.w,a)
+ }
  function updateDoor(){
-  for(let [id,d] of Object.entries(actuators)){
+  for(const [id,d] of Object.entries(actuators)){
    if(d.t===d.target)continue
-   const t=d.t+Math.sign(d.target-d.t)*Math.min(2.1*dt,Math.abs(d.target-d.t))
    const parts=leaves.filter(l=>l.door===id)
-   d.t=t
-   for(let l of parts){l.rect=leafRect(l,t);l.pivot.rotation.y=l.rect.a;l.pivot.updateMatrixWorld(true)}
+   const next=d.t+Math.sign(d.target-d.t)*Math.min(2.1*dt,Math.abs(d.target-d.t))
+   const n=Math.max(1,Math.ceil(Math.abs(next-d.t)*2.36*Math.max(...parts.map(l=>l.w))/.005))
+   const initial=d.t
+   for(let i=1;i<=n;i++){
+    const t=initial+(next-initial)*i/n
+    const shapes=parts.map(l=>doorShape(l,t,d.direction))
+    if(shapes.some(b=>touches(b,player.x,player.z,.252)))break
+    d.t=t
+    for(let j=0;j<parts.length;j++){
+     const l=parts[j];l.rect=shapes[j];l.pivot.rotation.y=l.rect.a;l.pivot.updateMatrixWorld(true)
+    }
+   }
   }
  }
  function step(){
@@ -278,10 +299,9 @@ export function controls(canvas,scene,camera,building,objects,clock){
   updateDoor()
   if(ajustes.escalando)return
   trigger=T.MathUtils.clamp(trigger+(squeezing?10:-8)*dt,0,1)
-  // El marco es sólido. Una hoja en movimiento, la carga y un objeto
-  // recién soltado sobre la cápsula no arrastran ni encajonan al jugador.
-  const closed=leaves.filter(l=>actuators[l.door].t===0).map(l=>l.rect)
-  let b=[...walls,...[...closed,...(ajustes.reparto?.()||[]),...blocks(moving?.o)].filter(a=>!touches(a,player.x,player.z))]
+  // Las hojas son sólidas incluso durante la apertura y el cierre.
+  const doorBlocks=leaves.map(l=>doorShape(l,actuators[l.door].t,actuators[l.door].direction))
+  let b=[...walls,...doorBlocks,...[...(ajustes.reparto?.()||[]),...blocks(moving?.o)].filter(a=>!touches(a,player.x,player.z))]
   const key=k=>Number(heldKeys.has('Key'+k))
   const antes=player.x
   walk(player,key('W')-key('S'),key('D')-key('A'),b,travel?1.57:(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))?(moving?3.52:4.62):2.46)
