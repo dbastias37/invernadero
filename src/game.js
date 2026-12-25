@@ -338,6 +338,7 @@ function start(){
   if(modo==='inicio'&&['inicio','campanas'].includes(menu.pagina))menu.abrir(menu.pagina)
  }
  function teclado(e){
+  if(e.target?.closest?.('#pasePrivadoMovil'))return
   if(teclaEdicion(e,guardarParaCambiarEdicion,actualizarMenuEdicion,avisar))return
   despertar(e)
   const bloquear=()=>{e.preventDefault();e.stopImmediatePropagation()}
