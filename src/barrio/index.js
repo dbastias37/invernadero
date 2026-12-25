@@ -32,7 +32,13 @@ export function crearBarrio(scene,building,objects,ctrl){
   nodo.rotation.y=rumbo
   return {indice,f,nodo,p:nodo.position}
  }
+ function soltar(v){
+  v.prestamo?.devolver()
+  v.prestamo=null
+  v.consulta=false
+ }
  function devolver(v){
+  soltar(v)
   if(!reserva.has(v.indice))reserva.set(v.indice,[])
   limpiar(v.f.carga)
   v.nodo.removeFromParent()
@@ -119,6 +125,7 @@ export function crearBarrio(scene,building,objects,ctrl){
   if(anterior?.venta)return
   const lado=visitas.at(-1)?.lado??(indice%2?1:-1)
   const v=anterior??vecino(indice,calle.length?-4.21:-1.98,4.8+lado*(calle.length?4.32:2.55),lado>0?PI:0)
+  soltar(v)
   const destino=frente(objects),ruta=[]
   const afuera=v.p.x<umbral.x
   if(afuera&&calle.length){
@@ -138,27 +145,37 @@ export function crearBarrio(scene,building,objects,ctrl){
   if(visita&&!cliente.retira){
    const ida=camino(objects,desde,visita),punto=ida.at(-1)
    if(punto&&separacion(punto,visita)<.36){
-    Object.assign(punto,{visita})
+    ida[ida.length-1]={...punto,visita}
+    v.consulta=!!visita.recoger
     ruta.push(...ida)
    }
   }
   ruta.push(...camino(objects,ruta.at(-1)??v.p,destino))
-  Object.assign(v,{cliente,destino,lado,espera:-1,venta:false,salida:false,demora:0,ruta})
+  Object.assign(v,{cliente,destino,lado,espera:-1,venta:false,salida:false,mirando:null,demora:0,ruta})
   if(!anterior)visitas.push(v)
   actual=v
  }
  function retirar(v){
+  const ida=[]
+  if(v.prestamo){
+   const estante=v.prestamo.estante()
+   const caminoEstante=estante&&camino(objects,v.p,estante)
+   if(caminoEstante?.length&&separacion(caminoEstante.at(-1),estante)<.36){
+    caminoEstante[caminoEstante.length-1]={...caminoEstante.at(-1),devolucion:estante}
+    ida.push(...caminoEstante)
+   }else soltar(v)
+  }
   v.salida=true;v.mirando=null
   v.demora=v.venta?.78:.32
   v.espera=-1
-  const {p,lado}=v
+  const p=ida.at(-1)||v.p,lado=v.lado
   if(calle.length){
    const borde={x:-4.24,z:4.8-lado*4.31}
-   v.ruta=[...(p.x>.33?camino(objects,p,entrada):[]),...(p.x>umbral.x?[umbral]:[]),
+   v.ruta=[...ida,...(p.x>.33?camino(objects,p,entrada):[]),...(p.x>umbral.x?[umbral]:[]),
     ...senda(calle,p.x>umbral.x?umbral:p,borde),{x:-4.24,z:4.8-lado*15}]
    return
   }
-  v.ruta=[
+  v.ruta=[...ida,
    ...(p.x>entrada.x||(p.x>.33&&abs(p.z-4.8)>.2)?camino(objects,p,entrada):[]),
    ...(p.x>umbral.x?[umbral]:[]),
    {x:-1.81,z:4.8-lado*.73},{x:-2.1,z:4.8-lado*2.64},
@@ -173,7 +190,15 @@ export function crearBarrio(scene,building,objects,ctrl){
    if(v.mirando){
     rumbo=v.mirando.angulo
     vista=.15*sin(reloj*2)
-    if(!v.demora)v.mirando=null
+    if(v.mirando.recoger&&v.consulta&&!v.prestamo&&v.demora<=.48){
+     v.prestamo=v.mirando.recoger(v.f.carga,p)
+     v.consulta=!!v.prestamo
+     if(v.prestamo)v.f.carga.visible=true
+    }
+    if(!v.demora){
+     if(v.mirando.devolver)soltar(v)
+     v.mirando=null
+    }
    }
   }
   else if(ruta.length){
@@ -192,7 +217,10 @@ export function crearBarrio(scene,building,objects,ctrl){
     x+=paso*sin(giro);z+=paso*cos(giro)
     if(d<=paso+.001){
      ruta.shift()
-     if(proximo.visita){
+     if(proximo.devolucion){
+      v.mirando={angulo:proximo.devolucion.angulo,devolver:true}
+      v.demora=.5
+     }else if(proximo.visita){
       v.mirando=proximo.visita
       v.demora=2.7
      }
@@ -214,8 +242,10 @@ export function crearBarrio(scene,building,objects,ctrl){
    }
   }
   v.mirada=girar(v.mirada||0,vista,dt*5)
-  const lleva=venta?curva(1-(v.demora||0)/.78):0
+  const lleva=v.prestamo?1:venta?curva(1-(v.demora||0)/.78):
+   v.mirando?.recoger&&v.consulta?curva((1-v.demora)/.5):0
   seguir(v,dt,x,z,rumbo,v.mirada,v.espera,lleva)
+  v.prestamo?.paso(dt)
   if(venta)v.f.carga.visible=lleva>.62
  }
  function animarPuerta(dt,portada){
@@ -261,6 +291,7 @@ export function crearBarrio(scene,building,objects,ctrl){
  }
  function venta(especie,id){
   if(!actual||actual.venta)return
+  soltar(actual)
   const compra=id?.aerea?prepararEntrega(id.aerea):id?.feria?bolsaPapel(Array.from({length:Math.min(4,id.cantidad)},()=>({clave:id.clave,vida:1,gramos:id.gramos})),id.gramos,id.total):plantarVenta(especie??actual.cliente.especie??'lavandula_angustifolia',id??actual.cliente.id)
   if(compra)actual.f.carga.add(compra)
   actual.venta=true
@@ -279,7 +310,13 @@ export function crearBarrio(scene,building,objects,ctrl){
    raiz.traverseVisible(o=>{if(o.castShadow){moviles.push(o);o.castShadow=false}})
    try{dibujar()}finally{for(const o of moviles)o.castShadow=true}
   },
-  mirarVitrina(fn){consulta=fn},
+  mirarVitrina(fn){
+   consulta=fn
+   if(!fn)for(const v of visitas)soltar(v)
+  },
+  soltarMaceta(){if(actual)soltar(actual)},
+  get enConsulta(){return !!actual?.consulta},
+  get maceta(){return actual?.prestamo},
   get mirando(){return actual?.mirando},
   get listo(){return !!actual&&actual.espera>=0},
   get transeuntes(){return [...peatones,...visitas].map(v=>v.p)},

@@ -23,7 +23,7 @@ export function acercarse(o){
   const p=o.node.getWorldPosition(new T.Vector3()),d=p.z>4.8?-1:1
   return {lugar:o.id,x:p.x,z:p.z+d*.83,angulo:d>0?Math.PI:0}
  }
- const m=soporte(o),p=o.node.getWorldPosition(new T.Vector3())
+ const m=soporte(o),p=o.parent.node.localToWorld(o.node.position.clone())
  const centro=m.node.position,a=m.node.rotation.y
  const dx=p.x-centro.x,dz=p.z-centro.z
  const x=dx*Math.cos(a)-dz*Math.sin(a),z=dx*Math.sin(a)+dz*Math.cos(a)
@@ -33,6 +33,38 @@ export function acercarse(o){
   largo?(m.d/2+.5)*(m.type==='repisa'?1:lado):z)
  const mundo=m.node.localToWorld(local)
  return {lugar:o.id,x:mundo.x,z:mundo.z,angulo:Math.atan2(p.x-mundo.x,p.z-mundo.z)}
+}
+// El plano guarda la transformación local de la maceta. El anclaje de las
+// manos la compensa sin cambiar esas coordenadas, la poda ni el recipiente.
+export function llevarMaceta(o,carga,renderer){
+ const origen=o.node.parent
+ const inicio=o.node.getWorldPosition(new T.Vector3())
+ const giro=o.node.getWorldQuaternion(new T.Quaternion())
+ const agarre=new T.Group(),base=new T.Group(),neutro=new T.Quaternion()
+ carga.add(agarre);agarre.add(base)
+ base.matrixAutoUpdate=false
+ base.matrix.copy(o.node.matrix).invert()
+ base.add(o.node)
+ o.enConsulta=true
+ const sombra=o.shade.visible
+ o.shade.visible=false
+ renderer.shadowMap.needsUpdate=true
+ let avance=0
+ function paso(dt){
+  if(avance===1)return
+  avance=Math.min(1,avance+dt/.45)
+  const t=avance*avance*(3-2*avance)
+  carga.worldToLocal(agarre.position.copy(inicio)).multiplyScalar(1-t)
+  carga.getWorldQuaternion(agarre.quaternion).invert().multiply(giro).slerp(neutro,t)
+  agarre.updateWorldMatrix(true,true)
+ }
+ return {paso,devolver(){
+  origen.add(o.node);agarre.removeFromParent()
+  delete o.enConsulta
+  o.shade.visible=sombra
+  o.node.updateWorldMatrix(true,true)
+  renderer.shadowMap.needsUpdate=true
+ }}
 }
 export function rotulos(objects){
  const tags=new Map()

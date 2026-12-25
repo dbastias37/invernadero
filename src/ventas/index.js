@@ -11,7 +11,7 @@ import {frase} from '../barrio/voces.js'
 import {detalles} from '../barrio/detalles.js'
 import {apta,referencia,evaluarLote} from '../campana/ventas.js'
 import {burbujas} from './burbujas.js'
-import {rotulos,acercarse,modeloCesta,mostrarCesta,telefonoFeria,impresora,soporte,mostrada,angulo} from './escena.js'
+import {rotulos,acercarse,llevarMaceta,modeloCesta,mostrarCesta,telefonoFeria,impresora,soporte,mostrada,angulo} from './escena.js'
 
 const cestaId='canasto-cosecha'
 const letra=k=>({Digit1:1,Digit2:2,Digit3:3,Numpad1:1,Numpad2:2,Numpad3:3,KeyC:2})[k]
@@ -31,8 +31,8 @@ export function crearVentas(ctx){
  const nombreMaceta=p=>p.acompanante?.clave?nombrePareja(p):fichaMercado(p.clave).nombre
  const plantas=()=>Object.values(leer().vivero.plantas)
  const senalada=()=>leer().vivero.plantas[ctrl.moving?.id||ctrl.hover]
- const enMostrador=p=>ctx.aereas?.depositada(p.lugar)||soporte(objects.get(p.lugar))?.id==='mostrador'
- const expuestas=()=>plantas().filter(p=>apta(p)&&p.precio&&mostrada(objects.get(p.lugar)))
+ const enMostrador=p=>objects.get(p.lugar)?.enConsulta?barrio.listo&&barrio.maceta?.id===p.id:ctx.aereas?.depositada(p.lugar)||soporte(objects.get(p.lugar))?.id==='mostrador'
+ const expuestas=()=>plantas().filter(p=>apta(p)&&p.precio&&!objects.get(p.lugar)?.enConsulta&&mostrada(objects.get(p.lugar)))
  const ids=()=>expuestas().map(p=>p.id)
  const mercado=()=>leer().mercado
  let visita,etiqueta,cobro,comentario,trato,preguntas,demora=0
@@ -52,12 +52,32 @@ export function crearVentas(ctx){
   tags.actualizar(leer().vivero,enRebaja(leer()))
   visita=etiqueta=cobro=comentario=trato=null
   preguntas=0
-  barrio.mirarVitrina(c=>{
-   const q=mercado()?.actual
-   if(c.feria||!q||q.npc!==c.npc||mercado().acuerdo)return null
-   const p=buscar(q,false)[0]||expuestas()[0]
-   return p&&acercarse(objects.get(p.lugar))
-  })
+  barrio.mirarVitrina(visitarPlanta)
+ }
+ function visitarPlanta(c){
+  const s=mercado(),q=s?.actual
+  if(!q||c.feria||c.retira||q.npc!==c.npc)return null
+  // Al reanudar una venta, buscar el ejemplar exacto del acuerdo guardado.
+  const p=s.acuerdo?expuestas().find(p=>s.acuerdo.lote.length===1&&s.acuerdo.lote[0].id===p.id):
+   buscar(q,false)[0]||expuestas()[0]
+  if(!p)return null
+  const o=objects.get(p.lugar),punto=acercarse(o)
+  if(q.n!==1||q.tipoCita||!o.pot||o.aerea||!compatible(fichaMercado(p.clave),q))return s.acuerdo?null:punto
+  punto.recoger=(carga,pos)=>{
+   const e=leer(),actual=e.vivero.plantas[p.lugar]
+   if(e.cliente?.id!==c.id||actual?.id!==p.id||!apta(actual)||!actual.precio||
+      etiqueta?.id===p.id||!mostrada(o)||!o.node.visible||o.enConsulta)return null
+   for(let a=o;a;a=a.parent)if(ctrl.moving===a)return null
+   const ahora=acercarse(o)
+   if(Math.hypot(pos.x-ahora.x,pos.z-ahora.z)>.38)return null
+   return {id:p.id,lugar:p.lugar,estante:()=>mostrada(o)&&acercarse(o),...llevarMaceta(o,carga,ctx.renderer)}
+  }
+  return punto
+ }
+ function enManosDelCliente(){
+  const m=barrio.maceta
+  const p=m&&leer().vivero.plantas[m.lugar]
+  return p&&p.id===m.id?p:null
  }
  function salir(){
   voz.ocultar()
@@ -104,6 +124,8 @@ export function crearVentas(ctx){
   }
  }
  function buscar(q,senalar=true){
+  const elegida=senalar&&enManosDelCliente()
+  if(elegida&&apta(elegida))return [elegida]
   const p=senalar&&senalada()
   // El jugador puede señalar una maceta distinta o mostrar la que lleva.
   // Un pedido de varias unidades siempre conserva una única especie.
@@ -130,7 +152,7 @@ export function crearVentas(ctx){
  function acuerdo(lote,total){
   const r=orden('acordar',{lote:lote.map(p=>p.id),total})
   trato=null
-  if(r.ok)decir('¡Trato hecho! Te espero junto a la caja.', 'Tú · Te dejo '+cantidad(lote.length,'maceta')+' en '+clp(total)+'.',5)
+  if(r.ok)decir(enManosDelCliente()?'¡Me la llevo! ¿Me das la boleta?':'¡Trato hecho! Te espero junto a la caja.', 'Tú · Te dejo '+cantidad(lote.length,'maceta')+' en '+clp(total)+'.',5)
  }
  function ofrecer(q,lote){
   if(!lote.length){terminar('encargar');return}
@@ -164,7 +186,7 @@ export function crearVentas(ctx){
  function charlaPosible(){
   const e=leer()
   // Desde que cruza el salón puede responder, sin esperar a la caja.
-  return e.abierta&&e.cliente&&barrio.clienteId===e.cliente.id&&barrio.posicion?.x>.55&&
+  return (!barrio.enConsulta||barrio.listo)&&e.abierta&&e.cliente&&barrio.clienteId===e.cliente.id&&barrio.posicion?.x>.55&&
    ctrl.player.x>0&&ctrl.player.x<8.5&&Math.hypot(ctrl.player.x-barrio.posicion.x,ctrl.player.z-barrio.posicion.z)<4.5
  }
  function responder(n){
@@ -172,15 +194,20 @@ export function crearVentas(ctx){
   if(n===3){terminar('pasar');return}
   if(r){
    if(n===1)decir(fichaMercado(r.lote[0].clave).consejo,'Tú · Te explico cómo cuidarla.')
-   else if(orden('revisar').ok)decir('Bueno, veamos otra opción.')
+   else if(orden('revisar').ok){barrio.soltarMaceta();decir('Bueno, veamos otra opción.')}
    return
   }
   if(trato){
    if(n===1)acuerdo(trato.lote,trato.total)
-   else{trato=null;decir('¿Me muestras otra entonces?')}
+   else{trato=null;barrio.soltarMaceta();decir('¿Me muestras otra entonces?')}
    return
   }
   if(n===1){
+   const p=enManosDelCliente()
+   if(p){
+    decir('Gracias. ¿En cuánto me la dejas?', 'Tú · '+fichaMercado(p.clave).consejo)
+    return
+   }
    const [pregunta,a,b]=detalle(q)
    const respuesta=(q.npc+preguntas++)%2?(b||a):a
    decir(respuesta+' Traje '+clp(q.tope)+'.','Tú · '+pregunta)
@@ -285,6 +312,10 @@ export function crearVentas(ctx){
    tu=cantidad(q.n,'maceta')+' · '+nombreMaceta(e.vivero.plantas[s.acuerdo.lote[0].lugar]||s.acuerdo.lote[0])
   }else if(trato){
    opciones=[['1','De acuerdo · '+clp(trato.total)],['2','Otra opción'],['3','No me conviene']]
+  }else if(enManosDelCliente()){
+   const p=enManosDelCliente()
+   mensaje='Traje esta maceta de '+nombreMaceta(p)+'. ¿Qué cuidados necesita?'
+   opciones=[['1','Explicar cuidados'],['2','Ofrecer por '+clp(precioVenta(p.precio,q.rebaja))],['3','Hoy no será']]
   }else{
    const lote=buscar(q),p=lote[0]
    const oferta=p&&(lote.length===q.n||!compatible(fichaMercado(p.clave),q))
@@ -303,6 +334,10 @@ export function crearVentas(ctx){
    visita=e.cliente?.id;trato=comentario=cobro=null;preguntas=0
   }
   if(comentario&&!trato&&(demora-=dt)<=0)comentario=null
+  if(barrio.maceta&&!apta(enManosDelCliente())){
+   barrio.soltarMaceta()
+   trato=comentario=null
+  }
   const activa=e.vivero.cosecha.length>0&&ctx.util!==cestaId
   const lote=e.vivero.cosecha[0]
   if(lote)mostrarCesta(activa?cesta:enManos,lote,!activa&&lote.limpio&&!lote.cerrado)
@@ -416,6 +451,8 @@ export function crearVentas(ctx){
   const especial=evento&&evento.tipo!=='vecinal'&&!evento.terminado
   const titulo=especial&&evento.iniciado?nombreEvento[evento.tipo]+' · '+s.numero+'/'+s.cupo+' · ':''
   if(e.cliente&&s.actual){
+   if(barrio.enConsulta)return barrio.listo?'Atiende a '+e.cliente.nombre+' en el mesón. Pregunta por la planta que lleva.':
+    e.cliente.nombre+' está eligiendo una maceta. Te espera en el mesón.'
    if(charlaPosible())return titulo+'Responde con 1, 2 o 3. Puedes señalar una planta distinta para ofrecerla.'
    const pista=!e.cliente.feria&&!s.actual.id?'Notebook → Plantipedia → Ver pedido.':'Busca a tu cliente en el salón.'
    return titulo+e.cliente.nombre+' · '+requisitos(s.actual)+' × '+s.actual.n+' · '+pista
@@ -434,6 +471,6 @@ export function crearVentas(ctx){
   return null
  }
  const implementos=()=>leer().vivero.cosecha.length?[[cestaId,'Canasto de cosecha','balde',()=>ctx.equipar(cestaId,enManos)]]:[]
- return {cesta,boleta,implementos,iniciar,salir,pausa:b=>{if(b)voz.ocultar()},paso,foco,tecla,rueda,objetivo,registrar,exhibidas:()=>expuestas().length,
-  estadoMostrador:()=>({expuestas:ids(),enCaja:mercado()?.acuerdo?enCaja():[],cerca:!!charlaPosible(),etiqueta:!!etiqueta,trato:!!trato})}
+ return {cesta,boleta,implementos,iniciar,salir,pausa:b=>{if(b)voz.ocultar()},paso,foco,tecla,rueda,objetivo,registrar,exhibidas:()=>expuestas().length+Number(!!enManosDelCliente()),
+  estadoMostrador:()=>({expuestas:ids(),consulta:barrio.enConsulta,maceta:barrio.maceta?.id,enCaja:mercado()?.acuerdo?enCaja():[],cerca:!!charlaPosible(),etiqueta:!!etiqueta,trato:!!trato})}
 }

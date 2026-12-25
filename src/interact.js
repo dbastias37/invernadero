@@ -72,7 +72,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   let best=1.1,found=null
   // Ponderación angular de Q-Express, con segunda prueba de visibilidad hasta el centro.
   if(!h.o||h.o.kind==='large')for(const o of all){
-   if(!activo(o)||o.kind==='large'||o===moving?.o)continue
+   if(o.enConsulta||!activo(o)||o.kind==='large'||o===moving?.o)continue
    const p=o.node.localToWorld(v(0,o.h*.5,0)),a=p.clone().sub(camera.position),d=a.length(),proj=a.dot(ray.ray.direction)
    if(d>2.7||proj<.45*d)continue
    const off=Math.sqrt(Math.max(0,d*d-proj*proj)),tol=Math.min(o.w,o.d)*.5+.044*d,score=off/tol+d*.052
@@ -101,7 +101,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   clear()
  }
  function begin(o){
-  if(!o||o.fixed||moving||ajustes.amiga?.despejar(o))return
+  if(!o||o.enConsulta||o.fixed||moving||ajustes.amiga?.despejar(o))return
   arms.reset()
   moving={o,parent:o.parent,position:o.node.position.clone(),angle:o.node.rotation.y,pitch:o.node.rotation.x,level:o.level}
   dist=rx=ry=0;rotation=o.node.rotation.y

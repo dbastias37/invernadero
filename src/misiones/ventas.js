@@ -18,6 +18,7 @@ const atendidos=s=>Math.max(0,(s.numero||0)-(s.fin?0:1))
 // debe ser de una sola especie, incluso si la consulta pide solo rasgos.
 function inventario(e,c){
  const vista=new Set(c.expuestas),tomadas=new Set(),porEspecie=new Map()
+ if(c.maceta!=null)vista.add(c.maceta)
  const nivel=p=>!apta(p)?0:!precioValido(p.precio)?1:vista.has(p.id)?3:2
  for(const p of Object.values(e.vivero.plantas)){
   if(p.muerta)continue
@@ -80,11 +81,11 @@ function atender(e,c,f){
  const siguiente=a?.lote.find(x=>!c.enCaja.includes(x.id))
  const cobrar=a?clp(Math.max(0,a.total-(a.anticipo||0))):''
  const ayuda=!q.id?'Busca '+requisitos(q).toLowerCase()+'. ':''
- const guia=c.trato?'Pulsa 1 para aceptar el trato o 2 para cambiar la oferta.':c.cerca?
+ const guia=c.trato?'Pulsa 1 para aceptar el trato o 2 para cambiar la oferta.':c.consulta?'Atiende su consulta en el mesón.':c.cerca?
   'Pulsa 2 para ofrecer el lote.':'Acércate al cliente en el salón.'
  const pasos=[
   paso(producto,lista||c.trato,ayuda+f.ayuda+(!lista&&!c.trato?' Puedes agendar con 2.':'')),
-  hacia(!c.cerca&&c.cliente&&{x:c.cliente.x,z:c.cliente.z,y:1.38,nombre:e.cliente.nombre},paso('Acuerda la venta',a,guia)),
+  hacia(c.consulta?'mostrador':!c.cerca&&c.cliente&&{x:c.cliente.x,z:c.cliente.z,y:1.38,nombre:e.cliente.nombre},paso('Acuerda la venta',a,guia)),
   hacia(siguiente&&c.util===siguiente.lugar?'mostrador':siguiente?.lugar,paso('Lleva al mostrador'+(a?' · '+llevar+'/'+q.n:''),a&&llevar===q.n,'Lleva las macetas acordadas a la caja.')),
   hacia('caja',paso('Cobra'+(a?' '+cobrar:''),false,'En la caja, arrastra la boleta hacia arriba.'))
  ]

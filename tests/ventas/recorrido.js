@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url'
 import path from 'node:path'
 
 const agenda=process.env.AGENDA==='1'
+const rechazar=process.env.RECHAZAR==='1'
 const browser=await chromium.launch({executablePath:process.env.BROWSER||undefined,args:['--no-sandbox','--enable-unsafe-swiftshader']})
 try{
  const page=await browser.newPage({viewport:{width:720,height:410}})
@@ -19,7 +20,7 @@ try{
  await page.evaluate(()=>{lab.paused=true})
  // Preparar una partida de campaña ya restaurada. No se toca la evolución
  // de los clientes, el precio, la interacción ni la lógica de caja.
- const prueba=await page.evaluate(async agenda=>{
+ const prueba=await page.evaluate(async ({agenda,rechazar})=>{
   const {juego:j,barrio,ctrl,objects,mundo,vivero,menu,T}=lab
   const {ctx,ventas}=mundo
   const orden=(tipo,d)=>{const r=j.accion(tipo,d);if(!r.ok)throw Error(tipo+' · '+r.mensaje)}
@@ -74,6 +75,14 @@ try{
   const precio=j.leer().vivero.plantas[lugar].precio
   if(!precio)throw Error('Etiqueta · '+JSON.stringify(mundo.pista()))
   const tag=!!objects.get(lugar).node.getObjectByName('Etiqueta de precio')
+  const maceta=objects.get(lugar)
+  if(!agenda){
+   const isla=objects.get('isla-1')
+   isla.node.add(maceta.node);maceta.parent=isla
+   maceta.node.position.set(-.22,isla.shelves[0].y,-.16)
+   maceta.node.updateWorldMatrix(true,true)
+  }
+  const origen=maceta.node.position.clone(),estante=maceta.node.parent
   ventas.registrar()
   if(agenda){
    orden('agenda',{accion:'cita',tipo:'retiro',dia:1,especie:'lactuca_sativa_hoja'})
@@ -85,11 +94,17 @@ try{
    if(!j.leer().cliente.retira||j.leer().mercado.cupo!==6)throw Error('No llegó el retiro al turno de rebajas.')
   }
   const saldo=j.leer().saldo
-  let inspeccion=false
+  let inspeccion=false,transportada=false
   for(let i=0;i<700&&!barrio.listo;i++){
    for(let k=0;k<6;k++)ctrl.step()
    barrio.paso(.1,j.leer())
    if(barrio.mirando)inspeccion=true
+   if(barrio.maceta&&!barrio.listo&&!barrio.mirando){
+    if(maceta.node.parent===estante||!maceta.node.position.equals(origen))throw Error('Anclaje del ejemplar')
+    ctrl.begin(maceta)
+    if(ctrl.moving)throw Error('Se tomó la misma maceta dos veces')
+    transportada=true
+   }
   }
   if(!barrio.listo)throw Error('Ruta bloqueada · '+JSON.stringify(barrio.posicion))
   mirar('caja',.25)
@@ -98,6 +113,12 @@ try{
   mundo.tecla('Digit1',{})
   paso()
   const pregunta=contenido()
+  if(rechazar){
+   mundo.tecla('Digit3',{})
+   for(let i=0;i<600&&maceta.enConsulta;i++)barrio.paso(.1,j.leer())
+   return {devuelta:maceta.node.parent===estante&&maceta.node.position.equals(origen),
+    id:j.leer().vivero.plantas[lugar]?.id,ventas:j.leer().ventas,saldo:j.leer().saldo-saldo,transportada}
+  }
   mundo.tecla('Digit2',{})
   paso()
   const trato=contenido()
@@ -119,26 +140,34 @@ try{
   const icono=document.querySelector('#tablero .meta svg')?.dataset.gesto
   gesto(0,-75)
   const e=j.leer()
-  return {precio,tag,pagina,retiros,inspeccion,inicio,pregunta,trato,total:acuerdo.total,pista,icono,ventas:e.ventas,
+  return {precio,tag,pagina,retiros,inspeccion,transportada,inicio,pregunta,trato,total:acuerdo.total,pista,icono,ventas:e.ventas,
    diferencia:e.saldo-saldo,vacia:!e.vivero.plantas[lugar],xp:e.mercado.xp,entrega:e.mercado.entrega}
- },agenda)
+ },{agenda,rechazar})
  console.log(prueba)
- assert.equal(prueba.precio,2290)
- assert.ok(prueba.tag)
- assert.match(prueba.pagina,/buscan hoy/)
- assert.match(prueba.retiros,/Retiros pendientes/)
- if(agenda){
-  assert.equal(prueba.total,1832)
-  assert.match(prueba.trato,/20 % de descuento/)
-  assert.match(prueba.pista.texto,/1\.832/)
- }else assert.ok(prueba.inspeccion)
- assert.doesNotMatch(prueba.inicio+prueba.pregunta+prueba.trato,/undefined|null|NaN/)
- assert.notEqual(prueba.inicio,prueba.pregunta)
- assert.notEqual(prueba.pregunta,prueba.trato)
- assert.equal(prueba.icono,'arriba')
- assert.equal(prueba.ventas,1)
- assert.equal(prueba.diferencia,prueba.total)
- assert.ok(prueba.vacia&&prueba.xp>0)
- assert.equal(prueba.entrega.clave,'F001')
- assert.deepEqual(errores,[])
+ if(rechazar){
+  assert.deepEqual(prueba,{devuelta:true,id:1,ventas:0,saldo:0,transportada:true})
+  assert.deepEqual(errores,[])
+ }else{
+  assert.equal(prueba.precio,2290)
+  assert.ok(prueba.tag)
+  assert.match(prueba.pagina,/buscan hoy/)
+  assert.match(prueba.retiros,/Retiros pendientes/)
+  if(agenda){
+   assert.equal(prueba.total,1832)
+   assert.match(prueba.trato,/20 % de descuento/)
+   assert.match(prueba.pista.texto,/1\.832/)
+  }else{
+   assert.ok(prueba.inspeccion&&prueba.transportada)
+   assert.match(prueba.inicio,/Traje esta maceta de .*¿Qué cuidados necesita/)
+  }
+  assert.doesNotMatch(prueba.inicio+prueba.pregunta+prueba.trato,/undefined|null|NaN/)
+  assert.notEqual(prueba.inicio,prueba.pregunta)
+  assert.notEqual(prueba.pregunta,prueba.trato)
+  assert.equal(prueba.icono,'arriba')
+  assert.equal(prueba.ventas,1)
+  assert.equal(prueba.diferencia,prueba.total)
+  assert.ok(prueba.vacia&&prueba.xp>0)
+  assert.equal(prueba.entrega.clave,'F001')
+  assert.deepEqual(errores,[])
+ }
 }finally{await browser.close()}
