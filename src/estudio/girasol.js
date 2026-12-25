@@ -9,7 +9,7 @@ export function girasol(b){
  const normal=offset(v(),y,cos(theta),d,sin(theta)),up=offset(v(),y,sin(theta),d,-cos(theta))
  const P=eje(22,k=>offset(base,y,H*k-H*.058*k**12*(ab+peso),d,H*(.015*sin(k*PI)+k**8*(.026+.071*ab+.068*peso))))
  const end=P(1),col=tinta(0x739337,0xb09346,peso)
- if(u)m.tallo(P.path,.009*u,col,.005*u,11)
+ if(u)b.talloPrincipal(P.path,.009*u,col,.005*u,11)
  for(let j=0;j<16;j++){
   let z=j<6?Math.floor(j/2)*2:j,k=.06+z*.052,az=j<6?.22+Math.floor(j/2)*PI/2+j*PI:oro*j
   const g=curva(t,1.9+z*.205,3.2+z*.205),p=P(k),l=(.042+.11*curva(t,2.3,5.1))*(1-.52*curva(j,7,16))*(alto?1.32:1)

@@ -1,10 +1,31 @@
 import {v,y,offset as add,polar,curva as s,tinta as mix,cos,sin,PI,tau,max,min} from './malla.js'
-import {oro,tira} from './organos.js'
+import {oro,tira,sobreEje} from './organos.js'
 const X=v(1,0,0),Z=v(0,0,1)
 function eje(M,fn,n,w,c,w2){
  const p=tira(n,fn)
  M.tallo(p,w,c,w2)
  return u=>{let t=min(n,max(0,n*u)),i=min(n-1,Math.floor(t));return p[i].clone().lerp(p[i+1],t-i)}
+}
+// La vara se puede cortar, pero la sección de corte pertenece al mismo tallo.
+// Ambas mallas copian el mismo anillo, también su orientación y su color.
+function vara(m,parte,forma,corte,radio){
+ const tramos=14
+ const inferior=tira(tramos,u=>forma(corte*u))
+ const superior=tira(tramos,u=>forma(corte+(1-corte)*u))
+ const puntos=inferior.concat(superior.slice(1))
+ const anillos=puntos.map((centro,i)=>{
+  const u=i<=tramos?corte*i/tramos:corte+(1-corte)*(i-tramos)/tramos
+  const tangente=puntos[min(i+1,puntos.length-1)].clone().sub(puntos[max(i-1,0)]).normalize()
+  const x=tangente.clone().cross(Z).normalize(),z=x.clone().cross(tangente)
+  return {centro,x,z,r:radio*(1-.38*u),color:mix(0x639445,0x74964d,u),luz:.74+.24*u}
+ })
+ for(const [malla,inicio] of [[m,0],[parte,tramos]]){
+  malla.banda(tramos,max(3,7-2*malla.lod),(_,a,j,i)=>{
+   const {centro,x,z,r,color,luz}=anillos[inicio+i]
+   malla.punto(add(centro,x,r*cos(a),z,r*sin(a)),color,luz+.04*cos(a))
+  })
+ }
+ return [u=>sobreEje(inferior,u),u=>sobreEje(superior,u)]
 }
 function reserva(b,k){
  const {e,m,t,r}=b,[l,w,h]=e.mm.map(q=>q*.001),o=v()
@@ -14,6 +35,9 @@ function reserva(b,k){
  const q=1-.18*s(t,1,4)+.26*s(t,6,8)
  if(bulb||corm){
   const L=l*q,R=w*q*.5
+  // En un recipiente la vara nace al ras del sustrato. El bulbo suelto
+  // conserva su placa basal en el origen para el estudio y la extracción.
+  if(m.plantada)o.y=-L*.91
   function B(u,a){
    const radius=R*sin(PI*u)**(corm?.53:.47)*(corm?1:1.37-.82*u)*(1+.033*cos(a*8+u*3))
    return add(o,polar(a),radius,y,L*u)
@@ -32,9 +56,9 @@ function reserva(b,k){
     m.tallo(tira(18,P),w*.008,j%3?0xcb9c68:0x875739,w*.003,4)
    }
   }
-  m.huevo(v(0,.002*q,0),R*.43,.0026*q,R*.43,0xc5a270,14)
-  m.huevo(v(0,L*.95,0),w*.09,L*.13,w*.08,0xc1b663,13)
-  return v(0,L*.91,0)
+  m.huevo(add(o,y,.002*q),R*.43,.0026*q,R*.43,0xc5a270,14)
+  m.huevo(add(o,y,L*.95),w*.09,L*.13,w*.08,0xc1b663,13)
+  return add(o,y,L*.91)
  }
  const C=v(0,h*.32,0)
  if(e.inicio==='Rizoma'){
@@ -227,11 +251,14 @@ export function modelar(b){
  const rod=k===46?2*w:w,cut=basal?.35:[53,55].includes(k)?.71:.64
  const shape=u=>add(p,y,H*(u-.087*estres*u*u),X,H*(.05*u*u+.01*sin(PI*u)),Z,H*.03*sin(u*PI))
  let Q=()=>p,T=()=>p
+ const inicioVara=m.pos.length/3,inicioCorte=parte.pos.length/3
  if(g>0){
-  Q=eje(m,u=>shape(cut*u),14,rod,0x639445,rod*.92)
-  T=eje(parte,u=>shape(cut+u*(1-cut)),14,rod*.92,0x74964d,rod*.62)
+  const [inferior,superior]=vara(m,parte,shape,cut,rod)
+  Q=inferior;T=superior
+  parte.brote('vara',p,inicioCorte)
   b.ancla=T(.07)
  }
+ m.brote('vara',p,inicioVara)
  for(let j=0;j<K;j++){
   let l=s(t,.76+(basal?0:.33)+j*2.13/K,2.79+j*2.12/K)*(.71+.33*r(j+27))*(1-.09*V)
   if(l===0)continue
@@ -253,15 +280,25 @@ export function modelar(b){
    hoja(b,k,q,a,L*.001*l,W*.001*l,E,k===44?-.76:k===56?-1.43:-.93,color)
   }
  }
- if(t<=4.4)return
+ // Antes de que exista la vara cortable las yemas pertenecen a la reserva.
+ // Conservar el nudo permite también interpolar un día entero en la vitrina.
+ const floral=g?parte:m
  const u=s(t,4.4,5.5),end=T(1)
- if(k===57){paraiso(b,parte,end,.17,u);return}
- let arc
- if(k===49)arc=eje(parte,j=>add(end,X,-.132*j*u,y,.049*u*j),13,.0027*u,0x69884a,.0013*u)
+ if(k===57){
+  const inicio=floral.pos.length/3
+  if(u)paraiso(b,floral,end,.17,u)
+  floral.brote('espata',end,inicio)
+  return
+ }
+ let arc=()=>end
+ if(k===49){
+  const inicio=floral.pos.length/3
+  if(u)arc=eje(floral,j=>add(end,X,-.132*j*u,y,.049*u*j),13,.0027*u,0x69884a,.0013*u)
+  floral.brote('eje-floral',end,inicio)
+ }
  for(let j=0;j<N;j++){
   let a=j*oro+.56,angle=1.46,start=end,ray=0,lift=0
   let A=t-.46*j/N,d=s(A,4.4,5.44)
-  if(!d)continue
   const ratio=j/max(1,N-1)
   if(k===45){angle=.12;ray=.032;lift=.009}
   if(k===46){start=T(.33+.67*ratio);angle=.22+.49*ratio;ray=.014;lift=.004}
@@ -273,8 +310,12 @@ export function modelar(b){
   if(k===53||k===55){start=T(.27+.73*ratio);angle=1.09;ray=j===N-1?0:.162;lift=j===N-1?.019:.077}
   if(k===54||k===58||k===59){angle=.57+.57*ratio;ray=(k===54?.117:.071)*cos(angle);lift=.076*sin(angle)}
   if(k===56){start=T(.55+.45*ratio);angle=.84;ray=.042;lift=.012}
-  const pos=add(start,polar(a),ray*d,y,lift*d)
-  if(ray||lift)parte.tallo([start,pos],min(.004,R*.000052)*d,0x719148)
-  flor(b,k,parte,pos,a,angle,.001*R*d,A)
+  const inicio=floral.pos.length/3
+  if(d){
+   const pos=add(start,polar(a),ray*d,y,lift*d)
+   if(ray||lift)floral.tallo([start,pos],min(.004,R*.000052)*d,0x719148)
+   flor(b,k,floral,pos,a,angle,.001*R*d,A)
+  }
+  floral.brote(j,start,inicio)
  }
 }

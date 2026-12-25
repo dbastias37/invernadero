@@ -33,10 +33,20 @@ function jardin(g,semilla){
    lamina(x,y,z,a+j*2.4,.05+azar()*1.39,l,l*(.21+azar()*.17),tonos[j%tonos.length])
   }
  }
- function flor(x,y,z,r,tono){
+ const verdeTallo=new T.Color(0x648348)
+ function tallo(pie,punta,radio){
+  const direccion=new T.Vector3().fromArray(punta).sub(new T.Vector3().fromArray(pie)).normalize()
+  const lado=direccion.clone().cross(Math.abs(direccion.y)<.9?new T.Vector3(0,1,0):new T.Vector3(1,0,0)).normalize()
+  const frente=direccion.clone().cross(lado)
+  const base=Array.from({length:3},(_,j)=>new T.Vector3().fromArray(pie)
+   .addScaledVector(lado,radio*Math.cos(j*2*pi/3)).addScaledVector(frente,radio*Math.sin(j*2*pi/3)).toArray())
+  for(let j=0;j<3;j++)triangulo(base[j],base[(j+1)%3],punta,verdeTallo,.93)
+ }
+ function flor(pie,x,y,z,r,tono){
+  tallo(pie,[x,y,z],r*.065)
   const a=azar()*2*pi,inicio=posiciones.length
   for(let j=0;j<6;j++)lamina(x,y,z,a+j*pi/3,.43+azar()*.34,r,r*.49,tono,-.06)
-  for(let j=0;j<3;j++)lamina(x,y+.006,z,j*2.094,.85,r*.54,r*.27,0xfcc259)
+  for(let j=0;j<3;j++)lamina(x,y,z,j*2.094,.85,r*.54,r*.27,0xfcc259)
   corolas.push({x,y,z,inicio,fin:posiciones.length})
  }
  function volcar(){
@@ -59,13 +69,13 @@ function jardin(g,semilla){
   planta.raycast=()=>{}
   return planta
  }
- return {azar,mata,lamina,flor,volcar}
+ return {azar,mata,lamina,tallo,flor,volcar}
 }
 const verde=[0x6b944b,0x355f38,0x527840,0x88ab4e,0x34665a]
 const sombra=[0x3d593b,0x54733e,0x737c38,0x8c863f,0x7b5b3b]
 const ocre=[0x866140,0xc49654,0xb78048,0x857439,0xb1a370]
 export function vegetacion(g,abandonada){
- const {azar,mata,lamina,flor,volcar}=jardin(g,abandonada?5431:3305)
+ const {azar,mata,lamina,tallo,flor,volcar}=jardin(g,abandonada?5431:3305)
  const hojas=abandonada?sombra:verde
  for(let lado of [-1,1]){
   const extremo=4.8+lado*4.57
@@ -74,21 +84,27 @@ export function vegetacion(g,abandonada){
   for(let i=0;i<18;i++){
    let z=extremo-lado*i*.105
    let r=.35-i*.009
-   mata(-.16-azar()*.12,3.38,z,r,hojas,12)
-   if(!abandonada&&i%3===0)flor(-.29,3.53,z,.118,i%2?0xe5bcff:0xfbe3d1)
+   const pie=[-.16-azar()*.12,3.38,z]
+   mata(...pie,r,hojas,12)
+   if(!abandonada&&i%3===0)flor(pie,-.29,3.53,z,.118,i%2?0xe5bcff:0xfbe3d1)
   }
   for(let i=0;i<12;i++){
    let largo=i<3?(abandonada?2.33:1.1):(.16+azar()*.68)*(1-i/16)
    let z=extremo-lado*i*.135
    let fondo=i<3?-.39:-.35
+   let anterior=[-.24,3.38,z]
    for(let j=0;j<largo;j+=.065){
     let t=1-j/largo
     const x=fondo-.056*Math.cos(j*9),u=z+.061*Math.sin(j*7+i)
+    const nudo=[x,3.39-j,u]
+    tallo(anterior,nudo,.006)
+    anterior=nudo
     const r=.085+t*.11
     const tono=hojas[(i+Math.round(j*31))%hojas.length]
     for(const s of [-1,1])lamina(x,3.39-j,u,pi+s*(.6+azar()),-1+azar()*.9,r,r*.4,tono)
     if(!abandonada&&i%2===0&&j>.16){
      const l=.033+.056*t
+     tallo(nudo,[x-.082,3.37-j,u],.0035)
      for(let k=0;k<3;k++)lamina(x-.082,3.37-j,u,k*2.09,-.83,l,l*.5,k===1?0xc7a2e1:0x8f69b6)
     }
    }
@@ -102,8 +118,9 @@ export function vegetacion(g,abandonada){
     continue
    }
    const color=[0xf2b349,0xe97574,0xffefe2,0xe9809c][Math.floor(i/4)%4]
-   flor(-.24,.349+r*.74,z,.075+azar()*.032,color)
-   if(i%3===1)flor(-.33,.452,z+.042,.067,0xffeee5)
+   const pie=[-.2,.348,z]
+   flor(pie,-.24,.349+r*.74,z,.075+azar()*.032,color)
+   if(i%3===1)flor(pie,-.33,.452,z+.042,.067,0xffeee5)
    if(azar()<.28){
     const n=2+Math.floor(azar()*3)
     for(let j=0;j<n;j++)lamina(-.345,.322-j*.05,z,pi+.59*(j%2?1:-1),-.88,.118,.042,hojas[j])

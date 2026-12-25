@@ -38,22 +38,23 @@ function jardin(padre,viento,azar){
    const l=r*(.88+azar()*.19),clave=colores[j%3===0?1:0]
    // Bordes elevados, con un pliegue longitudinal y ápice redondeado.
    const inicio=flor.pos.length/3
-   for(const [f,ancho,h] of [[.07,.06,.02],[.57,.24*ancha,copa*.58],[.86,.21*ancha,copa],[1,.086*ancha,copa*1.12]]){
+   for(const [f,ancho,h] of [[0,0,0],[.57,.24*ancha,copa*.58],[.86,.21*ancha,copa],[1,.086*ancha,copa*1.12]]){
     for(const s of [-1,0,1]){
      const k=Math.abs(s)
-     const abierta=offset(p,radial,f*l,lado,s*ancho*l,normal,(h+.064*k)*l)
-     const capullo=offset(p,radial,(.09+.18*sin(f*2.85))*l,lado,s*ancho*l*.49,normal,(f+.038*k)*l)
+     const abierta=f?offset(p,radial,f*l,lado,s*ancho*l,normal,(h+.064*k)*l):p
+     const capullo=f?offset(p,radial,(.09+.18*sin(f*2.85))*l,lado,s*ancho*l*.49,normal,(f+.038*k)*l):p
      const i=punto(abierta,capullo,clave,.57+.53*f+.1*k)
      if(i>inicio+2&&s!==-1)flor.ind.push(i-4,i-1,i,i-4,i,i-3)
     }
    }
   }
   const centro=offset(p,normal,.154*r),arriba=offset(p,normal,.255*r)
+  const base=punto(p,p,0x669049,.8)
   const o=punto(arriba,arriba,0xffcc43,1.3)
   for(let i=0;i<=10;i++){
    const a=tau*i/10,borde=offset(centro,eje,.233*r*cos(a),otro,.233*r*sin(a))
    const k=punto(borde,borde,i%2?0xe8821d:0xa45424,1)
-   if(i)flor.ind.push(o,k-1,k)
+   if(i)flor.ind.push(o,k-1,k,base,k,k-1)
   }
  }
  function mata(x,z,h,r,angulo,tono,base=-.13){

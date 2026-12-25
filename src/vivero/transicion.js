@@ -1,15 +1,20 @@
 import * as T from 'three'
+import {brotes} from '../estudio/malla.js'
 
 // Cada banda de la malla corresponde a un tallo, lámina o volumen. Buscar
 // por topología y posición conserva las hojas existentes aunque entre una
 // nueva entre ellas. No interpolar caras de dos órganos diferentes por índice.
 function partes(geo){
  const a=geo.attributes.position,bandas=geo.userData.bandas||[]
- const lista=[]
+ const lista=[],flores=brotes.get(geo)??[]
+ let flor=0
  function poner(i,n){
   if(!n)return
   const medio=i+Math.floor(n/2)
-  lista.push({i,n,x:a.getX(medio),y:a.getY(medio),z:a.getZ(medio)})
+  while(flor<flores.length&&flores[flor].fin<=i)flor++
+  const brote=flores[flor]?.inicio<=i?flores[flor]:undefined
+  const clave=brote?brote.id+'/'+n:n
+  lista.push({i,n,clave,brote,x:a.getX(medio),y:a.getY(medio),z:a.getZ(medio)})
  }
  let inicio=0
  for(let j=0;j<bandas.length;j+=2){
@@ -24,10 +29,10 @@ function tejidos(g){
  g?.traverse(m=>{if(m.isMesh&&m.geometry.attributes.color&&!m.userData.retirar)r.push(m)})
  return r
 }
-function plegar(destino,origen,{i,n}){
- const p=i*3
+function plegar(destino,origen,{i,n},nudo){
+ const p=i*3,x=nudo?.x??origen[p],y=nudo?.y??origen[p+1],z=nudo?.z??origen[p+2]
  for(let j=p;j<p+3*n;j+=3){
-  destino[j]=origen[p];destino[j+1]=origen[p+1];destino[j+2]=origen[p+2]
+  destino[j]=x;destino[j+1]=y;destino[j+2]=z
  }
 }
 function animar(m,pos,normal,color){
@@ -38,23 +43,44 @@ function animar(m,pos,normal,color){
  m.updateMorphTargets()
  geo.computeBoundingSphere()
 }
-function enlazar(m,antes,escala){
+function enlazar(m,antes,escala,tejidosAnteriores){
  const g=m.geometry,a=g.attributes,b=antes?.geometry.attributes
  const resto=antes?.morphTargetInfluences?.[0]||0
  const previo=antes?.geometry.morphAttributes
  const pos=a.position.array.slice(),normal=a.normal.array.slice(),color=a.color.array.slice()
+ const flores=brotes.get(g)
+ if(flores){
+  const anteriores=new Map()
+  // Al principio sólo existe la malla del bulbo. Sus yemas dan el punto
+  // de partida cuando aparece por primera vez la malla de la vara cortable.
+  for(const previa of antes?[antes]:tejidosAnteriores){
+   for(const f of brotes.get(previa.geometry)??[])anteriores.set(f.id,{f,resto:previa.morphTargetInfluences?.[0]||0})
+  }
+  for(const flor of flores){
+   const origen=anteriores.get(flor.id),anterior=origen?.f
+   flor.desde=(anterior?.nudo??flor.nudo).clone()
+   if(anterior){
+    // Un órgano completo conserva el orden de sus pétalos y pedicelos
+    // aunque al abrirse uno quede más cerca de la antigua posición de otro.
+    flor.mismoOrden=flor.fin-flor.inicio===anterior.fin-anterior.inicio
+    if(origen.resto&&anterior.desde)flor.desde.lerp(anterior.desde,origen.resto)
+    flor.desde.multiplyScalar(escala)
+   }
+  }
+ }
  const grupos=new Map()
  for(const p of antes?partes(antes.geometry):[]){
-  if(!grupos.has(p.n))grupos.set(p.n,[])
-  grupos.get(p.n).push(p)
+  if(!grupos.has(p.clave))grupos.set(p.clave,[])
+  grupos.get(p.clave).push(p)
  }
  for(const p of partes(g)){
-  const posibles=grupos.get(p.n)
-  if(!posibles?.length){plegar(pos,a.position.array,p);continue}
+  const posibles=grupos.get(p.clave)
+  if(!posibles?.length){plegar(pos,a.position.array,p,p.brote?.desde);continue}
   let indice=0,min=Infinity
   // Las bandas se generan de la raíz a la punta. Limitar la búsqueda en
   // inflorescencias con cientos de pétalos similares.
-  for(let j=0;j<Math.min(12,posibles.length);j++){
+  const cantidad=p.brote?.mismoOrden?1:Math.min(12,posibles.length)
+  for(let j=0;j<cantidad;j++){
    const q=posibles[j],d=(p.x-q.x)**2+(p.y-q.y)**2+(p.z-q.z)**2
    if(d<min){min=d;indice=j}
   }
@@ -76,12 +102,12 @@ function enlazar(m,antes,escala){
 // Los tejidos que se retiran (por ejemplo, la cubierta de la semilla)
 // se pliegan durante el mismo intervalo y se liberan al terminar.
 export function transicion(anterior,actual,duracion){
- const prev=tejidos(anterior),nuevos=tejidos(actual),salientes=[]
+ const tejidosAnteriores=tejidos(anterior),prev=[...tejidosAnteriores],nuevos=tejidos(actual),salientes=[]
  const escala=(anterior?.scale.x||1)/actual.scale.x
  for(const m of nuevos){
   const i=prev.findIndex(n=>n.name===m.name)
   const antes=i>=0?prev.splice(i,1)[0]:null
-  const sobran=enlazar(m,antes,escala)
+  const sobran=enlazar(m,antes,escala,tejidosAnteriores)
   if(sobran.length)retirar(antes,sobran)
  }
  for(const m of prev)retirar(m,partes(m.geometry))
