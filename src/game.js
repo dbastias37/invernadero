@@ -161,7 +161,7 @@ function start(){
   guardarPosicion();suspender()
   modo='inicio';pausa=false;practica.hidden=true
   juego.cerrar();estado=null;avisar('')
-  rendimiento.ocultar();amiga.guardar();amiga.grupo.visible=false
+  rendimiento.ocultar();amiga.cerrar()
   distribuir(null);musica.modo('menu');menu.abrir(seleccion?'campanas':'inicio')
  }
  function distribuir(e){

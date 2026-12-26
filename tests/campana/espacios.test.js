@@ -93,6 +93,96 @@ test('Sin almacenamiento, cada partida temporal se conserva hasta cerrar la pest
  assert.ok(j.abrir(2,id).ok)
  assert.equal(j.persistente,false)
 })
+test('Borrar una de cuatro tiendas homónimas elimina solo sus datos y permite reutilizar el espacio',async()=>{
+ const a=memoria(),j=sesiones(a),anexos=[]
+ for(const n of espacios){
+  assert.ok(nueva(j,n).ok)
+  const {id}=j.leer()
+  const plano='invernadero.segunda-hoja.local.'+id
+  anexos[n]=[claveVisita(n),plano,plano+'.placita',plano+'.pasaje','invernadero.amiga.1.'+id,
+   'invernadero.marcadores.'+id,'invernadero.copia-previa.v1.'+id]
+  for(const k of anexos[n])a.setItem(k,'guardado '+n)
+  j.cerrar()
+ }
+ a.setItem('invernadero.preferencias.v2','mis ajustes')
+ a.setItem('invernadero.segunda-hoja.t1.instalacion.v1','recorrido libre')
+ for(const n of [1,3,4,2]){
+  const ficha=j.listar()[n-1],esperado=new Map(a.datos)
+  for(const k of [clavePartida(n),...anexos[n]])esperado.delete(k)
+  const r=j.borrar(ficha)
+  assert.ok(r.ok)
+  assert.ok(await r.originales)
+  assert.deepEqual(a.datos,esperado)
+  assert.equal(sesiones(a).listar()[n-1].ocupado,false)
+  assert.ok(nueva(j,n).ok)
+  assert.notEqual(j.leer().id,ficha.partida.id)
+  assert.equal(j.leer().dia,1)
+  j.cerrar()
+  assert.equal(j.borrar(ficha).ok,false)
+ }
+})
+test('Ni una ficha vieja ni otra pestaña pueden borrar o resucitar el progreso ajeno',()=>{
+ const a=memoria(),j=sesiones(a),otro=sesiones(a)
+ assert.equal(j.borrar(j.listar()[1]).ok,false)
+ assert.ok(nueva(otro,2).ok)
+ const ficha=j.listar()[1]
+ assert.equal(otro.borrar(otro.listar()[1]).ok,false)
+ assert.equal(j.borrar({...ficha,n:1}).ok,false)
+ assert.ok(otro.accion('amanecer').ok)
+ assert.equal(j.borrar(ficha).ok,false)
+ assert.equal(j.listar()[1].partida.dia,2)
+ const antes=j.listar()[1]
+ assert.ok(j.borrar(antes).ok)
+ assert.equal(otro.accion('amanecer').codigo,'REVISION')
+ assert.equal(a.getItem(clavePartida(2)),null)
+ assert.ok(nueva(j,2).ok)
+ assert.equal(otro.accion('amanecer').codigo,'REVISION')
+ assert.equal(j.listar()[1].partida.id,j.leer().id)
+})
+test('Se puede eliminar un guardado ilegible solo si sigue siendo el mismo',()=>{
+ const a=memoria(),j=sesiones(a)
+ a.setItem(clavePartida(1),'{')
+ const vieja=j.listar()[0]
+ a.setItem(clavePartida(1),'')
+ assert.equal(j.borrar(vieja).ok,false)
+ assert.equal(nueva(j,1).ok,false)
+ assert.ok(j.borrar(j.listar()[0]).ok)
+ assert.ok(nueva(j,1).ok)
+})
+test('Un fallo de almacenamiento al borrar conserva la campaña, su visita y sus anexos',()=>{
+ const a=memoria(),j=sesiones(a)
+ assert.ok(nueva(j,4).ok)
+ a.setItem(claveVisita(4),'posición')
+ a.setItem('invernadero.amiga.1.'+j.leer().id,'cama')
+ j.cerrar()
+ const ficha=j.listar()[3],antes=new Map(a.datos)
+ for(const quitar of [()=>{},()=>{throw new Error('Bloqueado')}]){
+  a.removeItem=quitar
+  assert.equal(j.borrar(ficha).ok,false)
+  assert.deepEqual(a.datos,antes)
+ }
+})
+test('Borrar una campaña temporal no requiere almacenamiento ni altera la otra',()=>{
+ const j=sesiones(null)
+ for(const n of [1,2]){assert.ok(nueva(j,n).ok);j.cerrar()}
+ const [primera,segunda]=j.listar()
+ assert.ok(j.borrar(primera).ok)
+ assert.equal(j.listar()[0].ocupado,false)
+ assert.deepEqual(j.listar()[1],segunda)
+ assert.ok(nueva(j,1).ok)
+})
+test('Si dos espacios comparten un identificador antiguo se respetan los datos del que queda',()=>{
+ const a=memoria(),j=sesiones(a)
+ assert.ok(nueva(j,1).ok)
+ const k='invernadero.marcadores.'+j.leer().id
+ a.setItem(k,'favoritas')
+ a.setItem(clavePartida(2),a.getItem(clavePartida(1)))
+ j.cerrar()
+ assert.ok(j.borrar(j.listar()[0]).ok)
+ assert.equal(a.getItem(k),'favoritas')
+ assert.ok(j.borrar(j.listar()[1]).ok)
+ assert.equal(a.getItem(k),null)
+})
 test('Podar en la práctica y salir conserva los cuatro guardados y permite practicar la feria',()=>{
  const a=memoria(),j=sesiones(a)
  for(const n of espacios){

@@ -341,6 +341,8 @@ En el launcher Android 1.0 elige **Actualizar y jugar** para descargar la versi�
 
 **Campañas** muestra cuatro espacios independientes. Elige un nombre para tu tienda al crear la campaña o selecciona una tienda para continuar. Si ya tenías una partida, la encontrarás en el espacio 1 del mismo navegador y ruta. El juego guarda automáticamente. Con **Esc → Guardar partida** guardas en el espacio activo y con **Salir de la campaña** guardas y vuelves al selector. Abrir una copia desde el notebook también afecta solo al espacio activo. El aviso de guardado temporal indica que el navegador impide escribir en disco. En una campaña nueva la primera licencia es gratuita. Cambiar el nombre o la letra después cuesta $69.000 del juego.
 
+Para liberar un espacio, en **Campañas** pulsa **Borrar** junto a la tienda. Revisa el nombre, el espacio y el día antes de elegir **Sí, borrar**. **Cancelar** o **Esc** conserva la partida. El borrado es definitivo e incluye las fotos y portadas locales de esa campaña. Si quieres conservar una copia, expórtala antes desde **Notebook → Archivo** y descarga los originales del álbum por separado. Después puedes elegir **Nueva campaña** en el mismo espacio.
+
 ## Banco botánico y recorrido libre
 
 En **Recorrido libre**, pulsa **B** para inspeccionar el banco de 296 fichas y las 7 iniciales. Prueba **O076** para comparar las hojas juveniles y adultas de la monstera. En **O044**, usa **Ver raíz** para examinar el tulipán. Las pruebas de edad, producto e iluminación no afectan a la campaña. Consulta la [guía del banco](src/estudio/README.md).

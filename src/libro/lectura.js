@@ -10,6 +10,7 @@ import {porId} from '../campana/catalogo.js'
 import {porClave,peso,etapa} from '../vivero/catalogo.js'
 import {mismaPlanta} from '../campana/herbario.js'
 import {enlazarOriginal} from '../campana/originales.js'
+import {claveMarcadores} from '../campana/espacios.js'
 
 const pestanas=[
  ['guia','Guía','pluma','#9b5233'],
@@ -90,7 +91,7 @@ export function encuadernar(ctx){
  raiz.style.setProperty('--fibra','url('+grano.toDataURL()+')')
  let e,seccion,clave='F001',fotos=[],num=0,lista=[],ang=0,corte=false,historia=false,arrastre,tab='todos',buscar='',ultimaRueda=0
  let fase=3,marcas=new Set()
- const llave=()=>'invernadero.marcadores.'+e.id
+ const llave=()=>claveMarcadores(e.id)
  function marcar(){
   if(marcas.has(clave))marcas.delete(clave)
   else marcas.add(clave)

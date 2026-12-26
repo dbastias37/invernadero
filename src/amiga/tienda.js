@@ -1,4 +1,5 @@
 import {modelo} from './modelos.js'
+import {claveAmiga} from '../campana/espacios.js'
 import {articulos} from './catalogo.js'
 import * as T from 'three'
 import {animadora,clamp,acciones} from './animar.js'
@@ -143,7 +144,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
  }
  function iniciar(campana){
   clienteVisto=planta=interes=null
-  guardar();clave=campana?'invernadero.amiga.1.'+campana:null
+  guardar();clave=campana?claveAmiga(campana):null
   let datos
   try{if(clave)datos=JSON.parse(localStorage.getItem(clave))}catch{}
   mente.reiniciar(datos)
@@ -760,6 +761,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   return Math.abs(punto.y-a.y)<.15&&distancia(punto,a)<radio+.21
  }
  return {grupo,gato,cama,alimento,despejar,reservado,paso,iniciar,llamar,servir,guardar,estado,excursion,encadenar,orden,ovillo,
+  cerrar(){guardar();clave=null;grupo.visible=false},
   get id(){return id},get animo(){return mente.nombre},get emocion(){return mente.emocion},
   get actividad(){return actividad},get mapa(){return mapa},get plato(){return cuenco},get apoyo(){return apoyo},get mirando(){return actual?.observar&&planta||objetivo}}
 }

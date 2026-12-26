@@ -14,9 +14,19 @@
 #letras .tienda{font-size:.74em;color:var(--oro);overflow-wrap:anywhere;margin:0 0 .44em}
 #letras[data-pagina=pausa] nav{font-size:.86em}
 #letras[data-pagina=campanas] nav{gap:.22em;margin-bottom:.32em}
+#letras .filaCampana{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.2em;min-width:0}
+#letras .filaCampana button.borrar{flex-direction:column;gap:.2em;width:4.1em;padding:0;font:normal .43em/1.1 var(--letra);border:1px solid #ffc88b55;background:#33191245;border-radius:.55em;color:#ffd6b0}
+#letras .borrar svg{width:1.52em;height:1.52em}
+#letras .filaCampana button.borrar:is(.elegida,:focus-visible),#letras[data-pagina=borrado] [data-id=confirmarBorrado]:is(.elegida,:focus-visible){border-color:#ffb79b;color:#fff4df;background:#8c372b;transform:none}
+#letras[data-pagina=borrado] h2{font-size:1.11em}
+#letras[data-pagina=borrado] .tienda{font-size:.92em;margin:.3em 0;max-width:100%}
+#letras[data-pagina=borrado] .acciones{font-size:.66em;gap:.8em;margin-top:1em}
+#letras[data-pagina=borrado] .acciones button{padding:.36em .55em;min-width:5.45em;border:1px solid #f6d58d77;border-radius:.4em}
+#letras[data-pagina=borrado] [data-id=confirmarBorrado]{color:#ffbfaa;background:#63241975;border-color:#ffb79b75}
 #letras nav.compacta .espacio{padding-block:.12em;min-height:2em}
 #letras nav.compacta strong{font-size:.62em;line-height:1}
-#letras button.espacio{display:grid;grid-template-columns:1.8em minmax(0,1fr) 1.1em;text-align:left;gap:.24em;padding:.28em .32em;min-height:2.2em;background:#071d1940;border:1px solid #ebd39e61;border-radius:.23em}
+#letras nav.compacta.larga strong{font-size:.48em}
+#letras button.espacio{display:grid;grid-template-columns:1.22em minmax(0,1fr) .46em;text-align:left;gap:.24em;padding:.28em .32em;min-height:2.2em;background:#071d1940;border:1px solid #ebd39e61;border-radius:.23em}
 #letras .espacio:is(.elegida,:focus-visible):enabled{transform:scale(1.035);border-color:var(--oro);background:#f6d58d19}
 #letras .espacio .numero{font:.64em Georgia,serif;color:var(--oro);text-align:center;border-right:1px solid #ebd39e61}
 #letras .espacio strong{display:block;font:normal .73em/1.05 var(--letra);overflow-wrap:anywhere}
@@ -37,6 +47,7 @@
 #letras .texto{font:normal .62em/1.24 var(--letra);margin:.2em auto .42em;text-wrap:pretty}
 #letras .manuscrita{font:normal .89em/1.13 TintaHoja,cursive;color:var(--oro);margin:.18em 0}
 #letras .fina{font:normal .51em/1.32 Georgia,serif;color:#ffeab6;margin:.32em 0}
+#letras:is([data-pagina=campanas],[data-pagina=borrado]) :is(.numero,small,.titulo,.fina){font-family:Georgia,var(--letra)}
 #letras[data-pagina=disco] :is(.fina,.titulo),#letras[data-pagina=audio] .titulo{font-family:var(--letra)}
 #letras #nombreTema{color:var(--oro);font-size:.81em;min-height:2.16em;display:flex;align-items:center;justify-content:center;text-wrap:balance;margin:.12em 0}
 #letras[data-pagina=disco] .acciones{margin:0 auto .22em;font-size:.73em}
@@ -164,13 +175,19 @@ body>output{bottom:16%!important;z-index:6;font-family:JardinHoja,Georgia,serif!
  #portada #letras :is(.titulo,.tienda){margin:.1em 0 .18em}
  #portada #letras .filo{margin:.15em 0;max-height:12px}
  #portada #letras nav{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}
- #portada #letras nav button:last-child:nth-child(odd){grid-column:1/-1}
+ #portada #letras nav>button:last-child:nth-child(odd){grid-column:1/-1}
  #portada #letras button{min-height:44px;transform:none;box-sizing:border-box;padding:5px 9px;background:#ffefcb0f;border-radius:13px}
  #portada #letras button.elegida{color:#ffebba;background:#edd29b26;outline:1px solid #f3d99e66;outline-offset:-1px}
  #portada #letras .acciones{font-size:.94em;margin-bottom:0}
  #portada #letras .acciones button{padding:6px 18px}
  #portada #letras :is(.texto,.fina,.espacio strong,.espacio small){font-size:14px;line-height:1.24}
  #portada #letras .espacio small{font-size:11px}
+ #portada #letras:is([data-pagina=campanas],[data-pagina=borrado]) .titulo{font-size:10px;letter-spacing:.2em}
+ #portada #letras[data-pagina=campanas] nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #portada #letras .filaCampana button.borrar{width:46px;min-height:46px;font-size:11px;padding:3px 0}
+ #portada #letras .filaCampana button.espacio{padding:5px;gap:4px;grid-template-columns:1.08em minmax(0,1fr) .46em}
+ #portada #letras[data-pagina=borrado] .acciones{font-size:16px;margin-top:.5em;gap:.55em}
+ #portada #letras[data-pagina=borrado] .acciones button{padding:6px 12px}
  #portada #letras input[type=range]{height:30px}
  #portada #letras .ajustes{font-size:15px}
  #portada #letras .fuentes{gap:.22em;flex-wrap:wrap;justify-content:center}
@@ -180,7 +197,7 @@ body>output{bottom:16%!important;z-index:6;font-family:JardinHoja,Georgia,serif!
 }
 @media(pointer:coarse) and (max-width:520px){
  #portada #tabla{width:92vw;left:4vw}
- #portada #letras nav{grid-template-columns:1fr}
+ #portada #letras nav,#portada #letras[data-pagina=campanas] nav{grid-template-columns:minmax(0,1fr)}
 }
 
 /* Dejar a la vista la misma toma al ajustar color y resolución desde la pausa. */

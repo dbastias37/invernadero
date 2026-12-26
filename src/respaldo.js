@@ -1,5 +1,5 @@
 import {pilasValidas} from './feria/pilas.js'
-import {clavePartida} from './campana/espacios.js'
+import {clavePartida,clavePlano as plano,claveRetorno as retorno} from './campana/espacios.js'
 import {esExterior} from './feria/catalogo.js'
 import {validarFeria} from './feria/motor.js'
 import {tipos,valido} from './bancales/planos.js'
@@ -11,8 +11,6 @@ import {esDemo} from './demo/edicion.js'
 // El archivo contiene solo datos. Las claves de destino se construyen aquí,
 // nunca se leen rutas ni nombres de almacenamiento enviados por el archivo.
 const opciones='invernadero.preferencias.v2'
-const plano=(id,sede)=>'invernadero.segunda-hoja.local.'+id+(sede==='hoja'?'':'.'+sede)
-const retorno=id=>'invernadero.copia-previa.v1.'+id
 const claves={hoja:'segunda-hoja',placita:'la-placita',pasaje:'pasaje-claro'}
 const sedes=Object.keys(claves)
 const maxBytes=5*1024*1024

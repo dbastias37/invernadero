@@ -1,10 +1,10 @@
 import {pilasValidas} from './feria/pilas.js'
+import {clavePlano} from './campana/espacios.js'
 import {esExterior} from './feria/catalogo.js'
 import {cambiarLocal,fijos,footprint,overlap,rect,validGround} from './physics.js'
 import {locales,nombreSede,ubicar} from './barrios/plantas.js'
 // El recorrido conserva su distribución de prueba. Cada licencia inicial
 // obtiene su propia planta del local, aun antes de conectar el lavadero.
-const prefijo='invernadero.segunda-hoja.'
 export function installation(objects,scene){
  const sink=objects.get('agua'),items=[...objects.values()]
  let id='',clave='',sede='hoja'
@@ -87,7 +87,7 @@ export function installation(objects,scene){
   cambiarLocal(sede,!!id)
   scene.plantaLocal?.(sede)
   objects.get('mostrador')?.dimensionar?.(sede)
-  clave=prefijo+(id?'local.'+id:'t1.instalacion.v1')
+  clave=id?clavePlano(id):'invernadero.segunda-hoja.t1.instalacion.v1'
   const copia=copias.get(clave)
   memoria=copia?.memoria
   let fija=copia?.fija

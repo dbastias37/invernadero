@@ -83,17 +83,26 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,pantalla,verF
    clasica?'La música cambia con la escena.':banda==='auto'?'El siguiente tema depende de la escena.':'Se repite este tema.'
   pendiente=setTimeout(rotuloDisco,1250)
  }
- let lista=[]
+ let lista=[],porBorrar=null
  function tarjeta({n,partida:e,ocupado,temporal}){
   const nombre=e?e.nombre:ocupado?'Partida ilegible':'Nueva campaña'
   const detalle=e?'Día '+e.dia+' · '+pesos(e.saldo)+(temporal?' · Temporal':''):
-   ocupado?'Guardado protegido':temporal?'Solo durante esta sesión':'Espacio libre'
-  return `<button class="espacio" data-id="espacio${n}" ${ocupado&&!e?'disabled':''}>
+   ocupado?'No se puede abrir':temporal?'Solo durante esta sesión':'Espacio libre'
+  const borrar=ocupado?`<button class="borrar" data-id="borrar${n}" aria-label="Borrar partida del espacio ${n} · ${html(nombre)}">${icono('papelera')}Borrar</button>`:''
+  return `<div class="filaCampana"><button class="espacio" data-id="espacio${n}" ${ocupado&&!e?'disabled':''}>
    <span class="numero">0${n}</span><span class="datos"><strong>${html(nombre)}</strong><small>${detalle}</small></span>
-   <span aria-hidden="true">${e?'›':ocupado?'!':'+'}</span></button>`
+   <span aria-hidden="true">${e?'›':ocupado?'!':'+'}</span></button>${borrar}</div>`
+ }
+ function volverAlEspacio(n,borrada=false){
+  mostrar('campanas')
+  const fila=zona.querySelector('[data-id="espacio'+n+'"]').parentElement
+  if(borrada&&!fila.querySelector('.borrar'))fila.querySelector('small').textContent='Partida borrada · Espacio libre'
+  fila.querySelector('button:enabled').focus()
  }
  function mostrar(p){
   clearTimeout(pendiente)
+  if(p!=='borrado')porBorrar=null
+  lista=[]
   captura=null;pagina=p;panel.hidden=false;zona.dataset.pagina=p;zona.scrollTop=0
   const ajustando=p==='video'||p==='filtros'
   panel.classList.toggle('ajustando',ajustando)
@@ -108,6 +117,19 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,pantalla,verF
    // Conserva el nombre completo aun con cuatro rótulos de dos líneas.
    const filas=zona.querySelector('nav')
    if(filas.offsetHeight>zona.clientHeight*.68)filas.classList.add('compacta')
+   if(filas.offsetHeight>zona.clientHeight*.68)filas.classList.add('larga')
+  }else if(p==='borrado'){
+   const {n,partida}=porBorrar
+   const detalle=partida?' · Día '+partida.dia:''
+   const perdida=partida?'Perderás el progreso, las fotos y las portadas de esta tienda.':'Se eliminará el guardado ilegible de este espacio.'
+   avisar('')
+   contenido(titulo('¿Borrar partida?','Espacio '+n+detalle)+
+    '<p class="tienda" id="tiendaBorrado">'+html(partida?.nombre??'Partida ilegible')+'</p>'+
+    '<p class="texto" id="avisoBorrado">'+perdida+'</p><p class="fina" id="riesgoBorrado">Esta acción no se puede deshacer.</p>'+
+    doble(opcion('volver','Cancelar'),opcion('confirmarBorrado','Sí, borrar')))
+   zona.querySelector('.titulo').id='espacioBorrado'
+   for(const b of opcionesVisibles())b.setAttribute('aria-describedby','espacioBorrado tiendaBorrado avisoBorrado riesgoBorrado')
+   seleccion.focus()
   }else if(p==='pausa'){
    const enCampana=actual&&!juego.ensayo
    contenido(titulo('Pausa',enCampana?'Espacio '+juego.espacio+' · Día '+e.dia:juego.ensayo?e.nombre:'Recorrido libre')+
@@ -223,6 +245,7 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,pantalla,verF
  function atras(){
   if(captura){mostrar('controles');return}
   if(pagina==='inicio')return
+  if(pagina==='borrado'){volverAlEspacio(porBorrar.n);return}
   if(pagina==='pausa'){ir('seguir');return}
   if(pagina==='registro'||pagina==='firma'){
    if(pagina==='firma'){mostrar('registro');return}
@@ -267,6 +290,14 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,pantalla,verF
    prefs.banda=({temaPrevio:(i+n-1)%n,temaProximo:(i+1)%n,temaNocturnos:primerNocturno,temaRepetir:i,temaAuto:'auto',temaClasico:'clasica'})[id]
    actualizar();mostrar('disco')
    zona.querySelector('[data-id="'+id+'"]')?.focus()
+  }else if(id.startsWith('borrar')){
+   porBorrar=lista.find(x=>x.ocupado&&'borrar'+x.n===id)
+   if(porBorrar)mostrar('borrado')
+  }else if(id==='confirmarBorrado'&&porBorrar){
+   const r=juego.borrar(porBorrar)
+   volverAlEspacio(porBorrar.n,r.ok)
+   if(r.mensaje)avisar(r.mensaje)
+   r.originales?.then(ok=>{if(!ok)avisar('La partida se borró, pero quedaron fotos en el dispositivo.')})
   }else if(id.startsWith('espacio')||id==='licencia'){
    const e=juego.leer(),licencia=id==='licencia'
    const elegido=lista.find(x=>'espacio'+x.n===id)
@@ -305,6 +336,15 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,pantalla,verF
    else avisar('Elige otra tecla. Esta se usa para el banco, la pausa o el ensayo solar.')
    return
   }
+  if((pagina==='campanas'||pagina==='borrado')&&['ArrowLeft','ArrowRight'].includes(e.code)){
+   const fila=seleccion?.closest('.filaCampana,.acciones')
+   if(fila){
+    e.preventDefault()
+    const botones=fila.querySelectorAll('button:enabled')
+    botones[e.code==='ArrowLeft'?0:botones.length-1].focus()
+   }
+   return
+  }
   if(seleccion?.type==='range'&&['ArrowLeft','ArrowRight'].includes(e.code)){
    e.preventDefault()
    seleccion.focus()
@@ -323,7 +363,9 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,pantalla,verF
   }
   if(e.code==='ArrowDown'||e.code==='ArrowUp'){
    e.preventDefault()
-   const items=opcionesVisibles(),i=items.indexOf(seleccion)
+   // Arriba y abajo recorren los espacios. Derecha y Tab permiten borrar.
+   const items=opcionesVisibles().filter(b=>!b.matches('.borrar')||b===seleccion||b.previousElementSibling.disabled)
+   const i=items.indexOf(seleccion)
    const el=items[(i+items.length+(e.code==='ArrowDown'?1:-1))%items.length]
    marcar(el);el?.focus()
   }else if(['Enter','Space'].includes(e.code)&&!e.target.matches?.('input')&&!e.target.closest?.('.esquina')){
@@ -354,8 +396,15 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,pantalla,verF
  panel.addEventListener('focusin',e=>{if(zona.contains(e.target))marcar(e.target)})
  panel.onclick=e=>{
   const b=e.target.closest('button')
-  if(b&&!b.disabled)accion(b.dataset.id)
+  if(!b||b.disabled)return
+  accion(b.dataset.id)
+  // Evitar que el segundo toque caiga sobre la confirmación recién abierta.
+  if(e.detail&&b.dataset.id.startsWith('borrar')&&pagina==='borrado'){
+   const confirmar=zona.querySelector('[data-id=confirmarBorrado]')
+   confirmar.disabled=true
+   pendiente=setTimeout(()=>confirmar.disabled=false,400)
+  }
  }
- return {abrir,teclado,activar,ocultar(){clearTimeout(pendiente);panel.hidden=true},
+ return {abrir,teclado,activar,ocultar(){clearTimeout(pendiente);panel.hidden=true;lista=[];porBorrar=null},
   get abierto(){return !panel.hidden},get pagina(){return pagina},get previa(){return !panel.hidden&&['registro','firma'].includes(pagina)}}
 }

@@ -229,7 +229,7 @@ function actuar(ctx,tipo,datos){
  exigir(false,'DESCONOCIDA','Acción no disponible.')
 }
 
-function almacenamiento(){
+export function almacenamiento(){
  try{return globalThis.localStorage}catch{return null}
 }
 export function crearCampana({almacen=almacenamiento(),espacio=1}={}){
@@ -283,5 +283,6 @@ export function crearCampana({almacen=almacenamiento(),espacio=1}={}){
   }
  }
  return {accion,get ocupado(){return anterior!==null||!!actual},destino:(k,lugar)=>destino(actual,k,lugar),leer:()=>vista,get persistente(){return persistente},
+  get textoGuardado(){return anterior},
   suscribir(fn){vistas.add(fn);return ()=>vistas.delete(fn)}}
 }

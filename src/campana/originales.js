@@ -30,12 +30,22 @@ export function guardarOriginal(campana,id,lienzo,retiradas,persistente){
  // La cola también permite abrir el libro inmediatamente después del disparo.
  if(recientes.size>20)recientes.delete(recientes.keys().next().value)
  return copia.then(blob=>{
-  if(!persistente)return false
+  // Un JPEG aún en preparación no debe reaparecer tras borrar la campaña.
+  if(!persistente||recientes.get(k)!==copia)return false
   return operar('readwrite',store=>{
    for(const otro of retiradas)store.delete(clave(campana,otro))
    return store.put(blob,k)
   }).then(()=>true)
  }).catch(()=>false)
+}
+export async function borrarOriginales(campana,persistente){
+ // Las claves son pares JSON. La coma delimita el identificador completo.
+ const prefijo=JSON.stringify([campana]).slice(0,-1)+','
+ for(const k of recientes.keys())if(k.startsWith(prefijo))recientes.delete(k)
+ if(persistente&&globalThis.indexedDB){
+  const rango=IDBKeyRange.bound(prefijo,prefijo+'\uffff')
+  await operar('readwrite',store=>store.delete(rango))
+ }
 }
 function ampliar(blob,nombre,id){
  const dialogo=document.createElement('dialog')
