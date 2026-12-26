@@ -1,19 +1,28 @@
 import {Vector3} from 'three'
 
-// El área clara del visor y el sensor de salida comparten el mismo campo 4:3.
-export const recorte=aspecto=>.8*Math.min(1,aspecto*.75)
-export function camaraFoto(cam){
+// El visor, el autofoco y el negativo comparten el mismo campo óptico.
+export const formato=vertical=>vertical?3/4:4/3
+export const recorte=(aspecto,vertical)=>.8*Math.min(1,aspecto/formato(vertical))
+export function camaraFoto(cam,vertical=false,h=recorte(cam.aspect,vertical)){
  const foto=cam.clone()
- foto.aspect=4/3
- foto.zoom=cam.zoom/recorte(cam.aspect)
+ foto.aspect=formato(vertical)
+ foto.zoom=cam.zoom/h
  foto.updateProjectionMatrix()
  foto.updateMatrixWorld()
  return foto
 }
+// El centro de la toma debe mirar hacia dentro del salón, también
+// cuando la cámara está junto al ventanal o la puerta de la calle.
+export function vistaSalon(cam,p){
+ const dentro=({x,z})=>x>=0&&x<8.4&&z>=0&&z<=9.6
+ if(!p||!dentro(p))return false
+ const eje=cam.getWorldDirection(new Vector3())
+ return Math.abs(eje.y)<.86&&dentro(eje.multiplyScalar(.9).add(cam.position))
+}
 const libre={tipo:'escena',desde:0,hasta:0}
-export function encuadrar(cam,plantas,apuntada,distancia,modo='auto'){
+export function encuadrar(cam,plantas,apuntada,distancia,modo='auto',vertical=false,h=recorte(cam.aspect,vertical)){
  if(modo==='escena'||!plantas.length)return libre
- const h=recorte(cam.aspect),w=h*4/(3*cam.aspect)
+ const w=h*formato(vertical)/cam.aspect
  const eje=cam.getWorldDirection(new Vector3())
  const vistas=[]
  for(const p of plantas){

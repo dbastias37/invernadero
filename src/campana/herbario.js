@@ -1,4 +1,5 @@
 // Las fichas usan la semilla visual. Solo se archivan fotos a pedido del jugador.
+import {efectos} from '../revistas/editoriales.js'
 import {exigir} from '../logistica/base.js'
 import {porClave,etapa} from '../vivero/catalogo.js'
 export function observar(e){
@@ -40,18 +41,30 @@ const fotoValida=f=>jpegValido(f?.jpeg)&&
  (f.cantidad===undefined||f.tipo==='conjunto'&&Number.isSafeInteger(f.cantidad)&&f.cantidad>=2)&&
  (f.apertura===undefined||Number.isFinite(f.apertura)&&f.apertura>0)&&
  (f.exposicion===undefined||Number.isFinite(f.exposicion))&&
+ (f.vertical===undefined||f.vertical===true)&&
+ (f.salon===undefined||f.tipo==='escena'&&typeof f.salon==='boolean')&&
+ (f.efecto===undefined||Number.isInteger(f.efecto)&&!!efectos[f.efecto])&&
  (f.original===undefined||Number.isSafeInteger(f.original)&&f.original>0)
 export const albumValido=album=>Array.isArray(album)&&album.length<=maxFotos&&album.every(fotoValida)&&espacio(album)<=maxCaracteres
 
 // En la partida solo se guardan miniaturas. El original es una referencia local.
-export function fotografiar(e,{lugar,id,jpeg,tipo,cantidad,apertura,exposicion,original}){
+export function fotografiar(e,{lugar,id,jpeg,tipo,cantidad,apertura,exposicion,original,vertical,efecto,salon}){
  exigir(e.campana.fisica,'ETAPA','La cámara se usa en la florería.')
  const foto={dia:e.campana.dia,jpeg}
  if(tipo!==undefined)foto.tipo=tipo
  if(cantidad!==undefined)foto.cantidad=cantidad
  if(apertura!==undefined)foto.apertura=apertura
  if(exposicion!==undefined)foto.exposicion=exposicion
- if(original!==undefined)foto.original=original
+ if(original!==undefined){
+  exigir(!e.album?.some(f=>f.original===original)&&!e.prensa?.publicadas.some(o=>o.original===original),'FOTO','Esa foto ya existe.')
+  foto.original=original
+ }
+ if(vertical||efecto){
+  exigir(e.prensa?.camara,'ETAPA','Elige tu primera colaboración en Correo.')
+  if(vertical)foto.vertical=true
+  if(efecto)foto.efecto=efecto
+  if(salon!==undefined)foto.salon=salon
+ }
  exigir(fotoValida(foto),'FOTO','No se pudo guardar la foto. Vuelve a intentarlo.')
  let titulo=tipo==='conjunto'?'Foto de conjunto':'Foto de la escena'
  if(tipo===undefined){
@@ -61,6 +74,7 @@ export function fotografiar(e,{lugar,id,jpeg,tipo,cantidad,apertura,exposicion,o
   const ficha=porClave.get(p.clave)
   Object.assign(foto,{id,clave:p.clave,semilla:p.semillaVisual,etapa:etapa(ficha,p),
    agua:Math.round(p.agua),aviso:p.avisoCuidados||p.avisoLuz||(p.plaga?'Revisar hojas':'')})
+  if(vertical)foto.variante=p.variante
   titulo='Foto de '+ficha.nombre
  }
  // Solo se comparan las dos tomas más recientes del mismo ejemplar.

@@ -195,6 +195,14 @@ export function balanceCampana(e){
    if(v)utilidades=Math.max(0,utilidades+v.totalCLP-v.costoCLP-(v.comisionCLP||0))
    continue
   }
+  if(a.concepto==='portada'){
+   for(const t of [b,porId[a.sede]].filter(Boolean)){
+    t.ingresos+=a.montoCLP;t.margen+=a.montoCLP
+    t.portadas=(t.portadas||0)+a.montoCLP
+   }
+   utilidades+=a.montoCLP
+   continue
+  }
   b.egresos-=a.montoCLP
   if(a.concepto==='deposito'||/^(ampliacion|techo|mejora|bancal)\./.test(a.referencia||'')){
    b.obras-=a.montoCLP

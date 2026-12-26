@@ -156,6 +156,7 @@ export function encuadernar(ctx){
    ['Días de agua','La garúa deja neblina y pequeñas gotas. Con lluvia o tormenta, busca el goteo bajo el techo. El charco se seca solo y tus macetas aún necesitan riego.'],
    ['La rueda','Gira hacia arriba para avanzar a la derecha y hacia abajo para ir a la izquierda. Mantén el clic y desliza hacia arriba o abajo para cambiar de categoría. Haz clic izquierdo para elegir.'],
    ['Mientras trabajas','Al ajustar el precio, una lámpara o el zoom, la rueda conserva esa función. Pulsa el botón central para abrir el carrusel y Q para cerrarlo.'],
+   ['Portadas','Tras dos buenas reseñas, elige una colaboración en Correo. Usa F para fotografiar, V para el formato y X para los efectos. Vuelve a Correo para adjuntar, revisar y publicar.'],
    ['En el escritorio','Pulsa E frente al notebook. Entra con tu perfil. W abre la tienda, M el correo, I los mensajes de Cata, L las sucursales y G los archivos.']
   ]
   der.innerHTML=volver+sello('Día '+e.dia+' · '+(c?.nombre||'Mi florería'))+'<h3>Notas para hoy</h3>'+

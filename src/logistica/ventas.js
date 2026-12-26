@@ -231,9 +231,10 @@ export function atender(ctx,p) {
 }
 export function balance(e) {
   const l=e.logistica, ventas=valores(l.ventas), productos=ventas.flatMap(v=>v.productos)
-  const ingresosCLP=ventas.reduce((s,v)=>s+v.totalCLP,0)
+  const portadas=l.caja.reduce((s,a)=>s+(a.concepto==='portada'?a.montoCLP:0),0)
+  const ingresosCLP=ventas.reduce((s,v)=>s+v.totalCLP,portadas)
   const costosCLP=ventas.reduce((s,v)=>s+v.costoCLP,0)
-  const egresosCLP=-l.caja.filter(a=>!['venta','anticipo','reintegro'].includes(a.concepto)).reduce((s,a)=>s+a.montoCLP,0)
+  const egresosCLP=-l.caja.filter(a=>!['venta','anticipo','reintegro','portada'].includes(a.concepto)).reduce((s,a)=>s+a.montoCLP,0)
   const saldoCLP=l.inicialCLP+ingresosCLP-egresosCLP+l.anticiposCLP
   return {saldoCLP,egresosCLP,ingresosCLP,costosCLP,margenCLP:ingresosCLP-costosCLP,anticiposCLP:l.anticiposCLP,
     conciliado:saldoCLP===l.saldoCLP,productos:structuredClone(productos),rotacionSeg:productos.length?

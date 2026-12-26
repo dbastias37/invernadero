@@ -114,7 +114,7 @@ export function crearPrologo(ctx){
  }
  const capturar=e=>{e.preventDefault();e.stopImmediatePropagation()}
  window.addEventListener('keydown',e=>{
-  if(!activo||!modal)return
+  if(!activo||!modal||e.target.closest?.('#pruebaPortada'))return
   if(modal==='pc'&&catalogo.campoWiki(e)&&!['Escape','Enter','Tab'].includes(e.code)){
    e.stopImmediatePropagation()
    return
@@ -132,18 +132,18 @@ export function crearPrologo(ctx){
   catalogo.tecla(e)
  },true)
  window.addEventListener('keyup',e=>{
-  if(!modal)return
+  if(!modal||e.target.closest?.('#pruebaPortada'))return
   if(modal==='caja'&&e.code.startsWith('Arrow'))caja.tecla('')
   capturar(e)
  },true)
  for(const tipo of ['pointerdown','pointermove','pointerup','pointercancel'])window.addEventListener(tipo,e=>{
-  if(!activo||!modal||e.target.closest?.('.cata-tel'))return
+  if(!activo||!modal||e.target.closest?.('.cata-tel, #pruebaPortada'))return
   if(modal==='caja')caja.puntero(e)
   else if(tipo==='pointermove'||tipo==='pointerdown'&&e.button===0)catalogo.apuntar(e,tipo==='pointerdown')
   capturar(e)
  },true)
  window.addEventListener('wheel',e=>{
-  if(!modal)return
+  if(!modal||e.target.closest?.('#pruebaPortada'))return
   if(modal==='pc')catalogo.mover(Math.sign(e.deltaY),e)
   capturar(e)
  },{capture:true,passive:false})

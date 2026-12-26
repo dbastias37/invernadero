@@ -1,3 +1,4 @@
+import {resenar} from '../revistas/motor.js'
 import {composicion,desmarcar,reservada} from '../jardineras/motor.js'
 import {unidad} from '../jardineras/catalogo.js'
 import {actualizarVenta,enRebaja,precioVenta} from '../agenda/comercio.js'
@@ -242,6 +243,8 @@ export function atenderLocal(ctx,d){
   s.fin.total=r.total
   delete s.precios[f.id]
   liquidar(ctx,s,lote,r.total,d.cliente)
+  const justo=r.total<=lote.reduce((s,p)=>s+referencia(p),0)
+  resenar(e,q.npc,lote[0].clave,justo?5:4,s.fin.mensaje)
   // Historial breve del turno. Una reserva, una despedida y una oferta
   // todavía sin boleta no cuentan como entregas en la lista diaria.
   s.cobrosHoy??=[]

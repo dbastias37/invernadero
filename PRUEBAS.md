@@ -29,6 +29,8 @@ El HTML portátil se genera con `npm run build`. Para la compilación de diagnó
 | `node tests/browser.js` | Puertas, giro y apoyo de objetos, carga de repisas, instalación del lavadero y recarga |
 | `node tests/estudio/bancoJuego.js` | Entrada y regreso desde el recorrido libre, comparación de colecciones y consulta de la pasiflora. Sin acceso al antiguo cuaderno de compra |
 | `node tests/campana/viajes.js` | Partida preparada con tres cierres. Guía de Cata y herbario, acceso a Locales desde el notebook, delegación, dos arriendos, traslado de una maceta, recarga en Pasaje Claro y regreso sin repetir pagos. El informe conserva una venta por $2.190 y una comisión de $175 |
+| `node --test tests/revistas/motor.test.js` | Reseñas, rotación y elección de encargos, seis editoriales, encuadre del salón, negativos verticales, cambio de foto, pago único, respaldo y recarga |
+| `node tests/revistas/navegador.js` | Tras `node build.js --test`, aceptar en Correo, fotografiar, cambiar el adjunto, verificar que prueba y JPG sean idénticos, leer la respuesta y recuperar la portada tras recargar |
 | `node tests/campana/fotos.js` | Dos tomas de la misma lechuga, cambio de aumento, comparación en el libro, búsqueda de tomate, copia y recarga. Descarga del JPG original tras recargar, seis cultivos en foco en el bancal y toma general del salón con cambios de apertura y exposición. Retiro de un sobre de la repisa y devolución por el precio de compra en el buzón |
 | `node tests/audio/navegador.js` | Cinco temas, capas OGG decodificadas sin red, efectos por superficie, límite de repeticiones y silencio |
 | `node tests/barrios/viajes.js` | Entornos propios de cada local y lectura de la carta de la oficina en el muelle de entregas |

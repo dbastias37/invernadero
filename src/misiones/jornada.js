@@ -1,3 +1,4 @@
+import {activa,candidatas,revistas,tema} from '../revistas/editoriales.js'
 import {disponible as carta} from '../barrios/carta.js'
 import {eventoEn,nombreEvento,rotuloFecha} from '../agenda/fechas.js'
 import {hacia,grupo,paso,tramo} from './lista.js'
@@ -90,6 +91,20 @@ export function jornada(e,c){
    paso('Responde a Cata',foto>1,'Pulsa M para responder el mensaje.'),
    paso('Fotografía el espacio vacío',false,'Apunta a la repisa donde estaba la planta y pulsa M.')
   ]),67)
+ }
+ const oferta=activa(e.prensa)
+ if(oferta){
+  const tomada=candidatas(e,oferta).length>0
+  const ayuda=c.tactil?'Abre la cámara en Biblioteca y espera a ver «Encuadre listo».':'F abre la cámara. V cambia el formato y X el efecto.'
+  agregar(grupo('portada',revistas.get(oferta.revista).nombre,[
+   paso('Foto vertical · '+tema(oferta),tomada,ayuda),
+   hacia('pc',paso('Adjunta tu foto en Correo',!!e.prensa.adjunta,'Vuelve al notebook y elige Responder y adjuntar.')),
+   hacia('pc',paso('Revisa y envía la portada',false,'Abre tu borrador en Correo. Solo cobras al publicar.'))
+  ]),tomada?65:53)
+ }else if(e.prensa?.ofertas.some(o=>!o.leida)){
+  agregar(grupo('portada','Invitación de revista',[
+   hacia('pc',paso('Mira el correo del notebook',false,'El barrio recomendó tu florería. Elige una revista para colaborar.'))
+  ]),54)
  }
  const proximo=eventoEn(e,e.dia+1)
  if(proximo)agregar(grupo('manana','Mañana · '+rotuloFecha(e.dia+1,true),[

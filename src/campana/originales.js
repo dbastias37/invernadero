@@ -52,10 +52,12 @@ function ampliar(blob,nombre,id){
  dialogo.onclose=()=>{URL.revokeObjectURL(url);dialogo.remove()}
  document.body.append(dialogo);dialogo.showModal()
 }
-export async function enlazarOriginal(figura,id,campana){
+export async function leerOriginal(campana,id){
  const k=clave(campana,id)
- let blob
- try{blob=await (recientes.get(k)??operar('readonly',store=>store.get(k)))}catch{/* Copia portátil. */}
+ try{return await (recientes.get(k)??operar('readonly',store=>store.get(k)))}catch{/* Copia portátil. */}
+}
+export async function enlazarOriginal(figura,id,campana){
+ const blob=await leerOriginal(campana,id)
  if(!figura.isConnected||!blob)return
  const imagen=figura.querySelector('img'),boton=document.createElement('button')
  const url=URL.createObjectURL(blob)

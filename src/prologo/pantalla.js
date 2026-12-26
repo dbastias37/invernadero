@@ -6,6 +6,7 @@ import {plantipedia} from '../plantipedia/app.js'
 import {crearLumina} from '../fotones/lumina.js'
 import {tiendaMascotas} from '../amiga/mostrador.js'
 import {macetas as aereas,producto,inicial,cuerdas,metales,diametros,anillos,trenzas,modos,decodificar,compatible} from '../aereas/catalogo.js'
+import {correoEditorial} from '../revistas/correo.js'
 import {escritorioVirtual} from './escritorio.js'
 import {crearGestion} from '../campana/gestion.js'
 import {archivo} from './archivo.js'
@@ -39,6 +40,8 @@ export function tienda(ctx,pc,acciones){
  let album=null,visible=false,elegido=0,cantidad=1,prueba=-1,foto=false,arrastre=null,tiempo=0,ultima='Insumos',sucia=false
  const blanco='#ffffff',arena='#e5ece7',fondo='#f4f4ee'
  const panel={ctx,caja,texto,boton,avisar,cerrar,refrescar:dibujar,desde:()=>desde,b}
+ const buzon=correoEditorial({...panel,zona,sobre:()=>encima,automatico:pantallaCorreo,volver:()=>escritorio.abrir(''),
+  visible:()=>visible&&!correo&&escritorio.app==='Correo'})
  const wikiActiva=()=>visible&&!correo&&escritorio.app==='Plantipedia'
  const wiki=plantipedia({...panel,zona,sobre:()=>encima,activa:wikiActiva,escritorio:()=>escritorio.abrir('')})
  const lumina=crearLumina(panel)
@@ -137,7 +140,7 @@ export function tienda(ctx,pc,acciones){
   ctx.guardar();escritorio.abrir('')
  }
  function ocultar(){
-  guia.hidden=true;wiki.salir();escritorio.ocultar()
+  guia.hidden=true;wiki.salir();buzon.salir();escritorio.ocultar()
   visible=buscando=sucia=comparando=false;arrastre=ancla=null
   estudio.quitar()
  }
@@ -160,6 +163,7 @@ export function tienda(ctx,pc,acciones){
   acciones.voz.callar()
   if(productosActivos()&&seccion!=='Buscar')ultima=seccion
   restablecer(sec)
+  if(sec==='Correo')buzon.iniciar()
   if(sec==='Plantipedia')return wiki.iniciar()
   if(sec==='Mascotas')mascotas.iniciar()
   if(sec==='Locales')locales.iniciar()
@@ -229,9 +233,10 @@ export function tienda(ctx,pc,acciones){
   buscando=true;desde=elegido=0;mensaje='';dibujar()
  }
  function mover(dir,e){
-  if(correo||!dir||!escritorio.app||escritorio.app==='Entrar'||seccion==='Correo')return
+  if(correo||!dir||!escritorio.app||escritorio.app==='Entrar')return
   const punto=e&&escritorio.punto(pc.cursor(e,ctx.camera,ctx.canvas))
   if(e&&!punto)return
+  if(seccion==='Correo')return buzon.mover(dir)
   if(wikiActiva())return wiki.mover(dir,punto)
   if(seccion==='Mascotas')return mascotas.mover(dir)
   if(productosActivos()&&punto&&enVisor(...punto)&&!foto&&!comparando){
@@ -661,13 +666,14 @@ export function tienda(ctx,pc,acciones){
  }
  function dibujar(){
   if(!visible)return
+  if(escritorio.app!=='Correo')buzon.salir()
   guiar()
   zonas=[];sucia=false
   if(wikiActiva()){wiki.dibujar();escritorio.pintar(seccion);return}
   wiki.salir()
   if(correo){pantallaCorreo();pc.hoja.getContext('2d').drawImage(escritorio.pagina,0,0,1260,750);pc.actualizar();return}
   if(!escritorio.app||escritorio.app==='Entrar'){escritorio.pintar();return}
-  if(seccion==='Correo'){pantallaCorreo();escritorio.pintar(seccion);return}
+  if(seccion==='Correo'){buzon.dibujar(ctx.juego.leer());escritorio.pintar(seccion);return}
   const e=ctx.juego.leer(),web=escritorio.app==='Insumos'
   if(seccion==='Lumina'){lumina(e);escritorio.pintar(seccion);return}
   if(seccion==='Mascotas'){mascotas.dibujar(e);escritorio.pintar(seccion);return}
@@ -746,6 +752,7 @@ export function tienda(ctx,pc,acciones){
  function tecla(e){
   const k=e.code
   if(wikiActiva())return wiki.tecla(e)
+  if(!correo&&escritorio.app==='Correo'&&buzon.tecla(k))return
   if(correo||escritorio.app==='Correo'){
    if(['Escape','Enter','Space','KeyE'].includes(k))guardarCorreo()
    if(k==='KeyR')variar()

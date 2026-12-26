@@ -137,10 +137,15 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
    zona('salir',1045,646,173,51,cerrar);texto('Esc   Salir',1131,672,22,'white',true)
    pc.actualizar();return
   }
+  const invitaciones=e.prensa?.ofertas.filter(o=>!o.leida).length||0
   for(const [i,[k,n]] of apps.entries()){
    const y=10+(i%6)*112,x=i>=6?179:0
    zona('icon'+i,14+x,y,177,110,()=>abrir(k))
    icon(i,74+x,y+9,58)
+   if(k==='Correo'&&invitaciones){
+    rect(115+x,y+1,32,32,'#af381f',16)
+    texto(invitaciones,131+x,y+18,19,'white',true)
+   }
    b.shadowColor='#001f28';b.shadowBlur=5;texto(n,103+x,y+90,21,'white',true,165);b.shadowBlur=0
   }
   if(!app){
@@ -150,6 +155,14 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
    rect(445,627,370,51,'#112e36c9',25)
    zona('abrirweb',445,627,370,51,()=>abrir('Insumos'))
    texto('Enter   Abrir Tienda',630,653,22,'#fcffe9',true)
+   const colaboracion=e.prensa?.ofertas.find(o=>o.id===e.prensa.activa)
+   if(invitaciones||colaboracion){
+    rect(787,333,436,100,'#102e3ee6',12)
+    zona('invitaciones',787,333,436,100,()=>abrir('Correo'))
+    icon(1,805,350,39)
+    texto('Correo   ·   Revistas',862,370,24,'#f8dc9e')
+    texto(invitaciones?'Nuevas invitaciones de portada  ·  '+invitaciones:'Responde con tu foto de portada',810,405,21,'white',false,389)
+   }
    const pedido=e.cliente&&!e.cliente.feria
    rect(787,174,436,146,'#102e3ee6',12)
    zona('consejoWiki',787,174,436,146,()=>abrir('Plantipedia'))

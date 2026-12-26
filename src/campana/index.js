@@ -1,3 +1,4 @@
+import {actualizarPrensa,colaborar} from '../revistas/motor.js'
 import {agendar,actualizarAgenda} from '../agenda/motor.js'
 import {hayRetiros} from '../agenda/comercio.js'
 import {repartir} from '../proveedor/reparto.js'
@@ -55,6 +56,7 @@ function comprobar(e,cargar=false){
  sincronizar(e)
  validarFeria(e.vivero)
  observar(e)
+ actualizarPrensa(e,cargar)
  const a=e.campana
  identidad(a)
  exigir(a.id&&a.dia>0&&a.stock.length<=6&&a.pedidos.length<=6&&a.abierta===(local(e).cartel!=='cerrado'),'VERSION')
@@ -72,7 +74,7 @@ function publicar(e){
  const {id,nombre,fuente,cliente,dia,abierta,restaurada,ventas,pedidos}=e.campana
  return congelar(structuredClone({id,nombre,fuente,cliente,dia,abierta,restaurada,stock:existencias(e),ventas,vivero:e.vivero,
   agenda:e.campana.agenda,mascotas:e.campana.mascotas,mundo:e.campana.mundo,mercado:e.campana.mercado,fisica:e.campana.fisica,ausente:e.campana.ausente,
-  tiempo:e.reloj.cultivoSeg,reparto:e.campana.reparto,envios:e.campana.envios||[],balance:balanceCampana(e),sede:sedeActual(e),hitos:hitos(e),herbario:e.herbario,album:e.album,saldo:e.logistica.disponibleCLP,revision:e.revision,
+  tiempo:e.reloj.cultivoSeg,reparto:e.campana.reparto,envios:e.campana.envios||[],balance:balanceCampana(e),sede:sedeActual(e),hitos:hitos(e),herbario:e.herbario,album:e.album,prensa:e.prensa,saldo:e.logistica.disponibleCLP,revision:e.revision,
   pedidos:pedidos.map(({ciclo,...resto})=>({...resto,etapa:ciclo?.cultivo.plantas[ciclo.id]?.fase??null}))}))
 }
 function actuar(ctx,tipo,datos){
@@ -85,6 +87,7 @@ function actuar(ctx,tipo,datos){
  const terminar=()=>{a.ultimaVisita=cliente.nombre;a.turno++;a.visita=null}
  const retirar=()=>{a.pedidos=a.pedidos.filter(p=>p!==pedido)}
  if(tipo==='nueva')return 'Bienvenido a '+a.nombre+'.'
+ if(tipo==='revista')return colaborar(ctx,datos)
  if(tipo==='agenda')return agendar(e,datos)
  if(tipo==='fotografiar')return fotografiar(e,datos)
  if(tipo==='delegar')return activarDelegacion(ctx,datos)
@@ -266,7 +269,7 @@ export function crearCampana({almacen=almacenamiento(),espacio=1}={}){
      almacen.setItem(clave,texto)
      anterior=texto
     }catch(err){
-     if(err?.name==='QuotaExceededError'&&tipo!=='fotografiar')return {ok:false,codigo:'ESPACIO',mensaje:'No hay espacio para guardar. Libera espacio y vuelve a intentarlo.'}
+     if(tipo==='revista'||err?.name==='QuotaExceededError'&&tipo!=='fotografiar')return {ok:false,codigo:'ESPACIO',mensaje:'No hay espacio para guardar. Libera espacio y vuelve a intentarlo.'}
      if(tipo==='fotografiar')return {ok:false,codigo:'ESPACIO',mensaje:'No hay espacio para esta foto. La partida sigue intacta.'}
      persistente=false
     }

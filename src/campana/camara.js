@@ -1,6 +1,7 @@
+import {activa as encargo,efectos,coincide,revistas,tema,enfoque} from '../revistas/editoriales.js'
 import {porClave} from '../vivero/catalogo.js'
 import {detalleFotografico} from '../vivero/fotografia.js'
-import {encuadrar} from './encuadre.js'
+import {encuadrar,vistaSalon} from './encuadre.js'
 import {crearObjetivo} from './objetivo.js'
 import {guardarOriginal} from './originales.js'
 import {visorFoto} from './visorFoto.js'
@@ -10,10 +11,11 @@ const modos=['auto','planta','conjunto','escena']
 const limite=(v,min,max)=>Math.min(max,Math.max(min,v))
 function miniatura(original){
  const copia=document.createElement('canvas')
- copia.width=240;copia.height=180
+ const vertical=original.width<original.height
+ copia.width=vertical?180:240;copia.height=vertical?240:180
  const lapiz=copia.getContext('2d',{alpha:false})
  lapiz.imageSmoothingQuality='high'
- lapiz.drawImage(original,0,0,240,180)
+ lapiz.drawImage(original,0,0,copia.width,copia.height)
  for(const calidad of [.84,.72,.55,.38,.24]){
   const jpeg=copia.toDataURL('image/jpeg',calidad)
   if(jpeg.length<32000)return jpeg
@@ -24,6 +26,7 @@ export function crearCamara(ctx,libreta){
  const {camera,juego,avisar,ctrl}=ctx
  const activo=()=>ctx.util==='objetivo'
  const detalle=detalleFotografico()
+ let vertical=false,efecto=0,desbloqueada=false,oferta,campana
  let visor,objetivo,nivel=2,zoomPrevio=1,recorrido=0,pendiente=false,usado=false
  let exposicion=0,manual=null,apertura=2.8,modo='auto',nombre='',ultimo=0
  function zoom(n){
@@ -58,15 +61,31 @@ export function crearCamara(ctx,libreta){
     exposicion=limite(exposicion+(k==='ArrowUp'?.5:-.5),-2,2)
     return true
    }
+   if(desbloqueada&&k==='KeyV'){if(!e.repeat)vertical=!vertical;return true}
+   if(desbloqueada&&k==='KeyX'){if(!e.repeat)efecto=(efecto+1)%efectos.length;return true}
    if(k==='KeyT'){if(!e.repeat)modo=modos[(modos.indexOf(modo)+1)%modos.length];return true}
-   if(k==='KeyR'){manual=null;exposicion=0;modo='auto';return true}
+   if(k==='KeyR'){manual=null;exposicion=efecto=0;modo='auto';return true}
    return ['KeyM','KeyN','KeyG','KeyJ','KeyL','KeyO','KeyZ'].includes(k)
   }
   if(k!=='KeyF'||!juego.leer().vivero.regalo)return false
   if(ctrl.moving||ctx.util){avisar('Deja lo que tienes en la mano antes de sacar la cámara.');return true}
   if(!ctx.equipar('objetivo'))return true
   ctx.huerto.efecto.parar()
+  const eActual=juego.leer()
+  desbloqueada=!!eActual.prensa?.camara
+  if(campana!==eActual.id){
+   vertical=false;efecto=0;modo='auto';oferta=null;campana=eActual.id
+   nivel=2;exposicion=0;manual=null
+  }
+  if(!desbloqueada){vertical=false;efecto=0}
+  const nueva=encargo(eActual.prensa)
+  if(nueva){
+   vertical=true;modo=revistas.get(nueva.revista).tipo
+   if(nueva.id!==oferta?.id)nivel=modo==='planta'?2:1
+  }
+  oferta=nueva
   visor??=visorFoto(tecla,rueda,ctx)
+  visor.edicion(desbloqueada)
   objetivo=crearObjetivo(ctx.renderer)
   zoomPrevio=camera.zoom;zoom(nivel);ctrl.ajustes.foto=true
   visor.visible(true);avisar('')
@@ -85,12 +104,17 @@ export function crearCamara(ctx,libreta){
   const {tipo,planta,cantidad}=datos
   const motivo=tipo==='planta'&&!planta.vitrina?{lugar:planta.lugar,id:planta.id}:
    tipo==='conjunto'?{tipo,cantidad}:{tipo:'escena'}
-  const antes=juego.leer(),original=ultimo=Math.max(ultimo+1,Date.now())
+  const antes=juego.leer(),original=ultimo=Math.max(ultimo+1,Date.now(),(antes.album?.at(-1)?.original||0)+1)
+  if(vertical)motivo.vertical=true
+  if(efecto)motivo.efecto=efecto
+  if(vertical&&motivo.tipo==='escena')motivo.salon=!!datos.salon
   const r=juego.accion('fotografiar',{...motivo,apertura,exposicion,original,jpeg:miniatura(imagen)})
   if(!r.ok){avisar(r.mensaje);return}
   libreta.foto();ctx.sonido('hoja')
-  avisar(r.mensaje)
-  const actuales=new Set(juego.leer().album.map(f=>f.original))
+  const despues=juego.leer()
+  avisar(coincide(oferta,despues.album.at(-1))?'¡Lista para '+revistas.get(oferta.revista).nombre+'! Adjunta la foto en Correo.':r.mensaje)
+  const actuales=new Set(despues.album.map(f=>f.original))
+  for(const v of despues.prensa?.publicadas||[])actuales.add(v.original)
   const retiradas=(antes.album||[]).map(f=>f.original).filter(id=>id&&!actuales.has(id))
   guardarOriginal(antes.id,original,imagen,retiradas,juego.persistente&&!juego.ensayo).then(ok=>{
    if(!ok&&juego.leer()?.id===antes.id&&ultimo===original)
@@ -103,14 +127,22 @@ export function crearCamara(ctx,libreta){
   pendiente=false
   let foto,datos
   detalle.dibujar(ctx.scene,camera,plantas=>{
-   const encuadre=encuadrar(camera,plantas,apuntada,h?.hit?.distance,modo)
+   const marco=visor.marco(camera.aspect,vertical)
+   const encuadre=encuadrar(camera,plantas,apuntada,h?.hit?.distance,modo,vertical,marco)
    const {tipo,planta,cantidad}=encuadre
    apertura=manual??(tipo==='conjunto'?5.6:tipo==='planta'?2.8:4)
-   datos={...encuadre,apertura,exposicion}
+   const salon=vertical&&tipo==='escena'&&vistaSalon(camera,ctrl.player)
+   datos={...encuadre,apertura,exposicion,vertical,efecto,marco,salon}
    const raiz=planta&&!planta.vitrina&&juego.leer().vivero.plantas[planta.lugar]
    const p=raiz&&(raiz.id===planta.id?raiz:raiz.acompanante)
    nombre=tipo==='escena'?'Vista general':tipo==='conjunto'?cantidad+' plantas en foco':
     p?porClave.get(p.clave).nombre+' · '+Math.round(p.agua)+' % de agua':'Planta en vitrina'
+   if(oferta){
+    datos.cumple=coincide(oferta,{tipo,cantidad,vertical,salon,clave:tipo==='planta'?p?.clave:undefined})
+    const falta=!vertical?'V · Vertical':modo!==revistas.get(oferta.revista).tipo?'T · '+enfoque(oferta):
+     tipo==='escena'&&oferta.revista==='patio'?'Apunta al interior del salón':tema(oferta)
+    datos.guia=revistas.get(oferta.revista).nombre+'  ·  '+(datos.cumple?'✓ Encuadre listo':falta)
+   }
    visor.pintar(datos,nombre,modo,nivel,recorrido)
    objetivo.visor(ctx.scene,camera,datos)
    if(toma)try{foto=objetivo.capturar(ctx.scene,camera,datos)}

@@ -9,6 +9,7 @@ const fragmento=`
  uniform vec2 pixel, planos, nitido;
  uniform float ganancia, focal, apertura, altura;
  uniform bool guardar;
+ uniform int pelicula;
  float metros(vec2 uv){
   float z=texture2D(profundidad,uv).r;
   return planos.x*planos.y/(planos.y-z*(planos.y-planos.x));
@@ -52,7 +53,15 @@ const fragmento=`
   float luz=dot(c,vec3(.2126,.7152,.0722));
   c*=.965+.115*smoothstep(.045,.54,luz);
   vec3 altas=max(vec3(0.),c-.64);
-  return min(c,vec3(.64))+.36*altas/(altas+.36);
+  c=min(c,vec3(.64))+.36*altas/(altas+.36);
+  // Revelado en el pase de la lente. No añade filtros al render normal.
+  float y=dot(c,vec3(.2126,.7152,.0722));
+  if(pelicula==1)c=c*vec3(1.13,1.,.80)+vec3(.024,.009,.003);
+  if(pelicula==2)c=mix(vec3(y),c,1.24)*vec3(.98,1.08,1.03);
+  if(pelicula==3)c=mix(vec3(y),c,.76)*vec3(1.14,1.07,1.15)+vec3(.033,.027,.046);
+  if(pelicula==4)c=(c-.12)*1.17+.12+mix(vec3(0.,.027,.045),vec3(.089,.012,0.),smoothstep(.08,.7,y));
+  if(pelicula==5)c=vec3(smoothstep(.0,1.,sqrt(y))*.94+.006);
+  return clamp(c,0.,1.);
  }
  void main(){
   vec2 uv=guardar?vec2(coord.x,1.-coord.y):coord;
@@ -87,7 +96,7 @@ export function crearObjetivo(renderer){
  const orto=new T.OrthographicCamera(-1,1,1,-1,0,1)
  const u={escena:{value:null},profundidad:{value:null},pixel:{value:new T.Vector2()},
   planos:{value:new T.Vector2()},nitido:{value:new T.Vector2()},ganancia:{value:1},
-  focal:{value:0},apertura:{value:0},altura:{value:0},guardar:{value:false}}
+  focal:{value:0},apertura:{value:0},altura:{value:0},guardar:{value:false},pelicula:{value:0}}
  const material=new T.ShaderMaterial({uniforms:u,depthWrite:false,depthTest:false,
   vertexShader:'varying vec2 coord;void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:fragmento})
@@ -102,7 +111,8 @@ export function crearObjetivo(renderer){
  function proyectar(scene,cam,datos,entrada,salida){
   const {width:w,height:h}=entrada,anterior=renderer.getRenderTarget()
   const original=!!salida
-  const k=original?1:recorte(cam.aspect)
+  const k=original?1:datos.marco??recorte(cam.aspect,datos.vertical)
+  u.pelicula.value=datos.efecto||0
   u.escena.value=entrada.texture;u.profundidad.value=entrada.depthTexture
   u.pixel.value.set(1/w,1/h);u.planos.value.set(cam.near,cam.far)
   u.nitido.value.set(datos.desde,datos.hasta)
@@ -130,11 +140,12 @@ export function crearObjetivo(renderer){
  function capturar(scene,cam,datos,reintento=false){
   // Segundo render con el mismo centro óptico, sin depender de la escala
   // gráfica del jugador. Liberar los búferes grandes al acabar el disparo.
-  const w=reintento?1280:ligero?1440:1920,h=w*3/4
+  const largo=reintento?1280:ligero?1440:1920
+  const w=datos.vertical?largo*3/4:largo,h=datos.vertical?largo:largo*3/4
   const entrada=negativo(w,h,ligero||reintento?0:Math.min(4,renderer.capabilities.maxSamples))
   const salida=new T.WebGLRenderTarget(w,h,{depthBuffer:false})
   try{
-   proyectar(scene,camaraFoto(cam),datos,entrada,salida)
+   proyectar(scene,camaraFoto(cam,datos.vertical,datos.marco),datos,entrada,salida)
    const imagen=document.createElement('canvas')
    imagen.width=w;imagen.height=h
    const bytes=new Uint8Array(w*h*4)

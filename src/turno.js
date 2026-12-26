@@ -58,7 +58,7 @@ export function crearTurno(base){
  Object.assign(ctx,{ventas,expansion,bancales,cuidados,prologo,obras,cosechas})
  const feria=ctx.feria=crearFeria(ctx)
  const auxilio=crearAuxilio(ctx),libreta=crearLibreta(ctx),reparto=crearReparto(ctx),acceso=crearAcceso(ctx)
- const camara=crearCamara(ctx,libreta)
+ const camara=ctx.camara=crearCamara(ctx,libreta)
  const inspeccion=crearInspeccion(ctx)
  const aereas=ctx.aereas=crearAereas(ctx)
  const jardineras=ctx.jardineras=crearJardineras(ctx)
