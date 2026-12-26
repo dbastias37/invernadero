@@ -6,6 +6,8 @@ import * as T from 'three'
 import {detalleCultivo,ejemplaresFoto} from './detalle.js'
 import {transicion} from './transicion.js'
 import {tejido} from './tejido.js'
+import {mostrarSintomas} from '../fotones/hojas.js'
+import {limiteCosecha} from '../cosechas/motor.js'
 import {firmaPoda} from '../poda/estado.js'
 export {tejido}
 import {limpiar,limitesVisibles} from '../estudio/malla.js'
@@ -57,6 +59,27 @@ function recortar(g,r,escala){
   geo.setIndex(quedan)
  })
 }
+// Medir una sola vez el porte al que puede llegar el ejemplar en este
+// recipiente. Así un tutor o una hoja nueva no encogen el follaje ya visible.
+function ajustarAlRecipiente(raiz,limites,e,p,ancho,alto,tope,anterior){
+ const medir=caja=>({ancho:Math.max(.001,caja.max.x-caja.min.x,caja.max.z-caja.min.z),
+  alto:Math.max(e.clave==='O101'?.46:.001,caja.max.y)})
+ const ahora=medir(limites)
+ let porte=anterior?.userData.porte
+ if(!porte||porte.tope!==tope||porte.clave!==e.clave||porte.variante!==p.variante||porte.semilla!==p.semillaVisual){
+  let meta=ahora
+  if(p.edad<tope){
+   const adulta=tejido(e,{pose:tope,variante:p.variante,semillaVisual:p.semillaVisual,lod:1,estres:0,recorrido:true},true)
+   meta=medir(limitesVisibles(adulta))
+   limpiar(adulta)
+  }
+  porte={...meta,tope,clave:e.clave,variante:p.variante,semilla:p.semillaVisual}
+ }
+ raiz.userData.porte=porte
+ const escala=Math.min(1,ancho/Math.max(porte.ancho,ahora.ancho),alto/Math.max(porte.alto,ahora.alto))
+ raiz.scale.setScalar(escala)
+ return escala
+}
 export function huerto(lugares){
  const vistos=new Map(),pendientes=new Map()
  function quitar(k){
@@ -73,11 +96,16 @@ export function huerto(lugares){
   const q=p.acompanante
   const cae=ramifica(p)
   const identidad=[firmaPoda(p),firmaPoda(q),cae?JSON.stringify([p.podas,x.altura]):'',p.id,q?.id,q?.clave,q?.variante,cortes.join(','),p.clave,p.variante,estres,p.plaga,p.cuidados?.foco,p.tratada,x.o.parent?.id,x.o.level].join('/')
-  const firma=[identidad,cae?Math.floor(edadGuias(p)*25):Math.floor(pose*25),q&&Math.floor(q.edad*25)].join('/')
+  const avanceVisual=cae?edadGuias(p):pose,intervalo=cae?5:8
+  const firma=[identidad,Math.floor(avanceVisual*25),q&&Math.floor(q.edad*25)].join('/')
   const previa=vistos.get(k)
   if(previa?.identidad===identidad){
+   mostrarSintomas(previa.ejemplares.get(p.id),p.sintomaLuz)
    if(previa.tierra)teñir(previa.tierra,p.agua)
-   if(previa.firma===firma||cae&&!q&&previa.ejemplares.get(p.id)?.userData.completa){pendientes.delete(k);return}
+   const avanza=avanceVisual!==previa.avanceVisual||q&&q.edad!==previa.edades.get(q.id)
+   if(previa.firma===firma&&(!avanza||previa.segundos<intervalo)||cae&&!q&&previa.ejemplares.get(p.id)?.userData.completa){
+    pendientes.delete(k);return
+   }
    // Solo diferir el crecimiento visual, nunca una venta, corte o traslado.
    // Las nuevas revisiones reemplazan la tarea de la misma maceta.
    if(escalonar){pendientes.set(k,p);return}
@@ -92,10 +120,11 @@ export function huerto(lugares){
   const lod=1
   const sintomas=p.plaga&&!p.tratada?[{tipo:p.cuidados?.foco||problema(p),severidad01:(p.cuidados?.severidad??20)/100,organo:'brote'}]:[]
   const raiz=cae?follaje(p,x.radio,x.altura,x.pared,false,!!estres).g:tejido(e,{ejemplar:p,pose,organos:cortes.map(id=>({id,cosechado:true})),variante:p.variante,semillaVisual:p.semillaVisual,estres,lod,sintomas,recorrido:true},true)
-  const limites=limitesVisibles(raiz),size=limites.getSize(new T.Vector3())
+  const limites=limitesVisibles(raiz)
   const alto=Math.max(.063,(o.parent?.shelves[o.level]?.clear||1.25)-y-.022)
-  const escala=Math.min(1,alto/Math.max(e.clave==='O101'?.46:.001,limites.max.y),r*(q?1.03:celda(k)?2.05:3.65)/Math.max(.001,size.x,size.z))
-  if(!cae){recortar(raiz,r,escala);raiz.scale.setScalar(escala)}
+  const tope=planta=>celda(k)?3:planta.manual?limiteCosecha(planta):7
+  const escala=cae?1:ajustarAlRecipiente(raiz,limites,e,p,r*(q?1.03:celda(k)?2.05:3.65),alto,tope(p),previa?.ejemplares.get(p.id))
+  if(!cae)recortar(raiz,r,escala)
   if(e.clave==='O101'){
    // Tutor de bambú que acompaña al esqueje, detrás del eje de los nudos.
    const alto=.46,radio=.0031
@@ -104,6 +133,7 @@ export function huerto(lugares){
    raiz.add(palo)
    raiz.rotation.y=-Math.PI*.5
   }
+  mostrarSintomas(raiz,p.sintomaLuz)
   g.add(raiz)
   raiz.userData.ejemplarId=p.id
   const ejemplares=new Map([[p.id,raiz]])
@@ -113,10 +143,9 @@ export function huerto(lugares){
    const ficha=porClave.get(q.clave)
    const segunda=tejido(ficha,{ejemplar:q,pose:q.edad,variante:q.variante,semillaVisual:q.semillaVisual,
     estres,lod:1,sintomas,recorrido:true},true)
-   const caja=limitesVisibles(segunda),tam=caja.getSize(new T.Vector3())
-   const factor=Math.min(1,alto/Math.max(.001,caja.max.y),r*1.03/Math.max(.001,tam.x,tam.z))
+   const caja=limitesVisibles(segunda)
+   const factor=ajustarAlRecipiente(segunda,caja,ficha,q,r*1.03,alto,tope(q),previa?.ejemplares.get(q.id))
    recortar(segunda,r*.5,factor)
-   segunda.scale.setScalar(factor)
    segunda.position.x=r*.49;segunda.rotation.y=Math.PI*.68
    segunda.userData.ejemplarId=q.id
    altoPareja=caja.max.y*factor
@@ -133,17 +162,22 @@ export function huerto(lugares){
   g.position.set(x.x,y,x.z)
   const detalle=detalleCultivo(g)
   for(const [id,planta] of ejemplares)ejemplaresFoto.set(planta,{id,lugar:k,bancal:sector(k),vitrina:false})
-  const animaciones=[],edades=new Map([[p.id,p.edad]])
+  const animaciones=[],porEjemplar=new Map(),edades=new Map([[p.id,p.edad]])
   if(q)edades.set(q.id,q.edad)
   if(previa){
-   if(cae&&previa.ejemplares.has(p.id)&&previa.impulso<edadGuias(p)){
+   if(cae&&previa.ejemplares.has(p.id)&&previa.avanceVisual<avanceVisual){
     const animar=transicionGuia(previa.ejemplares.get(p.id),raiz,Math.min(5,Math.max(.8,previa.segundos)))
     if(animar)animaciones.push(animar)
    }
    for(const [id,planta] of ejemplares){
     const antes=previa.ejemplares.get(id),avance=edades.get(id)-previa.edades.get(id)
-    if(antes&&avance>0&&avance<.6&&!cae){
-     animaciones.push(transicion(antes,planta,Math.min(8,Math.max(.8,previa.segundos))))
+    if(!antes||cae&&id===p.id)continue
+    // La segunda roseta puede actualizar el cuenco a mitad del movimiento de la primera.
+    const duracion=avance>0&&avance<.6?Math.min(intervalo,Math.max(.8,previa.segundos)):
+     avance===0&&previa.identidad===identidad?previa.porEjemplar.get(id)?.restante():0
+    if(duracion){
+     const animar=transicion(antes,planta,duracion)
+     porEjemplar.set(id,animar);animaciones.push(animar)
     }
    }
    quitar(k)
@@ -156,7 +190,7 @@ export function huerto(lugares){
   const minimo=cae?Math.min(0,limites.min.y):0
   const copa={ancho:Math.max(.038,2.32*(q?Math.max(r*.49+radio,1.52*r):radio)),
    alto:Math.max(.018,altoPareja-minimo,limites.max.y*escala-minimo),minimo}
-  vistos.set(k,{g,copa,detalle,identidad,firma,impulso:cae?edadGuias(p):0,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
+  vistos.set(k,{g,copa,detalle,identidad,firma,avanceVisual,porEjemplar,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
  }
  function alturas(){
   for(const {o}of lugares.espacios.values())o.alturaCultivo=0

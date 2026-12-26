@@ -18,7 +18,7 @@ export function azar(semilla,clave){
 }
 // Un lote indexado por ejemplar. Los intervalos de vértices permiten localizar
 // el órgano sin reservar un material ni una llamada por cada foliolo.
-export const cuadriculas=new WeakMap(),zonasPoda=new WeakMap(),brotes=new WeakMap()
+export const cuadriculas=new WeakMap(),zonasPoda=new WeakMap(),brotes=new WeakMap(),organosPorBanda=new WeakMap()
 export class Malla {
  constructor(lod=0,detalle=false,plantada=false){this.plantada=plantada;if(detalle)this.laminas=[];this.lod=lod;this.pos=[];this.col=[];this.ind=[];this.organos={};this.bandas=[]}
  punto(p,c,k=1){
@@ -91,6 +91,9 @@ export class Malla {
   (this.brotes??=[]).push({id,nudo,inicio,fin:this.pos.length/3})
  }
  organo(id,p,inicio,extra={}){
+  // Un foliolo o pétalo se registra antes que la flor o rama que lo contiene.
+  const claves=this.clavesBandas??=[]
+  for(let j=this.bandas.length-2;j>=0&&this.bandas[j]>=inicio;j-=2)claves[j/2]??=id
   this.organos[id]={nudo:p.toArray(),inicio,fin:this.pos.length/3,...extra}
  }
  montar(g,nombre='Tejido'){
@@ -98,6 +101,7 @@ export class Malla {
   let geo=new T.BufferGeometry()
   for(let [key,array] of [['position',this.pos],['color',this.col]])geo.setAttribute(key,new T.Float32BufferAttribute(array,3))
   if(this.foliares)zonasPoda.set(geo,this.foliares)
+  if(this.clavesBandas)organosPorBanda.set(geo,this.clavesBandas)
   if(this.brotes)brotes.set(geo,this.brotes)
   geo.userData.bandas=this.bandas
   if(this.rejillas)cuadriculas.set(geo,this.rejillas)
