@@ -24,6 +24,11 @@ export function controls(canvas,scene,camera,building,objects,clock){
  const accesorios=new Map()
  function registrarAccesorio(o){
   accesorios.set(o.id,o);all.push(o);o.node.userData.part=o.id
+  return ()=>{
+   const i=all.indexOf(o)
+   if(i>=0)all.splice(i,1)
+   if(accesorios.get(o.id)===o)accesorios.delete(o.id)
+  }
  }
  const activo=o=>(!o.mascota||ajustes.amiga?.grupo.visible)&&!o.prologoInactivo&&o.node.visible&&(!o.parent||activo(o.parent))
  const visible=n=>!n||n.visible&&visible(n.parent)

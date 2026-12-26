@@ -1,3 +1,6 @@
+import {factorRaiz,unidad,jardin} from '../jardineras/catalogo.js'
+import {desmarcar,composicion,validar as validarJardin,retirar} from '../jardineras/motor.js'
+import {avanzarGuia,guiar} from '../jardineras/guias.js'
 import {incluyeEspecie} from '../demo/catalogo.js'
 import {avanzarGuias,ritmoCultivo} from '../aereas/ramas.js'
 import {validar,retirarVenta} from '../aereas/motor.js'
@@ -33,13 +36,14 @@ export function adelantar(s,seg){
   p.agua=Math.max(0,p.agua-demora/.75)
   const activos=Math.max(0,Math.min(seg-demora,(p.agua-min)/secado))
   p.agua=Math.max(0,p.agua-(seg-demora)*secado)
-  const paso=activos*(p.plaga?.32:1)*(p.manual?Math.min(p.factorLuz??1,p.factorCuidados??1):1)
+  const paso=activos*factorRaiz(s,p.lugar)*(p.plaga?.32:1)*(p.manual?Math.min(p.factorLuz??1,p.factorCuidados??1):1)
   for(const planta of p.acompanante?[p,p.acompanante]:[p]){
    // Una raíz por ejemplar. El agua, luz y limitaciones del cuenco son comunes.
    const especie=porClave.get(planta.clave),duracion=especie.segundos/5
    const limit=celda(planta.lugar)?3:planta.manual?limiteCosecha(planta):7
    planta.agua=p.agua
    avanzarGuias(planta,paso,duracion)
+   avanzarGuia(s,planta,paso,duracion)
    let resta=paso*ritmoCultivo(planta)
    while(resta>1e-7&&planta.edad<limit){
     const i=Math.floor(planta.edad),tiempo=planta.manual&&i>=5?faseCosecha(planta,i)||duracion:especie.fasesSeg?.[i]||duracion
@@ -79,7 +83,7 @@ export function operar(original,orden,lugares){
  }
  if(p?.acompanante&&['trasplantar','cosechar'].includes(tipo))return rechazar('Separa las dos rosetas con la pala.')
  if(p?.cuarentena&&['vender','cosechar','revisar','trasplantar'].includes(tipo))return rechazar('Completa el aislamiento y los dos controles en Cuidados.')
- const errorAereo=validar(s,destino||lugar,tipo==='plantar'?clave:tipo==='trasplantar'?p?.clave:null)
+ const errorAereo=validarJardin(s,destino||lugar)||validar(s,destino||lugar,tipo==='plantar'?clave:tipo==='trasplantar'?p?.clave:null)
  if(errorAereo)return rechazar(errorAereo)
  let gesto
  if(orden.manual){
@@ -153,6 +157,16 @@ export function operar(original,orden,lugares){
   }
   if(tipo==='vender'&&sector(p.lugar))return rechazar('Enmaceta la planta antes de venderla.')
   if(p.edad<(tipo==='vender'?5:7)||p.plaga||p.agua<f.humedad[0])return rechazar('Revisa la madurez, el agua y el follaje.')
+  if(tipo==='vender'&&jardin(lugar)){
+   const {arreglo}=composicion(s,p)
+   const grupo=[p,...arreglo.otras]
+   if(grupo.some(q=>q.edad<(q.cortes?6:5)||q.plaga||q.tratada||q.cuarentena||q.muerta||q.recogida||
+    q.agua<porClave.get(q.clave).humedad[0]||q.agua>porClave.get(q.clave).humedad[1]))return rechazar('Revisa todas las plantas del conjunto antes de vender.')
+   mensaje=cobrar(p,arreglo.nombre,arreglo.extra+grupo.reduce((a,q)=>a+venta(porClave.get(q.clave),q.variante),0))
+   s.ventas[0].ejemplares=grupo.map(q=>q.id)
+   retirar(s,p)
+   break
+  }
   delete s.plantas[lugar]
   if(tipo==='vender'){
    retirarVenta(s,p)
@@ -176,6 +190,11 @@ export function operar(original,orden,lugares){
  case 'avanzar':
   adelantar(s,60);mensaje='Pasó un minuto de cultivo en todos los recipientes.';break
  default:return rechazar('Acción no disponible.')
+ }
+ if(['plantar','trasplantar','cosechar'].includes(tipo)){
+  for(const k of [lugar,destino])desmarcar(s,unidad(s,k))
+  if(tipo==='trasplantar')guiar(p,unidad(s,destino))
+  if(tipo==='trasplantar'&&jardin(lugar)){delete p.precio;delete p.angulo}
  }
  if(orden.manual&&['plantar','trasplantar','cosechar'].includes(tipo))cambioSuelo(s,orden,original)
  s.revision++

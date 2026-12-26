@@ -1,3 +1,6 @@
+import {cajas} from '../proveedor/vereda.js'
+import {accionJardin,reservada} from '../jardineras/motor.js'
+import {unidad,jardin} from '../jardineras/catalogo.js'
 import {compatible} from '../aereas/catalogo.js'
 import {podarHoja} from '../poda/motor.js'
 import {accionAerea} from '../aereas/motor.js'
@@ -53,7 +56,17 @@ function registrarVenta(ctx,tipo,recibo,cliente){
 export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null,enCaja=false){
  const {e}=ctx,s=e.vivero
  exigir(orden&&typeof orden.tipo==='string'&&Array.isArray(lugares),'INCOMPATIBLE','Revisa la acción del cuaderno.')
+ const acuerdo=e.campana.mercado?.acuerdo?.lote
+ if(orden.tipo==='jardin'){
+  const mensaje=accionJardin(s,orden,acuerdo,cajas(e.campana))
+  exigir(mensaje,'VIVERO','Revisa los anclajes, la reserva y el espacio disponible.')
+  s.revision++
+  return mensaje
+ }
+ if([orden.lugar,orden.destino].some(k=>reservada(unidad(s,k),acuerdo)))
+  exigir(false,'RESERVA','Termina la venta de la jardinera antes de modificarla.')
  if(e.campana.fisica&&e.campana.mercado){
+  if(orden.tipo==='vender'&&jardin(orden.lugar))exigir(false,'RESERVA','Vende la jardinera completa en el mostrador.')
   if(['unirRosetas','separarRosetas','trasplantar'].includes(orden.tipo)){
    const reservadas=e.campana.mercado.acuerdo?.lote||[]
    exigir(!reservadas.some(x=>x.lugar===orden.lugar||x.lugar===orden.destino),'RESERVA','Deshaz el acuerdo antes de modificar la maceta.')

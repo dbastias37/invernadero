@@ -1,3 +1,6 @@
+import {trepa} from '../jardineras/guias.js'
+import {enredadera} from '../jardineras/follaje.js'
+import {raizComun} from '../jardineras/catalogo.js'
 import {anchoRepisa} from '../estudio/pliegos.js'
 import {acelerarSeleccion} from './seleccion.js'
 import {follaje,transicionGuia} from '../aereas/follaje.js'
@@ -94,14 +97,15 @@ export function huerto(lugares){
   const pose=p.edad
   const cortes=p.recogida?.unidades.filter(u=>u.extraida&&u.organo).map(u=>u.organo)||[]
   const q=p.acompanante
-  const cae=ramifica(p)
-  const identidad=[firmaPoda(p),firmaPoda(q),cae?JSON.stringify([p.podas,x.altura]):'',p.id,q?.id,q?.clave,q?.variante,cortes.join(','),p.clave,p.variante,estres,p.plaga,p.cuidados?.foco,p.tratada,x.o.parent?.id,x.o.level].join('/')
+  const guiada=x.ancla&&trepa(p.clave),cae=ramifica(p)
+  const identidad=[guiada?JSON.stringify([x.ancla,p.recortesGuia,p.cortes]):null,firmaPoda(p),firmaPoda(q),cae?JSON.stringify([p.podas,x.altura]):'',p.id,q?.id,q?.clave,q?.variante,cortes.join(','),p.clave,p.variante,estres,p.plaga,p.cuidados?.foco,p.tratada,x.o.parent?.id,x.o.level].join('/')
   const avanceVisual=cae?edadGuias(p):pose,intervalo=cae?5:8
   const firma=[identidad,Math.floor(avanceVisual*25),q&&Math.floor(q.edad*25)].join('/')
   const previa=vistos.get(k)
   if(previa?.identidad===identidad){
    mostrarSintomas(previa.ejemplares.get(p.id),p.sintomaLuz)
    if(previa.tierra)teñir(previa.tierra,p.agua)
+   if(previa.guia){previa.guia.actualizar(p);return}
    const avanza=avanceVisual!==previa.avanceVisual||q&&q.edad!==previa.edades.get(q.id)
    if(previa.firma===firma&&(!avanza||previa.segundos<intervalo)||cae&&!q&&previa.ejemplares.get(p.id)?.userData.completa){
     pendientes.delete(k);return
@@ -112,20 +116,21 @@ export function huerto(lugares){
   }
   const {o,y,r}=x,g=new T.Group()
   g.name='Cultivo '+e.clave+' · '+p.id
-  const base=new T.Mesh(e.aerea?new T.DodecahedronGeometry(r*.78,1):sector(k)?new T.BoxGeometry(r*2,.205,r*2):new T.CylinderGeometry(r,o.aerea?r-.007:r*.95,.014,celda(k)?4:36),new T.MeshStandardMaterial({color:e.aerea?0x977048:estres?0x825239:0x503522,roughness:1}))
+  const base=new T.Mesh(e.aerea?new T.DodecahedronGeometry(r*.78,1):raizComun(k)?new T.BoxGeometry(r*2,y-x.base,r*2):sector(k)?new T.BoxGeometry(r*2,.205,r*2):new T.CylinderGeometry(r,o.aerea?r-.007:r*.95,.014,celda(k)?4:36),new T.MeshStandardMaterial({color:e.aerea?0x977048:estres?0x825239:0x503522,roughness:1}))
   if(e.aerea){base.scale.y=.45;base.position.y=-r*.33}
   else if(celda(k)){base.rotation.y=Math.PI/4;base.scale.set(1.36,1,1.36)}
-  if(!e.aerea)base.position.y=sector(k)?-.1025:-.007
+  if(!e.aerea)base.position.y=raizComun(k)?(x.base-y)/2:sector(k)?-.1025:-.007
   g.add(base)
   const lod=1
   const sintomas=p.plaga&&!p.tratada?[{tipo:p.cuidados?.foco||problema(p),severidad01:(p.cuidados?.severidad??20)/100,organo:'brote'}]:[]
-  const raiz=cae?follaje(p,x.radio,x.altura,x.pared,false,!!estres).g:tejido(e,{ejemplar:p,pose,organos:cortes.map(id=>({id,cosechado:true})),variante:p.variante,semillaVisual:p.semillaVisual,estres,lod,sintomas,recorrido:true},true)
+  const guia=guiada?enredadera(p,x.ancla):null
+  const raiz=guia?guia.g:cae?follaje(p,x.radio,x.altura,x.pared,false,!!estres).g:tejido(e,{ejemplar:p,pose,organos:cortes.map(id=>({id,cosechado:true})),variante:p.variante,semillaVisual:p.semillaVisual,estres,lod,sintomas,recorrido:true},true)
   const limites=limitesVisibles(raiz)
   const alto=Math.max(.063,(o.parent?.shelves[o.level]?.clear||1.25)-y-.022)
   const tope=planta=>celda(k)?3:planta.manual?limiteCosecha(planta):7
-  const escala=cae?1:ajustarAlRecipiente(raiz,limites,e,p,r*(q?1.03:celda(k)?2.05:3.65),alto,tope(p),previa?.ejemplares.get(p.id))
-  if(!cae)recortar(raiz,r,escala)
-  if(e.clave==='O101'){
+  const escala=cae||guia?1:ajustarAlRecipiente(raiz,limites,e,p,r*(q?1.03:celda(k)?2.05:3.65),alto,tope(p),previa?.ejemplares.get(p.id))
+  if(!cae&&!guia)recortar(raiz,r,escala)
+  if(e.clave==='O101'&&!guia){
    // Tutor de bambú que acompaña al esqueje, detrás del eje de los nudos.
    const alto=.46,radio=.0031
    const palo=new T.Mesh(new T.CylinderGeometry(radio*.83,radio,alto,8),new T.MeshStandardMaterial({color:0xb78d52,roughness:.94}))
@@ -171,7 +176,7 @@ export function huerto(lugares){
    }
    for(const [id,planta] of ejemplares){
     const antes=previa.ejemplares.get(id),avance=edades.get(id)-previa.edades.get(id)
-    if(!antes||cae&&id===p.id)continue
+    if(!antes||guia||previa.guia||cae&&id===p.id)continue
     // La segunda roseta puede actualizar el cuenco a mitad del movimiento de la primera.
     const duracion=avance>0&&avance<.6?Math.min(intervalo,Math.max(.8,previa.segundos)):
      avance===0&&previa.identidad===identidad?previa.porEjemplar.get(id)?.restante():0
@@ -183,6 +188,7 @@ export function huerto(lugares){
    quitar(k)
   }
   acelerarSeleccion(g)
+  guia?.pintar()
   o.node.add(g)
   g.updateWorldMatrix(true,true)
   // La proyección comparte los límites ya medidos al dimensionar la planta.
@@ -190,7 +196,7 @@ export function huerto(lugares){
   const minimo=cae?Math.min(0,limites.min.y):0
   const copa={ancho:Math.max(.038,2.32*(q?Math.max(r*.49+radio,1.52*r):radio)),
    alto:Math.max(.018,altoPareja-minimo,limites.max.y*escala-minimo),minimo}
-  vistos.set(k,{g,copa,detalle,identidad,firma,avanceVisual,porEjemplar,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
+  vistos.set(k,{g,copa,guia,detalle,identidad,firma,avanceVisual,porEjemplar,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
  }
  function alturas(){
   for(const {o}of lugares.espacios.values())o.alturaCultivo=0
@@ -203,6 +209,7 @@ export function huerto(lugares){
  function paso(dt){
   for(const v of vistos.values()){
    v.segundos+=dt
+   v.guia?.avanzar(dt)
    for(let i=v.animaciones.length-1;i>=0;i--)if(v.animaciones[i](dt))v.animaciones.splice(i,1)
   }
   if(pendientes.size){

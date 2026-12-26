@@ -1,3 +1,5 @@
+import {macetas as jardineras,paneles,producto as jardin,decodificar as leerJardin} from '../jardineras/catalogo.js'
+import {trepa} from '../jardineras/guias.js'
 import {incluyeAerea} from '../demo/catalogo.js'
 import {raton} from '../menu/raton.js'
 import {plantipedia} from '../plantipedia/app.js'
@@ -47,12 +49,12 @@ export function tienda(ctx,pc,acciones){
  const productosActivos=()=>!['Plantipedia','Lumina','Mascotas','Cesta','Entregas','Cata','Archivo','Locales','Correo'].includes(seccion)
  const lineas=()=>seccion==='Cesta'?6:5
  const seleccion=()=>lista[elegido]
- const unico=q=>q.categoria==='Aéreas'||q.id.startsWith('cosechera.')?false:q.extra||q.maximo===1||(!q.clave&&!['discos'].includes(q.id))
+ const unico=q=>q.categoria==='Jardineras'||q.categoria==='Aéreas'||q.id.startsWith('cosechera.')?false:q.extra||q.maximo===1||(!q.clave&&!['discos'].includes(q.id))
  const enViaje=q=>pendiente(ctx.juego.leer(),q.id)
  const falta=q=>!q?'':q.bloqueada?(q.razon||'Disponible en el nivel '+q.nivel):unico(q)&&enViaje(q)?'Pedido en camino':!q.extra&&!disponible(q,c())?'Ya recibido':''
  const maximo=q=>unico(q)?1:Math.min(q.maximo||8,Math.max(1,8-carro.length))
  const misPlantas=()=>Object.values(ctx.juego.leer().vivero.plantas).filter(p=>p.edad>=2&&!p.muerta)
- const tabs=['Insumos','Semillas','Maceteros','Aéreas','Cuidados','Iluminación','Cosecha','Obras','Equipos','Bodega','Entregas']
+ const tabs=['Insumos','Semillas','Maceteros','Aéreas','Cuidados','Iluminación','Cosecha','Obras','Equipos','Jardineras','Bodega','Entregas']
  const fichas=()=>productos.concat(discos).map(p=>{
   const q={...p,...(p.id==='tierra'&&c().tierra?{bloqueada:true,razon:'Ya tienes sustrato ilimitado'}:{}),categoria:['cuadro','adorno'].includes(p.id)?'Equipos':'Insumos'}
   if(p.id==='kit'&&ctx.juego.leer().vivero.medio?.martillo)Object.assign(q,{precio:116230,detalle:'Tablas y clavos · Ya tienes martillo'})
@@ -284,11 +286,24 @@ export function tienda(ctx,pc,acciones){
     seccion==='Entregas'?'Devoluciones sin abrir · Cajas en la vereda y sobres en el buzón de Cata.':
     seccion==='Bodega'?'Las existencias pertenecen a esta sucursal.':'En demanda   ·   '+popular
   caja(0,696,1260,54,mensaje?'#923a28':'#e2ebe4')
-  if(!mensaje&&seccion==='Aéreas'){
+  if(!mensaje&&seccion==='Jardineras'){
+   ;['Solo maceta','Solo panel','Con panel'].forEach((label,i)=>boton('modoJardin'+i,label,22+i*156,704,148,39,()=>{
+    modoJardin=i;restablecer('Jardineras');dibujar()
+   },i===modoJardin?tinta:blanco,i===modoJardin?papel:tinta,19))
+   boton('trepadoras','Ver trepadoras',496,704,178,39,()=>{
+    restablecer('Semillas');compatibles='jardin';dibujar()
+   },blanco,tinta,19)
+   boton('colgarEnPanel','Macetas para colgar',686,704,240,39,()=>{
+    receta.u=2;muro=false;cambiar('Aéreas')
+   },blanco,tinta,19)
+  }else if(!mensaje&&seccion==='Aéreas'){
    boton('especies','Ver plantas compatibles',22,704,263,39,()=>{
     restablecer('Semillas');compatibles=true;dibujar()
    },tinta,papel,19)
-   texto(muro?'Semiaéreas   ·   Suculentas y colgantes en pared lateral':'Techo   ·   Guías de potus o tallos de cola de burro',306,723,20,tinta,'bold',670)
+   texto(receta.u===2?'Para colgar en un panel, busca el recambio en la rueda · Jardineras':muro?'Semiaéreas   ·   Suculentas y colgantes en pared lateral':'Techo   ·   Guías de potus o tallos de cola de burro',306,723,20,tinta,'bold',670)
+  }else if(!mensaje&&seccion==='Semillas'&&compatibles==='jardin'){
+   boton('regresar','‹   Volver a Jardineras',22,704,242,39,()=>cambiar('Jardineras'),tinta,papel,19)
+   texto('Trepadoras para paneles · Con tijeras, apunta a un tramo y pulsa E.',282,723,20,tinta,'bold',702)
   }else if(!mensaje&&seccion==='Semillas'&&compatibles){
    boton('regresar','‹   Volver a Aéreas',22,704,224,39,()=>cambiar('Aéreas'),tinta,papel,19)
    texto(muro?'Para soportes de pared':'Para macetas de techo',275,723,20,tinta,'bold',456)
@@ -316,6 +331,7 @@ export function tienda(ctx,pc,acciones){
   texto(carro.length?'Cesta · '+peso(total()):'Día '+e.dia,1230,724,20,mensaje?papel:tinta,'bold',230,'right')
  }
  function existencias(q,e){
+  if(q.categoria==='Jardineras')return (e.vivero.jardineras||[]).filter(f=>f.maceta===q.maceta&&f.panel===q.panel).length
   if(q.clave)return e.vivero.lotes[q.id]||0
   const mac=q.id.startsWith('maceta.')&&porId.get(q.id.slice(7))
   if(mac)return macetas.reduce((n,p)=>n+(p.tipo===mac.tipo&&p.v===mac.v&&c()['maceta.'+p.id]||0),0)
@@ -348,7 +364,10 @@ export function tienda(ctx,pc,acciones){
   if(q.u===2)parrafo('Para un colgante vacío de la misma forma. Apunta al soporte y pulsa E para encajar la maceta.',888,366,21,319,31,4)
   texto(q.u===2?'Recambio · Serie '+p.forma:'Cuerda '+(q.c+1)+'/50   ·   Argolla '+(q.a+1)+'/10',885,568,18,teja,'bold',329)
  }
+ let modoJardin=2,celosia=0
  function cargar(e){
+  if(seccion==='Jardineras')return modoJardin===1?paneles.map(p=>jardin(null,p.i)):
+   jardineras.map(m=>jardin(m.i,modoJardin===2?celosia:null))
   if(seccion==='Aéreas')return soportes(muro).map(p=>producto(p.i,receta))
   const base=fichas(),extra=ofertas(ctx,seccion==='Bodega')
   if(seccion==='Bodega'){
@@ -361,10 +380,10 @@ export function tienda(ctx,pc,acciones){
    }
    return inventario.concat(semillas(e,'',{...stock,...variedades},true).filter(q=>q.clave in stock))
   }
-  if(seccion==='Semillas')return semillas(e,'',variedades).filter(q=>!compatibles||compatible(muro?30:0,q.clave))
+  if(seccion==='Semillas')return semillas(e,'',variedades).filter(q=>compatibles==='jardin'?trepa(q.clave):!compatibles||compatible(muro?30:0,q.clave))
   if(seccion==='Buscar'){
    const q=filtrar(busqueda.trim())
-   const todo=base.concat(extra).filter(a=>filtrar([a.id,a.nombre,a.categoria,a.detalle].join(' ')).includes(q))
+   const todo=base.concat(extra,jardineras.map(m=>jardin(m.i,null)),paneles.map(p=>jardin(null,p.i))).filter(a=>filtrar([a.id,a.nombre,a.categoria,a.detalle].join(' ')).includes(q))
    return todo.concat(semillas(e,q,variedades))
   }
   return base.concat(extra).filter(q=>q.categoria===seccion)
@@ -468,7 +487,19 @@ export function tienda(ctx,pc,acciones){
   nombre(q.nombre,896,231,32,321)
   texto(peso(q.precio),895,307,35,tinta,'bold',295)
   caja(896,338,319,2,arena)
-  if(f){
+  if(seccion==='Jardineras'){
+   const m=jardineras[q.maceta],p=paneles[q.panel]
+   const elegir=d=>{celosia=(celosia+d+paneles.length)%paneles.length;mensaje='';dibujar()}
+   if(m&&p){
+    boton('panelPrev','‹',894,353,43,41,()=>elegir(-1),arena,tinta,28)
+    texto(p.nombre+'   '+(celosia+1)+'/20',1055,374,20,tinta,'bold',218,'center')
+    boton('panelNext','›',1172,353,43,41,()=>elegir(1),arena,tinta,28)
+   }else texto(m?'Hasta 3 plantas':'2 ganchos para macetas',897,373,22,tinta,'bold',318)
+   dato(m?'Material':'Trama',m?.material||p.trama,422)
+   dato('Medidas',estudio.tamanio||'—',455)
+   parrafo(m?'Hasta tres plantas comparten el sustrato. El conjunto se vende con una sola etiqueta.':'Usa un recambio de Aéreas. Elige la maceta en la rueda y apunta a la celosía.',897,490,19,320,23,3)
+   texto('Rueda · Jardineras · Interior y vereda',897,571,18,oliva,'bold',320)
+  }else if(f){
    const v=comercial(f),r=especies[f.id]
    const mins=s=>Math.round(s/6)/10+' min'
    const t=''+f.formas[q.variante]+' · '+(f.sobre?f.unidades+' semillas':f.inicio)
@@ -577,7 +608,7 @@ export function tienda(ctx,pc,acciones){
    texto(q.restante||'',820,y+58,20,oliva,'',178)
    texto(peso(q.precio*q.n),1208,y+40,25,tinta,'bold',186,'right')
    if(q.estado==='Recibido'||q.estado==='Devuelto'){
-    const item=decodificar(q.id)||(q.clave?semillas(e,q.clave,{[q.clave]:q.variante}).find(p=>p.id===q.id):catalogo.find(p=>p.id===q.id||(!q.id&&p.nombre===q.nombre)))
+    const item=leerJardin(q.id)||decodificar(q.id)||(q.clave?semillas(e,q.clave,{[q.clave]:q.variante}).find(p=>p.id===q.id):catalogo.find(p=>p.id===q.id||(!q.id&&p.nombre===q.nombre)))
     if(item&&(!q.id?.startsWith('aerea.')||incluyeAerea(item.i))&&!falta(item))boton('repetir'+i,'Repetir',657,y+11,128,38,()=>agregar(item,q.n,true),arena,tinta,19)
    }
   })

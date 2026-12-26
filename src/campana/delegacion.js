@@ -1,3 +1,4 @@
+import {composicion} from '../jardineras/motor.js'
 import {asiento,exigir} from '../logistica/base.js'
 import {apta,firma,misma,referencia,liquidar,anotar,claves,sedeActual,costoPresentacion,costoBase} from './caja.js'
 import {compatible,etapa} from '../barrio/jornada.js'
@@ -24,7 +25,7 @@ const comision=monto=>Math.round(monto*tarifa/100)
 function escaparate({campana:a,vivero:v},ids=a.mercado?.expuestas||[]){
  const m=a.mercado
  if(!m)return []
- const candidatas=Object.values(v.plantas).filter(p=>ids.includes(p.id)&&precioValido(p.precio)&&apta(p)&&
+ const candidatas=Object.values(v.plantas).map(p=>composicion(v,p)).filter(p=>ids.includes(p.id)&&precioValido(p.precio)&&apta(p)&&
   !p.reserva&&!p.acompanante?.reserva&&!m.acuerdo?.lote?.some(l=>l.id===p.id))
  const citas=[...(m.encargos||[]),...(m.retiros||[])]
  if((m.actual?.retiro||m.actual?.tipoCita)&&!m.fin)citas.push(m.actual)

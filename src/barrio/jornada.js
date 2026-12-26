@@ -115,9 +115,12 @@ function visita(s){
   // Siempre existe una ruta con una especie desbloqueada a precio de lista.
   const base=exacta?p.precio:Math.max(opciones[Math.min(1,opciones.length-1)].precio,
     opciones.includes(p)?p.precio:0)
-  q.tope=Math.ceil(base*n*(1+azar(s)*.24)/100)*100
+  // Solo se presupuesta la composición cuando existe en la vitrina.
+  const arreglo=exacta&&n===1&&s.jardineras?.[p.id]
+  q.tope=Math.ceil((arreglo||base)*n*(1+azar(s)*.24)/100)*100
   q.inicio=decir(s,exacta?(lote?'lote':'exacta'):(lote?'loteConsulta':'consulta'),q)
-  if(feria&&(lote||claves.includes('huerta'))){
+  if(arreglo)q.inicio='Me interesa la jardinera con '+p.nombre+'. ¿Cuánto vale el conjunto?'
+  else if(feria&&(lote||claves.includes('huerta'))){
     const origen=uno(s,['Vengo de la feria de al lado.','Tenemos un puesto en La Placita.','Estamos armando la huerta comunitaria.'])
     q.inicio=origen+(exacta?' ¿Me preparas '+n+' macetas de '+p.nombre+'?':
       (lote?' Son '+n+' macetas de una misma planta ':' Necesito una planta ')+describe(claves)+'. ¿Qué me recomiendas?')
