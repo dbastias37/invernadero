@@ -18,23 +18,27 @@ def stroke(a,b,r,s,axis=u):
  t=np.clip(((axis-i)*dx+(y-j)*dy+(z-l)*dz)/(dx*dx+dy*dy+dz*dz),0,1)
  return np.sqrt((axis-i-t*dx)**2+(y-j-t*dy)**2+(z-l-t*dz)**2)-r-(s-r)*t
 # Perfil dorsal, lomo, flancos, caja torácica y gorguera.
-body=merge(oval(0,19.9,.4,6.68,7.22,17.9),oval(0,20.25,-11.1,7,7.8,9.15),
- oval(0,19.4,9.4,6.76,8.62,8.6),stroke((0,20.4,11),(0,26.4,17),6.65,5.86),k=2.32)
-# Occipital, arco cigomático, hocico, pómulo, mentón y almohadillas de vibrisas.
-head=merge(oval(0,28.55,19,8.24,7.32,7.63),oval(0,26.4,20.78,8.13,5,6.37),
- oval(0,23.9,23.45,4.19,2.83,4.13),oval(0,22.83,25.65,2.47,1.52,2.49),k=1.53)
-head=merge(head,oval(1.41,25.47,26.21,2.16,1.64,2.46,u),oval(0,26.59,25.87,1.43,2.67,2.65),k=.72)
-brow=stroke((2.15,30.48,25.66),(5.43,30.86,23.57),.75,.84)
-head=blend(head,brow,.91)
-head=-blend(-head,oval(3.64,28.72,26.98-.38*(u-3.5),1.99,1.9,1.32,u),.36)
+body=merge(oval(0,19.9,.4,6.34,7.04,17.9),oval(0,20.25,-11.1,7,7.8,9.15),
+ oval(0,19.4,9.4,6.42,8.44,8.6),stroke((0,20.4,11),(0,26.4,17),6.12,5.30),k=2.32)
+# Amiga 3.0. Proporciones medidas en An Animated Cat de Evil_Katz (ver README).
+# En la referencia la trufa está a 16 unidades del suelo, los ojos a 16.89
+# y las puntas a 20.73. Se conserva la unión con el cuello y el plano del labio.
+head=merge(oval(0,28.34,19.54,6.94,6.47,6.81),oval(0,26.55,20.33,6.87,4.44,6.11),
+ oval(0,24.19,23.36,4.07,2.46,4.06),oval(0,22.91,25.82,2.13,1.25,2.19),k=1.24)
+# Almohadillas separadas, puente algo cóncavo y surco nasolabial.
+head=merge(head,oval(1.49,25.39,26.14,2.19,1.68,2.47,u),
+ stroke((0,26.34,27.26),(0,30,25.22),1.19,1.04,x),k=.64)
+head=blend(head,stroke((1.96,30.57,25.47),(5.08,30.48,23.33),.69,.78),1.22)
+head=blend(head,oval(3.33,27.72,23.64,2.14,1.63,1.55,u),.82)
+head=-blend(-head,oval(3.16,28.72+.155*(u-3.16),26.11-.43*(u-3.16),1.87,1.39,1.16,u),.31)
 head=-blend(-head,oval(0,24.03,28.6,1.83,.29,1.21),.18)
-# Pabellón triangular con concha excavada y borde continuo.
-t=np.clip((y-31.1)/8.45,0,1)
-ear=(np.sqrt(((u-4.4-3.29*t)/1.01)**2+((z-18.82-1.98*t+.36*(u-5))/.68)**2)-3.95+3.69*t)*.8
-ear=np.maximum(ear,np.maximum(31.1-y+.53*np.maximum(0,u-6),y-39.52))
-cup=oval(5.15+2.05*t,35,21.6-.32*(u-5),2.93-1.68*t,3.88,1.73,u)
-ear=-blend(-ear,cup,.28)
-head=blend(head,ear,1.36)
+# Pabellón redondeado con la cara medial ahuecada y un reborde anterior.
+t=np.clip((y-30.64)/8.55,0,1)
+ear=(np.sqrt(((u-4.04-3.33*t)/1.02)**2+((z-19.29-1.72*t+.32*(u-5))/.72)**2)-3.53+2.56*t+.67*t**6)*.81
+ear=np.maximum(ear,np.maximum(30.64-y+.52*np.maximum(0,u-6),y-39.11))
+cup=oval(4.96+2.02*t,34.88,21.64+.93*t-.32*(u-5),2.46-1.24*t,3.32,1.86,u)
+ear=-blend(-ear,cup,.24)
+head=blend(head,ear,1.05)
 def toes(a,b):
  r=oval(a,1.41,b,1.94,1.55,2.58,u)
  for i in range(4):r=blend(r,oval(a+.91*(i-1.5),1.04,b+1.96-.39*abs(i-1.5),.69,1.04,1.44,u),.14)
@@ -82,15 +86,21 @@ white=np.maximum.reduce([y*0-12,12.3-y-.16*abs(z),z-13.8-.52*(y-18),1.95-abs(z-1
 white=np.where(f>.45,np.where(x>0,15.8-y+.56*np.sin(z),3.46-y),white)
 white=np.where(b>.5,6.4-y+.6*np.sin(x),white)
 mask=(h>.48)
-white=np.where(mask,np.maximum(2.94-abs(x+.19-.12*np.sin(2*y))-.57*np.maximum(y-24.6,0)-.29*np.maximum(24.4-z,0),22.62-y+np.minimum(z-19,0)),white)
-gold=np.where(mask,np.maximum.reduce([.78-abs(x-.72-.08*(y-30))-.25*abs(y-30),1.14-abs(x-3)-.63*abs(y-34.6),0.53-abs(x+4)-.56*abs(y-33.96),.98-abs(x+6.2)-.59*abs(y-37)]),gold)
+white=np.where(mask,np.maximum(3.51-abs(x+.16-.12*np.sin(2*y))-.59*np.maximum(y-24.48,0)-.29*np.maximum(24.4-z,0),23.3-y+np.minimum(z-19,0)),white)
+gold=np.where(mask,np.maximum.reduce([1.01-abs(x-.54-.18*(y-30))-.29*abs(y-30.36),1.29-abs(x-3)-.63*abs(y-34.6),0.53-abs(x+4)-.56*abs(y-33.96),.98-abs(x+6.2)-.59*abs(y-37)]),gold)
 gold=np.where((x<0)&(f>.58),-4,gold)
 def paint(c,a,b):return a+(b-np.array(a))*c[:,None]
-c=paint(ramp(-.49,.55,gold+.85*noise),[44,39,44],[225,151,87])
-c=paint(ramp(-.48,.48,white+.52*noise),c,[252,242,227])
+c=paint(ramp(-.49,.55,gold+.85*noise),[52,44,42],[204,125,61])
+c=paint(ramp(-.48,.48,white+.52*noise),c,[247,236,217])
 c=paint(ramp(33.14,34.72,y)*ramp(19.66,20.29,z+.35*(u-5))*ramp(2.4,1.14,abs(u-5.83-.3*(y-35))),c,[196,128,117])
 # Oclusión de junta, contrapelo en carrillos, babero y cejas.
-c=paint(.22*ramp(2.7,1.65,np.hypot(u-3.64,y-28.7))*ramp(22,25,z),c,[21,15,24])
+# Pliegue del párpado, lagrimal y pelo corto del tabique.
+a=np.hypot(u-3.16,1.24*(y-28.72-.155*(u-3.16)))
+c=paint(.52*ramp(2.32,1.52,a)*ramp(22,24,z),c,[20,14,19])
+c=paint(.38*ramp(2.52,1.9,a)*ramp(1.4,1.9,a)*ramp(22.5,25,z)*ramp(29.5,27.3,y),c,[183,144,106])
+c=paint(.38*ramp(1.41,.23,abs(y-30.79-.22*(u-3)))*ramp(2,3,u)*ramp(6,4,u)*ramp(21,24,z),c,[157,111,77])
+c=paint(.77*ramp(32.4,34.5,y)*ramp(2.56,1.12,abs(u-6-.26*(y-35)))*ramp(18.52,19.84,z),c,[144,80,63])
+c=paint(.17*ramp(26,28.3,z)*ramp(26.3,25.6,y)*ramp(23.4,24.65,y),c,[129,88,66])
 d=.65+.35*ramp(0,3,y)
 d*=1-.15*ramp(4,0,u)*ramp(18,9,y)-.095*ramp(18,11,y)*ramp(11,5,abs(z))
 d+=.075*np.sin(.39*x+.5*y)*np.sin(.53*z)+.036*noise

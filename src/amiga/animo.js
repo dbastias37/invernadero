@@ -8,9 +8,9 @@ const limitar=v=>Math.max(0,Math.min(1,v))
 const nombres={calma:'Tranquila',curiosa:'Curiosa',alegre:'Contenta',alerta:'Alerta',
  molesta:'Necesita espacio',cansada:'Con sueño',mimosa:'Mimosa',
  hambrienta:'Con hambre',juguetona:'Juguetona'}
-const reposo=new Set(['siesta','descansar','pan','echada'])
+const reposo=new Set(['siesta','descansar','pan','echada','vistazo','mimo'])
 const olfato=new Set(['rastro','oliendo','curiosa','escuchar','vigilar'])
-const mimos=new Set(['caricia','frotar','lenta','saludo'])
+const mimos=new Set(['caricia','mimo','frotar','lenta','saludo'])
 const pelota=new Set(['acecho','toque','jugar','carrera'])
 export function comportamiento(estado){
  let emocion='calma',premio=0,alarma=0,pausa=0
@@ -70,7 +70,7 @@ export function comportamiento(estado){
   premio=Math.max(0,premio-dt);alarma=Math.max(0,alarma-dt);pausa=Math.max(0,pausa-dt)
   const deseo=estado.estres>.67||estado.saturacion>.96&&id!=='caricia'?'molesta':
    alarma>0?'alerta':activo?'juguetona':mimos.has(id)?'mimosa':
-   duerme||id==='bostezo'||estado.energia<.23?'cansada':
+   id==='vistazo'?'curiosa':duerme||id==='bostezo'||estado.energia<.23?'cansada':
    id==='pedir'||estado.hambre>.75||estado.sed>.75?'hambrienta':
    premio>0?'alegre':id==='atenta'?'alerta':olfato.has(id)||estado.curiosidad>.84?'curiosa':
    estado.afecto>.76&&estado.confianza>.43?'mimosa':'calma'

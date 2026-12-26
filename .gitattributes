@@ -1,4 +1,5 @@
 # Git no debe cambiar los saltos de línea del HTML compilado en Windows.
 /dist/index.html binary
 /jugar/Invernadero.html binary
+/jugar/Amiga_3.0.html binary
 /assets/plantipedia/fotos.json binary

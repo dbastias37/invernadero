@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4e7d3">
-<title>Amiga 2.0 · Estudio de movimiento · Invernadero</title>
+<title>Amiga 3.0 · Estudio de movimiento · Invernadero</title>
+<!--TIPOS-->
 <style>
 :root{--tinta:#1d3f34;--papel:#fffbf2;--linea:#e5dfd1;--oxido:#a74b28;--suave:#66695d;--sombra:0 4px 18px #543f2612;--margen:clamp(20px,3.1vw,60px)}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.35 "Segoe UI",Arial,sans-serif;color:var(--tinta);background:#fbf7ee}
+body{margin:0;font:15px/1.35 DM,Arial,sans-serif;color:var(--tinta);background:#fbf7ee}
 button,select,input{color:inherit;font:inherit;cursor:pointer;accent-color:var(--tinta);min-width:0}
 button,select{border:0;background:transparent}
 button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:color .16s,background-color .16s}
@@ -19,7 +20,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(325px,26vw,435px);gr
 section{min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;background:
  radial-gradient(ellipse at 75% 24%,#fff8df99,transparent 60%),
  radial-gradient(ellipse at 35% 78%,#eed8b8bb,transparent 60%),
- linear-gradient(162deg,#f1dfc7 0%,#f6e9d3 42%,#d5b188 110%)}
+ linear-gradient(162deg,#e3ecdf 0%,#f1ead7 45%,#cfbf9d 110%)}
 #escena{position:relative;flex:1;min-height:0;overflow:hidden}
 canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
@@ -27,14 +28,14 @@ header{position:absolute;inset:clamp(23px,4.25vh,56px) var(--margen) auto;displa
 .marca,.botonera,.datos,nav,.linea,.serie,.cuadros,.pista{display:flex;align-items:center}
 .marca{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:.17em;gap:8px;line-height:1}
 .marca svg{width:24px;height:24px}
-h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.07;letter-spacing:-.047em;margin:0}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.07;letter-spacing:-.047em;margin:0}
 h1{font-size:clamp(54px,min(6.6vw,9vh),106px);margin:5px 0 0 -3px}
 h1 b{font:600 12px/1 Arial,sans-serif;color:var(--oxido);letter-spacing:.04em;vertical-align:super;padding-left:8px}
-header.detalle h1{font-size:30px;margin-top:4px}
-header.detalle .marca{display:none}
+header.detalle h1{font-size:clamp(35px,4.25vw,70px);margin-top:4px}
+header.detalle .marca{display:flex}
 h2{font-size:clamp(33px,2.65vw,46px)}
 h3{font-size:clamp(25px,min(3vw,4.4vh),43px);max-width:100%;text-wrap:balance}
-small,.cuadros,output{font:600 11px/1.25 "Segoe UI",Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+small,.cuadros,output{font:700 11px/1.25 DM,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
 nav{gap:2px;pointer-events:auto;background:#fffdf3bd;padding:4px;border-radius:25px;box-shadow:var(--sombra)}
 nav button{font-size:13px;padding:10px 14px;min-height:37px;border-radius:22px;gap:7px;font-weight:500}
 nav svg{width:16px;height:16px}
@@ -66,7 +67,7 @@ output{font:12px/1 Consolas,"Liberation Mono",monospace;letter-spacing:0;white-s
 #ritmo{font-weight:600;font-size:14px;width:76px;min-height:35px;padding:0 3px 0 10px;border-left:1px solid var(--linea);border-radius:0}
 aside{display:flex;flex-direction:column;gap:17px;min-height:0;min-width:0;padding:clamp(22px,4.5vh,50px) clamp(20px,2vw,38px) 14px;box-shadow:-1px 0 #523e3015}
 .serie{justify-content:space-between;gap:8px}
-#cuenta{font:italic 21px/1 Georgia,serif;color:var(--oxido)}
+#cuenta{font:700 19px/1 Fraunces,Georgia,serif;color:var(--oxido)}
 .campo{display:flex;flex-direction:column;gap:9px}
 .etiqueta{color:var(--suave);letter-spacing:.11em;text-transform:uppercase;font-size:11px;font-weight:600}
 .selector{display:flex;align-items:center;position:relative}
@@ -191,6 +192,82 @@ button[hidden],[hidden]{display:none}
  aside{padding-top:6px;gap:3px}
  .selector select{min-height:30px;padding-block:4px}
 }
+h1 b{background:var(--oxido);color:#fffaf1;padding:5px 8px;border-radius:6px;font:700 12px DM;vertical-align:super;margin-left:9px}
+header{z-index:2;top:clamp(16px,3.5vh,43px)}
+.marca{letter-spacing:.16em}
+#escena{isolation:isolate}
+#escena:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#c4ceb842,transparent 30%,#ffffff1a 33%,transparent 60%),radial-gradient(ellipse at 60% 37%,#fff9e8aa,transparent 60%)}
+.pista{bottom:10px;color:#284636;background:#fffdf2df;border-radius:20px;padding:7px 13px}
+aside{gap:clamp(10px,1.8vh,21px);background:#fffdf6;padding-top:clamp(19px,3.7vh,44px);z-index:2}
+h2{font-size:clamp(27px,2.4vw,41px)}
+h3{font-size:clamp(24px,min(2.92vw,4.2vh),44px)}
+.serie h2{font-size:23px}
+#especiales{display:grid;gap:5px;margin-top:15px}
+#especiales button{font-weight:700;letter-spacing:-.015em;justify-content:flex-start;gap:12px;border-radius:11px;padding:12px 15px;text-align:left;border:1px solid #dfdfce;min-height:46px}
+#especiales button[aria-pressed=true]{border-color:var(--tinta)}
+#especiales svg{height:23px;width:23px;stroke-width:1.45}
+#especiales button[aria-pressed=true] svg{color:#ffdda1}
+#detalle{border-bottom:1px solid var(--linea);padding:0 0 clamp(12px,2.3vh,26px)}
+#explica{font-size:14px;line-height:1.47;color:#526258;margin:0 0 12px}
+#opciones{display:flex;flex-wrap:wrap;gap:5px}
+#opciones button{font-size:12px;min-height:32px;padding:6px 11px;background:#f2ebdb;color:#824022;font-weight:700;border-radius:16px}
+#opciones button:hover{background:#eee1c6}
+#opciones button[aria-pressed=true]{background:var(--oxido);color:#fff}
+.escenas:has([data-id=caida][aria-pressed=true]) ~ #detalle #opciones{display:grid;grid-template-columns:1fr 1fr}
+#campos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.campo{gap:5px}.selector svg:first-child{display:none}
+.selector select{padding:9px 25px 9px 10px;min-height:37px;border-radius:7px;font-size:13px}
+.selector svg:last-child{right:7px}
+#lista button{font-size:14px;min-height:44px;padding:9px;gap:10px}
+#lista button.on{background:#e3eadd;color:var(--tinta)}
+#lista button.on span{color:var(--tinta)}
+#apoyos{bottom:10px}
+#estado{min-height:1.1em}
+#familia{min-height:1.25em}
+@media(max-height:770px){
+ aside{gap:10px;padding-top:16px}
+ #especiales{gap:4px;margin-top:11px}
+ #especiales button{padding:7px 11px;min-height:38px;font-size:14px}
+ #explica{font-size:13px;margin-bottom:8px}
+ #detalle{padding-bottom:10px}
+ #opciones button{min-height:28px;padding:5px 9px}
+ .serie h2{font-size:21px}
+ .datos{margin:10px 0 14px}
+}
+@media(max-width:745px) and (orientation:portrait), (max-width:620px){
+ main{grid-template-rows:61% 39%}
+ aside{display:flex;gap:8px;padding:10px 13px 0}
+ header{top:13px}
+ h1 b{font-size:10px;padding:3px 5px;margin-left:5px}
+ #especiales{grid-template-columns:1fr 1fr 1fr;margin:0;gap:5px}
+ #especiales button{min-height:40px;font-size:12px;justify-content:center;text-align:center;white-space:normal;padding:5px;line-height:1.15;gap:4px;border-radius:7px}
+ #especiales svg{width:18px;height:18px}
+ #opciones{justify-content:center}
+ .escenas h2,.etiqueta,.pista,#explica{display:none}
+ header.detalle h1{font-size:33px}
+ #detalle{padding:0;border:0}
+ #opciones button{font-size:11px;padding:4px 9px;min-height:27px}
+ .selector select{min-height:30px;padding-block:5px}
+ #lista{min-height:0}
+ #lista button{min-height:35px;padding:5px 9px;font-size:13px}
+ .datos{margin:5px 0 9px}
+ h3{font-size:21px}
+ #apoyos{inset:auto 12px 6px auto}
+}
+@media(max-height:610px){
+ .escenas h2,.serie,.etiqueta,#explica{display:none}
+ header.detalle h1,h1{font-size:31px}
+ #especiales{margin:0}
+ #especiales button{font-size:12px;min-height:30px;padding:4px 7px}
+ #especiales svg{width:16px;height:16px}
+ #detalle{border:0;padding:0}
+ #opciones button{min-height:26px;padding:4px 9px;font-size:11px}
+ aside{gap:6px;overflow:auto}
+ #lista{min-height:64px}
+ .selector select{min-height:30px;padding:5px 20px 5px 8px;font-size:12px}
+ .datos{margin:5px 0}
+ h3{font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -213,11 +290,11 @@ button[hidden],[hidden]{display:none}
  <div id="escena">
   <canvas aria-label="Modelo interactivo de Amiga"></canvas>
   <header>
-   <div><div class="marca"><svg><use href="#hoja"/></svg>Invernadero</div><h1>Amiga<b>2.0</b></h1></div>
+   <div><div class="marca"><svg><use href="#hoja"/></svg>Invernadero</div><h1>Amiga<b>3.0</b></h1></div>
    <nav aria-label="Cámara">
     <button id="reset" aria-pressed="true" title="Centrar cámara"><svg><use href="#orbita"/></svg>Libre</button>
     <button id="perfil" aria-pressed="false"><svg><use href="#lado"/></svg>Perfil</button>
-    <button id="foco" aria-pressed="false"><svg><use href="#cara"/></svg>Cara</button>
+    <button id="foco" aria-pressed="false"><svg><use href="#cara"/></svg>Rostro</button>
    </nav>
   </header>
   <div class="pista" id="pista"><svg><use href="#orbita"/></svg>Arrastra para girar · Rueda para acercar</div>
@@ -239,23 +316,35 @@ button[hidden],[hidden]{display:none}
    <input id="tiempo" type="range" min="0" max="240" step="1" value="0" aria-label="Cuadro del movimiento">
    <output id="contador" for="tiempo"></output>
    <select id="ritmo" aria-label="Velocidad">
-    <option value=".25">0,25×</option><option value=".5">0,5×</option>
+    <option value=".1">0,1×</option><option value=".25">0,25×</option><option value=".5">0,5×</option>
     <option value="1" selected>1×</option><option value="1.5">1,5×</option>
    </select>
   </div>
  </footer>
 </section>
 <aside aria-label="Biblioteca de movimientos">
- <div class="serie"><h2>Movimientos</h2><span id="cuenta"></span></div>
- <label class="campo">
-  <span class="etiqueta">Estado de ánimo</span>
+ <div class="escenas">
+  <h2>En la florería</h2>
+  <div id="especiales">
+   <button data-id="retrato" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 12 3 4l5 3q4-2 8 0l5-3-1 8c3 11-19 11-16 0Zm4 0v1m8-1v1m-5 2 1 1 1-1M6 16l-5-1m5 3-5 1m17-3 5-1m-5 3 5 1"/></svg><span>Rostro y bigotes</span></button>
+   <button data-id="dormir" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M19.7 15A8.8 8.8 0 0 1 9 4.3 8.7 8.7 0 1 0 19.7 15ZM17 3v6m-3-3h6M21 10v2m-1-1h2"/></svg><span>Siesta en el mesón</span></button>
+   <button data-id="caida" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 5h8v4H2m5 0v12m7-15q6 3 5 11m-4-4 4 4 3-4m-10 8h10"/></svg><span>Bajada del mesón</span></button>
+  </div>
+ </div>
+ <div id="detalle">
+  <p id="explica"></p>
+  <div id="opciones"></div>
+ </div>
+ <div class="serie"><h2>Otros gestos</h2><span id="cuenta"></span></div>
+ <div id="campos"><label class="campo">
+  <span class="etiqueta">Ánimo</span>
   <span class="selector"><svg><use href="#animo-icono"/></svg><select id="emocion"></select><svg><use href="#desplegar"/></svg></span>
  </label>
  <label class="campo">
   <span class="etiqueta">Categoría</span>
   <span class="selector"><svg><use href="#lista-icono"/></svg><select id="filtro"></select><svg><use href="#desplegar"/></svg></span>
  </label>
- <div id="lista"></div>
+ </div><div id="lista"></div>
  <div class="cuadros"><span>Estudio de movimiento</span><span id="fps"></span></div>
 </aside>
 </main>

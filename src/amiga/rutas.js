@@ -1,3 +1,4 @@
+import {distanciaBorde} from './descenso.js'
 import {huellaMueble,touches,fijos,rect} from '../physics.js'
 export const distancia=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z)
 export const angulo=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z)
@@ -65,6 +66,27 @@ export function plano(objects){
   }
   return true
  }
+ // La parábola de subida pasa por encima de obstáculos que una bajada
+ // junto al canto sí encontraría. Comprobar también el pasillo de salida.
+ function bajadaLibre(o,a,b,personas=[]){
+  const borde=distanciaBorde(o,a,b),d=distancia(a,b)
+  if(borde<.13||d-borde<.5||d>2.05)return false
+  const ux=(b.x-a.x)/d,uz=(b.z-a.z)/d
+  for(let i=0;i<=20;i++){
+   const u=d*i/20,p={x:a.x+ux*u,z:a.z+uz*u}
+   if(u>borde+.12&&personas.some(q=>distancia(p,q)<.42))return false
+   if(u>borde+.25&&!libre(p,.195))return false
+   for(const m of obstaculos){
+    if(m.o!==o&&touches(m,p.x,p.z,.174)&&(!m.o||u>borde-.16||m.o.h>a.y))return false
+   }
+   if(u<borde+.19)for(const c of cosas){
+    if(c.parent!==o)continue
+    const q=punto({...huellaMueble(o),x:o.node.position.x,z:o.node.position.z},c.node.position.x,c.node.position.z)
+    if(distancia(p,q)<.148+Math.max(c.w,c.d)*.5)return false
+   }
+  }
+  return true
+ }
  // Se evalúa sólo con cambios de plano o de destino. Conservar una malla
  // de celdas consultadas evita repetir búsquedas para cada cliente.
  const paso=.145,ancho=58,alto=67,total=ancho*alto
@@ -119,5 +141,5 @@ export function plano(objects){
   }
   return puntos
  }
- return {sitios,libre,ruta,tramo,saltoLibre}
+ return {sitios,libre,ruta,tramo,saltoLibre,bajadaLibre}
 }

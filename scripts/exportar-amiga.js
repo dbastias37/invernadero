@@ -2,12 +2,17 @@
 // combinar miradas, patas y saltos de longitudes distintas sin almacenar los clips.
 import * as T from 'three'
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
-import {writeFile} from 'node:fs/promises'
+import {writeFile,mkdir} from 'node:fs/promises'
 import {animadora,acciones,clamp,pies} from '../src/amiga/animar.js'
 import {frecuencia} from '../src/amiga/locomocion.js'
+import {descenso} from '../src/amiga/descenso.js'
 import {vuelo} from '../src/amiga/rutas.js'
 globalThis.FileReader=class{async readAsArrayBuffer(b){this.result=await b.arrayBuffer();this.onloadend()}}
 const V=(...p)=>new T.Vector3(...p),rig=animadora(),{m,cara,gato}=rig
+// El detalle fino del pelaje y el brillo dependiente de la cámara
+// se reservan para el visor en tiempo real.
+gato.remove(rig.pelo)
+gato.userData.referencia='An Animated Cat, Evil_Katz, CC BY 4.0. https://sketchfab.com/3d-models/an-animated-cat-aec25699660043a29595f9572149d1e8'
 const root=new T.Bone(),huesos=m.skeleton.bones.slice()
 root.name='Origen';gato.add(root);root.add(...huesos)
 const names=['Cadera','Lumbar','Dorsal','Pecho','Cabeza','Oreja_D','Oreja_I']
@@ -37,15 +42,15 @@ cara.name='Expresion'
 const [ojoD,ojoI,labio,bigotes,nariz,boca,lengua]=cara.children
 const mirada=ojoD.material.uniforms.f
 // glTF no incluye el shader de la pupila. Conservar la curvatura y el parpadeo.
-function iris(){
+function iris(s){
  const g=new T.BufferGeometry(),v=[],c=[],indices=[],w=56
  for(let j=0;j<=w;j++)for(let i=0;i<=w;i++){
-  const x=2*i/w-1,u=2*j/w-1,y=(u*(u>0?.94:.87))*Math.pow(Math.max(0,1-x*x),.71)
-  const a=x*1.89,b=y*1.855
-  v.push(a,b,.83-.158*a*a-.121*b*b)
+  const x=2*i/w-1,u=2*j/w-1,y=(u*(u>0?.86:.74))*Math.pow(Math.max(0,1-x*x),.71)
+  const a=x*1.65,b=y*1.424
+  v.push(a,b+.16*a*s,-.45*s*a-.268*a*a-.424*b*b-.018*a*a*b*b+.012)
   const col=new T.Color(0x281f21)
   if(Math.hypot(x,y)<.91&&Math.abs(u)<.91)col.setHex(0xf3c870).multiplyScalar(1.21-.49*y-.57*Math.hypot(x,y)+.11*Math.sin(44*Math.atan2(y,x)))
-  if(Math.hypot(1.37*x,1.04*y)<.701)col.setHex(0x17141a)
+  if(Math.hypot(1.51*x,1.02*y)<.693)col.setHex(0x17141a)
   if(Math.hypot(x+.21,y-.32)<.136||Math.hypot(x-.23,y-.12)<.069)col.setHex(0xffffff)
   c.push(...col.toArray())
   const k=j*(w+1)+i
@@ -54,10 +59,12 @@ function iris(){
  g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(indices);g.computeVertexNormals()
  return g
 }
-ojoD.geometry=ojoI.geometry=iris()
+ojoD.geometry=iris(-1);ojoI.geometry=iris(1)
 ojoD.material=ojoI.material=new T.MeshBasicMaterial({vertexColors:true})
 cara.children.forEach((o,i)=>o.name=['Ojo_D','Ojo_I','Labio','Bigotes','Nariz','Boca','Lengua'][i])
 nariz.children.forEach((o,i)=>o.name='Narina_'+i)
+bigotes.morphTargetDictionary={Atenta:0,Relajada:1}
+bigotes.geometry.computeVertexNormals()
 lengua.morphTargetDictionary={Cuchara:0,Relamer:1}
 m.morphTargetDictionary={Mandibula:0}
 gato.name='Amiga'
@@ -66,25 +73,33 @@ const animaciones=[]
 function hornear(id){
  rig.reiniciar()
  const records=[],salto=['subir','cruzar','bajar'].includes(id),vel=acciones[id][1].vel
- const a={x:0,z:0,y:id==='subir'?0:.67},b={x:0,z:id==='cruzar'?1.68:1.18,y:id==='bajar'?0:.79}
- const arco=vuelo(a,b),duracion=salto?arco.duracion+1.53:vel?Math.round(3*frecuencia(vel))/frecuencia(vel):parametros[id]||3
+ const a={x:0,z:0,y:id==='subir'?0:id==='bajar'?1.04:.67},b={x:0,z:id==='cruzar'?1.68:1.18,y:id==='bajar'?0:.79}
+ const caida=id==='bajar'?descenso(a,b,.34):null
+ const arco=vuelo(a,b),duracion=caida?caida.duracion+.8:salto?arco.duracion+1.53:vel?Math.round(3*frecuencia(vel))/frecuencia(vel):parametros[id]||3
  const n=Math.round(duracion*60),tiempos=Array.from({length:n+1},(_,i)=>i/60)
  function add(o,k,leer){records.push({o,k,leer,datos:[]})}
  for(const o of [gato,...huesos,cara,ojoD,ojoI,nariz,boca,lengua,bigotes]){
   for(const propiedad of ['position','quaternion','scale'])add(o,propiedad,()=>o[propiedad].toArray())
  }
- for(const o of [m,lengua])add(o,'morphTargetInfluences',()=>o.morphTargetInfluences)
+ for(const o of [m,lengua,bigotes])add(o,'morphTargetInfluences',()=>o.morphTargetInfluences)
  const m4=new T.Matrix4()
  // Margen continuo para casar la posición y la velocidad en los bucles.
  const margen=salto?0:Math.min(20,Math.floor(n/4))
  for(let j=0;j<=n+margen;j++){
   const ctx={inmediato:true},t=j/60
-  if(salto){
+  let accion=id
+  if(caida){
+   const q=caida.paso(Math.max(0,t-.31))
+   accion=q.id
+   ctx.vel=q.vel;ctx.canto=q.canto;ctx.descenso=q.descenso
+   ctx.salto={aire:0,carga:0,golpe:0,fase:0}
+   gato.position.set(0,q.pos.y-a.y,q.pos.z)
+  }else if(salto){
    const u=t-.71,rec=u-arco.duracion,f=clamp(u/arco.duracion),p=arco.pos(u)
    ctx.salto={fase:f,recepcion:rec,altura:Math.max(0,a.y-b.y),aire:clamp(f*8)*clamp((1-f)*9),carga:clamp((u+.36)/.21)*clamp(-u/.15),golpe:rec>0?Math.sin(Math.PI*clamp(rec/.26)):0}
    gato.position.set(0,p.y-a.y,p.z)
   }else gato.position.set(0,0,0)
-  rig.paso(j?(salto?1/60:duracion/n):0,id,ctx)
+  rig.paso(j?(salto?1/60:duracion/n):0,accion,ctx)
   for(let i=0;i<huesos.length;i++){
    const o=huesos[i]
    m4.multiplyMatrices(o.matrix,rest[i]).decompose(o.position,o.quaternion,o.scale)
@@ -121,7 +136,7 @@ mixer.clipAction(animaciones[0]).play();mixer.update(0)
 gato.updateMatrixWorld(true)
 const exportador=new GLTFExporter()
 const buffer=await exportador.parseAsync(gato,{binary:true,animations:animaciones,trs:true,onlyVisible:false})
-// Compartir pistas y tiempos binarios idénticos de las 50 acciones sin
+// Compartir pistas y tiempos binarios idénticos de las acciones sin
 // reducir la frecuencia ni eliminar claves. Los accesores de la malla van primero.
 function compartir(buffer){
  const fuente=Buffer.from(buffer),largo=fuente.readUInt32LE(12)
@@ -154,5 +169,6 @@ function compartir(buffer){
  return Buffer.concat([header,...partes])
 }
 const salida=compartir(buffer)
-await writeFile('dist/Amiga_2.0.glb',salida)
+await mkdir('dist',{recursive:true})
+for(const carpeta of ['dist','assets/amiga'])await writeFile(carpeta+'/Amiga_3.0.glb',salida)
 console.log(animaciones.length,'clips',salida.byteLength)

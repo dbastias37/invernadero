@@ -3,7 +3,7 @@ import * as T from 'three'
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {acciones} from '../../src/amiga/animar.js'
-const buf=await readFile('dist/Amiga_2.0.glb')
+const buf=await readFile('dist/Amiga_3.0.glb')
 const {scene,animations}=await new GLTFLoader().parseAsync(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength),'')
 const m=scene.getObjectByName('Piel')
 assert.equal(m.skeleton.bones.length,35)
@@ -14,6 +14,12 @@ const pos=new T.Vector3(),b=new T.Box3()
 for(const c of animations){
  const a=mixer.clipAction(c).play()
  assert.ok(c.tracks.some(t=>t.name==='Lengua.morphTargetInfluences'))
+ assert.ok(c.tracks.some(t=>t.name==='Bigotes.morphTargetInfluences'))
+ if(c.name==='bajar'){
+  const pos=c.tracks.find(t=>t.name==='Amiga.position').values
+  for(let j=4;j<pos.length;j+=3)assert.ok(pos[j]<=pos[j-3]+.0001)
+  assert.ok(Math.abs(pos.at(-2)+1.04)<.001)
+ }
  for(const track of c.tracks){
   assert.ok(track.values.every(Number.isFinite),c.name+' '+track.name)
   if(!['subir','cruzar','bajar'].includes(c.name)){

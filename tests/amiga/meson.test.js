@@ -57,3 +57,68 @@ test('Sube a la derecha, sigue la planta hasta que se retira y duerme junto a qu
  paso(220)
  assert.equal(a.apoyo,null)
 })
+
+test('Acercarse, recibir una caricia y dormir de nuevo en el mismo lugar',()=>{
+ const {a,paso,ctrl}=salon(.31)
+ const esperar=(id,limite=30)=>{
+  for(let n=0;n<limite*60&&a.id!==id;n++)paso(1)
+  assert.equal(a.id,id)
+ }
+ assert.ok(a.orden('descansar'))
+ esperar('siesta')
+ const p=a.gato.position.clone()
+ assert.equal(a.apoyo.id,'mostrador')
+ paso(240)
+ Object.assign(ctrl.player,{x:p.x+.62,z:p.z+.3})
+ esperar('vistazo',.55)
+ assert.equal(a.mirando,ctrl.player)
+ const confianza=a.estado.confianza
+ assert.ok(a.orden('acariciar'))
+ esperar('mimo',.3)
+ assert.ok(a.estado.confianza>confianza)
+ esperar('siesta',4)
+ paso(480)
+ assert.equal(a.id,'siesta')
+ esperar('vistazo',18)
+ esperar('siesta',4)
+ assert.equal(a.gato.position.distanceTo(p),0)
+ // Un recurso urgente tiene prioridad aunque todavía quede tiempo de siesta.
+ a.estado.sed=.87
+ esperar('despertar',1)
+ esperar('bajar',6)
+ esperar('beber',30)
+})
+test('Los nuevos clientes llaman su atención sin encadenar despertares',()=>{
+ const {a,paso,barrio}=salon(.72)
+ barrio.listo=true
+ for(let n=0;n<1800&&a.id!=='siesta';n++)paso(1)
+ assert.equal(a.apoyo.id,'mostrador')
+ assert.equal(a.id,'siesta')
+ paso(245)
+ barrio.clienteId++
+ paso(20)
+ assert.equal(a.id,'vistazo')
+ paso(240)
+ assert.equal(a.id,'siesta')
+ paso(590)
+ assert.equal(a.id,'siesta')
+})
+test('Si alguien se cruza durante la aproximación, frena arriba y vuelve a buscar una salida',()=>{
+ const {a,paso,barrio}=salon(.25)
+ assert.ok(a.orden('descansar'))
+ for(let i=0;i<1800&&a.id!=='siesta';i++)paso(1)
+ assert.equal(a.apoyo?.id,'mostrador')
+ const base=a.apoyo.base
+ assert.ok(a.orden('bajar'))
+ for(let i=0;i<240&&a.id!=='paso';i++)paso(1)
+ assert.equal(a.id,'paso')
+ barrio.visitantes.push({x:base.x,z:base.z})
+ paso(40)
+ assert.equal(a.id,'escuchar')
+ assert.equal(a.apoyo?.id,'mostrador')
+ assert.ok(a.gato.position.y>=1.04)
+ barrio.visitantes.pop()
+ paso(390)
+ assert.equal(a.apoyo,null)
+ assert.ok(a.gato.position.y<.005)
+})

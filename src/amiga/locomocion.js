@@ -63,16 +63,19 @@ export function expresion(){
   reloj+=dt*rasgos[3];rot=mix(rot,ctx.giro||0,1-Math.exp(-dt*4))
   return {pupila:rasgos[4],oreja:rasgos[5],parpado:rasgos[6]}
  }
- function cola(dt,ctx,a,t,pelvis,marcha,air,giro){
+ function cola(dt,ctx,a,t,pelvis,marcha,air,giro,inclinacion){
   const [altura,amplitud,punta]=rasgos
   const curl=sat(a.sit+a.lie),saludo=sat(a.saludo+a.pedir+.4*a.caricia)
   const impulso=rampa((sin(.93*t+1.35)-.4)/.6)
-  let p=pelvis.clone().add(V(0,2.22,-5.32))
+  const baja=ctx.descenso,cola=baja?.cola||0
+  const raiz=inclinacion*(baja?.peso||0)*.97
+  let p=pelvis.clone().add(V(0,2.22*cos(raiz)+5.32*sin(raiz),2.22*sin(raiz)-5.32*cos(raiz)))
   for(let i=0;i<=10;i++){
    const h=i/10,onda=reloj-2.84*h,h2=h*h
    const lat=amplitud*(sin(onda)+.56*cos(reloj*.58-1.81*h))
    const latido=(punta*(.31+.94*impulso)+.64*a.punta+.25*a.acecho)*sin(2.41*reloj-h*4.2)
-   const az=lat*(1-.79*curl)+curl*(.38+2.91*h)+h2*latido-.29*rot*h
+   const giroReposo=1.15+2.34*rampa((h+.062)/.88)
+   const az=lat*(1-.79*curl)-curl*giroReposo+h2*latido-.29*rot*h
    let elev=altura+.52*sin(2.71*h)+.118*sin(onda*.7)-.48*marcha.paso-.53*marcha.galope
    elev=mix(elev,1.02+.58*sin(2.59*h),saludo)
    elev-=rampa((h-.68)/.32)*(rasgos[7]+.44*saludo)
@@ -83,7 +86,11 @@ export function expresion(){
    const k=ctx.inmediato?1:1-Math.exp(-dt*(20-7*h))
    azimut[i]=mix(azimut[i]??az,az,k)
    angulo[i]=mix(angulo[i]??elev,elev,k)
-   const yaw=azimut[i],pitch=max(angulo[i],Math.asin(max(-1,min(1,(1.94-.36*h-p.y)/3.4))))
+   const yaw=azimut[i]*(1-.81*cola)
+   const contrapeso=.62+.74*(baja?.alza||0)-.59*h+.36*Math.cos(5*h+reloj*.52)
+   const disponible=(p.z+(ctx.canto??100)-2.3)/((11-i)*3.4+1.1)
+   const despeje=disponible<1?Math.acos(sat(disponible)):-1.57*rampa((disponible-1)*3)
+   const pitch=max(despeje,mix(angulo[i],contrapeso,cola),Math.asin(max(-1,min(1,(1.94-.36*h-p.y)/3.4))))
    giro(23+i,V(0,22.4,-17-3.4*i),p,pitch,-yaw)
    p=V(sin(yaw)*cos(pitch),sin(pitch),-cos(yaw)*cos(pitch)).multiplyScalar(3.4).add(p)
   }

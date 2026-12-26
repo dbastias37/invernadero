@@ -471,11 +471,14 @@ En campaña, al terminar la restauración, abre **Mascotas** en el escritorio de
 
 Amiga aparece en Recorrido libre y, en campaña, al terminar la restauración. Pulsa el botón central del mouse y selecciona **Amiga** o presiona **K** con la rueda abierta. Gira para elegir una acción y haz clic izquierdo para confirmarla. Puedes llamarla, acariciarla, darle comida o agua, pedirle que baje, jugar con el ovillo, invitarla a descansar o dejarla a su aire.
 
-Durante la atención de un cliente, Amiga a veces sube al lado derecho del mesón. Puede observar u olfatear la planta y quedarse dormida.
+Durante la atención, Amiga suele subir al lado derecho del mesón si hay sitio. Puede observar u olfatear la planta y quedarse dormida. Si te acercas o llega otro cliente, alza la cabeza unos segundos y sigue con su siesta. Si la acaricias, puede acomodarse bajo la mano sin bajar. El hambre, la sed y el estrés pueden interrumpir el descanso.
+
+Con **Ir a descansar**, Amiga prefiere su cama. Si no tiene una y el mesón está despejado, puede dormir allí. Para bajar comprueba el paso, se asoma, estira las patas delanteras, se impulsa con las traseras y amortigua la caída. Puede frenar si alguien se cruza al llegar al canto.
 
 Con la rueda cerrada, **K** sirve para llamarla o acariciarla de cerca. **F6** muestra FPS y coste de CPU de la mascota. **F7** repone ambos platos.
 
-- [Estudio de Amiga 2.0](jugar/Amiga_2.0.html) con 50 acciones, nueve estados de ánimo y controles por cuadro. Descarga el HTML y ábrelo en el navegador.
-- [Modelo de intercambio GLB](assets/amiga/Amiga_2.0.glb) con muestras a 60 Hz. El juego usa su propio controlador para adaptar las poses al entorno.
+- [Estudio de Amiga 3.0](jugar/Amiga_3.0.html). Descarga el HTML y ábrelo en el navegador con WebGL. Mueve el puntero en **Rostro y bigotes** o elige **Siesta en el mesón** para ver un ciclo abreviado. En **Bajada del mesón**, elige uno de los cuatro momentos para pausar el salto. Las flechas izquierda y derecha avanzan o retroceden un cuadro. Los círculos llenos indican qué patas están apoyadas.
+- [Modelo GLB de Amiga 3.0](assets/amiga/Amiga_3.0.glb) con 53 animaciones. El juego y el estudio añaden el pelaje fino y los reflejos dinámicos de los ojos. El controlador adapta las poses a los muebles y a quienes se acercan.
+- [Referencias del modelo y de la bajada](assets/amiga/CREDITOS.md).
 
 Para regenerar el estudio y el modelo tras instalar las dependencias, ejecuta `node scripts/visor-amiga.js` y `node scripts/exportar-amiga.js`. Para verificar los clips, ejecuta `node tests/amiga/glb.js`.

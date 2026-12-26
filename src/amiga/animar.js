@@ -10,6 +10,9 @@ const pulso=(t,centro,ancho)=>curva(clamp(1-abs(t-centro)/ancho))
 // Cada gesto modula canales de pose. Se interpolan los objetivos de las patas
 // antes de resolver las articulaciones, conservando el contacto al cambiar de estado.
 export const acciones={
+ olerAire:['Olfatear sentada',{olfato:1,sit:1,alerta:.22}],
+ vistazo:['Mirar sin levantarse',{lie:1,sopor:1,ovillo:.19,dormir:.06}],
+ mimo:['Caricia en el mesón',{lie:1,sopor:1,caricia:.81,ovillo:.26,dormir:.14}],
  quieta:['De pie',{}],atenta:['Atenta',{alerta:1}],sentada:['Sentada',{sit:1}],
  mirar:['Seguir con la mirada',{sit:1,buscar:1}],escuchar:['Orientar las orejas',{oir:1,alerta:.43}],
  oliendo:['Olfatear el aire',{olfato:1,alerta:.59}],rastro:['Seguir un olor',{bajar:.89,olfato:1,vel:.24}],
@@ -50,7 +53,9 @@ export function animadora(){
  function paso(dt,id='quieta',ctx={}){
   if(id!==antes){antes=id;dur=0}
   t+=dt;dur+=dt
-  const destino=acciones[id][1],k=ctx.inmediato?1:1-Math.exp(-dt*(ctx.salto?21:6.6))
+  const destino=acciones[id][1]
+  const ritmo=ctx.salto?21:id==='siesta'?3.3:id==='vistazo'?5.1:6.6
+  const k=ctx.inmediato?1:1-Math.exp(-dt*ritmo)
   for(const c of canales)a[c]=mezclar(a[c],destino[c]||0,k)
   const mente=actitud.sentir(dt,ctx)
   const pivot=clamp(abs(ctx.giro||0)/3.3)*(1-clamp(a.sit+a.lie+a.vuelo+a.toque+a.acecho))
@@ -61,6 +66,7 @@ export function animadora(){
   const walk=porte
   const {balance:vaiven,vertical:bob,galope,reune}=marcha
   const {lie,sit,dormir,ovillo,estirar,arco,bajar,caricia,frotar,amasar,juego}=a
+  const bajada=ctx.descenso,peso=bajada?.peso||0
   const salto=ctx.salto,air=salto?.aire??a.vuelo,progreso=salto?.fase??ciclo(dur/1.4)
   const impulso=air*sin(tau*progreso),recoger=air*sin(PI*progreso)**2
   const prep=salto?.carga??a.bajo,impacto=salto?.golpe??a.impacto*onda(dur*.9)
@@ -69,7 +75,7 @@ export function animadora(){
   const zaga=rec>=0?sin(PI*clamp((rec-retraso)/.21)):impacto
   const retener=salto?curva(clamp((progreso-.74)/.26))*(1-curva(clamp(rec/retraso))):0
   const flex=prep+impacto*.74,flexionTrasera=prep+zaga*.68
-  const res=sin(t*(2.16-.6*dormir))*.21,aseo=a.lavar+a.cara,lamer=a.lavar+a.pecho+a.costado
+  const res=.21*mezclar(sin(t*2.16),sin(t*1.56),dormir),aseo=a.lavar+a.cara,lamer=a.lavar+a.pecho+a.costado
   // Barridos separados por recuperación de cuello. El carpo espera bajo
   // el hocico al retirar la lengua, después sube para limpiar la mejilla.
   const f=ciclo(1.36*t+.072*sin(3*t)),tanda=1-pulso(ciclo(t/3.6),.84,.161)
@@ -79,46 +85,55 @@ export function animadora(){
   const yawning=a.bostezo*pulso(ciclo(dur/3.55),.46,.38)
   const nina=sin(t*3.28)*caricia,apego=sin(t*3.01)*frotar
   const caza=a.acecho*sin(t*16)*(.48+.52*onda(t*1.15))
-  const pelvis=V(-.66*vaiven+1.15*apego+caza,20.3-12.55*sit-11.47*lie-8.55*flexionTrasera+1.7*estirar+arco-2.7*impulso-.42*bob+1.2*galope*sin(tau*fase),-12+4.76*sit+4*lie+2.1*flex+2.16*reune)
+  const pelvis=V(-.66*vaiven+1.15*apego+caza,20.3-12.55*sit-12.08*lie-8.55*flexionTrasera+1.7*estirar+arco-2.7*impulso-.42*bob+1.2*galope*sin(tau*fase),-12+4.76*sit+4*lie+2.1*flex+2.16*reune)
   const pecho=V(.48*vaiven+1.18*aseo+2*apego+shake*sin(32*t)+a.toque,20+1.42*sit-10.91*lie-11*estirar-5.45*bajar-7.6*flex+2.8*impulso+res+.52*bob+.82*amasar*sin(t*5.9),11-3.76*sit-1.78*flex+1.7*estirar-1.34*lie-1.88*reune+.38*walk)
+  if(bajada){
+   pelvis.lerp(V(0,bajada.cy,bajada.ca),peso)
+   pecho.lerp(V(0,bajada.py,bajada.pe),peso)
+  }
   const pitch=-Math.atan2(pecho.y-pelvis.y,pecho.z-pelvis.z)
   for(let i=0;i<4;i++){
    const h=i/3,p=pelvis.clone().lerp(pecho,h)
-   p.y+=sin(h*PI)*(arco*5+sit*2.5+recoger*1.5+.46+res+2.16*reune)
+   p.y+=sin(h*PI)*(arco*5+sit*2.5+2.05*(bajada?.asoma||0)+recoger*1.5+.46+res+2.16*reune)
    p.x+=sin(h*PI)*(shake*sin(30*t-2*h)*1.2-ovillo*4-.45*vaiven)
-   giro(i,V(0,20,-12+i*8),p,pitch*(i===0?.46:.86)-(arco*.38+.19*reune)*cos(PI*h),(.101*h-.047)*vaiven+ovillo*.42*(h-.5),.04*vaiven)
+   giro(i,V(0,20,-12+i*8),p,pitch*mezclar(i===0?.46:.86,i===3?.76:.97,peso)-(arco*.38+.19*reune)*cos(PI*h),(.101*h-.047)*vaiven+ovillo*.42*(h-.5),.04*vaiven)
   }
   const social=clamp(1-lamer-a.cara-bajar-dormir-estirar-air)
   const yaw=ctx.yaw??0
   mirar=mezclar(mirar,clamp(yaw,-1.12,1.12)*social,1-Math.exp(-9*dt))
   alto=mezclar(alto,clamp(ctx.alto??0,-.36,.77)*social,1-Math.exp(-6*dt))
-  const giroH=mirar*(1-.8*clamp(a.buscar+a.vigilar+a.costado+aseo))+.056*sin(t*1.9)*(1-bajar)+a.buscar*.92*sin(t*1.24)+a.vigilar*.8*sin(t*.78)-.37*aseo-2.29*a.costado+.45*apego+shake*.59*sin(33*t)-1.19*ovillo-.34*a.volver*sin(3*t)
-  const inclinacion=alto+.19*a.alerta+.28*caricia+.16*nina+.56*a.pedir+.51*yawning+.07*a.olfato*sin(13*t)-.67*bajar-.159*dormir-.33*a.cara-.31*estirar-.41*arco+.28*impulso+.24*a.tragar*sin(4*t)
+  const giroH=mirar*(1-.8*clamp(a.buscar+a.vigilar+a.costado+aseo))+.056*sin(t*1.9)*(1-bajar)*(.98-.85*dormir)+a.buscar*.92*sin(t*1.24)+a.vigilar*.8*sin(t*.78)-.37*aseo-2.29*a.costado+.45*apego+shake*.59*sin(33*t)-.86*ovillo-.34*a.volver*sin(3*t)
+  const inclinacion=alto+.19*a.alerta+.28*caricia+.16*nina+.56*a.pedir+.51*yawning+.07*a.olfato*sin(13*t)-.67*bajar-.089*dormir-.33*a.cara-.31*estirar-.41*arco+.28*impulso+.24*a.tragar*sin(4*t)
   const inclina=clamp(inclinacion-.102*walk-.177*a.acecho-(.41+.2*barrido)*a.lavar-1.26*a.pecho -1.305*a.costado-.123*barrido*(a.pecho+a.costado),-1.43,.85)
-  const roll=.22*a.inclinada+.18*aseo-.24*apego+.13*nina+shake*.44*cos(33*t)+.035*sin(t*2.21)-ovillo*.24-.17*a.costado
+  const roll=.22*a.inclinada+.18*aseo-.24*apego+.13*nina+shake*.44*cos(33*t)+.035*sin(t*2.21)-ovillo*.16-.17*a.costado
   const cabeza=V(pecho.x+sin(giroH)*3.69-ovillo*2.52-7.46*a.costado-.27*vaiven,
-   pecho.y+8.5+sit*2.3-4.52*walk-.51*bob+.24*walk*cos(2*tau*(fase-.123))+inclina*1.81-7.91*dormir-4.98*bajar-3.25*estirar-1.73*lamer-1.15*barrido*lamer-.78*ovillo-.61*a.beber-res*a.beber-.87*a.comer+.4*a.comer*sin(t*17)+.16*a.beber*cos(t*25.13)+.5*a.despertar*sin(t*3)-2.3*a.costado,
-   pecho.z+8-3.83*sit+4.89*bajar+3*estirar+3.57*walk+2.32*dormir+3.45*a.pecho-7.48*a.costado-4.6*ovillo+.76*lamer*barrido+2.74*aseo+1.29*flex)
+   pecho.y+8.5+sit*2.3-4.52*walk-.51*bob+.24*walk*cos(2*tau*(fase-.123))+inclina*1.81-7.91*dormir-4.98*bajar-3.25*estirar-1.73*lamer-1.15*barrido*lamer-.91*ovillo-.61*a.beber-res*a.beber-.87*a.comer+.4*a.comer*sin(t*17)+.16*a.beber*cos(t*25.13)+.5*a.despertar*sin(t*3)-2.3*a.costado,
+   pecho.z+8-3.83*sit+4.89*bajar+3*estirar+3.57*walk+2.32*dormir+3.45*a.pecho-7.48*a.costado-3.94*ovillo+.76*lamer*barrido+2.74*aseo+1.29*flex)
   // Guarda del cuello: la cabeza orbita el pecho durante el fundido.
   // Dos envolventes adicionales protegen mentón y trufa al bajar el hocico.
   const cuello=cabeza.clone().sub(pecho),dist=cuello.length()
   const minimo=10.29-1.11*a.pecho+.41*dormir
   if(dist<minimo)cabeza.addScaledVector(cuello,minimo/max(.001,dist)-1)
-  cabeza.y=max(cabeza.y,8.17,7.49*cos(inclina)-8.37*sin(inclina)+.4,3.61*cos(inclina)-10.44*sin(inclina)+.46)
-  giro(4,base,cabeza,-inclina,giroH,roll)
+  cabeza.y=max(cabeza.y,8.17-.91*dormir,7.49*cos(inclina)-8.37*sin(inclina)+.4-.82*dormir,3.61*cos(inclina)-10.44*sin(inclina)+.46)
+  if(bajada){
+   const caida=bajada.asoma,ver=bajada.mirada
+   cabeza.lerp(V(0,Math.max(bajada.piso+11.2,pecho.y+8.5-6.9*caida-6.13*ver),
+    pecho.z+8+2.88*caida),peso)
+  }
+  giro(4,base,cabeza,mezclar(-inclina,bajada?.mirada||0,peso),giroH*(1-peso),roll*(1-peso))
   const cranio=rig.huesos[4].matrix
   const relamer=V(-.49,-7.72+.63*barrido,12.47-.66*barrido).add(base).applyMatrix4(cranio)
   const cepillar=V(-4.08-1.34*lavarCara,-5.5+9.27*lavarCara,10.86-3.02*lavarCara).add(base).applyMatrix4(cranio)
   const parpadeo=pulso(ciclo(t/4.19),.28,.027)+pulso(ciclo(t/6.89),.59,.02)
-  const lento=a.lenta*(.48*pulso(ciclo(t/3),.16,.105)+pulso(ciclo(t/3),.57,.32))
+  const lento=a.sopor*(.63*pulso(dur,.23,.21)+.77*pulso(dur,1.82,.36))+a.lenta*(.48*pulso(ciclo(t/3),.16,.105)+pulso(ciclo(t/3),.57,.32))
   const cierre=clamp(parpadeo+lento+dormir*1.2+.78*caricia+(.72+.28*barrido)*lamer+.97*a.cara+.93*yawning+.211*bajar+.85*shake+a.despertar*onda(t*.41)+mente.parpado)
   const maullido=(a.pedir+a.voz)*pulso(ciclo(dur/2.22),.46,.21)
   const agua=a.beber*onda(4*t),comida=a.comer*onda(t*2.71),labios=a.labios*pulso(ciclo(t/1.8),.43,.21)
   const lengua=clamp(agua+comida*.25+lamer*lick+yawning*.43+labios)
   const boca=clamp(.76*maullido+yawning+.57*comida+.47*agua+.58*lamer*lick+.48*labios)
-  const orejas=[-1,1].map(s=>.057*sin(t*2+s)+.37*shake+.26*dormir+.19*caricia+.335*pulso(ciclo((t+s*.077)/3.71),.61,.039)+a.oir*(.13+.36*sin(4*t+s))+mente.oreja-.068*s*mirar)
+  const orejas=[-1,1].map(s=>.057*sin(t*2+s)+.37*shake+.122*dormir+.17*a.sopor*pulso(dur,.24,.23)*(1-s*mirar)+.19*caricia+.335*pulso(ciclo((t+s*.077)/3.71),.61,.039)+a.oir*(.13+.36*sin(4*t+s))+mente.oreja-.068*s*mirar)
   const sacada=.044*Math.tanh(7*sin(1.93*t+.6*sin(2.93*t)))
-  rostro(orejas,clamp((yaw-mirar)*.243,-.23,.23)*social+sacada,.19*alto+.034*cos(t*1.4)-.097*lamer,cierre,clamp(mente.pupila+.28*a.alerta+.071*sin(t*3)),boca,lengua,a.olfato*onda(t*3.4),agua+lamer*pulso(f,.64,.22),labios)
+  rostro(orejas,clamp((yaw-mirar)*.243,-.23,.23)*social+sacada,.19*alto+.034*cos(t*1.4)-.097*lamer,cierre,clamp(mente.pupila+.28*a.alerta+.071*sin(t*3)+.15*a.sopor),boca,lengua,a.olfato*onda(t*3.4),agua+lamer*pulso(f,.64,.22),labios)
   const huellas=[],apoyos=[]
   for(let i=0;i<4;i++){
    const frente=i<2,s=i%2?1:-1,r=pies[i],ini=7+i*4
@@ -139,8 +154,13 @@ export function animadora(){
     y+=retener*4.9+air*2.3+recoger*6.85-impulso*1.8
     z+=sit*10.45+lie*8.7+flex*2.15-air*3.6-impulso*6.5
    }
+   if(bajada){
+    z=mezclar(z,bajada.patas[i][0],peso)
+    y=mezclar(y,bajada.patas[i][1],peso)
+    x=mezclar(x,s*(frente?4.21:4.88),peso)
+   }
    const pie=V(x,y,z),art=V(),tob=V()
-   if(ctx.suelo&&v>.095&&pie.y<14&&a.sit+a.lie+aseo+air<.12)suelo.apoyar(i,pie,paso.apoyo,ctx.suelo,dt)
+   if(!bajada&&ctx.suelo&&v>.095&&pie.y<14&&a.sit+a.lie+aseo+air<.12)suelo.apoyar(i,pie,paso.apoyo,ctx.suelo,dt)
    else suelo.soltar(i)
    const aseando=i===0?aseo:0
    if(frente){
@@ -156,20 +176,30 @@ export function animadora(){
     art.y-=min(codo*.35,1.48)+lie*3.82+estirar*3.2+aseando*5.53
     art.z+=aseando*1.56
     art.x+=s*(lie*1.3+aseando*1.65)
-    art.y=max(2.25,art.y)
+    art.y=max(bajada?bajada.piso+2.25:2.25,art.y)
    }else{
     tob.copy(pie).add(V(.2*s,4.65-2.62*(lie+sit)-2.27*flexionTrasera+1.28*lift,-3.6-4.12*(lie+sit)-1.76*flex+1.18*paso.flex))
     art.copy(raiz).lerp(tob,.51)
     art.z+=4.21+2.04*(lie+sit+flex)+1.1*lift
-    art.y-=.97-1.3*sit-1.12*paso.flex
+    art.y-=.97-1.3*sit-1.12*paso.flex+.75*lie
     art.x+=s*(lie+sit)*1.61
    }
-   huellas.push(pie);apoyos.push(paso.apoyo&&pie.y<1.65)
+   if(bajada&&!frente){
+    // Elevar el corvejón sobre los dedos mientras aún empuja el canto.
+    const giro=bajada.cola*(1-curva(clamp((bajada.fase-.38)/.62)))
+    tob.z+=giro*7.8
+    tob.y+=giro*1.1
+    art.copy(raiz).lerp(tob,.5)
+    art.z+=4.22*(1-giro)
+    art.y+=6.1*giro-1
+   }
+   huellas.push(pie);apoyos.push(bajada?bajada.apoyos[i]:paso.apoyo&&pie.y<1.65)
    tramo(ini,r[0],r[1],raiz,art);tramo(ini+1,r[1],r[2],art,tob)
    tramo(ini+2,r[2],r[3],tob,pie)
-   giro(ini+3,r[3],pie,paso.angulo+(i===0?.49*a.lavar-1.11*a.cara:0)+.1*toca,s*.05)
+   const dedos=bajada&&frente&&!bajada.apoyos[i]?.43*bajada.asoma*(1-curva(clamp((bajada.fase-.75)*4))):0
+   giro(ini+3,r[3],pie,dedos+paso.angulo+(i===0?.49*a.lavar-1.11*a.cara:0)+.1*toca,s*.05)
   }
-  const cola=actitud.cola(dt,ctx,a,t,pelvis,marcha,air,giro)
+  const cola=actitud.cola(dt,ctx,a,t,pelvis,marcha,air,giro,pitch)
   return {cabeza,pelvis,pecho,pies:huellas,apoyos,cola,fase}
  }
  function reiniciar(){

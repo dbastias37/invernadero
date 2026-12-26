@@ -1,8 +1,9 @@
+import {pelaje} from './pelaje.js'
 import * as T from 'three'
+import {ojo,morro} from './rostro.js'
 import {n,datos} from './piel.js'
 
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
-const blanco=0xfff0d5,negro=0x301e26
 function piel(){
  const raw=Uint8Array.from(atob(datos),s=>s.charCodeAt(0)),g=new T.BufferGeometry()
  const v=Float32Array.from(new Int16Array(raw.buffer,0,3*n),k=>k/500)
@@ -44,13 +45,20 @@ function terciopelo(material){
   }
   `+shader.fragmentShader.replace('#include <color_fragment>',`
   #include <color_fragment>
-  float cabeza=smoothstep(13.,22.,capa.z)*smoothstep(15.,23.,capa.y);
+  float cabeza=smoothstep(15.,21.,capa.z)*smoothstep(21.,24.,capa.y);
+  vec2 radial=vec2(capa.x,capa.y-27.64);
+  float dist=length(radial);
   vec2 uv=vec2(capa.x+.71*capa.y+.19*capa.z,capa.z-.48*capa.y+.19*capa.x);
   uv.x+=.33*sin(uv.y*.53)+.09*sin(capa.x*1.7);
-  uv+=vec2(cabeza*(.37*capa.y-.46*capa.z),.01);
-  float trazo=fibra(uv*vec2(9.,2.9))+.5*fibra(uv.yx*vec2(5.,16.));
-  diffuseColor.rgb*=1.+trazo*.21*(1.-smoothstep(.08,.32,length(fwidth(uv))));
-  `).replace('#include <opaque_fragment>',`
+  vec2 frente=vec2(atan(radial.y,abs(radial.x)+.34)*7.+.08*capa.z,dist-capa.z*.57);
+  frente.x+=.04*sin(2.*frente.y)+.13*sin(.48*frente.y+frente.x);
+  vec2 base=mix(uv,frente,cabeza);
+  float detalle=(1.-smoothstep(.09,.3,length(fwidth(capa))))*(1.-smoothstep(.18,.62,length(fwidth(base))))*(.55+.45*cabeza);
+  float grano=fibra(base*vec2(16.,2.3))+.59*fibra(base*vec2(33.,7.1))+.31*fibra(base.yx*vec2(8.,18.));
+  float manchas=fibra(base*vec2(2.4,1.2))+.46*fibra(base*vec2(6.,1.9));
+  diffuseColor.rgb*=1.+(grano*.43+manchas*.24)*detalle;
+  diffuseColor.rgb+=vec3(.026,.02,.014)*detalle*max(0.,grano+manchas);
+    `).replace('#include <opaque_fragment>',`
   float borde=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
   outgoingLight+=borde*(vec3(.024,.018,.015)+.135*diffuseColor.rgb);
   #include <opaque_fragment>
@@ -76,61 +84,14 @@ function lenguaFlexible(){
  g.computeVertexNormals()
  return g
 }
-function cara(){
+function cara(geo){
  const grupo=new T.Group(),iris={value:new T.Vector4(0,0,0,0)}
- const ojos=new T.ShaderMaterial({uniforms:{f:iris},vertexShader:`
- varying vec2 p;
- void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`
- varying vec2 p; uniform vec4 f;
- void main(){
-  vec2 q=p-f.xy;
-  float d=length(q),a=atan(q.y,q.x);
-  vec3 rim=vec3(.009,.005,.008);
-  float k=pow(max(0.,1.-p.x*p.x),.71);
-  float u=mix(.94,-.13,f.z)*k+.041;
-  float b=mix(-.87,-.13,f.z)*k-.041;
-  float gap=min(u-p.y,p.y-b);
-  if(gap<0.)discard;
-  vec3 col=mix(vec3(.96,.61,.175),vec3(.24,.138,.043),smoothstep(.31,.94,d));
-  col*=1.+.093*sin(a*89.+d*9.)+.062*cos(a*35.-d*4.)+.056*cos(a*121.);
-  col*=1.-.43*q.y;
-  float pup=length(q*vec2(1.89-f.w*.9,1.16-.14*f.w));
-  col=mix(vec3(.005,.004,.009)+vec3(.024,.032,.043)*smoothstep(.05,.84,q.y),col,smoothstep(.69,.73,pup));
-  col=mix(col,rim,smoothstep(.79,.96,d));
-  col*=.42+.58*smoothstep(0.,.41,u-p.y);
-  col+=vec3(.97,.94,.87)*(1.-smoothstep(.11,.145,length(q-vec2(-.22,.3))));
-  col+=vec3(.6,.71,.77)*(1.-smoothstep(.035,.069,length(q-vec2(.24,.13))));
-  col+=vec3(.18,.12,.06)*smoothstep(.49,.76,-q.y)*(1.-smoothstep(.7,.83,d));
-  col=mix(rim,col,smoothstep(.04,.1,gap));
-  gl_FragColor=vec4(col,1.);
-  #include <colorspace_fragment>
- }`})
- const dome=new T.PlaneGeometry(3.78,3.71,28,22),p=dome.attributes.position
- for(let i=0;i<p.count;i++)p.setZ(i,.83-.158*p.getX(i)**2-.121*p.getY(i)**2)
  const detalle=(geometry,mat,x=0,y=0,z=0)=>{
   const o=new T.Mesh(geometry,typeof mat==='number'?new T.MeshStandardMaterial({color:mat,roughness:.71}):mat)
   o.position.set(x,y,z);grupo.add(o);return o
  }
- const arcos=[],bigotes=[]
- function segmento(linea,pts,n){
-  const v=new T.CatmullRomCurve3(pts).getPoints(n)
-  for(let i=1;i<v.length;i++)linea.push(v[i-1],v[i])
- }
- for(let s of [-1,1]){
-  const eye=detalle(dome,ojos,3.53*s,28.7,26.12)
-  eye.rotation.set(-.119,.421*s,.095*s,'YXZ')
-  if(s===1)segmento(arcos,[V(0,25.68,28.63),V(0,25.1,28.53),V(0,24.61,28.38)],9)
-  segmento(arcos,[V(0,24.61,28.38),V(.44*s,24.35,28.23),V(1.03*s,24.25,28.12),V(1.64*s,24.33,28.19)],12)
-  for(let j=0;j<5;j++){
-   const h=25.77-.26*j,x=s*(1.97+.18*j),z=28.495-.17*j
-   segmento(bigotes,[V(x,h,z),V(x+s*2.2,h+.34-j*.13,z+.36),V(x+s*5.6,h+.86-j*.49,z-.56),V(x+s*(9.77-j*.62),h+1.25-j*.94,z-3.26-j*.22)],10)
-  }
-  segmento(bigotes,[V(3.73*s,31.1,25.51),V(4.92*s,32.89,26.12),V(7*s,34.08,25.81)],7)
- }
- function line(pts,color,opacity){
-  let o=new T.LineSegments(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color,transparent:true,opacity}));grupo.add(o);return o
- }
- line(arcos,negro,.71);const whisk=line(bigotes,blanco,.47)
+ const {labios,bigotes:whisk}=morro(geo)
+ grupo.add(ojo(-1,iris),ojo(1,iris),labios,whisk)
  const form=new T.Shape()
  // Trufa con alas laterales, puente suave y centro convexo.
  form.moveTo(0,.36)
@@ -149,14 +110,14 @@ function cara(){
  for(let i=0;i<vertices.count;i++){
   const x=vertices.getX(i),y=vertices.getY(i)
   vertices.setZ(i,vertices.getZ(i)+.17*(1-x*x)-.053*Math.exp(-67*x*x))
-  colores.push(...new T.Color(0x512e32).lerp(new T.Color(0xc47d72),T.MathUtils.smoothstep(y,-.53,.48)).toArray())
+  colores.push(...new T.Color(0x67382f).lerp(new T.Color(0xb16960),T.MathUtils.smoothstep(y,-.53,.48)).toArray())
  }
  trufa.computeVertexNormals()
  trufa.setAttribute('color',new T.Float32BufferAttribute(colores,3))
- const nose=detalle(trufa,new T.MeshStandardMaterial({vertexColors:true,roughness:.56}),0,26.14,28.46)
+ const nose=detalle(trufa,new T.MeshStandardMaterial({vertexColors:true,roughness:.56}),0,26.14,28.35)
  for(const s of [-1,1]){
   const ala=new T.Mesh(new T.SphereGeometry(1,16,10),new T.MeshBasicMaterial({color:0x341f25}))
-  ala.position.set(s*.54,.027,.402);ala.scale.set(.235,.092,.049);ala.rotation.set(0,s*.17,s*.38,'YXZ')
+  ala.position.set(s*.54,.027,.39);ala.scale.set(.235,.108,.052);ala.rotation.set(0,s*.17,s*.51,'YXZ')
   nose.add(ala)
  }
  // Hendidura de los labios. El borde superior se mantiene junto al filtro.
@@ -170,7 +131,8 @@ function cara(){
  return {grupo,animar(ojosX,ojosY,cierre,pupila,mandibula,lengua,olfato,curvar=0,labio=0){
   iris.value.set(ojosX,ojosY,cierre,pupila)
   nose.scale.set(1+olfato*.094,1+olfato*.067,1);nose.position.y=26.14+olfato*.069
-  whisk.position.y=olfato*.12
+  whisk.morphTargetInfluences[0]=Math.min(1,olfato*.72+pupila*.32)
+  whisk.morphTargetInfluences[1]=cierre*.79
   mouth.visible=mandibula>.012;mouth.scale.set(1.16+.15*mandibula,.91*mandibula,.48);mouth.position.y=24.31-.87*mandibula
   tongue.visible=lengua>.014
   tongue.scale.set(.57+.49*lengua,.19+.81*lengua,.08+.92*lengua)
@@ -180,8 +142,9 @@ function cara(){
  }}
 }
 export function modelo(){
- const gato=new T.Group(),m=piel(),cara3d=cara(),b=m.skeleton.bones
- gato.name='Amiga';gato.add(m,cara3d.grupo);gato.scale.setScalar(.01)
+ const gato=new T.Group(),m=piel(),cara3d=cara(m.geometry),b=m.skeleton.bones
+ const pelo=pelaje(m)
+ gato.name='Amiga';gato.add(m,cara3d.grupo,pelo);gato.scale.setScalar(.01)
  const uno=V(1,1,1),q=new T.Quaternion(),aux=V(),v1=V(),v2=V(),euler=new T.Euler()
  function alinear(i,origen,destino,rot){
   const bone=b[i];bone.matrixAutoUpdate=false
@@ -213,5 +176,5 @@ export function modelo(){
   m.morphTargetInfluences[0]=args[4]
   cara3d.animar(...args)
  }
- return {gato,m,huesos:b,tramo,giro,rostro,cara:cara3d.grupo}
+ return {gato,m,pelo,huesos:b,tramo,giro,rostro,cara:cara3d.grupo}
 }
