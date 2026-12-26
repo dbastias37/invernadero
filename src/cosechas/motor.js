@@ -1,3 +1,4 @@
+import {propagacion} from '../amigos/pasaporte.js'
 import {tierraRestante} from '../jardineras/sustrato.js'
 import {esperaFruto} from '../jardineras/guias.js'
 import {desmarcar,reservada} from '../jardineras/motor.js'
@@ -116,6 +117,7 @@ function recoger(s,p,bandeja){
   delete p.precio;delete p.angulo;delete p.recogida
  }
  if(propaga){
+  propagacion(s,p,tipo)
   // Material real de propagación. Va a la bandeja de papel de la repisa.
   const codigo=p.clave+'-'+p.variante
   s.lotes[codigo]=(s.lotes[codigo]||0)+(tipo==='semillas'?8:1)

@@ -12,11 +12,11 @@ const cambio='Este espacio cambió. Vuelve a elegir una campaña.'
 
 // Solo una sesión puede recibir acciones. La selección se vuelve a leer al
 // confirmar para detectar otra pestaña que haya ocupado el espacio entretanto.
-export function sesiones(almacen=almacenamiento()){
+export function sesiones(almacen=almacenamiento(),firma=()=>null){
  const oyentes=new Set(),temporales=new Map(),lecturas=new WeakMap()
  let actual=null,espacio=null,desconectar
  const emitir=e=>{for(const fn of oyentes)fn(e)}
- const consultar=n=>temporales.get(n)??crearCampana({almacen,espacio:n})
+ const consultar=n=>temporales.get(n)??crearCampana({almacen,espacio:n,firma})
  function listar(){
   return espacios.map(n=>{
    const juego=consultar(n),e=juego.leer()

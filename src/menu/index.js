@@ -20,7 +20,7 @@ const doble=(a,b)=>`<div class="acciones">${a}${b}</div>`
 const nav=(...lista)=>'<nav>'+lista.join('')+'</nav>'
 const titulo=(t,sub)=>`<p class="titulo">${sub}</p><h2>${t}</h2>${filo}`
 const volver=boton('volver','Volver')
-export function crearMenu({juego,sonido,musica,opciones,actualizar,pantalla,verFachada,ir,avisar}){
+export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantalla,verFachada,ir,avisar}){
  const {prefs,tecla}=opciones
  const css=document.createElement('style');css.textContent=estilo+gestos;document.head.append(css)
  const panel=document.createElement('main')
@@ -134,7 +134,7 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,pantalla,verF
    const enCampana=actual&&!juego.ensayo
    contenido(titulo('Pausa',enCampana?'Espacio '+juego.espacio+' · Día '+e.dia:juego.ensayo?e.nombre:'Recorrido libre')+
     (enCampana?'<p class="tienda">'+html(e.nombre)+'</p>':'')+
-    nav(boton('seguir','Volver al juego'),enCampana?boton('guardar','Guardar partida')+boton('licencia','Licencia de tienda'):'',
+    nav(boton('seguir','Volver al juego'),enCampana?boton('guardar','Guardar partida')+boton('amigos','Amigos')+boton('licencia','Licencia de tienda'):'',
     boton('tutorial','Tutorial'),boton('ajustes','Configuración'),boton('inicio',juego.ensayo?'Salir de la práctica':actual?'Salir de la campaña':'Menú principal')))
   }else if(p==='creditos'){
    contenido(titulo('Invernadero','Créditos')+`<p class="texto">Una florería de barrio creada por</p><p class="manuscrita">María Paz &amp; Diego</p>
@@ -258,6 +258,7 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,pantalla,verF
  }
  function accion(id){
   sonido(id==='volver'?'volver':'elegir')
+  if(id==='amigos'){amigos.abrir();return}
   if(id==='volver'){atras();return}
   if(id==='pantalla'){
    try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>avisar('Usa F11 para ampliar la pantalla.'))}catch{avisar('Usa F11 para ampliar la pantalla.')}

@@ -1,3 +1,4 @@
+import {abrirRegalo} from '../amigos/envios.js'
 import {decodificar as leerJardin,recibir as recibirJardin} from '../jardineras/catalogo.js'
 import {incluyeAerea} from '../demo/catalogo.js'
 import {recibirMascota} from '../amiga/catalogo.js'
@@ -93,12 +94,13 @@ function colocar(e,p){
  else instalar(e,id)
 }
 const disponibleEnVereda=(e,numero)=>e.campana.envios?.find(q=>q.numero===numero&&q.suelo&&!q.recibido)
-export function retirar(ctx,{numero,paso}){
+export function retirar(ctx,{numero,paso,lugares}){
  const {e}=ctx
  const q=disponibleEnVereda(e,numero)
  exigir(q&&numero===q.numero&&q.paso===paso,'ENTREGA','El paquete cambió. Revisa la etiqueta.')
  if(++q.paso===4){
-  for(const p of q.items)colocar(e,p)
+  if(q.regalo)abrirRegalo(e,q,lugares)
+  else for(const p of q.items)colocar(e,p)
   q.recibido=true
   e.vivero.revision++
   return 'Recibido · '+q.items.map(p=>p.nombre+' · '+p.donde).join(' / ')
@@ -107,7 +109,7 @@ export function retirar(ctx,{numero,paso}){
 }
 export function devolverEnvio(ctx,{numero}){
  const {e}=ctx,q=disponibleEnVereda(e,numero)
- exigir(q&&q.numero===numero&&q.paso===0&&q.items.length,'SELLO','Solo se devuelve una caja en la vereda con la cinta intacta.')
+ exigir(q&&q.numero===numero&&q.paso===0&&!q.regalo&&q.items.length,'SELLO','Solo se devuelve una caja en la vereda con la cinta intacta.')
  let total=0
  for(const [i,p] of q.items.entries()){
   const pago=e.logistica.caja.find(x=>x.opId===p.numero)

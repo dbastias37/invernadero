@@ -49,6 +49,14 @@ En **Pantalla → Filtros de imagen**, prueba **Cine suave** o ajusta por separa
 
 **Mantén H** para leer la guía y ver el plano con tu ubicación. El mesón, el lavadero y las herramientas cambian de posición al moverlos. Las indicaciones de la mira dependen de lo que lleves en la mano y del objeto al que apuntes.
 
+## Amigos, cartas y pasaportes
+
+En una campaña, abre **Pausa → Amigos**. En **Mi perfil** elige tu retrato y tu nombre de jardinero. En **Mis plantas** consulta el origen, los cuidados y la historia de cada ejemplar, incluso al jugar sin conexión. Cada siembra tiene su propio identificador. Un esqueje o un hijuelo mantiene un vínculo con su madre.
+
+La primera versión del correo funciona en el mismo PC. Con Node.js 24 ejecuta `npm run amigos` y abre [Amigos](http://127.0.0.1:8787/#amigos) en dos perfiles de navegador. Con una cuenta puedes compartir tu tarjeta, aceptar invitaciones, intercambiar cartas y regalar plantas por Q-Express. El enlace de perfil es público dentro de esta prueba. Conserva tu clave de acceso en privado.
+
+[Probar con dos cuentas y seguir una planta hasta la entrega](servidor/README.md)
+
 ## Banda sonora · Entre dos hojas
 
 En **Configuración → Sonido → Banda sonora** puedes escuchar 14 instrumentales de cuatro minutos. Las pistas 1 a 10 recuperan su sonido original. *Desvelo y quietud* ocupa la pista 11 y **Ir a los nocturnos** abre la 12.

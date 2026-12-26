@@ -12,7 +12,7 @@
 #letras h1,#letras h2,#letras h3,#letras p{font:inherit;margin:0}
 #letras h1{font-size:1.53em;letter-spacing:-.038em;line-height:1.02;white-space:nowrap}
 #letras .tienda{font-size:.74em;color:var(--oro);overflow-wrap:anywhere;margin:0 0 .44em}
-#letras[data-pagina=pausa] nav{font-size:.86em}
+#letras[data-pagina=pausa] nav{font-size:.805em;gap:.06em}
 #letras[data-pagina=campanas] nav{gap:.22em;margin-bottom:.32em}
 #letras .filaCampana{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.2em;min-width:0}
 #letras .filaCampana button.borrar{flex-direction:column;gap:.2em;width:4.1em;padding:0;font:normal .43em/1.1 var(--letra);border:1px solid #ffc88b55;background:#33191245;border-radius:.55em;color:#ffd6b0}

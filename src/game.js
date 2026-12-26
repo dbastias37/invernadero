@@ -1,3 +1,5 @@
+import {crearCliente,codigo} from './amigos/cliente.js'
+import {crearPanel} from './amigos/panel.js'
 import {recibirPase,teclaEdicion} from './demo/edicion.js'
 import {circuitosTecho} from './fotones/filas.js'
 import {sombrasCultivo} from './fotones/sombraCopa.js'
@@ -45,7 +47,8 @@ function start(){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(68,1,.025,115),exterior=new T.PerspectiveCamera(41,1,.04,115)
  const config=opciones(),{prefs}=config, musica=crearMusica(),sonido=musica.efecto
- const juego=sesiones()
+ const correo=crearCliente(),juego=sesiones(undefined,correo.firma)
+ const amigos=crearPanel(juego,correo,sonido)
  let estado=juego.leer(),modo='inicio',pausa=false,ocupado=false,guia=false,indice=0,anterior=0,acc=0,tiempo=0
  const filtros=crearFiltros(renderer,prefs),fluidez=medirFluidez()
  const contador=document.createElement('div')
@@ -117,7 +120,7 @@ function start(){
  }
  actualizar()
  const verFachada=e=>{fachada.actualizar(e??inicial);renderer.shadowMap.needsUpdate=true}
- const menu=crearMenu({juego,sonido,musica,opciones:config,actualizar,pantalla,verFachada,ir,avisar})
+ const menu=crearMenu({juego,amigos,sonido,musica,opciones:config,actualizar,pantalla,verFachada,ir,avisar})
  const personas=crearPersonas({renderer,ctrl,sonido})
  const mundo=crearTurno({abrirGuia:hud.abrirGuia,lluvia,prefs,amiga,puedeElegir:()=>modo!=='inicio'&&!pausa&&!ocupado&&!personas.abierto&&!meson.abierto&&!banco.abierto,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar})
  window.addEventListener('keydown',teclado,true)
@@ -383,6 +386,7 @@ function start(){
   if(modo==='inicio'&&['inicio','campanas'].includes(menu.pagina))menu.abrir(menu.pagina)
  }
  function teclado(e){
+  if(amigos.abierto){e.stopImmediatePropagation();return}
   if(e.target?.closest?.('#pasePrivadoMovil'))return
   if(teclaEdicion(e,guardarParaCambiarEdicion,actualizarMenuEdicion,avisar))return
   despertar(e)
@@ -542,7 +546,13 @@ function start(){
  mostrarPortada()
  recibirPase(avisar)
  requestAnimationFrame(frame)
+ function enlaceJardinero(){
+  if(ocupado||!menu.abierto||amigos.abierto)return
+  if(location.hash==='#amigos')amigos.abrir()
+  if(location.hash.startsWith('#jardinero=')&&codigo(location.hash))amigos.abrir(codigo(location.hash))
+ }
+ window.addEventListener('hashchange',enlaceJardinero)
  if(__TEST__&&location.hash==='#recorrido'){iniciarMundo(true);carga.hidden=true}
- else transicion('Abriendo el invernadero…',()=>{})
+ else transicion('Abriendo el invernadero…',()=>{}).then(enlaceJardinero)
 }
 try{start()}catch(e){document.body.textContent='No se pudo iniciar el recorrido 3D. Prueba con Chrome o Edge y la aceleración gráfica activa. '+e.message;throw e}

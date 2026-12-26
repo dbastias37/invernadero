@@ -99,7 +99,7 @@ export function crearReparto(ctx){
  function confirmar(){
   ctx.guardar()
   const {numero,paso}=actual
-  const r=ctx.juego.accion('recibirEnvio',{numero,paso})
+  const r=ctx.juego.accion('recibirEnvio',{numero,paso,lugares:actual.regalo?ctx.vivero.lugares.libres():undefined})
   if(r.ok&&paso===3){
    const m=ctx.juego.leer().mundo
    Object.assign(ctx.datos.compras,m.compras)
@@ -138,7 +138,7 @@ export function crearReparto(ctx){
   const {numero,paso,items}=actual
   const total=items.reduce((s,p)=>s+p.precio,0)
   const instruccion=devolucion?'Devolver caja por '+peso(total)+' · Izquierda confirma · Abajo cancela':
-   (paso+1)+'/4  ·  '+leyendas[paso]+(paso===0?' · Arriba para devolver':'')
+   (paso+1)+'/4  ·  '+leyendas[paso]+(paso===0&&!actual.regalo?' · Arriba para devolver':'')
   return {id:'despacho-'+numero+'-'+paso,prioridad:105,fijar:true,progreso:Math.max(avance,retorno),
    texto:items[0].nombre+'  ·  '+instruccion,soltar,
    movimiento:listo?'soltar':devolucion?'izquierda':['abajo','izquierda','derecha','arriba'][paso],
@@ -159,7 +159,7 @@ export function crearReparto(ctx){
      }
      animar();return
     }
-    if(paso===0){
+    if(paso===0&&!actual.regalo){
      retorno=Math.max(0,retorno-dy/90)
      if(retorno>=1){
       listo=devolucion=true;avance=retorno=0

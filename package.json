@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.js",
+    "amigos": "node servidor/index.js",
     "build:web": "node scripts/web.js",
     "taller": "node build.js --taller",
     "test": "node --test tests/*.test.js tests/*/*.test.js",

@@ -1,3 +1,5 @@
+import {registrarCultivo,migrar} from '../amigos/pasaporte.js'
+import {intercambio} from '../amigos/envios.js'
 import {actualizarPrensa,colaborar} from '../revistas/motor.js'
 import {agendar,actualizarAgenda} from '../agenda/motor.js'
 import {hayRetiros} from '../agenda/comercio.js'
@@ -50,6 +52,7 @@ function comenzar(datos){
 function comprobar(e,cargar=false){
  if(cargar){
   registrar(e)
+  migrar(e)
   if(e.album)exigir(albumValido(e.album),'FOTO')
  }
  verificar(e)
@@ -73,7 +76,7 @@ function publicar(e){
  if(!e)return null
  const {id,nombre,fuente,cliente,dia,abierta,restaurada,ventas,pedidos}=e.campana
  return congelar(structuredClone({id,nombre,fuente,cliente,dia,abierta,restaurada,stock:existencias(e),ventas,vivero:e.vivero,
-  agenda:e.campana.agenda,mascotas:e.campana.mascotas,mundo:e.campana.mundo,mercado:e.campana.mercado,fisica:e.campana.fisica,ausente:e.campana.ausente,
+  correspondencia:e.correspondencia,agenda:e.campana.agenda,mascotas:e.campana.mascotas,mundo:e.campana.mundo,mercado:e.campana.mercado,fisica:e.campana.fisica,ausente:e.campana.ausente,
   tiempo:e.reloj.cultivoSeg,reparto:e.campana.reparto,envios:e.campana.envios||[],balance:balanceCampana(e),sede:sedeActual(e),hitos:hitos(e),herbario:e.herbario,album:e.album,prensa:e.prensa,saldo:e.logistica.disponibleCLP,revision:e.revision,
   pedidos:pedidos.map(({ciclo,...resto})=>({...resto,etapa:ciclo?.cultivo.plantas[ciclo.id]?.fase??null}))}))
 }
@@ -87,6 +90,7 @@ function actuar(ctx,tipo,datos){
  const terminar=()=>{a.ultimaVisita=cliente.nombre;a.turno++;a.visita=null}
  const retirar=()=>{a.pedidos=a.pedidos.filter(p=>p!==pedido)}
  if(tipo==='nueva')return 'Bienvenido a '+a.nombre+'.'
+ if(tipo==='correspondencia')return intercambio(e,datos)
  if(tipo==='revista')return colaborar(ctx,datos)
  if(tipo==='agenda')return agendar(e,datos)
  if(tipo==='fotografiar')return fotografiar(e,datos)
@@ -232,7 +236,7 @@ function actuar(ctx,tipo,datos){
 export function almacenamiento(){
  try{return globalThis.localStorage}catch{return null}
 }
-export function crearCampana({almacen=almacenamiento(),espacio=1}={}){
+export function crearCampana({almacen=almacenamiento(),espacio=1,firma=()=>null}={}){
  const clave=clavePartida(espacio)
  let actual=null, persistente=!!almacen, anterior=null
  const vistas=new Set()
@@ -251,9 +255,11 @@ export function crearCampana({almacen=almacenamiento(),espacio=1}={}){
   try{
    if(tipo==='nueva')exigir(!actual&&anterior===null,'OCUPADO','Elige un espacio libre para crear una campaña.')
    exigir(tipo==='nueva'||actual,'ETAPA','Inicia una campaña.')
+   if(tipo==='correspondencia')exigir(persistente,'ESPACIO','Guarda la partida en el dispositivo antes de intercambiar plantas.')
    const e=tipo==='nueva'?comenzar(datos):structuredClone(actual)
    const c={opId:'jornada-'+(e.revision+1),tipo}
    const mensaje=actuar({e,c,eventos:[],variedades},tipo,datos)
+   registrarCultivo(e,actual,tipo,datos,tipo==='vivero'&&(datos.orden?.tipo==='plantar'||datos.orden?.accion==='adoptar')?firma():null)
    actualizarAgenda(e,actual)
    registrar(e,actual,tipo)
    e.revision++
@@ -269,7 +275,7 @@ export function crearCampana({almacen=almacenamiento(),espacio=1}={}){
      almacen.setItem(clave,texto)
      anterior=texto
     }catch(err){
-     if(tipo==='revista'||err?.name==='QuotaExceededError'&&tipo!=='fotografiar')return {ok:false,codigo:'ESPACIO',mensaje:'No hay espacio para guardar. Libera espacio y vuelve a intentarlo.'}
+     if(tipo==='correspondencia'||tipo==='revista'||err?.name==='QuotaExceededError'&&tipo!=='fotografiar')return {ok:false,codigo:'ESPACIO',mensaje:'No hay espacio para guardar. Libera espacio y vuelve a intentarlo.'}
      if(tipo==='fotografiar')return {ok:false,codigo:'ESPACIO',mensaje:'No hay espacio para esta foto. La partida sigue intacta.'}
      persistente=false
     }

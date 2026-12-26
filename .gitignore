@@ -7,3 +7,7 @@ dist/
 *.log
 assets/estudio/Segunda_Hoja_*.html
 tests/cultivo/dist/
+
+# Datos privados del servidor de pruebas
+*.sqlite
+*.sqlite-*
