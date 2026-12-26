@@ -3,7 +3,6 @@ import {crearDestellos} from './destellos.js'
 import {crearAjuste} from './ajuste.js'
 import {programa,lectura as estadoLuz} from './programas.js'
 import {anclar} from '../expansion/huella.js'
-import {mostrarSintomas} from './hojas.js'
 import {T,group} from '../art.js'
 import {niveles,pares} from '../cultivo/luz.js'
 import {apto,sector} from '../huerto/medio.js'
@@ -137,12 +136,7 @@ export function crearFotones(ctx){
  }
  function refrescar(){
   const plantas=s().plantas
-  avisos=false
-  for(const [k,p] of Object.entries(plantas)){
-   const raiz=ctx.vivero.mundo.vistos.get(k)?.g?.children[1]
-   mostrarSintomas(raiz,p.sintomaLuz)
-   if(p.avisoLuz)avisos=true
-  }
+  avisos=Object.values(plantas).some(p=>p.avisoLuz)
   const ks=new Set([...Object.keys(plantas),...Object.values(d.lamparas).flatMap(l=>l.celdas)])
   for(const k of ks)capturar(k)
   for(const k of Object.keys(d.mapa))if(!ks.has(k))delete d.mapa[k]

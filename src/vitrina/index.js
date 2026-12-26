@@ -205,8 +205,10 @@ export function crearVitrina(scene,objects){
      const previa=vistas.get(id)
      if(previa?.firma===firma&&previa.o===o)continue
      const vista=montar(o,registro,ficha,pedido)
-     if(previa&&pedido&&vista.copa&&previa.o===o&&previa.datos.pose!==vista.datos.pose)
-      vista.animar=transicion(previa.copa,vista.copa,3.2)
+     if(previa&&pedido&&vista.copa&&previa.o===o){
+      const duracion=previa.datos.pose!==vista.datos.pose?3.2:previa.animar?.restante()
+      if(duracion)vista.animar=transicion(previa.copa,vista.copa,duracion)
+     }
      if(previa)quitar(id,previa)
      vistas.set(id,{...vista,firma})
     }
