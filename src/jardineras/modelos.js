@@ -78,6 +78,8 @@ function tiesto(g,m){
  const adorno=grupo(g)
  for(const s of [-1,1]){
   const z=s*.163
+  // La cara interior cierra los intersticios entre listones de madera.
+  if(madera)lateral(0,mitad,s*.151,.90,alto-.007,.004,0,.57)
   if(f==='duelas'){
    for(let j=0;j<n;j++)lateral(.944*((j+.5)/n-.5),mitad,z,.944/n-.002,alto,.026,.002)
   }else if(madera){
@@ -137,17 +139,18 @@ function suspension(g,f,j){
 export function modelo(f){
  const g=new T.Group(),m=macetas[f.maceta],p=paneles[f.panel]
  const base=grupo(g),panel=grupo(g),slots=[]
- if(m)tiesto(base,m)
+ let fondo
+ if(m){
+  tiesto(base,m)
+  fondo=caja(base,new T.Color(m.color).multiplyScalar(.44),0,fondoMaceta(m)+.0006,0,.901,.002,.306)
+  fondo.name='Fondo de la jardinera'
+ }
  if(p){panel.position.copy(basePanel(f));celosia(panel,f,p)}
  for(let j=0;j<5;j++){
   if(j<3?!m:f.vasos?.[j-3]==null)continue
   const s=sitio(f,j)
   const slot=slots[j]=grupo(g,s.x,s.y,s.z)
   if(j>=3)suspension(slot,f,j)
-  else{
-   // El fondo se puede alcanzar con el saco incluso antes de llenar.
-   caja(slot,0x553a2b,0,s.base+.0006,0,.298,.002,.298)
-  }
  }
- return {g,base,panel,slots}
+ return {g,base,panel,slots,fondo}
 }

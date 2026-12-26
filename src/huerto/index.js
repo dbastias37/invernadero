@@ -1,4 +1,6 @@
 import {salida} from '../agua/pileta.js'
+import {raizComun,unidad,lugar as plaza} from '../jardineras/catalogo.js'
+import {contenido,raices,segundosVertido,volumenJardin} from '../jardineras/sustrato.js'
 import {miniatura} from '../vivero/escena.js'
 import {insumos} from './insumos.js'
 import {sacoFlexible} from '../sacos.js'
@@ -97,8 +99,9 @@ export function crearHuerto(ctx){
   if(!gesto?.id.startsWith('abrirSaco'))saco.boca(+m.apertura)
   sobres.actualizar(s())
   for(const k of mezcla.keys())if(!m.suelos[k]||!espacios.has(k))retirar(k)
+  ctx.jardineras?.actualizarTierra(gesto)
   for(const [k,t]of Object.entries(m.suelos)){
-   if(!espacios.has(k))continue
+   if(!espacios.has(k)||raizComun(k))continue
    if(!mezcla.has(k))mezcla.set(k,t.disco?turbaVacia(espacios.get(k)):tierraVacia(espacios.get(k),k))
    mezcla.get(k).pintar(t,gesto?.id==='alisar-'+k?gesto.fraccion:0)
   }
@@ -160,6 +163,12 @@ export function crearHuerto(ctx){
  // depositada, de modo que cambiar de blanco no abona el resto de la dosis.
  function herramienta(accion,blanco,rotulo,segundos,fin,confirmar,{arrastre=0,eje=null,flujo=0,nivel=0,potencia=1,ancho=.07,prioridad=66}={}){
   const id=accion+'-'+blanco
+  let inicioPasada
+  if(accion==='alisar'&&raizComun(blanco)){
+   const [izq,,der]=raices(blanco)
+   inicioPasada=punto(blanco===der?der:izq)
+   fin=punto(blanco===der?izq:der)
+  }
   const progreso=flujo?nivel:gesto?.id===id?gesto.fraccion:0
   const recarga=accion==='llenarAgua',esAgua=recarga||accion==='verterAgua'
   function soltar(){
@@ -181,11 +190,12 @@ export function crearHuerto(ctx){
    else if(accion==='verterTierra'&&espacios.has(blanco)){
     const lugar=espacios.get(blanco),suelo=mezcla.get(blanco)
     const impacto=fin.clone()
-    impacto.y=suelo?suelo.raiz.localToWorld(v(0,lugar.r*.25*Math.min(1,(medio().suelos[blanco]?.ml||0)*3/capacidad(blanco)),0)).y:fin.y-lugar.y+.01
+    if(raizComun(blanco))impacto.y=ctx.jardineras.alturaTierra(lugar.o)??lugar.base
+    else impacto.y=suelo?suelo.raiz.localToWorld(v(0,lugar.r*.25*Math.min(1,(medio().suelos[blanco]?.ml||0)*3/capacidad(blanco)),0)).y:fin.y-lugar.y+.01
     efecto.animar(accion,impacto,a.fraccion)
    }else if(accion==='enmendar'){
     if(a.fraccion>.32&&a.fraccion<.72)efecto.animar('enmendar',fin,a.fraccion,undefined,insumos[ctx.util].granos[1])
-   }else efecto.animar(accion,fin,a.fraccion)
+   }else efecto.animar(accion,fin,a.fraccion,inicioPasada)
    if(accion==='abrirSaco')saco.boca(a.fraccion)
    if(flujo){
     // Integrar solo este intervalo: el caudal cambia al bajar el nivel.
@@ -207,7 +217,7 @@ export function crearHuerto(ctx){
   // vertidos y el riego siguen contabilizando solo el tiempo real de uso.
   function tocar(){
    sonido('hoja')
-   efecto.toque(accion,fin)
+   efecto.toque(accion,fin,inicioPasada)
    confirmar()
   }
   // El flujo depende del tiempo. En los gestos de distancia sugerimos una
@@ -220,6 +230,19 @@ export function crearHuerto(ctx){
  function zona(h,rayo){
   const {hit,o}=h||{}
   if(!o||!hit||hit.distance>alcance||!o.node.visible||o.cultivo)return null
+  if(o.jardin&&!(o.plaza>=3)&&ctrl.moving?.id==='saco'){
+   // Desde un costado la primera intersección suele ser la pared interior.
+   // Mantener fija la plaza bajo la boca mientras sube la superficie.
+   const f=s().jardineras.find(f=>f.id===o.jardin)
+   if(f?.maceta!=null){
+    const base=o.parent?.node||o.node,boca=espacios.get(plaza(f,1)).y+.023
+    const q=base.worldToLocal(hit.point.clone()),ojo=base.worldToLocal((rayo||ctx.ray).ray.origin.clone())
+    if(ojo.y>boca&&q.y<=boca+.002){
+     q.lerp(ojo,(boca-q.y)/(ojo.y-q.y))
+     if(Math.abs(q.x)<=.50&&Math.abs(q.z)<=.214)return plaza(f,q.x<-.149?0:q.x>.149?2:1)
+    }
+   }
+  }
   if(o===bandeja||o===cajon||o.indiceBancal){
    for(let n=hit.object;n&&n!==o.node;n=n.parent){
     for(const [k,a]of vivero.mundo.vistos)if(n===a.g)return k
@@ -290,7 +313,7 @@ export function crearHuerto(ctx){
   const aviso=validar(s(),k,clave)
   if(aviso)return texto(aviso,88)
   if(alveolo(k)&&!e.sobre)return texto(e.inicio+' · Usa una maceta en vez de la bandeja',66)
-  if(e.aerea&&medio().suelos[k])return texto('El clavel de aire necesita un soporte sin tierra',66)
+  if(e.aerea&&(medio().suelos[k]||raizComun(k)))return texto('El clavel de aire necesita un soporte sin tierra',66)
   if(!e.aerea&&!listo(medio(),k))return texto('Prepara el sustrato · Q para guardar el sobre',66)
   const indicacion=ctx.tactil?(e.aerea?'Toca el soporte':'Toca la tierra'):'Mantén clic'
   return herramienta('plantar',k,indicacion+' · '+(e.sobre?'Sembrar ':'Plantar ')+e.nombre+' · Quedan '+s().lotes[c],.63,pto,()=>{
@@ -310,6 +333,7 @@ export function crearHuerto(ctx){
   const potencia=presion(mano,agua),r=espacios.get(k).r
   const ancho=mano==='spray'?Math.min(.24,Math.max(.086,r*1.68)):Math.min(.125,r*.81)
   const caudal=(capacidad(k)>=6000?830:alveolo(k)?51:233)*potencia
+  if(!p&&raizComun(k))pto.y=ctx.jardineras.alturaTierra(espacios.get(k).o)??pto.y
   if(!p&&mezcla.has(k))pto.y=mezcla.get(k).raiz.getWorldPosition(v()).y+.003
   if(mano==='spray'&&p&&ctx.hit().hit)pto.copy(ctx.hit().hit.point)
   return herramienta('verterAgua',k,'Mantén clic · '+(mano==='spray'?'Pulverizar':'Regar')+' · '+Math.round(humedad)+' % · Quedan '+litros(agua),1,pto,
@@ -427,7 +451,9 @@ export function crearHuerto(ctx){
    return null
   }
   const x=espacios.get(k),pto=punto(k),p=s().plantas[k],t=m.suelos[k]
-  const etiqueta=sector(k)?'Cajón '+x.n:alveolo(k)?'Celda '+x.n:(porId.get(k)?.nombre||'Maceta')+' '+litros(capacidad(k))
+  const jardin=raizComun(k)&&unidad(s(),k)
+  const ml=jardin?contenido(s(),jardin).ml:t?.ml||0,cap=jardin?volumenJardin:capacidad(k)
+  const etiqueta=jardin?'Jardinera · Espacio '+x.n:sector(k)?'Cajón '+x.n:alveolo(k)?'Celda '+x.n:(porId.get(k)?.nombre||'Maceta')+' '+litros(capacidad(k))
   if(!rayo)efecto.apuntar(pto,x.r*.92,!!t&&!t.llano&&lleno(m,k))
   if(p&&ctx.juego.leer().mercado?.acuerdo?.lote.some(item=>item.id===p.id))return null
   if(mano==='pala'&&!rayo){
@@ -451,16 +477,20 @@ export function crearHuerto(ctx){
   if(mano==='saco'&&!lleno(m,k)){
    const stock=suelto()+m.mezcla
    if(!ctx.datos.compras.tierra&&stock<=0)return texto('Sin mezcla · Pide otro saco en el notebook',66)
-   return herramienta('verterTierra',k,'Mantén clic · Llenar '+etiqueta+' · '+litros(t?.ml||0)+' / '+litros(capacidad(k)),1,pto,
+   const nombre=jardin?'jardinera desde '+['la izquierda','el centro','la derecha'][x.n-1]:etiqueta
+   return herramienta('verterTierra',k,(ctx.tactil?'Mantén Usar':'Mantén clic')+' · Llenar '+nombre+' · '+litros(ml)+' / '+litros(cap),1,pto,
     ml=>ejecutar({tipo:'verterTierra',ml,lugar:k,soloKit:soloKit()},false),
-    {flujo:capacidad(k)/(sector(k)?1.66:alveolo(k)?.63:.94),nivel:(t?.ml||0)/capacidad(k)})
+    {flujo:cap/(jardin?segundosVertido:sector(k)?1.66:alveolo(k)?.63:.94),nivel:ml/cap})
   }
-  if(t&&!lleno(m,k))return texto(etiqueta+' · Falta '+litros(capacidad(k)-t.ml)+' de mezcla',43)
+  if(t&&!lleno(m,k))return texto(etiqueta+' · Falta '+litros(cap-ml)+' de mezcla',43)
   if(t&&!t.llano){
    if(mano&&mano!=='pala')return texto(ctx.tactil?'Devuelve la herramienta y toca la tierra para aplanarla.':'Q para dejar la herramienta · Luego alisa con la mano',66)
-   return herramienta('alisar',k,(ctx.tactil?'Toca la tierra para aplanar · ':'Clic + arrastre · Aplanar tierra de ')+etiqueta,.43,pto,
+   const pista=jardin?(ctx.tactil?'Toca para alisar toda la jardinera':'Clic + arrastre · Alisar toda la jardinera'):
+    (ctx.tactil?'Toca la tierra para aplanar · ':'Clic + arrastre · Aplanar tierra de ')+etiqueta
+   return herramienta('alisar',k,pista,.43,pto,
     ()=>ejecutar({tipo:'alisar',lugar:k}),{arrastre:alveolo(k)?10:21})
   }
+  if(t&&jardin)return texto(etiqueta+' · Tierra lista · '+Math.round(t.agua)+' % · Usa un sobre o la pala')
   if(t)return texto(etiqueta+' · Lista · '+Math.round(t.agua)+' % · Usa un sobre o la pala')
   if(!mano&&ctrl.player.x>8.4){
    if(alveolo(k)&&quedanDiscos())return texto(etiqueta+' · Coloca un disco de la repisa superior y añade agua',42)

@@ -1,5 +1,7 @@
 // Índices de juego, sin equivalencia química. El suelo conserva sus reservas
 // al rotar cultivos, mientras que la planta conserva su historial sanitario.
+import {raizComun} from '../jardineras/catalogo.js'
+import {raices} from '../jardineras/sustrato.js'
 import {deterioro} from '../poda/estado.js'
 import {cuidarVecino} from '../agenda/vecinos.js'
 import {fresco,nuevo} from './ficha.js'
@@ -67,9 +69,12 @@ export function cambioSuelo(s,orden,previo){
   const p=s.plantas[k]
   p.cuidados=nuevo(p,original?.[k]?.fertilidad)
  }else if(tipo==='verterTierra'&&suelos?.[k]){
-  const origen=original?.[k]
-  suelos[k].fertilidad=mezcla(origen?.fertilidad||fresco(),fresco(),(origen?.ml||0)/suelos[k].ml)
-  suelos[k].fertilidad.maleza=origen?.fertilidad?.maleza||false
+  for(const q of raizComun(k)?raices(k):[k]){
+   const origen=original?.[q],t=suelos[q]
+   if(!t?.ml||origen?.ml===t.ml)continue
+   t.fertilidad=mezcla(origen?.fertilidad||fresco(),fresco(),(origen?.ml||0)/t.ml)
+   t.fertilidad.maleza=origen?.fertilidad?.maleza||false
+  }
  }else if(tipo==='trasplantar'&&s.plantas[d]){
   const p=s.plantas[d],pan=sector(k)?350:capacidad(k)
   p.cuidados??=nuevo(p)

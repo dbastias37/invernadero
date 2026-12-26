@@ -67,7 +67,10 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(!hit)return {}
   for(let n=hit.object;n;n=n.parent){
    if(n.userData.door)return {door:n.userData.door,hit}
-   if(n.userData.part)return {o:objects.get(n.userData.part)||accesorios.get(n.userData.part),hit}
+   if(n.userData.part){
+    const id=n.userData.part,o=objects.get(id)||accesorios.get(id)
+    return {o:o?.parteEn?.(hit)??o,hit}
+   }
   }
   return {hit}
  }

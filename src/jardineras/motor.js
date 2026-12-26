@@ -27,7 +27,8 @@ export function accionJardin(s,o,lote=[],cajas=[]){
   if(!valido(s,f,o.sitio,cajas))return
   const {x,z,a}=o.sitio
   f.pos={x,z,a}
-  return 'Instalada · Apunta al fondo, llena con sustrato y alisa cada espacio.'
+  return f.maceta==null?'Panel instalado · Cuelga las macetas en los ganchos.':
+   'Jardinera instalada · Vierte desde cualquier espacio y alisa toda la tierra de una pasada.'
  }
  if(accion==='unir'){
   const d=s.jardineras.find(q=>q.id===o.otra)

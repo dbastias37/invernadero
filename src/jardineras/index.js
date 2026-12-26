@@ -5,6 +5,8 @@ import {caja} from '../estudio/taller.js'
 import {porClave} from '../vivero/catalogo.js'
 import {touches} from '../physics.js'
 import {anclaje,sitio} from './trama.js'
+import {crearLecho} from './lecho.js'
+import {contenido} from './sustrato.js'
 import {modelo} from './modelos.js'
 import {reservada} from './motor.js'
 import {huella,valido} from './espacio.js'
@@ -47,7 +49,31 @@ export function crearJardineras(ctx){
    slot.add(node);objects.set(k,vaso)
    espacios.set(k,{o:vaso,x:0,y:t.h,z:0,r:t.r,n:j+1,radio:t.radio,base:t.base,ancla:anclaje(f,j)})
   })
+  if(m){
+   // La malla continua conserva el destino individual del riego y la siembra.
+   o.parteEn=hit=>{
+    if(hit.object!==a.fondo&&hit.object!==a.lecho?.suelo)return
+    const {x}=a.g.worldToLocal(hit.point.clone())
+    return objects.get(a.claves[x<-.149?0:x>.149?2:1])
+   }
+  }
   colocar(a.g,f.pos)
+ }
+ function actualizarTierra(gesto){
+  const estado=s()
+  for(const a of activos.values()){
+   if(!a.fondo)continue
+   const plano=gesto?.id.startsWith('alisar-jardin-'+a.id+'-')?gesto.fraccion:0
+   if(estado===a.ultimoSuelo&&plano===a.plano)continue
+   a.ultimoSuelo=estado;a.plano=plano
+   const f=leer(a.id)
+   if(!f)continue
+   const {ml,origen,llano}=contenido(estado,f)
+   if(!ml&&!a.lecho)continue
+   a.lecho??=crearLecho(a.g,f)
+   const agua=a.claves.slice(0,3).map(k=>estado.plantas[k]?.agua??estado.medio?.suelos[k]?.agua??0)
+   a.lecho.pintar(ml,origen,llano?1:plano,agua)
+  }
  }
  function sincronizar(){
   if(ultima===s())return
@@ -91,6 +117,10 @@ export function crearJardineras(ctx){
   if(!ctx.equipar(util))return
   soltar()
   const {g}=modelo(f)
+  if(f.maceta!=null){
+   const {ml,origen,llano}=contenido(s(),f)
+   if(ml)crearLecho(g,f).pintar(ml,origen,+llano)
+  }
   g.traverse(o=>{if(o.isMesh){
    o.material.transparent=true;o.material.opacity=.52;o.material.depthWrite=false;o.castShadow=false
   }})
@@ -201,7 +231,9 @@ export function crearJardineras(ctx){
    const raiz=espacio<1?' · Raíces compartidas · Ritmo '+Math.round(espacio*100)+' %':''
    return accion(porClave.get(p.clave).nombre+' · '+Math.round(p.agua)+' %'+raiz+' · E Mover'+(p.edad>=5?' · T Precio del conjunto':''),()=>empezar(f),p.precio?47:52)
   }
-  return accion('Espacio '+(o.plaza+1)+' · Llena con sustrato · E Mover',()=>empezar(f),37)
+  const t=s().medio?.suelos[k]
+  const pista=t?.llano?'Listo para plantar':o.plaza<3?'Llena la jardinera con el saco':'Llena con sustrato'
+  return accion('Espacio '+(o.plaza+1)+' · '+pista+' · E Mover',()=>empezar(f),37)
  }
  function tecla(k){
   if(k!=='KeyR'||ctrl.moving||ctx.enModal)return false
@@ -217,7 +249,9 @@ export function crearJardineras(ctx){
   }
   return false
  }
- return {herramientas,tecla,foco,depositada:k=>entregas.has(k),
+ return {herramientas,tecla,foco,actualizarTierra,
+  alturaTierra:o=>activos.get(o.jardin)?.lecho?.altura(o.plaza),
+  depositada:k=>entregas.has(k),
   iniciar(){ultima=null;sincronizar()},
   paso(){
    sincronizar()

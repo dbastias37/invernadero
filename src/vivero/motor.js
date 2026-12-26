@@ -1,4 +1,5 @@
-import {factorRaiz,unidad,jardin} from '../jardineras/catalogo.js'
+import {tierraRestante} from '../jardineras/sustrato.js'
+import {factorRaiz,unidad,jardin,raizComun} from '../jardineras/catalogo.js'
 import {desmarcar,composicion,validar as validarJardin,retirar} from '../jardineras/motor.js'
 import {avanzarGuia,guiar} from '../jardineras/guias.js'
 import {avanzarPoda} from '../poda/formacion.js'
@@ -88,7 +89,9 @@ export function operar(original,orden,lugares){
  const errorAereo=validarJardin(s,destino||lugar)||validar(s,destino||lugar,tipo==='plantar'?clave:tipo==='trasplantar'?p?.clave:null)
  if(errorAereo)return rechazar(errorAereo)
  let gesto
- if(orden.manual){
+ const manual=orden.manual||tipo==='plantar'&&raizComun(lugar)||
+  tipo==='trasplantar'&&(raizComun(lugar)||raizComun(destino))
+ if(manual){
   if(tipo==='enmendar'&&!lugares.includes(lugar))return rechazar('Revisa el destino.')
   gesto=tipo==='enmendar'?enmendar(s,orden):trabajar(s,orden,lugares,tipo==='plantar'?e:p?.acompanante&&tipo==='verterAgua'?{...f,humedad:humedad(p)}:f)
   if(gesto.error)return rechazar(gesto.error)
@@ -177,7 +180,7 @@ export function operar(original,orden,lugares){
    if(q)s.ventas[0].ejemplares=[p.id,q.id]
   }
   else{
-   if(p.manual&&!f.aerea)s.medio.suelos[lugar]={ml:sector(lugar)?39650:850,agua:p.agua,llano:false}
+   if(p.manual&&!f.aerea)s.medio.suelos[lugar]=tierraRestante(lugar,p.agua,sector(lugar)?39650:850)
    s.cosecha.push({id:p.id,clave:p.clave,variante:p.variante,semillaVisual:p.semillaVisual,nombre:f.producto,monto:Math.round(venta(f,p.variante)*1.28/10)*10})
    mensaje=f.producto+' en Caja. Se terminó el ciclo y quedó libre la maceta.'
   }
@@ -198,7 +201,7 @@ export function operar(original,orden,lugares){
   if(tipo==='trasplantar')guiar(p,unidad(s,destino))
   if(tipo==='trasplantar'&&jardin(lugar)){delete p.precio;delete p.angulo}
  }
- if(orden.manual&&['plantar','trasplantar','cosechar'].includes(tipo))cambioSuelo(s,orden,original)
+ if(manual&&['plantar','trasplantar','cosechar'].includes(tipo))cambioSuelo(s,orden,original)
  s.revision++
  return {ok:true,s,mensaje}
 }

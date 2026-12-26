@@ -190,6 +190,10 @@ Si partiste con discos, toma la caja verde del centro de la repisa superior. Arr
 5. Con la pala, rodea y levanta el cepellón de la bandeja. Apunta al sector preparado y mantenlo hasta asentar el brote. Tras el establecimiento, repite el gesto para enmacetar. El ejemplar conserva su identidad. Si aparecen insectos, deja la herramienta y revisa las hojas con un arrastre.
 6. Apunta a la planta sana y arraigada, pulsa **T**, ajusta el precio con la rueda y arrastra de lado para anudar la etiqueta. Lleva la maceta a una vitrina, isla o repisa del salón. Puedes comparar precios, demanda y retiros pasando las hojas de la libreta del mostrador.
 
+Las **jardineras de tres espacios** comparten 9 L de sustrato. Apunta con el saco a la izquierda, al centro o a la derecha y mantén el clic. Si sueltas el botón, puedes continuar desde cualquier punto. Devuelve el saco con **Q** y alisa toda la superficie con un arrastre o un toque en el celular. Puedes plantar en uno, dos o tres espacios y regarlos por separado. Las macetas colgantes del panel se preparan aparte.
+
+Para comparar los tres vertidos en 3D, ejecuta `node scripts/estudio-llenado.js` y abre `dist/Invernadero_Llenado_3D.html`.
+
 En la tienda del notebook puedes comprar **fibra de coco**, **urea** y **vermiculita**. Tras recibir el pedido, elige el saco en **Siembra** y mantén el clic sobre tierra nivelada o una planta sana. La fibra mejora la aireación, la urea aporta nitrógeno y la vermiculita ayuda a retener agua.
 
 ## Riego 2.0

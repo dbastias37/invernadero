@@ -120,11 +120,13 @@ export function huerto(lugares){
   }
   const {o,y,r}=x,g=new T.Group()
   g.name='Cultivo '+e.clave+' · '+p.id
-  const base=new T.Mesh(e.aerea?new T.DodecahedronGeometry(r*.78,1):raizComun(k)?new T.BoxGeometry(r*2,y-x.base,r*2):sector(k)?new T.BoxGeometry(r*2,.205,r*2):new T.CylinderGeometry(r,o.aerea?r-.007:r*.95,.014,celda(k)?4:36),new T.MeshStandardMaterial({color:e.aerea?0x977048:estres?0x825239:0x503522,roughness:1}))
-  if(e.aerea){base.scale.y=.45;base.position.y=-r*.33}
-  else if(celda(k)){base.rotation.y=Math.PI/4;base.scale.set(1.36,1,1.36)}
-  if(!e.aerea)base.position.y=raizComun(k)?(x.base-y)/2:sector(k)?-.1025:-.007
-  g.add(base)
+  if(!raizComun(k)||e.aerea){
+   const base=new T.Mesh(e.aerea?new T.DodecahedronGeometry(r*.78,1):sector(k)?new T.BoxGeometry(r*2,.205,r*2):new T.CylinderGeometry(r,o.aerea?r-.007:r*.95,.014,celda(k)?4:36),new T.MeshStandardMaterial({color:e.aerea?0x977048:estres?0x825239:0x503522,roughness:1}))
+   if(e.aerea){base.scale.y=.45;base.position.y=-r*.33}
+   else if(celda(k)){base.rotation.y=Math.PI/4;base.scale.set(1.36,1,1.36)}
+   if(!e.aerea)base.position.y=sector(k)?-.1025:-.007
+   g.add(base)
+  }
   const lod=1
   const sintomas=p.plaga&&!p.tratada?[{tipo:p.cuidados?.foco||problema(p),severidad01:(p.cuidados?.severidad??20)/100,organo:'brote'}]:[]
   const guia=guiada?enredadera(p,x.ancla):null
@@ -161,7 +163,7 @@ export function huerto(lugares){
    ejemplares.set(q.id,segunda);g.add(segunda)
   }
   let tierra
-  if(p.manual&&!e.aerea){
+  if(p.manual&&!e.aerea&&!raizComun(k)){
    tierra=terreno(g,k,r,p.semillaVisual)
    tierra.position.y=r*.024
    teñir(tierra,p.agua)

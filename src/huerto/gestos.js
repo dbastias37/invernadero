@@ -6,7 +6,7 @@ const v=(...x)=>new T.Vector3(...x)
 const limite=x=>Math.max(0,Math.min(1,x))
 
 // El hilo se estrecha al acelerarse. La misma malla se reutiliza durante todo el vertido.
-function caida(g){
+export function caida(g){
  const filas=47,lados=11,geo=new T.BufferGeometry(),indices=[]
  const pos=new T.BufferAttribute(new Float32Array(filas*lados*3),3).setUsage(T.DynamicDrawUsage)
  const colores=new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage)
@@ -81,9 +81,9 @@ export function crearGestos({scene,camera,ctrl}){
  }
  // Un toque realiza la operación de inmediato. La mano termina el movimiento
  // sobre el punto tocado sin bloquear la cámara ni encolar otra operación.
- function toque(accion,fin){
+ function toque(accion,fin,origen){
   anillo.visible=false
-  animar(accion,fin,0)
+  animar(accion,fin,0,origen)
   gesto.breve=true
  }
  function puntoSalida(){
@@ -109,7 +109,8 @@ export function crearGestos({scene,camera,ctrl}){
    const mano=palma.root.visible?palma.root:pinza.root
    const angulo=ctrl.player.yaw
    mano.rotation.y=angulo
-   mano.position.copy(fin)
+   if(palma.root.visible&&origen)mano.position.lerpVectors(origen,fin,u*u*(3-2*u))
+   else mano.position.copy(fin)
    const dx=Math.sin(7*u)*.045
    mano.position.x+=Math.cos(angulo)*dx
    mano.position.z-=Math.sin(angulo)*dx

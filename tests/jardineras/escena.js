@@ -11,6 +11,11 @@ f.pos={x:-1.5,z:1.9,a:-Math.PI/2}
 a.pos={x:-1.5,z:7.2,a:-Math.PI/2}
 a.vasos=[0,1]
 s.recambios={0:1}
+const pruebas=[3.5,4.75,6].map(z=>{
+ const q=recibir(s,producto(19,1))
+ q.pos={x:-1.5,z,a:-Math.PI/2}
+ return q
+})
 for(const [i,clave] of ['O001','O101','O001','O082','O060'].entries()){
  const k=lugar(i<3?f:a,i)
  s.plantas[k]={id:++s.serie,lugar:k,edad:6.75,agua:67,clave,variante:i===2?1:0,semillaVisual:71+i,manual:true,revisada:true}
@@ -93,7 +98,49 @@ try{
  })
  console.log(resultado)
  assert.deepEqual(resultado.corte,resultado.actual)
- assert.equal(resultado.unidades,2)
+ assert.equal(resultado.unidades,2+pruebas.length)
+ const llenados=await p.evaluate(pruebas=>{
+  const {mundo,ctrl,objects,juego,scene,T}=lab,{ctx}=mundo
+  const paso=()=>{scene.updateMatrixWorld(true);ctrl.update();mundo.paso(.03)}
+  const leer=()=>juego.leer().vivero
+  return pruebas.map(({id,pos},j)=>{
+   const k=i=>'jardin-'+id+'-'+i
+   const g=objects.get('jardinera-'+id).node
+   const mirar=i=>{
+    const v=g.localToWorld(new T.Vector3((i-1)*.298,.392,0))
+    ctx.mirar(v.x,v.y,v.z);paso();paso()
+    return ctx.huerto.foco()
+   }
+   Object.assign(ctrl.player,{x:-2.38,z:pos.z+.14,bob:0,side:0})
+   ctrl.begin(objects.get('saco'));paso()
+   const f=mirar(j)
+   if(f?.id!=='verterTierra-'+k(j))throw Error('Saco · '+[ctx.hit()?.o?.id,f?.id,f?.texto])
+   for(let n=0;n<32;n++){
+    const a=ctx.huerto.foco()
+    if(a?.id!==f.id)break
+    a.gesto({dt:.1,inicio:!n});paso()
+   }
+   f.soltar();ctrl.cancel();paso()
+   const suelo=g.getObjectByName('Jardinera · tierra continua')
+   if(!suelo.visible||!leer().medio.suelos[k(j)]?.ml)throw Error('Falta la mezcla')
+   const h=mirar((j+1)%3)
+   if(!h?.id?.startsWith('alisar-'))throw Error('Alisar · '+[ctx.hit()?.o?.id,h?.id,h?.texto])
+   if(j===1)h.tocar()
+   else h.gesto({dt:.1,inicio:true,dx:30})
+   h.soltar();paso()
+   for(let i=0;i<3;i++){
+    mirar(i)
+    if(ctx.hit()?.o?.id!==k(i)||!leer().medio.suelos[k(i)].llano)throw Error('Plaza sin preparar · '+i)
+   }
+   const r=ctx.viveroAccion({tipo:'plantar',lugar:k(j),manual:true,clave:'O001'})
+   if(!r.ok)throw Error(r.mensaje)
+   paso()
+   if(!suelo.visible||suelo!==g.getObjectByName(suelo.name))throw Error('Se reemplazó la superficie')
+   return [leer().jardineras.find(q=>q.id===id).origenTierra,leer().plantas[k(j)].clave]
+  })
+ },pruebas)
+ console.log('Vertidos',llenados)
+ assert.deepEqual(llenados,[[0,'O001'],[1,'O001'],[2,'O001']])
  const tienda=await p.evaluate(async()=>{
   const {mundo,ctrl,objects,scene,T,juego}=lab
   scene.updateMatrixWorld(true)

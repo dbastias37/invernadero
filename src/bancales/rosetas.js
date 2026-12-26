@@ -1,5 +1,7 @@
 // Una composición es una única maceta. El segundo ejemplar conserva su
 // identidad dentro del primero, nunca ocupa otra entrada de plantas.
+import {raizComun} from '../jardineras/catalogo.js'
+import {tierraRestante} from '../jardineras/sustrato.js'
 import {porClave} from '../vivero/catalogo.js'
 import {objetivo} from '../fotones/motor.js'
 import {capacidad,apto,alveolo,sector,listo} from '../huerto/medio.js'
@@ -48,11 +50,11 @@ export function componer(s,orden,lugares){
   if(error)return {error}
   const vol=capacidad(k),pan=Math.min(vol,350)
   if(vol>pan){
-   const suelo=m.suelos[k]={ml:vol-pan,agua:p.agua,llano:false}
+   const suelo=m.suelos[k]=tierraRestante(k,p.agua,vol-pan)
    if(p.cuidados)suelo.fertilidad=medioDe(p.cuidados)
   }
   // Se guarda únicamente la tierra desplazada en el cuenco.
-  s.sustrato+=pan
+  if(!raizComun(k))s.sustrato+=pan
   q.agua=p.agua=(q.agua*(capacidad(d)-pan)+p.agua*pan)/capacidad(d)
   desmarcar(q);desmarcar(p)
   delete s.plantas[k];delete p.pos

@@ -1,3 +1,4 @@
+import {tierraRestante} from '../jardineras/sustrato.js'
 import {esperaFruto} from '../jardineras/guias.js'
 import {desmarcar,reservada} from '../jardineras/motor.js'
 import {unidad as unidadJardin} from '../jardineras/catalogo.js'
@@ -105,7 +106,7 @@ function recoger(s,p,bandeja){
  if(final){
   if(s.medio){
    const ml=capacidad(p.lugar)
-   const suelo=s.medio.suelos[p.lugar]={ml:ml-Math.min(350,Math.round(ml*.15)),agua:p.agua,llano:false}
+   const suelo=s.medio.suelos[p.lugar]=tierraRestante(p.lugar,p.agua,ml-Math.min(350,Math.round(ml*.15)))
    if(p.cuidados)suelo.fertilidad=medioDe(p.cuidados)
   }
   delete s.plantas[p.lugar]

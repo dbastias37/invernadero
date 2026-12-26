@@ -1,3 +1,5 @@
+import {adaptarJardineras} from '../jardineras/sustrato.js'
+import {nuevoMedio} from '../huerto/medio.js'
 import {cajas} from '../proveedor/vereda.js'
 import {accionJardin,reservada} from '../jardineras/motor.js'
 import {unidad,jardin} from '../jardineras/catalogo.js'
@@ -16,6 +18,7 @@ import {nueva,operar} from '../vivero/motor.js'
 export function sincronizar(e){
  const s=e.vivero??=nueva()
  exigir(s.version===1&&s.plantas&&s.lotes&&Array.isArray(s.cosecha)&&Array.isArray(s.ventas),'VERSION')
+ adaptarJardineras(s,nuevoMedio)
  s.saldo=e.logistica.disponibleCLP
  // El riego automático y la protección durante la ausencia también actúan
  // sobre el único depósito del cuenco, incluso en una sede en reposo.
