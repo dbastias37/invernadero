@@ -1,3 +1,4 @@
+import {pedicelo} from './pedicelo.js'
 import {v,y,offset,polar,curva,tinta,cos,sin,PI,tau,max,min,azar} from './malla.js'
 import {eje} from './organos.js'
 import {hoja} from './hojas.js'
@@ -132,28 +133,63 @@ function tomate(b){
  }
  for(let i=0;i<11;i++){
   let u=curva(t,1.86+i*.336,3.26+i*.336)
-  raquis(b,'h'+i,P(i*.097),oro*i+.26,u,'tomate',(.034+.093*curva(t,2.43,5.4))*(1-i*.042),.22+.19*r(i),3)
+  // Reservar desde el brote los huecos que ocuparán los racimos.
+  // Girar las hojas después de fructificar causaría un salto en la copa.
+  const azimut=({3:2.56,4:4.62,7:3.25})[i]??oro*i+.26
+  raquis(b,'h'+i,P(i*.097),azimut,u,'tomate',(.034+.093*curva(t,2.43,5.4))*(1-i*.042),.22+.19*r(i),3)
  }
  if(t>=3.85&&b.f.tutor!==false){
   m.tallo([v(-.029,0,-.021),v(-.018,.534,-.016)],.0046,0xb78b53,.0046,12)
   for(let k of [.33,.74])m.tallo(Array.from({length:17},(_,i)=>offset(P(k),polar(i*tau/16),.027,v(-.014,0,-.011),1)),.0018,0x658476,.0018,5)
  }
  for(let i=0;i<3;i++){
-  const a=.88+i*2.23,dir=polar(a),nodo=P(.4+.238*i),avance=curva(t,4.6+i*.43,5.59+i*.43)
+  const a=.88+i*2.15+(r(340+i)-.5)*.14,dir=polar(a)
+  const nodo=P(.405+.205*i),avance=curva(t,4.6+i*.43,5.59+i*.43)
   if(!avance)continue
-  let Q=eje(12,k=>offset(nodo,dir,avance*k*.109,y,avance*(.041*sin(k*PI)-.047*k)))
-  m.tallo(Q.path,.0027*avance,0x66832d,.001)
+  // El raquis se arquea gradualmente con el peso. El paso entre nudos se
+  // mide sobre su arco y se conserva en la parte más inclinada.
+  const carga=curva(t,5.44+i*.34,6.6+i*.34)
+  const inicio=.72+.14*r(440+i),giro=1.33+.72*carga,radio=.133*avance/giro
+  const transversal=polar(a+PI/2),giroLateral=(i%2?1:-1)*.0021*avance
+  const Q=eje(20,k=>{
+   const ang=inicio-giro*k
+   return offset(nodo,dir,radio*(sin(inicio)-sin(ang)),y,radio*(cos(ang)-cos(inicio)),transversal,giroLateral*sin(1.68*PI*k))
+  })
+  m.tallo(Q.path,.00265*avance,0x66832d,.00119*avance,8,'pedicelo')
   for(let j=0;j<6;j++){
-   let n=i*6+j,d=i*.34+j*.083,flor=curva(t,4.94+d,5.35+d),u=curva(t,5.44+d,6.25+d),rojo=curva(t,6.07+d,6.92+d)
-   let id='fruto'+n
+   const n=i*6+j,d=i*.34+j*.083,flor=curva(t,4.94+d,5.35+d),u=curva(t,5.44+d,6.25+d),rojo=curva(t,6.07+d,6.92+d)
+   const id='fruto'+n
    if(!flor||b.cortes.has(id)||t>7.2+n*.064&&rojo>.85)continue
-   let ini=m.pos.length/3,k=.33+.127*j,lado=polar(a+(j%2?1:-1)*1.57),p=Q(k),q=offset(p,lado,.027*flor,y,-.029*flor)
-   m.tallo([p,offset(p,lado,.019*flor),q],.00138*flor,0x669032,.0012*flor)
-   let rad=.0164*u*(.84+r(n)*.27)
-   if(u)m.huevo(offset(q,y,-rad*.91),rad,rad*1.05,rad,tinta(tinta(0x90b53b,0xf0891b,2*rojo),0xc83116,rojo*2-.89),18)
+   const ini=m.pos.length/3,p=Q(.30+.14*j)
+   const ancho=.0159+.001*r(200+n),caida=.0145+.002*r(520+n)+.005*u
+   const sesgo=.0105+.0014*r(610+n)
+   const q=offset(p,transversal,(j%2?1:-1)*ancho*flor,dir,sesgo*flor,y,-caida*flor)
+   const tangente=j===5?p.clone().sub(Q.path.at(-2)):null
+   const torsion=(j%2?-1:1)*(.146+.072*r(790+n))
+   pedicelo(m,p,q,(j===5?.00119:.00145)*flor,0x678934,.24+.28*r(600+n),tangente?18:10,torsion,tangente)
+   const rad=.0152*u*(.944+.114*r(n))
+   if(u){
+    const color=tinta(tinta(0x90b53b,0xf0891b,2*rojo),0xc83116,rojo*2-.89)
+    // Hombros redondos y una leve depresión bajo los cinco sépalos.
+    const h=rad*(.966+.042*r(710+n))
+    m.banda(10,16,(w,az)=>{
+     const z=cos(w*PI),l=sin(w*PI)
+     const x=rad*l*(1+.035*z+.017*cos(5*az+n)*l)
+     const nivel=h*(z-1+.058*(1-max(0,z)**10))
+     m.punto(offset(q,y,nivel,polar(az),x),color,.88+.12*z)
+    },true,'fruto')
+   }
    for(let s=0;s<5;s++){
-    let az=s*tau/5
-    hoja(b,id+'c'+s,q,az,.012,.003,.35,0x52812a,'caliz',flor)
+    const az=s*tau/5+.73*n
+    const largo=flor*(.011+.0025*r(900+5*n+s)),anterior=m.pos.length/3
+    const eje=polar(az),costado=polar(az+PI/2)
+    m.banda(6,5,(k,_,j)=>{
+     const l=j/2-1,h=sin(PI*k)
+     const elevacion=.15*h-.32*u*k*k+.17*k**6-.045*l*l*h
+     const ancho=.26*l*h**.72*(1.4-k)+.036*h*sin(az)
+     m.punto(offset(q,eje,largo*k,y,largo*elevacion,costado,largo*ancho),0x50832c,.75+.22*k+.09*(1-Math.abs(l)))
+    },false)
+    m.organo(id+'c'+s,q,anterior)
     hoja(b,id+'p'+s,q,az+.6,.014,.004,-.46,0xffcc28,'petalo',flor*(1-curva(u,0,.42)))
    }
    m.organo(id,q,ini)

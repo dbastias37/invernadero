@@ -1,4 +1,5 @@
 import {v,y,offset,polar,curva,tinta,cos,sin,PI,tau,max,min} from './malla.js'
+import {pedicelo} from './pedicelo.js'
 import {lamina,flor,oro,tira,eje} from './organos.js'
 export function solanaceas(b){
  const {m,parte,base,j,variante:V,r,t,color}=b,ix=j-12,beren=j===15
@@ -24,7 +25,7 @@ export function solanaceas(b){
   const mat=n===0?parte:m,edad=t-n*.144,boton=curva(edad,4.04,4.73),fruto=curva(edad,4.75,5.92),mad=curva(edad,5.83,6.79)
   if(!boton)continue
   const nodo=B(.67),q=offset(nodo,d,.042*boton,y,-.028*boton-.016*fruto)
-  mat.tallo([nodo,offset(nodo,d,.03*boton,y,.004),q],.0029*boton,0x55792c,.0022*boton)
+  pedicelo(mat,nodo,q,.0029*boton,0x55792c,.21+.09*r(n))
   if(!n)b.ancla=q
   let w=boton*(beren?.026:.014)*(1-curva(edad,4.76,5.14))
   if(w)flor({...b,m:mat},q,a,w,j===14?0x85308e:beren?0xb681d3:0xfff9df,beren?6:5)
@@ -38,7 +39,7 @@ export function solanaceas(b){
    let shape=[k**.52*(1.36-u*1.05),V?k**.69*(1.43-.91*u):k**.49*(1.16-.61*u),k**.38*(1.12-.19*u),k**.6*(.71+.48*u)][ix]
    let rad=R*shape*(1+(.018+(j===14?.071:.018))*cos(4*A+u*.76))
    mat.punto(offset(C(u),polar(A),rad),toned,.81+.14*cos(A-1)+.085*cos(3*A)*u)
-  })
+  },true,'fruto')
   for(let z=0;z<6;z++){
    const A=z*tau/6,dir=polar(A),lat=polar(A+PI*.5)
    mat.banda(6,3,(u,_,k)=>mat.punto(offset(q,dir,R*(beren?.87:.83)*u**.56,y,-R*(beren?1.19:.52)*u,lat,(k-1)*R*sin(PI*u)*.28),0x577636),false)

@@ -1,3 +1,4 @@
+import {raizComun} from '../jardineras/catalogo.js'
 import {fondo,pie} from '../aereas/interior.js'
 import * as T from 'three'
 import {Malla,azar,v} from '../estudio/malla.js'
@@ -6,7 +7,7 @@ import {sector,alveolo,capacidad} from './medio.js'
 // La geometría de la superficie sirve tanto antes de sembrar como debajo
 // de las hojas. El contorno cuadrado respeta los bordes de los alvéolos.
 export function terreno(g,k,r,semilla=7){
- const cuadrado=sector(k)||alveolo(k)
+ const cuadrado=sector(k)||alveolo(k)||raizComun(k)
  const linea=a=>cuadrado?r/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))):r
  const m=new Malla(2)
  m.banda(13,40,(u,a,j,i)=>{
@@ -32,11 +33,11 @@ export function tierraVacia(x,k){
  const {o,y,r}=x,raiz=new T.Group()
  raiz.name='Mezcla · '+k
  raiz.position.set(x.x,y,x.z)
- const base=o.aerea?fondo:sector(k)?.064:.009,altura=y-base
+ const base=x.base??(o.aerea?fondo:sector(k)?.064:.009),altura=y-base
  o.node.add(raiz)
  const a=terreno(raiz,k,r,x.n)
  a.position.y=r*.025
- const tierra=new T.Mesh(sector(k)?new T.BoxGeometry(r*2,1,r*2):new T.CylinderGeometry(r,o.aerea?pie(x.radio)-.004:r*.77,1,alveolo(k)?4:28),new T.MeshStandardMaterial({color:0x553729,roughness:1}))
+ const tierra=new T.Mesh(sector(k)||raizComun(k)?new T.BoxGeometry(r*2,1,r*2):new T.CylinderGeometry(r,o.aerea?pie(x.radio)-.004:r*.77,1,alveolo(k)?4:28),new T.MeshStandardMaterial({color:0x553729,roughness:1}))
  if(alveolo(k)){tierra.rotation.y=Math.PI/4;tierra.scale.x=tierra.scale.z=1.4}
  const original=o.aerea?tierra.geometry.attributes.position.clone():null
  let anterior=-1
@@ -67,7 +68,7 @@ export function tierraVacia(x,k){
     pos.setX(i,original.getX(i)*factor);pos.setZ(i,original.getZ(i)*factor)
    }
    pos.needsUpdate=true
-  }else if(!o.aerea&&!sector(k))raiz.scale.x=raiz.scale.z=.75+.25*llenado
+  }else if(!o.aerea&&!sector(k)&&!raizComun(k))raiz.scale.x=raiz.scale.z=.75+.25*llenado
   const pico=t.llano?0:(1-plano)*Math.min(1,llenado*3)
   if(pico!==pendiente){
    pendiente=pico

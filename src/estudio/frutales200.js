@@ -1,6 +1,7 @@
 // Una polilínea única para el eje visible y los puntos de inserción.
 // Las coordenadas de yemas y pecíolos nunca se evalúan sobre otra curva.
 import {v,y,offset,polar,curva,tinta,cos,sin,PI,tau,max,min,abs} from './malla.js'
+import {pedicelo} from './pedicelo.js'
 import {tira,oro} from './organos.js'
 function eje(M,n,F,w,c,fin=.35,caras=6){
  const P=tira(n,F)
@@ -112,7 +113,7 @@ function fruto(b,M,q,a,R,mad,gen){
  let c=tinta(gris,b.color,mad)
  const citrus=k>72&&k<79,pomo=k>78&&k<82,carozo=k>=82&&k<=87
  let H=R*b.e.perfil[6]*(V?(k===78?.72:k===80?.76:k===81?.8:k===88?1.24:.97):1)
- const div=M.lod?M.lod===2?8:12:k<73?12:24,N=M.lod?7:14
+ const div=M.lod?M.lod===2?8:12:k<73?12:24,N=M.lod?8:14
  const polo=k===79?.20:k===84||k===85?.16:0
  const center=offset(q,y,-H*(1-polo))
  const contorno=(s,u)=>{
@@ -139,7 +140,7 @@ function fruto(b,M,q,a,R,mad,gen){
   if(k===86)color=tinta(c,0xb8bef4,mad*.26*sin(3*s))
   if(k===87&&t>6.68&&cos(u-a)>.94)color=tinta(c,0x885935,curva(t,6.68,7.07))
   M.punto(contorno(s,u),color,.87+.13*cos(s*PI))
- })
+ },true,'fruto')
  if(k<=72||pomo){
   const p=contorno(1,0)
   for(let i=0;i<5;i++){
@@ -194,8 +195,8 @@ function conjunto(b,p,a,z){
   const L=(cherry?.052:berry?.024:k===80?.032:k===82||k===83?.009:k===77?.045:.019)*u
   const dir=polar(angle)
   const M=(!z&&!i)?b.parte:m
-  const stem=eje(M,5,s=>offset(p,dir,s*L*(.55-.28*carga+.16*sin(s*PI))+s*(n>1?rad*1.72:0),y,L*s*(.42-1.22*carga-.36*s-(berry?.65:0))+(i%2?.42*rad:0)),L*.049+.00036*u,0x728044,.63,5)
-  const q=stem(1)
+  const q=offset(p,dir,L*(.55-.28*carga)+(n>1?rad*1.72:0),y,L*(.06-1.22*carga-(berry?.65:0))+(i%2?.42*rad:0))
+  const stem=pedicelo(M,p,q,L*.049+.00036*u,0x728044,.22,6)
   if(M===b.parte)b.ancla=stem(.21)
   if(!nut){
    const size=berry?.007:k===81?.022:k<79?.013:.015

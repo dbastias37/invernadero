@@ -1,3 +1,4 @@
+import {jardin} from '../jardineras/catalogo.js'
 import {claves,nombres,sedeActual,costoBase,anotar} from './caja.js'
 export {sedeActual} from './caja.js'
 import {iniciarGuardia} from './delegacion.js'
@@ -79,7 +80,8 @@ export function destino(e,k,lugar){
   if(precio>l.disponibleCLP)faltas.push('Falta dinero para el depósito.')
   if(lugar){
    const protegida=q=>q.reserva||restringida(q)
-   if(!p||alveolo(lugar)||sector(lugar)||protegida(p)||p.acompanante&&protegida(p.acompanante)){
+   if(jardin(lugar))faltas.push('Para viajar con esta planta, trasplántala primero a una maceta individual.')
+   else if(!p||alveolo(lugar)||sector(lugar)||protegida(p)||p.acompanante&&protegida(p.acompanante)){
     faltas.push('Solo se trasladan macetas sanas y sin reserva.')
    }else if(!espacio(s?.vivero,lugar))faltas.push('Libera una maceta igual en el destino.')
   }

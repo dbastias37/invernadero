@@ -1,3 +1,4 @@
+import {exteriores} from '../jardineras/espacio.js'
 import {exigir} from '../logistica/base.js'
 import {nuevoMedio} from '../huerto/medio.js'
 import {porClave} from '../vivero/catalogo.js'
@@ -75,7 +76,7 @@ export function operarFeria(ctx,d){
  const b=bandeja(f,d.id),p=f.puestos[d.puesto],n=d.nivel,bolsa=f.bolsa
  s.revision++
  if(d.accion==='ubicar'){
-  validar(p&&p.paso<=0&&!cajas(e.campana).some(b=>overlap(b,huella({...p,x:d.x,z:d.z,a:d.a}),.22))&&lugarValido({...p,x:d.x,z:d.z,a:d.a},Object.values(f.puestos)),'Deja la entrada y el frente del puesto libres. Elige un sitio en la vereda.')
+  validar(p&&p.paso<=0&&![...cajas(e.campana),...exteriores(s)].some(b=>overlap(b,huella({...p,x:d.x,z:d.z,a:d.a}),.22))&&lugarValido({...p,x:d.x,z:d.z,a:d.a},Object.values(f.puestos)),'Deja la entrada y el frente del puesto libres. Elige un sitio en la vereda.')
   Object.assign(p,{x:d.x,z:d.z,a:d.a,paso:0})
   return 'Maderas listas · Toma el martillo y arma los dos caballetes.'
  }

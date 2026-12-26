@@ -1,3 +1,5 @@
+import {composicion} from '../jardineras/motor.js'
+import {unidad,plazas} from '../jardineras/catalogo.js'
 import {enRebaja,precioVenta} from '../agenda/comercio.js'
 import {eventoEn,rotuloFecha,nombreEvento} from '../agenda/fechas.js'
 import {bolsa as bolsaFeria} from '../feria/manos.js'
@@ -28,10 +30,14 @@ export function crearVentas(ctx){
  const caja=objects.get('caja'),mesa=objects.get('meson')
  const telefono=telefonoFeria(caja)
  const leer=()=>juego.leer()
- const nombreMaceta=p=>p.acompanante?.clave?nombrePareja(p):fichaMercado(p.clave).nombre
- const plantas=()=>Object.values(leer().vivero.plantas)
- const senalada=()=>leer().vivero.plantas[ctrl.moving?.id||ctrl.hover]
- const enMostrador=p=>objects.get(p.lugar)?.enConsulta?barrio.listo&&barrio.maceta?.id===p.id:ctx.aereas?.depositada(p.lugar)||soporte(objects.get(p.lugar))?.id==='mostrador'
+ const nombreMaceta=p=>p.arreglo?p.arreglo.nombre:p.acompanante?.clave?nombrePareja(p):fichaMercado(p.clave).nombre
+ const plantas=()=>Object.values(leer().vivero.plantas).map(p=>composicion(leer().vivero,p))
+ const senalada=()=>{
+  const v=leer().vivero,k=ctrl.moving?.id||ctrl.hover,f=unidad(v,k)
+  if(!f)return v.plantas[k]
+  return composicion(v,plazas(f).map(key=>v.plantas[key]).find(q=>q?.precio)||v.plantas[k])
+ }
+ const enMostrador=p=>objects.get(p.lugar)?.enConsulta?barrio.listo&&barrio.maceta?.id===p.id:ctx.aereas?.depositada(p.lugar)||ctx.jardineras?.depositada(p.lugar)||soporte(objects.get(p.lugar))?.id==='mostrador'
  const expuestas=()=>plantas().filter(p=>apta(p)&&p.precio&&!objects.get(p.lugar)?.enConsulta&&mostrada(objects.get(p.lugar)))
  const ids=()=>expuestas().map(p=>p.id)
  const mercado=()=>leer().mercado
@@ -62,7 +68,7 @@ export function crearVentas(ctx){
    buscar(q,false)[0]||expuestas()[0]
   if(!p)return null
   const o=objects.get(p.lugar),punto=acercarse(o)
-  if(q.n!==1||q.tipoCita||!o.pot||o.aerea||!compatible(fichaMercado(p.clave),q))return s.acuerdo?null:punto
+  if(q.n!==1||q.tipoCita||!o.pot||o.aerea||o.jardin||!compatible(fichaMercado(p.clave),q))return s.acuerdo?null:punto
   punto.recoger=(carga,pos)=>{
    const e=leer(),actual=e.vivero.plantas[p.lugar]
    if(e.cliente?.id!==c.id||actual?.id!==p.id||!apta(actual)||!actual.precio||
@@ -120,7 +126,7 @@ export function crearVentas(ctx){
   if(r.ok){
    tags.actualizar(leer().vivero,enRebaja(leer()))
    sonido('hoja')
-   avisar(r.mensaje+(objects.get(etiquetaAtada)?.aerea?' · Cuélgala en el salón para exhibirla.':' · Lleva la maceta a una vitrina, repisa o isla de la tienda.'))
+   avisar(r.mensaje+(objects.get(etiquetaAtada)?.jardin?' · Precio por el conjunto completo.':objects.get(etiquetaAtada)?.aerea?' · Cuélgala en el salón para exhibirla.':' · Lleva la maceta a una vitrina, repisa o isla de la tienda.'))
   }
  }
  function buscar(q,senalar=true){
@@ -426,7 +432,7 @@ export function crearVentas(ctx){
    const etiqueta=p.precio?(rebaja?'−20 % · ':'')+clp(precioVenta(p.precio,rebaja))+' · T · Cambiar precio':'T · Atar precio'
    const reservada=s.acuerdo?.lote.some(x=>x.id===p.id)
    return {id:'precio-'+p.id,prioridad:51,texto:nombre+' · '+(reservada?'Reservada para '+(e.cliente?.nombre||'retiro'):etiqueta)+
-    (ctrl.moving?' · E · Dejar':' · E · Tomar')}
+    (p.arreglo?' · Conjunto completo':ctrl.moving?' · E · Dejar':' · E · Tomar')}
   }
   return null
  }

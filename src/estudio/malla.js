@@ -26,15 +26,18 @@ export class Malla {
   this.col.push(color.r*k,color.g*k,color.b*k)
   return this.pos.push(p.x,p.y,p.z)/3-1
  }
- banda(n,m,fn,cerrar=true){
+ banda(n,m,fn,cerrar=true,perfil){
   const b=this.pos.length/3
   this.bandas.push(b,(n+1)*m)
-  if(this.lod===1)(this.rejillas??=[]).push({b,n,m,cerrar})
+  if(this.lod===1)(this.rejillas??=[]).push({b,n,m,cerrar,perfil})
   // La lupa usa la cuadrícula del limbo para seguir las nervaduras.
   // No se guardan coordenadas adicionales en las plantas de la tienda.
   if(!cerrar&&this.laminas)this.laminas.push({b,n,m})
+  // Las secciones del fruto avanzan desde el cáliz hacia abajo. Invertir
+  // el azimut mantiene las normales hacia fuera y evita franjas de sombra.
+  const vuelta=perfil==='fruto'?-tau:tau
   for(let i=0;i<=n;i++)for(let j=0;j<m;j++){
-   fn(i/n,j/m*tau,j,i)
+   fn(i/n,j/m*vuelta,j,i)
    if(i&&(cerrar||j<m-1)){
     let a=b+i*m+j,d=b+i*m+(j+1)%m
     this.ind.push(a-m,a,d,d,d-m,a-m)
@@ -56,7 +59,7 @@ export class Malla {
    this.punto(base?offset(p,base[0],rx*q.x,base[1],ry*q.y,base[2],rz*q.z):v(p.x+q.x*rx,p.y+q.y*ry,p.z+q.z*rz),col,.86+.14*h)
   })
  }
- tallo(path,r,c,end=r*.68,m=7){
+ tallo(path,r,c,end=r*.68,m=7,perfil){
   // Prolongar el cuello bajo la superficie sin mover los nudos ni las hojas.
   const inicio=path[0]
   if(this.plantada&&abs(inicio.y)<.0001&&inicio.x**2+inicio.z**2<.0004&&path[1].y>inicio.y){
@@ -72,7 +75,7 @@ export class Malla {
     radio=r+(end-r)*u
    }
    this.punto(offset(path[i],normal,radio*cos(a),bin,radio*sin(a)),c,.74+.24*u+.04*cos(a))
-  })
+  },true,perfil)
  }
  // Un órgano abarca la lámina, sus nervios y, cuando corresponde, el
  // pecíolo completo. La clave procede del nudo, nunca del número de caras.
