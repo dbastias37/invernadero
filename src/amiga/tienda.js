@@ -1,3 +1,4 @@
+import {ascenso} from './ascenso.js'
 import {descenso,distanciaBorde} from './descenso.js'
 import {modelo} from './modelos.js'
 import {claveAmiga} from '../campana/espacios.js'
@@ -430,7 +431,8 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
    if(!destinoValido(b)||(baja?!mapa.bajadaLibre(origen,p,b,personas):!mapa.saltoLibre(p,b))){cancelar();return}
    const inicio=p.clone(),fin={...b,y:b.y+.002}
    const caida=baja&&descenso(inicio,fin,distanciaBorde(origen,inicio,fin))
-   trayecto=caida?{caida,inicio,fin,tiempo:-.29}:{...vuelo(inicio,fin),inicio,fin,tiempo:-.39}
+   const subida=!apoyo&&b.id&&!b.accesorio&&ascenso(inicio,fin,distanciaBorde(objects.get(b.id),fin,inicio))
+   trayecto=subida?{subida,inicio,fin,tiempo:-.14}:caida?{caida,inicio,fin,tiempo:-.29}:{...vuelo(inicio,fin),inicio,fin,tiempo:-.39}
    actual={id:b.id?apoyo?'cruzar':'subir':'bajar',hasta:b}
   }else if(actual.meson){
    actividad='meson'
@@ -689,9 +691,36 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   }
   if(temporizador>34)cancelar()
  }
+ function pasilloSubidaLibre(a,b,gente){
+  const dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz
+  return gente.every(v=>{
+   const t=clamp(((v.x-a.x)*dx+(v.z-a.z)*dz)/l2)
+   return Math.hypot(v.x-a.x-t*dx,v.z-a.z-t*dz)>.385
+  })
+ }
  function volar(dt){
   const j=trayecto
   rumbo=angulo(j.inicio,j.fin)
+  if(j.subida){
+   const d=j.subida
+   vel=0
+   if(j.tiempo>-.139||Math.abs(diferencia(gato.rotation.y,rumbo))<.074)j.tiempo+=dt
+   // Revisar el pasillo justo antes de impulsar, sin cancelar un salto
+   // que ya está en vuelo. Una persona puede entrar entre dos barridos.
+   const decide=j.tiempo>=d.impulso&&j.tiempo-dt<d.impulso
+   if(decide){actualizarMapa();personas=visitas()}
+   if((j.tiempo<d.impulso&&!destinoValido(j.fin))||decide&&(
+     !destinoValido(j.fin)||!mapa.saltoLibre(j.inicio,j.fin)||
+     !pasilloSubidaLibre(j.inicio,j.fin,personas))){
+    id='quieta';cancelar();return
+   }
+   if(j.tiempo<0){id='quieta';return}
+   const q=d.paso(j.tiempo)
+   p.copy(q.pos);id=q.id
+   datosSalto={ascenso:q.ascenso,aire:0,carga:0,golpe:0,fase:0}
+   if(j.tiempo>=d.duracion){apoyo=actual.hasta;trayecto=null;terminar()}
+   return
+  }
   if(j.caida){
    const d=j.caida
    if(j.tiempo>-.285||Math.abs(diferencia(gato.rotation.y,rumbo))<.13)j.tiempo+=dt
@@ -783,7 +812,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   const mirar=d<3.52&&!trayecto&&!comiendo.has(id)&&!aseando.has(id)&&!reposo.has(id)&&id!=='caricia'
   const yaw=mirar?diferencia(gato.rotation.y,angulo(p,q)):0
   const altura=foco?foco.y-p.y-.32:jugando?-.18:1.28-p.y
-  const ctx={suelo:{x:p.x,z:p.z,rumbo:gato.rotation.y},salto:datosSalto,descenso:datosSalto?.descenso,canto:datosSalto?.canto,vel,giro:rotacion,emocion:mente.emocion,
+  const ctx={suelo:{x:p.x,z:p.z,rumbo:gato.rotation.y},salto:datosSalto,ascenso:datosSalto?.ascenso,descenso:datosSalto?.descenso,canto:datosSalto?.canto,vel,giro:rotacion,emocion:mente.emocion,
    yaw:clamp(yaw,ruta.length?-.46:-1.06,ruta.length?.46:1.06),
    alto:mirar?Math.atan2(altura,d)*(ruta.length?.23:.69):0}
   const {cabeza,pecho,pies}=rig.paso(delta,id,ctx)

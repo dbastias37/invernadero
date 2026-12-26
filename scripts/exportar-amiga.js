@@ -1,3 +1,4 @@
+import {ascenso} from '../src/amiga/ascenso.js'
 // Exportación de intercambio. La tienda usa el rig en tiempo real para poder
 // combinar miradas, patas y saltos de longitudes distintas sin almacenar los clips.
 import * as T from 'three'
@@ -45,12 +46,12 @@ const mirada=ojoD.material.uniforms.f
 function iris(s){
  const g=new T.BufferGeometry(),v=[],c=[],indices=[],w=56
  for(let j=0;j<=w;j++)for(let i=0;i<=w;i++){
-  const x=2*i/w-1,u=2*j/w-1,y=(u*(u>0?.86:.74))*Math.pow(Math.max(0,1-x*x),.71)
-  const a=x*1.65,b=y*1.424
-  v.push(a,b+.16*a*s,-.45*s*a-.268*a*a-.424*b*b-.018*a*a*b*b+.012)
+  const x=2*i/w-1,u=2*j/w-1,y=(u*(u>0?.86:.78))*Math.pow(Math.max(0,1-x*x),.71)
+  const a=x*1.726,b=y*1.55
+  v.push(a,b+.097*a*s,-.427*s*a-.263*a*a-.388*b*b-.018*a*a*b*b+.012)
   const col=new T.Color(0x281f21)
-  if(Math.hypot(x,y)<.91&&Math.abs(u)<.91)col.setHex(0xf3c870).multiplyScalar(1.21-.49*y-.57*Math.hypot(x,y)+.11*Math.sin(44*Math.atan2(y,x)))
-  if(Math.hypot(1.51*x,1.02*y)<.693)col.setHex(0x17141a)
+  if(Math.hypot(x,y)<.91&&Math.abs(u)<.91)col.setHex(0xd6be6d).multiplyScalar(1.21-.49*y-.57*Math.hypot(x,y)+.11*Math.sin(44*Math.atan2(y,x)))
+  if(Math.hypot(1.24*x,.931*y)<.693)col.setHex(0x17141a)
   if(Math.hypot(x+.21,y-.32)<.136||Math.hypot(x-.23,y-.12)<.069)col.setHex(0xffffff)
   c.push(...col.toArray())
   const k=j*(w+1)+i
@@ -73,9 +74,9 @@ const animaciones=[]
 function hornear(id){
  rig.reiniciar()
  const records=[],salto=['subir','cruzar','bajar'].includes(id),vel=acciones[id][1].vel
- const a={x:0,z:0,y:id==='subir'?0:id==='bajar'?1.04:.67},b={x:0,z:id==='cruzar'?1.68:1.18,y:id==='bajar'?0:.79}
- const caida=id==='bajar'?descenso(a,b,.34):null
- const arco=vuelo(a,b),duracion=caida?caida.duracion+.8:salto?arco.duracion+1.53:vel?Math.round(3*frecuencia(vel))/frecuencia(vel):parametros[id]||3
+ const a={x:0,z:0,y:id==='subir'?0:id==='bajar'?1.04:.67},b={x:0,z:id==='cruzar'?1.68:1.18,y:id==='bajar'?0:id==='subir'?1.04:.79}
+ const saltoVertical=id==='bajar'?descenso(a,b,.34):id==='subir'?ascenso(a,b,.34):null
+ const arco=vuelo(a,b),duracion=saltoVertical?saltoVertical.duracion+.8:salto?arco.duracion+1.53:vel?Math.round(3*frecuencia(vel))/frecuencia(vel):parametros[id]||3
  const n=Math.round(duracion*60),tiempos=Array.from({length:n+1},(_,i)=>i/60)
  function add(o,k,leer){records.push({o,k,leer,datos:[]})}
  for(const o of [gato,...huesos,cara,ojoD,ojoI,nariz,boca,lengua,bigotes]){
@@ -88,10 +89,10 @@ function hornear(id){
  for(let j=0;j<=n+margen;j++){
   const ctx={inmediato:true},t=j/60
   let accion=id
-  if(caida){
-   const q=caida.paso(Math.max(0,t-.31))
+  if(saltoVertical){
+   const q=saltoVertical.paso(Math.max(0,t-.31))
    accion=q.id
-   ctx.vel=q.vel;ctx.canto=q.canto;ctx.descenso=q.descenso
+   ctx.vel=q.vel;ctx.canto=q.canto;ctx.descenso=q.descenso;ctx.ascenso=q.ascenso
    ctx.salto={aire:0,carga:0,golpe:0,fase:0}
    gato.position.set(0,q.pos.y-a.y,q.pos.z)
   }else if(salto){

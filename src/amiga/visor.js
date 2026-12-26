@@ -1,9 +1,11 @@
+import {ascenso} from './ascenso.js'
+import {dibujarArticulaciones} from './estudio-patas.js'
 import {descenso} from './descenso.js'
 import {mueble} from './escenario.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-import {animadora,acciones,clamp} from './animar.js'
+import {animadora,acciones,clamp,pies} from './animar.js'
 import {fuente,caricia} from './accesorios.js'
 import {vuelo} from './rutas.js'
 import {pelota} from './pelota.js'
@@ -110,7 +112,16 @@ const bases=[mueble(altoInicio),mueble(altoFinal)],meson=mueble(1.04)
 scene.add(...bases,meson)
 const inicio={x:0,y:1.04,z:-.34},fin={x:0,y:0,z:.84}
 const caida=descenso(inicio,fin,.34)
+const origen={x:0,y:0,z:-.84},destino={x:0,y:1.04,z:.34}
+const subida=ascenso(origen,destino,.34),espera=.23
 const especiales={
+ subida:{
+  titulo:'Subida al mesón',duracion:subida.duracion+.86,
+  texto:'Elige una fase para pausarla. Activa «Ver impulso de cerca» y usa las flechas para seguir la cadera, la rodilla y el corvejón.',
+  hitos:[['1 · Flexión',espera+subida.impulso-.04],['2 · Impulso',espera+subida.despegue-.019],
+   ['3 · Despegue',espera+subida.despegue+.006],['4 · Vuelo',espera+subida.cima-.132],
+   ['5 · Apoyo',espera+subida.contacto+.041],['6 · Llegada',espera+subida.traseras+.054]]
+ },
  retrato:{
   titulo:'Rostro y bigotes',duracion:8,
   texto:'Mueve el puntero para guiar su mirada. Acércate con la rueda para ver los párpados y cómo se abren los bigotes al olfatear.',
@@ -130,8 +141,8 @@ const especiales={
 }
 const maceta=meson.getObjectByName('Follaje')
 const especial=()=>especiales[id]
-let id='retrato',modo='foco',pausa=false,auto=false,salto=null
-let cuadro=0,total=240,acumulado=0,anterior=performance.now()
+let id='subida',modo='reset',pausa=false,auto=false,salto=null
+let hz=60,cuadro=0,total=240,acumulado=0,anterior=performance.now()
 let pasando=false,alimento=false,mostrarLana=false,pose,necesitaPintar=true,etapa=''
 const raton={x:0,y:0,hasta:0}
 canvas.addEventListener('pointermove',e=>{
@@ -150,7 +161,7 @@ function opcionesEspeciales(){
  for(const [nombre,tiempo] of especial().hitos){
   const b=document.createElement('button')
   b.textContent=nombre
-  b.dataset.cuadro=Math.round(tiempo*60)
+  b.dataset.cuadro=Math.round(tiempo*hz)
   b.onclick=()=>{
    secuencia(false);reproducir(false)
    buscar(Number(b.dataset.cuadro));actualizarCamara(0)
@@ -204,17 +215,21 @@ const sentada=k=>!!acciones[k]?.[1].sit
 function orientar(vista,instantanea=false){
  modo=vista
  for(const boton of document.querySelectorAll('nav button'))boton.setAttribute('aria-pressed',boton.id===vista)
- const cerca=modo==='foco',perfil=modo==='perfil',ancho=cam.aspect
+ const patas=modo==='patas',cerca=modo==='foco',perfil=modo==='perfil',ancho=cam.aspect
  const limpiar=aseo(id)
- document.querySelector('header').classList.toggle('detalle',cerca)
+ document.querySelector('header').classList.toggle('detalle',cerca||patas)
+ $('anatomia').hidden=!patas
+ $('impulso').hidden=id!=='subida'
+ $('impulso').setAttribute('aria-pressed',patas)
+ $('impulso').querySelector('span').textContent=patas?'Ver salto completo':'Ver impulso de cerca'
  $('pista').hidden=!!salto||cerca
- const angulo=perfil?Math.PI*.5:id==='dormir'?(cerca?-.68:-1.05):id==='caida'?(cerca?.51:1.24):id==='retrato'?(cerca?.11:.69):
+ const angulo=patas?-Math.PI*.5:perfil?(id==='subida'?-1:1)*Math.PI*.5:id==='subida'?(cerca?-.57:-1.89):id==='dormir'?(cerca?-.68:-1.05):id==='caida'?(cerca?.51:1.24):id==='retrato'?(cerca?.11:.69):
   id==='costado'?-1.95:limpiar||mostrarLana?-.84:alimento?-.96:id==='siesta'?-.65:
   cerca?.115:salto?1.29:pasando?1.11:.56
- const radio=cerca?(id==='retrato'?.535:.635):id==='dormir'?1.014:id==='caida'?3.18:salto?3.36:pasando?1.53:alimento?1.44:sentada(id)||baja(id)?1.275:1.55
- const margen=cerca?.821:id==='caida'?1.14:id==='dormir'?1.3:salto?1.24:pasando||alimento||perfil?1.245:.88
+ const radio=patas?1.015:cerca?(id==='retrato'?.535:.635):id==='dormir'?1.014:id==='subida'?3.49:id==='caida'?3.18:salto?3.36:pasando?1.53:alimento?1.44:sentada(id)||baja(id)?1.275:1.55
+ const margen=patas?.806:cerca?.821:id==='subida'?1.2:id==='caida'?1.14:id==='dormir'?1.3:salto?1.24:pasando||alimento||perfil?1.245:.88
  const d=radio*Math.max(1,margen/ancho)
- const h=perfil?.063:cerca?(limpiar?.026:.09):id==='dormir'?.276:id==='caida'?.15:alimento?.22:.168
+ const h=patas?.041:perfil?.063:cerca?(limpiar?.026:.09):id==='dormir'?.276:id==='subida'?.119:id==='caida'?.15:alimento?.22:.168
  // Interpolar la órbita y la distancia por separado impide que la cámara
  // atraviese el cuerpo al pasar de la vista lateral a la pata levantada.
  const desde=new T.Spherical().setFromVector3(cam.position.clone().sub(controles.target))
@@ -230,11 +245,15 @@ function orientar(vista,instantanea=false){
  necesitaPintar=true
 }
 function meta(){
- if(modo==='foco'&&pose){
+ if(modo==='patas'&&pose){
+  objetivo.copy(pose.pelvis).lerp(pose.pies[2],.47).multiplyScalar(.01).add(rig.gato.position)
+  objetivo.z+=.029;objetivo.y+=.045
+ }else if(modo==='foco'&&pose){
   objetivo.copy(pose.cabeza).multiplyScalar(.01).add(rig.gato.position)
   if(estrecho)objetivo.y+=.015
   if(id==='retrato')objetivo.y+=.009
- }else if(id==='caida')objetivo.set(0,.74,.12)
+ }else if(id==='subida')objetivo.set(0,.81,-.335)
+ else if(id==='caida')objetivo.set(0,.74,.12)
  else if(id==='dormir')objetivo.set(-.01,1.177,.069)
  else if(id==='retrato')objetivo.set(0,1.245,.043)
  else if(salto)objetivo.set(0,(salto.arco.altura+.43)*.587,0)
@@ -246,7 +265,7 @@ function meta(){
 }
 function actualizarCamara(dt){
  meta()
- const seguir=(salto||especial())&&modo==='foco'?1:1-Math.exp(-dt*(modo==='foco'?14:8))
+ const seguir=modo==='patas'||(salto||especial())&&modo==='foco'?1:1-Math.exp(-dt*(modo==='foco'?14:8))
  desplazamiento.subVectors(objetivo,controles.target).multiplyScalar(seguir)
  cam.position.add(desplazamiento)
  controles.target.add(desplazamiento)
@@ -263,12 +282,15 @@ function actualizarCamara(dt){
 }
 function cambiar(k,inicial=false){
  const previo=id,habiaSalto=!!salto,eraPaseo=pasando,antesComia=alimento,antesJugaba=mostrarLana
- id=k==='bajar'?'caida':k;cuadro=0
+ id=k==='bajar'?'caida':k==='subir'?'subida':k;cuadro=0
  if(especial()||especiales[previo]){
   rig.reiniciar();modo=id==='retrato'?'foco':'reset'
-  $('ritmo').value=id==='caida'?'.25':'1'
+  $('ritmo').value=id==='caida'||id==='subida'?'.25':'1'
   raton.hasta=0;anterior=performance.now();atenuar=1;canvas.style.opacity=1
  }
+ // Cuatro muestras por cuadro de 60 Hz. Incluso a 0,1× se muestran
+ // 24 posturas distintas cada segundo durante el despegue.
+ hz=id==='subida'?240:60
  opcionesEspeciales()
  pasando=!!acciones[id]?.[1].vel
  alimento=['beber','comer','olerPlato'].includes(id)
@@ -282,23 +304,25 @@ function cambiar(k,inicial=false){
  maceta.visible=id!=='retrato'
  maceta.position.set(id==='dormir'?-.26:.16,0,id==='dormir'?-.85:-.52)
  maceta.scale.setScalar(id==='dormir'?.71:.8)
- meson.position.set(0,1.04,id==='caida'?-.34:0)
+ meson.position.set(0,1.04,id==='subida'?.34:id==='caida'?-.34:0)
+ meson.rotation.y=id==='subida'?Math.PI:0
+ if(id==='subida')salto={inicio:origen,fin:destino,arco:subida}
  if(id==='caida')salto={inicio,fin,arco:caida}
- if(['subir','cruzar'].includes(id)){
-  const inicio={x:0,z:-.61,y:id==='subir'?0:altoInicio}
-  const fin={x:0,z:.61,y:id==='bajar'?0:altoFinal}
+ if(id==='cruzar'){
+  const inicio={x:0,z:-.61,y:altoInicio}
+  const fin={x:0,z:.61,y:altoFinal}
   salto={inicio,fin,arco:vuelo(inicio,fin)}
  }
  for(let j=0;j<2;j++){
-  const soporte=salto&&id!=='caida'&&(j?salto.fin:salto.inicio)
+  const soporte=salto&&!especial()&&(j?salto.fin:salto.inicio)
   bases[j].visible=!!soporte?.y
   if(soporte)bases[j].position.set(0,soporte.y,soporte.z)
  }
- total=Math.round(60*(especial()?especial().duracion:salto?salto.arco.duracion+2.25:duraciones[id]||4))
+ total=Math.round(hz*(especial()?especial().duracion:salto?salto.arco.duracion+2.25:duraciones[id]||4))
  $('tiempo').max=total
  $('estado').textContent=especial()?.titulo||acciones[k][0]
  $('familia').textContent=especial()?'Invernadero':familia(k)+'  ·  '+num(ids.indexOf(k)+1)
- $('apoyos').hidden=!pasando&&id!=='caida'
+ $('apoyos').hidden=!pasando&&id!=='caida'&&id!=='subida'
  $('pista').classList.toggle('marcha',pasando)
  senalar()
  if(!(especial()||especiales[previo])&&(inicial||habiaSalto!==!!salto||eraPaseo!==pasando||antesComia!==alimento||salto||
@@ -315,11 +339,12 @@ function cambiar(k,inicial=false){
 function paso(dt,inmediato=false){
  const ctx={emocion:$('emocion').value,inmediato}
  const p=rig.gato.position
- const s=cuadro/60
+ const s=cuadro/hz
  let accion=id
  p.set(0,.001,0)
- if(id==='caida'){
-  const q=caida.paso(Math.max(0,s-.31))
+ if(id==='caida'||id==='subida'){
+  const q=salto.arco.paso(Math.max(0,s-(id==='subida'?espera:.31)))
+  ctx.ascenso=q.ascenso
   p.copy(q.pos);p.y+=.002
   ctx.vel=q.vel;ctx.descenso=q.descenso;ctx.canto=q.canto
   ctx.salto={aire:0,carga:0,golpe:0,fase:0}
@@ -339,7 +364,7 @@ function paso(dt,inmediato=false){
   etapa=guiada?'Sigue tu mirada':accion==='olerAire'?'Olfatea el aire':accion==='lenta'?'Parpadeo lento':'Observa la tienda'
  }else if(salto){
   const {arco,inicio,fin}=salto
-  const t=cuadro/60-1.05,f=clamp(t/arco.duracion),rec=t-arco.duracion
+  const t=cuadro/hz-1.05,f=clamp(t/arco.duracion),rec=t-arco.duracion
   const pos=arco.pos(t);p.set(0,pos.y+.001,pos.z)
   ctx.salto={
    recepcion:rec,altura:Math.max(0,inicio.y-fin.y),fase:f,
@@ -361,8 +386,8 @@ function paso(dt,inmediato=false){
  const v=estado.canales.vel||0
  marcas.avance.value=(marcas.avance.value+dt*v)%1
  marcas.marcha.value=pasando?1:0
- sombra.visible=!salto
- sombra.position.y=especial()?1.04035:.0003
+ sombra.visible=!salto||id==='subida'&&(s<espera+subida.despegue||s>espera+subida.contacto)
+ sombra.position.set(p.x,id==='subida'?p.y-.0017:especial()?1.04035:.0003,p.z)
  if(mostrarLana){
   const f=pose.pies[0]
   // Recorrido de la pelota durante el contacto en esta vista de estudio.
@@ -384,14 +409,17 @@ function actualizarTiempo(){
  if(pausa)$('fps').textContent='Cuadro '+cuadro
  $('tiempo').value=cuadro
  $('tiempo').style.setProperty('--porcentaje',f*100+'%')
- $('contador').value=(cuadro/60).toFixed(2).replace('.',',')+' s'
+ $('contador').value=(cuadro/hz).toFixed(hz>60?3:2).replace('.',',')+' s'
  $('tiempo').setAttribute('aria-valuetext','Cuadro '+cuadro+' de '+total)
  $('contador').title='Cuadro '+cuadro+' de '+total
  if(especial()){
-  if($('familia').textContent!==etapa)$('familia').textContent=etapa
+  const ms=Math.round(1000*(cuadro/hz-espera-subida.despegue))
+  const rotulo=id==='subida'&&modo==='patas'&&Math.abs(ms)<=230?
+   (ms<0?(-ms)+' ms para despegar':ms+' ms desde el despegue'):etapa
+  if($('familia').textContent!==rotulo)$('familia').textContent=rotulo
   for(const b of $('opciones').children)b.setAttribute('aria-pressed',pausa&&cuadro===Number(b.dataset.cuadro))
  }
- if(pasando||id==='caida')pose.apoyos.forEach((apoyo,i)=>$('apoyos').children[i].classList.toggle('apoyo',apoyo))
+ if(pasando||id==='caida'||id==='subida')pose.apoyos.forEach((apoyo,i)=>$('apoyos').children[i].classList.toggle('apoyo',apoyo))
 }
 function buscar(fotograma){
  const fin=Math.round(clamp(fotograma,0,total))
@@ -410,7 +438,7 @@ function buscar(fotograma){
   marcas.avance.value=cuadro=0
   paso(0,true)
  }
- for(;cuadro<fin;){cuadro++;paso(1/60)}
+ for(;cuadro<fin;){cuadro++;paso(1/hz)}
  atenuar=1
  actualizarTiempo()
 }
@@ -436,7 +464,7 @@ function secuencia(on){
 function avanzar(){
  if(cuadro===total){
   if(auto){
-   const disponibles=especial()?Object.keys(especiales):movimientos().filter(k=>k!=='bajar')
+   const disponibles=especial()?Object.keys(especiales):movimientos().filter(k=>k!=='bajar'&&k!=='subir')
    cambiar(disponibles[(disponibles.indexOf(id)+1)%disponibles.length])
   }else{
    cuadro=0
@@ -447,7 +475,7 @@ function avanzar(){
   }
  }
  cuadro++
- paso(1/60)
+ paso(1/hz)
 }
 function desplazar(n){
  reproducir(false)
@@ -480,7 +508,19 @@ $('filtro').onchange=()=>{
  lista()
  if(!disponibles.includes(id)){cambiar(disponibles[0]);reproducir(true)}
 }
-for(const boton of document.querySelectorAll('nav button'))boton.onclick=()=>orientar(boton.id)
+$('impulso').onclick=()=>{
+ const acercar=modo!=='patas'
+ secuencia(false);reproducir(false)
+ $('ritmo').value=acercar?'.1':'.25'
+ if(acercar&&(cuadro/hz<espera+.35||cuadro/hz>espera+subida.despegue+.12)){
+  buscar(Math.round(especiales.subida.hitos[0][1]*hz))
+ }
+ orientar(acercar?'patas':'reset',true);actualizarTiempo()
+}
+for(const boton of document.querySelectorAll('nav button'))boton.onclick=()=>{
+ if(modo==='patas')$('ritmo').value='.25'
+ orientar(boton.id);actualizarTiempo()
+}
 controles.addEventListener('start',()=>{movimientoCamara=null})
 controles.addEventListener('change',()=>{necesitaPintar=true})
 window.addEventListener('keydown',e=>{
@@ -521,18 +561,19 @@ function frame(now){
  if(document.hidden)return
  if(!pausa){
   lapso+=real
-  acumulado+=Math.min(dt,.14)*Number($('ritmo').value)*60
+  acumulado+=Math.min(dt,.14)*Number($('ritmo').value)*hz
   if(acumulado>=1){
    while(acumulado>=1){avanzar();acumulado--}
    actualizarTiempo()
   }
   atenuar=clamp(atenuar+dt*5)
-  const fade=salto?clamp((total-cuadro)/13):1
+  const fade=salto?clamp((total-cuadro)/(hz*.215)):1
   canvas.style.opacity=Math.min(atenuar,fade)
  }
  actualizarCamara(dt)
  if(necesitaPintar){
   renderer.render(scene,cam)
+  if(modo==='patas')dibujarArticulaciones($('anatomia'),rig,pies,cam)
   if(!pausa)cuenta++
   necesitaPintar=false
  }

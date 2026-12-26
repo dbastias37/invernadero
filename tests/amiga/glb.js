@@ -15,6 +15,12 @@ for(const c of animations){
  const a=mixer.clipAction(c).play()
  assert.ok(c.tracks.some(t=>t.name==='Lengua.morphTargetInfluences'))
  assert.ok(c.tracks.some(t=>t.name==='Bigotes.morphTargetInfluences'))
+ if(c.name==='subir'){
+  const pos=c.tracks.find(t=>t.name==='Amiga.position').values
+  assert.ok(Math.abs(pos.at(-2)-1.04)<.001)
+  assert.ok(Math.abs(pos.at(-1)-1.18)<.001)
+  for(let j=4;j<pos.length;j+=3)assert.ok(pos[j]>=pos[j-3]-.0001&&pos[j]-pos[j-3]<.085)
+ }
  if(c.name==='bajar'){
   const pos=c.tracks.find(t=>t.name==='Amiga.position').values
   for(let j=4;j<pos.length;j+=3)assert.ok(pos[j]<=pos[j-3]+.0001)

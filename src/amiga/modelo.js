@@ -110,14 +110,14 @@ function cara(geo){
  for(let i=0;i<vertices.count;i++){
   const x=vertices.getX(i),y=vertices.getY(i)
   vertices.setZ(i,vertices.getZ(i)+.17*(1-x*x)-.053*Math.exp(-67*x*x))
-  colores.push(...new T.Color(0x67382f).lerp(new T.Color(0xb16960),T.MathUtils.smoothstep(y,-.53,.48)).toArray())
+  colores.push(...new T.Color(0x88443e).lerp(new T.Color(0xd18b82),T.MathUtils.smoothstep(y,-.53,.48)).toArray())
  }
  trufa.computeVertexNormals()
  trufa.setAttribute('color',new T.Float32BufferAttribute(colores,3))
- const nose=detalle(trufa,new T.MeshStandardMaterial({vertexColors:true,roughness:.56}),0,26.14,28.35)
+ const nose=detalle(trufa,new T.MeshStandardMaterial({vertexColors:true,roughness:.56}),0,26.26,28.104)
  for(const s of [-1,1]){
-  const ala=new T.Mesh(new T.SphereGeometry(1,16,10),new T.MeshBasicMaterial({color:0x341f25}))
-  ala.position.set(s*.54,.027,.39);ala.scale.set(.235,.108,.052);ala.rotation.set(0,s*.17,s*.51,'YXZ')
+  const ala=new T.Mesh(new T.SphereGeometry(1,16,10),new T.MeshBasicMaterial({color:0x472227}))
+  ala.position.set(s*.538,.038,.374);ala.scale.set(.217,.103,.045);ala.rotation.set(0,s*.17,s*.51,'YXZ')
   nose.add(ala)
  }
  // Hendidura de los labios. El borde superior se mantiene junto al filtro.
@@ -126,14 +126,14 @@ function cara(geo){
   const x=a.getX(i),y=a.getY(i)
   a.setXYZ(i,x*(.93+.13*y),y+.33*x*x+.19*Math.exp(-17*x*x),a.getZ(i)-.44*x*x)
  }
- const mouth=detalle(cavidad,new T.MeshBasicMaterial({color:0x361923}),0,24.1,27.94)
+ const mouth=detalle(cavidad,new T.MeshBasicMaterial({color:0x361923}),0,24.1,27.70)
  const tongue=detalle(lenguaFlexible(),new T.MeshStandardMaterial({color:0xe57984,roughness:.46,side:T.DoubleSide}),0,24.08,28)
  return {grupo,animar(ojosX,ojosY,cierre,pupila,mandibula,lengua,olfato,curvar=0,labio=0){
   iris.value.set(ojosX,ojosY,cierre,pupila)
-  nose.scale.set(1+olfato*.094,1+olfato*.067,1);nose.position.y=26.14+olfato*.069
+  nose.scale.set(.833+olfato*.061,.823+olfato*.047,.94);nose.position.y=26.26+olfato*.069
   whisk.morphTargetInfluences[0]=Math.min(1,olfato*.72+pupila*.32)
   whisk.morphTargetInfluences[1]=cierre*.79
-  mouth.visible=mandibula>.012;mouth.scale.set(1.16+.15*mandibula,.91*mandibula,.48);mouth.position.y=24.31-.87*mandibula
+  mouth.visible=mandibula>.012;mouth.scale.set(1.043+.15*mandibula,.91*mandibula,.48);mouth.position.y=24.46-.87*mandibula
   tongue.visible=lengua>.014
   tongue.scale.set(.57+.49*lengua,.19+.81*lengua,.08+.92*lengua)
   tongue.position.set(0,24.05-.79*mandibula,28.11)

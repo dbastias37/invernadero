@@ -5,7 +5,7 @@ const sat=x=>max(0,min(1,x))
 const mezcla=(a,b,t)=>a+(b-a)*t
 function r(t,a=0,b=1){const f=sat((t-a)/(b-a));return f*f*(3-2*f)}
 // Interpolación cúbica monótona. Los tramos constantes representan apoyos.
-function muestra(tabla,t){
+export function muestra(tabla,t){
  let i=0
  while(i<tabla.length-2&&tabla[i+1][0]<t)i++
  const a=tabla[i],b=tabla[i+1],dt=b[0]-a[0],u=sat((t-a[0])/dt)

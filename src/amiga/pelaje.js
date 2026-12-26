@@ -10,21 +10,24 @@ export function pelaje(m){
  const azar=()=>((semilla=Math.imul(semilla,1664525)+1013904223>>>0)/4294967296)
  for(let i=0;i<position.count;i++){
   v.fromBufferAttribute(position,i)
-  const {x,y,z}=v,oreja=y>32&&Math.abs(x)>3.1&&z>16,cara=y>22&&z>14
-  if(y<4||z< -20||z>27||!cara&&azar()>.34)continue
+  const {x,y,z}=v,oreja=y>32.1&&Math.abs(x)>3.1&&z>16,cara=y>22&&z>14
+  if(y<4||z< -20||z>27.36||!cara&&azar()>.34)continue
   if(z>23&&Math.hypot(Math.abs(x)-3.16,y-28.72)<2.12)continue
   n.fromBufferAttribute(normal,i)
   const mechon=oreja&&z>19.2&&y<37.76&&n.z>.17
   if(mechon)dir.set(-.46*Math.sign(x),.91,.27)
   else if(oreja)dir.set(.28*Math.sign(x),1,-.42)
-  else if(cara)dir.set(x*.17,(y-28.7)*.35,-.81)
+  else if(cara){
+   const mejilla=y<28.2&&Math.abs(x)>2.64
+   dir.set(x*.17,mejilla?-.27:(y-28.52)*.34,-.81)
+  }
   else dir.set(.1*n.x,-.73,-1)
   dir.addScaledVector(n,-dir.dot(n)).normalize()
   b.crossVectors(n,dir).normalize()
   const veces=mechon?5:cara?3:1
   for(let k=0;k<veces;k++){
    const u=(azar()-.5)*.39,a=azar()*.25,ancho=.011+azar()*.022
-   const largo=(.53+.56*azar())*(mechon?.73:oreja?.26:cara?.39:.55)
+   const largo=(.53+.56*azar())*(mechon?.64:oreja?.224:cara?(z>24.5?.225:y<28.2?.48:.325):.55)
    const levanta=largo*(mechon?.67:.18+.23*azar())
    const brillo=(mechon?1.47:1)*(.66+azar()*.97)
    const sesgo=(azar()-.5)*.34

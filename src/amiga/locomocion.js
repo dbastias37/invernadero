@@ -67,8 +67,8 @@ export function expresion(){
   const [altura,amplitud,punta]=rasgos
   const curl=sat(a.sit+a.lie),saludo=sat(a.saludo+a.pedir+.4*a.caricia)
   const impulso=rampa((sin(.93*t+1.35)-.4)/.6)
-  const baja=ctx.descenso,cola=baja?.cola||0
-  const raiz=inclinacion*(baja?.peso||0)*.97
+  const baja=ctx.descenso,sube=ctx.ascenso,cola=baja?.cola||sube?.cola||0
+  const raiz=inclinacion*(baja?.peso||sube?.peso||0)*.97
   let p=pelvis.clone().add(V(0,2.22*cos(raiz)+5.32*sin(raiz),2.22*sin(raiz)-5.32*cos(raiz)))
   for(let i=0;i<=10;i++){
    const h=i/10,onda=reloj-2.84*h,h2=h*h
@@ -87,10 +87,12 @@ export function expresion(){
    azimut[i]=mix(azimut[i]??az,az,k)
    angulo[i]=mix(angulo[i]??elev,elev,k)
    const yaw=azimut[i]*(1-.81*cola)
-   const contrapeso=.62+.74*(baja?.alza||0)-.59*h+.36*Math.cos(5*h+reloj*.52)
+   // La cola desciende en el despegue, luego remonta el canto con retardo.
+   const contrapeso=sube?-.21-.48*sube.estira+.208*h+.72*rampa((sube.fase-.32-.09*h)/.57)
+    +.147*sin(h*5-4*sube.fase):.62+.74*(baja?.alza||0)-.59*h+.36*Math.cos(5*h+reloj*.52)
    const disponible=(p.z+(ctx.canto??100)-2.3)/((11-i)*3.4+1.1)
    const despeje=disponible<1?Math.acos(sat(disponible)):-1.57*rampa((disponible-1)*3)
-   const pitch=max(despeje,mix(angulo[i],contrapeso,cola),Math.asin(max(-1,min(1,(1.94-.36*h-p.y)/3.4))))
+   const pitch=max(despeje,mix(angulo[i],contrapeso,cola),Math.asin(max(-1,min(1,(1.94-.36*h-p.y+(sube?.piso||0))/3.4))))
    giro(23+i,V(0,22.4,-17-3.4*i),p,pitch,-yaw)
    p=V(sin(yaw)*cos(pitch),sin(pitch),-cos(yaw)*cos(pitch)).multiplyScalar(3.4).add(p)
   }

@@ -122,3 +122,19 @@ test('Si alguien se cruza durante la aproximación, frena arriba y vuelve a busc
  assert.equal(a.apoyo,null)
  assert.ok(a.gato.position.y<.005)
 })
+
+test('Si un visitante entra en el pasillo antes del impulso, Amiga se queda abajo',()=>{
+ const {a,paso,barrio}=salon(.25)
+ assert.ok(a.orden('descansar'))
+ for(let i=0;i<1800&&a.id!=='preparar';i++)paso(1)
+ assert.equal(a.id,'preparar')
+ const {x,z}=a.gato.position
+ const destino=a.mapa.sitios.find(s=>s.derecha&&Math.hypot(s.base.x-x,s.base.z-z)<.025)
+ assert.ok(destino)
+ paso(22)
+ barrio.visitantes.push({x:(x+destino.x)/2,z:(z+destino.z)/2})
+ paso(26)
+ assert.equal(a.id,'escuchar')
+ assert.equal(a.apoyo,null)
+ assert.ok(a.gato.position.y<.005)
+})
