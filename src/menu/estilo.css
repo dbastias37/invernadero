@@ -37,6 +37,11 @@
 #letras .texto{font:normal .62em/1.24 var(--letra);margin:.2em auto .42em;text-wrap:pretty}
 #letras .manuscrita{font:normal .89em/1.13 TintaHoja,cursive;color:var(--oro);margin:.18em 0}
 #letras .fina{font:normal .51em/1.32 Georgia,serif;color:#ffeab6;margin:.32em 0}
+#letras[data-pagina=disco] :is(.fina,.titulo),#letras[data-pagina=audio] .titulo{font-family:var(--letra)}
+#letras #nombreTema{color:var(--oro);font-size:.81em;min-height:2.16em;display:flex;align-items:center;justify-content:center;text-wrap:balance;margin:.12em 0}
+#letras[data-pagina=disco] .acciones{margin:0 auto .22em;font-size:.73em}
+#letras[data-pagina=disco] .corta{width:100%;font-size:.71em}
+#letras[data-pagina=audio] .corta{font-size:.7em}
 #letras .lista{font-size:.85em}
 #letras .corta{font-size:.76em}
 #letras .acciones{display:flex;justify-content:center;gap:1em;margin:.35em auto;font-size:.81em}

@@ -9,6 +9,8 @@ import {fuentes,patronNombre} from '../fachada/index.js'
 import {LICENCIA} from '../campana/index.js'
 import {icono,filo,rama,pesos,html} from './dibujo.js'
 import {enlaces} from './opciones.js'
+import {canciones} from '../audio/canciones.js'
+import {seleccion as bandaElegida} from '../audio/disco.js'
 
 const boton=(id,texto,bloqueado=false)=>`<button data-id="${id}" ${bloqueado?'disabled':''}>${rama}${texto}${rama}</button>`
 const opcion=(id,texto)=>`<button data-id="${id}">${texto}</button>`
@@ -16,7 +18,7 @@ const doble=(a,b)=>`<div class="acciones">${a}${b}</div>`
 const nav=(...lista)=>'<nav>'+lista.join('')+'</nav>'
 const titulo=(t,sub)=>`<p class="titulo">${sub}</p><h2>${t}</h2>${filo}`
 const volver=boton('volver','Volver')
-export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar}){
+export function crearMenu({juego,sonido,musica,opciones,actualizar,verFachada,ir,avisar}){
  const {prefs,tecla}=opciones
  const css=document.createElement('style');css.textContent=estilo+gestos;document.head.append(css)
  const panel=document.createElement('main')
@@ -49,6 +51,16 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
   boton.innerHTML=icono(prefs.silencio?'mudo':'musica')+(prefs.silencio?'Activar música':audio?'Silenciar música':'Escuchar música')
  }
  function activar(){if(!audio){audio=true;actualizarMusica()}}
+ function rotuloDisco(){
+  const banda=bandaElegida(prefs.banda),clasica=banda==='clasica'
+  const i=musica.indice,c=canciones[i]
+  $('nombreTema').textContent=musica.pista
+  $('datosTema').textContent=clasica?'Banda sonora anterior':
+   String(i+1).padStart(2,'0')+' / 10  ·  '+c.estilo+'  ·  '+c.bpm+' bpm'
+  $('modoTema').textContent=prefs.silencio||!prefs.musica?'Música silenciada':
+   clasica?'La música cambia con la escena.':banda==='auto'?'El siguiente tema depende de la escena.':'Se repite este tema.'
+  pendiente=setTimeout(rotuloDisco,1250)
+ }
  let lista=[]
  function tarjeta({n,partida:e,ocupado,temporal}){
   const nombre=e?e.nombre:ocupado?'Partida ilegible':'Nueva campaña'
@@ -79,7 +91,7 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
     boton('tutorial','Tutorial'),boton('ajustes','Configuración'),boton('inicio',juego.ensayo?'Salir de la práctica':actual?'Salir de la campaña':'Menú principal')))
   }else if(p==='creditos'){
    contenido(titulo('Invernadero','Créditos')+`<p class="texto">Una florería de barrio creada por</p><p class="manuscrita">María Paz &amp; Diego</p>
-   <p class="texto">Música original<br>«Lunes, 9:03»<br>«Dos hojas de verdad»</p>
+   <p class="texto">Banda sonora original<br>«Entre dos hojas» · 10 temas</p>
    <p class="fina">Hecho con Three.js<br>y el trabajo previo de Q-Express.</p>${filo}`+volver)
   }else if(p==='tutorial'){
    contenido(titulo('Tutorial','Primeros pasos')+nav(
@@ -115,13 +127,22 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
     doble(opcion(n?'guia'+(n-1):'tutorial','Anterior'),opcion(n===guia.length-1?'tutorial':'guia'+(n+1),n===guia.length-1?'Terminar':'Siguiente')))
   }else if(p==='ajustes'){
    contenido(titulo('Configuración','Preferencias')+nav(boton('audio','Sonido'),boton('imagen','Imagen e interfaz'),boton('controles','Controles'),volver))
+  }else if(p==='disco'){
+   const banda=bandaElegida(prefs.banda)
+   contenido(titulo('Entre dos hojas','Banda sonora')+
+    '<p id="datosTema" class="fina"></p><p id="nombreTema" aria-live="polite"></p>'+
+    doble(opcion('temaPrevio','‹ Anterior'),opcion('temaProximo','Siguiente ›'))+
+    '<p id="modoTema" class="fina"></p><div class="corta">'+
+    nav(boton(banda==='auto'?'temaRepetir':'temaAuto',banda==='auto'?'Repetir tema':'Modo automático'),
+        banda==='clasica'?'':boton('temaClasico','Música anterior'),volver)+'</div>')
+   rotuloDisco()
   }else if(p==='audio'||p==='imagen'){
    const items=p==='audio'?[['musica','Música',0,100],['ambiente','Ambiente',0,100],['efectos','Efectos',0,100]]:
     [['calidad','Resolución',50,100],['hud','Tamaño del HUD',80,140],['sensibilidad','Sensibilidad',30,200],
      ['transparenciaBrazos','Transparencia de brazos',0,100,1]]
    contenido(titulo(p==='audio'?'Sonido':'Imagen e interfaz','Configuración')+
     '<div class="ajustes">'+items.map(([id,label,min,max,paso=5])=>`<label>${label}<span>${prefs[id]} %</span><input type="range" data-clave="${id}" min="${min}" max="${max}" value="${prefs[id]}" step="${paso}"></label>`).join('')+'</div>'+
-    '<div class="corta">'+nav(p==='audio'?boton('silenciar',prefs.silencio?'Activar música':'Silenciar música'):boton('ayudas',prefs.ayudas?'Ocultar ayudas':'Mostrar ayudas')+boton('quieto',prefs.quieto?'Activar movimiento':'Reducir movimiento'),volver)+'</div>')
+    '<div class="corta">'+nav(p==='audio'?boton('disco','Banda sonora')+boton('silenciar',prefs.silencio?'Activar música':'Silenciar música'):boton('ayudas',prefs.ayudas?'Ocultar ayudas':'Mostrar ayudas')+boton('quieto',prefs.quieto?'Activar movimiento':'Reducir movimiento'),volver)+'</div>')
   }else if(p==='controles'){
    contenido(titulo('Controles','Configuración')+`<div class="mandos">${Object.entries(enlaces).map(([k,v])=>opcion('tecla'+k,v+'<kbd>'+tecla(k)+'</kbd>')).join('')}</div>
    <p class="fina">Elige una acción y pulsa otra tecla.<br>Shift corre · T precio · H guía · Esc pausa</p>`+
@@ -170,6 +191,7 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
    verFachada(juego.leer());panel.classList.toggle('pausa',base==='pausa')
    if(!borrador.licencia){mostrar('campanas');return}
   }
+  if(pagina==='disco'){mostrar('audio');return}
   mostrar(['audio','imagen','controles'].includes(pagina)?'ajustes':pagina.startsWith('guia')?'tutorial':base)
  }
  function accion(id){
@@ -183,6 +205,11 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
    if(!prefs.silencio&&!prefs.musica)prefs.musica=55
    actualizar();actualizarMusica()
    if(pagina==='audio')mostrar('audio')
+  }else if(id.startsWith('tema')){
+   const n=canciones.length,i=musica.indice
+   prefs.banda=({temaPrevio:(i+n-1)%n,temaProximo:(i+1)%n,temaRepetir:i,temaAuto:'auto',temaClasico:'clasica'})[id]
+   actualizar();mostrar('disco')
+   zona.querySelector('[data-id="'+id+'"]')?.focus()
   }else if(id.startsWith('espacio')||id==='licencia'){
    const e=juego.leer(),licencia=id==='licencia'
    const elegido=lista.find(x=>'espacio'+x.n===id)
@@ -219,6 +246,11 @@ export function crearMenu({juego,sonido,opciones,actualizar,verFachada,ir,avisar
    e.preventDefault()
    if(opciones.reasignar(captura,e.code)){actualizar();mostrar('controles')}
    else avisar('Elige otra tecla. Esta se usa para el banco, la pausa o el ensayo solar.')
+   return
+  }
+  if(pagina==='disco'&&['ArrowLeft','ArrowRight'].includes(e.code)){
+   e.preventDefault()
+   if(!e.repeat)accion(e.code==='ArrowLeft'?'temaPrevio':'temaProximo')
    return
   }
   if(e.target.id==='nombreLocal'&&e.code==='Enter'){

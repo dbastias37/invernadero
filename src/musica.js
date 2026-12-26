@@ -1,6 +1,9 @@
 import {temas,temaDelMomento,material} from './audio/partituras.js'
 import {trabajar,intervalo} from './audio/taller.js'
 import {pulsos} from './audio/pulsos.js'
+import {canciones} from './audio/canciones.js'
+import {crearBanco} from './audio/instrumentos.js'
+import {prepararTema,seleccion,siguiente,sugerir} from './audio/disco.js'
 // Partitura original para Invernadero. Cada fila es un compás de 4/4.
 // Bajo, cuatro voces de acompañamiento y pares [corchea, nota MIDI].
 // Las frases se tocan en el reloj de audio, independiente de la cámara.
@@ -67,6 +70,8 @@ export function crearMusica(){
  let actividad=0,inicioLabor=0,ultimoGesto=-1,labor='',ultimoPasoCaja=0,brotaron=false,regreso=false
  let cola,brillo,cata,vecino
  const pistas={lunes,hojas}
+ const sonaron=new Set()
+ let banda='auto',propuesta=null,tocar
  // Los Ogg contienen un compás de percusión. El primer compás queda
  // acústico si todavía se decodifica o si el dispositivo solo admite PCM.
  function cargar(k){
@@ -103,9 +108,13 @@ export function crearMusica(){
   vecino??=document.getElementById('vozVecinal')
   const voz=!!((cata&&!cata.hidden)||(vecino&&!vecino.hidden&&!vecino.classList.contains('pensar'))||globalThis.speechSynthesis?.speaking)
   if(voz!==dialogo){dialogo=voz;mezclaLocal()}
+  const correo=mundo?.prologo?.modal==='pc'&&!prologo?.correo
+  if(banda!=='clasica'){
+   propuesta=sugerir(hora,zonaActual,e?.abierta,agua,correo)
+   return
+  }
   regreso=!!e?.mercado?.actual?.recuerdo
   if(!brotaron&&e?.vivero?.plantas)brotaron=Object.values(e.vivero.plantas).some(p=>p.edad>=2)
-  const correo=mundo?.prologo?.modal==='pc'&&!prologo?.correo
   const deseado=temaDelMomento(hora,e,zonaActual,correo)
   if(deseado!==candidato){candidato=deseado;desde=t}
   if(deseado!==tema&&(correo||t-desde>.96)){tema=deseado;comenzar();mezclaLocal()}
@@ -148,6 +157,15 @@ export function crearMusica(){
  }
  function ajustar(opciones={}){
   for(const k in niveles)if(Number.isFinite(opciones[k]))niveles[k]=volumen(opciones[k])
+  if('banda' in opciones&&banda!==seleccion(opciones.banda)){
+   banda=seleccion(opciones.banda)
+   sonaron.clear()
+   if(mezcla){
+    if(pista?.indice!=null&&(banda==='auto'||pista.indice===banda))sonaron.add(pista.indice)
+    else comenzar()
+    mezclaLocal()
+   }
+  }
   if(!mezcla)return
   for(const k in niveles)cambiar(mezcla[k],niveles[k],.055)
  }
@@ -267,12 +285,21 @@ export function crearMusica(){
   }
   return 8*c
  }
- function comenzar(){
+ function comenzar(inicio){
   const ahora=ctx.currentTime
   if(pista){
    const anterior=pista.salida
-   cambiar(anterior,0,1.4)
-   setTimeout(()=>anterior.disconnect(),1600)
+   cambiar(anterior,0,.48)
+   setTimeout(()=>anterior.disconnect(),680)
+  }
+  if(banda!=='clasica'){
+   const indice=banda==='auto'?siguiente(sonaron,pista?.indice??-1,propuesta):banda
+   const salida=canal(bus.musica,0)
+   tocar??=crearBanco(ctx)
+   pista=prepararTema(ctx,indice,inicio??ctx.currentTime+.095,salida,tocar)
+   cambiar(salida,1,inicio==null ? .29 : .15)
+   pista.programar(ctx.currentTime,ctx.currentTime+.68,niveles.musica>0)
+   return
   }
   cargar(tema)
   const salida=canal(bus.musica,0)
@@ -286,10 +313,10 @@ export function crearMusica(){
   modoActual=m
   if(!bus)return
   if(m==='menu'){
-   tema='lunes';dialogo=false;regreso=false;brotaron=false
+   tema='lunes';propuesta=null;dialogo=false;regreso=false;brotaron=false
    candidato='';ultimoPasoCaja=0;puerta=0
   }
-  if(!pista||pista.tema!==tema)comenzar()
+  if(!pista||banda==='clasica'&&pista.tema!==tema)comenzar()
   mezclaLocal()
   zona(zonaActual,true)
  }
@@ -297,8 +324,13 @@ export function crearMusica(){
   if(!ctx||ctx.state!=='running')return
   const ahora=ctx.currentTime
   // Si se durmió el dispositivo, retomar sin disparar los compases omitidos.
-  if(pista.siguiente<ahora-.025)pista.siguiente=ahora+.035
-  if(pista.siguiente<ahora+.8)pista.siguiente+=compas(pista,pista.i++,pista.siguiente)
+  if(pista.programar){
+   if(pista.fin<=ahora+.24)comenzar(Math.max(pista.fin,ahora+.055))
+   else pista.programar(ahora,ahora+.68,niveles.musica>0)
+  }else{
+   if(pista.siguiente<ahora-.025)pista.siguiente=ahora+.035
+   if(pista.siguiente<ahora+.8)pista.siguiente+=compas(pista,pista.i++,pista.siguiente)
+  }
   if(modoActual==='pausa'||!niveles.ambiente)return
   if(modoActual==='juego'&&aguaExterior>.01){
    if(lluvia<ahora+.15){
@@ -475,9 +507,11 @@ export function crearMusica(){
   if(ctx)document.removeEventListener('visibilitychange',visibilidad)
   if(ctx)ctx.close().catch(()=>{})
   capas.clear();labor='';lectura=actividad=lluvia=0
-  ctx=bus=mezcla=aire=pista=null
+  sonaron.clear();propuesta=null
+  ctx=bus=mezcla=aire=pista=tocar=null
   limites.clear()
  }
  efecto.gesto=gesto
- return {iniciar,ajustar,modo,zona,escena,efecto,destruir,get pista(){return temas[tema].nombre}}
+ return {iniciar,ajustar,modo,zona,escena,efecto,destruir,get pista(){return banda==='clasica'?temas[tema].nombre:canciones[pista?.indice??0].nombre},
+  get indice(){return pista?.indice??0}}
 }

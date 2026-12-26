@@ -39,6 +39,7 @@ try{
    return Math.max(...x.map(Math.abs))
   }
   const m=invernadero.crearMusica(),mundo={ctx:{datos:{prologo:{correo:true}}},prologo:{}}
+  m.ajustar({banda:'clasica'})
   m.iniciar()
   await contexto.resume();await espera(320)
   const pico=nivel(),pistas=[m.pista]

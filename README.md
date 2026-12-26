@@ -45,6 +45,14 @@ En **Configuración → Imagen e interfaz → Transparencia de brazos** puedes a
 
 **Mantén H** para leer la guía y ver el plano con tu ubicación. El mesón, el lavadero y las herramientas cambian de posición al moverlos. Las indicaciones de la mira dependen de lo que lleves en la mano y del objeto al que apuntes.
 
+## Banda sonora · Entre dos hojas
+
+En **Configuración → Sonido → Banda sonora** puedes escuchar diez instrumentales de cuatro minutos. La selección automática deja terminar cada canción y elige la siguiente según la hora, la lluvia y la zona de la florería. Las diez suenan antes de volver a empezar.
+
+Usa **Anterior** y **Siguiente** o las flechas izquierda y derecha para elegir un tema y repetirlo. Con **Modo automático** retomas la selección por escena. **Música anterior** recupera los cinco temas anteriores. Puedes cambiar la selección desde la pausa. Se guarda en las preferencias del dispositivo.
+
+El juego interpreta la música sin conexión. Para editarla en un secuenciador, ejecuta `node scripts/midi.js` desde la raíz del repositorio. En `exportar/MIDI/` encontrarás un MIDI tipo 1 con once pistas musicales por tema, partes individuales de tipo 0 y una guía de acordes por canción. Las cuatro partes de percusión usan el canal 10 de General MIDI.
+
 ## Misiones diarias
 
 Sigue la gema dorada bajo el reloj. El rombo del paso actual tiene un doble contorno. Al completarlo se rellena y el texto queda en negrita. Pulsa **Tab** o toca **Ver todas** para consultar la lista completa con el tiempo en pausa. Vuelve al juego con **Tab**, **Esc** o la cruz de la esquina.
