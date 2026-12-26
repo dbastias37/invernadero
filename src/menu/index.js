@@ -56,7 +56,7 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,verFachada,ir
   const i=musica.indice,c=canciones[i]
   $('nombreTema').textContent=musica.pista
   $('datosTema').textContent=clasica?'Banda sonora anterior':
-   String(i+1).padStart(2,'0')+' / 10  ·  '+c.estilo+'  ·  '+c.bpm+' bpm'
+   String(i+1).padStart(2,'0')+' / '+canciones.length+'  ·  '+c.estilo+'  ·  '+c.bpm+' bpm'
   $('modoTema').textContent=prefs.silencio||!prefs.musica?'Música silenciada':
    clasica?'La música cambia con la escena.':banda==='auto'?'El siguiente tema depende de la escena.':'Se repite este tema.'
   pendiente=setTimeout(rotuloDisco,1250)
@@ -91,7 +91,7 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,verFachada,ir
     boton('tutorial','Tutorial'),boton('ajustes','Configuración'),boton('inicio',juego.ensayo?'Salir de la práctica':actual?'Salir de la campaña':'Menú principal')))
   }else if(p==='creditos'){
    contenido(titulo('Invernadero','Créditos')+`<p class="texto">Una florería de barrio creada por</p><p class="manuscrita">María Paz &amp; Diego</p>
-   <p class="texto">Banda sonora original<br>«Entre dos hojas» · 10 temas</p>
+   <p class="texto">Banda sonora original<br>«Entre dos hojas» · ${canciones.length} temas</p>
    <p class="fina">Hecho con Three.js<br>y el trabajo previo de Q-Express.</p>${filo}`+volver)
   }else if(p==='tutorial'){
    contenido(titulo('Tutorial','Primeros pasos')+nav(
@@ -134,7 +134,7 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,verFachada,ir
     doble(opcion('temaPrevio','‹ Anterior'),opcion('temaProximo','Siguiente ›'))+
     '<p id="modoTema" class="fina"></p><div class="corta">'+
     nav(boton(banda==='auto'?'temaRepetir':'temaAuto',banda==='auto'?'Repetir tema':'Modo automático'),
-        banda==='clasica'?'':boton('temaClasico','Música anterior'),volver)+'</div>')
+        boton('temaNuevos','Ir a los estrenos'),banda==='clasica'?'':boton('temaClasico','Música anterior'),volver)+'</div>')
    rotuloDisco()
   }else if(p==='audio'||p==='imagen'){
    const items=p==='audio'?[['musica','Música',0,100],['ambiente','Ambiente',0,100],['efectos','Efectos',0,100]]:
@@ -207,7 +207,7 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,verFachada,ir
    if(pagina==='audio')mostrar('audio')
   }else if(id.startsWith('tema')){
    const n=canciones.length,i=musica.indice
-   prefs.banda=({temaPrevio:(i+n-1)%n,temaProximo:(i+1)%n,temaRepetir:i,temaAuto:'auto',temaClasico:'clasica'})[id]
+   prefs.banda=({temaPrevio:(i+n-1)%n,temaProximo:(i+1)%n,temaNuevos:10,temaRepetir:i,temaAuto:'auto',temaClasico:'clasica'})[id]
    actualizar();mostrar('disco')
    zona.querySelector('[data-id="'+id+'"]')?.focus()
   }else if(id.startsWith('espacio')||id==='licencia'){

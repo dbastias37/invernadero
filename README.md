@@ -47,11 +47,13 @@ En **Configuración → Imagen e interfaz → Transparencia de brazos** puedes a
 
 ## Banda sonora · Entre dos hojas
 
-En **Configuración → Sonido → Banda sonora** puedes escuchar diez instrumentales de cuatro minutos. La selección automática deja terminar cada canción y elige la siguiente según la hora, la lluvia y la zona de la florería. Las diez suenan antes de volver a empezar.
+En **Configuración → Sonido → Banda sonora** puedes escuchar 17 instrumentales de cuatro minutos. **Ir a los estrenos** abre el tema 11, *Cine al natural*. Pulsa **Siguiente** para recorrer los siete estrenos hasta *Desvelo y quietud*. La selección automática deja terminar cada canción y elige la siguiente según la hora, la lluvia y la zona de la florería. Suenan los 17 antes de volver a empezar.
 
 Usa **Anterior** y **Siguiente** o las flechas izquierda y derecha para elegir un tema y repetirlo. Con **Modo automático** retomas la selección por escena. **Música anterior** recupera los cinco temas anteriores. Puedes cambiar la selección desde la pausa. Se guarda en las preferencias del dispositivo.
 
-El juego interpreta la música sin conexión. Para editarla en un secuenciador, ejecuta `node scripts/midi.js` desde la raíz del repositorio. En `exportar/MIDI/` encontrarás un MIDI tipo 1 con once pistas musicales por tema, partes individuales de tipo 0 y una guía de acordes por canción. Las cuatro partes de percusión usan el canal 10 de General MIDI.
+El juego interpreta la música sin conexión con [grabaciones de instrumentos](CREDITOS_AUDIO.md). Carga las familias necesarias para la canción actual y conserva los instrumentos comunes al cambiar de tema. Si el navegador no admite Ogg Opus, usa síntesis de respaldo. Los archivos MIDI guardan la interpretación y el timbre depende del instrumento que elijas en el secuenciador.
+
+Para editarla en un secuenciador, ejecuta `node scripts/midi.js` desde la raíz del repositorio. En `exportar/MIDI/` encontrarás un MIDI tipo 1 con once pistas musicales por tema, partes individuales de tipo 0 y una guía de acordes por canción. Las cuatro partes de percusión usan el canal 10 de General MIDI.
 
 ## Misiones diarias
 

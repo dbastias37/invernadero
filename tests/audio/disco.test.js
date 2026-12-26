@@ -5,8 +5,8 @@ import {interpretar,ppq} from '../../src/audio/arreglos.js'
 import {seleccion,siguiente,sugerir} from '../../src/audio/disco.js'
 import {midi} from '../../scripts/midi.js'
 
-test('Entre dos hojas · diez interpretaciones de cuatro minutos y once partes editables',()=>{
- assert.equal(new Set(canciones.map(c=>c.nombre)).size,10)
+test('Entre dos hojas · diecisiete interpretaciones de cuatro minutos y once partes editables',()=>{
+ assert.equal(new Set(canciones.map(c=>c.nombre)).size,17)
  for(const [i,c] of canciones.entries()){
   const obra=interpretar(i)
   assert.equal(obra.segundos,240)
@@ -41,16 +41,20 @@ test('Entre dos hojas · diez interpretaciones de cuatro minutos y once partes e
 test('La escena sugiere sin repetir ninguna canción antes de terminar el ciclo',()=>{
  assert.equal(seleccion(0),0)
  assert.equal(seleccion('clasica'),'clasica')
- for(const v of [null,{},-1,10,2.3,'3',undefined])assert.equal(seleccion(v),'auto')
+ for(const v of [null,{},-1,canciones.length,2.3,'3',undefined])assert.equal(seleccion(v),'auto')
  assert.equal(sugerir(15,'invernadero',false,1,false),1)
  assert.equal(sugerir(23,'salon',true,0,false),8)
+ assert.equal(seleccion(16),16)
+ assert.equal(sugerir(23,'salon',false,1,false),16)
+ assert.equal(sugerir(11.25,'salon',true,0,false),14)
+ assert.equal(sugerir(14.5,'invernadero',true,0,false),11)
  const sonaron=new Set()
  let actual=-1
- for(let j=0;j<30;j++){
-  const indice=siguiente(sonaron,actual,j<10?0:j<20?6:null)
+ for(let j=0;j<3*canciones.length;j++){
+  const indice=siguiente(sonaron,actual,j<canciones.length?0:j<2*canciones.length?6:null)
   assert.notEqual(indice,actual)
-  assert.equal(sonaron.size,j%10+1)
-  assert.ok(indice>=0&&indice<10)
+  assert.equal(sonaron.size,j%canciones.length+1)
+  assert.ok(indice>=0&&indice<canciones.length)
   actual=indice
  }
 })

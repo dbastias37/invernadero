@@ -296,7 +296,7 @@ export function crearMusica(){
    const indice=banda==='auto'?siguiente(sonaron,pista?.indice??-1,propuesta):banda
    const salida=canal(bus.musica,0)
    tocar??=crearBanco(ctx)
-   pista=prepararTema(ctx,indice,inicio??ctx.currentTime+.095,salida,tocar)
+   pista=prepararTema(ctx,indice,inicio??ctx.currentTime+.24,salida,tocar)
    cambiar(salida,1,inicio==null ? .29 : .15)
    pista.programar(ctx.currentTime,ctx.currentTime+.68,niveles.musica>0)
    return

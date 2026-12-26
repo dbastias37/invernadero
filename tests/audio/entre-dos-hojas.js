@@ -15,14 +15,30 @@ try{
  await p.addScriptTag({content:outputFiles[0].text})
  const datos=await p.evaluate(async()=>{
   const espera=ms=>new Promise(r=>setTimeout(r,ms))
-  let ctx,monitor,muestras=0
+  let ctx,monitor,muestras=0,fallos=0,fuentes=0
+  window.OfflineAudioContext=class extends OfflineAudioContext{
+   decodeAudioData(datos,ok,fallo){
+    return super.decodeAudioData(datos,b=>{
+     if(b.sampleRate===24000&&b.duration>0)muestras++
+     ok(b)
+    },e=>{fallos++;fallo(e)})
+   }
+  }
   window.AudioContext=class extends AudioContext{
    constructor(){super();ctx=this}
    createDynamicsCompressor(){
     const comp=super.createDynamicsCompressor()
     monitor=this.createAnalyser();comp.connect(monitor);return comp
    }
-   createBuffer(n,l,fs){if(fs===24000)muestras++;return super.createBuffer(n,l,fs)}
+   createBufferSource(){
+    const fuente=super.createBufferSource()
+    const iniciar=fuente.start.bind(fuente)
+    fuente.start=(...a)=>{
+     if(fuente.buffer?.sampleRate===24000&&fuente.buffer.duration>5)fuentes++
+     return iniciar(...a)
+    }
+    return fuente
+   }
   }
   const nivel=()=>{
    const datos=new Float32Array(monitor.fftSize)
@@ -32,21 +48,21 @@ try{
   const m=disco.crearMusica()
   m.ajustar({musica:.65,ambiente:0,efectos:0})
   m.iniciar()
-  await ctx.resume();await espera(425)
+  await ctx.resume();await espera(1250)
   const inicio=m.pista,volumen=nivel()
   m.modo('juego');m.escena(12,{abierta:true},null,0,.9)
   m.zona('invernadero')
   await espera(1100);m.escena(16,{},null,0,.9)
   const continuo=m.pista===inicio
   const titulos=[]
-  for(let i=0;i<10;i++){
+  for(let i=0;i<disco.canciones.length;i++){
    m.ajustar({banda:i})
-   await espera(95)
+   await espera(390)
    titulos.push(m.pista)
   }
   m.modo('pausa');m.modo('juego')
   m.ajustar({banda:'auto'})
-  const respeta=m.indice===9
+  const respeta=m.indice===disco.canciones.length-1
   m.ajustar({banda:'clasica'})
   const clasica=m.pista
   m.ajustar({banda:0})
@@ -56,7 +72,7 @@ try{
   await espera(320)
   const silencio=nivel()
   m.destruir()
-  return {continuo,volumen,vuelta,titulos,esperados:disco.canciones.map(c=>c.nombre),silencio,muestras,respeta,clasica}
+  return {continuo,volumen,vuelta,titulos,esperados:disco.canciones.map(c=>c.nombre),silencio,muestras,fallos,fuentes,respeta,clasica}
  })
  assert.deepEqual(errores,[])
  assert.deepEqual(datos.titulos,datos.esperados)
@@ -64,6 +80,7 @@ try{
  assert.ok(datos.continuo&&datos.respeta)
  assert.ok(datos.volumen>0&&datos.volumen<1&&datos.vuelta>0&&datos.vuelta<1)
  assert.ok(datos.silencio<.0001)
- assert.ok(datos.muestras>0&&datos.muestras<120)
- console.log('10 temas, mezcla, selección y pausa sin red',datos)
+ assert.equal(datos.fallos,0)
+ assert.ok(datos.fuentes>0&&datos.muestras>=13&&datos.muestras<100)
+ console.log('17 temas, mezcla, selección y pausa sin red',datos)
 }finally{await b.close()}

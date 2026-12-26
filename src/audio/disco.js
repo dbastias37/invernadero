@@ -4,11 +4,15 @@ import {interpretar,ppq} from './arreglos.js'
 // La escena propone la siguiente canción sin cortar la frase en cada puerta.
 export function sugerir(hora,zona,abierta,agua,correo){
  if(correo)return 0
- if(agua>.06)return 1
- if(hora>=21||hora<7)return 8
- if(hora>=19)return abierta?7:9
- if(zona==='calle')return abierta?5:3
- if(zona==='invernadero')return hora<14?4:6
+ const noche=hora>=21||hora<7
+ if(agua>.06)return noche?16:1
+ if(noche)return 8
+ if(hora>=19)return abierta?7:hora<20?13:9
+ if(hora<9&&zona!=='calle')return 10
+ if(hora>=11&&hora<12&&abierta)return 14
+ if(zona==='calle')return abierta?hora<14?12:5:3
+ if(zona==='invernadero')return hora<14?4:hora<17?11:6
+ if(abierta&&hora>=16)return 15
  return abierta?2:0
 }
 export function siguiente(sonaron,actual,sugerida){
@@ -30,6 +34,7 @@ export function seleccion(id){
 // las notas perdidas, por ejemplo al despertar una pestaña en el celular.
 export function prepararTema(ctx,indice,inicio,salida,tocar){
  const {c,pistas,segundos}=interpretar(indice),paso=60/(ppq*c.bpm)
+ const listo=tocar.preparar?.(pistas)
  const canales=pistas.map(({pan})=>{
   const canal=ctx.createStereoPanner()
   canal.pan.value=pan
@@ -54,14 +59,14 @@ export function prepararTema(ctx,indice,inicio,salida,tocar){
   for(let i=0;i<curva.length;i++)curva[i]=.021+.005*lado+.0024*Math.sin(i*(.19+.036*lado))
   delay.delayTime.setValueCurveAtTime(curva,Math.max(0,inicio),segundos)
   filtro.connect(delay)
-  abrir(delay,lado,.155)
+  abrir(delay,lado,.071)
  }
  const eco=ctx.createDelay(1),otra=ctx.createDelay(1)
  eco.delayTime.value=45/c.bpm
  otra.delayTime.value=30/c.bpm
  filtro.connect(eco).connect(otra)
- abrir(eco,-.58,.105)
- abrir(otra,.58,.066)
+ abrir(eco,-.58,.048)
+ abrir(otra,.58,.027)
  const cursores=pistas.map(()=>0)
  function programar(ahora,hasta,audible=true){
   for(const [j,p] of pistas.entries()){
@@ -75,5 +80,5 @@ export function prepararTema(ctx,indice,inicio,salida,tocar){
    cursores[j]=pos
   }
  }
- return {indice,salida,inicio,fin:inicio+segundos,programar}
+ return {indice,listo,salida,inicio,fin:inicio+segundos,programar}
 }

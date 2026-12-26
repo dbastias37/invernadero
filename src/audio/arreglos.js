@@ -6,7 +6,7 @@ const alturas={C:0,D:2,E:4,F:5,G:7,A:9,B:11}
 const clase=s=>alturas[s[0].toUpperCase()]+(s[1]==='#'?1:s[1]==='b'?-1:0)
 const cerca=(n,centro)=>n+12*Math.round((centro-n)/12)
 const intervalos={
-  '':[0,4,7,14], M9:[4,7,11,14], '69':[4,7,9,14], 6:[0,4,7,9],
+  '':[0,4,7,14], M9:[4,7,11,14], M96:[4,9,11,14], M7:[0,4,7,11],sus9:[5,7,10,14], '69':[4,7,9,14], 6:[0,4,7,9],
   m7:[0,3,7,10], m9:[3,7,10,14], m11:[3,10,14,17], m6:[0,3,7,9],
   m69:[3,7,9,14], m7b5:[0,3,6,10], dim7:[0,3,6,9],
   7:[0,4,7,10], 9:[4,7,10,14], 13:[4,10,14,21], '7b9':[4,7,10,13]
@@ -48,6 +48,13 @@ const ritmos={
  domingo: [[0,3,6],[2,5],[0,3,5],[1,4,7]],
  guia:    [[0,2,3,5,6],[1,2,4,5,7],[0,2,4,5,7],[0,1,3,4,6]],
  boleta:  [[1.5,3,6,7.5],[1.5,2,4.5,6],[0,2,3.5,6.5],[1,3,5.5,7]],
+ cine:    [[0,3,5],[2,6],[1,4,6.5],[2,4]],
+ damasco: [[0,1,3,5,7],[0,2,3,5,6],[0,1,3,4,6],[1,2,4,6,7]],
+ flor:    [[0,3,5.5],[1,4,6],[0,2.5,5,7],[1.5,3,6]],
+ otono:   [[0,1,2,3,5],[0,2,3,4],[0,2,4,5],[0,1,3,5]],
+ once:    [[0,2,3.5,5.5],[1,2.5,4,6.5],[1.5,3.5,6],[0,3,5,7.5]],
+ fugaces: [[0,1.5,3,5.5,6.5],[1.5,3,6],[1,3.5,4,6],[0,2.5,5,7]],
+ desvelo: [[1,4],[1,3,6],[0,3,6],[1,4.5]],
  cierre:  [[1,5],[0,3],[2,5],[1,6]],
  hoja:    [[0,3,5],[1,4,6],[0,2,5,7],[1,4]]
 }
@@ -55,7 +62,7 @@ const gamas={
  tine:[4,'Piano eléctrico'],piano:[0,'Piano de fieltro'],vibra:[11,'Vibráfono'],
  flauta:[73,'Flauta'],limpia:[27,'Guitarra eléctrica'],nylon:[24,'Guitarra de nylon'],
  mute:[28,'Guitarra apagada'],madera:[32,'Contrabajo'],redondo:[33,'Bajo eléctrico'],
- seda:[85,'Solista de seda'],cuerdas:[49,'Cuerdas suaves'],kit:[0,'Percusión']
+ seda:[66,'Saxo tenor'],clarinete:[71,'Clarinete'],acero:[25,'Guitarra acústica'],cuerdas:[49,'Cuerdas suaves'],kit:[0,'Percusión']
 }
 function canales(c){
  const [solista,segunda,piano,guitarra,bajo]=c.voces
@@ -74,8 +81,10 @@ export function interpretar(indice){
  const c=canciones[indice],pistas=canales(c),compases=[]
  let semilla=104729*(indice+1),tick=0,anterior=[50,55,58,62]
  const variar=()=>((semilla=Math.imul(1664525,semilla)+1013904223>>>0)/4294967296-.5)
- const cruce=c.aire==='guia',vals=c.aire==='riego',pop=['boleta','pasaje'].includes(c.aire)
- const jazz=['cierre','amiga'].includes(c.aire),lento=['bruma','hoja','cierre'].includes(c.aire)
+ const cruce=['guia','damasco'].includes(c.aire),vals=c.metro===6
+ const pop=['boleta','pasaje','once','fugaces'].includes(c.aire)
+ const camara=['cine','otono','desvelo'].includes(c.aire)
+ const jazz=['cierre','amiga'].includes(c.aire),lento=camara||['bruma','hoja','cierre'].includes(c.aire)
  const veces={}
  for(const [parte,letra] of [...c.forma].entries()){
   const k=letra.toUpperCase(),[cifras,frases]=c[k],frasesBarra=(letra==='c'?c.solo:frases).split('|')
@@ -96,12 +105,17 @@ export function interpretar(indice){
   const aire=intro?.72:fin?1-.093*i:enlace?.73:estribillo?1.045:puente?.95:eco?.88:.97
   const hueco=ultimo||fin&&i>=2||enlace&&i===3
   const respiro=(eco&&i<2&&!puente&&vuelta===1)||(puente&&i<2&&!eco&&!pop)
+  // Fraseo común de la banda. Los desplazamientos no se acumulan entre compases.
+  const pulso=Math.sin(id*.81+indice)*5+Math.cos(i*1.6)*3
   const entrada=(j)=>b.tick+Math.round((j+(j%2===1?c.swing:0))*ppq/2)
   function nota(p,j,tono,l,v,desfase=0){
    if(j>=metro||j<0||l<=0)return
-   const inicio=Math.max(0,entrada(j)+Math.round(desfase+variar()*13))
-   const dur=Math.max(22,Math.round((entrada(j+l)-entrada(j))*(.988+variar()*.025)))
-   const fuerza=Math.max(12,Math.min(109,Math.round(v*aire+variar()*6)))
+   const humano=p<=1?9*Math.sin(id*.73+j*.86):p===3?4:p===4?-4:p===8?7:0
+   const inicio=Math.max(0,entrada(j)+Math.round(pulso+humano+desfase+variar()*(p>=7?11:17)))
+   const ligado=p<=1?1.047:p===4?1.024:.99
+   const dur=Math.max(22,Math.round((entrada(j+l)-entrada(j))*(ligado+variar()*.045)))
+   const acento=1+.049*Math.sin(j*.86+id*.49+p*.26)
+   const fuerza=Math.max(12,Math.min(109,Math.round(v*aire*acento+variar()*7)))
    pistas[p].notas.push([inicio,tono,Math.min(dur,tick-inicio-24),fuerza])
   }
   const solista=eco?1:0,otra=1-solista
@@ -143,7 +157,7 @@ export function interpretar(indice){
     jazz&&!intro&&!fin?[[0,2.6],[3,2.2],[6,1.64]]:
     pop&&!intro&&!fin?[[base,2.5],[3,1.65],[5.5,2]]:
     !intro&&!fin&&!respiro&&estribillo?[[0,3.1],[4.7,2.88]]:[[0,n-.26]]
-   if((!respiro||i===1||lento)&&!(intro&&i===1&&c.aire==='domingo')){
+   if(!(c.aire==='damasco'&&k==='A'&&!vuelta)&&(!respiro||i===1||lento)&&!(intro&&i===1&&c.aire==='domingo')){
     for(const [z,[j,d]] of cortes.entries()){
      if(j>=n-.2||z&&n<metro||hueco&&z)continue
      for(let r=z?1:0;r<4;r++){
@@ -151,8 +165,8 @@ export function interpretar(indice){
      }
     }
    }
-   if(!ultimo&&(!intro||!lento||i>=2)&&!(fin&&i===2)&&(!jazz||i%2===1||eco)){
-    const arpegio=cruce||vals||respiro||enlace||c.aire==='hoja'||c.aire==='bruma'&&eco
+   if(!(camara&&(intro||k==='A'&&!vuelta&&!i))&&!ultimo&&(!intro||!lento||i>=2)&&!(fin&&i===2)&&(!jazz||i%2===1||eco)){
+    const arpegio=camara||cruce||vals||respiro||enlace||c.aire==='hoja'||c.aire==='bruma'&&eco
     const pulsos=arpegio&&respiro&&!cruce?[0,1,2,3,4,5,6,7]:patron
     for(const [j,x] of pulsos.entries()){
      if(x<ini||x>=ini+n||x>=metro||hueco&&x>2)continue
@@ -161,7 +175,10 @@ export function interpretar(indice){
       nota(3,x,v[r]+(cruce&&r===0?12:0),Math.min(ini+n-x-.06,cruce?1.45:2.4),63+(j%3===0?4:0),-4)
      }else{
       const corte=pop?.57:jazz?.78:x%2?1.28:1.04
-      for(let r=1;r<4;r++)nota(3,x,v[r],Math.min(ini+n-x-.05,corte),pop?62:56,r*6)
+      for(let r=1;r<4;r++){
+       const posicion=(j+i)%2?r-1:3-r
+       nota(3,x,v[r],Math.min(ini+n-x-.05,corte),pop?59:52,posicion*(pop?8:11)-5)
+      }
      }
     }
    }
@@ -170,7 +187,10 @@ export function interpretar(indice){
     const bajo=(j,t,l,v=72)=>nota(4,ini+j,t,Math.min(l,n-j-.03),v,1)
     const anticipo=destino?destino.grave+(destino.grave<=a.grave?1:-1):a.grave
     if(hueco||intro&&i<2||respiro||n<metro)bajo(0,a.grave,n-.25)
-    else if(vals){
+    else if(c.aire==='otono'){
+     bajo(0,a.grave,2.84,69)
+     if(!eco||i%2)bajo(3,i%4===3?anticipo:a.quinta,2.41,54)
+    }else if(vals){
      bajo(0,a.grave,3.51)
      if(i%2||estribillo)bajo(4,i%4===3?anticipo:a.quinta,1.64,56)
     }else if(pop||cruce){
@@ -202,7 +222,7 @@ export function interpretar(indice){
     if(!jazz)nota(6,metro-1.5,v[1]+12,1.17,40)
    }
   }
-  if(hueco||intro&&i<2||respiro&&!cruce)continue
+  if(hueco||intro&&i<2||respiro&&!cruce||camara&&(intro||fin||enlace||k==='A'&&!vuelta))continue
   const hit=(j,t,v)=>nota(t===36?7:[37,38,40].includes(t)?8:[42,46,51].includes(t)?9:10,j,t,.32,v)
   const escaso=intro||fin||enlace||lento&&!estribillo
   if(!intro){
@@ -213,7 +233,10 @@ export function interpretar(indice){
     if(!pop&&!jazz&&!cruce)hit(3,36,38)
    }
   }
-  if(!escaso&&(pop||cruce)){
+  if(c.aire==='otono'){
+   hit(3,40,41)
+   if(i%2)hit(5,37,30)
+  }else if(!escaso&&(pop||cruce)){
    hit(2,38,68);hit(metro-2,38,64)
    if(i%2===1)hit(4.5,37,34)
   }else if(jazz||vals){
@@ -231,7 +254,7 @@ export function interpretar(indice){
   }
   if(!jazz&&!escaso&&(!pop||estribillo)){
    for(let j=.5;j<metro;j+=pop?1:2)hit(j,70,j%2===.5?36:26)
-   if(i%2===1&&c.aire==='domingo'){hit(3.5,64,46);hit(6,63,36)}
+   if(i%2===1&&['domingo','flor'].includes(c.aire)){hit(3.5,64,46);hit(6,63,36)}
   }else if(i%2===0||intro||fin){
    for(let j=1;j<metro;j+=2)hit(j,70,j===1?40:32)
   }
