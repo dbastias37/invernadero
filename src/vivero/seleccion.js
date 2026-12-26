@@ -3,20 +3,21 @@ import {Box3,Matrix4,Mesh,Ray,Vector3} from 'three'
 // Las bandas botánicas ya están ordenadas por órgano. Descartar bloques
 // contiguos conserva tanto los índices de cosecha como el orden de los impactos.
 const bloque=48*3
-export function acelerarSeleccion(raiz){
+export function acelerarSeleccion(raiz,{sinIndice=false}={}){
  raiz.traverse(m=>{
   if(!m.isMesh||m.raycast!==Mesh.prototype.raycast||m.isInstancedMesh)return
   const geo=m.geometry,ix=geo.index
-  if(!ix||ix.count<12*bloque||geo.morphTargetsRelative)return
+  const cantidad=ix?.count??(sinIndice?geo.attributes.position.count:0)
+  if(cantidad<12*bloque||geo.morphTargetsRelative)return
   const posiciones=[geo.attributes.position,...(geo.morphAttributes.position||[])]
   // El crecimiento interpola entre dos posiciones absolutas. La envolvente
   // de ambos extremos cubre también las poses intermedias.
   if(posiciones.length>2)return
-  const punto=new Vector3(),cajas=[],limite=geo.userData.indicesCerca??ix.count
+  const punto=new Vector3(),cajas=[],limite=geo.userData.indicesCerca??cantidad
   for(let i=0;i<limite;i+=bloque){
    const caja=new Box3(),fin=Math.min(i+bloque,limite)
    for(const a of posiciones)for(let j=i;j<fin;j++)
-    caja.expandByPoint(punto.fromBufferAttribute(a,ix.getX(j)))
+    caja.expandByPoint(punto.fromBufferAttribute(a,ix?ix.getX(j):j))
    cajas.push(caja)
   }
   // Las guías colgantes actualizan solo algunos tramos de la misma malla.

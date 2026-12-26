@@ -1,3 +1,4 @@
+import {salida,apoyo as fondoPileta} from './pileta.js'
 import * as T from 'three'
 import {depositos} from '../huerto/medio.js'
 import {liquido} from './volumen.js'
@@ -20,6 +21,7 @@ export function crearAgua({scene,camera,ctrl,objects}){
   aguas[id]=liquido(o.node,id,id==='spray'?1:0)
  }
  const flujo=chorro(scene),apoyo=new T.Group()
+ const lavadero=objects.get('agua'),llave=lavadero.llave
  apoyo.name='Apoyo de recarga';scene.add(apoyo)
  let carga=null,animacion=null,inclinacion=0,ultima=null
  const avance=v(),camino=v(),previa=v(),giro=new T.Quaternion(),identidad=new T.Quaternion()
@@ -44,13 +46,17 @@ export function crearAgua({scene,camera,ctrl,objects}){
    ctrl.arms.scene.visible=false
   }
   const u=suave(t,0,.19)
-  const angulo=objects.get('agua').node.getWorldQuaternion(giro)
-  const lado=o.id==='spray'?0:o.id==='regadera'?-.048:-.08
-  destino.set(0,.706+o.h*.5-1.1565,lado).applyQuaternion(angulo).add(boca)
+  if(llave)llave.rotation.y=Math.min(llave.rotation.y,-.97*suave(t,.085,.20))
+  const angulo=lavadero.node.getWorldQuaternion(giro)
+  const balde=o.id==='balde'
+  // Desplazar el balde perpendicularmente al asa, lejos de la pared de loza.
+  const lado=o.id==='spray'?0:balde?-.055:-.048
+  const giroAsa=balde?.84:.46
+  destino.set(balde?lado*Math.sin(giroAsa):0,fondoPileta+o.h*.5-salida[1],
+   balde?lado*Math.cos(giroAsa):lado).applyQuaternion(angulo).add(boca)
   apoyo.position.lerpVectors(carga.pos,destino,u)
   apoyo.position.y+=.068*Math.sin(Math.PI*u)
   if(o.id!=='spray'){
-   const giroAsa=o.id==='balde'?.84:.46
    angulo.multiply(asa.setFromAxisAngle(eje.set(0,1,0),giroAsa))
   }
   apoyo.quaternion.slerpQuaternions(carga.q,angulo,u)
@@ -63,6 +69,7 @@ export function crearAgua({scene,camera,ctrl,objects}){
  }
  function parar(){
   devolver();flujo.parar();animacion=null;inclinacion=0;ultima=null
+  if(llave)llave.rotation.y=0
   grip.quaternion.identity()
  }
  function emitir(accion,t,fin,presion,ancho){
@@ -78,7 +85,7 @@ export function crearAgua({scene,camera,ctrl,objects}){
   a.t=tiempo
   if(llena){
    inicio.copy(fin)
-   final.copy(inicio);final.y=inicio.y-1.1565+.706+aguas[o.id].plano.w
+   final.copy(inicio);final.y=inicio.y-salida[1]+fondoPileta+aguas[o.id].plano.w
    a.config={ancho:o.id==='spray'?.009:.035,radio:o.id==='spray'?.0075:.013}
   }else{
    eye.updateMatrixWorld()
@@ -99,6 +106,7 @@ export function crearAgua({scene,camera,ctrl,objects}){
   flujo.mostrar(a.tipo,inicio,final,tiempo,a.config)
  }
  function paso(m,dt){
+  if(!carga&&llave?.rotation.y<0)llave.rotation.y=Math.min(0,llave.rotation.y+dt*7)
   const o=ctrl.moving
   if(animacion&&(o!==animacion.objeto||ctrl.turning||!ctrl.inHand))parar()
   const a=animacion

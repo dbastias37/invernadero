@@ -6,15 +6,17 @@ import {regadera,trasplantador,empunadura} from './utensilios.js'
 import {prepararMostrador} from './barrios/arquitectura.js'
 import {macetas,maxBancales} from './bancales/catalogo.js'
 import {sacoFlexible} from './sacos.js'
-import {T,geom,group,batch,pi,rand,cyl,box,ring,tube,ball,beam,contact,standard,wood,metal,esmaltado,lacado,loza,green,pine,clay,ivory,sign,writing} from './art.js'
+import {T,geom,group,batch,pi,rand,cyl,box,ring,tube,ball,beam,contact,standard,wood,metal,esmaltado,lacado,green,pine,ivory,sign,writing} from './art.js'
 import {testFurniture} from './level.js'
+import {lavadero} from './agua/lavadero.js'
+import {acelerarSeleccion} from './vivero/seleccion.js'
 import {martillo} from './martillo.js'
 import {terminarPieza} from './ceramica.js'
 import {fondoCerrado} from './fondos.js'
 const honey=wood(0xcd9564), oak=wood(0xaa774d), black=0x303634
 const hierro=metal(0x435050),cobre=metal(0xd99554),laton=metal(0xedbb70)
 const perno=esmaltado(0xe3ac64)
-const acero=metal(0x364948,.28,.48),estructura=esmaltado(0x286251),porcelana=loza(0xf6e9d7)
+const acero=metal(0x364948,.28,.48),estructura=esmaltado(0x286251)
 const verde=lacado(green),salvia=lacado(pine),terracota=lacado(0x99553e),teja=lacado(0xb86e51)
 const tableros=[honey,wood(0xd7a375),wood(0xd49a67),wood(0xc99161),wood(0xdca777)]
 const nogal=wood(0x7c4930)
@@ -35,30 +37,6 @@ function cubierta(g,w,d,y,t){
   box(g,honey,0,y-t+.019,0,w,.005,d,.002)
  }
 }
-function faucet(g){
- for(let s of [-1,1])for(let t of [-1,1])box(g,estructura,s*.4,.34,t*.25,.06,.68,.06)
- box(g,porcelana,0,.63,0,.96,.13,.66,.04)
- for(let s of [-1,1]){
-  box(g,porcelana,s*.457,.755,0,.086,.237,.699,.022)
-  box(g,porcelana,0,.755,.31*s,.856,.237,.08,.022)
- }
- cyl(g,hierro,0,.697,0,.061,.012);ring(g,cobre,0,.7,0,.064,.008)
- tube(g,cobre,[[0,.676,-.317],[0,1.23,-.317],[0,1.3,-.19],[0,1.23,-.035],[0,1.184,-.035]],.024)
- cyl(g,laton,0,.886,-.317,.052,.032,.055,32)
- ring(g,laton,0,1.217,-.035,.033,.003)
- cyl(g,cobre,0,1.207,-.035,.033,.024)
- cyl(g,hierro,0,1.18,-.035,.031,.047)
- for(let s of [-1,1]){
-  cyl(g,laton,s*.204,.88,-.311,.05,.019,.054,32)
-  cyl(g,cobre,s*.204,.934,-.311,.031,.14)
-  box(g,s<0?0x558b94:clay,s*.204,1.01,-.31,.139,.041,.065,.016)
- }
- for(let i=0;i<6;i++){
-  const t=i*pi/3
-  cyl(g,0x182523,.032*Math.cos(t),.704,.032*Math.sin(t),.008,.002,.008,10)
- }
- tube(g,hierro,[[0,.62,0],[0,.24,0],[0,.13,.12],[0,.22,.23],[0,0,.29]],.05)
-}
 function fixture(o,type){
  const {node:g,w,d,id}=o,W=w/2,D=d/2
  const top=(height,mat,t=.047)=>{
@@ -66,7 +44,7 @@ function fixture(o,type){
   else box(g,mat,0,height-t/2,0,w,t,d,.008)
   o.h=height;o.shelves.push({y:height,clear:1.45,w:w-.02,d:d-.02})
  }
- if(type==='pileta'){o.once=true;o.fixed=false;o.h=1.35;faucet(g);g.rotation.y=pi;return}
+ if(type==='pileta'){o.once=true;o.fixed=false;o.h=1.35;o.llave=lavadero(g);g.rotation.y=pi;return}
  if(type==='cultivo'){
   box(g,0x593728,0,.024,0,w-.048,.042,d-.05)
   for(let j=0;j<7;j++)box(g,oak,0,.052,(j-3)*.102,w-.063,.021,.098)
@@ -249,6 +227,11 @@ export function objects(scene){
   // Los modelos del estudio ya se agrupan por pieza móvil.
   if(!o.registro&&!o.trigger)batch(node)
   if(o.trigger)node.add(o.trigger)
+  if(o.llave){
+   node.add(o.llave)
+   // El lote de herrajes no tiene índice. Descartar por zonas antes de probar los triángulos.
+   acelerarSeleccion(node,{sinIndice:true})
+  }
   o.shade=contact(node,0,0,0,w*1.72,d*1.72,kind==='large'?.5:.7)
   return o
  }

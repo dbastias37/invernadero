@@ -1,3 +1,4 @@
+import {borde} from './agua/pileta.js'
 import {rodear,envolver} from './agarres.js'
 import * as T from 'three'
 import {mano20} from './qx/manos.js'
@@ -121,7 +122,7 @@ export function furnitureHands(world){
   const across=dx>dz
   const face=across?Math.sign(pos.x)*pi/2:pos.z<0?pi:0
   const depth=(across?o.w:o.d)/2,half=(across?o.d:o.w)/2
-  const height=o.type==='pileta'?.8735:o.h
+  const height=o.type==='pileta'?borde:o.h
   if(Math.max(dx,dz)<.225||Math.hypot(Math.max(0,dx,dz),Math.max(0,1.37-height))>.699){hide();return}
   if(!hands.length)for(let mirror of [true,false]){
    const h=mano20({mirror,detalle:2});mount.add(h.root);hands.push(h)

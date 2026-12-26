@@ -59,8 +59,9 @@ try{
     verificar(f?.id?.startsWith(accion),id+' · '+f?.texto)
     f.gesto({inicio:!i,dt:.05,dx:0,dy:0})
    }
-   const spray=objects.get('spray')
+   const spray=objects.get('spray'),lavadero=objects.get('agua')
    if(id==='agua'){
+    verificar(lavadero.llave.rotation.y<-.9,'La manilla no giró')
     verificar(ctrl.moving.node.parent.name==='Apoyo de recarga','Falta apoyo')
     if(herramienta==='spray')verificar(!spray.trigger.visible&&!spray.cabeza.visible,'Cabezal sin retirar')
    }
@@ -68,7 +69,16 @@ try{
    const puntos=scene.children.find(o=>o.name==='Agua · microgotas')
    const hilos=scene.children.find(o=>o.name==='Agua · filamentos')
    verificar(puntos?.visible&&hilos?.visible===(herramienta!=='spray'||id==='agua'),'Salida incorrecta')
+   if(id==='agua'){
+    const boca=lavadero.node.localToWorld(new T.Vector3(0,1.1565,-.035))
+    verificar(hilos.material.uniforms.inicio.value.distanceTo(boca)<.0001,'Chorro fuera del caño')
+   }
    f.soltar()
+   if(id==='agua'){
+    verificar(!hilos.visible,'Chorro tras cerrar la llave')
+    for(let j=0;j<4;j++)m.paso(.05)
+    verificar(lavadero.llave.rotation.y===0,'No se cerró la llave')
+   }
    verificar(ctrl.moving.node.parent===ctrl.arms.spin&&ctrl.arms.scene.visible,'No volvió a la mano')
    verificar(spray.cabeza.visible&&spray.trigger.visible,'No se cerró la botella')
    return Math.abs(antes-nivel(herramienta))
@@ -77,7 +87,9 @@ try{
   const usado=mantener('vivero-3',14),carga=mantener('agua',8)
   verificar(usado>0&&carga>0&&nivel('spray')===1000-usado+carga,'Balance del atomizador')
   herramienta('regadera')
-  accion('llenarAgua',{herramienta:'regadera',ml:410})
+  const regadera=mantener('agua',8)
+  verificar(regadera>0&&nivel('regadera')===regadera,'Recarga de regadera')
+  accion('llenarAgua',{herramienta:'regadera',ml:410-regadera})
   const bajo=mantener('vivero-0',10)
   accion('llenarAgua',{herramienta:'regadera',ml:4000})
   const alto=mantener('vivero-1',10)
@@ -87,7 +99,7 @@ try{
   verificar(balde>0&&nivel('balde')===balde,'Recarga de balde')
   ctrl.cancel();m.paso(.05)
   verificar(!scene.children.some(o=>o.name.startsWith('Agua ·')&&o.visible),'Chorro tras cancelar')
-  return {usado,carga,bajo,alto,balde}
+  return {usado,carga,regadera,bajo,alto,balde}
  })
  assert.deepEqual(errores,[])
  console.log('Riego en campaña · mililitros',datos)

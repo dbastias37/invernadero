@@ -1,3 +1,4 @@
+import {salida} from '../agua/pileta.js'
 import {miniatura} from '../vivero/escena.js'
 import {insumos} from './insumos.js'
 import {sacoFlexible} from '../sacos.js'
@@ -415,7 +416,7 @@ export function crearHuerto(ctx){
    const volumen=m.agua[mano],tope=depositos[mano]
    if(volumen>=tope)return texto('Lleno · '+litros(tope),66)
    return herramienta('llenarAgua',mano,'Mantén clic · Recargar '+litros(volumen)+' / '+litros(tope),1,
-    o.node.localToWorld(v(0,1.1565,-.035)),ml=>ejecutar({tipo:'llenarAgua',ml,herramienta:mano},false),
+    o.node.localToWorld(v(...salida)),ml=>ejecutar({tipo:'llenarAgua',ml,herramienta:mano},false),
     {flujo:mano==='spray'?940:2600,nivel:volumen/tope})
   }
   const k=zona(h,rayo)

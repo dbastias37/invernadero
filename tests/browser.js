@@ -7,6 +7,7 @@ const browser=await chromium.launch({executablePath:process.env.BROWSER||undefin
 const bench=process.argv.includes('--bench'),photos=process.argv.includes('--photos')
 try{
  const page=await browser.newPage({viewport:bench?{width:1920,height:1080}:photos?{width:1440,height:810}:{width:540,height:320},offline:true})
+ page.setDefaultTimeout(180000)
  const errors=[]
  page.on('pageerror',e=>{errors.push(e.message);console.error(e)})
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());console.log(m.text().slice(0,260))})
@@ -159,8 +160,9 @@ try{
    seek(.45,4.45);p.yaw=-Math.PI/2;c.dispatch({door:'calle'});wait(12);panes();wait(25);panes()
    check(c.actuators.calle.t===1&&p.x===.45,'hoja no empuja')
    seek(0,4.45);c.dispatch({door:'calle'});wait(40)
-   check(!c.actuators.calle.t&&p.x===0,'cierre sobre jugador')
+   check(c.actuators.calle.t>0&&c.actuators.calle.t<1&&p.x===0,'detener el cierre ante el jugador')
    walk('KeyW',26);check(p.x>.8,'salida del vano')
+   check(!c.actuators.calle.t,'cerrar al quedar libre el paso')
    console.log('Vidrios, plato, gatillo, modo de giro y cuerpo OK')
    // La misma cámara y hora permiten comprobar que la sombra acompaña a la maceta.
    const sh=obj('vivero-2')
@@ -258,7 +260,8 @@ try{
   await page.waitForFunction(()=>window.lab)
   assert.equal(await page.evaluate(()=>{
    const o=lab.objects.get('agua')
-   return o.fixed&&o.node.position.x>12.4&&Math.abs(o.node.rotation.y-Math.PI*1.1)<1e-6&&lab.objects.get('vivero-0').parent.id==='repisa-fondo'
+   return o.fixed&&o.node.position.x>12.4&&Math.abs(o.node.rotation.y-Math.PI*1.1)<1e-6&&
+    o.llave.parent===o.node&&o.llave.rotation.y===0&&lab.objects.get('vivero-0').parent.id==='repisa-fondo'
   }),true)
   console.log('Instalación de agua y carga después de reabrir OK')
   console.log(await page.evaluate(()=>{
