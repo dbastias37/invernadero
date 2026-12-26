@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url'
 import {randomBytes} from 'node:crypto'
 import {correo} from './correo.js'
 import {compartida,escritorio} from './base.js'
-import {configurarBeta} from './beta.js'
+import {configurarBeta,cierreBeta} from './beta.js'
 
 const error=(estado,mensaje)=>Object.assign(Error(mensaje),{estado})
 
@@ -20,10 +20,13 @@ async function cuerpo(req){
 
 export async function iniciar({puerto=8787,archivo='jardineros.sqlite',juego=new URL('../dist/index.html',import.meta.url),
  google='',beta=null,base=null,verificador=null}={}){
- const red=beta&&configurarBeta({...beta,google})
  const html=readFileSync(juego)
  const cliente=google&&(verificador||new (await import('google-auth-library')).OAuth2Client(google))
- const db=base||(red?await compartida(beta.url):await escritorio(archivo))
+ const db=base||(beta?await compartida(beta.url):await escritorio(archivo))
+ let red
+ try{
+  if(beta)red=configurarBeta({...beta,google,cierre:await cierreBeta(db,beta.cierre)})
+ }catch(err){if(!base)await db.cerrar();throw err}
  const operar=correo(db)
  const nonces=new Map()
  let ventana=0,cuenta=0

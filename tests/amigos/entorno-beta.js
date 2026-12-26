@@ -3,7 +3,7 @@ import {compartida,escritorio} from '../../servidor/base.js'
 import {createHash,randomBytes} from 'node:crypto'
 import {request} from 'node:http'
 
-export async function entorno({juego,origen='https://beta.example',cierre='2040-01-01T00:00:00Z'}={}){
+export async function entorno({juego,origen='https://beta.example',cierre='automatico'}={}){
  const claves=Array.from({length:3},()=>randomBytes(24).toString('base64url'))
  const huellas=claves.map(k=>createHash('sha256').update(k).digest('hex')).join(',')
  const google='12345-prueba.apps.googleusercontent.com'

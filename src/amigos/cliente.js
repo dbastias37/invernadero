@@ -28,7 +28,7 @@ export function crearCliente(){
  async function pedir(accion,datos={}){
   const headers={'Content-Type':'application/json'}
   if(login?.token)headers.Authorization='Bearer '+login.token
-  const control=new AbortController(),tope=setTimeout(()=>control.abort(),beta?45000:9000)
+  const control=new AbortController(),tope=setTimeout(()=>control.abort(),beta?90000:9000)
   let r,json
   try{
    r=await fetch(base+'/correo',{method:'POST',headers,credentials:beta?'same-origin':'omit',redirect:'error',signal:control.signal,

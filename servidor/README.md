@@ -2,7 +2,7 @@
 
 ## Beta compartida por invitación
 
-Esta edición separada del juego local funciona con Google y PostgreSQL. El launcher sigue usando la versión local. Las campañas se guardan en el navegador de cada jugador. La beta de Render cierra el 24 de enero de 2027, hora de Chile, antes del vencimiento del servicio gratuito de datos. Los buzones, las amistades, los perfiles y las entregas pendientes son temporales. Usa solo mensajes y plantas de prueba.
+Esta edición separada del juego local funciona con Google y PostgreSQL. El launcher sigue usando la versión local. Las campañas se guardan en el navegador de cada jugador. La fecha de cierre aparece en la invitación y en Amigos, en hora de Santiago. Se calcula al iniciar el servidor por primera vez y se conserva entre reinicios. Los buzones, las amistades, los perfiles y las entregas pendientes son temporales. Usa solo mensajes y plantas de prueba.
 
 1. Abre tu invitación individual. Consérvala para volver a entrar. La primera cuenta de Google que entra queda asociada a esa invitación.
 2. Pulsa **Crear cuenta**, elige un apodo y un retrato, y pulsa el botón de Google. En las siguientes visitas usa **Iniciar sesión** con esa cuenta.
@@ -15,6 +15,8 @@ Esta edición separada del juego local funciona con Google y PostgreSQL. El laun
 ### Operación
 
 El archivo `render.yaml` especifica planes gratuitos, red privada para la base y despliegue manual. El servidor usa `RENDER_EXTERNAL_URL` como único origen HTTPS y `PORT` como puerto. En Google Cloud registra el origen exacto, sin rutas ni fragmentos, en el cliente web. La beta se genera con `node build.js --beta` y se inicia con `node servidor/index.js --beta`. Si falta la configuración, falla al arrancar para evitar crear buzones efímeros en disco.
+
+Con `CIERRE_BETA=automatico` la beta dura como máximo 28 días desde el primer arranque. La base gratuita de Render dura 30 días desde su creación. Al desplegar, compara el vencimiento real de la base con el cierre que muestra la invitación. Si el despliegue se demoró, adelanta `CIERRE_BETA` con una fecha ISO 8601 con zona horaria anterior al vencimiento de la base. El plazo guardado en la base solo se puede acortar.
 
 El operador configura `GOOGLE_CLIENT_ID` y `PASES_SHA256` fuera del repositorio. Cada pase usa 24 bytes aleatorios en base64url. El valor de configuración contiene únicamente las huellas SHA-256 hexadecimales de esos códigos, separadas por comas. El enlace se compone del origen y `/entrar#` seguido del código. Entrega un solo enlace por persona en privado. Para anular un pase, retira su huella, conserva las otras y reinicia el servicio.
 

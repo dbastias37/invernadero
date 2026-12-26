@@ -33,7 +33,7 @@ export function crearPanel(juego,api,sonido,acciones={}){
  const jugador=()=>api.firma()||{nombre:juego.leer()?.mundo?.perfil?.nombre||'Jardinero',avatar:0,frase:''}
  const plantas=()=>ejemplares(juego.leer()?.vivero)
  const conPartida=()=>juego.espacio&&juego.leer()?.fisica&&(!api.beta||dePrueba(juego.leer(),api.perfil))
- const duracion=()=>api.conexion?.cierre?'Beta hasta el '+new Date(api.conexion.cierre).toLocaleDateString('es-CL',{timeZone:'America/Santiago',dateStyle:'long'})+' · ':''
+ const duracion=()=>api.conexion?.cierre?'Beta hasta el '+new Date(api.conexion.cierre).toLocaleString('es-CL',{timeZone:'America/Santiago',dateStyle:'long',timeStyle:'short'})+' (Chile continental) · ':''
  const pendiente=()=>conPartida()&&(juego.leer().correspondencia?.salida||juego.leer().correspondencia?.entrada)
  function mostrar(seccion,contenido){
   const yo=jugador()

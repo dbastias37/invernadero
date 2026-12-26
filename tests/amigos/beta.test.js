@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {cierreBeta} from '../../servidor/beta.js'
+import {escritorio} from '../../servidor/base.js'
 import {entorno} from './entorno-beta.js'
 import {sesiones} from '../../src/campana/sesiones.js'
 import {abrirFloreria} from '../../src/amigos/floreria.js'
@@ -7,6 +9,17 @@ import {identificador} from '../../src/amigos/pasaporte.js'
 import {entregas} from '../../src/amigos/cliente.js'
 import {repartir} from '../proveedor/repartir.js'
 
+test('La beta comienza al arrancar y los reinicios no alargan su plazo', {skip:parseInt(process.versions.node)<24},async t=>{
+ const db=await escritorio(':memory:')
+ t.after(db.cerrar)
+ const inicio=Date.UTC(2030,0,1,12)
+ const fin='2030-01-29T12:00:00.000Z',antes='2030-01-27T00:00:00.000Z'
+ assert.equal(await cierreBeta(db,'automatico',inicio),fin)
+ assert.equal(await cierreBeta(db,'automatico',inicio+86400000),fin)
+ assert.equal(await cierreBeta(db,antes,inicio),antes)
+ assert.equal(await cierreBeta(db,fin,inicio+30*86400000),antes)
+ await assert.rejects(cierreBeta(db,'sin fecha',inicio),/inválida/)
+})
 function floreria(perfil){
  const m=new Map(),almacen={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}
  const j=sesiones(almacen)
