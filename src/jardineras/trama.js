@@ -3,6 +3,9 @@ import {macetas as colgantes} from '../aereas/catalogo.js'
 import {azar,curva,v} from '../estudio/malla.js'
 
 export const ancho=.88
+export const radioGuia=.0043
+const holgura=.0017
+export const espesor=marco=>marco?.042:.009
 export const basePanel=f=>v(0,macetas[f.maceta]?macetas[f.maceta].h+.046:.14,f.maceta==null?-.084:-.205)
 export const fondoMaceta=m=>m.forma==='patas'?.155:m.forma==='pie'?.048:.026
 export function sitio(f,j){
@@ -49,7 +52,9 @@ export function trama(p){
   for(let i=0;i<n;i++)for(let j=0;j<m;j++)huecos.push(xy(i+.5,j+.5))
  }
  const libres=huecos.map((h,id)=>({id,x:h.x,y:h.y,r:Math.min(...lineas.map(l=>distancia(h.x,h.y,l)))})).filter(h=>h.r>.013)
- const red={lineas,huecos:libres,cima}
+ const marcos=lineas.filter(l=>l.marco)
+ const superficie=Math.max(...lineas.filter(l=>!l.marco).map(l=>Math.abs(l.z)+espesor(false)/2))
+ const red={lineas,huecos:libres,cima,marcos,superficie}
  cache.set(p,red)
  return red
 }
@@ -61,7 +66,8 @@ export function anclaje(f,j){
  return {panel:f.panel,j,origen:v(s.x,s.y+s.h,s.z).sub(b)}
 }
 export function recorrido(ancla,semilla){
- const {panel,origen,j}=ancla,p=paneles[panel],{huecos}=trama(p)
+ const {panel,origen,j}=ancla,p=paneles[panel],{huecos,marcos,superficie}=trama(p)
+ const apoyo=superficie+radioGuia+holgura,altoMarco=espesor(true)/2+radioGuia+holgura
  const azarEn=(i,k)=>azar(semilla+73*j,i*337+k)
  const punto=(h,i)=>{
   const r=(h.r-.011)*.6,ang=azarEn(i,78)*6.283
@@ -90,26 +96,24 @@ export function recorrido(ancla,semilla){
    if(!mejor)break
    vistos.add(mejor.id);ocupados.add(mejor.id)
    const h=punto(mejor,id*60+n)
-   const cerca=h.clone();cerca.z+=cara*.046
-   const lejos=h.clone();lejos.z-=cara*.046
+   const cerca=h.clone();cerca.z+=cara*apoyo
+   const lejos=h.clone();lejos.z-=cara*apoyo
    const dif=cerca.clone().sub(punta),jitter=(azarEn(id+10,n)-.5)*.058
-   // A ambos lados, una curva se separa de la madera. En la garganta,
-   // el cruce es normal al panel y queda contenido en un solo vano.
+   // Tras alcanzar la cara, la guía sigue el relieve con una oscilación
+   // de pocos milímetros. El primer tramo viene desde el cepellón.
    for(let t=1;t<7;t++){
     const u=t/7,lomo=Math.sin(u*Math.PI)
     const a=punta.clone().lerp(cerca,curva(u))
     a.x+=jitter*lomo
     a.y+=lomo*(n===0&&!lateral?.045:.014)
-    a.z=punta.z+dif.z*u+cara*lomo*(.018+.027*azarEn(id,n+34))
+    a.z+=cara*lomo*(.001+.0028*azarEn(id,n+34))
     puntos.push(a)
    }
    puntos.push(cerca,h,lejos)
    pasos.push({id:mejor.id,cara,indice:puntos.length-2})
    cara=-cara;punta=lejos;ex=dif.x
   }
-  const dist=[0]
-  for(let n=1;n<puntos.length;n++)dist.push(dist[n-1]+puntos[n].distanceTo(puntos[n-1]))
-  ramas.push({id,padre,nacimiento,puntos,pasos,dist,largo:dist.at(-1)})
+  ramas.push({id,padre,nacimiento,puntos,pasos})
  }
  extender(0,0,null,v(),1,Math.ceil(p.alto*7)+2)
  const principal=ramas[0]
@@ -117,7 +121,38 @@ export function recorrido(ancla,semilla){
   const paso=principal.pasos[Math.floor((principal.pasos.length-1)*[0,.04,.22,.43,.63][id])]
   if(!paso)continue
   const n=paso.indice+1
-  extender(id,principal.dist[n],0,principal.puntos[n],-paso.cara,Math.max(4,9-id))
+  extender(id,n,0,principal.puntos[n],-paso.cara,Math.max(4,9-id))
+ }
+ // Inclinar la entrada y la salida dentro del radio libre del vano.
+ // Se hace tras elegir las rutas para conservar la misma secuencia de huecos.
+ for(const {puntos,pasos} of ramas)for(const {indice:i} of pasos){
+  const d=puntos[i].clone().sub(puntos[i-2])
+  d.z=0
+  d.normalize().multiplyScalar(.004)
+  puntos[i-1].sub(d)
+  puntos[i+1].add(d)
+ }
+ // Cota conservadora para el segmento entero, incluidos marcos curvos.
+ // Las ramas comparten el primer nudo, por eso se miden al finalizar.
+ for(const {puntos} of ramas)for(let i=1;i<puntos.length;i++){
+  if(i%9===8||i%9===0)continue
+  const a=puntos[i-1],b=puntos[i]
+  const x=(a.x+b.x)/2+origen.x,y=(a.y+b.y)/2+origen.y
+  const radio=Math.hypot(b.x-a.x,b.y-a.y)/2
+  let margen=Infinity
+  for(const l of marcos)margen=Math.min(margen,distancia(x,y,l)-radio)
+  if(margen>=.065)continue
+  const z=altoMarco-(altoMarco-apoyo)*curva(margen,.022,.065)
+  for(const q of [a,b]){
+   const local=q.z+origen.z
+   if(Math.abs(local)<z)q.z=Math.sign(local)*z-origen.z
+  }
+ }
+ for(const r of ramas){
+  const puntos=r.puntos,dist=r.dist=[0]
+  for(let i=1;i<puntos.length;i++)dist.push(dist[i-1]+puntos[i].distanceTo(puntos[i-1]))
+  if(r.id)r.nacimiento=principal.dist[r.nacimiento]
+  r.largo=dist.at(-1)
  }
  return ramas
 }

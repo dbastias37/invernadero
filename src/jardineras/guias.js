@@ -65,7 +65,7 @@ export function nudos(p,a,r){
  let anterior=-1,hojas=0
  for(let i=1;i<r.puntos.length;i++){
   const z=r.puntos[i].z+a.origen.z,d=r.dist[i]
-  if(Math.abs(z)<.042||d-anterior<.053||!r.id&&d<.039)continue
+  if(i%9===8||d-anterior<.043||!r.id&&d<.039)continue
   anterior=d
   const k=r.id*300+i,rand=azar(p.semillaVisual,k)
   const abre=!!flor&&++hojas%3===1&&d>.22

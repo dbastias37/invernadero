@@ -6,7 +6,7 @@ import {caja,grupo,arco,cil,soldar} from '../estudio/taller.js'
 import {vaso} from '../aereas/modelos.js'
 import {macetas as aereas} from '../aereas/catalogo.js'
 import {macetas,paneles} from './catalogo.js'
-import {enganche,basePanel,fondoMaceta,sitio,trama} from './trama.js'
+import {espesor,enganche,basePanel,fondoMaceta,sitio,trama} from './trama.js'
 
 const mapas=new Map()
 function acabado(tipo){
@@ -105,7 +105,7 @@ function celosia(g,f,p){
  const {tabla,terminar}=taller(g,p.color,metal?'metal':'veta',metal?.41:.78)
  for(const {a,b,w,z,marco} of red.lineas){
   const largo=a.distanceTo(b)+.002
-  tabla((a.x+b.x)/2,(a.y+b.y)/2,z,largo,w,marco?.042:.009,Math.atan2(b.y-a.y,b.x-a.x),0,marco?1.08:1)
+  tabla((a.x+b.x)/2,(a.y+b.y)/2,z,largo,w,espesor(marco),Math.atan2(b.y-a.y,b.x-a.x),0,marco?1.08:1)
  }
  const pernos=grupo(g)
  for(const s of [-1,1]){

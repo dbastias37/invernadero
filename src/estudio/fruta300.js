@@ -1,11 +1,12 @@
 // Melisa y frutales del huerto. Las medidas del perfil están en mm.
 // El eje de cada ramilla sirve también de soporte interpolado a sus órganos.
 import {Malla,v,y,offset,polar,sin,cos,PI,tau,abs,min,max,tinta,curva} from './malla.js'
+import {pedicelo} from './pedicelo.js'
 import {eje,tira,oro} from './organos.js'
 const nivel=(m,a,b,c)=>[a,b,c][m.lod]
-function rama(m,n,fn,w,c,f=.29,caras=7){
+function rama(m,n,fn,w,c,f=.29,caras=7,perfil){
  const tr=eje(n,fn)
- m.tallo(tr.path,w,c,w*f,caras)
+ m.tallo(tr.path,w,c,w*f,caras,perfil)
  return tr
 }
 const corteza=0x715039, tallo=0x6a863a
@@ -100,8 +101,8 @@ function fruta(b,m,q,a,u,mad,id){
  const R=w*.001*u*(k===91&&alt?.82:1)
  const H=h*.001*u*(k===91&&alt?1.38:k===100&&alt?.79:k===96&&alt?1.13:1)
  const small=k===94||k===95||k===98,gr=k===93,ch=k===97
- const N=small?nivel(m,7,5,3):ch?nivel(m,32,18,9):nivel(m,16,10,7)
- const W=small?nivel(m,10,7,4):ch?nivel(m,48,24,12):nivel(m,24,16,9)
+ const N=small?nivel(m,8,6,4):ch?nivel(m,32,18,9):nivel(m,16,10,7)
+ const W=small?nivel(m,10,8,4):ch?nivel(m,48,24,12):nivel(m,24,16,9)
  const piel=tinta(0x7ea337,color,mad)
  const D=polar(a)
  const punto=(s,z)=>{
@@ -126,7 +127,7 @@ function fruta(b,m,q,a,u,mad,id){
   if(ch)C=tinta(piel,0x385526,.44*(1-sin(PI*8*s)**2*sin(6*z+PI*.5*Math.floor(8*s))**2))
   if(k===92)C=tinta(piel,0xcbd06b,.35*curva(1-s,.44,1))
   m.punto(punto(s,z),C,.89+.09*cos(s*PI)+.04*sin(6*z+s*17+id))
- })
+ },true,'fruto')
  const end=punto(1,0)
  if(k===91||gr||k===98){
   const caqui=k===91,c=caqui?0x627333:gr?0x932f22:0x5a341e
@@ -163,7 +164,7 @@ function cosecha(b,o,a,id){
  const d=polar(a),N=vid?24:olivo?4:nis?5:pan?14:1
  const racimo=vid||nis,conjunto=racimo||olivo||pan
  const P=id===0&&(!olivo&&!pan)?b.parte:m
- const at=rama(P,nivel(P,9,6,4),s=>offset(o,d,ped*s*((vid?.16:.61)+.21*sin(PI*s)),y,ped*s*((vid?-.8:.65)-(vid?.17:1.37)*fruto-.17*s)),brote*(vid||pan?.0024:olivo?.0009:.0019),0x7c8742,.56,5)
+ const at=rama(P,nivel(P,9,6,4),s=>offset(o,d,ped*s*((vid?.16:.61)+.21*sin(PI*s)),y,ped*s*((vid?-.8:.65)-(vid?.17:1.37)*fruto-.17*s)),brote*(vid||pan?.0024:olivo?.0009:.0019),0x7c8742,.56,5,'pedicelo')
  if(P===b.parte)b.ancla=at(.10)
  for(let j=0;j<N;j++){
   const central=!j,exito=!pan||central
@@ -171,7 +172,8 @@ function cosecha(b,o,a,id){
   const z=a+j*oro,pos=central?1:vid?.26+.71*(j-1)/N:.18+.79*j/N
   const l=central?(olivo?.009:pan?.022:0):vid?.033*(1.27-.89*pos):nis?.031:olivo?.014:.038
   const fx=at(pos)
-  const ramal=l?rama(M,M.lod===2?1:3,s=>offset(fx,polar(z),l*brote*s*(central?.32:1),y,l*brote*s*(.41-(central?1.34:.66)*fruto)),brote*(central&&pan?.0021:.00083),0x7f853e,.66,4):null
+  const punta=l&&offset(fx,polar(z),l*brote*(central?.32:1),y,l*brote*(.41-(central?1.34:.66)*fruto))
+  const ramal=l?pedicelo(M,fx,punta,brote*(central&&pan?.0021:.00083),0x7f853e,.18,4):null
   if(id===0&&central&&(olivo||pan))b.ancla=ramal(.18)
   const q=l?ramal(1):fx
   if((!vid||j%3===0)&&floracion>.004)flor(b,M,q,z,floracion)

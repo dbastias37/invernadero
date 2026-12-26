@@ -27,7 +27,7 @@ test('20 macetas, 20 paneles y las 400 parejas se reconstruyen sin confundir el 
 test('Desde cada anclaje la guía alterna caras y atraviesa exclusivamente vanos libres de listones',()=>{
  let cruces=0
  for(const p of paneles){
-  const {lineas}=trama(p)
+  const {lineas,superficie}=trama(p)
   for(let j=0;j<5;j++){
    const a=anclaje({panel:p.i,maceta:1,vasos:[0,1]},j)
    const ramas=recorrido(a,731)
@@ -39,9 +39,14 @@ test('Desde cada anclaje la guía alterna caras y atraviesa exclusivamente vanos
     for(const [i,{cara,indice:n}] of r.pasos.entries()){
      if(i)assert.equal(cara,-r.pasos[i-1].cara)
      const [q,c,d]=r.puntos.slice(n-1,n+2).map(q=>q.clone().add(a.origen))
-     assert.ok(Math.abs(c.z)<1e-7&&cara*q.z>.04&&cara*d.z<-.04)
-     assert.equal(q.x,d.x);assert.equal(q.y,d.y)
-     assert.ok(lineas.every(l=>distancia(c.x,c.y,l)>.01))
+     assert.ok(Math.abs(c.z)<1e-7&&cara*q.z>=superficie+.0059&&cara*d.z<=-superficie-.0059)
+     // Toda la sección del tallo cabe en la abertura, incluso en diagonal.
+     for(const b of [q,c,d])assert.ok(lineas.every(l=>distancia(b.x,b.y,l)>.006))
+     for(let h=(r.id||i)?n-7:n-1;h<=n+1;h++){
+      if(h===n)continue
+      const z=Math.abs(r.puntos[h].z+a.origen.z)
+      assert.ok(z>=superficie+.0059&&z<=.02701)
+     }
      cruces++
     }
    }
@@ -90,5 +95,29 @@ test('Los 20 paneles sueltos admiten dos macetas y las guías parten sobre la bo
    const r=recorrido(a,441)[0]
    assert.ok(r.puntos.slice(1,r.pasos[0].indice+1).every(q=>q.y>0))
   }
+ }
+})
+
+test('El follaje se mantiene junto al soporte y deja aire en ambas caras y en el marco',()=>{
+ for(const p of paneles){
+  const a=anclaje({panel:p.i,maceta:0},1)
+  const {lineas,marcos,superficie}=trama(p)
+  const guia=enredadera({id:1,edad:7,agua:67,clave:['O101','O060','F095','F100'][p.i%4],semillaVisual:72},a)
+  guia.pintar()
+  const pos=guia.g.children[0].geometry.attributes.position
+  let cerca=0,n=0
+  for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i)+a.origen.x,y=pos.getY(i)+a.origen.y,z=pos.getZ(i)+a.origen.z
+   if(y>.28){
+    if(Math.abs(z)<.065)cerca++
+    n++
+   }
+   if(Math.abs(z)>.022)continue
+   for(const l of Math.abs(z)>superficie+.001?marcos:lineas){
+    if(Math.abs(z-l.z)<(l.marco?.021:.0045)+.001)assert.ok(distancia(x,y,l)>.001,p.nombre)
+   }
+  }
+  assert.ok(cerca>.85*n,p.nombre)
+  limpiar(guia.g)
  }
 })

@@ -1,24 +1,39 @@
+import {pedicelo,baya} from '../estudio/pedicelo.js'
 import {Group,DynamicDrawUsage} from 'three'
 import {azar,v,Malla,tinta,clamp,curva,offset} from '../estudio/malla.js'
+import {trama,distancia,espesor,radioGuia} from './trama.js'
+import {paneles} from './catalogo.js'
 import {dano,nivelFoliar} from '../poda/estado.js'
 import {perfiles,rutas,reloj,visible,nudos} from './guias.js'
 
 const tau=Math.PI*2
+// Radio y caída desde el cáliz. El marco puede pasar por detrás de la
+// punta del fruto aunque el nudo esté situado frente a un listón fino.
+const volumen={uva:[.029,.115],pepino:[.017,.14],vaina:[.007,.14],granadilla:[.024,.055],kiwi:[.029,.073],copihue:[.027,.073]}
+function salida(red,a,b,dx,dy,tipo){
+ const [radio,largo]=volumen[tipo]
+ const x=b.x+dx+a.origen.x,y=b.y+dy+a.origen.y-largo/2
+ const borde=red.marcos.some(l=>distancia(x,y,l)<largo/2+radio+.016)
+ const z=(borde?espesor(true)/2:red.superficie)+radio+.003
+ return Math.max(.014,z-Math.abs(b.z+a.origen.z))
+}
 function hoja(m,b,clave,semilla,i,signo,color,largo,forma){
  const r=azar(semilla,i+47),a=i*2.39996+semilla
- const ex=v(Math.cos(a),Math.sin(a)*.78-.26,signo*(.19+.58*r)).normalize()
+ const ex=v(Math.cos(a),Math.sin(a)*.78-.26,signo*(.038+.12*r)).normalize()
  const ez=v(-ex.y,ex.x,0).normalize(),normal=ex.clone().cross(ez).multiplyScalar(signo)
- const raiz=offset(b,ex,.018,normal,.013)
- m.tallo([b,raiz],.0016,0x86a04c,.001,5)
+ // La cara interior del limbo queda por fuera de los travesaños.
+ const raiz=offset(b,ex,.014+.004*r,normal,.009+.002*r)
+ const peciolo=[0,.33,.67,1].map(u=>b.clone().lerp(raiz,u).addScaledVector(ez,.0023*Math.sin(u*Math.PI)*Math.cos(a)))
+ m.tallo(peciolo,.0016,0x86a04c,.001,5)
  const ancho=largo*({corazon:.46,ovalo:.33,lanza:.234,lobulo:.49,redonda:.52}[forma])
  const nervio=tinta(color,0xeafa94,.22),limbo=tinta(color,0x88b836,.16*r)
- const perfil=u=>offset(raiz,ex,u*largo,normal,.23*largo*Math.sin(Math.PI*u),v(0,-1,0),u*u*largo*.24)
+ const perfil=u=>offset(raiz,ex,u*largo,normal,(.102+.034*r)*largo*Math.sin(Math.PI*u),v(0,-1,0),u*u*largo*.24)
  const secciones=forma==='lobulo'?4:3
  m.banda(9,secciones*2+1,(u,a,j)=>{
   const t=j/secciones-1,onda=Math.sin(Math.PI*u)
   const w=ancho*onda**(forma==='redonda'?.42:.68)*(forma==='corazon'?1.43-u:1)
   const lobulo=forma==='lobulo'?(.36*Math.sin(2*Math.PI*u)-.24*Math.exp(-((u-.61)**2)/.007))*t*t:0
-  const q=offset(perfil(u),ez,t*w*(1+lobulo),normal,-largo*(t*t*.126+.025*Math.abs(t)*Math.sin(u*10+a))*onda)
+  const q=offset(perfil(u),ez,t*w*(1+lobulo),normal,-largo*(t*t*.061+.016*Math.abs(t)*Math.sin(u*10+a))*onda)
   if(forma==='lobulo')q.addScaledVector(ex,largo*.18*t*t*onda)
   if(forma==='corazon')q.addScaledVector(ex,-largo*.22*t*t*Math.pow(1-u,4)*Math.sin(Math.PI*Math.min(1,u*4)))
   const moteada=clave==='O082'&&Math.sin(8*u+t+i)*Math.cos(9*t+i)>.42
@@ -26,9 +41,8 @@ function hoja(m,b,clave,semilla,i,signo,color,largo,forma){
  },false)
  m.tallo([0,.24,.5,.72,.93].map(perfil),.0009,nervio,.0002,5)
 }
-function flor(m,b,c,clave,signo,sem){
- const campana=clave==='O060',p=b.clone().add(v(.009,campana?-.046:.017,.044*signo))
- m.tallo([b,p],.0013,0x738638,.001,6)
+function flor(m,p,c,clave,signo,sem){
+ const campana=clave==='O060'
  const radial=clave==='O101',n=radial?10:campana?6:5,R=radial?.053:campana?.027:.031
  for(let j=0;j<n;j++){
   const a=j*tau/n+sem
@@ -46,13 +60,20 @@ function flor(m,b,c,clave,signo,sem){
  }
  m.huevo(p.clone().add(v(0,campana?-.018:0,.013*signo)),.008,.007,.009,0xffc644,9)
 }
-function fruto(m,b,tipo,signo,variante){
- const p=b.clone().add(v(.006,-.032,.044*signo))
- m.tallo([b,p],.0021,0x7a923a,.0018,7)
+function fruto(m,p,tipo,signo,variante){
  if(tipo==='uva'){
-  for(let i=0;i<18;i++){
-   const a=i*2.4,r=.021*(1-i/21)
-   m.huevo(p.clone().add(v(Math.cos(a)*r,-.0046*i,Math.sin(a)*r)),.012,.014,.012,variante?0xb6c84c:0x563557,8)
+  // Coronas escalonadas, cada baya nace de su propio rabillo.
+  const eje=Array.from({length:6},(_,i)=>p.clone().add(v(.004*Math.sin(i*.6),-.018*i,.001*i*signo)))
+  m.tallo(eje,.0015,0x788f36,.00075,6,'pedicelo')
+  for(let i=0;i<6;i++){
+   const n=[5,4,4,3,2,1][i]
+   for(let j=0;j<n;j++){
+    const a=i*2.4+j*tau/n,r=[.018,.0155,.015,.012,.0105,0][i]
+    const q=eje[i].clone().add(v(Math.cos(a)*r,-.004,Math.sin(a)*r))
+    if(n>1)pedicelo(m,eje[i],q,.00076,0x819449,.08,4)
+    else m.tallo([eje[i],q],.00076,0x819449)
+    baya(m,q,.0098,.0102,variante?0xb6c84c:0x563557,8)
+   }
   }
  }else if(tipo==='pepino'||tipo==='vaina'){
   const radio=tipo==='pepino'?.017:.0067
@@ -60,13 +81,14 @@ function fruto(m,b,tipo,signo,variante){
   m.tallo(puntos,radio,variante&&tipo==='vaina'?0x622755:0x4d8533,radio*.73,11)
  }else{
   const r=tipo==='kiwi'?.029:.024
-  m.huevo(p.clone().add(v(0,-r,0)),r,r*1.32,r,tipo==='kiwi'?0x987147:0xe99438,14)
+  baya(m,p,r,r*(tipo==='kiwi'?1.25:1.13),tipo==='kiwi'?0x987147:0xe99438)
  }
 }
 // Una malla por planta. Se guardan los vértices desplegados de cada órgano
 // para animar solo la punta y los brotes activos, sin reconstruir el tallo.
 export function enredadera(p,a,detalle=false){
  const g=new Group(),m=new Malla(1,detalle),ramas=rutas(p,a),partes=[]
+ const red=trama(paneles[a.panel])
  const [forma,largo,verde,c,d,tipo]=perfiles[p.clave],nivel=nivelFoliar(p)
  const semilla=p.semillaVisual,tono=p.variante?tinta(verde,0xb0c35b,.13):verde
  for(const r of ramas){
@@ -78,7 +100,7 @@ export function enredadera(p,a,detalle=false){
    partes.push({rama:r.id,nudo:n,origen,desde,hasta,ini,fin:m.pos.length/3,cara:m.ind.length/3,etapa,u:1})
   }
   for(let i=1;i<puntos.length;i++){
-   const b=puntos[i],q=puntos[i-1],radio=(r.id?.0028:.0043)*(1-.53*dist[i]/r.largo)
+   const b=puntos[i],q=puntos[i-1],radio=(r.id?.0028:radioGuia)*(1-.53*dist[i]/r.largo)
    pieza(i,q,dist[i-1],dist[i],()=>{
     m.tallo([q,b],radio,0x597d35,radio*.99,8)
     if(i%9===7||i%9===0)m.huevo(b,radio,radio,radio,0x65883c,6)
@@ -97,9 +119,19 @@ export function enredadera(p,a,detalle=false){
     }
    })
    if(abre){
-    pieza(i,b,dist[i],dist[i]+.05,()=>flor(m,b,p.variante?d:c,p.clave,signo,k),4.35+rand*.97)
-    partes.at(-1).fecundada=fecundada
-    if(fecundada)pieza(i,b,dist[i],dist[i]+.05,()=>fruto(m,b,tipo,signo,p.variante),5.65+rand*.52)
+    // La flor y el ovario comparten el pedicelo, incluso mientras se abren.
+    const campana=p.clave==='O060',inicio=4.35+rand*.97
+    const dx=.016*Math.sin(k),dy=campana?-.032:fecundada?-.024:.012
+    const margen=campana||fecundada?salida(red,a,b,dx,dy,campana?'copihue':tipo):.017+.006*rand
+    const punta=b.clone().add(v(dx,dy,signo*margen))
+    pieza(i,b,dist[i],dist[i]+.05,()=>pedicelo(m,b,punta,fecundada?.0021:.00135,0x788e39,.19+.21*rand,6),inicio)
+    const pie=partes.at(-1)
+    pieza(i,punta,dist[i],dist[i]+.05,()=>flor(m,punta,p.variante?d:c,p.clave,signo,k),inicio)
+    Object.assign(partes.at(-1),{pie,fecundada})
+    if(fecundada){
+     pieza(i,punta,dist[i],dist[i]+.05,()=>fruto(m,punta,tipo,signo,p.variante),5.65+rand*.52)
+     partes.at(-1).pie=pie
+    }
    }
   }
   if(!r.id){
@@ -125,15 +157,17 @@ export function enredadera(p,a,detalle=false){
    if(z.brote)u=curva(actual.guia,.71,1.08)*(1-curva(actual.guia,1.5,2.32))
    if(z.etapa){
     u*=curva(actual.edad,z.etapa,z.etapa+.58)
-    if(z.fecundada)u*=1-.94*curva(actual.edad,5.62,6.33)
+    if(z.fecundada)u*=1-curva(actual.edad,5.62,6.33)
    }
-   if(u===z.u)continue
-   z.u=u
-   const {x,y,z:prof}=detalle&&!u?ramas[0].puntos[0]:z.origen
+   const avance=z.pie?.u
+   if(u===z.u&&avance===z.avance)continue
+   z.u=u;z.avance=avance
+   const o=z.origen
+   const centro=detalle&&!u?ramas[0].puntos[0]:avance<1?z.pie.origen.clone().lerp(o,avance):o
    for(let i=z.ini*3;i<z.fin*3;i+=3){
-    attr.array[i]=x+(completa[i]-x)*u
-    attr.array[i+1]=y+(completa[i+1]-y)*u
-    attr.array[i+2]=prof+(completa[i+2]-prof)*u
+    attr.array[i]=centro.x+(completa[i]-o.x)*u
+    attr.array[i+1]=centro.y+(completa[i+1]-o.y)*u
+    attr.array[i+2]=centro.z+(completa[i+2]-o.z)*u
    }
    min=Math.min(min,z.ini);max=Math.max(max,z.fin)
   }

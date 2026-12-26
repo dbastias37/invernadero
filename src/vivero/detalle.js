@@ -17,7 +17,7 @@ function preparar(geo){
  if(cerca.length<1800)return
  const lejos=[]
  let i=0
- for(const {b,n,m,cerrar,manual,fin=b+(n+1)*m,simplificar} of bandas){
+ for(const {b,n,m,cerrar,perfil,manual,fin=b+(n+1)*m,simplificar} of bandas){
   if(manual)continue
   // Conservar cualquier triángulo hecho a mano y los bordes recortados
   // contra el sustrato. Solo simplificamos cuadrículas completas.
@@ -33,7 +33,11 @@ function preparar(geo){
    for(let j=inicio;j<i;j++)lejos.push(cerca[j])
    continue
   }
-  const filas=Math.ceil(n/3),cols=Math.min(columnas,Math.max(cerrar?4:2,Math.ceil(columnas/2)))
+  // Los anillos intermedios definen la silueta del fruto y la curvatura
+  // de su pedicelo. La reducción de hojas omitiría su zona más ancha.
+  const fruto=perfil==='fruto',ramal=perfil==='pedicelo'
+  const filas=ramal?n:fruto?Math.min(n,Math.max(10,2*Math.ceil(n/6))):Math.ceil(n/3)
+  const cols=Math.min(columnas,Math.max(fruto?16:cerrar?4:2,Math.ceil(columnas/2)))
   for(let y=0;y<filas;y++){
    const a=b+Math.round(y*n/filas)*m,d=b+Math.round((y+1)*n/filas)*m
    for(let x=0;x<cols;x++){
