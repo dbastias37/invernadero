@@ -1,3 +1,4 @@
+import {abrirFloreria,dePrueba} from './floreria.js'
 import estilo from './estilo.css'
 import {html} from '../menu/dibujo.js'
 import {nombre} from '../personas/apariencia.js'
@@ -20,7 +21,7 @@ function campo(nombre,titulo,valor,n,extra=''){
  return `<label>${titulo}<input name="${nombre}" maxlength="${n}" value="${html(valor)}" ${extra}></label>`
 }
 const copiar=(texto,titulo)=>`<div class="copiar"><input readonly aria-label="${titulo}" value="${html(texto)}">${boton('copiar',icono('copiar')+'Copiar')}</div>`
-export function crearPanel(juego,api,sonido){
+export function crearPanel(juego,api,sonido,acciones={}){
  const sobre=entregas(juego,api)
  const css=document.createElement('style')
  css.textContent=estilo;document.head.append(css)
@@ -31,13 +32,14 @@ export function crearPanel(juego,api,sonido){
  let estado,ocupado=false,visitante,carta,op,avatar,pagina=0,enviadas=false,desdeEnlace,seguro=false
  const jugador=()=>api.firma()||{nombre:juego.leer()?.mundo?.perfil?.nombre||'Jardinero',avatar:0,frase:''}
  const plantas=()=>ejemplares(juego.leer()?.vivero)
- const conPartida=()=>juego.espacio&&juego.leer()?.fisica
+ const conPartida=()=>juego.espacio&&juego.leer()?.fisica&&(!api.beta||dePrueba(juego.leer(),api.perfil))
+ const duracion=()=>api.conexion?.cierre?'Beta hasta el '+new Date(api.conexion.cierre).toLocaleDateString('es-CL',{timeZone:'America/Santiago',dateStyle:'long'})+' · ':''
  const pendiente=()=>conPartida()&&(juego.leer().correspondencia?.salida||juego.leer().correspondencia?.entrada)
  function mostrar(seccion,contenido){
   const yo=jugador()
   panel.innerHTML=`<div class="libreta">
    <aside><header>${retrato(yo.avatar)}<div><small>Invernadero</small><strong>${html(yo.nombre)}</strong>
-   <span>${api.perfil?'Cuenta local':'Sin sesión'}</span></div></header>
+   <span>${api.perfil?(api.beta?'Beta · Google':'Cuenta local'):'Sin sesión'}</span></div></header>
    <nav>${Object.entries(teclas).map(([k,v])=>{
     const n=k==='cartas'?estado?.nuevas:k==='amigos'?estado?.recibidas?.length:0
     return boton(k,icono(k)+v+(n?'<b>'+n+'</b>':''),seccion===k?'actual':'')
@@ -81,7 +83,7 @@ export function crearPanel(juego,api,sonido){
     '<div class="grupo">'+boton('sesion','Iniciar sesión','principal')+boton('registro','Crear cuenta')+'</div>'+
     aviso('Con una cuenta puedes invitar a otros jardineros, escribir cartas y regalar una planta por Q-Express.')+
     '<h4>En este dispositivo</h4>'+boton('perfil','Editar mi perfil')+' '+boton('plantas','Ver pasaportes')+
-    aviso('Las cartas están en prueba local. Para usar dos cuentas, abre Iniciar.cmd del paquete de prueba o usa npm run amigos en el proyecto.'))
+    aviso(api.beta?duracion()+'Entra con Google y abre una florería de prueba para regalar plantas. Las campañas se guardan en este navegador.':'Las cartas están en prueba local. Para usar dos cuentas, abre Iniciar.cmd del paquete de prueba o usa npm run amigos en el proyecto.'))
    return
   }
   const e=estado,m=pendiente()
@@ -97,10 +99,20 @@ export function crearPanel(juego,api,sonido){
     vacio('Tu primera amistad','Comparte tu tarjeta. Cuando acepten tu invitación, aparecerán aquí.'))+
    (enviadas?'<h4>Esperando respuesta</h4>'+enviadas:'')+
    '<h4>Compartir mi perfil</h4>'+copiar(api.base+'/#jardinero='+api.perfil.id,'Enlace de perfil')+
-   aviso('Enlace para este PC · Código de amigo '+mostrarId(api.perfil.id))+
+   aviso((api.beta?'Para quienes ya tienen una invitación · ':'Enlace para este PC · ')+'Código de amigo '+mostrarId(api.perfil.id))+
+   (api.beta?'<h4>Florería de prueba</h4>'+
+    (!juego.espacio?boton('prueba','Abrir florería de prueba','principal')+aviso('Incluye dos lechugas listas para regalar. La primera vez se usa un espacio libre.'):
+    boton('copia','Guardar una copia')+aviso('Descarga la campaña en tu PC y guarda el archivo en tu Drive. Las cartas quedan en el servidor.'))+
+    aviso(duracion()+'Solo se intercambian plantas de prueba.'):'')+
    (e.bloqueados.length?'<h4>Bloqueados</h4>'+e.bloqueados.map(p=>fila(p,boton('desbloquear','Desbloquear','',p.id))).join(''):''))
  }
  function sesion(){
+  if(api.beta){
+   mostrar('perfil',atras('amigos','Volver')+banda('Iniciar sesión')+
+    aviso('Usa la misma cuenta de Google con la que abriste esta invitación.')+
+    '<div id="googleAmigos"></div>'+boton('registro','Crear perfil de jardinero','enlace'))
+   return
+  }
   mostrar('perfil',atras('amigos','Volver')+banda('Iniciar sesión')+
    '<form data-envio="acceso">'+campo('clave','Clave privada de jardinero','',64,'type="password" autocomplete="current-password" required placeholder="IV-…"')+
    '<div class="grupo"><button class="principal">Entrar</button>'+boton('registro','Crear cuenta')+'</div></form>'+
@@ -115,8 +127,9 @@ export function crearPanel(juego,api,sonido){
    Array.from({length:12},(_,i)=>boton('avatar',retrato(i)+'<span class="lector">Retrato '+(i+1)+'</span>',i===avatar?'elegido':'',i)).join('')+'</div>'+
    campo('nombre','Nombre de jardinero',p.nombre,22,'required autocomplete="nickname"')+
    campo('frase','Presentación breve',p.frase||'',100,'placeholder="Cultivo lavandas en el barrio…"')+
-   '<div class="grupo"><button class="principal">'+(registro?'Crear cuenta con clave':api.perfil?'Guardar perfil':'Guardar en este dispositivo')+'</button>'+
+   '<div class="grupo">'+(registro&&api.beta?'':'<button class="principal">'+(registro?'Crear cuenta con clave':api.perfil?'Guardar perfil':'Guardar en este dispositivo')+'</button>')+
    (registro?boton('sesion','Ya tengo cuenta'):api.perfil?boton('salir','Cerrar sesión'):boton('registro','Crear cuenta'))+'</div></form>'+
+   (api.beta&&registro?aviso('Pulsa el botón de Google para vincular esta invitación a tu cuenta. Conserva tu enlace personal.'):'')+
    '<div id="googleAmigos"></div>'+aviso(registro||api.perfil?'Tu retrato, nombre y presentación aparecen en la tarjeta pública. Usa un apodo y evita incluir datos personales.':'Tu nombre firmará las próximas siembras. Puedes jugar y consultar los pasaportes sin iniciar sesión.'))
  }
  async function conectar(registro){
@@ -126,13 +139,19 @@ export function crearPanel(juego,api,sonido){
   if(!window.google?.accounts)await new Promise((ok,fallo)=>{
    const script=document.createElement('script')
    script.src='https://accounts.google.com/gsi/client'
-   script.onload=ok;script.onerror=()=>fallo(Error('No se pudo cargar Google. Puedes usar tu clave privada.'))
+   script.onload=ok;script.onerror=()=>fallo(Error(api.beta?'No se pudo cargar Google. Revisa tu conexión y vuelve a abrir el formulario.':'No se pudo cargar Google. Puedes usar tu clave privada.'))
    document.head.append(script)
   })
   const {nonce}=await api.pedir('desafio')
   if(!div.isConnected)return
   google.accounts.id.initialize({client_id:api.conexion.google,nonce,callback:r=>{
-   if(div.isConnected&&panel.open)ejecutar(()=>entrar('google',{credencial:r.credential,nonce,...(registro?datosPerfil():jugador())}))
+   if(div.isConnected&&panel.open)ejecutar(async()=>{
+    try{await entrar('google',{credencial:r.credential,nonce,...(registro?datosPerfil():jugador())})}
+    catch(error){
+     if(div.isConnected){div.replaceChildren();await conectar(registro)}
+     throw error
+    }
+   })
   }})
   google.accounts.id.renderButton(div,{type:'standard',theme:'outline',size:'large',locale:'es'})
  }
@@ -191,7 +210,7 @@ export function crearPanel(juego,api,sonido){
   const c=carta=await api.pedir('leer',{id}),recibida=c.para.id===api.perfil.id
   await actualizar()
   const puede=recibida&&!c.retirada&&c.regalo
-  const instrucciones=puede&&(!conPartida()?'Abre una campaña para recibir esta planta.':
+  const instrucciones=puede&&(!conPartida()?(api.beta?'Abre tu florería de prueba para recibir esta planta.':'Abre una campaña para recibir esta planta.'):
    !incluyeEspecie(c.regalo.clave)?'Esta especie requiere la edición completa.':
    !juego.leer().vivero.regalo?'Primero recibe el kit de Cata.':'')
   mostrar('cartas',atras('buzon','Volver al buzón')+
@@ -216,12 +235,12 @@ export function crearPanel(juego,api,sonido){
    campo('asunto','Asunto',responder?('Re · '+carta.asunto).slice(0,64):'',64,'required')+
    '<label>Mensaje<textarea name="cuerpo" rows="5" maxlength="1500" placeholder="Hoy salió el primer brote…" required></textarea></label>'+
    '<label>Regalo por Q-Express<select name="lugar"><option value="">Solo la carta</option>'+regalos+'</select></label>'+
-   aviso(regalos?'La planta elegida saldrá de tu vivero con su pasaporte. Tu maceta se queda aquí.':e?.abierta?'Cierra la tienda para incluir una planta.':'Puedes adjuntar un brote sano sin reservas en una maceta individual de una campaña guardada.')+
+   aviso(api.beta&&!conPartida()?'Para regalar plantas, abre tu florería de prueba desde Amigos.':regalos?'La planta elegida saldrá de tu vivero con su pasaporte. Tu maceta se queda aquí.':e?.abierta?'Cierra la tienda para incluir una planta.':'Puedes adjuntar un brote sano sin reservas en una maceta individual de una campaña guardada.')+
    '<button class="principal">Enviar carta</button></form>')
  }
  async function inicio(){
   await actualizar()
-  if(desdeEnlace){
+  if(desdeEnlace&&(!api.beta||api.perfil)){
    const k=desdeEnlace
    if(api.perfil)desdeEnlace=null
    await ver(k)
@@ -274,6 +293,13 @@ export function crearPanel(juego,api,sonido){
   sonido('elegir')
   ejecutar(async()=>{
    switch(k){
+   case 'prueba':{
+    if(!api.beta)return
+    const r=abrirFloreria(juego,api.perfil)
+    if(!r.ok)throw Error(r.mensaje)
+    panel.close();panel.replaceChildren();acciones.jugar();break
+   }
+   case 'copia':acciones.respaldo(mensaje);break
    case 'amigos':desdeEnlace=null;amigos();break
    case 'actualizar':return inicio()
    case 'registro':case 'sesion':

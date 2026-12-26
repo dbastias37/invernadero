@@ -1,5 +1,27 @@
 # Amigos y correo de Invernadero
 
+## Beta compartida por invitación
+
+Esta edición separada del juego local funciona con Google y PostgreSQL. El launcher sigue usando la versión local. Las campañas se guardan en el navegador de cada jugador. La beta de Render cierra el 24 de enero de 2027, hora de Chile, antes del vencimiento del servicio gratuito de datos. Los buzones, las amistades, los perfiles y las entregas pendientes son temporales. Usa solo mensajes y plantas de prueba.
+
+1. Abre tu invitación individual. Consérvala para volver a entrar. La primera cuenta de Google que entra queda asociada a esa invitación.
+2. Pulsa **Crear cuenta**, elige un apodo y un retrato, y pulsa el botón de Google. En las siguientes visitas usa **Iniciar sesión** con esa cuenta.
+3. En **Amigos**, copia tu enlace de perfil y pásalo a otra persona que ya tenga su propia invitación. También sirve el código de amigo. Abre el perfil, envía la solicitud y espera a que la otra persona elija **Actualizar → Aceptar**.
+4. Elige **Abrir florería de prueba**. La primera vez ocupa un espacio libre. Incluye dos lechugas listas para regalar. Durante la partida puedes volver con **Esc → Amigos**.
+5. Con la tienda cerrada, pulsa **Escribir**, selecciona una planta y confirma el envío. La otra persona debe estar en su florería de prueba para abrir **Cartas → Recibir**. Q-Express lleva el regalo en el siguiente reparto. Deja una maceta vacía sin apilar. Abre las cajas y termina las entregas antes del cierre.
+6. Desde **Pausa → Amigos → Guardar una copia**, descarga el JSON de la campaña. También puedes usar **Archivo → Guardar una copia** en el notebook del juego. Guarda el archivo en el PC o súbelo a tu propio Google Drive. El juego no pide acceso a Drive. El JSON incluye las plantas que ya recibiste y sus pasaportes. Las cartas se quedan en la base del servidor.
+7. Para recuperar la campaña en la edición local, entra en una partida nueva y usa **Archivo → Abrir una copia**. Elige el archivo y confirma la carga. Esto reemplaza el espacio que elegiste. Los intercambios de la beta se limitan a la florería de prueba original.
+
+### Operación
+
+El archivo `render.yaml` especifica planes gratuitos, red privada para la base y despliegue manual. El servidor usa `RENDER_EXTERNAL_URL` como único origen HTTPS y `PORT` como puerto. En Google Cloud registra el origen exacto, sin rutas ni fragmentos, en el cliente web. La beta se genera con `node build.js --beta` y se inicia con `node servidor/index.js --beta`. Si falta la configuración, falla al arrancar para evitar crear buzones efímeros en disco.
+
+El operador configura `GOOGLE_CLIENT_ID` y `PASES_SHA256` fuera del repositorio. Cada pase usa 24 bytes aleatorios en base64url. El valor de configuración contiene únicamente las huellas SHA-256 hexadecimales de esos códigos, separadas por comas. El enlace se compone del origen y `/entrar#` seguido del código. Entrega un solo enlace por persona en privado. Para anular un pase, retira su huella, conserva las otras y reinicia el servicio.
+
+La entrada se valida antes de servir el juego. La cookie del pase no inicia sesión. El servidor valida audiencia y desafío de Google, exige el pase correspondiente a la cuenta y aplica un máximo de 60 cartas por cuenta en 24 horas. Los mensajes se conservan en texto legible para la administración del servidor. Evita datos personales. El despliegue de prueba no tiene copias automáticas de la base. No uses esta edición para intercambios de valor real.
+
+Para comprobar la beta con el proveedor de identidad simulado, ejecuta `node build.js --test --beta` y `node tests/amigos/beta-navegador.js`. Las pruebas de beta usan SQLite en memoria salvo que se defina `PRUEBA_PG` con una base vacía y descartable de PostgreSQL.
+
 ## Prueba en un PC
 
 Con Node.js 24, desde la raíz del proyecto, ejecuta `npm run amigos`. Sirve el HTML de producción ya incluido en `dist/index.html`. Para esta prueba no hay que instalar paquetes ni activar Google.
@@ -27,9 +49,9 @@ En la versión de código fuente, instala `npm ci --prefix servidor`, configura 
 
 El servidor comprueba el token con la biblioteca de Google, la audiencia configurada y un desafío de un solo uso. Una huella del identificador de Google permite reconocer la cuenta sin publicar ni conservar su correo, nombre real o foto.
 
-## Antes de abrir por Internet
+## Límites de la versión de escritorio
 
-Este servidor es para ensayos locales. Una instalación pública necesitaría un origen HTTPS autorizado, almacenamiento persistente con copias de seguridad, controles de abuso por cuenta, herramientas de moderación, políticas de privacidad y recuperación de cuentas. Las cartas se almacenan en texto legible para quien administra la base. El registro del servidor comprueba titular y último envío. La simulación inicial y su historia se originan en la campaña local, que se puede editar o restaurar. Por tanto, no sirve como prueba de autenticidad ante clientes modificados.
+El servidor que se inicia con npm run amigos es para ensayos locales. Una instalación pública necesitaría un origen HTTPS autorizado, almacenamiento persistente con copias de seguridad, controles de abuso por cuenta, herramientas de moderación, políticas de privacidad y recuperación de cuentas. Las cartas se almacenan en texto legible para quien administra la base. El registro del servidor comprueba titular y último envío. La simulación inicial y su historia se originan en la campaña local, que se puede editar o restaurar. Por tanto, no sirve como prueba de autenticidad ante clientes modificados.
 
 ## Verificación
 

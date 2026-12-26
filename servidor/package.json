@@ -2,6 +2,11 @@
   "name": "invernadero-correo",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=24"},
-  "dependencies": {"google-auth-library":"11.4.1"}
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "google-auth-library": "11.4.1",
+    "pg": "8.23.1"
+  }
 }

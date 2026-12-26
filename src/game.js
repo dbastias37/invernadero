@@ -1,3 +1,4 @@
+import {archivoLocal} from './respaldo.js'
 import {crearCliente,codigo} from './amigos/cliente.js'
 import {crearPanel} from './amigos/panel.js'
 import {recibirPase,teclaEdicion} from './demo/edicion.js'
@@ -48,7 +49,10 @@ function start(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(68,1,.025,115),exterior=new T.PerspectiveCamera(41,1,.04,115)
  const config=opciones(),{prefs}=config, musica=crearMusica(),sonido=musica.efecto
  const correo=crearCliente(),juego=sesiones(undefined,correo.firma)
- const amigos=crearPanel(juego,correo,sonido)
+ const amigos=crearPanel(juego,correo,sonido,{
+  jugar:()=>ir('continuar'),
+  respaldo:mensaje=>archivoLocal(mundo.ctx,mensaje).usar('exportar')
+ })
  let estado=juego.leer(),modo='inicio',pausa=false,ocupado=false,guia=false,indice=0,anterior=0,acc=0,tiempo=0
  const filtros=crearFiltros(renderer,prefs),fluidez=medirFluidez()
  const contador=document.createElement('div')
@@ -548,7 +552,7 @@ function start(){
  requestAnimationFrame(frame)
  function enlaceJardinero(){
   if(ocupado||!menu.abierto||amigos.abierto)return
-  if(location.hash==='#amigos')amigos.abrir()
+  if(location.hash==='#amigos'||correo.beta&&!location.hash)amigos.abrir()
   if(location.hash.startsWith('#jardinero=')&&codigo(location.hash))amigos.abrir(codigo(location.hash))
  }
  window.addEventListener('hashchange',enlaceJardinero)

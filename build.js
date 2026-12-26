@@ -3,12 +3,13 @@ import {alfabeto,codificar,decodificar} from './scripts/base85.js'
 import {build} from 'esbuild'
 import {laminas} from './scripts/comprimir-laminas.js'
 import {readFile,mkdir,writeFile} from 'node:fs/promises'
+const beta=process.argv.includes('--beta')
 const test=process.argv.includes('--test')
 const taller=process.argv.includes('--taller')
 if(test&&taller)throw new Error('El Taller solo admite la compilación de producción.')
 const leer=ruta=>readFile(ruta,'utf8')
 const {outputFiles}=await build({plugins:[laminas],entryPoints:['src/inicio.js'],bundle:true,target:'es2021',
-  minify:true,write:false,loader:{'.webp':'dataurl','.woff2':'dataurl','.css':'text'},define:{__TEST__:String(test),__DEMO__:String(!test||process.argv.includes('--demo'))}})
+  minify:true,write:false,loader:{'.webp':'dataurl','.woff2':'dataurl','.css':'text'},define:{__BETA__:String(beta),__TEST__:String(test),__DEMO__:String(beta||!test||process.argv.includes('--demo'))}})
 const license=await leer('node_modules/three/LICENSE')+'\n'+await leer('web/fuentes/fraunces-LICENSE.txt')+'\n'+await leer('assets/revistas/OFL.txt')
 const {documento}=await import('./src/estudio/build.js')
 const banco=gzipSync(await documento(true),{level:9,memLevel:9}).toString('base64')
@@ -36,7 +37,9 @@ const html=`<!doctype html><html lang="es-CL"><meta charset=utf-8><title>Inverna
 })
 </script></body></html>`
 await mkdir('dist',{recursive:true})
-if(test){
+if(beta){
+  await writeFile(test?'dist/beta-test.html':'dist/beta.html',html)
+}else if(test){
   await writeFile('dist/test.html',html)
 }else{
   // El Taller importa dist/ desde el ZIP de GitHub. Se conserva el enlace

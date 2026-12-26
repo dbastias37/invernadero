@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es-CL">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#153c32">
+<title>Invernadero · Invitación</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#32634c,#0d2c27 85%);font:16px/1.55 system-ui,sans-serif;padding:24px;color:#193f32}
+main{width:min(100%,480px);padding:clamp(22px,6vw,44px);background:linear-gradient(108deg,#fffdf4,#faf1db);border-radius:8px;box-shadow:0 20px 80px #061a1677;position:relative}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+svg{width:86px;transform:rotate(5deg)}
+small{color:#94502d;text-transform:uppercase;font-weight:700;font-size:11px;letter-spacing:2px}
+h1{font:normal clamp(30px,7vw,44px)/1.15 Georgia,serif;margin:4px 0}
+p{margin:.9em 0}label{font-weight:600;font-size:14px}
+input,button{display:block;border:1px solid #acaa91;width:100%;font:inherit;border-radius:6px;padding:12px 14px}
+input{background:#fffdf6;color:#193f32;margin:6px 0 14px}
+button{font-weight:650;background:#174d41;color:white;cursor:pointer}
+button:hover{background:#285e4a}
+button:disabled{opacity:.65}
+input:focus-visible,button:focus-visible{outline:3px solid #bc6b3a;outline-offset:2px}
+footer{font-size:13px;line-height:1.55;color:#4a5949;border-top:1px solid #d9caaa;margin-top:22px;padding-top:15px}
+[role=status]{color:#964021;font-size:14px}
+</style>
+<main>
+<header><div><small>Correo del barrio</small><h1>Invernadero</h1></div>
+<svg viewBox="0 0 88 106" aria-hidden="true">
+<path fill="#fffaed" stroke="#bcc1a4" stroke-width="4" stroke-dasharray="4 2" d="M3 3H85V103H3Z"/>
+<path fill="#dfebd2" d="M10 10H78V96H10Z"/>
+<path d="M46 95Q44 60 35 36M44 80Q57 75 61 57" fill="none" stroke="#3b6341" stroke-width="3"/>
+<path fill="#43764c" d="M44 83Q25 80 18 57Q37 58 44 83M42 66Q38 50 57 43Q54 63 42 66M52 74Q58 59 72 64Q67 78 52 74"/>
+<g fill="#cf5932" transform="translate(35 35)"><ellipse rx="8" ry="20"/><ellipse rx="8" ry="20" transform="rotate(60)"/><ellipse rx="8" ry="20" transform="rotate(120)"/><circle r="7" fill="#ffd370"/></g>
+<circle cx="61" cy="55" r="6" fill="#e59238"/>
+</svg></header>
+<p>Entra con tu invitación para abrir una florería de prueba y compartir plantas y cartas con tus amigos.</p>
+<form><label>Tu código o enlace personal<input name="pase" required autocomplete="off" spellcheck="false" maxlength="250" placeholder="Pega tu invitación aquí"></label>
+<button>Abrir mi invitación</button></form>
+<p role="status" aria-live="polite"></p>
+<footer>Esta beta termina el {{cierre}}. Usa un apodo y plantas de prueba. Cada invitación se vincula con una cuenta de Google. Las campañas quedan en el navegador. Las cartas y los perfiles se guardan temporalmente en el servidor del juego y su administrador puede leerlos.</footer>
+</main>
+<script>
+const form=document.querySelector('form'),estado=document.querySelector('[role=status]'),boton=document.querySelector('button')
+const inicial=location.hash.slice(1)
+const perfil=/^jardinero=[A-F0-9]{12}$/.test(inicial)?inicial:'amigos'
+async function entrar(codigo){
+ if(!/^[A-Za-z0-9_-]{32}$/.test(codigo)){estado.textContent='Revisa que tu invitación esté completa.';return}
+ boton.disabled=true
+ estado.textContent='Preparando tu florería…'
+ try{
+  const r=await fetch('/invitacion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codigo})})
+  const datos=await r.json()
+  if(!r.ok){estado.textContent=datos.error;return}
+  sessionStorage.removeItem('invernadero.correo.sesion.v1')
+  location.replace('/#'+perfil)
+  if(location.pathname==='/')location.reload()
+ }catch{estado.textContent='No pudimos abrir la invitación. Vuelve a intentarlo.'}
+ finally{boton.disabled=false}
+}
+form.onsubmit=e=>{e.preventDefault();entrar(form.elements.pase.value.trim().split('#').at(-1))}
+if(location.pathname==='/entrar'&&inicial){
+ history.replaceState(null,'','/entrar')
+ entrar(inicial)
+}
+</script>
+</html>

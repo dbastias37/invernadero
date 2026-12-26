@@ -4,7 +4,8 @@ import {impedimento} from './envios.js'
 
 const predeterminado='http://127.0.0.1:8787'
 const sesion='invernadero.correo.sesion.v1',perfilLocal='invernadero.jardinero.v1'
-const enServidor=()=>location.protocol==='http:'&&location.hostname==='127.0.0.1'
+const beta=typeof __BETA__!=='undefined'&&__BETA__
+const enServidor=()=>beta||location.protocol==='http:'&&location.hostname==='127.0.0.1'
 export function codigo(valor){
  const s=valor.trim().split('#jardinero=').at(-1).toUpperCase().replace(/[ -]/g,'')
  return codigoValido(s)?s:null
@@ -27,13 +28,14 @@ export function crearCliente(){
  async function pedir(accion,datos={}){
   const headers={'Content-Type':'application/json'}
   if(login?.token)headers.Authorization='Bearer '+login.token
-  const control=new AbortController(),tope=setTimeout(()=>control.abort(),9000)
+  const control=new AbortController(),tope=setTimeout(()=>control.abort(),beta?45000:9000)
   let r,json
   try{
-   r=await fetch(base+'/correo',{method:'POST',headers,credentials:'omit',redirect:'error',signal:control.signal,
+   r=await fetch(base+'/correo',{method:'POST',headers,credentials:beta?'same-origin':'omit',redirect:'error',signal:control.signal,
     body:JSON.stringify({...datos,accion})})
    json=await r.json()
   }catch{
+   if(beta)throw Error('No se pudo contactar con el correo. Comprueba Internet y vuelve a abrir tu invitación.')
    throw Error('No se pudo conectar. Comprueba que el servidor de Amigos esté abierto en este PC.')
   }finally{clearTimeout(tope)}
   if(!r.ok){
@@ -50,7 +52,7 @@ export function crearCliente(){
   if(r.servicio!=='invernadero.v1')throw Error('Este servidor no es compatible.')
   conexion=r
  }
- return {pedir,conectar,base,iniciar:()=>!!login||enServidor(),firma:()=>login?.perfil||local,
+ return {beta,pedir,conectar,base,iniciar:()=>!!login||enServidor(),firma:()=>login?.perfil||local,
   salir:()=>sesionar(null),get perfil(){return login?.perfil},get conexion(){return conexion},
   local(d){
    localStorage.setItem(perfilLocal,JSON.stringify(d))
