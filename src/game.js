@@ -29,6 +29,8 @@ import {sesiones} from './campana/sesiones.js'
 import {claveVisita} from './campana/espacios.js'
 import {crearMusica} from './musica.js'
 import {opciones} from './menu/opciones.js'
+import {escala3D,medirFluidez} from './menu/pantalla.js'
+import {crearFiltros} from './filtros.js'
 import {brazosJugador} from './qx/transparencia.js'
 import {crearMenu} from './menu/index.js'
 import {crearHUD} from './menu/hud.js'
@@ -45,13 +47,51 @@ function start(){
  const config=opciones(),{prefs}=config, musica=crearMusica(),sonido=musica.efecto
  const juego=sesiones()
  let estado=juego.leer(),modo='inicio',pausa=false,ocupado=false,guia=false,indice=0,anterior=0,acc=0,tiempo=0
+ const filtros=crearFiltros(renderer,prefs),fluidez=medirFluidez()
+ const contador=document.createElement('div')
+ contador.id='fpsJuego';contador.hidden=true;document.body.append(contador)
+ let vistaPendiente=false,tomaPausa=false
  const resize=()=>{
-  const escala=Math.min(devicePixelRatio,1.5)*prefs.calidad/100
-  if(renderer.getPixelRatio()!==escala)renderer.setPixelRatio(escala)
-  if(canvas.width!==Math.floor(innerWidth*escala)||canvas.height!==Math.floor(innerHeight*escala))renderer.setSize(innerWidth,innerHeight)
+  const escala=escala3D(prefs.calidad,devicePixelRatio)
+  if(!innerWidth||!innerHeight)return
+  if(renderer.getPixelRatio()===escala&&canvas.width===Math.floor(innerWidth*escala)&&canvas.height===Math.floor(innerHeight*escala))return
+  renderer.setDrawingBufferSize(innerWidth,innerHeight,escala)
+  // Three.js redondea el viewport y trunca el lienzo. Alinear ambos evita
+  // interpolar medio píxel al leer los detalles con una escala fraccionaria.
+  renderer.setViewport(0,0,canvas.width/escala,canvas.height/escala)
   for(const cam of [camera,exterior]){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+  tomaPausa=false;vistaPendiente=pausa
+  fluidez.reiniciar()
  }
  resize();window.addEventListener('resize',resize)
+ const pantalla={
+  resolucion:()=>canvas.width+' x '+canvas.height+' px',
+  previsualizar(){vistaPendiente=pausa},
+  ajustar(id){
+   config.guardar()
+   if(id==='mostrarFPS')return
+   fluidez.reiniciar()
+   if(id==='calidad')resize()
+   filtros.ajustar()
+   if(!filtros.activos)tomaPausa=false
+   vistaPendiente=pausa
+  }
+ }
+ function suspenderMedicion(){
+  fluidez.cortar()
+  if(!contador.hidden)contador.hidden=true
+ }
+ function registrarFPS(now){
+  const proteger=prefs.protegerFPS&&filtros.activos
+  if(!prefs.mostrarFPS&&!proteger)return
+  const antes=fluidez.pausados
+  const fps=fluidez.cuadro(now,prefs.fps,proteger)
+  if(fps===undefined)return
+  if(prefs.mostrarFPS){
+   contador.textContent=fps+' FPS'+(fluidez.pausados?' · Filtros en pausa':'')
+   contador.hidden=false
+  }else if(!antes&&fluidez.pausados)avisar('Filtros en pausa para mantener la fluidez.')
+ }
  const building=makeBuilding(scene),objects=assemble(scene)
  const jardin=street(scene,building.lamps)
  const fachada=crearFachada(scene,building,jardin),vitrina=crearVitrina(scene,objects)
@@ -76,7 +116,7 @@ function start(){
  }
  actualizar()
  const verFachada=e=>{fachada.actualizar(e??inicial);renderer.shadowMap.needsUpdate=true}
- const menu=crearMenu({juego,sonido,musica,opciones:config,actualizar,verFachada,ir,avisar})
+ const menu=crearMenu({juego,sonido,musica,opciones:config,actualizar,pantalla,verFachada,ir,avisar})
  const personas=crearPersonas({renderer,ctrl,sonido})
  const mundo=crearTurno({abrirGuia:hud.abrirGuia,lluvia,prefs,amiga,puedeElegir:()=>modo!=='inicio'&&!pausa&&!ocupado&&!personas.abierto&&!meson.abierto&&!banco.abierto,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar})
  window.addEventListener('keydown',teclado,true)
@@ -90,12 +130,15 @@ function start(){
  window.addEventListener('pointerdown',despertar,true)
 
  function suspender(){
+  suspenderMedicion()
+  tomaPausa=vistaPendiente=false
   mundo.rueda.cerrar();ctrl.suspender(true)
   if(document.pointerLockElement)document.exitPointerLock()
   hud.visible(false)
   acc=0
  }
  function retomar(){
+  tomaPausa=vistaPendiente=false
   pausa=false;menu.ocultar();mundo.pausa(false);ctrl.suspender(mundo.enModal)
   practica.hidden=false;canvas.focus()
   musica.modo('juego');anterior=performance.now()
@@ -144,6 +187,7 @@ function start(){
  }
  window.addEventListener('pagehide',()=>{amiga.guardar();guardarPosicion();mundo.visibilidad(true)})
  document.addEventListener('visibilitychange',()=>{
+  suspenderMedicion()
   if(pausa)return
   if(document.hidden)mundo.inspeccion.salir()
   mundo.visibilidad(document.hidden);anterior=performance.now();acc=0
@@ -413,11 +457,25 @@ function start(){
   const reponer=mundo.fotones.aislar()
   try{dibujarEscena(mundo.fotones.vista||camera,modal==='pc'?'notebook':modal||'recorrido',clock.hour,delta)}
   finally{reponer?.()}
+  dibujarManos()
+  if(filtros.activos&&!fluidez.pausados&&!mundo.enModal&&!mundo.camara.activa)filtros.aplicar(instante)
+ }
+ function dibujarManos(){
   if(ctrl.inHand&&!mundo.enModal){
    renderer.autoClear=false;renderer.clearDepth()
    renderer.render(ctrl.arms.scene,ctrl.arms.eye);renderer.autoClear=true
   }
   mundo.dibujar()
+ }
+ // En pausa basta una toma limpia al entrar o cambiar la resolución. Al
+ // mover un filtro se reutiliza esa toma sin avanzar el turno ni el reloj.
+ function mostrarAjustes(){
+  if(!tomaPausa){
+   renderer.render(scene,camera)
+   dibujarManos()
+  }
+  filtros.aplicar(0,true,tomaPausa)
+  tomaPausa=filtros.activos;vistaPendiente=false
  }
  function portada(delta){
   const mov=prefs.quieto?0:Math.sin(tiempo*.21)
@@ -429,17 +487,23 @@ function start(){
   barrio.paso(delta,{abierta:visita,cliente:visita?estado.cliente:null,portada:true})
   lluvia.paso(null,0,true);jardin.paso(delta,18.85,null,prefs.quieto)
   light(18.85,exterior);dibujarEscena(exterior,'portada',18.85,delta)
+  if(filtros.activos)filtros.aplicar(instante)
  }
  let ultimoPaso=0,ultimaPuerta=false
  function frame(now){
   requestAnimationFrame(frame)
   if(__TEST__&&window.lab.paused){anterior=now;return}
-  if(document.hidden||mundo.agenda.abierta||mundo.misiones.diario.abierta||banco.abierto||pausa&&!menu.previa&&!ocupado){anterior=now;acc=0;hud.visible(false);return}
-  if(!due(now,60))return
+  if(document.hidden||mundo.agenda.abierta||mundo.misiones.diario.abierta||banco.abierto||pausa&&!menu.previa&&!ocupado){
+   anterior=now;acc=0;hud.visible(false)
+   if(!document.hidden&&pausa&&vistaPendiente)mostrarAjustes()
+   if(!pausa)suspenderMedicion()
+   return
+  }
+  if(!due(now,prefs.fps))return
   const delta=anterior?Math.min(.4,Math.max(0,(now-anterior)/1000)):0;anterior=now
-  if(mundo.aereas.poda.dibujar()||mundo.inspeccion.dibujar(now)){hud.visible(false);acc=0;return}
+  if(mundo.aereas.poda.dibujar()||mundo.inspeccion.dibujar(now)){suspenderMedicion();hud.visible(false);acc=0;return}
   if(personas.abierto){personas.paso(delta);return}
-  if(meson.dibujar(now)){hud.visible(false);acc=0;return}
+  if(meson.dibujar(now)){suspenderMedicion();hud.visible(false);acc=0;return}
   tiempo+=delta
   instante=now
   fachada.paso(prefs.quieto?0:delta);vitrina.paso(delta,prefs.quieto)
@@ -447,7 +511,7 @@ function start(){
   if(ocupado){draw();return}
   const e=pasoLibre()?null:estado
   if(mundo.selector.activa){
-   hud.visible(false);acc=0
+   suspenderMedicion();hud.visible(false);acc=0
    const vista=mundo.selector.vista||camera
    light(clock.hour,vista,clock.clima);renderer.render(scene,vista)
    return
@@ -460,6 +524,8 @@ function start(){
   acc+=delta
   while(acc>=dt){if(!mundo.enModal)ctrl.step();acc-=dt}
   draw(delta)
+  if(mundo.enModal||mundo.camara.activa)suspenderMedicion()
+  else registrarFPS(now)
   if(!mundo.enModal)hud.paso(pasoLibre()?null:estado,clock,guia,mundo.pista())
   hud.visible(!mundo.enModal)
   const p=ctrl.player
@@ -471,7 +537,7 @@ function start(){
   ultimaPuerta=d
   if(now-guardado>2600){guardarPosicion();guardado=now}
  }
- if(__TEST__)window.lab={amiga,jardin,lluvia,vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
+ if(__TEST__)window.lab={amiga,jardin,lluvia,vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,filtros,pantalla,fluidez,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
  mostrarPortada()
  recibirPase(avisar)
  requestAnimationFrame(frame)

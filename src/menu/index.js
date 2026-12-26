@@ -9,6 +9,8 @@ import {fuentes,patronNombre} from '../fachada/index.js'
 import {LICENCIA} from '../campana/index.js'
 import {icono,filo,rama,pesos,html} from './dibujo.js'
 import {enlaces} from './opciones.js'
+import {cine,filtros,resolucionVecina} from './pantalla.js'
+import {limitesFPS} from '../qx/reloj.js'
 import {canciones} from '../audio/canciones.js'
 import {primerNocturno,seleccion as bandaElegida} from '../audio/disco.js'
 
@@ -18,7 +20,7 @@ const doble=(a,b)=>`<div class="acciones">${a}${b}</div>`
 const nav=(...lista)=>'<nav>'+lista.join('')+'</nav>'
 const titulo=(t,sub)=>`<p class="titulo">${sub}</p><h2>${t}</h2>${filo}`
 const volver=boton('volver','Volver')
-export function crearMenu({juego,sonido,musica,opciones,actualizar,verFachada,ir,avisar}){
+export function crearMenu({juego,sonido,musica,opciones,actualizar,pantalla,verFachada,ir,avisar}){
  const {prefs,tecla}=opciones
  const css=document.createElement('style');css.textContent=estilo+gestos;document.head.append(css)
  const panel=document.createElement('main')
@@ -46,6 +48,26 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,verFachada,ir
   zona.innerHTML=markup;seleccion=null
   marcar(opcionesVisibles()[0],false)
  }
+ function rotulo(id){
+  if(id==='fps')return prefs.fps?prefs.fps+' FPS':'Sin límite'
+  return Math.round(prefs[id])+' %'
+ }
+ function barras(items){
+  return '<div class="ajustes">'+items.map(([id,label,min=0,max=100,paso=5])=>{
+   const valor=id==='fps'?limitesFPS.indexOf(prefs.fps):prefs[id]
+   return `<label>${label}<span>${rotulo(id)}</span><input type="range" data-clave="${id}" aria-label="${label}" aria-valuetext="${rotulo(id)}" min="${min}" max="${max}" value="${valor}" step="${paso}"></label>`
+  }).join('')+'</div>'
+ }
+ function interruptor(id,nombre){
+  return `<button class="interruptor" data-id="${id}" aria-pressed="${prefs[id]}">${nombre}<span>${prefs[id]?'Sí':'No'}</span></button>`
+ }
+ function resolucion(){
+  if(pagina!=='video')return
+  $('pixeles').textContent=pantalla.resolucion()
+  zona.querySelector('[data-id=menosPixeles]').disabled=prefs.calidad<=50
+  zona.querySelector('[data-id=masPixeles]').disabled=prefs.calidad>=100
+ }
+ window.addEventListener('resize',resolucion)
  function actualizarMusica(){
   const boton=panel.querySelector('[data-id=musica]')
   boton.innerHTML=icono(prefs.silencio?'mudo':'musica')+(prefs.silencio?'Activar música':audio?'Silenciar música':'Escuchar música')
@@ -73,6 +95,9 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,verFachada,ir
  function mostrar(p){
   clearTimeout(pendiente)
   captura=null;pagina=p;panel.hidden=false;zona.dataset.pagina=p;zona.scrollTop=0
+  const ajustando=p==='video'||p==='filtros'
+  panel.classList.toggle('ajustando',ajustando)
+  if(ajustando)pantalla.previsualizar()
   const e=juego.leer()
   if(p==='inicio'){
    contenido(`<h1>Invernadero</h1>${filo}`+
@@ -126,7 +151,20 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,verFachada,ir
    contenido(titulo(t,'Guía '+(n+1)+' / '+guia.length)+`<div class="hojita">${dibujo}</div><p class="texto">${tactil?m:atajos(m,tecla)}</p>`+
     doble(opcion(n?'guia'+(n-1):'tutorial','Anterior'),opcion(n===guia.length-1?'tutorial':'guia'+(n+1),n===guia.length-1?'Terminar':'Siguiente')))
   }else if(p==='ajustes'){
-   contenido(titulo('Configuración','Preferencias')+nav(boton('audio','Sonido'),boton('imagen','Imagen e interfaz'),boton('controles','Controles'),volver))
+   contenido(titulo('Configuración','Preferencias')+nav(boton('audio','Sonido'),boton('video','Pantalla'),boton('imagen','Imagen e interfaz'),boton('controles','Controles'),volver))
+  }else if(p==='video'){
+   contenido(titulo('Pantalla','Configuración')+
+    barras([['calidad','Resolución 3D',50,100,1]])+
+    '<div class="resoluciones"><button data-id="menosPixeles" aria-label="Resolución inferior"></button>'+
+    '<span id="pixeles" aria-live="polite"></span><button data-id="masPixeles" aria-label="Resolución superior"></button></div>'+
+    barras([['fps','Límite de FPS',0,limitesFPS.length-1,1]])+
+    '<div class="cambios">'+interruptor('mostrarFPS','Mostrar FPS')+interruptor('protegerFPS','Proteger FPS')+'</div>'+
+    '<p class="fina">La protección pausa los filtros si baja la fluidez.</p>'+
+    '<div class="corta">'+nav(boton('filtros','Filtros de imagen'),volver)+'</div>')
+   resolucion()
+  }else if(p==='filtros'){
+   contenido(titulo('Filtros','Pantalla')+barras(filtros.map(([id,nombre])=>[id,nombre,0,100,1]))+
+    '<div class="accionesFiltro">'+doble(opcion('cine','Cine suave'),opcion('sinFiltros','Sin filtros'))+'<div class="corta">'+volver+'</div></div>')
   }else if(p==='disco'){
    const banda=bandaElegida(prefs.banda)
    contenido(titulo('Entre dos hojas','Banda sonora')+
@@ -138,10 +176,10 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,verFachada,ir
    rotuloDisco()
   }else if(p==='audio'||p==='imagen'){
    const items=p==='audio'?[['musica','Música',0,100],['ambiente','Ambiente',0,100],['efectos','Efectos',0,100]]:
-    [['calidad','Resolución',50,100],['hud','Tamaño del HUD',80,140],['sensibilidad','Sensibilidad',30,200],
+    [['hud','Tamaño del HUD',80,140],['sensibilidad','Sensibilidad',30,200],
      ['transparenciaBrazos','Transparencia de brazos',0,100,1]]
    contenido(titulo(p==='audio'?'Sonido':'Imagen e interfaz','Configuración')+
-    '<div class="ajustes">'+items.map(([id,label,min,max,paso=5])=>`<label>${label}<span>${prefs[id]} %</span><input type="range" data-clave="${id}" min="${min}" max="${max}" value="${prefs[id]}" step="${paso}"></label>`).join('')+'</div>'+
+    barras(items)+
     '<div class="corta">'+nav(p==='audio'?boton('disco','Banda sonora')+boton('silenciar',prefs.silencio?'Activar música':'Silenciar música'):boton('ayudas',prefs.ayudas?'Ocultar ayudas':'Mostrar ayudas')+boton('quieto',prefs.quieto?'Activar movimiento':'Reducir movimiento'),volver)+'</div>')
   }else if(p==='controles'){
    contenido(titulo('Controles','Configuración')+`<div class="mandos">${Object.entries(enlaces).map(([k,v])=>opcion('tecla'+k,v+'<kbd>'+tecla(k)+'</kbd>')).join('')}</div>
@@ -192,13 +230,32 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,verFachada,ir
    if(!borrador.licencia){mostrar('campanas');return}
   }
   if(pagina==='disco'){mostrar('audio');return}
-  mostrar(['audio','imagen','controles'].includes(pagina)?'ajustes':pagina.startsWith('guia')?'tutorial':base)
+  if(pagina==='filtros'){mostrar('video');return}
+  mostrar(['audio','imagen','video','controles'].includes(pagina)?'ajustes':pagina.startsWith('guia')?'tutorial':base)
  }
  function accion(id){
   sonido(id==='volver'?'volver':'elegir')
   if(id==='volver'){atras();return}
   if(id==='pantalla'){
    try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>avisar('Usa F11 para ampliar la pantalla.'))}catch{avisar('Usa F11 para ampliar la pantalla.')}
+  }else if(id==='menosPixeles'||id==='masPixeles'){
+   prefs.calidad=resolucionVecina(prefs.calidad,id==='menosPixeles'?-1:1,innerWidth,innerHeight,devicePixelRatio)
+   const el=zona.querySelector('[data-clave=calidad]')
+   el.value=Math.round(prefs.calidad);rotular(el)
+   pantalla.ajustar('calidad');resolucion()
+  }else if(id==='mostrarFPS'||id==='protegerFPS'){
+   prefs[id]=!prefs[id]
+   const b=zona.querySelector('[data-id="'+id+'"]')
+   b.setAttribute('aria-pressed',prefs[id])
+   b.querySelector('span').textContent=prefs[id]?'Sí':'No'
+   pantalla.ajustar(id)
+  }else if(id==='cine'||id==='sinFiltros'){
+   for(const [k] of filtros)prefs[k]=id==='cine'?cine[k]:0
+   pantalla.ajustar(id)
+   for(const el of zona.querySelectorAll('[data-clave]')){
+    el.value=prefs[el.dataset.clave]
+    rotular(el)
+   }
   }else if(id==='musica'||id==='silenciar'){
    if(!audio&&id==='musica'){activar();prefs.silencio=false}
    else prefs.silencio=!prefs.silencio
@@ -248,6 +305,14 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,verFachada,ir
    else avisar('Elige otra tecla. Esta se usa para el banco, la pausa o el ensayo solar.')
    return
   }
+  if(seleccion?.type==='range'&&['ArrowLeft','ArrowRight'].includes(e.code)){
+   e.preventDefault()
+   seleccion.focus()
+   if(e.code==='ArrowLeft')seleccion.stepDown()
+   else seleccion.stepUp()
+   seleccion.dispatchEvent(new Event('input',{bubbles:true}))
+   return
+  }
   if(pagina==='disco'&&['ArrowLeft','ArrowRight'].includes(e.code)){
    e.preventDefault()
    if(!e.repeat)accion(e.code==='ArrowLeft'?'temaPrevio':'temaProximo')
@@ -267,11 +332,21 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,verFachada,ir
    if(!e.repeat)(foco||seleccion)?.click()
   }
  }
+ function rotular(el){
+  const texto=rotulo(el.dataset.clave)
+  el.previousElementSibling.textContent=texto
+  el.setAttribute('aria-valuetext',texto)
+ }
  panel.oninput=e=>{
   const el=e.target,id=el.dataset.clave
   if(!id)return
-  el.previousElementSibling.textContent=el.value+' %'
-  prefs[id]=Number(el.value)
+  prefs[id]=id==='fps'?limitesFPS[Number(el.value)]:Number(el.value)
+  rotular(el)
+  if(pagina==='video'||pagina==='filtros'){
+   pantalla.ajustar(id)
+   if(id==='calidad')resolucion()
+   return
+  }
   if(id==='musica'){prefs.silencio=false;actualizarMusica()}
   actualizar()
  }

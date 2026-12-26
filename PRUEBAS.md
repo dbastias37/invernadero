@@ -1,5 +1,10 @@
 # Validación de Segunda Hoja
 
+## Pantalla y filtros
+
+- `node --test tests/menu/pantalla.test.js` verifica las preferencias antiguas, los tamaños habituales, el límite de cuadros con distintas frecuencias de refresco y la suspensión y recuperación de los efectos.
+- `node build.js --test && node tests/menu/pantalla.js` verifica los controles, las dimensiones del lienzo, el reloj en pausa, el contador y la recarga. También compara los píxeles de cada filtro contra un patrón de referencia y comprueba la liberación de las texturas al apagarlos.
+
 ## Agenda del ventanal
 
 - `node --test tests/agenda/*.test.js` comprueba las fechas de campaña, años bisiestos, cuatro llamados por mes, guardado por sucursal, la cola de citas, abonos, descuentos, turnos de noche y los tratamientos del carro.
@@ -100,7 +105,7 @@ Las pruebas de navegador combinan eventos de teclado y mouse, marcha con pasos f
 
 ## Rendimiento y límites
 
-La medición de referencia de la primera entrega, previa al ajuste de sombras, a 1920 × 1080 usó ANGLE sobre Vulkan **SwiftShader por CPU**. Se observaron 63 cuadros durante el barrido, con 1,02 FPS y un percentil 95 de 1.338 ms entre cuadros. La ejecución tomó 62,04 s incluyendo el último render y la lectura sincronizada de píxeles. El ensayo se detuvo en el segundo 60. Esta medición indica que el renderizado por software es insuficiente para jugar con fluidez. Falta medir una GPU física con aceleración activa. El límite de presentación es 60 FPS.
+La medición de referencia de la primera entrega, previa al ajuste de sombras, a 1920 × 1080 usó ANGLE sobre Vulkan **SwiftShader por CPU**. Se observaron 63 cuadros durante el barrido, con 1,02 FPS y un percentil 95 de 1.338 ms entre cuadros. La ejecución tomó 62,04 s incluyendo el último render y la lectura sincronizada de píxeles. El ensayo se detuvo en el segundo 60. Esta medición indica que el renderizado por software es insuficiente para jugar con fluidez. Falta medir una GPU física con aceleración activa. El límite de presentación de esa versión era de 60 FPS. Ahora se puede cambiar en Configuración → Pantalla.
 
 - La vereda es recorrible frente al local. La calle y las casas vecinas son escenografía. La cubierta se aprecia completa desde el interior. La fachada limita la vista de la cumbrera desde el suelo de la vereda.
 - Los contactos y agarres se ajustan por familias. La vista de inspección aparta las manos para dejar libre la base. El control de muebles usa una envolvente rectangular y una reserva de paso. Puede rechazar giros en lugares muy ajustados.

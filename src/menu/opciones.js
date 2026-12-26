@@ -1,3 +1,4 @@
+import {validarPantalla} from './pantalla.js'
 export const enlaces={KeyW:'Avanzar',KeyS:'Retroceder',KeyA:'Izquierda',KeyD:'Derecha',KeyE:'Acción',KeyR:'Girar',KeyC:'Atender'}
 const clave='invernadero.preferencias.v2'
 const transparenciaInicial=25
@@ -15,6 +16,7 @@ export function opciones(){
   else if(Number.isInteger(prefs.banda)&&prefs.banda>=10)prefs.banda='auto'
   prefs.edicionBanda=2
  }
+ validarPantalla(prefs)
  const porcentaje=prefs.transparenciaBrazos
  prefs.transparenciaBrazos=Number.isFinite(porcentaje)?Math.max(0,Math.min(100,Math.round(porcentaje))):transparenciaInicial
  return {prefs,guardar(){try{localStorage.setItem(clave,JSON.stringify(prefs))}catch{}},

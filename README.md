@@ -43,6 +43,10 @@ En la campaña encarnas a quien acaba de dejar la oficina. Elige el nombre y la 
 
 En **Configuración → Imagen e interfaz → Transparencia de brazos** puedes ajustar cuánto se ve a través de las mangas y los guantes. Empiezas con un 25 %. Con 0 % se ven opacos y con 100 % se ocultan. Las herramientas y los objetos que llevas siguen visibles. Puedes cambiarlo desde la pausa y se guarda automáticamente.
 
+En **Configuración → Pantalla** puedes ajustar la resolución 3D desde el inicio o la pausa. Usa las flechas junto a los píxeles para elegir una resolución habitual o mueve la barra entre 50 y 100 %. El juego conserva las proporciones de la ventana y el tamaño del HUD. El límite empieza en 60 FPS. Puedes elegir 30, 45, 60, 75, 90, 120, 144, 165, 240 o **Sin límite**. Activa **Mostrar FPS** para ver los cuadros que entrega tu equipo durante la partida.
+
+En **Pantalla → Filtros de imagen**, prueba **Cine suave** o ajusta por separado el grano de película, el bloom de las luces, el realce de color, la nitidez y la viñeta. **Sin filtros** vuelve a la imagen original. Puedes ver los cambios sobre la escena en pausa. Los filtros empiezan apagados y se guardan en el dispositivo. **Proteger FPS** viene activado y suspende los efectos si baja la fluidez. Se vuelven a aplicar cuando el rendimiento se estabiliza. **Reducir movimiento** deja el grano fijo.
+
 **Mantén H** para leer la guía y ver el plano con tu ubicación. El mesón, el lavadero y las herramientas cambian de posición al moverlos. Las indicaciones de la mira dependen de lo que lleves en la mano y del objeto al que apuntes.
 
 ## Banda sonora · Entre dos hojas
