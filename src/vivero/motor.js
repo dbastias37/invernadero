@@ -1,6 +1,7 @@
 import {factorRaiz,unidad,jardin} from '../jardineras/catalogo.js'
 import {desmarcar,composicion,validar as validarJardin,retirar} from '../jardineras/motor.js'
 import {avanzarGuia,guiar} from '../jardineras/guias.js'
+import {avanzarPoda} from '../poda/formacion.js'
 import {incluyeEspecie} from '../demo/catalogo.js'
 import {avanzarGuias,ritmoCultivo} from '../aereas/ramas.js'
 import {validar,retirarVenta} from '../aereas/motor.js'
@@ -42,9 +43,10 @@ export function adelantar(s,seg){
    const especie=porClave.get(planta.clave),duracion=especie.segundos/5
    const limit=celda(planta.lugar)?3:planta.manual?limiteCosecha(planta):7
    planta.agua=p.agua
-   avanzarGuias(planta,paso,duracion)
-   avanzarGuia(s,planta,paso,duracion)
-   let resta=paso*ritmoCultivo(planta)
+   const vigor=avanzarPoda(planta,paso)
+   avanzarGuias(planta,vigor,duracion)
+   avanzarGuia(s,planta,vigor,duracion)
+   let resta=vigor*ritmoCultivo(planta)
    while(resta>1e-7&&planta.edad<limit){
     const i=Math.floor(planta.edad),tiempo=planta.manual&&i>=5?faseCosecha(planta,i)||duracion:especie.fasesSeg?.[i]||duracion
     const falta=(i+1-planta.edad)*tiempo

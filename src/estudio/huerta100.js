@@ -1,3 +1,4 @@
+import {guiar,hasta} from '../poda/brotes.js'
 import {y,v,offset,polar,curva,tinta,cos,sin,PI,tau,min,max} from './malla.js'
 import {lamina,flor,tira,oro,embrion} from './organos.js'
 
@@ -256,16 +257,20 @@ function aromatica(b,key){
   let a=1.21+k*oro,d=polar(a),u=k?curva(t,.67+k*.26,3.69+k*.23):1
   if(!u)continue
   const L=u*(A+g*(H-A))*(k?.64+.36*r(k):1),slope=(k?.22+r(k+5)*.74:.14)+(postrada?.62:0)
-  let P=s=>offset(v(),d,L*slope*s,y,L*(s*(postrada?.39:1)-.29*slope*s*(1-s)-.22*estres*s*s))
+  const h=k?L:A+curva(b.poda?.cortes.a?.edad??t,.84,6.38)*(H-A)
+  let P=s=>offset(v(),d,L*slope*s*(k?b.poda?.ancho||1:1),y,h*(s*(postrada?.39:1)-.29*slope*s*(1-s)-.22*estres*s*s))
   let M=k?m:parte
   const cut=.514
   let stemcol=i===1||rom?0x8b6541:0x7b8b44
-  m.tallo(tira(7,s=>P(s*cut)),.0033*u,stemcol,.0021*u,6)
-  M.tallo(tira(7,s=>P(cut+(1-cut)*s)),.0021*u,0x699435,.00097*u,6)
+  const tope=b.poda?guiar(b,k?'r'+k:'a',tira(36,P),a,.0033*u):1
+  if(!tope)continue
+  m.tallo(hasta(tira(7,s=>P(s*cut)),tope/cut),.0033*u,stemcol,.0021*u,6)
+  if(tope>cut)M.tallo(hasta(tira(7,s=>P(cut+(1-cut)*s)),(tope-cut)/(1-cut)),.0021*u,0x699435,.00097*u,6)
   if(!k)b.ancla=P(.591)
   const N=Math.floor(2+g*(rom?17:i===1?11:6))
   for(let n=0;n<N;n++)for(let par=0;par<2;par++){
    const z=(n+1)/(N+.33)*(1-.17*curva(t,4.8,6.11)),p=P(z),az=a+n*PI*.5+par*PI
+   if(z>tope)continue
    const len=[.032,.011,.037,.078,.056][i]*u*(.49+.51*g)*(.87+.23*r(k+n))*(1-.24*z)
    const W=len*[.35,.217,.044,.247,.286][i],mesh=z>=cut?M:m
    const D=polar(az),E=polar(az+PI/2),ang=(rom?.87:.51)-.3*estres
@@ -280,7 +285,7 @@ function aromatica(b,key){
    mesh.foliar(inicioHoja,'h'+k+'.'+n+'.'+par)
   }
   let w=curva(t,4.83+r(k)*.55,6.23)*(1-.83*curva(t,7.22,8))
-  if(w){
+  if(w&&tope===1){
    let top=(i<2?6:8)
    for(let n=0;n<top;n++){
     const az=a+n*oro,dir=polar(az),p=P(1-n*(rom?.054:i===3?.035:.017)),S=[.005,.003,.009,.013,.005][i]*w

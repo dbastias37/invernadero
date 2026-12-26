@@ -1,3 +1,4 @@
+import {estresPoda,consejoPoda,actividad} from '../poda/formacion.js'
 // Solo lecturas de la campaña. La lupa no realiza controles de la sonda.
 import {fase,problema} from '../cuidados/motor.js'
 import {problemas} from '../cultivo/sanidad.js'
@@ -23,9 +24,9 @@ export function lectura(p,titular=p){
  const consejo=seco?(e.aerea?'Pulveriza las hojas.':'Necesita riego.'):mojado?'Deja que escurra.':'Humedad adecuada.'
  const datos=agua==null?'Sin medición de humedad.':consejo+' Rango '+min+'–'+max+' %.'
  const alerta=faltas.length?'Falta de '+faltas.join(', ')+'.':exceso.length?'Exceso de '+exceso.join(', ')+'.':''
- const estres=c.estres??0
+ const estres=Math.max(c.estres??0,estresPoda(p))
  const aviso=alerta||titular.avisoLuz||(!e.aerea&&suelo.length?suelo.join(' · '):'')||
-  (seco||mojado?consejo:estres>=25?'En recuperación. Revisa el sustrato y la luz.':c.cicatriz?'Quedan marcas de un foco anterior.':'Sin señales de estrés activo.')
+  (seco||mojado?consejo:consejoPoda(p)||actividad(p)||(estres>=25?'En recuperación. Revisa el sustrato y la luz.':c.cicatriz?'Quedan marcas de un foco anterior.':'Sin señales de estrés activo.'))
  const plaga=foco?problemas[foco]:null
  const sanidad=plaga?(c.confirmado?plaga.nombre+' · '+(c.barrera?'Aplica el tratamiento.':'Instala el aro de aislamiento.'):
   plaga.senal+'. '+(titular.cuarentena?'Confirma con la sonda.':'Al salir, arrastra sobre las hojas para limpiar.')):

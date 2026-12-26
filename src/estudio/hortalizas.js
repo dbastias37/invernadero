@@ -1,3 +1,4 @@
+import {guiar,hasta} from '../poda/brotes.js'
 import {v,y,offset,polar,curva,tinta,cos,sin,PI,tau,max,min} from './malla.js'
 import {lamina,flor,oro,tira,eje} from './organos.js'
 export function roseta(b){
@@ -51,20 +52,26 @@ export function pencas(b){
 }
 export function albahaca(b){
  const {m,parte,t,r,color,base,variante:V}=b
- const g=curva(t,1.84,6.4),H=(V?.305:.38)*g
+ const g=curva(t,1.84,6.4),H=(V?.305:.38)*curva(b.poda?.cortes.a?.edad??t,1.84,6.4)
  if(!g)return
  const main=eje(40,k=>offset(base,y,H*k,polar(.65),.018*g*sin(k*5)))
- m.tallo(main.path.slice(0,32),.005*g,tinta(color,0x977140,.27),.003*g,4)
- parte.tallo(main.path.slice(31),.003*g,color,.0015*g,4)
+ const cima=guiar(b,'a',main.path,.7,.005*g)
+ m.tallo(hasta(main.path.slice(0,32),cima/.775),.005*g,tinta(color,0x977140,.27),.003*g,4)
+ if(cima>.775)parte.tallo(hasta(main.path.slice(31),(cima-.775)/.225),.003*g,color,.0015*g,4)
  b.ancla=main(.78)
  for(let branch=0;branch<7;branch++){
   const a=branch*oro,gr=branch?curva(t,3.3+.291*branch,5.81+.164*branch):g
   if(!gr)continue
-  let z=main(.16+.13*Math.floor((branch-1)/2)),p=branch?eje(8,k=>offset(z,polar(a),gr*.127*sin(1.62*k),y,gr*.169*k)):main
-  if(branch)m.tallo(p.path,.003*gr,color,.001*gr,4)
+  const at=.16+.13*Math.floor((branch-1)/2)
+  if(at>cima)continue
+  let z=main(at),p=branch?eje(8,k=>offset(z,polar(a),gr*.127*sin(1.62*k)*(b.poda?.ancho||1),y,gr*.169*k)):main
+  const fin=branch?guiar(b,'r'+branch,p.path,a,.003*gr):cima
+  if(!fin)continue
+  if(branch)m.tallo(hasta(p.path,fin),.003*gr,color,.001*gr,4)
   const n=branch?4:8
   for(let i=0;i<n;i++)for(let s of [0,1]){
    let k=(i+1)/n,A=i*PI/2+s*PI+a+.24,L=.094*gr*(1-.54*k*k)*(branch?.78:1)*(V?.81:1)
+   if(k>fin)continue
    const mat=!branch&&k>.775?parte:m
    const sitio=p(k),peciolo=offset(sitio,polar(A),L*.146,y,L*(.061+.063*k))
    const desde=mat.pos.length/3
@@ -72,7 +79,7 @@ export function albahaca(b){
    lamina(b,mat,peciolo,A,L*.91,L*.34,.43+.55*k,-1.2,tinta(color,0xc3c853,r(i+branch)*.13),'basil')
    mat.foliar(desde,'b'+branch+'.'+i+'.'+s)
   }
-  if(t>7){
+  if(fin===1&&t>7){
    const u=curva(t,7+branch*.029,7.62+branch*.043),q=k=>offset(p(1),y,.103*u*k),mat=branch?m:parte
    mat.tallo([p(1),q(1)],.0015*u,color)
    for(let h=1;h<=8;h++)for(let l=0;l<5;l++){

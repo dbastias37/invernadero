@@ -6,14 +6,14 @@ import {porClave} from '../vivero/catalogo.js'
 
 // Usar la misma escala antes y después de la poda. El recipiente de trabajo
 // se dimensiona con la planta completa y no cambia el recipiente guardado.
-export function prepararMesa(grupo,p){
+export function prepararMesa(grupo,p,sesion={}){
  const g=copa(p,true)
  if(p.clave==='O101')g.rotation.y=-Math.PI/2
  const caja=new T.Box3().setFromObject(g,true),tam=caja.getSize(v())
- const escala=.46/Math.max(tam.x,tam.z,caja.max.y,.001)
+ const escala=sesion.escala??=.46/Math.max(tam.x,tam.z,caja.max.y,.001)
  g.scale.setScalar(escala)
  grupo.add(g)
- const r=Math.max(.058,Math.min(.117,Math.max(tam.x,tam.z)*escala*.32)),h=1.1*r
+ const r=sesion.radio??=Math.max(.058,Math.min(.117,Math.max(tam.x,tam.z)*escala*.32)),h=1.1*r
  const mac=new T.Group()
  grupo.add(mac)
  if(porClave.get(p.clave).aerea){
@@ -111,9 +111,9 @@ export function gesto(tijera,renderer){
    const alto=Math.tan(cam.fov*Math.PI/360)*.62
    const tam=Math.min(1,cam.aspect*1.15)
    tijera.scale.setScalar(tam)
-   tijera.rotation.set(-.32,-.44,-.55)
+   tijera.rotation.set(-.16,-.32,-.5+u*.09)
    tijera.apretar(u)
-   const punta=v(-.076,.006,0).applyQuaternion(tijera.quaternion).multiplyScalar(tam)
+   const punta=v(-.049,-.002,0).applyQuaternion(tijera.quaternion).multiplyScalar(tam)
    tijera.position.set((p?.x??.48)*alto*cam.aspect,(p?.y??-.52)*alto,-.62).sub(punta)
    tijera.position.x+=.008*(1-u)*tam
    tijera.position.y-=.009*(1-u)*tam

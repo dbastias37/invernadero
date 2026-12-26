@@ -1,3 +1,5 @@
+import {situarMarcas} from '../poda/marcas.js'
+import {estresPoda,estresFuerte,actividad,prever,costeHoja,perfil} from '../poda/formacion.js'
 import {raton} from '../menu/raton.js'
 import * as T from 'three'
 import {v,limpiar,zonasPoda} from '../estudio/malla.js'
@@ -18,12 +20,12 @@ export function crearPoda(ctx,tijera){
  const el=document.createElement('section')
  el.id='poda';el.hidden=true;el.tabIndex=-1;el.setAttribute('role','dialog')
  el.setAttribute('aria-label','Poda de plantas');el.setAttribute('aria-modal','true')
- el.innerHTML='<style>'+css+'</style><header><b>TIJERAS DE PODA</b><h2></h2><em></em></header>'+
- '<button class="fin">Salir　×</button><nav><button data-modo="hojas">Hojas</button><button data-modo="tramos">Tramos</button></nav>'+
+ el.innerHTML='<style>'+css+'</style><header><b>PODA 2.0</b><h2></h2><em></em></header>'+
+ '<button class="fin">Salir　×</button><nav><button data-modo="hojas">Hojas</button><button data-modo="tramos">Tramos</button><button data-modo="formar">Ramas</button></nav><div class="nudos"></div>'+
  '<i></i><aside><div class="resumen"><b></b><small></small></div><div class="salud"><div></div></div>'+
- '<div class="danos"></div><button class="buscar"></button><strong></strong><div class="guia"></div>'+
+ '<div class="carga"></div><div class="danos"></div><button class="buscar"></button><strong></strong><div class="guia"></div>'+
  '<div class="mandos"><button data-paso="-1" aria-label="Anterior">‹</button><span></span><button data-paso="1" aria-label="Siguiente">›</button></div>'+
- '<input type="range" aria-label="Nudo de corte" step="1"><output aria-live="polite"></output>'+
+ '<div class="tipo"><button data-n="0">Ralear</button><button data-n="1">Bajo</button><button data-n="2">Alto</button></div><input type="range" aria-label="Nudo de corte" step="1"><output aria-live="polite"></output>'+
  '<div class="acciones"><button class="soltar">Soltar</button><button class="corte">Cortar　E</button></div></aside>'+
  '<footer>Arrastra para girar　 ·　 Rueda para acercar　 ·　 Mayús + arrastre para desplazar　 ·　 Clic derecho para salir</footer>'
  document.body.append(el)
@@ -35,7 +37,7 @@ export function crearPoda(ctx,tijera){
  scene.add(sol,contra,new T.HemisphereLight(0xfffae7,0x93897e,1.94))
  const mano=gesto(tijera,ctx.renderer)
  let datos,grupo,guias,zonas,lista,danadas,angulo,inclinacion,distancia,drag,fijo,sel,retomar,sucio
- let tramos,restaurar,animacion,ancho,alto,turno=0
+ let formar,nudos=[],ejes=[],tramos,restaurar,animacion,ancho,alto,turno=0
  const abrir=(p,modelo,config,altura)=>{
   if(datos||ctx.enModal)return
   retomar=!!document.pointerLockElement
@@ -62,7 +64,7 @@ export function crearPoda(ctx,tijera){
    cil(grupo,0x593c28,0,borde(m.h)-.005,0,radioTierra(m.r),.01,radioTierra(m.r)-.005)
    guias=follaje(p,m.r,altura,m.pared,true,p.agua<porClave.get(p.clave).humedad[0])
    planta=guias.g;planta.position.y=borde(m.h);grupo.add(planta)
-  }else planta=prepararMesa(grupo,p)
+  }else planta=prepararMesa(grupo,p,datos)
   grupo.updateMatrixWorld(true)
   const anchoLocal=new T.Box3().setFromObject(planta,true).getSize(v()).length()/planta.scale.x
   acabadoFoliar(planta,{faltas:[],estres:0,c:p.cuidados||{},agua:p.agua},Math.max(.001,anchoLocal))
@@ -71,7 +73,22 @@ export function crearPoda(ctx,tijera){
   lista=[...zonas.values()]
   danadas=lista.filter(z=>z.grado).sort((a,b)=>b.grado-a.grado)
   const ramas=guias?.ramas.some(r=>r.puntos.length>=(r.padre==null?5:3))
-  q('nav').hidden=!m
+  nudos=planta.userData.nudos||[]
+  for(const z of nudos){planta.localToWorld(z.punto);for(const x of z.retiro)planta.localToWorld(x)}
+  ejes=[...new Set(nudos.map(z=>z.id))].map(id=>nudos.findLast(z=>z.id===id))
+  const admite=!m&&!p.caso&&!['rescate','vecinal'].includes(p.lugar)&&!!perfil(porClave.get(p.clave))
+  q('nav').hidden=!m&&!admite
+  q('[data-modo=formar]').hidden=!admite
+  q('[data-modo=tramos]').hidden=!m
+  q('.nudos').replaceChildren()
+  for(const [i,z] of ejes.entries()){
+   const boton=document.createElement('button')
+   boton.ariaLabel=z.id==='a'?'Ápice principal':'Rama '+(i+1)
+   boton.className=z.id==='a'?'apice':''
+   boton.onclick=()=>marcar(z,true)
+   q('.nudos').append(boton)
+   z.boton=boton
+  }
   q('[data-modo=tramos]').disabled=!ramas
   if(inicio){
    const box=new T.Box3().setFromObject(planta,true)
@@ -84,7 +101,11 @@ export function crearPoda(ctx,tijera){
   const salud=Math.round(p.salud??100)
   q('.resumen b').textContent='Salud '+salud+' %'
   q('.salud div').style.width=salud+'%'
-  const cortes=p.hojasCortadas?.length||0
+  const cortes=(p.hojasCortadas?.length||0)+(p.formacion?.total||0)
+  const estres=Math.round(estresPoda(p))
+  q('.carga').hidden=!p.cargaPoda&&!p.formacion&&!admite
+  q('.carga').classList.toggle('alerta',!!estres)
+  q('.carga').textContent='Estrés de poda '+estres+' %'+(estres?' · Deja descansar':actividad(p)?' · '+actividad(p):'')
   q('.resumen small').textContent=cortes?cortes+(cortes===1?' corte':' cortes'):''
   q('.danos').innerHTML=[3,2,1].map(d=>{
    const n=danadas.filter(z=>z.grado===d).length
@@ -92,14 +113,15 @@ export function crearPoda(ctx,tijera){
   }).join('')
   q('.buscar').textContent='Localizar daño　›'
   drag=null
-  modo(inicio?!!ramas:tramos&&!!ramas)
+  modo(inicio?!!ramas:tramos&&!!ramas,!inicio&&formar)
  }
- function modo(porRamas){
-  tramos=porRamas
-  for(const b of el.querySelectorAll('[data-modo]'))b.setAttribute('aria-pressed',String((b.dataset.modo==='tramos')===tramos))
+ function modo(porRamas,forma=false){
+  tramos=porRamas;formar=forma
+  el.classList.toggle('formar',formar)
+  for(const b of el.querySelectorAll('[data-modo]'))b.setAttribute('aria-pressed',String(b.dataset.modo===(tramos?'tramos':formar?'formar':'hojas')))
   el.classList.toggle('tramos',tramos)
-  q('.danos').hidden=tramos||!danadas.length
-  q('.buscar').hidden=tramos||!danadas.length
+  q('.danos').hidden=tramos||formar||!danadas.length
+  q('.buscar').hidden=tramos||formar||!danadas.length
   soltar()
  }
  function marcar(s,fijar=false){
@@ -109,6 +131,29 @@ export function crearPoda(ctx,tijera){
   el.classList.toggle('elegida',!!s)
   el.classList.toggle('fijada',fijo)
   q('.corte').disabled=false
+  if(formar){
+   for(const z of ejes)z.boton.classList.toggle('activa',z.id===s?.id)
+   if(!s){
+    q('strong').textContent=ejes.length?'Formar la copa':'Esperar el crecimiento'
+    q('.guia').textContent=ejes.length?'Elige un punto. El dorado indica el ápice principal. Deja crecer los brotes entre sesiones.':
+     datos.p.formacion?.pares>=14?'La copa ya alcanzó el límite de ramificación. Puedes seguir podando las hojas.':
+     (datos.p.edad<3.5||datos.p.lugar.startsWith('celda-'))?'Trasplanta el brote y espera a que se desarrolle.':'Las yemas necesitan agua, luz y tiempo para ramificar.'
+    return
+   }
+   marca.copy(s.punto)
+   const riesgo=prever(datos.p,s.coste)
+   q('strong').textContent=s.nombre
+   q('.guia').textContent=s.n?(s.n===2?'Recorta la punta. ':'Retira más tallo. ')+(riesgo>=estresFuerte?'Sólo brotará una yema. Espera para conservar las dos.':'La línea indica qué se retira. Brotarán dos yemas.'):'Quita la rama desde su unión. No brotará en ese punto.'
+   q('span').textContent='Rama '+(1+ejes.findIndex(z=>z.id===s.id))+' de '+ejes.length
+   q('output').textContent=riesgo?'Estrés tras el corte · '+riesgo+' %':'Sin estrés por exceso de poda'
+   for(const boton of el.querySelectorAll('[data-n]')){
+    const candidato=nudos.find(z=>z.id===s.id&&z.n===+boton.dataset.n)
+    boton.disabled=!candidato
+    boton.setAttribute('aria-pressed',String(candidato===s))
+    boton.onclick=()=>marcar(candidato,true)
+   }
+   return
+  }
   if(!s){
    q('strong').textContent=tramos?'Elige una rama':danadas.length?'Poda sanitaria':'Poda de forma'
    q('.guia').textContent=tramos?'Elige un tramo y ajusta el nudo antes de cortar.':
@@ -130,7 +175,8 @@ export function crearPoda(ctx,tijera){
    q('strong').textContent='Rama '+(r.id+1)+(r.padre!=null?' · Lateral':'')
    q('.guia').textContent=fijo?'Se retirará la parte en color durazno.':'Haz clic para fijar el corte.'
    q('span').textContent='Nudo '+k+' de '+max
-   q('output').textContent=partes.length+' tramo'+(partes.length===1?'':'s')+' · '+Math.round(l*100)+' cm en total'
+   const riesgo=prever(datos.p,14)
+   q('output').textContent=partes.length+' tramo'+(partes.length===1?'':'s')+' · '+Math.round(l*100)+' cm'+(riesgo?' · Estrés tras el corte '+riesgo+' %':' en total')
   }else{
    marca.copy(anclaje(s))
    restaurar=resaltar(s.partes,fijar?.58:.37)
@@ -139,7 +185,8 @@ export function crearPoda(ctx,tijera){
    q('.guia').textContent=!fijo?'Haz clic para fijar esta pieza.':s.grado?
     'Quita el tejido dañado y revisa la causa con la sonda.':'Este corte modifica la silueta. No aumenta la salud.'
    q('span').textContent='Pieza '+(lista.indexOf(s)+1)+' de '+lista.length
-   q('output').textContent=s.grado?'Saneamiento':'Poda de forma'
+   const riesgo=prever(datos.p,costeHoja(lista.length))
+   q('output').textContent=s.grado?'Saneamiento':riesgo?'Estrés tras el corte · '+riesgo+' %':'Poda de forma'
    if(lista.length<2){
     q('.guia').textContent='Conserva la última pieza para que la planta pueda crecer.'
     q('.corte').disabled=true
@@ -154,6 +201,13 @@ export function crearPoda(ctx,tijera){
   marcar({r,k},fijar)
  }
  function apuntar(e,fijar=false){
+  if(formar){
+   if(fijar){
+    const cerca=ejes.find(z=>Math.hypot(z.x-e.clientX,z.y-e.clientY)<23)
+    marcar(cerca,!!cerca)
+   }
+   return
+  }
   ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam)
   const hit=ray.intersectObject(grupo,true)[0]
   if(!tramos){
@@ -183,6 +237,13 @@ export function crearPoda(ctx,tijera){
   marcar(z,true)
  }
  function mover(paso){
+  if(formar){
+   if(ejes.length){
+    const i=sel?ejes.findIndex(z=>z.id===sel.id):paso>0?-1:0
+    marcar(ejes[(i+paso+ejes.length)%ejes.length],true)
+   }
+   return
+  }
   if(tramos){if(sel)rama(sel.r,sel.k+paso,true);return}
   const i=sel?lista.indexOf(sel):paso>0?-1:0
   localizar(lista[(i+paso+lista.length)%lista.length])
@@ -190,17 +251,17 @@ export function crearPoda(ctx,tijera){
  function cortar(){
   if(!fijo||!sel||q('.corte').disabled)return
   const {p}=datos
-  const orden=tramos?{tipo:'podar',rama:sel.r.id,nudo:sel.k}:{tipo:'podarHoja',hoja:sel.id}
+  const orden=formar?{tipo:'podarRama',rama:sel.id,nudo:sel.n}:tramos?{tipo:'podar',rama:sel.r.id,nudo:sel.k}:{tipo:'podarHoja',hoja:sel.id}
   const r=ctx.viveroAccion({...orden,id:p.id,lugar:p.lugar})
   if(!r.ok){q('.guia').textContent=r.mensaje;return}
   ctx.sonido('hoja');restaurar?.();restaurar=null
   animacion?.caer?.(1)
-  animacion=ctx.prefs.quieto?null:{punto:marca.clone(),caer:tramos?null:desprender(scene,sel,marca.clone())}
+  animacion=ctx.prefs.quieto?null:{punto:marca.clone(),caer:tramos||formar?null:desprender(scene,sel,marca.clone())}
   datos.p=ubicar(ctx.juego.leer().vivero,p.lugar,p.id)
   const saneamiento=sel.grado
   montar(false);ctx.guardar()
   q('strong').textContent='Corte listo'
-  q('.guia').textContent=orden.tipo==='podar'?'El resto va al compost. Puedes elegir otra rama.':r.mensaje
+  q('.guia').textContent=r.mensaje
   if(saneamiento)turno=0
   el.focus()
  }
@@ -209,6 +270,7 @@ export function crearPoda(ctx,tijera){
   animacion?.caer?.(1);animacion=null
   dedos.clear();mano.devolver()
   grupo.removeFromParent();limpiar(grupo)
+  nudos=[];ejes=[];q('.nudos').replaceChildren()
   grupo=guias=zonas=lista=danadas=datos=drag=sel=restaurar=null
   el.hidden=true;ctx.modal(false)
   if(retomar)try{ctx.canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{}
@@ -218,7 +280,10 @@ export function crearPoda(ctx,tijera){
  q('.buscar').onclick=()=>localizar(danadas[turno++%danadas.length])
  rango.oninput=()=>{if(sel?.r)mover(+rango.value-sel.k)}
  el.querySelectorAll('[data-paso]').forEach(x=>x.onclick=()=>mover(+x.dataset.paso))
- el.querySelectorAll('[data-modo]').forEach(x=>x.onclick=()=>modo(x.dataset.modo==='tramos'))
+ el.querySelectorAll('[data-modo]').forEach(x=>x.onclick=()=>{
+  modo(x.dataset.modo==='tramos',x.dataset.modo==='formar')
+  if(formar&&ejes.length)marcar(ejes[0],true)
+ })
  el.oncontextmenu=e=>{e.preventDefault();cerrar()}
  const dedos=new Map()
  function separacion(){
@@ -276,9 +341,11 @@ export function crearPoda(ctx,tijera){
   ancho=innerWidth;alto=innerHeight
   sucio=false;cam.aspect=ancho/alto
   if(cam.aspect<.89)cam.setViewOffset(ancho,alto,0,alto*.12,ancho,alto)
+  else if(formar)cam.setViewOffset(ancho,alto,-ancho*.085,0,ancho,alto)
   else cam.clearViewOffset()
   cam.position.setFromSphericalCoords(distancia/Math.min(1,cam.aspect),Math.PI/2-inclinacion,angulo).add(centro)
   cam.lookAt(centro);cam.updateMatrixWorld()
+  if(formar)situarMarcas(q('.nudos'),ejes,sel,ancho,alto,p=>p.clone().project(cam))
   const pos=marca.clone().project(cam)
   q('i').style.left=(1+pos.x)*50+'%';q('i').style.top=(1-pos.y)*50+'%'
   let t,punto=fijo?pos:null

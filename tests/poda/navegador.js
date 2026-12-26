@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {iniciarLlamado} from '../../src/agenda/vecinos.js'
 import {diaDePoda} from '../../src/aereas/practica.js'
+import {avanzarPoda,dia} from '../../src/poda/formacion.js'
 
 const b=await chromium.launch({executablePath:process.env.BROWSER||undefined,
  args:['--enable-unsafe-swiftshader','--no-sandbox','--disable-dev-shm-usage']})
@@ -132,11 +133,59 @@ try{
  await ver()
  assert.equal((await estado()).plantas['sector-3'].hojasCortadas.length,1)
  await p.keyboard.press('Escape')
+ // Un tagete del mismo bancal, sin tocar ni simular las hojas con el DOM.
+ const tagete=await p.evaluate(()=>{
+  const q=lab.vivero.posicion('sector-2')
+  return mirar(q.x,q.z+.84,q.x,q.y+.17,q.z)
+ })
+ assert.match(tagete,/Tagete/i)
+ await abrir()
+ await visor.locator('[data-modo=formar]').click()
+ await ver()
+ assert.match(await visor.locator('strong').innerText(),/apical/)
+ await visor.locator('[data-n="1"]').click()
+ await ver()
+ await foto('apical')
+ for(const viewport of [{width:844,height:390},{width:390,height:844}]){
+  await p.setViewportSize(viewport)
+  await p.evaluate(()=>new Promise(requestAnimationFrame))
+  await ver()
+  await foto('apical'+viewport.width)
+  const boton=await visor.locator('.corte').boundingBox()
+  assert.ok(boton.x>0&&boton.x+boton.width<=viewport.width&&boton.y+boton.height<=viewport.height)
+ }
+ await p.setViewportSize({width:1280,height:720})
+ await p.evaluate(()=>new Promise(requestAnimationFrame))
+ await ver()
+ await p.keyboard.press('e')
+ await ver()
+ assert.equal((await estado()).plantas['sector-2'].formacion.cortes.a.n,1)
+ await visor.locator('.nudos button').first().click()
+ await ver()
+ assert.match(await visor.locator('output').innerText(),/Estrés tras el corte/)
+ await visor.locator('.corte').click()
+ await ver()
+ const corte=await estado(),podada=corte.plantas['sector-2']
+ assert.ok(podada.cargaPoda>32)
+ assert.equal(podada.formacion.total,2)
+ await foto('rebaje')
+ await p.keyboard.press('Escape')
  await entrar()
  const guardada=await estado()
  assert.deepEqual(guardada.vecinal.paciente.hojasCortadas,['h0'])
  assert.ok(guardada.plantas['aerea-1-0'].podas)
  assert.equal(guardada.plantas['sector-3'].hojasCortadas.length,1)
+ // Al volver a entrar, la campaña simula los segundos de ausencia con la
+ // humedad y luz de la tienda. Sólo pueden cambiar los campos de avance.
+ const recargada=guardada.plantas['sector-2']
+ const paso=(podada.cargaPoda-recargada.cargaPoda)*dia/38
+ assert.ok(paso>=0&&paso<=guardada.segundos-corte.segundos+1e-6)
+ avanzarPoda(podada,paso)
+ for(const k of ['reloj','ensanche']){
+  assert.ok(Math.abs(podada.formacion[k]-recargada.formacion[k])<1e-8,k)
+  podada.formacion[k]=recargada.formacion[k]
+ }
+ assert.deepEqual(recargada.formacion,podada.formacion)
  assert.deepEqual(errores,[])
- console.log('Carro, poda sanitaria, tijeras, hojas y tramos colgantes, clic sobre bancal, guardado y recarga correctos.')
+ console.log('Carro, poda sanitaria, ápice y laterales, tijeras, hojas y tramos colgantes, clic sobre bancal, guardado y recarga correctos.')
 }finally{await b.close()}

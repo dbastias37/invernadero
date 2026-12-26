@@ -1,3 +1,4 @@
+import {contextoPoda} from '../poda/brotes.js'
 import * as T from 'three'
 import {planta} from '../estudio/botanica.js'
 import {crearRaiz} from '../estudio/herbario.js'
@@ -9,7 +10,10 @@ export function detalleCercano(p,e){
 }
 
 export function tejido(e,f,enMundo=false){
- const raiz=construir(e,f,enMundo)
+ const poda=contextoPoda(f.ejemplar,e,f.nudos)
+ const raiz=construir(e,poda?{...f,poda}:f,enMundo)
+ if(f.nudos)raiz.userData.nudos=f.nudos
+ if(poda?.brotes)raiz.userData.brotesPoda=poda.brotes
  if(f.ejemplar)aplicarPoda(raiz,f.ejemplar)
  return raiz
 }
