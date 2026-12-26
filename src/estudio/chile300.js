@@ -1,3 +1,4 @@
+import {guiar,hasta} from '../poda/brotes.js'
 // Vivero de flora nativa. Las distancias del perfil están en milímetros.
 // Cada rama es una polilínea compartida por su malla, las axilas y las hojas.
 import {v,y,polar,offset as add,curva as s,tinta as mix,cos,sin,PI,tau,max,min,abs} from './malla.js'
@@ -209,12 +210,15 @@ function arbol(b){
  const {m,k,t,e:{perfil:P},r,variante:V}=b
  const [H,R,N,T,,,,,c]=P
  const g=s(t,.6,4.79),esp=k===73,arb=k===65,plano=k===66
- const h=H*.001*(.23+.77*g)*(V?.95:1),rad=.001*R*(.26+.74*g)*(V?1.12:1)
+ const h=H*.001*(.23+.77*s(b.poda?.cortes.a?.edad??t,.6,4.79))*(V?.95:1),rad=.001*R*(.26+.74*g)*(V?1.12:1)*(b.poda?.ancho||1)
  const D=.0031+.0117*g
- const X=rama(m,17,x=>v(D*(sin(5*x)+.4*sin(13*x))*(plano?.21:1),h*x,D*sin(8*x)*.52),D,c,D*.14,10)
+ const X=eje(17,x=>v(D*(sin(5*x)+.4*sin(13*x))*(plano?.21:1),h*x,D*sin(8*x)*.52))
+ const tope=guiar(b,'a',X.path,.78,D)
+ m.tallo(hasta(X.path,tope),D,c,D*(1-.86*tope),10)
  m.huevo(v(),D*1.21,D*.81,D*1.21,c,12)
- m.huevo(X(1),D*.19,D*.33,D*.19,mix(c,0x8a9435,.48),7)
+ if(tope===1)m.huevo(X(1),D*.19,D*.33,D*.19,mix(c,0x8a9435,.48),7)
  for(let j=0;j<(k===64||esp?3:6);j++){
+  if(.49+j*(k===64||esp?.25:.1)>tope)continue
   const o=X(.49+j*(k===64||esp?.25:.1))
   follaje(b,o,oro*j,.52+.12*g,.56,j)
   if(arb||k===68)follaje(b,o,oro*j+PI,.51+.12*g,.62,j+7)
@@ -226,12 +230,17 @@ function arbol(b){
   const d=polar(a),side=polar(a+PI/2)
   const u=i<2?.13+.87*g:s(t,.7+1.75*z,2.71+2.05*z)
   if(u<.001)continue
+  if(ap+(.93-ap)*z>tope)continue
   const o=X(ap+(.93-ap)*z)
   const w=rad*u*(.83+.31*r('r'+i))*(plano?1-.69*z:esp?.98-.21*z:.66+.43*sin(z*PI)-.32*z)
   const dh=h*u*(plano?.059:arb?.57-.37*z:esp?.44-.29*z:.37-.23*z)
-  const L=rama(m,12,x=>add(o,d,w*(x+.078*sin(PI*x)),side,w*.061*sin(6*x),y,dh*x+w*(.095*sin(PI*x)-zt*.055*x*x)),D*.49*u,mix(c,0x638442,.19),D*.094*u)
+  const L=eje(12,x=>add(o,d,w*(x+.078*sin(PI*x)),side,w*.061*sin(6*x),y,dh*x+w*(.095*sin(PI*x)-zt*.055*x*x)))
+  const fin=guiar(b,'r'+i,L.path,a,D*.49*u)
+  if(!fin)continue
+  m.tallo(hasta(L.path,fin),D*.49*u,mix(c,0x638442,.19),D*.094*u)
   for(let j=0;j<T;j++){
    const f=.23+.755*j/(T-1),p=L(f),q=i*19+j
+   if(f>fin)continue
    const sz=u*s(u,.0,f*.83)*(.78+.37*r(q))*(k===64?1.19:plano?1.28:1)
    const az=a+(j%2?1:-1)*(1.38-.44*f)
    follaje(b,p,az,sz,plano?.13:.23+.37*r('h'+q),q)
@@ -240,6 +249,7 @@ function arbol(b){
   if(k!==64&&(!esp||i%2===0))for(const z0 of [-1,1]){
    const l=u*s(t,2.3+i*.054,4.62)
    if(l<.001)continue
+   if((z0===1?.43:.69)>fin)continue
    const phi=a+z0*.98,q=L(z0===1?.43:.69)
    const B=rama(m,5,x=>add(q,polar(phi),w*(plano?.68:.49)*l*x,y,dh*l*x*(plano?.35:.57)),D*.23*l,c,D*.067*l)
    for(let j=0;j<(esp?1:plano?5:3);j++){
@@ -249,8 +259,8 @@ function arbol(b){
     if(k===68||arb||k===71)follaje(b,p,aa+PI,l*.94,.42,i*52+j+19)
    }
   }
-  racimo(b,L(.88),a,i)
-  if(esp)racimo(b,L(.65),a+.71,i+91)
+  if(fin>=.88)racimo(b,L(.88),a,i)
+  if(esp&&fin>=.65)racimo(b,L(.65),a+.71,i+91)
  }
 }
 function palma(b){

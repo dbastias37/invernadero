@@ -1,3 +1,4 @@
+import {estresPoda,estresFuerte} from './formacion.js'
 import {porClave} from '../vivero/catalogo.js'
 
 // Los cambios de color se escalonan para no regenerar la planta a cada
@@ -7,12 +8,13 @@ export function deterioro(p){
  const c=p.cuidados||{},[min,max]=porClave.get(p.clave)?.humedad||[0,100]
  const sed=p.agua<min*.55,exceso=p.agua>max+6
  if(p.caso||p.lugar==='rescate'||c.estres>=65||p.salud<65||sed||c.aire<32||c.N<21||c.foco)return 3
- if(p.plaga||c.estres>=36||p.salud<80||exceso||p.agua<min||c.N<31)return 2
+ if(Math.round(estresPoda(p))>=estresFuerte||p.plaga||c.estres>=36||p.salud<80||exceso||p.agua<min||c.N<31)return 2
  if(c.estres>=18||p.salud<91||p.agua>max||p.edad>=6.75)return 1
  return 0
 }
 export const nivelFoliar=p=>Math.max(p.danoFoliar||0,deterioro(p))
-export const firmaPoda=p=>p?nivelFoliar(p)+'/'+(p.hojasCortadas?.join(',')||''):''
+export const firmaCortes=p=>p?nivelFoliar(p)+'/'+(p.hojasCortadas?.join(',')||'')+'/'+(p.formacion?.total||0):''
+export const firmaPoda=p=>firmaCortes(p)+(p?.formacion?'/'+Math.floor(p.formacion.reloj*20):'')
 export const estados=['Sana','Amarilla','Marrón','Seca']
 
 // El mismo nudo conserva su susceptibilidad al crecer, cambiar de maceta

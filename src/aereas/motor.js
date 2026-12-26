@@ -1,3 +1,4 @@
+import {cargar,consejoPoda} from '../poda/formacion.js'
 import {macetas,decodificar,centros,hueco,lugar,compatible} from './catalogo.js'
 import {estructura,cortar,ramifica} from './ramas.js'
 
@@ -40,7 +41,8 @@ export function accionAerea(s,o,reservas=[],limite){
   const ramas=estructura(p,modelo.r,altura(f,h.j),modelo.pared)
   if(!cortar(p,ramas,o.rama,o.nudo))return
   s.restosOrganicos=(s.restosOrganicos||0)+1
-  return 'Corte listo · Restos para compost.'
+  cargar(p,14)
+  return consejoPoda(p)||'Corte listo · Restos para compost.'
  }
 }
 export function retirarVenta(s,p){

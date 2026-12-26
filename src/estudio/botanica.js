@@ -76,7 +76,7 @@ export function planta(g,e,f){
  const destino=tipo=>['pulgon','hierro_inaccesible'].includes(tipo)?'h'+(t<3?0:t<4?2:joven):tipo==='exceso_luz'?'h1':'h0'
  const u=curva(t,.87,2.08),arco=sin(u*PI)
  const base=v(.004*arco,.001*u+u*([.012,.026,.028,.032,.004,.017,.032][e.i]*elongacion),0)
- const b={m,insectos,e,t,r,sintomas,datos,cortes,valor,destino,corte,f,base,hipoxia,elongacion}
+ const b={poda:f.poda,m,insectos,e,t,r,sintomas,datos,cortes,valor,destino,corte,f,base,hipoxia,elongacion}
  const origen=v()
  if(corte||f.extraida)raiz(b,origen)
  if(t<1.87&&(corte||f.contexto==='estudio'||f.contexto==='libro'||f.suelta)){

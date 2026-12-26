@@ -1,3 +1,4 @@
+import {formar,costeHoja,cargar,consejoPoda} from './formacion.js'
 import {prepararRescate} from '../cuidados/motor.js'
 import {hueco,macetas} from '../aereas/catalogo.js'
 import {altura} from '../aereas/motor.js'
@@ -12,7 +13,7 @@ import {ubicar,impedimento} from './estado.js'
 export function copa(p,visor=false){
  const e=porClave.get(p.clave)
  return tejido(e,{pose:p.edad,semillaVisual:p.semillaVisual,variante:p.variante||0,
-  ejemplar:visor?p:null,detalle:visor,lod:visor?detalleCercano(p,e):1,recorrido:!visor,estres:p.agua<e.humedad[0]?.63:0},true)
+  ejemplar:visor||p.formacion?p:null,nudos:visor?[]:null,detalle:visor,lod:visor?detalleCercano(p,e):1,recorrido:!visor,estres:p.agua<e.humedad[0]?.63:0},true)
 }
 
 // Se reconstruyen las claves del ejemplar confirmado. El puntero no puede
@@ -30,6 +31,17 @@ function comprobar(s,p,id){
  const afectadas={...p.hojasAfectadas}
  if(z.grado)for(const otra of zonas.values())if(otra.grado)afectadas[otra.id]=otra.grado
  return {grado:z.grado,afectadas,quedan:zonas.size-1}
+}
+
+export function podarRama(s,{lugar,id,rama,nudo},reservas=[]){
+ if(reservas.some(r=>r.lugar===lugar))return {error:'Termina la venta antes de podar.'}
+ const p=ubicar(s,lugar,id)
+ if(!p||p.id!==id||p.lugar!==lugar)return {error:'El ejemplar cambió de lugar.'}
+ const error=impedimento(p)
+ if(error)return {error}
+ const r=formar(p,porClave.get(p.clave),rama,nudo)
+ if(!r.error)s.restosOrganicos=(s.restosOrganicos||0)+1
+ return r
 }
 
 export function podarHoja(s,{lugar,id,hoja},reservas=[]){
@@ -60,5 +72,6 @@ export function podarHoja(s,{lugar,id,hoja},reservas=[]){
   const aviso=p.cuidados?.foco?' · Sigue el tratamiento del carro.':''
   return {mensaje:'Saneamiento'+(mejora?' · Salud +'+Number(mejora.toFixed(1)):'')+aviso}
  }
- return {mensaje:'Poda de forma · Corte guardado.'}
+ if(!p.caso&&lugar!=='rescate'&&lugar!=='vecinal')cargar(p,costeHoja(z.quedan+1))
+ return {mensaje:consejoPoda(p)||'Poda de forma · Corte guardado.'}
 }

@@ -39,3 +39,19 @@
 @media(max-height:720px){#poda aside{padding:16px;bottom:9%}#poda .salud,#poda .buscar{margin-bottom:9px}#poda .acciones,#poda .mandos{margin-top:9px}}
 @media(max-height:560px){#poda footer{display:none}#poda aside{transform-origin:bottom left;bottom:3%;scale:.72}#poda h2{font-size:23px}#poda header em{font-size:14px}#poda nav{top:12px}#poda header{top:12px}}
 @media(max-width:680px) and (orientation:portrait){#poda footer{display:none}#poda header{max-width:68%}#poda nav{top:108px}#poda aside{bottom:2%;scale:.83;transform-origin:bottom left}}
+#poda .carga{font-size:13px;color:#b4e5bb;margin:-4px 0 12px}
+#poda .carga.alerta{color:#ffb58b}
+#poda .nudos,#poda .tipo{display:none}
+#poda.formar .nudos{display:block}
+#poda.formar.elegida .tipo{display:flex;gap:4px;margin:12px 0}
+#poda .tipo button{flex:1;padding:7px 3px;font-size:13px}
+#poda .tipo [aria-pressed=true]{background:#eed88f;color:#193729}
+#poda .nudos button{position:absolute;width:23px;height:23px;padding:0;transform:translate(-50%,-50%);background:#1643389c;box-shadow:0 1px 7px #04291e66;border:1.5px solid #fff9dc}
+#poda .nudos button::after{content:'';position:absolute;inset:6px;background:#fdfce3;border-radius:50%}
+#poda .nudos .apice{border-color:#ffcf58;background:#866327}
+#poda .nudos .apice::after{background:#ffdd7b}
+#poda .nudos .activa,#poda .nudos button:hover{background:#d35b2b;box-shadow:0 0 0 5px #fac48466;z-index:1}
+#poda.formar i{display:none}
+#poda aside,#poda nav,#poda .fin{z-index:2}
+@media(max-width:680px) and (orientation:portrait){#poda.formar aside{scale:.76}#poda.formar nav{top:89px}#poda.formar em{display:none}}
+@media(max-height:560px){#poda.formar aside{scale:.69}#poda.formar .acciones,#poda.formar .mandos,#poda.formar .tipo{margin:5px 0}}

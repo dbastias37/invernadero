@@ -1,3 +1,4 @@
+import {guiar,hasta} from '../poda/brotes.js'
 import {v,y,offset,polar,curva,tinta,cos,sin,PI,tau,max,min,azar} from './malla.js'
 import {eje} from './organos.js'
 import {hoja} from './hojas.js'
@@ -41,20 +42,23 @@ function raquis(b,id,p,a,u,tipo,longitud,ang,n){
 function tagete(b){
  const {m,t,base,r}=b
  const cuello=offset(base,y,.024*curva(t,2,3))
- const principal=eje(12,k=>offset(cuello,y,.258*curva(t,2.65,5.2)*k))
+ const principal=eje(12,k=>offset(cuello,y,.258*curva(b.poda?.cortes.a?.edad??t,2.65,5.2)*k))
  for(let j=0;j<5;j++){
   let u=curva(t,2.65+j*.62,5.2+j*.44),a=oro*j
   const nudo=j%2?principal(.095):cuello
-  const punto=j?eje(12,k=>offset(nudo,polar(a),.102*u*k**.68,y,u*.211*k)):principal
+  const punto=j?eje(12,k=>offset(nudo,polar(a),.102*u*k**.68*(b.poda?.ancho||1),y,u*.211*k)):principal
   if(j&&u===0)continue
   if(!j&&t>2)b.talloPrincipal([base,nudo],.001+.002*curva(t,2,3),0x518138,.001+.002*curva(t,2,3))
-  if(u)m.tallo(punto.path,.003*(j?u:curva(t,1.94,3.5)),0x518138,.0016*u)
+  const tope=guiar(b,j?'r'+j:'a',punto.path,a,.003*u)
+  if(!tope)continue
+  if(u)m.tallo(hasta(punto.path,tope),.003*(j?u:curva(t,1.94,3.5)),0x518138,.0016*u)
   for(let i=0;i<5;i++)for(let s=0;s<2;s++){
+   if(i*.17>tope)continue
    const k=i*2+s+j*10
    raquis(b,'h'+k,punto(i*.17),i*PI/2+PI*s+a+.4,curva(t,1.85+i*.45+(j?1+j*.47:0),3.1+i*.45+(j?1+j*.47:0)),'tagete',(.033+.029*curva(t,2.5,4.8))*(1-i*.082),.28,4)
   }
   const f=curva(t,5.06+j*.24,5.86+j*.24),ab=curva(t,5.8+j*.22,6.58+j*.22)
-  if(!f||b.cortes.has('capitulo'+j))continue
+  if(tope<1||!f||b.cortes.has('capitulo'+j))continue
   const marchito=curva(t,7.04+j*.1,7.63+j*.1),p=punto(1),ini=m.pos.length/3
   m.huevo(p,.009*f,.014*f,.009*f,0x66802a,10)
   for(let k=0;k<7;k++)hoja(b,'sepalo'+j+'-'+k,p,k*tau/7,.021,.005,1.37-ab*1.9,0x708331,'bractea',f)
@@ -186,20 +190,23 @@ function lavanda(b){
  const {m,t,r,base}=b
  for(let j=0;j<11;j++){
   const a=oro*j,dir=polar(a),k=curva(t,2.16+j*.29,4.73+j*.215)
-  let h=(.188+r(j)*.108)*k*b.elongacion
-  const p=eje(15,u=>offset(base,dir,k*(j?.062+r(j)*.081:.013)*u**.69,y,h*u))
+  let h=(.188+r(j)*.108)*(j?k:curva(b.poda?.cortes.a?.edad??t,2.16,4.73))*b.elongacion
+  const p=eje(15,u=>offset(base,dir,k*(j?(.062+r(j)*.081)*(b.poda?.ancho||1):.013)*u**.69,y,h*u))
+  const tope=guiar(b,j?'r'+j:'a',p.path,a,.003*k)
+  if(!tope)continue
   if(k){
    const madera=tinta(0x66855f,0x865b3f,curva(t,3,6))
    if(!j)b.talloPrincipal(p.path.slice(0,7),.004*k,madera,.0023*k)
    else m.tallo(p.path.slice(0,7),.004*k,madera,.0023*k)
-   m.tallo(p.path.slice(6),.0023*k,0x7f9c69,.0013*k)
+   m.tallo(hasta(p.path.slice(6),(tope-.4)/.6),.0023*k,0x7f9c69,.0013*k)
   }
   for(let i=0;i<7;i++)for(let s=0;s<2;s++){
+   if(.09+i*.119>tope)continue
    let u=curva(t,1.9+j*.31+i*.202,3.21+j*.31+i*.202)
    hoja(b,'h'+(14*j+i*2+s),p(.09+i*.119),a+i*PI/2+s*PI,.037+.022*r(i+j),.0042,.55+.17*r(j),0x6a9477,'lavanda',u,-.12)
   }
   let u=curva(t,5.13+j*.097,6.32+j*.097)
-  if(!u||b.cortes.has('espiga'+j))continue
+  if(tope<1||!u||b.cortes.has('espiga'+j))continue
   let punta=p(1),q=offset(punta,y,u*.098),ini=m.pos.length/3
   m.tallo([punta,q],.00118*u,0x879267,.00078*u)
   for(let i=0;i<7;i++)for(let s=0;s<4;s++){

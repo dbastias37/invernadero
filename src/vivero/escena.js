@@ -8,7 +8,7 @@ import {transicion} from './transicion.js'
 import {tejido} from './tejido.js'
 import {mostrarSintomas} from '../fotones/hojas.js'
 import {limiteCosecha} from '../cosechas/motor.js'
-import {firmaPoda} from '../poda/estado.js'
+import {firmaPoda,firmaCortes} from '../poda/estado.js'
 export {tejido}
 import {limpiar,limitesVisibles} from '../estudio/malla.js'
 import {cargar} from '../estudio/marbetes.js'
@@ -95,9 +95,13 @@ export function huerto(lugares){
   const cortes=p.recogida?.unidades.filter(u=>u.extraida&&u.organo).map(u=>u.organo)||[]
   const q=p.acompanante
   const cae=ramifica(p)
-  const identidad=[firmaPoda(p),firmaPoda(q),cae?JSON.stringify([p.podas,x.altura]):'',p.id,q?.id,q?.clave,q?.variante,cortes.join(','),p.clave,p.variante,estres,p.plaga,p.cuidados?.foco,p.tratada,x.o.parent?.id,x.o.level].join('/')
+  const identidad=[firmaCortes(p),firmaCortes(q),cae?JSON.stringify([p.podas,x.altura]):'',p.id,q?.id,q?.clave,q?.variante,cortes.join(','),p.clave,p.variante,estres,p.plaga,p.cuidados?.foco,p.tratada,x.o.parent?.id,x.o.level].join('/')
   const avanceVisual=cae?edadGuias(p):pose,intervalo=cae?5:8
-  const firma=[identidad,Math.floor(avanceVisual*25),q&&Math.floor(q.edad*25)].join('/')
+  // Agrupar los rebrotes incluso en una planta adulta. Sólo los cortes son
+  // inmediatos, el crecimiento normal entra en la cola de una maceta por cuadro.
+  const firma=[identidad,Math.floor(avanceVisual*25),q&&Math.floor(q.edad*25),
+   p.formacion&&Math.ceil(p.formacion.reloj*20),q?.formacion&&Math.ceil(q.formacion.reloj*20),
+   p.formacion?.reloj===p.formacion?.fin,q?.formacion?.reloj===q?.formacion?.fin].join('/')
   const previa=vistos.get(k)
   if(previa?.identidad===identidad){
    mostrarSintomas(previa.ejemplares.get(p.id),p.sintomaLuz)
@@ -173,7 +177,8 @@ export function huerto(lugares){
     const antes=previa.ejemplares.get(id),avance=edades.get(id)-previa.edades.get(id)
     if(!antes||cae&&id===p.id)continue
     // La segunda roseta puede actualizar el cuenco a mitad del movimiento de la primera.
-    const duracion=avance>0&&avance<.6?Math.min(intervalo,Math.max(.8,previa.segundos)):
+    const rebrote=previa.identidad===identidad&&previa.firma!==firma&&!!(id===p.id?p:q)?.formacion
+    const duracion=avance>0&&avance<.6||avance===0&&rebrote?Math.min(intervalo,Math.max(.8,previa.segundos)):
      avance===0&&previa.identidad===identidad?previa.porEjemplar.get(id)?.restante():0
     if(duracion){
      const animar=transicion(antes,planta,duracion)

@@ -1,14 +1,17 @@
+import {guiar,hasta} from '../poda/brotes.js'
 // Una polilínea única para el eje visible y los puntos de inserción.
 // Las coordenadas de yemas y pecíolos nunca se evalúan sobre otra curva.
 import {v,y,offset,polar,curva,tinta,cos,sin,PI,tau,max,min,abs} from './malla.js'
 import {tira,oro} from './organos.js'
-function eje(M,n,F,w,c,fin=.35,caras=6){
- const P=tira(n,F)
- M.tallo(P,w,c,w*fin,caras)
- return u=>{
+function eje(M,n,F,w,c,fin=.35,caras=6,b,id,a){
+ const P=tira(n,F),tope=b?.poda?guiar(b,id,P,a,w):1
+ if(tope)M.tallo(hasta(P,tope),w,c,w*(1-(1-fin)*tope),caras)
+ const punto=u=>{
   const x=min(1,max(0,u))*n,i=min(n-1,Math.floor(x))
   return P[i].clone().lerp(P[i+1],x-i)
  }
+ punto.tope=tope
+ return punto
 }
 function hoja(b,p,a,L,W,h,C,orden){
  const {m,k,estres}=b
@@ -209,17 +212,18 @@ export function modelar(b){
  const {e,t,m,r,variante:V}=b
  const k=b.k=+e.clave.slice(1),[H,R,N,L,W,F,A,C,B]=e.perfil
  const arb=k===71||k===72||k===89,cit=k>=73&&k<=78
- const g=curva(t,.68,4.72),alto=.001*H*(.275+.725*g)*(V?.954:1)
+ const g=curva(t,.68,4.72),alto=.001*H*(.275+.725*curva(b.poda?.cortes.a?.edad??t,.68,4.72))*(V?.954:1)
  const pod=curva(t,6,6.94)
- const ancho=.001*R*(.15+.85*g)*(V?1.06:1)
+ const ancho=.001*R*(.15+.85*g)*(V?1.06:1)*(b.poda?.ancho||1)
  const gr=(arb?.010:.014)*(.43+.57*g)*(H/900)**.45
  const corteza=k===84||k===85?0x6d392b:cit?0x746241:k===71?0x983e32:0x73513e
  const graft=k>=73
- const trunk=eje(m,22,s=>v(gr*(sin(5*s)+.41*sin(14*s)+.64*curva(s,.10,.17)),alto*s*(arb?.23:.92),gr*1.32*sin(3*s)),gr,corteza,.26,11)
+ const trunk=eje(m,22,s=>v(gr*(sin(5*s)+.41*sin(14*s)+.64*curva(s,.10,.17)),alto*s*(arb?.23:.92),gr*1.32*sin(3*s)),gr,corteza,.26,11,arb?null:b,'a',.78)
  // Cuello cerrado a nivel de suelo, callo e inicio del patrón injertado.
  m.huevo(v(),gr*1.33,gr*.82,gr*1.31,corteza,12)
  if(graft)m.huevo(trunk(.14),gr*1.17,gr*2.15,gr*1.14,tinta(corteza,0xc4b790,.21),11)
  if(k===84||k===85||k===90)for(let j=0;j<21;j++){
+  if(.06+.039*j>trunk.tope)continue
   const p=trunk(.06+.039*j),a=oro*j
   const w=gr*(.93-.022*j)
   m.tallo(tira(4,s=>offset(p,polar(a+.75*s),w)),gr*.048,0xd2b18b)
@@ -229,6 +233,7 @@ export function modelar(b){
  const hojas=(1-.975*descanso)*(1-(k>=79?.89:0)*curva(t,7.57,8))
  // El eje joven lleva hojas antes de que aparezcan las ramas de segundo orden.
  if(!arb)for(let i=0;i<7;i++){
+  if(.47+i*.088>trunk.tope)continue
   const joven=1-.47*curva(t,1.8,4.31)
   foliacion(b,trunk(.47+i*.088),oro*i,.64*hojas*joven,.52,4+i)
  }
@@ -236,17 +241,21 @@ export function modelar(b){
   const h=j/(N-1),a=1.35+j*oro+.19*sin(j+k*.7)
   const d=polar(a),side=polar(a+PI*.5)
   const vaso=k===82||k===83||k===87||k===81
-  const p=trunk(arb?.046+.58*h:B+(vaso?.49:cit?.79:.94)*(1-B)*h)
+  const origen=arb?.046+.58*h:B+(vaso?.49:cit?.79:.94)*(1-B)*h
+  if(origen>trunk.tope)continue
+  const p=trunk(origen)
   const g1=j<(arb?3:2)?.41+.59*g:curva(t,.87+j*.228,2.64+j*.26)
   if(g1<.0001)continue
   const tx=ancho*g1*(.87+.26*r(102+j))*(arb?1-h*.52:vaso?1-h*.34:1-h*(k===80?.76:.51))
   const ty=alto*g1*(arb?.64+.22*h+.16*r(j):(vaso?.54-.16*h:cit?.41-.19*h:.35-.18*h)*(.73+.52*r(j)))
   const curvaP=k===85?.92:k===82||k===72?.57:k===80?.041:cit?.41:.27
   const mov=curvaP+(F*.001/alto)*1.02*pod
-  const path=eje(m,15,s=>offset(p,d,tx*(s+.18*sin(s*PI)),side,tx*.143*sin(5*s),y,ty*s+alto*g1*(.044*sin(PI*s)-mov*s*s*(arb?.54:.35))),gr*(arb?.6:.48)*g1,tinta(corteza,0x77963a,k<79?.32:.12),.21,7)
+  const path=eje(m,15,s=>offset(p,d,tx*(s+.18*sin(s*PI)),side,tx*.143*sin(5*s),y,ty*s+alto*g1*(.044*sin(PI*s)-mov*s*s*(arb?.54:.35))),gr*(arb?.6:.48)*g1,tinta(corteza,0x77963a,k<79?.32:.12),.21,7,b,arb&&!j?'a':'r'+j,a)
+  if(!path.tope)continue
   const numero=k===88?3:k===72?7:k===90?6:8
   for(let j2=0;j2<numero;j2++){
    const s=.21+.78*(j2+1)/numero,o=path(s),z=17*j+j2
+   if(s>path.tope)continue
    const u=hojas*g1*(.77+.40*r(z))*(1-.11*s)
    const phi=a+(j2%2?1:-1)*(1.55-.77*s)
    foliacion(b,o,phi,u,.22+.67*r(210+z),z)
@@ -259,6 +268,7 @@ export function modelar(b){
   }
   // Las ramillas nacen sobre la misma polilínea que se dibuja.
   for(let z=0;z<2;z++){
+   if(.42+.30*z>path.tope)continue
    const l=brote*g1*(.75+.41*r(j+25+z))
    if(l<.0001)continue
    const o=path(.42+.30*z),phi=a+(z?-.95:1.11)
@@ -271,6 +281,6 @@ export function modelar(b){
    }
    if(z===1&&k===72)conjunto(b,branch(.76),phi,j+55)
   }
-  if(k!==90||j%2===0)conjunto(b,path(k===81?.99:.81),a,j)
+  if(path.tope>=(k===81?.99:.81)&&(k!==90||j%2===0))conjunto(b,path(k===81?.99:.81),a,j)
  }
 }

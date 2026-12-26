@@ -1,3 +1,4 @@
+import {guiar,hasta} from '../poda/brotes.js'
 import {v,y,offset as add,polar as d,curva as s,tinta as mix,PI,tau,sin,cos,max,min} from './malla.js'
 import {tira,oro} from './organos.js'
 
@@ -250,12 +251,13 @@ export function modelar(b){
  const htotal=(H-cut)*.001*(V?.96:1)
  nudos.push(p)
  for(let j=0;j<K;j++){
-  const u=s(t,1.03+2.57*j/K,2.63+2.27*j/K)
+  const u=s(b.poda?.cortes.a?.edad??t,1.03+2.57*j/K,2.63+2.27*j/K)
   const a=guia?j*.96:j*oro
   const dist=htotal*u/K
   const q=add(p,d(a),dist*(guia?.39:.147),y,dist*(id===29?.12:.94)-dist*.13*estres)
   nudos.push(q)
-  if(u){
+  const corte=b.poda?.cortes.a
+  if(u&&(!corte||j/K<corte.u)){
    m.tallo([p,q],ra*u*(.84-.49*j/K),mix(0x669644,tone,g*.81),ra*u*(.84-.49*(j+1)/K))
    m.huevo(q,ra*.59*u,ra*.71*u,ra*.59*u,0x678540,7)
    if(id!==29)for(let f=0;f<(par?2:1);f++){
@@ -269,10 +271,16 @@ export function modelar(b){
   }
   p=q
  }
+ const tope=guiar(b,'a',nudos,.7,ra*.82)
+ if(tope<1){
+  const j=Math.round(b.poda.cortes.a.u*K)
+  m.tallo([nudos[j],nudos[j].clone().lerp(nudos[j+1],.019*K)],ra*(.84-.49*j/K),tone,ra*(.84-.49*j/K))
+ }
  const count=id===29?19:N
  for(let i=0;i<count;i++){
   const az=i*oro+.8
   const k=(id===29?0:1+Math.floor((K-1)*(i%N)/N))
+  if(k/K>tope)continue
   const B=nudos[k]
   const birth=id===29?1.1+.094*i:1.49+k*2.1/K
   const u=s(t,birth,birth+1.64)
@@ -281,7 +289,7 @@ export function modelar(b){
   const c=mix(verde,0xc6d456,.14*r(i)+.21*(1-u))
   if(id===29)peciolo(b,id,B,az,l,w,.32+.38*r(41+i),c,'r'+i)
   if(i>=N)continue
-  const span=A*u*.001*(.69+.31*r(i+49))
+  const span=A*u*.001*(.69+.31*r(i+49))*(b.poda?.ancho||1)
   const altura=id===29?H*.00084*u:htotal*u*(1-k/K)*(.43+.56*r(i+19))
   const arc=id===24?-.37:id===39?.49:id===35?.46:guia?.19:.021
   const axil=(par?PI/2:oro)*(k-1)
@@ -290,11 +298,14 @@ export function modelar(b){
   const path=tira(8,f=>add(B,d(dir),span*f*.18,d(az),span*f*.82,d(az+PI*.5),span*.12*sin(PI*f),y,altura*f+span*(arc*sin(PI*f)-.32*estres*f*f)))
   const stop=path.at(-1)
   const thick=ra*u*(id===37?.73:.46)
-  m.tallo(path,thick,mix(tone,0x80aa48,.43),thick*.43,7)
+  const fin=guiar(b,'r'+i,path,az,thick)
+  if(!fin)continue
+  m.tallo(hasta(path,fin),thick,mix(tone,0x80aa48,.43),thick*.43,7)
   if(id!==29){
    let pares=[33,35,38].includes(id)?[3,6]:[2,4,6]
    if(id===43||id===41)pares=[3,5,6,7]
    for(let j of pares){
+    if(j/8>fin)continue
     let node=path[j],q=s(t,birth+j*.135,birth+j*.135+.96)
     if(!q)continue
     const num=id===39&&j===4?3:par?2:1
@@ -307,6 +318,7 @@ export function modelar(b){
   }
   // Pedúnculos axilares o terminales, cada uno arranca en el eje vivo.
   for(let h=0;h<(id===39||id===27?3:1);h++){
+   if((id===39?6-h*2:8-h*2)/8>fin)continue
    const cepa=path[id===39?6-h*2:8-h*2]
    const a=az+2.21*h
    const P=s(t,3.9+.18*h,5.06+.19*h)
