@@ -104,6 +104,11 @@ try{
  })
  await dibujar(0);await foto('escalera')
  for(const lado of [-1,1]){
+  // Probar un acceso de pie y el otro desde la postura baja.
+  if(lado===1){
+   await tecla('c')
+   await p.evaluate(()=>{for(let i=0;i<20;i++)lab.ctrl.step()})
+  }
   await p.evaluate(lado=>{
    const {x,z,a,base}=lab.mundo.techo.l
    Object.assign(lab.ctrl.player,{x:x+lado*(base+.47)*Math.sin(a),z:z+lado*(base+.47)*Math.cos(a)})
@@ -113,6 +118,8 @@ try{
   console.log('Subir',await dibujar(3))
   assert.ok((await info()).elevacion>2.3)
   if(lado===1){
+   await tecla('c')
+   assert.equal(await p.evaluate(()=>lab.ctrl.player.agachado),true)
    await tecla('g');await dibujar(0)
    console.log('Pistola',await info())
    await foto('pistola')
@@ -155,7 +162,7 @@ try{
    assert.equal(await p.evaluate(()=>lab.juego.leer().vivero.medio.agua.balde),10000)
   }
   await tecla('e');await dibujar(3)
-  assert.equal((await info()).elevacion,1.62)
+  assert.equal((await info()).elevacion,lado===1?1.02:1.62)
  }
  await tecla('x')
  assert.equal(await p.evaluate(()=>lab.mundo.techo.l),null)

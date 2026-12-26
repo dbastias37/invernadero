@@ -184,6 +184,15 @@ try{
    walk('KeyW',60);check(c.hover==='servicio','servicio')
    tap();wait(40);walk('KeyW',80);check(p.x>10,'cruzar invernadero')
    console.log('Recorrido OK')
+   // La mira y el agarre deben partir de la misma altura que la cámara.
+   const maceta=obj('vivero-3'),borde=maceta.node.localToWorld(new T.Vector3(0,.075,0))
+   seek(10.26,borde.z);tap('KeyC');wait(24)
+   lab.mundo.ctx.mirar(borde.x,borde.y,borde.z);c.update()
+   check(Math.abs(lab.camera.position.y-1.02)<.001&&c.hover===maceta.id,'apuntar agachado')
+   tap();check(c.moving===maceta,'tomar maceta agachado')
+   tap('KeyC');wait(24)
+   check(c.moving===maceta&&Math.abs(lab.camera.position.y-1.62)<.001,'levantarse con la maceta')
+   c.cancel()
    for(let i=0;i<4;i++){
     const pot=obj('vivero-'+i)
     const pt=pot.node.getWorldPosition(pot.node.position.clone())

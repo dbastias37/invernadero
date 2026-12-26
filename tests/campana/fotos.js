@@ -21,6 +21,12 @@ try{
  const espera=()=>p.locator('#germinando').waitFor({state:'hidden'})
  const entrar=async()=>{await espera();await p.evaluate(()=>{document.querySelector('[data-id=campanas]').click();document.querySelector('[data-id=espacio1]').click()});await espera()}
  await entrar()
+ // Una pulsación larga no alterna por repetición. La postura sobrevive al soltar C.
+ await p.keyboard.down('c');await p.keyboard.down('c');await p.keyboard.up('c')
+ const altura=()=>p.evaluate(()=>{lab.ctrl.look();return lab.camera.position.y})
+ assert.equal(await altura(),1.02)
+ await p.keyboard.press('Control+c')
+ assert.equal(await altura(),1.02)
  const r=await p.evaluate(()=>{
   const {scene,ctrl,mundo,camera,juego,vivero,draw}=lab,{ctx}=mundo
   scene.updateMatrixWorld(true)
@@ -38,16 +44,25 @@ try{
   }
   foto(8);foto(130)
   const base=camera.zoom
+  const alternar=()=>{
+   for(const tipo of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(tipo,{code:'KeyC'}))
+   ctrl.look()
+   return camera.position.y
+  }
+  const dePie=alternar(),baja=alternar(),zoom=camera.zoom
   ctx.canvas.dispatchEvent(new WheelEvent('wheel',{deltaY:-35,cancelable:true}))
   const cerca=camera.zoom
   foto(112)
   mundo.tecla('KeyQ',{});draw(.02)
+  const salida=camera.position.y
+  alternar()
   Object.assign(ctrl.player,{x:10.47,z:1.44,bob:0,side:0})
   const libro=lab.objects.get('escritorio').node.localToWorld(new lab.T.Vector3(.12,.803,-.656))
   ctx.mirar(libro.x,libro.y,libro.z);draw(.02)
-  return {base,cerca,fin:camera.zoom,pasos,libro:mundo.pista().texto}
+  return {base,cerca,fin:camera.zoom,pasos,dePie,baja,zoom,salida,libro:mundo.pista().texto}
  })
  console.log(r)
+ assert.deepEqual([r.dePie,r.baja,r.salida,r.zoom],[1.62,1.02,1.02,r.base])
  assert.equal(r.pasos[2],0);assert.equal(r.pasos[4],1);assert.equal(r.pasos[6],2)
  assert.ok(r.cerca>r.base&&r.fin===1)
  assert.match(r.libro,/Lo que creció aquí/)

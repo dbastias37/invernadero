@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {solar,clocks} from '../src/time.js'
 import {triggerFinger,triggerAngle} from '../src/grip.js'
-import {sweep,slide,servicePoint,walk,makePlayer,validGround,connected,rect,touches,overlap,leafRect,fits,dt,walls} from '../src/physics.js'
+import {sweep,slide,servicePoint,walk,makePlayer,alturaOjos,avanzarPostura,validGround,connected,rect,touches,overlap,leafRect,fits,dt,walls} from '../src/physics.js'
 import {end,house,doors,testFurniture} from '../src/level.js'
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' ≠ '+b)
 test('Medidas y único paso por mampara',()=>{
@@ -29,6 +29,26 @@ test('Barrido de 60 s, día de 48 min y marcha de 10 s',()=>{
  a.key('KeyT');near(a.hour,b.hour);a.step(2880);near(a.hour,8.5)
  a.key('KeyT');a.key('Digit5');a.key('ArrowLeft');near(a.hour,21.75)
  for(let i=0;i<10;i++)a.key('ArrowRight');near(a.hour,.25)
+})
+test('La postura cambia de forma continua, se puede invertir y conserva la mirada',()=>{
+ const p=makePlayer(),inicio={...p}
+ const alturas=[alturaOjos(p)]
+ p.agachado=true
+ for(let i=0;i<30;i++){avanzarPostura(p);alturas.push(alturaOjos(p))}
+ near(alturas[0],1.62)
+ near(alturas[15],1.02)
+ assert.ok(alturas.slice(1).every((h,i)=>h<=alturas[i]&&h>=1.02))
+ near(alturaOjos(p,1),2.02)
+ p.agachado=false
+ for(let i=0;i<6;i++)avanzarPostura(p)
+ const intermedia=alturaOjos(p)
+ assert.ok(intermedia>1.02&&intermedia<1.62)
+ p.agachado=true
+ avanzarPostura(p)
+ near(alturaOjos(p),alturas[10])
+ p.agachado=false
+ for(let i=0;i<30;i++)avanzarPostura(p)
+ assert.deepEqual(p,inicio)
 })
 test('Sol de Chile y largo de la sombra de un metro',()=>{
  let [x,y,z]=solar(13.5);near(x,0);near(-z/y,1/Math.sqrt(3))

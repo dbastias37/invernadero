@@ -26,6 +26,7 @@ import {crearCosechas} from './cosechas/index.js'
 import {crearBancales} from './bancales/index.js'
 import {perchero} from './personas/perchero.js'
 import {T} from './art.js'
+import {alturaOjos} from './physics.js'
 import {crearPrologo} from './prologo/index.js'
 import {crearObras} from './obras/index.js'
 import {crearHuerto} from './huerto/index.js'
@@ -106,7 +107,7 @@ export function crearTurno(base){
  Object.assign(ctx,{rueda,techo,cancelarGesto:soltar})
  function mirar(x,y,z){
   const p=ctrl.player
-  p.yaw=Math.atan2(p.x-x,p.z-z);p.pitch=Math.atan2(y-1.62,Math.hypot(p.x-x,p.z-z))
+  p.yaw=Math.atan2(p.x-x,p.z-z);p.pitch=Math.atan2(y-alturaOjos(p,ctrl.ajustes.elevacion),Math.hypot(p.x-x,p.z-z))
   ctrl.look()
  }
  function equipar(nuevo,objeto){
@@ -325,7 +326,7 @@ export function crearTurno(base){
    // que la misma E inicie el arrastre del lavadero, ni al soltarla.
    if(!e.repeat&&prologo.tecla(k))return true
    if(k==='KeyE'&&!e.repeat){ctrl.look();buscar();soltar();focos[0]?.usar?.()}
-   return !['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyH','KeyP','Escape'].includes(k)
+   return !['KeyW','KeyA','KeyS','KeyD','KeyC','ShiftLeft','ShiftRight','KeyH','KeyP','Escape'].includes(k)
   }
   if(reparto.dialogo&&reparto.tecla(k))return true
   if(k==='KeyQ'){
@@ -502,7 +503,7 @@ export function crearTurno(base){
   }
   return {texto:((foco?.texto||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,
    movimiento:foco?.movimiento||(ver||accionDirecta(foco)?'clic':null),
-   teclasFisicas:!!foco?.plano,cepellon:huerto.llevaCepellon,
+   planta:!!ver,teclasFisicas:!!foco?.plano,cepellon:huerto.llevaCepellon,
    get objetivo(){return objetivoAnterior()},misiones:misiones.leer,util,plano:foco?.plano}
  }
  return {ctx,agenda,misiones,reparto,techo,selector,galeria,camara,aereas,inspeccion,rueda,iniciar,iniciarLibre,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,

@@ -60,13 +60,13 @@ export function crearCamara(ctx,libreta){
    }
    if(k==='KeyT'){if(!e.repeat)modo=modos[(modos.indexOf(modo)+1)%modos.length];return true}
    if(k==='KeyR'){manual=null;exposicion=0;modo='auto';return true}
-   return ['KeyM','KeyC','KeyN','KeyG','KeyJ','KeyL','KeyO','KeyZ'].includes(k)
+   return ['KeyM','KeyN','KeyG','KeyJ','KeyL','KeyO','KeyZ'].includes(k)
   }
   if(k!=='KeyF'||!juego.leer().vivero.regalo)return false
   if(ctrl.moving||ctx.util){avisar('Deja lo que tienes en la mano antes de sacar la cámara.');return true}
   if(!ctx.equipar('objetivo'))return true
   ctx.huerto.efecto.parar()
-  visor??=visorFoto(tecla,rueda)
+  visor??=visorFoto(tecla,rueda,ctx)
   objetivo=crearObjetivo(ctx.renderer)
   zoomPrevio=camera.zoom;zoom(nivel);ctrl.ajustes.foto=true
   visor.visible(true);avisar('')

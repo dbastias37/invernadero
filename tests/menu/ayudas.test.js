@@ -28,6 +28,7 @@ test('Rumbo relativo a la cámara, incluso después de una vuelta completa',()=>
  assert.equal(orientacion(p,{x:1,z:9}).pista,'Da la vuelta')
  assert.equal(orientacion(p,{x:1,z:4,y:.3}).pista,'Baja la mirada')
  assert.equal(orientacion(p,{x:1,z:4,y:2.2}).pista,'Sube la mirada')
+ assert.equal(orientacion({...p,flexion:1},{x:1,z:4,y:1.02}).pista,'Centra la mira')
 })
 test('De la vereda al invernadero y de regreso, cruzando una puerta a la vez',()=>{
  const a={calle:{target:false},servicio:{target:false}}

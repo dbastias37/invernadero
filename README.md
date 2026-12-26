@@ -300,6 +300,7 @@ Si te quedas sin fondos para seguir cultivando, busca el buzón de Cata junto a 
 | --- | --- |
 | WASD y mouse | Caminar y mirar. Si la captura del mouse está bloqueada, arrastra para mirar |
 | Shift izquierdo o derecho | Correr. Con muebles pesados se camina despacio |
+| C | Pulsa una vez para agacharte a la altura de las plantas y otra para levantarte. Puedes caminar, trabajar y tomar fotos en esa postura |
 | E | Tomar, apoyar, confirmar o abrir la puerta que miras. Mantén E para mover muebles |
 | R en el plano del mesón | Girar 90° antes de la primera instalación |
 | R, arrastre y E | Orientar un objeto y fijar el ángulo. Vuelve a pulsar E para apoyarlo |

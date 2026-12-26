@@ -125,7 +125,7 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,pantalla,verF
    const n=+p.at(-1)
    const guia=[
     ['El lunes','tienda','Cierra el correo con Enter. Apunta al notebook y pulsa E. Haz clic en Casa&Jardín y pide el mesón, la bandeja y el sustrato o la turba. Responde a Cata y sigue la flecha hasta el pedido.'],
-    ['El recorrido','mano','Camina con WASD y corre con Shift. Arrastra para mirar. Usa E para tomar, dejar o abrir. Q devuelve lo que llevas. Para mover muebles mantén E. Para girar, pulsa R y arrastra de lado. Pulsa E para fijar el ángulo y otra vez para apoyar.'],
+    ['El recorrido','mano','Camina con WASD y corre con Shift. Arrastra para mirar. Pulsa C para agacharte y otra vez para levantarte. Usa E para tomar, dejar o abrir y Q para devolver. Mantén E para mover muebles. Pulsa R y arrastra para girar. Con E fija el ángulo y vuelve a pulsar E para apoyar.'],
     ['El primer brote','hoja','Abre el saco y mantén el clic sobre una celda para llenarla. Pulsa Q y alisa la tierra de lado a lado. Pulsa la rueda y elige un sobre para sembrar. Con el pulverizador, mantén el clic para regar o recargar en el lavadero.'],
     ['De la raíz a la maceta','mano','Compra el kit de cajón en el notebook. Arma el marco con el martillo, llena y nivela cada espacio. Apunta la pala a la base del brote. Arrastra hacia arriba para levantar el cepellón y mantén el clic en la tierra preparada para plantarlo.'],
     ['De vuelta al salón','tienda','Los útiles están junto a la puerta de servicio. Recoge la basura, barre, arregla muebles y vidrios, limpia las cuatro caras y pinta los muros. Al mirar el letrero verás lo que falta.'],

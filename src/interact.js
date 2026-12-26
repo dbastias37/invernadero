@@ -1,6 +1,6 @@
 import {esCaja,alturaGrupo} from './feria/pilas.js'
 import {T,v,pi} from './art.js'
-import {walls,dt,rect,slide,sweep,footprint,conAnexo,huellaMueble,despejarVisita,touches,walk,leafRect,validGround,connected,fits,makePlayer} from './physics.js'
+import {walls,dt,rect,slide,sweep,footprint,conAnexo,huellaMueble,despejarVisita,touches,walk,leafRect,validGround,connected,fits,makePlayer,alturaOjos,avanzarPostura} from './physics.js'
 import {handsLayer,triggerAngle,furnitureHands} from './grip.js'
 import {installation} from './site.js'
 export function controls(canvas,scene,camera,building,objects,clock){
@@ -47,9 +47,14 @@ export function controls(canvas,scene,camera,building,objects,clock){
  scene.add(preview);preview.visible=false
  const footprintEdge=new T.LineSegments(new T.EdgesGeometry(preview.geometry),new T.LineBasicMaterial({color:0xe6f5cc}))
  preview.add(footprintEdge)
+ function alternarPostura(){
+  if(enMeson||ajustes.escalando)return
+  player.agachado=!player.agachado
+  if(ajustes.quieto)player.flexion=Number(player.agachado)
+ }
  function look(){
   despejarVisita(player,solidForMove)
-  camera.position.set(player.x+Math.cos(player.yaw)*player.side,1.62+player.bob+(ajustes.elevacion||0),player.z-Math.sin(player.yaw)*player.side)
+  camera.position.set(player.x+Math.cos(player.yaw)*player.side,alturaOjos(player,ajustes.elevacion),player.z-Math.sin(player.yaw)*player.side)
   camera.rotation.set(player.pitch,player.yaw,0,'YXZ');camera.updateMatrixWorld()
   ray.setFromCamera(center,camera);ray.far=3.48
  }
@@ -303,6 +308,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   }
  }
  function step(){
+  if(!ajustes.escalando)avanzarPostura(player)
   if(turning)return
   updateDoor()
   if(ajustes.escalando)return
@@ -374,6 +380,12 @@ export function controls(canvas,scene,camera,building,objects,clock){
  const hold=e=>{
   if(enMeson)return
   if(codigo(e)==='Escape')return
+  if(codigo(e)==='KeyC'){
+   if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target?.closest?.('input,textarea,select,[contenteditable]'))return
+   e.preventDefault()
+   if(!e.repeat)alternarPostura()
+   return
+  }
   if(turning&&codigo(e)==='KeyE'){
    // El mando y el panel táctil envían E directamente a window. Evitar
    // que la misma pulsación también confirme el apoyo al terminar el giro.
@@ -429,5 +441,5 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(travel)travel.reach=T.MathUtils.clamp(travel.reach+Math.sign(delta)*.09,.63,3.25)
   else dist=T.MathUtils.clamp(dist+Math.sign(delta)*.039,-.075,.32)
  }
- return {ajustarDistancia,obstaculos:blocks,registrarAccesorio,get devuelto(){return devuelto},get corriendo(){return !travel&&(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))},pick,consumirE(){pressed=null},guardarDistribucion:()=>moving?false:save(),suspender,seleccionar,ajustes,player,step,update,arms,actuators,get examinando(){return inspect},get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
+ return {alternarPostura,ajustarDistancia,obstaculos:blocks,registrarAccesorio,get devuelto(){return devuelto},get corriendo(){return !travel&&(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))},pick,consumirE(){pressed=null},guardarDistribucion:()=>moving?false:save(),suspender,seleccionar,ajustes,player,step,update,arms,actuators,get examinando(){return inspect},get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
 }

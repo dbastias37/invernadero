@@ -110,6 +110,7 @@ try{
   mirar('caja',.25)
   const contenido=()=>document.querySelector('#vozVecinal').textContent
   const inicio=contenido()
+  if(mundo.tecla('KeyC',{})||contenido()!==inicio)throw Error('Agacharse no elige una respuesta')
   mundo.tecla('Digit1',{})
   paso()
   const pregunta=contenido()

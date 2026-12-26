@@ -1,5 +1,6 @@
 import {estadoEnvio} from '../proveedor/reparto.js'
 import {doors,house} from '../level.js'
+import {alturaOjos} from '../physics.js'
 import {enSala,inicioSala} from '../obras/recinto.js'
 import {camino} from '../barrio/ruta.js'
 import {alveolo,sector} from '../huerto/medio.js'
@@ -28,7 +29,7 @@ export function orientacion(p,q){
  const distanciaHorizontal=distancia(p,q)
  const giro=p.yaw-Math.atan2(p.x-q.x,p.z-q.z)
  const grados=Math.round(Math.atan2(Math.sin(giro),Math.cos(giro))*180/Math.PI)
- const alzar=Math.atan2((q.y??.25)-1.62,distanciaHorizontal)-p.pitch
+ const alzar=Math.atan2((q.y??.25)-alturaOjos(p),distanciaHorizontal)-p.pitch
  const pista=Math.abs(grados)>152?'Da la vuelta':Math.abs(grados)>19?(grados>0?'Gira a la derecha':'Gira a la izquierda'):
   distanciaHorizontal>2.35||q.abierta?'Avanza':Math.abs(alzar)>.19?(alzar>0?'Sube la mirada':'Baja la mirada'):q.puerta?'Abre la puerta':'Centra la mira'
  return {grados,pista,metros:distanciaHorizontal.toFixed(1).replace('.',',')}

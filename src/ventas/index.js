@@ -16,7 +16,7 @@ import {burbujas} from './burbujas.js'
 import {rotulos,acercarse,llevarMaceta,modeloCesta,mostrarCesta,telefonoFeria,impresora,soporte,mostrada,angulo} from './escena.js'
 
 const cestaId='canasto-cosecha'
-const letra=k=>({Digit1:1,Digit2:2,Digit3:3,Numpad1:1,Numpad2:2,Numpad3:3,KeyC:2})[k]
+const letra=k=>({Digit1:1,Digit2:2,Digit3:3,Numpad1:1,Numpad2:2,Numpad3:3})[k]
 const cantidad=(n,palabra)=>n+' '+palabra+(n===1?'':'s')
 export function crearVentas(ctx){
  const {juego,ctrl,barrio,scene,objects,camera,sonido,avisar}=ctx
@@ -277,10 +277,7 @@ export function crearVentas(ctx){
    }
    return true
   }
-  if(!charlaPosible()){
-   if(k==='KeyC'&&leer().cliente){avisar('Acércate a '+leer().cliente.nombre+' para conversar.');return true}
-   return false
-  }
+  if(!charlaPosible())return false
   if(!e.repeat)responder(n)
   return true
  }

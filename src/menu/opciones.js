@@ -1,5 +1,5 @@
 import {validarPantalla} from './pantalla.js'
-export const enlaces={KeyW:'Avanzar',KeyS:'Retroceder',KeyA:'Izquierda',KeyD:'Derecha',KeyE:'Acción',KeyR:'Girar',KeyC:'Atender'}
+export const enlaces={KeyW:'Avanzar',KeyS:'Retroceder',KeyA:'Izquierda',KeyD:'Derecha',KeyE:'Acción',KeyR:'Girar',KeyC:'Agacharse'}
 const clave='invernadero.preferencias.v2'
 const transparenciaInicial=25
 export const letra=k=>k==='Space'?'Espacio':k.replace(/^(Key|Digit)/,'')

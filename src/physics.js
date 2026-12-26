@@ -145,7 +145,19 @@ export function fits(item,base,b,neighbors,totalHeight){
  const hw=Math.abs(b.cos)*b.w+Math.abs(b.sin)*b.d,hd=Math.abs(b.sin)*b.w+Math.abs(b.cos)*b.d
  return 2*Math.abs(b.x)+hw<base.w+.0001&&2*Math.abs(b.z)+hd<base.d+.0001&&!neighbors.some(n=>overlap(b,n,.003))
 }
-export function makePlayer(){return {x:-3.12,z:4.8,yaw:-Math.PI/2,pitch:.074,bob:0,side:0,phase:0,gait:0}}
+export const alturaDePie=1.62
+// La vista baja queda justo sobre el borde de las macetas del mesón de 85 cm.
+const alturaAgachado=1.02
+export function makePlayer(){return {x:-3.12,z:4.8,yaw:-Math.PI/2,pitch:.074,bob:0,side:0,phase:0,gait:0,agachado:false,flexion:0}}
+export function alturaOjos(p,elevacion=0){
+ const t=p.flexion??0
+ return alturaDePie+(alturaAgachado-alturaDePie)*t*t*(3-2*t)+(p.bob??0)+elevacion
+}
+export function avanzarPostura(p){
+ // El mismo recorrido en ambos sentidos permite invertirlo a mitad de un paso.
+ if(p.agachado)p.flexion=Math.min(1,p.flexion+dt/.25)
+ else p.flexion=Math.max(0,p.flexion-dt/.25)
+}
 export function walk(a,forward,sideways,obstacles,speed=2.46){
  let len=Math.hypot(forward,sideways),x=a.x,z=a.z
  const can=(x,z)=>enSala(a.x,a.z)?enSala(x,z):x>=-4.65&&z>=-.25&&z<=9.85&&!obstacles.some(o=>touches(o,x,z))

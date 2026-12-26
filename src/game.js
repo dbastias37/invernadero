@@ -109,6 +109,7 @@ function start(){
   config.guardar()
   brazosJugador.ajustar(prefs.transparenciaBrazos)
   ctrl.ajustes.giroGuiado=prefs.ayudas
+  ctrl.ajustes.quieto=prefs.quieto
   ctrl.ajustes.sensibilidad=prefs.sensibilidad/100;ctrl.ajustes.teclas=config.mapa()
   document.body.classList.toggle('quieto',prefs.quieto)
   musica.ajustar({banda:prefs.banda,musica:prefs.silencio?0:prefs.musica/100,efectos:prefs.efectos/100,ambiente:prefs.ambiente/100})

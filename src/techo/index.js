@@ -1,5 +1,5 @@
 import {T} from '../art.js'
-import {walls,footprint,connected,touches} from '../physics.js'
+import {walls,footprint,connected,touches,alturaDePie} from '../physics.js'
 import {litros,depositos} from '../huerto/medio.js'
 import {medidas,nuevoTecho,validar,posicion,vidrio,cara,paso as peldaño} from './motor.js'
 import {crearSellado} from './sellado.js'
@@ -88,8 +88,8 @@ export function crearTecho(ctx){
    if(bultos.some(o=>touches(o,q.x,q.z,.25)))return avisar('Despeja los peldaños antes de subir')
   }
   avisar('')
-  const {x,z,yaw,pitch}=p
-  subida={inicio:{x,z,yaw,pitch},lado,f:0,direccion:1}
+  const {x,z,yaw,pitch,flexion}=p
+  subida={inicio:{x,z,yaw,pitch,flexion},lado,f:0,direccion:1}
   p.bob=p.side=p.gait=0
   ctrl.ajustes.escalando=true;ctrl.consumirE();sonido('riel')
  }
@@ -105,7 +105,9 @@ export function crearTecho(ctx){
   s.f=Math.max(0,Math.min(1,s.f+s.direccion*dt/(.64+l.n*.12)))
   if(!s.f&&s.direccion<0){bajar();return}
   const {x,z,y}=posicion(l,s.inicio,s.lado,s.f)
-  p.x=x;p.z=z;ctrl.ajustes.elevacion=y-1.62
+  // Incorporarse al subir y recuperar la postura elegida al volver al suelo.
+  p.flexion=s.inicio.flexion*(1-s.f)
+  p.x=x;p.z=z;ctrl.ajustes.elevacion=y-alturaDePie
   if(s.f===1&&s.direccion>0){
    s.direccion=0
    if(t.punto&&Math.hypot(x-t.punto.x,z-t.punto.z)<.93){

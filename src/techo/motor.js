@@ -1,5 +1,5 @@
 import {house} from '../level.js'
-import {rect,local,touches,validGround,overlap,testero,walls} from '../physics.js'
+import {rect,local,touches,validGround,overlap,testero,walls,alturaDePie} from '../physics.js'
 import {depositos} from '../huerto/medio.js'
 import {azarClima} from '../meteorologia.js'
 
@@ -38,7 +38,7 @@ export function medidas(x,z,a=0,ajuste=0){
  // El ojo queda un peldaño por debajo del límite de la cabeza. Se usa
  // el menor gálibo de las dos caras, incluida la inclinación lateral.
  const libre=Math.min(vidrio(z-.52),vidrio(z+.52))
- const ideal=Math.floor((libre-1.62-.32)/paso)
+ const ideal=Math.floor((libre-alturaDePie-.32)/paso)
  const n=Math.max(3,Math.min(ideal,ideal+ajuste))
  const altura=n*paso+.78,base=.49+.083*altura+.042*(ideal-n)
  return {x,z,a,n,ideal,altura,base,huella:rect(x,z,.86,2*base+.12,a)}
@@ -83,5 +83,5 @@ export function posicion(l,inicio,lado,t){
  const u=t*t*(3-2*t)
  const fin=extremo(l,lado,.31)
  const x=inicio.x+(fin.x-inicio.x)*u,z=inicio.z+(fin.z-inicio.z)*u
- return {x,z,y:Math.min(vidrio(z)-.33,1.62+u*l.n*paso)}
+ return {x,z,y:Math.min(vidrio(z)-.33,alturaDePie+u*l.n*paso)}
 }

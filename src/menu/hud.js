@@ -39,7 +39,7 @@ export function crearHUD({accion,opciones,ctrl,objects,vivero}){
  <b>En el invernadero</b>
  <p>Pulsa la rueda para abrir los útiles. Gírala para recorrerlos. Mantén el clic izquierdo y desliza arriba o abajo para cambiar de grupo. Haz clic izquierdo para equipar y pulsa Q para guardar. También puedes entrar con E por la puerta Solo personal. Abre el notebook con E. Pide mezcla con A o discos con D y confirma con Enter. Abre el pedido en la vereda. Vuelve al invernadero y apunta el plano del mesón al piso. R gira y E instala cuando esté azul. En Archivo puedes probar el día 4.</p>
  <p><b>Planos de cultivo</b> · Elige el plano azul o los rollos en Herramientas. Con E marca dos esquinas o usa T para el cajón. Mira el plano y pulsa E para moverlo, R para girar y E para guardar. Pide el kit y abre la caja de Q-Express en la vereda. Arrastra de lado sobre el plano para instalar.</p>
- <p>Mantén el clic para llenar y regar. Guarda el saco con Q y empareja la tierra de lado a lado. Para recargar el pulverizador o la regadera, mantén el clic en el lavadero. Haz palanca arrastrando la pala hacia arriba y mantén el clic en la tierra nivelada para trasplantar. Clic para inspeccionar. B abre el libro y N la guía.</p>
+ <p>Mantén el clic para llenar y regar. Guarda el saco con Q y empareja la tierra de lado a lado. Para recargar el pulverizador o la regadera, mantén el clic en el lavadero. Haz palanca arrastrando la pala hacia arriba y mantén el clic en la tierra nivelada para trasplantar. Haz clic para inspeccionar. Pulsa <b class="teclaPostura"></b> para agacharte o levantarte, incluso en modo foto. B abre el libro y N la guía.</p>
  <p><b>Modo foto</b> · Después del regalo de Cata, pulsa F con las manos libres. Encuadra con la rueda. T cambia el enfoque, ← y → la apertura y ↑ y ↓ la exposición. Haz clic o pulsa Enter para disparar. B abre el álbum. Elige Ampliar para descargar el JPG.</p>
  <p><b>Goteras</b> · Centra el balde con E. Usa el agua para regar o vacíalo con X en el lavadero. Retira el balde, elige la escalera en Herramientas y apunta al piso. E despliega y sube. G equipa la silicona (T en táctil). Arrastra la boquilla por la línea oscura hasta cubrirla. Puedes soltar y retomar el trazo. Baja con E.</p>
  <b>En el salón</b>
@@ -52,7 +52,11 @@ export function crearHUD({accion,opciones,ctrl,objects,vivero}){
  <small>WASD caminar · Shift correr · Q devolver · Esc pausar</small>`
  const ayudas=tactil?null:crearAyudas(panel,opciones,ctrl,objects,vivero)
  const dibujarPlano=plano($('guia'),ctrl,objects)
- window.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!panel.hidden)$('guia').hidden=false})
+ function abrirGuia(){
+  if(!tactil)$('teclaPostura').textContent=tecla('KeyC')
+  $('guia').hidden=false;$('guia').scrollTop=0
+ }
+ window.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!panel.hidden&&!e.repeat)abrirGuia()})
  window.addEventListener('keyup',e=>{if(e.code==='KeyH')$('guia').hidden=true})
  window.addEventListener('blur',()=>$('guia').hidden=true)
  function meta(e,guia,pista){
@@ -136,8 +140,10 @@ export function crearHUD({accion,opciones,ctrl,objects,vivero}){
    e?(!prefs.ayudas?'':pista.ubicando||ctrl.turning||ctrl.examinando||pista.cepellon||pista.movimiento?mapa:
     mapa+'　'+raton(prefs.quieto,'central')+' Clic central · Herramientas'):
     boton('KeyB','Banco botánico','hoja')+boton('KeyF','Mesón de práctica','mano')+boton('Escape','Pausa','pausa')
-  pintar('atajos',tactil?'':barra)
+  const postura=prefs.ayudas&&!ctrl.ajustes.escalando&&(ctrl.player.agachado||pista.planta)?
+   '　'+teclaEn('KeyC')+(ctrl.player.agachado?' Levantarse':' Agacharse'):''
+  pintar('atajos',tactil?'':barra+postura)
   panel.classList.toggle('campana',!!e)
  }
- return {paso,avisar,abrirGuia(){const g=$('guia');g.hidden=false;g.scrollTop=0},visible(b){panel.hidden=!b;if(!b)$('guia').hidden=true},reiniciar(){ayudas?.reiniciar();fase=0;guiaAnterior=ultimaLista=null;pintar('tarea','')}}
+ return {paso,avisar,abrirGuia,visible(b){panel.hidden=!b;if(!b)$('guia').hidden=true},reiniciar(){ayudas?.reiniciar();fase=0;guiaAnterior=ultimaLista=null;pintar('tarea','')}}
 }
