@@ -40,7 +40,7 @@ export function obra(ctx,accion){
   const valido=ctrl.player.x<0&&lugarValido(p,Object.values(ctx.juego.leer().vivero.feria.puestos))&&
    !ctrl.ajustes.reparto?.().some(r=>overlap(b,r,.22))&&
    !touches(b,ctrl.player.x,ctrl.player.z,.28)&&
-   ![...objects.values()].some(o=>o.type==='cosechera'&&o.node.visible&&!o.parent&&overlap(b,footprint(o),.04))
+   ![...objects.values()].some(o=>(o.type==='cosechera'||o.type==='jardinera')&&o.node.visible&&!o.parent&&overlap(b,footprint(o),.04))
   actual=valido?p:null
   marco.visible=true;marco.scale.set(w,1,d)
   marco.rotation.y=giro;marco.position.set(p.x,0,p.z)

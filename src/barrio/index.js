@@ -128,8 +128,9 @@ export function crearBarrio(scene,building,objects,ctrl){
   soltar(v)
   const destino=frente(objects),ruta=[]
   const afuera=v.p.x<umbral.x
+  const visita=!cliente.feria&&consulta?.(cliente)
   if(afuera&&calle.length){
-   const puesto=parada(objects,cliente)
+   const puesto=parada(objects,cliente)||(visita?.x<0&&!cliente.retira?{x:visita.x,z:visita.z,visita}:null)
    if(puesto)ruta.push(...senda(calle,v.p,puesto))
    ruta.push(...senda(calle,ruta.at(-1)||v.p,umbral))
   }else if(afuera){
@@ -140,9 +141,8 @@ export function crearBarrio(scene,building,objects,ctrl){
    ruta.push(umbral)
   }
   if(afuera||(v.p.x<entrada.x&&abs(v.p.z-4.8)<.2))ruta.push(entrada)
-  const visita=!cliente.feria&&consulta?.(cliente)
   const desde=ruta.at(-1)??v.p
-  if(visita&&!cliente.retira){
+  if(visita&&visita.x>=0&&!cliente.retira){
    const ida=camino(objects,desde,visita),punto=ida.at(-1)
    if(punto&&separacion(punto,visita)<.36){
     ida[ida.length-1]={...punto,visita}

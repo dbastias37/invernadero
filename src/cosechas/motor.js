@@ -1,3 +1,6 @@
+import {esperaFruto} from '../jardineras/guias.js'
+import {desmarcar,reservada} from '../jardineras/motor.js'
+import {unidad as unidadJardin} from '../jardineras/catalogo.js'
 import {recogerEnBandeja} from '../feria/motor.js'
 import {iniciarVida,comestible,pesoUnitario} from '../feria/producto.js'
 // Una planta de producción conserva sus órganos hasta el último gesto.
@@ -81,6 +84,7 @@ export function aptitud(p){
  return ''
 }
 function recoger(s,p,bandeja){
+ desmarcar(s,unidadJardin(s,p.lugar))
  const f=porClave.get(p.clave),tipo=tipoDe(p)
  const recolectado=p.recogida.unidades
  const id='corte-'+p.id+'-'+((p.cortes||0)+1)
@@ -156,7 +160,7 @@ export function trabajarCosecha(ctx,d){
   lote.cerrado=true
   return 'Listo para caja · '+lote.nombre+' · '+peso(lote.monto)
  }
- validar(p&&p.id===d.id&&!a.mercado?.acuerdo?.lote.some(x=>x.id===p.id),'La planta cambió o está reservada.')
+ validar(p&&p.id===d.id&&!reservada(unidadJardin(s,p.lugar),a.mercado?.acuerdo?.lote)&&!a.mercado?.acuerdo?.lote.some(x=>x.id===p.id),'La planta cambió o está reservada.')
  validar(!p.acompanante,'Separa las rosetas con la pala antes de cosechar.')
  validar(!restringida(p),'Cultivo en observación.')
  if(d.pedido==='collar'){
@@ -191,6 +195,7 @@ export function trabajarCosecha(ctx,d){
   return 'Aporca lista · 24 L. Protegiste los tubérculos de la luz.'
  }
  validar(d.pedido==='recoger'&&p.edad>=7&&limiteCosecha(p)===7,'El cultivo aún no está listo para cosecha.')
+ validar(!esperaFruto(s,p),'Espera a que la guía produzca nuevos frutos.')
  const impedimento=aptitud(p)
  validar(!impedimento,impedimento)
  const {paso,tipo,pala,tomados}=instruccion(p)

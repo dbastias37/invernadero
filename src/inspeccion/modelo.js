@@ -1,3 +1,5 @@
+import {enredadera} from '../jardineras/follaje.js'
+import {trepa} from '../jardineras/guias.js'
 import {follaje} from '../aereas/follaje.js'
 import {ramifica} from '../aereas/ramas.js'
 import * as T from 'three'
@@ -75,7 +77,9 @@ export function modelo(estado,radio){
  const lod=detalleCercano(p,e)
  const organos=(p.recogida?.unidades||[]).filter(q=>q.extraida&&q.organo).map(q=>({id:q.organo,cosechado:true}))
  const cae=ramifica(p)
- const planta=cae?follaje(p,estado.radioReal,estado.altura,estado.pared,true,seco).g:tejido(e,{ejemplar:p,pose:p.edad,semillaVisual:p.semillaVisual,variante:p.variante||0,
+ const guia=estado.ancla&&trepa(p.clave)&&p.edad>.88?enredadera(p,estado.ancla,true):null
+ guia?.pintar()
+ const planta=guia?guia.g:cae?follaje(p,estado.radioReal,estado.altura,estado.pared,true,seco).g:tejido(e,{ejemplar:p,pose:p.edad,semillaVisual:p.semillaVisual,variante:p.variante||0,
   detalle:true,estres:Math.max(seco?.63:0,estres*.006),organos,lod},true)
  const grupo=new T.Group()
  grupo.add(planta)
@@ -91,11 +95,11 @@ export function modelo(estado,radio){
  const tam=limites.getSize(v()),w=Math.max(.00024,tam.x,tam.z,limites.max.y)
  const r=Math.min(radio||.08,Math.max(.0068,w*1.36),Math.max(.0068,Math.max(tam.x,tam.z)*.9))
  const esc=Math.min(1,3.65*r/Math.max(.001,tam.x,tam.z))
- planta.scale.setScalar(cae?1:esc)
- if(e.clave==='O101')planta.rotation.y=-Math.PI/2
+ planta.scale.setScalar(cae||guia?1:esc)
+ if(e.clave==='O101'&&!guia)planta.rotation.y=-Math.PI/2
  planta.updateMatrixWorld(true)
  const caja=new T.Box3().setFromObject(planta,true)
- if(!cae)caja.min.y=Math.max(0,caja.min.y)
+ if(!cae&&!guia)caja.min.y=Math.max(0,caja.min.y)
  const alto=caja.getSize(v())
  const ancho=Math.max(alto.x,alto.z,alto.y,.00025)
  acabadoFoliar(planta,estado,w)

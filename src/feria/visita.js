@@ -2,7 +2,7 @@ import {touches,footprint} from '../physics.js'
 import {idPuesto} from './catalogo.js'
 
 export function obstaculos(objects){
- return [...objects.values()].filter(o=>(o.puesto||o.type==='cosechera')&&!o.parent&&o.node.visible&&o.node.position.x<0).map(footprint)
+ return [...objects.values()].filter(o=>(o.puesto||o.type==='cosechera'||o.type==='jardinera')&&!o.parent&&o.node.visible&&o.node.position.x<0).map(footprint)
 }
 export function parada(objects,cliente){
  const o=objects.get(idPuesto(cliente.puesto))

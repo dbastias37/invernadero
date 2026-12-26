@@ -95,7 +95,7 @@ export function crearHuerto(ctx){
   }
   if(!gesto?.id.startsWith('abrirSaco'))saco.boca(+m.apertura)
   sobres.actualizar(s())
-  for(const k of mezcla.keys())if(!m.suelos[k])retirar(k)
+  for(const k of mezcla.keys())if(!m.suelos[k]||!espacios.has(k))retirar(k)
   for(const [k,t]of Object.entries(m.suelos)){
    if(!espacios.has(k))continue
    if(!mezcla.has(k))mezcla.set(k,t.disco?turbaVacia(espacios.get(k)):tierraVacia(espacios.get(k),k))

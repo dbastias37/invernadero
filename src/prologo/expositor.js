@@ -1,3 +1,4 @@
+import {muestra} from '../jardineras/muestra.js'
 import {insumos} from '../huerto/insumos.js'
 import {sacoFlexible} from '../sacos.js'
 import {conjunto} from '../aereas/modelos.js'
@@ -77,6 +78,7 @@ function plantaEnMaceta(g,clave,variante=0){
  componer(o,g,p)
 }
 async function modelo(q,usoReal,prueba){
+ if(q.categoria==='Jardineras')return muestra(q,usoReal)
  if(q.categoria==='Aéreas')return conjunto(q,usoReal).g
  const sku=skuModelo(q),o=porSku.get(sku)
  const g=new Group(),equipo=/^(salud|foco)\./.test(q.id)&&modeloEquipo(q.id)
@@ -193,7 +195,7 @@ export function expositor(invalidar){
    }
    g=await modelo(q,false,prueba)
    if(t!==ticket)return
-   if(/^(salud\.|foco\.|feria\.|cosechera\.|compostera|cuadro|adorno)/.test(q.id)){
+   if(/^(jardin\.|salud\.|foco\.|feria\.|cosechera\.|compostera|cuadro|adorno)/.test(q.id)){
     tamanio=limitesVisibles(g).getSize(new Vector3()).toArray().map(real).join(' × ')
    }
    ejemplo=await modelo(q,true)

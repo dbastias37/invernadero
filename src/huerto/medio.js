@@ -1,9 +1,10 @@
+import {raizComun} from '../jardineras/catalogo.js'
 import {porId,detectar,encargar,cotizar} from '../bancales/catalogo.js'
 // Volumen entero en ml. El sustrato no plantado pertenece al recipiente.
 // Una plántula viaja con su pan y desplaza solo ese volumen en el destino.
 export const sector=k=>typeof k==='string'&&(/^sector-[0-5]$/.test(k)||!!detectar(k))
 export const alveolo=k=>typeof k==='string'&&k.startsWith('celda-')
-export const capacidad=k=>sector(k)?40000:alveolo(k)?100:k==='patio'?35000:(porId.get(k)?.ml??1000)
+export const capacidad=k=>sector(k)?40000:alveolo(k)?100:raizComun(k)?3000:k==='patio'?35000:(porId.get(k)?.ml??1000)
 export const depositos={regadera:4000,balde:10000,spray:1000}
 // La altura de la columna determina la velocidad de salida. La bomba
 // manual del atomizador conserva más caudal con el depósito casi vacío.

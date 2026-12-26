@@ -1,3 +1,4 @@
+import {factorRaiz} from '../jardineras/catalogo.js'
 import {raton} from '../menu/raton.js'
 import * as T from 'three'
 import {v} from '../estudio/malla.js'
@@ -82,6 +83,9 @@ export function crearInspeccion(ctx){
   try{
    estado=lectura(p,titular)
    const a=ctx.vivero.lugares.espacios.get(p.lugar)
+   if(a?.ancla)estado.ancla=a.ancla
+   const ritmo=a?.o.jardin?factorRaiz(ctx.juego.leer().vivero,p.lugar):1
+   if(ritmo<1)estado.textos.suelo[1]='Raíces compartidas · Crece al '+Math.round(ritmo*100)+' %. '+estado.textos.suelo[1]
    if(a?.radio)Object.assign(estado,{radioReal:a.radio,altura:a.altura,pared:a.pared})
    if(exposicion){
     estado.exposicion=exposicion

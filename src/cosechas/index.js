@@ -1,3 +1,4 @@
+import {esperaFruto} from '../jardineras/guias.js'
 import {comestible} from '../feria/producto.js'
 import {v} from '../art.js'
 import {porClave} from '../vivero/catalogo.js'
@@ -183,6 +184,7 @@ export function crearCosechas(ctx){
    return aviso(porClave.get(p.clave).nombre+' · '+hito+' · '+Math.round(p.agua)+' % de agua'+(sector&&!p.collar?' · Pala para enmacetar':''),52)
   }
   const i=instruccion(p)
+  if(esperaFruto(e.vivero,p))return aviso('En rebrote · Espera nuevos frutos.',62)
   if((mano==='pala')!==i.pala){
    if(!mano)return aviso(i.texto+' · Toma la pala para cosechar'+(sector?'':' · T para etiquetar'),62)
    if(p.recogida)return aviso('Q · Guarda la pala para continuar con la mano.',73)

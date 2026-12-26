@@ -1,3 +1,5 @@
+import {composicion,desmarcar,reservada} from '../jardineras/motor.js'
+import {unidad} from '../jardineras/catalogo.js'
 import {actualizarVenta,enRebaja,precioVenta} from '../agenda/comercio.js'
 import {atraer} from '../feria/venta.js'
 import {nombrePareja} from '../bancales/rosetas.js'
@@ -30,8 +32,17 @@ export function evaluarLote(q,lote){
 
 function stockFisico(s,vivero,ids){
  s.stock=[]
- for(const p of Object.values(vivero.plantas)){
-  if(ids?.includes(p.id)&&apta(p)&&precioValido(p.precio))agregar(s,fichaMercado(p.clave).id,1,100)
+ delete s.jardineras
+ for(const planta of Object.values(vivero.plantas)){
+  if(!ids?.includes(planta.id)||!precioValido(planta.precio))continue
+  const p=composicion(vivero,planta)
+  if(!apta(p))continue
+  const id=fichaMercado(p.clave).id
+  agregar(s,id,1,100)
+  if(p.arreglo){
+   s.jardineras??={}
+   s.jardineras[id]=Math.max(s.jardineras[id]||0,referencia(p))
+  }
  }
 }
 function reprogramar(s){
@@ -130,9 +141,12 @@ export function atenderLocal(ctx,d){
  }
  if(d.tipo==='etiquetar'){
   const p=v.plantas[d.lugar]
-  exigir(apta(p)&&p.id===d.id,'VIVERO','Espera el arraigo y revisa la salud y humedad de la planta.')
+  exigir(apta(composicion(v,p))&&p.id===d.id,'VIVERO','Espera el arraigo y revisa la salud y humedad de la planta.')
   exigir(precioValido(d.precio)&&Number.isFinite(d.angulo),'PRECIO','Revisa el precio de la etiqueta.')
   exigir(!s.acuerdo?.lote.some(x=>x.id===p.id),'RESERVA','Ya acordaste el precio de este ejemplar.')
+  const f=unidad(v,p.lugar)
+  exigir(!reservada(f,s.acuerdo?.lote),'RESERVA','La jardinera ya está reservada.')
+  desmarcar(v,f)
   p.precio=d.precio;p.angulo=d.angulo;v.revision++
   return (p.acompanante?nombrePareja(p):fichaMercado(p.clave).nombre)+' · '+clp(p.precio)
  }
@@ -203,7 +217,7 @@ export function atenderLocal(ctx,d){
  }
  if(d.tipo==='acordar'){
   exigir(!s.acuerdo&&Array.isArray(d.lote)&&d.lote.length===q.n&&new Set(d.lote).size===q.n,'RESERVA','Revisa la cantidad del pedido.')
-  const lote=d.lote.map(id=>Object.values(v.plantas).find(x=>x.id===id))
+  const lote=d.lote.map(id=>composicion(v,Object.values(v.plantas).find(x=>x.id===id)))
   exigir(lote.every(p=>apta(p)&&precioValido(p.precio)&&p.clave===lote[0].clave),'VIVERO','Las macetas deben ser de la misma especie, sanas y con precio.')
   const decision=evaluarLote(q,lote)
   exigir(decision.adecuada,'INCOMPATIBLE','No es lo que buscaba.')
@@ -214,7 +228,7 @@ export function atenderLocal(ctx,d){
  if(d.tipo==='cobrar'){
   const r=s.acuerdo
   exigir(r&&r.lote.every(x=>d.mostrador?.includes(x.id)),'RESERVA','Lleva las macetas acordadas al mostrador.')
-  const lote=r.lote.map(x=>v.plantas[x.lugar])
+  const lote=r.lote.map(x=>composicion(v,v.plantas[x.lugar]))
   exigir(lote.every((p,i)=>misma(p,r.lote[i])&&apta(p)),'VIVERO','La planta cambió. Revisa su salud o vuelve a conversar.')
   const f=fichaMercado(lote[0].clave)
   const antes=etapa(s)

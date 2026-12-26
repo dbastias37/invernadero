@@ -5,6 +5,7 @@ import css from './rueda.css'
 import {iconosAmiga,insigniaAmiga} from '../amiga/menu.js'
 const trazos={
  ...iconosAmiga,
+ jardinera:'M4 23H36L34 36H6ZM7 22V4H33V22M7 4L25 22M17 4L33 20M27 4L33 10M33 4L15 22M23 4L7 20M13 4L7 10',
  colgante:'M17 6 A3 3 0 1 0 23 6 A3 3 0 1 0 17 6 M20 9L6 23H34L20 9M7 23Q20 48 33 23M20 9V37',
  estante:'M5 4v32M35 4v32M4 10h32M4 21h32M4 32h32M11 15h7v6h-7zM22 26h7v6h-7z',
  escalera:'M5 35 16 5h10l9 30M14 35 25 5M14 11h9m-11 6h9m-11 6h9m-11 6h9M26 11h2m-5 6h6m-8 6h10m-12 6h14',

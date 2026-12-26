@@ -1,3 +1,4 @@
+import {exteriores} from '../jardineras/espacio.js'
 import {exigir} from '../logistica/base.js'
 import {cabe,cajas,huellaCaja} from './vereda.js'
 import {huella} from '../feria/espacio.js'
@@ -31,7 +32,7 @@ export function repartir({e},{accion,numero,punto,sitios}){
  }
  const q=a.envios.find(q=>q.numero===r.carga[0])
  exigir(q&&!q.recibido&&!q.suelo&&q.numero===numero,'REPARTO')
- const bases=[...cajas(a),...Object.values(e.vivero.feria?.puestos||{}).map(huella)]
+ const bases=[...cajas(a),...exteriores(e.vivero),...Object.values(e.vivero.feria?.puestos||{}).map(huella)]
  if(accion==='destino'){
   exigir(Array.isArray(sitios)&&sitios.length===r.carga.length,'ESPACIO')
   const destinos=[]

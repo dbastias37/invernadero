@@ -4,7 +4,7 @@ import {rect,overlap,touches} from '../physics.js'
 import {vereda} from '../feria/espacio.js'
 export const formatos=[[.30,.22,.16],[.45,.32,.27],[.60,.40,.36]]
 export function medidas(q){
- const grandes=/^(meson|kit|tierra|compostera|bancal|feria|cosechera|ampliacion|techo|mejora|maceta\.cacao\.9u|mascota\.(nido|junco))\b/
+ const grandes=/^(jardin|meson|kit|tierra|compostera|bancal|feria|cosechera|ampliacion|techo|mejora|maceta\.cacao\.9u|mascota\.(nido|junco))\b/
  const peso=q.items.reduce((n,p)=>n+(grandes.test(p.id)?8:p.clave||p.id==='discos'||p.id?.startsWith('mascota.')?1:3),0)
  const [w,d,h]=formatos[peso<=2?0:peso<=6?1:2]
  return {w,d,h}
