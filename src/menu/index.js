@@ -10,7 +10,7 @@ import {LICENCIA} from '../campana/index.js'
 import {icono,filo,rama,pesos,html} from './dibujo.js'
 import {enlaces} from './opciones.js'
 import {canciones} from '../audio/canciones.js'
-import {seleccion as bandaElegida} from '../audio/disco.js'
+import {primerNocturno,seleccion as bandaElegida} from '../audio/disco.js'
 
 const boton=(id,texto,bloqueado=false)=>`<button data-id="${id}" ${bloqueado?'disabled':''}>${rama}${texto}${rama}</button>`
 const opcion=(id,texto)=>`<button data-id="${id}">${texto}</button>`
@@ -134,7 +134,7 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,verFachada,ir
     doble(opcion('temaPrevio','‹ Anterior'),opcion('temaProximo','Siguiente ›'))+
     '<p id="modoTema" class="fina"></p><div class="corta">'+
     nav(boton(banda==='auto'?'temaRepetir':'temaAuto',banda==='auto'?'Repetir tema':'Modo automático'),
-        boton('temaNuevos','Ir a los estrenos'),banda==='clasica'?'':boton('temaClasico','Música anterior'),volver)+'</div>')
+        boton('temaNocturnos','Ir a los nocturnos'),banda==='clasica'?'':boton('temaClasico','Música anterior'),volver)+'</div>')
    rotuloDisco()
   }else if(p==='audio'||p==='imagen'){
    const items=p==='audio'?[['musica','Música',0,100],['ambiente','Ambiente',0,100],['efectos','Efectos',0,100]]:
@@ -207,7 +207,7 @@ export function crearMenu({juego,sonido,musica,opciones,actualizar,verFachada,ir
    if(pagina==='audio')mostrar('audio')
   }else if(id.startsWith('tema')){
    const n=canciones.length,i=musica.indice
-   prefs.banda=({temaPrevio:(i+n-1)%n,temaProximo:(i+1)%n,temaNuevos:10,temaRepetir:i,temaAuto:'auto',temaClasico:'clasica'})[id]
+   prefs.banda=({temaPrevio:(i+n-1)%n,temaProximo:(i+1)%n,temaNocturnos:primerNocturno,temaRepetir:i,temaAuto:'auto',temaClasico:'clasica'})[id]
    actualizar();mostrar('disco')
    zona.querySelector('[data-id="'+id+'"]')?.focus()
   }else if(id.startsWith('espacio')||id==='licencia'){

@@ -10,9 +10,9 @@ const recursos = [
   'web/fuentes/DMSans_400Regular.woff2', 'web/fuentes/DMSans_700Bold.woff2',
   'web/fuentes/Fraunces_700Bold.woff2', 'web/fuentes/Fraunces_400Regular_Italic.woff2',
   'web/fuentes/dm-sans-LICENSE.txt', 'web/fuentes/fraunces-LICENSE.txt',
-  'CREDITOS_AUDIO.md', 'launcher/portada.webp', 'launcher/icono.svg', launcher,
+  'launcher/portada.webp', 'launcher/icono.svg', launcher,
   'src/musica.js', 'src/audio/partituras.js', 'src/audio/taller.js', 'src/audio/pulsos.js',
-  'src/audio/canciones.js', 'src/audio/disco.js', 'src/audio/arreglos.js', 'src/audio/instrumentos.js', 'src/audio/muestras.js'
+  'src/audio/canciones.js', 'src/audio/disco.js', 'src/audio/arreglos.js', 'src/audio/nocturnos.js', 'src/audio/instrumentos.js'
 ]
 
 // El Taller y el launcher usan dist/index.html. El servidor solo debe publicar exportar/web.

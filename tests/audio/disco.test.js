@@ -5,8 +5,11 @@ import {interpretar,ppq} from '../../src/audio/arreglos.js'
 import {seleccion,siguiente,sugerir} from '../../src/audio/disco.js'
 import {midi} from '../../scripts/midi.js'
 
-test('Entre dos hojas · diecisiete interpretaciones de cuatro minutos y once partes editables',()=>{
- assert.equal(new Set(canciones.map(c=>c.nombre)).size,17)
+test('Entre dos hojas · catorce interpretaciones de cuatro minutos y once partes editables',()=>{
+ assert.equal(new Set(canciones.map(c=>c.nombre)).size,14)
+ assert.deepEqual(canciones.slice(9).map(c=>c.nombre),[
+  'Una hoja para mañana','Desvelo y quietud','La silla vacía','Lluvia en el letrero','Aún no amanece'
+ ])
  for(const [i,c] of canciones.entries()){
   const obra=interpretar(i)
   assert.equal(obra.segundos,240)
@@ -38,23 +41,37 @@ test('Entre dos hojas · diecisiete interpretaciones de cuatro minutos y once pa
  }
 })
 
-test('La escena sugiere sin repetir ninguna canción antes de terminar el ciclo',()=>{
+test('El reloj reserva las tres piezas en menor para la noche y conserva la elección manual',()=>{
  assert.equal(seleccion(0),0)
+ assert.equal(seleccion(13),13)
  assert.equal(seleccion('clasica'),'clasica')
  for(const v of [null,{},-1,canciones.length,2.3,'3',undefined])assert.equal(seleccion(v),'auto')
  assert.equal(sugerir(15,'invernadero',false,1,false),1)
- assert.equal(sugerir(23,'salon',true,0,false),8)
- assert.equal(seleccion(16),16)
- assert.equal(sugerir(23,'salon',false,1,false),16)
- assert.equal(sugerir(11.25,'salon',true,0,false),14)
- assert.equal(sugerir(14.5,'invernadero',true,0,false),11)
+ assert.equal(sugerir(20.99,'salon',true,0,false),10)
+ assert.equal(sugerir(21,'salon',true,0,false),11)
+ assert.equal(sugerir(23,'salon',true,1,true),12)
+ assert.equal(sugerir(5,'calle',true,0,false),13)
+ for(const c of canciones.slice(11))assert.ok(c.nocturno&&c.tonalidad.endsWith('m')&&c.bpm<=63)
+ for(let h=0;h<24;h+=.25)for(const zona of ['calle','salon','invernadero'])for(const agua of [0,.9]){
+  const n=sugerir(h,zona,h>10,agua,false)
+  assert.ok(canciones[n])
+  assert.equal(!!canciones[n].nocturno,h>=21||h<7)
+ }
+})
+test('Cada franja completa su rotación aunque en medio cambie la hora',()=>{
  const sonaron=new Set()
  let actual=-1
- for(let j=0;j<3*canciones.length;j++){
-  const indice=siguiente(sonaron,actual,j<canciones.length?0:j<2*canciones.length?6:null)
-  assert.notEqual(indice,actual)
-  assert.equal(sonaron.size,j%canciones.length+1)
-  assert.ok(indice>=0&&indice<canciones.length)
-  actual=indice
+ const dia=[],noche=[]
+ for(let k=0;k<33;k++){
+  for(const h of [8,23]){
+   const previa=actual
+   actual=siguiente(sonaron,actual,sugerir(h,'salon',false,0,false))
+   assert.notEqual(actual,previa)
+   if(h===8){assert.ok(actual<11);dia.push(actual)}
+   else{assert.ok(actual>=11&&actual<14);noche.push(actual)}
+  }
+ }
+ for(const [cola,n] of [[dia,11],[noche,3]]){
+  for(let j=0;j<cola.length;j+=n)assert.equal(new Set(cola.slice(j,j+n)).size,n)
  }
 })

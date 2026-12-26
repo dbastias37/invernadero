@@ -32,7 +32,7 @@ function pista(eventos,fin){
  datos.push(...variable(fin-anterior),255,47,0)
  return grupo('MTrk',datos)
 }
-const armadura={E:4,Em:1,Am:0,Fm:-4,Gm:-2,'F#m':3,C:0,F:-1,G:1,D:2,Eb:-3,Bb:-2,A:3,Dm:-1,Bm:2}
+const armadura={Cm:-3,E:4,Em:1,Am:0,Fm:-4,Gm:-2,'F#m':3,C:0,F:-1,G:1,D:2,Eb:-3,Bb:-2,A:3,Dm:-1,Bm:2}
 const seccion=b=>b.letra==='c'?'Solo':({I:'Entrada',D:'Enlace',Z:'Coda'}[b.k]||
    b.k+(b.letra===b.k?'':' - respuesta'))
 function direccion({c,compases}){
@@ -71,8 +71,8 @@ async function exportar(destino){
  const indice=['INVERNADERO   /   ENTRE DOS HOJAS',canciones.length+' piezas instrumentales    ·    '+canciones.length*4+' min','',
   'Abre uno de los '+canciones.length+' archivos de 01_Multipista e importa el tempo y los cambios de compás. Cada MIDI tipo 1 contiene una pista de dirección y once partes. La pista de dirección incluye las secciones y el cifrado como texto MIDI.',
   'En 02_Por_instrumento encontrarás las mismas partes como archivos MIDI tipo 0. Importa las que quieras en el compás 1, incluso si tienen silencio al comienzo. Las últimas cuatro pistas usan el canal 10 de General MIDI. Para mezclarlas por separado, asigna una instancia de batería a cada parte.',
-  'En 03_Acordes puedes consultar la forma y los acordes. M9 significa séptima mayor con novena, 69 indica sexta y novena y M96 suma la sexta a la séptima mayor con novena. Las barras verticales separan compases. Dos acordes dentro de un compás se reparten el tiempo por igual.',
-  'El reproductor del juego interpreta estas notas con muestras de instrumentos. El sonido del MIDI depende de los instrumentos que asignes en tu programa. Resolución de 480 pulsos por negra.','']
+  'En 03_Acordes puedes consultar la forma y los acordes. M9 significa séptima mayor con novena, 69 indica sexta y novena y M96 suma la sexta a la séptima mayor con novena. mM9 indica menor con séptima mayor y novena. madd9 es menor con novena añadida. Las barras verticales separan compases. Dos acordes dentro de un compás se reparten el tiempo por igual.',
+  'Los temas 1 al 10 recuperan la interpretación original. El 11 es Desvelo y quietud. Del 12 al 14 suena un trío de piano, contrabajo y escobillas. En estas pistas la mano izquierda y las voces interiores se pueden editar por separado. El sonido del MIDI depende de los instrumentos que asignes en tu programa. Resolución de 480 pulsos por negra.','']
  const cifrados=join(destino,'03_Acordes')
  await mkdir(cifrados,{recursive:true})
  for(const [i,c] of canciones.entries()){

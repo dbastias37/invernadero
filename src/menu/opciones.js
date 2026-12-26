@@ -8,6 +8,13 @@ export function opciones(){
   const guardado=JSON.parse(localStorage.getItem(clave))
   if(guardado&&guardado.teclas)Object.assign(prefs,guardado)
  }catch{}
+ // La edición anterior guardaba Desvelo en el índice 16. Los temas
+ // retirados vuelven a automático aunque su número ahora esté en uso.
+ if(prefs.edicionBanda==null){
+  if(prefs.banda===16)prefs.banda=10
+  else if(Number.isInteger(prefs.banda)&&prefs.banda>=10)prefs.banda='auto'
+  prefs.edicionBanda=2
+ }
  const porcentaje=prefs.transparenciaBrazos
  prefs.transparenciaBrazos=Number.isFinite(porcentaje)?Math.max(0,Math.min(100,Math.round(porcentaje))):transparenciaInicial
  return {prefs,guardar(){try{localStorage.setItem(clave,JSON.stringify(prefs))}catch{}},

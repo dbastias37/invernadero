@@ -1,27 +1,33 @@
 import {canciones} from './canciones.js'
 import {interpretar,ppq} from './arreglos.js'
 
-// La escena propone la siguiente canción sin cortar la frase en cada puerta.
+export const primerNocturno=canciones.findIndex(c=>c.nocturno)
+export const esNocturno=i=>!!canciones[i]?.nocturno
+
+// El reloj sólo cambia de repertorio al anochecer y al amanecer.
+// La lluvia y la zona eligen la próxima pieza sin interrumpir la actual.
 export function sugerir(hora,zona,abierta,agua,correo){
+ if(hora>=21||hora<7){
+  if(agua>.06||hora>=0&&hora<3)return primerNocturno+1
+  return hora<7?primerNocturno+2:primerNocturno
+ }
  if(correo)return 0
- const noche=hora>=21||hora<7
- if(agua>.06)return noche?16:1
- if(noche)return 8
- if(hora>=19)return abierta?7:hora<20?13:9
- if(hora<9&&zona!=='calle')return 10
- if(hora>=11&&hora<12&&abierta)return 14
- if(zona==='calle')return abierta?hora<14?12:5:3
- if(zona==='invernadero')return hora<14?4:hora<17?11:6
- if(abierta&&hora>=16)return 15
+ if(hora>=20)return 10
+ if(agua>.06)return 1
+ if(hora>=19)return abierta?7:8
+ if(zona==='calle')return abierta?5:3
+ if(zona==='invernadero')return hora<14?4:6
  return abierta?2:0
 }
+const grupos=[false,true].map(noche=>canciones.map((_,i)=>i).filter(i=>esNocturno(i)===noche))
 export function siguiente(sonaron,actual,sugerida){
- const n=canciones.length
- if(sonaron.size>=n)sonaron.clear()
+ const grupo=grupos[Number(esNocturno(sugerida))]
+ if(grupo.every(i=>sonaron.has(i)))for(const i of grupo)sonaron.delete(i)
  let indice=sugerida
- if(indice==null||indice===actual||sonaron.has(indice)){
-  indice=(actual+1)%n
-  while(sonaron.has(indice))indice=(indice+1)%n
+ if(!grupo.includes(indice)||indice===actual||sonaron.has(indice)){
+  let j=grupo.indexOf(actual)
+  do{j=(j+1)%grupo.length}while(sonaron.has(grupo[j]))
+  indice=grupo[j]
  }
  sonaron.add(indice)
  return indice
@@ -33,8 +39,7 @@ export function seleccion(id){
 // Cada avance se limita al intervalo indicado. Un salto del reloj descarta
 // las notas perdidas, por ejemplo al despertar una pestaña en el celular.
 export function prepararTema(ctx,indice,inicio,salida,tocar){
- const {c,pistas,segundos}=interpretar(indice),paso=60/(ppq*c.bpm)
- const listo=tocar.preparar?.(pistas)
+ const {c,pistas,compases,segundos}=interpretar(indice),paso=60/(ppq*c.bpm)
  const canales=pistas.map(({pan})=>{
   const canal=ctx.createStereoPanner()
   canal.pan.value=pan
@@ -59,14 +64,14 @@ export function prepararTema(ctx,indice,inicio,salida,tocar){
   for(let i=0;i<curva.length;i++)curva[i]=.021+.005*lado+.0024*Math.sin(i*(.19+.036*lado))
   delay.delayTime.setValueCurveAtTime(curva,Math.max(0,inicio),segundos)
   filtro.connect(delay)
-  abrir(delay,lado,.071)
+  abrir(delay,lado,.155)
  }
  const eco=ctx.createDelay(1),otra=ctx.createDelay(1)
  eco.delayTime.value=45/c.bpm
  otra.delayTime.value=30/c.bpm
  filtro.connect(eco).connect(otra)
- abrir(eco,-.58,.048)
- abrir(otra,.58,.027)
+ abrir(eco,-.58,.105)
+ abrir(otra,.58,.066)
  const cursores=pistas.map(()=>0)
  function programar(ahora,hasta,audible=true){
   for(const [j,p] of pistas.entries()){
@@ -80,5 +85,9 @@ export function prepararTema(ctx,indice,inicio,salida,tocar){
    cursores[j]=pos
   }
  }
- return {indice,listo,salida,inicio,fin:inicio+segundos,programar}
+ function proximoCompas(ahora){
+  const proximo=compases.find(b=>inicio+b.tick*paso>ahora+.35)
+  return proximo?inicio+proximo.tick*paso:inicio+segundos
+ }
+ return {indice,salida,inicio,fin:inicio+segundos,programar,proximoCompas}
 }

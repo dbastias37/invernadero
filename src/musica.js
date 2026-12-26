@@ -3,7 +3,7 @@ import {trabajar,intervalo} from './audio/taller.js'
 import {pulsos} from './audio/pulsos.js'
 import {canciones} from './audio/canciones.js'
 import {crearBanco} from './audio/instrumentos.js'
-import {prepararTema,seleccion,siguiente,sugerir} from './audio/disco.js'
+import {prepararTema,seleccion,siguiente,sugerir,esNocturno} from './audio/disco.js'
 // Partitura original para Invernadero. Cada fila es un compás de 4/4.
 // Bajo, cuatro voces de acompañamiento y pares [corchea, nota MIDI].
 // Las frases se tocan en el reloj de audio, independiente de la cámara.
@@ -296,7 +296,7 @@ export function crearMusica(){
    const indice=banda==='auto'?siguiente(sonaron,pista?.indice??-1,propuesta):banda
    const salida=canal(bus.musica,0)
    tocar??=crearBanco(ctx)
-   pista=prepararTema(ctx,indice,inicio??ctx.currentTime+.24,salida,tocar)
+   pista=prepararTema(ctx,indice,inicio??ctx.currentTime+.095,salida,tocar)
    cambiar(salida,1,inicio==null ? .29 : .15)
    pista.programar(ctx.currentTime,ctx.currentTime+.68,niveles.musica>0)
    return
@@ -325,8 +325,13 @@ export function crearMusica(){
   const ahora=ctx.currentTime
   // Si se durmió el dispositivo, retomar sin disparar los compases omitidos.
   if(pista.programar){
-   if(pista.fin<=ahora+.24)comenzar(Math.max(pista.fin,ahora+.055))
-   else pista.programar(ahora,ahora+.68,niveles.musica>0)
+   // Al cambiar de franja acaba el compás. Un tema elegido a mano sigue sonando.
+   if(banda==='auto'&&modoActual==='juego'&&propuesta!=null&&esNocturno(propuesta)!==esNocturno(pista.indice)){
+    pista.cambio??=pista.proximoCompas(ahora)
+   }else pista.cambio=null
+   const fin=pista.cambio??pista.fin
+   if(fin<=ahora+.24)comenzar(Math.max(fin,ahora+.055))
+   else pista.programar(ahora,Math.min(fin,ahora+.68),niveles.musica>0)
   }else{
    if(pista.siguiente<ahora-.025)pista.siguiente=ahora+.035
    if(pista.siguiente<ahora+.8)pista.siguiente+=compas(pista,pista.i++,pista.siguiente)
