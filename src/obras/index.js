@@ -1,5 +1,6 @@
 import {fondoTaller} from './recinto.js'
 import {servicio} from './servicio.js'
+import {enMano} from '../cuidados/puesto.js'
 import {chorro} from '../agua/chorros.js'
 import {alMundo} from '../agua/riego.js'
 import {crearCompost} from './compost.js'
@@ -8,7 +9,7 @@ import {T,group,pi,box,cyl,ball,batch,wood,contact,iron,copper} from '../art.js'
 import {equipo,herramienta,colores,acabados,etiquetas,contenedor,bolsa,trastos,decoracion,caballete} from './modelos.js'
 import {superficies} from './superficies.js'
 
-const nombres={escoba:'Barre las hojas y arrastra cada montón al recogedor',llave:'Ajusta el mostrador, las dos vitrinas y sus cristales',plumilla:'Rocía y limpia vitrinas y puertas por las dos caras',rodillo:'Elige un tarro en Solo personal y pinta las paredes y los cuatro pilares',cuadro:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',adorno:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',raices:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',drenaje:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete'}
+const nombres={escoba:'Barre las hojas y arrastra cada montón al recogedor',llave:'Ajusta el mostrador, las dos vitrinas y sus cristales',plumilla:'E sobre el vidrio · Espera dos disparos y arrastra la plumilla',rodillo:'Elige un tarro en Solo personal y pinta las paredes y los cuatro pilares',cuadro:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',adorno:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',raices:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',drenaje:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete'}
 const coloresPared=p=>colores[p[0]][0]+(p[1]>=2?' · Papel tapiz · ':' · ')+acabados[p[1]]
 
 const esBolsa=id=>id?.startsWith('bolsa')
@@ -55,6 +56,7 @@ export function crearObras(ctx){
  perlas.frustumCulled=false;perlas.raycast=()=>{}
  gotas.add(perlas);gotas.visible=false
  const rastro=new T.Object3D()
+ let botella,lavado
  const escaparates=['vitrina-1','vitrina-2','caja'].map((id,i)=>{
   const o=objects.get(id),g=group(o.node)
   g.name='Bisagra suelta · '+id
@@ -82,7 +84,7 @@ export function crearObras(ctx){
   })
  }
  let giroRodillo=0,presion=0
- let d=null,modelo=null,ultimo=null,tiempo=0,sonando=0,anim=0,lado=0,rocio=0,arrastre=0
+ let d=null,modelo=null,ultimo=null,tiempo=0,sonando=0,anim=0,lado=0,arrastre=0
  const valor=id=>d.avance[id]||0
  const listo=id=>valor(id)>=1
  function restantes(id){
@@ -149,7 +151,7 @@ export function crearObras(ctx){
   for(const p of paneles){
    const capa=d.capas[p.id]
    if(p.tipo==='pared')p.estilo(...(capa?.color||[0,0]),capa?.previa)
-   p.m.cargar(d.mascaras[p.id]);p.refrescar()
+   p.m.cargar(d.mascaras[p.id]);p.mojar(p.tipo==='vidrio'&&listo('mojar'+p.id));p.refrescar()
   }
   for(const t of d.decoracion)montar(t)
   cuarto.paso();mundo.visible=true;fachada.obra(true);compost.dibujar()
@@ -169,8 +171,8 @@ export function crearObras(ctx){
    })
    n.removeFromParent()
   }
-  limpiarCristal.parar();gotas.visible=false;mundo.visible=false;fachada.obra(false)
-  arrastre=anim=rocio=0;ultimo=modelo=d=null
+  cancelarLavado();mundo.visible=false;fachada.obra(false)
+  arrastre=anim=0;ultimo=modelo=d=null
  }
  // Una sola lectura de las superficies para el letrero y la lista diaria.
  // Un piso barrido aún necesita que el montón llegue al recogedor.
@@ -227,6 +229,7 @@ export function crearObras(ctx){
   return tool?'Busca '+tool+' en la rueda (clic central) o tras la puerta Solo personal para '+tarea+'.':'Falta '+tarea+'.'
  }
  function tomar(id){
+  cancelarLavado()
   let clave=id==='rodillo'?'rodillo'+d.tinte:id
   if(!utiles.has(clave)){
    const m=esDeco(id)?decoracion(id):herramienta(id,colores[d.tinte][1])
@@ -240,7 +243,7 @@ export function crearObras(ctx){
   avisar(nombres[id]||'Lleva esta bolsa al basurero del fondo.')
  }
  function mover(dt){
-  if(!modelo||modelo.name!==ctx.util)return
+  if(lavado||!modelo||modelo.name!==ctx.util)return
   const id=ctx.util,alto=ctrl.player.bob
   const trabajar=anim>0,vaiven=Math.sin(tiempo*6)
   anim=Math.max(0,anim-dt)
@@ -274,14 +277,56 @@ export function crearObras(ctx){
   for(const [id,t] of Object.entries(taller.objetos))if(esDeco(id))t.n.visible=restantes(id)>Number(ctx.util===id)
   if(modelo&&ctx.util!==modelo.name){modelo=null;actualizar();ultimo=null}
   for(const p of paredes)p.paso(dt)
-  if(rocio>0){
-   rocio-=dt
-   const edad=.91-rocio
-   if(modelo&&ctx.ojo&&rocio>.46){
-    ctx.ojo.aspect=ctx.camera.aspect;ctx.ojo.updateProjectionMatrix();ctx.ojo.updateMatrixWorld()
-    alMundo(modelo.localToWorld(salida.set(0,.13,-.039)),ctx.ojo,ctx.camera)
-    limpiarCristal.mostrar('spray',salida,impacto,edad,{emision:.14,ancho:.18})
-   }else limpiarCristal.parar()
+  if(lavado)animarLavado(dt)
+ }
+ function cancelarLavado(){
+  if(!lavado)return
+  limpiarCristal.parar();gotas.visible=false
+  lavado=null;ultimo=null
+  if(modelo&&ctx.util==='plumilla'){
+   ctx.equipar('plumilla',modelo)
+   mover(0)
+  }
+ }
+ function rociar(p,xy){
+  if(lavado||ctx.util!=='plumilla'||listo('mojar'+p.id)||p.m.lista())return
+  botella??=enMano('agua')
+  botella.name='Pulverizador de agua'
+  if(!ctx.equipar('plumilla',botella))return
+  lavado={p,xy,t:0,disparos:0}
+  anim=presion=lado=0;ultimo=null
+  animarLavado(0)
+ }
+ function animarLavado(dt){
+  const l=lavado,{p,xy}=l
+  if(ctx.util!=='plumilla'||!modelo||ctrl.moving||!punto(p)){
+   cancelarLavado();return
+  }
+  const t=l.t+=dt
+  // La pulsación del gatillo y el chorro comparten un reloj de animación.
+  // Un toque repetido no añade disparos ni concede progreso de limpieza.
+  const pulsos=[.19,.64]
+  while(l.disparos<2&&t>=pulsos[l.disparos]){
+   l.disparos++;sonido('agua')
+  }
+  const edad=t-pulsos[Math.max(0,l.disparos-1)]
+  const fase=Math.sin(pi*limite(edad/.255,0,1))
+  const cambio=1-T.MathUtils.smoothstep(t,0,.18)+T.MathUtils.smoothstep(t,1.01,1.19)
+  botella.position.set(.148,.012*fase-.147-.28*cambio,-.41-.026*fase)
+  botella.rotation.set(-.12+.094*fase,.27+.09*Math.sin(t*7),-.09,'YXZ')
+  botella.aplicar(fase);botella.contenido.actualizar(.92-.022*l.disparos,dt)
+  const dx=(l.disparos===2?1:-1)*Math.min(.138,p.ancho*.21)
+  const x=limite(xy.x+dx,.16,p.ancho-.16),y=limite(xy.y,.18,p.alto-.32)
+  impacto.set(x-p.ancho/2,p.alto/2-y,.006)
+  p.placa.localToWorld(impacto)
+  gotas.position.copy(impacto);p.placa.getWorldQuaternion(gotas.quaternion)
+  if(edad>=0&&edad<.43){
+   ctx.ojo.aspect=ctx.camera.aspect;ctx.ojo.updateProjectionMatrix();ctx.ojo.updateMatrixWorld()
+   alMundo(botella.envase.localToWorld(salida.copy(botella.salida)),ctx.ojo,ctx.camera)
+   limpiarCristal.mostrar('spray',salida,impacto,edad,{emision:.135,ancho:.15})
+  }else limpiarCristal.parar()
+  gotas.visible=edad>.105&&edad<.45
+  if(gotas.visible){
    for(let i=0;i<perlas.count;i++){
     const a=i*2.4,k=(i*37%97)/97,r=.16*Math.sqrt(i/perlas.count)
     rastro.position.set(r*Math.cos(a),r*Math.sin(a)-edad*edad*(.04+.23*k),0)
@@ -290,8 +335,12 @@ export function crearObras(ctx){
     rastro.updateMatrix();perlas.setMatrixAt(i,rastro.matrix)
    }
    perlas.instanceMatrix.needsUpdate=true
-   vidrioMojado.opacity=.78*Math.min(1,Math.max(0,rocio*3))
-   gotas.visible=rocio>0&&edad>.063
+   vidrioMojado.opacity=.78*limite((.45-edad)*8,0,1)
+  }
+  if(t>=1.19){
+   cancelarLavado()
+   d.avance['mojar'+p.id]=1;p.mojar(true);ctx.guardar()
+   avisar('Vidrio húmedo · Pasa la plumilla de lado a lado.')
   }
  }
  function rueda(dy){
@@ -366,7 +415,14 @@ export function crearObras(ctx){
   const porcentaje=p.m.porcentaje()
   if(ctx.util!==herramienta){
    if(p.m.lista()||ctx.util)return null
-   if(p.puerta)return {id,prioridad:12,texto:'E · Abrir o cerrar · Plumilla para limpiar · '+nombre}
+   if(p.puerta)return {id,prioridad:12,texto:'E · Abrir o cerrar · Elige la plumilla en la rueda para limpiar'}
+   if(vidrio){
+    if(ctx.hit()?.hit?.distance<xy.t-.12)return null
+    return {id,prioridad:33,texto:'E · Limpiar con plumilla · '+nombre,usar:()=>{
+     tomar('plumilla')
+     if(!listo('mojar'+id))rociar(p,xy)
+    }}
+   }
    return {id,prioridad:12,texto:nombre+' · '+porcentaje+' % · Busca '+etiquetas[herramienta].toLowerCase()+' en el taller'}
   }
   const capa=d.capas[id]
@@ -384,19 +440,10 @@ export function crearObras(ctx){
    }}
   }
   if(p.m.lista())return {id,prioridad:12,texto:nombre+' · '+(pared?coloresPared(valorColor):'Limpio')}
-  const faltaAgua=vidrio&&!listo('mojar'+id)
-  if(faltaAgua){
-   const a=arrastrar('mojar'+id,'Arrastra para rociar · '+nombre,()=>avisar('Vidrio húmedo. Pasa la plumilla de lado a lado.'),{longitud:51,fx:'agua'})
-   const aplicar=a.gesto
-   a.gesto=g=>{
-    aplicar(g)
-    if(!(g.dx||g.dy))return
-    if(rocio<.72)rocio=.91
-    impacto.set(xy.x-p.ancho/2,p.alto/2-xy.y,.008)
-    gotas.position.copy(p.placa.localToWorld(impacto))
-    gotas.quaternion.copy(p.placa.getWorldQuaternion(new T.Quaternion()))
-   }
-   return a
+  if(vidrio&&!listo('mojar'+id)){
+   const usar=()=>rociar(p,xy)
+   return {id:'mojar'+id,prioridad:76,texto:'E · Rociar dos veces · '+nombre,usar,
+    gesto:g=>{if(g.inicio)usar()},fijar:true,movimiento:'clic'}
   }
   const texto=(pared?(p.pilar?p.nombre+' · ':'')+coloresPared(valorColor)+' · Pasa el rodillo':papel?'Barre '+nombre:'Pasa la plumilla · '+nombre)+' · '+porcentaje+' %'
   return {id,prioridad:76,texto,movimiento:pared?'vertical':'lateral',progreso:porcentaje/100,gesto:g=>{
@@ -475,6 +522,7 @@ export function crearObras(ctx){
     ctx.equipar(null);avisar('Residuos retirados.')
    },{longitud:52})
   }
+  if(lavado)return {id:'mojar'+lavado.p.id,texto:'Mojando el vidrio · '+lavado.disparos+'/2',prioridad:98,progreso:lavado.t/1.19,usar:()=>{}}
   if((ctrl.player.x>8.43&&util!=='plumilla')||(util&&!nombres[util]))return null
   if(esDeco(util))return montarEnPiso()
   if(!util){

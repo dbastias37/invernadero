@@ -1,3 +1,4 @@
+import {malezas} from '../cuidados/malezas.js'
 import {incluyeEspecie} from '../demo/catalogo.js'
 import {rasgos} from '../barrio/catalogo.js'
 import {colgantes} from '../aereas/catalogo.js'
@@ -5,7 +6,7 @@ import {parientes} from './indice.js'
 import {creditos} from './laminas.js'
 import {tinta,papel,musgo,hoja,borde,teja,suave} from './dibujo.js'
 
-export const apartados=['Ficha','Cuidados','Cultivo','Familia','Fuentes']
+export const apartados=['Ficha','Cuidados','Cultivo','Familia','Fuentes','Malezas']
 const abrir=url=>{if(/^https?:\/\//i.test(url))window.open(url,'_blank','noopener,noreferrer')}
 const origen=url=>new URL(url).hostname.replace(/^www\./,'')
 export function lector(panel,p,estado,acciones){
@@ -48,7 +49,14 @@ export function lector(panel,p,estado,acciones){
   }
   const seccion=estado.tab
   let y=inicio+17-estado.scroll
-  if(seccion===0){
+  if(seccion===5){
+   y=bloque('Malezas del invernadero','Una maleza compite con el cultivo y frena su crecimiento. Con la mano libre, apunta a la planta y arrastra hacia arriba. La horquilla también airea la tierra. Si hay cuarentena, completa el tratamiento primero.',y)
+   for(const {nombre,latin,senas} of malezas){
+    trazo(y)
+    y=bloque(nombre+' · '+latin,senas,y+14)
+   }
+   y=enlace('guiaMalezas','Guía de identificación · Universidad de California',y,()=>abrir('https://ipm.ucanr.edu/weeds-identification-gallery/'))
+  }else if(seccion===0){
    const alto=267,ancho=369
    elemento('foto',y,alto,()=>{
     foto(k,x,y,ancho,alto,4)
@@ -139,7 +147,7 @@ export function lector(panel,p,estado,acciones){
   const familia='Familia  ·  '+taxon.familia+'  →'
   if(!estado.pedido)accion('familia',familia,891,166,334,45,()=>filtrarTaxon({campo:'familia',valor:taxon.familia}),{color:hoja,t:19,peso:500})
   texto(f.clave+'   /   '+(incluyeEspecie(f.clave)?'Nivel '+r.nivel:'Juego completo'),1202,141,18,musgo,500,230,'right')
-  const largos=[100,156,125,133,137]
+  const largos=[88,138,114,122,118,128]
   let l=x
   for(const [i,n] of apartados.entries()){
    const w=largos[i],elegida=i===estado.tab

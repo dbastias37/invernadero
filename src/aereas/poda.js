@@ -10,10 +10,9 @@ import {afectado} from './ramas.js'
 import {borde,radioTierra} from './interior.js'
 import {follaje} from './follaje.js'
 import {vaso,soporte} from './modelos.js'
-import {cil} from '../estudio/taller.js'
 import {zonasVisibles} from '../poda/follaje.js'
 import {ubicar,estados} from '../poda/estado.js'
-import {prepararMesa,anclaje,centroHoja,resaltar,desprender,gesto} from '../poda/visor.js'
+import {prepararMesa,tierraDePoda,anclaje,centroHoja,resaltar,desprender,gesto} from '../poda/visor.js'
 import css from './poda.css'
 
 export function crearPoda(ctx,tijera){
@@ -61,7 +60,7 @@ export function crearPoda(ctx,tijera){
   let planta
   if(m){
    vaso(grupo,m);soporte(grupo,config,m,m.pared?.56:.76)
-   cil(grupo,0x593c28,0,borde(m.h)-.005,0,radioTierra(m.r),.01,radioTierra(m.r)-.005)
+   tierraDePoda(grupo,p,radioTierra(m.r),borde(m.h))
    guias=follaje(p,m.r,altura,m.pared,true,p.agua<porClave.get(p.clave).humedad[0])
    planta=guias.g;planta.position.y=borde(m.h);grupo.add(planta)
   }else planta=prepararMesa(grupo,p,datos)

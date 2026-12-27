@@ -1,3 +1,5 @@
+import {coloniaEnPlanta} from '../inspeccion/colonia.js'
+import {hierba} from './hierba.js'
 import {firmaPoda} from '../poda/estado.js'
 import {tejido} from '../vivero/escena.js'
 import {porClave} from '../vivero/catalogo.js'
@@ -17,9 +19,10 @@ export const herramientas=[
 ]
 export const frasco=k=>['N','P','K','micro'].includes(k)
 export const rociador=k=>['acaros','pulgon','oidio'].includes(k)
+const conGatillo=k=>k==='agua'||rociador(k)
 function pieza(g,k,c){
  if(frasco(k))return nutriente(g,k,c)
- if(rociador(k))return pulverizador(g,k,c)
+ if(conGatillo(k))return pulverizador(g,k,c)
  if(k==='horquilla')return horquilla(g)
  if(k==='sonda')return sonda(g,c)
  if(k==='aro'){
@@ -62,14 +65,17 @@ function macetaRescate(g){
  batch(maceta)
  let anterior,planta
  return (tipo,clave='O001',semillaVisual=3297,p)=>{
-  const estado=clave+'-'+semillaVisual+'-'+(tipo||'')+'-'+firmaPoda(p)
+  const nivel=p?.cuidados?.extension??p?.cuidados?.severidad??65
+  const estado=clave+'-'+semillaVisual+'-'+(tipo||'')+'-'+firmaPoda(p)+'-'+Math.floor(nivel/5)
   if(estado===anterior)return
   anterior=estado
   if(planta){planta.removeFromParent();limpiar(planta)}
   planta=tejido(porClave.get(clave),{ejemplar:p,pose:p?.edad??4,variante:p?.variante||0,semillaVisual,estres:0,lod:1,organos:[],
-   sintomas:tipo?[{tipo,severidad01:.65,organo:problemas[tipo].organo}]:[]},true)
+   sintomas:tipo&&tipo!=='maleza'&&!problemas[tipo].transmite?[{tipo,severidad01:.65,organo:problemas[tipo].organo}]:[]},true)
   const tam=limitesVisibles(planta).getSize(new T.Vector3())
   planta.scale.setScalar(Math.min(1,.25/Math.max(tam.x,tam.z),.36/tam.y))
+  if(tipo&&problemas[tipo].transmite)coloniaEnPlanta(planta,p||{semillaVisual},tipo,nivel)
+  if(tipo==='maleza')hierba(planta,p||{semillaVisual},.089/planta.scale.x)
   planta.position.y=.119
   g.add(planta)
  }
@@ -77,7 +83,7 @@ function macetaRescate(g){
 
 export function enMano(k){
  const g=new T.Group(),obj=group(g)
- const c=herramientas.find(h=>h[0]===k)?.[2]
+ const c=k==='agua'?0x459abb:herramientas.find(h=>h[0]===k)?.[2]
  let movil
  if(k==='rescate'){
   obj.scale.setScalar(1)
@@ -88,10 +94,10 @@ export function enMano(k){
  }else{
   if(k==='aro')obj.position.z=-.105
   if(k==='sonda')obj.position.y=.024
-  if(rociador(k))obj.position.y=-.032
+  if(conGatillo(k))obj.position.y=-.032
   if(frasco(k))obj.position.y=.031
   pieza(obj,k,c)
-  if(frasco(k)||rociador(k)){
+  if(frasco(k)||conGatillo(k)){
    movil=obj.getObjectByName(frasco(k)?'Tapa abatible':'Palanca de tratamiento')
    obj.attach(movil)
    movil.removeFromParent()
@@ -102,12 +108,12 @@ export function enMano(k){
  }
  const mano=mano20({largo:.335})
  const agarre=k==='rescate'?5.6:frasco(k)?4.8:k==='aro'?1:2
- mano.update(power(agarre,rociador(k)?0:null))
+ mano.update(power(agarre,conGatillo(k)?0:null))
  if(frasco(k)){
   g.aplicar=(fase,u)=>{
    movil.rotation.x=-2.44*Math.min(1,fase*1.7)
   }
- }else if(rociador(k)){
+ }else if(conGatillo(k)){
   let anterior=-1
   g.aplicar=fase=>{
    if(fase===anterior)return
@@ -368,17 +374,7 @@ export function accesorio(tipo){
   const gota=ball(g,new T.MeshPhongMaterial({color:0xbfeeff,transparent:true,opacity:.69,depthWrite:false,
    specular:0xffffff,shininess:75}),-.056,.026,0,.003,.005,.003)
   gota.name='Gota de riego'
- }else if(tipo==='maleza'){
-  for(let i=0;i<6;i++){
-   const a=group(g,.04,.02,.038);a.rotation.y=i*Math.PI/3
-   ball(a,0xabca62,0,.02,.014,.009,.034,.008).rotation.x=.5
   }
- }else{
-  for(let i=0;i<9;i++){
-   const a=i*2.4,blanco=tipo==='oidio'
-   ball(g,blanco?ivory:tipo==='acaros'?0xf38c40:0x364e19,.075*Math.cos(a),.04+.012*(i%4),.075*Math.sin(a),blanco?.012:.006,.005,.007)
-  }
- }
  batch(g)
  g.traverse(o=>{o.raycast=()=>{}})
  return g

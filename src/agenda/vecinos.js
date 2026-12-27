@@ -50,7 +50,7 @@ export function pasoVecinal(p){
  }
  if(p.corregida)return paso('sonda','sonda','Comprueba la recuperación con la sonda.')
  if(p.caso==='nitrogeno_bajo')return paso('nutrir','N','Nitrógeno bajo · Vierte una medida del frasco N.')
- return paso('horquilla','horquilla',p.caso==='hipoxia'?'Poco aire · Drena con la horquilla.':'Retira la maleza con la horquilla.')
+ return paso('horquilla','horquilla',p.caso==='hipoxia'?'Poco aire · Drena con la horquilla.':'Con la mano libre, tira de la maleza hacia arriba o usa la horquilla.')
 }
 
 export function estadoLlamado(s,dia){
@@ -68,7 +68,8 @@ export function cuidarVecino(s,orden,aplicar){
  const v=s.vecinal,p=v?.paciente
  if(!p||orden.id!==p.id)return {error:'Esa planta ya volvió a casa.'}
  const {accion,guia,util}=pasoVecinal(p)
- if(orden.accion!==accion||(['tratar','nutrir'].includes(accion)&&orden.producto!==util))return {error:guia}
+ const manual=accion==='horquilla'&&p.caso==='maleza'&&orden.accion==='desmalezar'
+ if(!manual&&orden.accion!==accion||(['tratar','nutrir'].includes(accion)&&orden.producto!==util))return {error:guia}
  if(accion==='devolver'){
   v.completados++
   const fin=v.completados===total

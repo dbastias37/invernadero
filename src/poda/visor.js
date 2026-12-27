@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {v,limpiar} from '../estudio/malla.js'
-import {torno,cil,aro,tierra} from '../estudio/taller.js'
+import {sustrato} from '../inspeccion/sustrato.js'
+import {torno,aro} from '../estudio/taller.js'
 import {copa} from './motor.js'
 import {porClave} from '../vivero/catalogo.js'
 
@@ -24,13 +25,20 @@ export function prepararMesa(grupo,p,sesion={}){
   mac.position.y=-h
   torno(mac,new T.MeshStandardMaterial({color:0xbd6041,roughness:.79}),
    [[0,0],[r*.71,0],[r*.74,h*.035],[r*.97,h*.9],[r,h],[r*.93,h],[r*.92,h*.89],[0,h*.89]])
-  cil(mac,0xb1593a,0,h*.96,0,r*1.034,h*.17,r*1.017,56)
+  torno(mac,0xb1593a,[[r*.97,h*.875],[r*1.017,h*.875],[r*1.034,h*1.045],
+   [r*.937,h*1.045],[r*.924,h*.88]],56)
   aro(mac,0xe29c70,0,h*1.036,0,r*1.008,.028*r)
   aro(mac,0xe9c497,0,h*.828,0,r*.957,.013*r)
-  tierra(mac,r*.96,h*1.052,{lod:1,humedad01:p.agua/100,semillaVisual:p.semillaVisual})
+  tierraDePoda(grupo,p,r*.956)
   mac.position.y-=h*.052
  }
  return g
+}
+
+export function tierraDePoda(grupo,p,r,altura=0){
+ const base=new T.Group()
+ base.position.y=altura;grupo.add(base)
+ return sustrato(base,{p,e:porClave.get(p.clave),c:p.cuidados||{},agua:p.agua,faltas:[],estres:0},r,false)
 }
 
 export function anclaje(z){

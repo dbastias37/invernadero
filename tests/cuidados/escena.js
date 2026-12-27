@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 const js=await build({stdin:{resolveDir:process.cwd(),contents:`
 import * as T from 'three'
 import {crearCuidados} from './src/cuidados/index.js'
-import {cuidar} from './src/cuidados/motor.js'
+import {avanzarCuidados,cuidar} from './src/cuidados/motor.js'
 import {iniciarLlamado,estadoLlamado} from './src/agenda/vecinos.js'
 import {nueva} from './src/vivero/motor.js'
 import {nuevoMedio} from './src/huerto/medio.js'
@@ -60,6 +60,20 @@ window.prestar=()=>{
  delete ctx.datos.compras['salud.carro']
  cuidados.iniciar()
  if(cuidados.implementos().length)throw Error('El carro no fue comprado.')
+ const p=s.plantas.greda={id:31,lugar:'greda',clave:'F001',manual:true,edad:4,semillaVisual:16,agua:61}
+ avanzarCuidados(s,{},1,10)
+ const hierba=new T.Group()
+ hierba.userData.altura=0
+ ctx.vivero.mundo={vistos:new Map([['greda',{hierba}]])}
+ const inicio=apuntar('greda')
+ if(!inicio?.texto.includes('Arrancar'))throw Error('No se puede arrancar sin carro.')
+ inicio.gesto({dy:-12})
+ if(!(hierba.position.y>0))throw Error('El modelo debe acompañar el tirón.')
+ inicio.soltar()
+ if(!p.cuidados.maleza||hierba.position.y!==0)throw Error('Un tirón incompleto debe volver a la base.')
+ gesto('greda',0,-38)
+ if(p.cuidados.maleza||!p.cuidados.desmalezado)throw Error('No se pudo retirar la maleza a mano.')
+ delete s.plantas.greda
  iniciarLlamado(s,1)
  const pista=apuntar('rescate')
  if(!pista?.texto.includes('sonda')||cuidados.ejemplar()?.caso!=='acaros')throw Error('Falta la guía de la bandeja.')

@@ -1,3 +1,5 @@
+import {coloniaEnPlanta} from '../inspeccion/colonia.js'
+import {hierba} from '../cuidados/hierba.js'
 import {Malla,v,y,offset,polar,azar,curva,tinta,cos,sin,PI,tau,max,min} from './malla.js'
 import {especies} from './especies.js'
 import {hoja} from './hojas.js'
@@ -58,7 +60,7 @@ function talloDesdeSuelo(b,emergencia,arco,camino,radio=0,color=0x518138,punta,l
 }
 
 export function planta(g,e,f){
- const t=edad(f),lod=f.lod??0,m=new Malla(lod,f.detalle,f.macetaReal),insectos=new Malla(lod)
+ const t=edad(f),lod=f.lod??0,m=new Malla(lod,f.detalle,f.macetaReal)
  const r=k=>azar(f.semillaVisual,k)
  // C puede dirigir a una zona o a un nudo concreto. No generar focos por especie.
  const zonas={'hoja vieja':'h0','raíz':'raiz','envés':'h0',haz:'h0',suelo:'suelo',tallo:'tallo'}
@@ -69,6 +71,8 @@ export function planta(g,e,f){
    const zona=nuevo?(t<2.35?'cotiledon0':'h'+(t<3?0:t<4?2:joven)):zonas[s.organo]??s.organo
    return {...s,organo:zona}
   })
+ const focos=sintomas.filter(s=>s.activo!==false&&s.severidad01>0&&['pulgon','acaros','oidio'].includes(s.tipo))
+ if(focos.length)m.registrar=true
  const valor=tipo=>max(0,...sintomas.filter(s=>s.tipo===tipo).map(s=>s.severidad01*(s.activo===false?.48:1)))
  const elongacion=1+valor('falta_luz')*.92,hipoxia=valor('hipoxia')
  const corte=!!f.corte&&['estudio','libro'].includes(f.contexto)
@@ -76,7 +80,7 @@ export function planta(g,e,f){
  const destino=tipo=>['pulgon','hierro_inaccesible'].includes(tipo)?'h'+(t<3?0:t<4?2:joven):tipo==='exceso_luz'?'h1':'h0'
  const u=curva(t,.87,2.08),arco=sin(u*PI)
  const base=v(.004*arco,.001*u+u*([.012,.026,.028,.032,.004,.017,.032][e.i]*elongacion),0)
- const b={poda:f.poda,m,insectos,e,t,r,sintomas,datos,cortes,valor,destino,corte,f,base,hipoxia,elongacion}
+ const b={poda:f.poda,m,e,t,r,sintomas,datos,cortes,valor,destino,corte,f,base,hipoxia,elongacion}
  const origen=v()
  if(corte||f.extraida)raiz(b,origen)
  if(t<1.87&&(corte||f.contexto==='estudio'||f.contexto==='libro'||f.suelta)){
@@ -100,16 +104,16 @@ export function planta(g,e,f){
  if(u>0&&!tieneTallo)talloDesdeSuelo(b,u,arco)
  const maleza=valor('maleza')
  if(maleza&&sintomas.some(s=>s.tipo==='maleza'&&s.activo!==false)){
-  const p=v(.062,0,.042)
-  if(corte)m.tallo([p,offset(p,y,-.038)],.002,0xc5a16d,.0003)
-  for(let j=0;j<11;j++)hoja(b,'maleza'+j,p,j*2.4,.14,.006,.52+j*.078,0xaeb139,'pasto',maleza)
+  hierba(g,f,.102)
  }
  if(b.rango&&['libro','estudio'].includes(f.contexto)){
   let [ini,fin]=b.rango
+  if(m.rejillas)m.rejillas=m.rejillas.filter(q=>q.b>=ini&&q.b<fin).map(q=>({...q,b:q.b-ini}))
+  if(m.foliares)m.foliares=m.foliares.filter(q=>q.ini>=ini&&q.ini<fin).map(q=>({...q,ini:q.ini-ini,fin:q.fin-ini}))
   m.ind=m.ind.filter(k=>k>=ini&&k<fin).map(k=>k-ini)
   m.pos=m.pos.slice(ini*3,fin*3);m.col=m.col.slice(ini*3,fin*3)
  }
- m.montar(g)
- const activos=insectos.montar(g,'Organismos')
+ const tejido=m.montar(g)
+ const activos=tejido?focos.map(s=>coloniaEnPlanta(tejido,f,s.tipo,s.severidad01*100,s.organo)).filter(Boolean):[]
  return {organos:m.organos,activos}
 }

@@ -1,6 +1,7 @@
+import {malezaDe} from '../cuidados/malezas.js'
 import {estresPoda,consejoPoda,actividad} from '../poda/formacion.js'
 // Solo lecturas de la campaña. La lupa no realiza controles de la sonda.
-import {fase,problema} from '../cuidados/motor.js'
+import {fase,broteActivo} from '../cuidados/motor.js'
 import {problemas} from '../cultivo/sanidad.js'
 import {porClave,etapa} from '../vivero/catalogo.js'
 import {humedad} from '../bancales/rosetas.js'
@@ -9,8 +10,7 @@ export function lectura(p,titular=p){
  const e=porClave.get(p.clave),c=titular.cuidados||{},f=fase(e,p)
  const [min,max]=humedad(titular),agua=titular.agua
  const seco=agua<min,mojado=agua>max
- const foco=titular.tratada?null:c.foco||(titular.plaga?problema(titular):null)
- const intensidad=foco?(c.foco?c.extension??c.severidad??60:12+Math.min(38,(c.sospecha||0)/8)):0
+ const {foco=null,intensidad=0}=broteActivo(titular)||{}
  const faltas=[],exceso=[]
  if(!e.aerea)for(const [k,n] of Object.entries({N:'nitrógeno',P:'fósforo',K:'potasio',micro:'micronutrientes'})){
   if(c[k]<f[k][1])faltas.push(n)
@@ -20,7 +20,7 @@ export function lectura(p,titular=p){
  if(c.aire<f.aire[1])suelo.push('Poca aireación')
  if(c.ph<f.ph[1]||c.ph>f.ph[2])suelo.push('pH fuera de rango')
  if(c.sales>0)suelo.push('Acumulación de sales')
- if(c.maleza)suelo.push('Maleza en la base')
+ if(c.maleza)suelo.push('Maleza · '+malezaDe(titular).nombre+'. Al salir, tira hacia arriba con la mano libre.')
  const consejo=seco?(e.aerea?'Pulveriza las hojas.':'Necesita riego.'):mojado?'Deja que escurra.':'Humedad adecuada.'
  const datos=agua==null?'Sin medición de humedad.':consejo+' Rango '+min+'–'+max+' %.'
  const alerta=faltas.length?'Falta de '+faltas.join(', ')+'.':exceso.length?'Exceso de '+exceso.join(', ')+'.':''
@@ -41,5 +41,5 @@ export function lectura(p,titular=p){
   foco:[c.confirmado&&plaga?plaga.nombre:'Indicios',sanidad],suelo:[base,medio],
   flor:['Flor o fruto',aviso]
  }
- return {e,c,p,agua,foco,intensidad,estres,seco,mojado,alerta,faltas,base,nombre,textos,datos,aviso}
+ return {e,c,p,titular,agua,foco,intensidad,estres,seco,mojado,alerta,faltas,base,nombre,textos,datos,aviso}
 }

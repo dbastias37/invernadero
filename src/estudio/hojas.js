@@ -77,6 +77,7 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
   if(Fe&&abs(k)<.15)col=tinta(col,0x478142,Fe)
   m.punto(punto(u,k,z),col,(z<0?.77:1)*(.63+.35*curva(u,0,.72)+.052*abs(k)+.038*cos(31*u-abs(k)*4)))
  })
+ if(!fina&&m.lod<2&&m.rejillas)m.rejillas.at(-1).doble=true
  if(!carnosa&&m.lod<2&&l>.001&&(!fina||w>.009)){
   let color=Fe?0x4e882f:tinta(c,0xe8efa4,.51)
   m.tallo(Array.from({length:8},(_,i)=>punto(i/7)),w*(lechuga?.077:.046),color,w*.005,5)
@@ -86,17 +87,17 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
   }
  }
  m.organo(id,p,ini,{foco:punto(.56).toArray(),punta:punto(1).toArray(),longitud:l,torsion})
- for(let s of lista)marcar(b,id,s,punto,w,l)
+ for(let s of lista)marcar(b,id,s,punto,w)
  if(/^h\d+$/.test(id))m.foliar(ini,id)
  if(f.aislarOrgano===id)b.rango=[ini,m.pos.length/3]
 }
 function sqrtPos(x){return Math.sqrt(max(0,x))}
-function marcar(b,id,s,P,w,l){
+function marcar(b,id,s,P,w){
  const {m}=b,h=s.severidad01,activo=s.activo!==false,R=k=>azar(s.semilla??b.f.semillaVisual,id+k)
  const plaga=s.tipo==='pulgon',acaro=s.tipo==='acaros',polvo=s.tipo==='oidio'
  if(!(plaga||acaro||polvo))return
  const n=Math.ceil((plaga?10:acaro?65:31)*h),inicio=m.pos.length/3
- for(let j=0;j<n;j++){
+ if(!activo)for(let j=0;j<n;j++){
   let u=.54+.24*(R(j)-.5),k=.18+.52*(R('k'+j)-.5)
   if(acaro){u=.24+.58*R(j);k=R('k'+j)*1.5-.75}
   const cara=plaga?-1:1,p=P(u,k,cara)
@@ -104,18 +105,7 @@ function marcar(b,id,s,P,w,l){
   if(m.lod&&j>6)continue
   let ex=P(u+.01,k).sub(P(u-.01,k)).normalize(),ez=P(u,k+.04).sub(P(u,k-.04)).normalize()
   let ey=ez.clone().cross(ex).normalize().multiplyScalar(cara)
-  let c=offset(p,ey,radio*(plaga&&activo?.62:.06))
-  m.huevo(c,radio*1.3,radio*.25,radio,activo?(polvo?0xf4f0db:0xe6ce70):0xa97343,6,null,[ex,ey,ez])
-  if(!m.lod&&activo&&(plaga||acaro&&j%8===0)){
-   let r=radio*(acaro?.53:1),t=b.insectos,o=offset(c,ey,r*.45)
-   t.huevo(o,r*1.24,r*.85,r*.85,plaga?0x90af38:0xb94623,9,null,[ex,ey,ez])
-   t.huevo(offset(o,ex,r),r*.53,r*.55,r*.56,0x51452a,6)
-   for(let lado of [-1,1]){
-    for(let k=-1;k<=1;k++)t.tallo([offset(o,ex,k*r*.6),offset(o,ez,lado*r,ex,k*r),offset(c,ez,lado*1.46*r,ey,-r*.63,ex,k*r*1.32)],r*.085,0x463822,r*.038,3)
-    t.tallo([offset(o,ex,r),offset(o,ex,r*2,ey,r*.6,ez,r*lado*.51)],r*.063,0x433721,r*.02,3)
-   }
-  }
+  m.huevo(offset(p,ey,radio*.06),radio*1.3,radio*.25,radio,0xa97343,6,null,[ex,ey,ez])
  }
- if(acaro&&activo&&h>.46&&!m.lod)for(let i=0;i<6;i++)m.tallo([P(.26+i*.06,-.84),offset(P(.55),y,.12*w),P(.78,.22+i*.1)],min(.000045,w*.004),0xf8f6e2,.000012,3)
  m.organo(s.tipo+'.'+id,P(.54,.18,plaga?-1:1),inicio,{activo})
 }

@@ -1,3 +1,4 @@
+import {grietas} from '../huerto/grietas.js'
 import * as T from 'three'
 import {azar} from '../estudio/malla.js'
 
@@ -40,17 +41,20 @@ function invernadero(){
 // Material de la muestra. Las coordenadas locales de cada lámina hacen
 // que las venas sigan sus pliegues incluso al mirar la cara inferior.
 export function acabado(tipo,estado,ancho){
- const {faltas,estres,c,agua}=estado
+ const {faltas=[],estres=0,c={},agua}=estado
  return new T.ShaderMaterial({
   side:T.DoubleSide,vertexColors:true,
-  uniforms:{medio:{value:tipo},escala:{value:ancho},humedad:{value:(agua??42)*.01},
+  uniforms:{oidio:{value:estado.foco==='oidio'},medio:{value:tipo},escala:{value:ancho},humedad:{value:(agua??42)*.01},
    dano:{value:new T.Vector3(faltas.includes('nitrógeno')?1:0,faltas.includes('micronutrientes')?1:0,
     Math.max(estado.seco?.4:0,estres/100,faltas.includes('potasio')?.73:0))},
    cicatriz:{value:c.cicatriz?1:0}},
   vertexShader:`
+   attribute vec3 arcilla;
+   varying vec3 capaArcilla;
    varying vec3 tinte,N,P,V;
    varying vec2 hoja;
    void main(){
+    capaArcilla=arcilla;
     tinte=color;
     N=normalMatrix*normal;
     P=position;
@@ -60,6 +64,8 @@ export function acabado(tipo,estado,ancho){
     gl_Position=projectionMatrix*p;
    }`,
   fragmentShader:`
+   ${grietas}
+   uniform bool oidio;
    uniform float medio,escala,humedad,cicatriz;
    uniform vec3 dano;
    varying vec3 tinte,N,P,V;
@@ -92,9 +98,10 @@ export function acabado(tipo,estado,ancho){
     float brillo=.045;
     float relieve=.0;
     if(medio>.5){
-     c*=1.+grano*.55+fino*.57+poro*.22;
+     float fisura=surco(humedad);
+     c*=(1.+grano*.55+fino*.57+poro*.22)*(1.-fisura);
      brillo=.012+smoothstep(.56,1.,humedad)*.083;
-     relieve=.41*grano+.58*fino;
+     relieve=.41*grano+.58*fino-fisura*2.7;
     }else{
      c*=1.+grano*.074+fino*.13+poro*.068+micro*.095;
      bool lamina=hoja.y>0.;
@@ -119,6 +126,12 @@ export function acabado(tipo,estado,ancho){
       c=mix(c,vena,nervios*.47);
       relieve=.076*cos(x*6.283)+nervios*.44+.1*fino+.036*micro;
      }else relieve=fino*.08;
+     // Polvo en grumos finos sobre las áreas blanqueadas del limbo.
+     if(oidio&&tinte.b>.25&&tinte.r>.42){
+      float parche=smoothstep(.32,.65,tinte.b+grano*.31+fino*.24);
+      c=mix(c,vec3(.96,.94,.87),parche*(.68+.41*micro));
+      relieve+=parche*(.23+.2*fino);
+     }
     }
     vec2 d=vec2(dFdx(relieve),dFdy(relieve));
     n=normalize(n-vec3(d,0.)*.94);

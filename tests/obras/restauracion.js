@@ -66,7 +66,24 @@ try{
     const z=l.z+l.s*l.w/2,x=l.x+s*1.5,id='puerta'+i+(s===1?'I':'V')
     const f=ver(x,z,l.x,1.25,z)
     exigir(f?.id==='mojar'+id,'Rociador '+f?.id+' '+id)
-    for(let j=0;j<3;j++)gesto(f)
+    exigir(f.usar&&!d.avance[f.id],'La cara debe empezar seca')
+    if(i===0&&s===1){
+     m.tecla('KeyE',{})
+     for(let j=0;j<8;j++)m.paso(.05)
+     m.tecla('KeyQ',{})
+     for(let j=0;j<24;j++)m.paso(.05)
+     exigir(!d.avance[f.id]&&!c.util,'Cancelar no debe mojar el vidrio ni devolver la herramienta')
+     equipar('plumilla')
+     ver(x,z,l.x,1.25,z)
+    }
+    exigir(m.tecla('KeyE',{}),'Falta el acceso de la plumilla')
+    for(let j=0;j<8;j++)m.paso(.05)
+    exigir(o.foco().texto.includes('1/2')&&!o.foco().gesto,'La primera descarga no permite barrer')
+    m.tecla('KeyE',{})
+    for(let j=0;j<8;j++)m.paso(.05)
+    exigir(o.foco().texto.includes('2/2')&&!d.avance[f.id],'Debe terminar la segunda descarga')
+    for(let j=0;j<9;j++)m.paso(.05)
+    exigir(c.util==='plumilla'&&d.avance[f.id]===1,'No volvió la plumilla')
     pasar(id,[.64,1.57].map(h=>[x,z,l.x,h,z]))
    }
   }

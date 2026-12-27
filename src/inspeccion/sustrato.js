@@ -1,17 +1,20 @@
 import * as T from 'three'
 import {Malla,v,azar,tinta} from '../estudio/malla.js'
+import {superficieSeca} from '../huerto/grietas.js'
+import {hierba} from '../cuidados/hierba.js'
+import {acabado} from './optica.js'
 import {sector,alveolo} from '../huerto/medio.js'
 
 // Una sola malla por muestra, en metros. El relieve y las inclusiones
 // comparten altura para que fibras y partículas no floten al girar.
-export function sustrato(g,estado,r){
+export function sustrato(g,estado,r,conBorde=true){
  const {p,e,c,agua}=estado
  const key=p.semillaVisual??1,R=j=>azar(key,j)
- const cuadrado=sector(p.lugar)||alveolo(p.lugar)
+ const cuadrado=conBorde&&(sector(p.lugar)||alveolo(p.lugar))
  const {sin,cos,max,min,abs,hypot,sqrt}=Math
  const borde=a=>cuadrado?1/max(abs(cos(a)),abs(sin(a))):1
  const humedad=(agua??45)*.01,aire=(c.aire??90)*.01
- const seca=humedad<.25,compacta=aire<.5
+ const compacta=aire<.5
  const matiz=tinta(0x9b6746,0x39241d,humedad)
  const mezcla=new Malla(2)
  if(e.aerea){
@@ -58,25 +61,21 @@ export function sustrato(g,estado,r){
   }
   mezcla.tallo(fibra,r*.0041,i%3?0x8b5832:0xc58d55,r*.001,5)
  }
- if(seca)for(let j=0;j<12;j++){
-  let x=.54*cos(j*2.4),z=.54*sin(j*2.4)
-  const grieta=[]
-  for(let k=0;k<8;k++){
-   x+=cos(j*2.4+R(j*8+k)-.5)*.048;z+=sin(j*2.4+R(500+k+j)-.5)*.048
-   grieta.push(punto(x,z,.003))
-  }
-  mezcla.tallo(grieta,.009*r,0x3e2417,.001*r,5)
- }
  if(c.sales>0)for(let i=0;i<c.sales*2;i++){
   const d=.72+.2*R(i+29),a=i*2.4
   mezcla.huevo(punto(d*cos(a),d*sin(a),.006),r*.018,r*.009,r*.016,0xe7dfc8)
  }
- if(c.maleza)for(let j=0;j<7;j++){
-  const o=punto(-.47,.33)
-  mezcla.tallo([o,o.clone().add(v(r*.05*cos(j),r*.13,0)),o.clone().add(v(r*.16*cos(j),r*(.2+R(j)*.15),r*.09*sin(j)))],r*.022,0x79933f,r*.002,6)
- }
  const suelo=mezcla.montar(g,'Sustrato · terrones, fibras y minerales')
+ superficieSeca(suelo.geometry,r,key)
+ suelo.material.dispose()
+ suelo.material=acabado(1,estado,r)
  suelo.userData.zona='suelo'
+ if(c.maleza){
+  const brote=hierba(g,estado.titular||p,r)
+  const {x,z}=brote.position
+  brote.position.y=relieve(x/r,z/r)
+ }
+ if(!conBorde)return suelo
  // Una sección del bancal o del recipiente delimita el área examinada.
  const color=sector(p.lugar)?0x81512c:alveolo(p.lugar)?0x344740:0xb65c3d
  const marco=new Malla(1)

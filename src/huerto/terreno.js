@@ -1,3 +1,4 @@
+import {superficieSeca,secado} from './grietas.js'
 import {fondo,pie} from '../aereas/interior.js'
 import * as T from 'three'
 import {Malla,azar,v} from '../estudio/malla.js'
@@ -22,9 +23,12 @@ export function terreno(g,k,r,semilla=7){
   else m.tallo([p.clone().add(v(-t,.25*t,-t*.33)),p.clone().add(v(t,.44*t,t*.7))],t*.42,j%9?j%4?0xc09872:0x8d6a52:0xfff5d9,t*.17,4)
  }
  const superficie=m.montar(g,'Fibra de sustrato')
+ superficieSeca(superficie.geometry,r,semilla)
+ superficie.humedad=secado(superficie.material)
  return superficie
 }
 export function teñir(o,agua){
+ if(o.humedad)o.humedad.value=agua/100
  o.material.roughness=.99-.43*Math.max(0,Math.min(1,(agua-55)/45))
  o.material.color.set(0xb87f58).lerp(new T.Color(0x523429),Math.min(1,agua/79))
 }

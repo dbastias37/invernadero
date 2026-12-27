@@ -137,11 +137,14 @@ try{
   for(const z of [2.27,7.33])aplicar(mirar(2.13,z,.81,.4,z),7)
   aplicar(mirar(5.64,5.22,6.68,1.22,5.28),7)
   for(const z of [1.94,7.66])aplicar(mirar(2.02,z,.03,1.46,z),10)
-  equipo('plumilla',7.08,1.09)
+  lab.mundo.tecla('KeyQ',{})
   function lavar(x,z,ancho){
    for(const s of [1,-1]){
     soltar()
-    aplicar(mirar(x+1.91*s,z,x+.013*s,1.46,z),5)
+    const f=mirar(x+1.91*s,z,x+.013*s,1.46,z)
+    if(!f?.usar||!lab.mundo.tecla('KeyE',{}))throw Error('Falta rociador '+f?.texto)
+    for(let i=0;i<26;i++)lab.mundo.paso(.05)
+    if(ctx.util!=='plumilla'||!obras.foco()?.gesto)throw Error('El vidrio sigue seco '+obras.foco()?.texto)
     for(let k=0;k<9;k++)for(const u of [-1,1]){
      const y=(x===0&&ancho>2?.51:.38)+k*.245
      const f=mirar(x+1.91*s,z,x+.013*s,y,z+u*(ancho/2-.035))

@@ -11,13 +11,13 @@ function preparar(geo){
  const bandas=cuadriculas.get(geo)
  if(!bandas)return
  cuadriculas.delete(geo)
- const hojas=bandas.filter(b=>b.cerrar?b.n>=4&&b.m>=6&&b.n<=18&&b.m<=14:b.n>=3&&b.m>=3)
+ const hojas=bandas.filter(b=>!b.ocupada&&(b.cerrar?b.n>=4&&b.m>=6&&b.n<=18&&b.m<=14:b.n>=3&&b.m>=3))
  if(hojas.length)laminasFoto.set(geo,hojas)
  const cerca=geo.index.array
  if(cerca.length<1800)return
  const lejos=[]
  let i=0
- for(const {b,n,m,cerrar,perfil,manual,fin=b+(n+1)*m,simplificar} of bandas){
+ for(const {b,n,m,cerrar,perfil,manual,ocupada,fin=b+(n+1)*m,simplificar} of bandas){
   if(manual)continue
   // Conservar cualquier triángulo hecho a mano y los bordes recortados
   // contra el sustrato. Solo simplificamos cuadrículas completas.
@@ -29,7 +29,7 @@ function preparar(geo){
    continue
   }
   const columnas=cerrar?m:m-1
-  if(i-inicio!==n*columnas*6||n<2){
+  if(ocupada||i-inicio!==n*columnas*6||n<2){
    for(let j=inicio;j<i;j++)lejos.push(cerca[j])
    continue
   }
@@ -58,7 +58,7 @@ function preparar(geo){
 const centro=new Vector3()
 export function detalleCultivo(grupo){
  const mallas=[]
- grupo.traverse(n=>{if(n.isMesh&&preparar(n.geometry))mallas.push(n.geometry)})
+ grupo.traverse(n=>{if(n.isMesh&&!n.isInstancedMesh&&!n.userData.maleza&&preparar(n.geometry))mallas.push(n.geometry)})
  let lejano=false
  return camara=>{
   if(!mallas.length)return

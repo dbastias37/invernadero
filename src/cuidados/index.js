@@ -1,3 +1,4 @@
+import {malezaDe} from './malezas.js'
 import {estadoLlamado,pasoVecinal} from '../agenda/vecinos.js'
 import {rodar} from './carro.js'
 import {Vector3,Box3,Ray} from 'three'
@@ -171,10 +172,40 @@ export function crearCuidados(ctx){
    ctx.avisar(r.mensaje);ctx.sonido(r.ok?'hoja':'error')
    if(r.ok)ctx.equipar(null)
   }}
+  if(!h&&accion==='horquilla'&&p.caso==='maleza')return tirar(p)
   if(h!==util||accion==='lavar')return pista(p.nombre+' · '+guia)
   const gesto=accion==='tratar'?'rociar':accion==='horquilla'?'barrer':accion==='aro'&&p.cuidados.barrera?'subir':'bajar'
   const texto=!p.revisada?problemas[p.caso].senal:guia
   return interactuar(p.id,clave(p)+' · '+texto,gesto,orden,gesto==='barrer'||gesto==='rociar'?82:46)
+ }
+ // El tirón es independiente del carro. Soltar antes del umbral deja
+ // la raíz donde estaba y un clic breve conserva la inspección normal.
+ function tirar(p){
+  const {id,lugar}=p
+  const planta=()=>lugar==='vecinal'?puesto.planta.getObjectByName('Maleza · '+malezaDe(p).nombre):
+   ctx.vivero.mundo?.vistos.get(lugar)?.hierba
+  const alzar=t=>{
+   const o=planta()
+   if(!o)return
+   o.position.y=o.userData.altura+t*o.scale.x*.18
+   o.rotation.z=-t*.14
+  }
+  const completar=()=>{
+   if(hecho)return
+   hecho=true
+   const r=ctx.viveroAccion({tipo:'cuidar',accion:'desmalezar',id,lugar})
+   if(!r.ok)alzar(0)
+   ctx.avisar(r.mensaje);ctx.sonido(r.ok?'hoja':'error')
+  }
+  return {id:'arrancar-'+id,prioridad:92,texto:'Arrastra ↑ · Arrancar '+malezaDe(p).nombre.toLowerCase(),
+   movimiento:'arriba',fijar:true,progreso,
+   gesto({dy}){
+    if(hecho)return
+    progreso=Math.min(1,Math.max(0,progreso-dy/31))
+    alzar(progreso)
+    if(progreso===1)completar()
+   },
+   soltar(){alzar(0);soltar()}}
  }
  function foco(){
   if(!activo||ctx.enModal||ctx.ctrl.moving)return
@@ -197,6 +228,7 @@ export function crearCuidados(ctx){
   }
   if(!k)return
   const p=s().plantas[k]
+  if(!h&&p?.cuidados?.maleza&&!p.cuarentena&&!p.muerta)return tirar(p)
   if(h==='rescate'&&!p)return interactuar(k,'Plantar el tagete en tierra nivelada','bajar',{accion:'adoptar',lugar:k},78)
   if(!propio()){
    if(h&&paciente())return pista('Carro prestado · Usa la herramienta en la bandeja Rescate.')
@@ -235,8 +267,6 @@ export function crearCuidados(ctx){
    }
    const trasladada=mesa.enTraslado(p)
    if(!trasladada&&p.cuidados?.barrera)poner('aro')
-   if(!trasladada&&p.cuidados?.foco)poner(p.cuidados.foco)
-   if(p.cuidados?.maleza)poner('maleza')
    if(t?.abierto&&!porClave.get(p.clave).aerea)poner('goteo')
   }
   for(const [k,g] of piezas)if(!activos.has(k)){g.removeFromParent();piezas.delete(k)}

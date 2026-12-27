@@ -25,8 +25,9 @@ const filtro=`
  outgoingLight*=mix(vec3(1.),exp(-bloqueo),.78*presenciaCopa);
 `
 function receptor(m,local,uniformes){
- const material=m.material
- material.onBeforeCompile=s=>{
+ const material=m.material,previo=material.onBeforeCompile
+ material.onBeforeCompile=(s,renderer)=>{
+  previo.call(material,s,renderer)
   Object.assign(s.uniforms,uniformes,{aMaceta:{value:local}})
   s.vertexShader='uniform mat4 aMaceta; uniform vec3 escalaCopa; varying vec3 pCopa;\n'+s.vertexShader.replace('#include <project_vertex>',`
    #include <project_vertex>
@@ -36,7 +37,7 @@ function receptor(m,local,uniformes){
   s.fragmentShader='uniform float presenciaCopa; uniform sampler2D mapaCopa; uniform vec4 hazCopa; uniform vec3 colorCopa; varying vec3 pCopa;\n'+
    s.fragmentShader.replace('#include <opaque_fragment>',filtro+'\n#include <opaque_fragment>')
  }
- material.customProgramCacheKey=()=> 'sombra-copa-1'
+ material.customProgramCacheKey=()=>m.humedad?'sombra-copa-arcilla':'sombra-copa-1'
  material.needsUpdate=true
 }
 function transformar(m,grupo,local){
@@ -56,7 +57,7 @@ function incorporar(v,anterior){
  }
  const mallas=[]
  function agregar(objeto,raiz){
-  if(!objeto?.isMesh||!objeto.material?.isMeshStandardMaterial||objeto.userData.compartido)return
+  if(!objeto?.isMesh||objeto.isInstancedMesh||!objeto.material?.isMeshStandardMaterial||objeto.userData.compartido)return
   if(raiz&&(!objeto.geometry.attributes.color||objeto.userData.retirar))return
   const local=new Matrix4()
   transformar(objeto,v.g,local)

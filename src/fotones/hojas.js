@@ -9,6 +9,7 @@ export function mostrarSintomas(raiz,grado){
  const datos=actual||{escala:raiz.scale.clone(),tejidos:[]}
  if(!actual){
   raiz.traverse(o=>{
+   if(o.isInstancedMesh||o.userData.zona)return
    const atributo=o.geometry?.attributes?.color
    if(!atributo||atributo.itemSize!==3)return
    datos.tejidos.push({atributo,pos:o.geometry.attributes.position,base:atributo.array.slice()})

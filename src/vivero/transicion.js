@@ -29,7 +29,7 @@ function partes(geo){
 }
 function tejidos(g){
  const r=[]
- g?.traverse(m=>{if(m.isMesh&&m.geometry.attributes.color&&!m.userData.retirar)r.push(m)})
+ g?.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&m.geometry.attributes.color&&!m.userData.retirar)r.push(m)})
  return r
 }
 function plegar(destino,origen,{i,n},nudo){

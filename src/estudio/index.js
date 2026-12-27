@@ -40,7 +40,7 @@ export function crearEstudio({THREE=T}={}){
   let firma,pendiente,revision=0,reloj=0,fin=false,actual,estado
   function mover(delta){
    reloj+=Math.max(0,delta||0)
-   if(actual?.activos)actual.activos.position.x=.00015*Math.sin(reloj*6)
+   for(const colonia of actual?.activos||[])colonia.animar(reloj)
   }
   function actualizar(ficha={},delta=0){
    if(fin)return

@@ -29,7 +29,7 @@ export class Malla {
  banda(n,m,fn,cerrar=true,perfil){
   const b=this.pos.length/3
   this.bandas.push(b,(n+1)*m)
-  if(this.lod===1)(this.rejillas??=[]).push({b,n,m,cerrar,perfil})
+  if(this.lod===1||this.laminas||this.registrar)(this.rejillas??=[]).push({b,n,m,cerrar,perfil})
   // La lupa usa la cuadrícula del limbo para seguir las nervaduras.
   // No se guardan coordenadas adicionales en las plantas de la tienda.
   if(!cerrar&&this.laminas)this.laminas.push({b,n,m})
@@ -119,6 +119,7 @@ export function limpiar(g){
  const recursos=new Set()
  g.traverse(o=>{
   if(!(o.isMesh||o.isPoints)||o.userData.compartido)return
+  if(o.isInstancedMesh)recursos.add(o)
   recursos.add(o.geometry)
   for(let m of [].concat(o.material)){
    if(m.map&&!m.map.userData.compartido)recursos.add(m.map)
@@ -132,7 +133,7 @@ export function limitesVisibles(g){
  g.updateWorldMatrix(true,true)
  const box=new T.Box3(),p=v()
  g.traverseVisible(o=>{
-  if(!o.isMesh)return
+  if(!o.isMesh||o.isInstancedMesh)return
   const a=o.geometry.attributes.position
   for(let i=0;i<a.count;i++)box.expandByPoint(p.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld))
  })

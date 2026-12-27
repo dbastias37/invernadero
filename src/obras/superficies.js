@@ -116,6 +116,22 @@ function panel(g,tipo,id,ancho,alto,x,y,z,angulo,area,suciedad=polvo){
   reves.raycast=()=>{}
   placa.renderOrder=2;reves.renderOrder=1
  }
+ let rociado=false
+ function mojar(activo){
+  if(tipo!=='vidrio'||rociado===activo)return
+  rociado=activo
+  fondo=activo?lienzo(w,h,(c,w,h,r)=>{
+   c.drawImage(crudo,0,0)
+   c.fillStyle='#b9e8fb19';c.fillRect(0,0,w,h)
+   for(let j=0;j<w*h/490;j++){
+    const u=r()*w,v=r()*h,radio=.44+1.22*r()
+    c.fillStyle='#29495462';c.beginPath()
+    c.ellipse(u,v,radio,radio*(1+.75*r()),0,0,2*pi);c.fill()
+    c.fillStyle='#efffffab';c.fillRect(u-radio*.62,v-radio*.82,radio,radio*.86)
+   }
+  },797):crudo
+  refrescar()
+ }
  let aplicar=null,fondo=crudo,base=null,seco=.8,humedo=0
  function estilo(tinte,acabado,previa){
   aplicar=null;humedo=0
@@ -163,7 +179,7 @@ function panel(g,tipo,id,ancho,alto,x,y,z,angulo,area,suciedad=polvo){
   }
   return n
  }
- return {m,placa,tipo,id,ancho,alto,x,y,z,estilo,refrescar,pasar,paso}
+ return {m,placa,tipo,id,ancho,alto,x,y,z,estilo,refrescar,pasar,paso,mojar}
 }
 export function superficies(g,building){
  const suelos=[]

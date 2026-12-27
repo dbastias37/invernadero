@@ -197,7 +197,7 @@ export function detalleFotografico(){
   turno++
   function mejorar(m,maceta=false){
    const geo=m.geometry,material=m.material
-   if(!m.isMesh||!geo.attributes.color||!material.isMeshStandardMaterial)return
+   if(!m.isMesh||m.isInstancedMesh||!geo.attributes.color||!material.isMeshStandardMaterial)return
    if(maceta?geo.type!=='LatheGeometry'||material.flatShading||!material.normalMap:!geo.userData.bandas||!geo.index)return
    let v=cache.get(m)
    if(v&&v.turno===turno)return

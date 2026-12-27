@@ -7,6 +7,7 @@ import {tejido,detalleCercano} from '../vivero/tejido.js'
 import {v,limpiar} from '../estudio/malla.js'
 import {acabado} from './optica.js'
 import {sustrato} from './sustrato.js'
+import {superficies} from './superficie.js'
 import {colonia} from './colonia.js'
 
 function nervaduras(geo){
@@ -22,43 +23,6 @@ function nervaduras(geo){
   }
  }
  geo.setAttribute('uv',uv)
-}
-
-// Elegir un triángulo real del limbo. El círculo inscrito mantiene los
-// recorridos dentro del tejido y nunca atraviesa los huecos de la hoja.
-function superficie(raiz,caja,enves){
- const a=v(),b=v(),c=v(),x=v(),z=v(),N=v(),centro=v()
- let mejor=0,sitio
- const tam=caja.getSize(v()),H=Math.max(.00001,tam.y)
- raiz.traverseVisible(o=>{
-  if(!o.isMesh)return
-  const {index,attributes:{position,color,uv}}=o.geometry
-  if(!index||!color)return
-  const paso=3*Math.max(1,Math.floor(index.count/48000))
-  for(let i=0;i<index.count;i+=paso){
-   const j=index.getX(i),k=index.getX(i+1),l=index.getX(i+2)
-   const hoja=uv.getY(j)>0,verde=color.getY(j)>color.getX(j)*.94
-   if(!verde&&!hoja&&mejor)continue
-   a.fromBufferAttribute(position,j).applyMatrix4(o.matrixWorld)
-   b.fromBufferAttribute(position,k).applyMatrix4(o.matrixWorld)
-   c.fromBufferAttribute(position,l).applyMatrix4(o.matrixWorld)
-   if(Math.min(a.y,b.y,c.y)<H*.055)continue
-   x.subVectors(b,a);z.subVectors(c,a);N.crossVectors(x,z)
-   const area=N.length()
-   if(area<1e-15)continue
-   N.multiplyScalar(1/area)
-   const A=b.distanceTo(c),B=z.length(),C=x.length(),per=A+B+C
-   const radio=area/per
-   const nota=radio*(hoja?8:verde?1:.01)*(.4+.6*Math.abs(N.y))*(.72+.4*a.y/H)
-   if(nota<=mejor)continue
-   centro.copy(a).multiplyScalar(A).addScaledVector(b,B).addScaledVector(c,C).divideScalar(per)
-   if((N.y>0)===enves)N.negate()
-   x.normalize();z.crossVectors(x,N).normalize()
-   sitio={centro:centro.clone(),normal:N.clone(),x:x.clone(),z:z.clone(),radio}
-   mejor=nota
-  }
- })
- return sitio
 }
 
 export function acabadoFoliar(planta,estado,w){
@@ -104,22 +68,19 @@ export function modelo(estado,radio){
  const ancho=Math.max(alto.x,alto.z,alto.y,.00025)
  acabadoFoliar(planta,estado,w)
  const cara=estado.foco==='acaros'||estado.foco==='pulgon'
- const parche=superficie(planta,caja,cara)
- const plaga=colonia(grupo,estado,parche)
+ const sitios=superficies(planta,cara,estado.foco?8:1),parche=sitios[0]
+ const plaga=colonia(grupo,estado,sitios)
  const suelo=sustrato(grupo,estado,r)
- if(!e.aerea){
-  suelo.material.dispose();suelo.material=acabado(1,estado,r)
- }
  const centro=caja.getCenter(v())
  const semilla=p.edad<1.7
  const inicial={centro,ancho:ancho*(semilla?2.1:1.48),normal:v(.42,semilla?.81:.56,1).normalize()}
- const tierra={centro:v(.24*r,-.012*r,.18*r),ancho:1.07*r,normal:v(.28,1,.64).normalize()}
+ const brote=grupo.children.find(o=>o.userData.maleza)
+ const tierra={centro:brote?brote.position.clone().add(v(0,r*.17,0)):v(.24*r,-.012*r,.18*r),ancho:(brote?1.28:1.07)*r,normal:v(.28,1,.64).normalize()}
  const caraHoja=parche&&{centro:parche.centro,ancho:Math.min(ancho*.59,parche.radio*25),normal:parche.normal.clone().multiplyScalar(cara?-1:1)}
  const enves=caraHoja&&{...caraHoja,normal:caraHoja.normal.clone().negate()}
  return {grupo,planta,suelo,ancho,r,plaga,vistas:{planta:inicial,suelo:tierra,hoja:caraHoja,enves,foco:plaga?.sitio},
   destruir(){
    grupo.removeFromParent()
-   grupo.traverse(o=>{if(o.isInstancedMesh)o.dispose()})
    limpiar(grupo)
   }}
 }

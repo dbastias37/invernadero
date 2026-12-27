@@ -1,5 +1,6 @@
 // Índices de juego, sin equivalencia química. El suelo conserva sus reservas
 // al rotar cultivos, mientras que la planta conserva su historial sanitario.
+import {malezaDe} from './malezas.js'
 import {raizComun} from '../jardineras/catalogo.js'
 import {raices} from '../jardineras/sustrato.js'
 import {deterioro} from '../poda/estado.js'
@@ -21,6 +22,11 @@ const mezcla=(a,b,r)=>({...b,...(a.vermiculita&&r>0?{vermiculita:true}:{}),...Ob
 const perfil=e=>especies[e.id]||especies[e.roca?'echeveria_elegans':e.frutal?'solanum_lycopersicum_cherry':e.clave.startsWith('O')?'tagetes_patula':'lactuca_sativa_hoja']
 export const fase=(e,p)=>perfil(e).fases.at(Math.min(Math.floor(p.edad),perfil(e).fases.length-1))
 export const problema=p=>p.agua>84?'oidio':p.semillaVisual%2?'acaros':'pulgon'
+export function broteActivo(p){
+ const c=p.cuidados
+ if(p.tratada||p.muerta||!p.plaga&&!c?.foco)return null
+ return {foco:c?.foco||problema(p),intensidad:c?.foco?c.extension??c.severidad??60:12+Math.min(38,(c?.sospecha||0)/8)}
+}
 export const costoRiego=89990,costoRecarga=6290
 const iniciar=s=>s.cuidados??={tic:0,ml:0,stock:Object.fromEntries(stock.map(k=>[k,12])),rescate:paciente()}
 
@@ -95,17 +101,26 @@ function vecindad(p,s){
  return [k,0,0]
 }
 function peso(p,q,s){
+ // Las macetas en estantes distintos no son vecinas por compartir X/Z.
+ // Usar distancia física entre soportes y conservar la cuadrícula de siembra.
+ if(p.pos&&q.pos){
+  if(Math.abs((p.pos.y??0)-(q.pos.y??0))>.31)return 0
+  if(!sector(p.lugar)&&!alveolo(p.lugar)||!sector(q.lugar)&&!alveolo(q.lugar)){
+   const d=Math.hypot(p.pos.x-q.pos.x,p.pos.z-q.pos.z)
+   return d<=.41?1:d<=.57?.35:0
+  }
+ }
  const [a,x,z]=vecindad(p,s),[b,u,v]=vecindad(q,s)
  if(a!==b||Math.abs(x-u)>1||Math.abs(z-v)>1)return 0
  return x===u||z===v?1:.35
 }
 function contagios(plantas,s,humedad){
  const altas=[]
- const fuentes=plantas.filter(p=>p.cuidados.foco&&!p.cuidados.barrera&&!p.cuidados.latente)
+ const fuentes=plantas.filter(p=>!p.muerta&&!p.tratada&&p.cuidados.foco&&!p.cuidados.barrera&&!p.cuidados.latente)
  for(const p of plantas){
   const c=p.cuidados
   if(c.latente)c.latente--
-  if(c.foco||p.cuarentena)continue
+  if(c.foco||p.cuarentena||p.muerta||p.tratada||c.barrera)continue
   for(const tipo of ['pulgon','acaros','oidio']){
    const r=problemas[tipo],e=perfil(porClave.get(p.clave))
    if(p.edad<r.desde||r.huespedes!=='*'&&!r.huespedes.includes(e.producto))continue
@@ -130,14 +145,17 @@ function evaluar(p,e,dt,ausente){
   c.saturacion=p.agua>87?(c.saturacion||0)+dt:0
   c.aire=limitar(c.aire+dt*(c.saturacion>120?-.14:.06),12,100)
   c.ph=limitar(c.ph+avance*c.sales/280,4,9)
-  if(!c.desmalezado&&p.edad>=4&&sector(p.lugar)&&p.semillaVisual%7===1)c.maleza=true
+  if(!c.desmalezado&&p.edad>=4&&!p.muerta&&(
+   sector(p.lugar)?p.semillaVisual%7===1:
+   p.manual&&!alveolo(p.lugar)&&!['vecinal','rescate'].includes(p.lugar)&&p.semillaVisual%13===3
+  ))c.maleza=true
  }
  const limites=[
   [banda(c.temperatura,f.temp),'Calor · Baja la luz artificial'],
   [banda(c.aire,f.aire),'Poco aire · Drena con la horquilla'],
   [banda(c.ph,f.ph),'pH fuera de rango · Remueve la mezcla'],
   [1-c.sales/110,'Sales altas · Airear y retirar el exceso'],
-  [c.maleza?.76:1,'Maleza en la base · Usa la horquilla'],
+  [c.maleza?.76:1,c.maleza?malezaDe(p).nombre+' · Tira hacia arriba con la mano libre':''],
   ...nutrientes.map(k=>[banda(c[k],f[k]),c[k]>82?'Exceso de '+k+' · Usa la horquilla':'Falta '+k+' · Busca el frasco en Cuidados'])
  ]
  const [factor,causa]=limites.reduce((a,b)=>a[0]<=b[0]?a:b)
@@ -282,6 +300,12 @@ function aplicar(s,{accion,lugar:k,id,producto,alcance}){
   p.revisada=c.cicatriz=s.aislamiento=true
   c.exposicion={}
   return terminar(k==='rescate'?'Alta · Lleva el tagete a una maceta con tierra.':'Alta · Quedaron pequeñas marcas en las hojas.')
+ }
+ if(accion==='desmalezar'){
+  if(!c.maleza||e.aerea||p.muerta)return error('No hay maleza en esta base.')
+  if(p.cuarentena)return error('Completa el aislamiento antes de tocar la base.')
+  c.desmalezado=true;c.maleza=false
+  return terminar(malezaDe(p).nombre+' · Maleza retirada de raíz.')
  }
  if(accion==='horquilla'){
   if(e.aerea)return error('Esta planta no lleva tierra.')

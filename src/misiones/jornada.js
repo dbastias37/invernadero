@@ -16,7 +16,7 @@ function restauracion(c){
   paso('Retira la bolsa de hojas',hojas[0].hecho,'Está junto a la entrada. Llévala al basurero del invernadero.'),
   tramo('Retira la greda rota',greda,greda[0].hecho?'Lleva la bolsa al basurero del fondo.':'Recoge los trozos junto a la pared sin estantes.'),
   tramo('Repara vitrinas y caja',reparar,guia(reparar,'la llave')),
-  tramo('Limpia vidrios y puertas',limpiar,guia(limpiar,'la plumilla')+' Rocía primero.'),
+  tramo('Limpia vidrios y puertas',limpiar,guia(limpiar,'la plumilla')+' Pulsa '+c.accion+' sobre el cristal y espera los dos disparos.'),
   tramo('Pinta paredes y pilares',pintar,guia(pintar,'el rodillo'))
  ]
  const herramienta={escoba:tareas[0].hecho?1:0,bolsa0:2,bolsa3:3,llave:4,plumilla:5,rodillo:6}
