@@ -49,6 +49,7 @@ export function crearLecho(g,f){
  const mat=new T.MeshStandardMaterial({...textura(),vertexColors:true,roughness:.96})
  const suelo=new T.Mesh(geo,mat)
  suelo.name='Jardinera · tierra continua'
+ suelo.userData.sustrato=true
  suelo.receiveShadow=true
  g.add(suelo)
  // El volumen se acota una vez. No recalcular la esfera por cada gramo.

@@ -23,6 +23,7 @@ export function terreno(g,k,r,semilla=7){
   else m.tallo([p.clone().add(v(-t,.25*t,-t*.33)),p.clone().add(v(t,.44*t,t*.7))],t*.42,j%9?j%4?0xc09872:0x8d6a52:0xfff5d9,t*.17,4)
  }
  const superficie=m.montar(g,'Fibra de sustrato')
+ superficie.userData.sustrato=true
  superficieSeca(superficie.geometry,r,semilla)
  superficie.humedad=secado(superficie.material)
  return superficie

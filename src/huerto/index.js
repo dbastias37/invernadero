@@ -462,15 +462,23 @@ export function crearHuerto(ctx){
   }
   if(herramientaAgua(mano))return regar(k,p,pto,mano)
   if(p){
-   if(ctx.util||mano)return texto(nota(p),50)
+   // Con la ficha visible, reservar la ayuda inferior para las acciones.
+   const accion=(extra,prioridad)=>{
+    const breve=alveolo(k)&&p.edad>=3?'Cepellón listo · Usa la pala':
+     p.collar&&!p.aporcada?'Añade 24 L con el saco':
+     sector(k)&&p.edad>=4?'Lista para enmacetar con la pala':extra
+    return {...texto(nota(p)+(extra?' · '+extra:''),prioridad),breve}
+   }
+   if(ctx.util||mano)return accion('',50)
    if(p.plaga&&!p.cuarentena)return herramienta('revisar',k,'Clic + arrastre · Revisar y limpiar hojas · '+porClave.get(p.clave).riesgo,.65,pto,
     ()=>ejecutar({tipo:'revisar',manual:false,lugar:k,id:p.id}),{arrastre:17,prioridad:89})
    if(p.acompanante){
     const arraigo=Math.min(p.edad,p.acompanante.edad)>=5
-    return texto(nombrePareja(p)+' · '+Math.round(p.agua)+' % · Pala para separar'+(arraigo?' · T para etiquetar el par':' · En desarrollo'),p.precio?48:52)
+    const breve='Pala para separar'+(arraigo?' · T para etiquetar el par':' · En desarrollo')
+    return {...texto(nombrePareja(p)+' · '+Math.round(p.agua)+' % · '+breve,p.precio?48:52),breve}
    }
-   if(cuenco(k)&&roseta(p)&&p.edad>=2&&!p.precio)return texto(nota(p)+' · Añade otra roseta con la pala',49)
-   return texto(nota(p)+(libre(k)&&p.edad>=5?' · T para etiquetar':''),42)
+   if(cuenco(k)&&roseta(p)&&p.edad>=2&&!p.precio)return accion('Añade otra roseta con la pala',49)
+   return accion(libre(k)&&p.edad>=5?'T para etiquetar':'',42)
   }
   if(t?.disco&&!t.llano)return texto('Disco de turba · Usa el pulverizador para hincharlo · '+t.ml+' %',66)
   if(ctx.util===claveSobre)return plantar(k,pto)

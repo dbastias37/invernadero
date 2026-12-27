@@ -29,6 +29,7 @@ import {T} from './art.js'
 import {alturaOjos} from './physics.js'
 import {crearPrologo} from './prologo/index.js'
 import {crearObras} from './obras/index.js'
+import {zonaVisible} from './mirada/cultivo.js'
 import {crearHuerto} from './huerto/index.js'
 import {crearVentas} from './ventas/index.js'
 import {camino,frente} from './barrio/ruta.js'
@@ -491,6 +492,16 @@ export function crearTurno(base){
   if(prologo.ubicando)return {texto:focos[0]?.texto||'Vuelve al salón por la puerta',plano:focos[0]?.plano,movimiento:focos[0]?.movimiento,teclasFisicas:true,misiones:misiones.leer,ubicando:true}
   const foco=previo||focos[0],e=juego.leer()
   const ver=seleccionable()&&inspeccion.elegir()
+  // Compartir el impacto de la mira con la inspección y el riego.
+  const zona=!rueda.abierta&&!ctrl.turning&&!ctrl.examinando&&!foco?.plano&&zonaVisible(ctx.hit()?.hit?.object)
+  let mirada
+  if(zona){
+   const titular=ver?.titular||e.vivero.plantas[huerto.zona(ctx.hit())]
+   if(titular){
+    const p=zona==='tierra'?titular:ver?.p||huerto.ejemplar(ctx.hit())
+    if(p)mirada={p,titular,zona}
+   }
+  }
   const foto=(ver?' · Clic para inspeccionar':'')+(!ctrl.moving&&!util&&e.vivero.regalo&&e.vivero.plantas[huerto.zona(ctx.hit())]?' · F Cámara':'')
   function objetivoAnterior(){
    const inicial=reparto.objetivo()||prologo.objetivo?.()||auxilio.objetivo?.()
@@ -501,7 +512,8 @@ export function crearTurno(base){
     (ctrl.player.x<8.4?tienda||ventas.objetivo?.()||cultivos:cultivos||tienda||ventas.objetivo?.())||
     (e.abierta?'Atiende en el mostrador':'Gira el letrero junto a la entrada')
   }
-  return {texto:((foco?.texto||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,
+  const detalle=mirada?foco?.breve??foco?.texto:foco?.texto
+  return {mirada,texto:((detalle||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,
    movimiento:foco?.movimiento||(ver||accionDirecta(foco)?'clic':null),
    planta:!!ver,teclasFisicas:!!foco?.plano,cepellon:huerto.llevaCepellon,
    get objetivo(){return objetivoAnterior()},misiones:misiones.leer,util,plano:foco?.plano}

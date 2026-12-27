@@ -128,6 +128,7 @@ export function huerto(lugares){
    if(e.aerea){base.scale.y=.45;base.position.y=-r*.33}
    else if(celda(k)){base.rotation.y=Math.PI/4;base.scale.set(1.36,1,1.36)}
    if(!e.aerea)base.position.y=sector(k)?-.1025:-.007
+   if(!e.aerea)base.userData.sustrato=true
    g.add(base)
   }
   const lod=1

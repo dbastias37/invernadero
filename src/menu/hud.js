@@ -1,3 +1,4 @@
+import {crearVisor} from '../mirada/ficha.js'
 import {pantallaTactil} from '../tactil/panel.js'
 import {guiaMovil,pistaMovil} from '../tactil/pistas.js'
 import {crearAyudas} from './ayudas.js'
@@ -16,6 +17,7 @@ export function crearHUD({accion,opciones,ctrl,objects,vivero}){
  panel.innerHTML='<div class="columnaDia"><div class="cinta estado"></div><aside class="tarea" aria-label="Misiones" hidden></aside></div><div class="cinta saldo"></div><div class="mira"></div><aside class="fichaPlano" hidden></aside><div class="meta"></div><div class="medida" hidden><i></i></div><nav class="cinta atajos"></nav><aside class="guia" hidden></aside>'
  const aviso=document.createElement('div');aviso.id='aviso';aviso.setAttribute('role','status');aviso.hidden=true
  document.body.append(panel,aviso)
+ const mostrarFicha=crearVisor(panel)
  let demora,fase=0,ultimaLista,guiaAnterior
  const $=k=>panel.querySelector('.'+k)
  const pintar=(k,s)=>{
@@ -100,6 +102,7 @@ export function crearHUD({accion,opciones,ctrl,objects,vivero}){
   return guiaAnterior
  }
  function paso(e,reloj,guia=false,pista={}){
+  mostrarFicha(e?.vivero,pista.mirada)
   dibujarPlano(e)
   const h=reloj.hour
   const sub=e?html(e.nombre)+(e.sede==='placita'?' · La Placita':e.sede==='pasaje'?' · Pasaje Claro':'')+' · '+(!e.restaurada?'En obras':e.abierta?e.mercado?.soloRetiros?'Solo retiros':'Abierta':'Cerrada'):guia?'Tutorial':'Recorrido libre'
