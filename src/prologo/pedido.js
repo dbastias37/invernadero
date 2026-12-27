@@ -4,6 +4,7 @@ import {catalogo,coste,codigo} from '../vivero/catalogo.js'
 import {fichaMercado,nivelMercado} from '../ventas/fichas.js'
 
 import {insumos} from '../huerto/insumos.js'
+export const limitePedido=8
 export const productos=[
  ['meson','Mesón plegable',169000,'Negro mate · 120 × 60 cm','Plano para instalar en el invernadero'],
  ['bandeja','Bandeja de almácigos',2490,'12 celdas · 3 × 4','Sobre el mesón negro'],
@@ -46,7 +47,7 @@ export function pagar(ctx,carro){
  const {compras,prologo}=ctx.juego.leer().mundo
  Object.assign(ctx.datos.compras,compras)
  ctx.datos.prologo.recibos=structuredClone(prologo?.recibos||[])
- ctx.ultimoPedido=r.mensaje
+ ctx.ultimoPedido='Pedido confirmado. Puedes seguir comprando. '+r.mensaje
  carro.length=0
  ctx.guardar()
  return ''

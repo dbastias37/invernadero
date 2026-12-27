@@ -7,7 +7,7 @@ import {entregarFeria} from '../feria/motor.js'
 import {maxCajas} from '../feria/catalogo.js'
 import {exigir,asiento,disponible} from '../logistica/base.js'
 import {listado,plazo,pendiente} from '../prologo/ofertas.js'
-import {productos,discos,semillas,presupuesto,disponible as seVende} from '../prologo/pedido.js'
+import {productos,discos,semillas,presupuesto,limitePedido,disponible as seVende} from '../prologo/pedido.js'
 import {porClave,peso} from '../vivero/catalogo.js'
 import {macetas,mismaForma} from '../bancales/catalogo.js'
 import {BANCAL,CAJON,cotizacion,inicialCajon} from '../bancales/planos.js'
@@ -17,7 +17,7 @@ import {recibirEquipo as cosechar} from '../cosechas/tienda.js'
 const base=[...productos,discos]
 export function encargar(ctx,{lineas,revision},vista){
  const {e}=ctx,a=e.campana,m=a.mundo
- exigir(a.fisica&&m?.compras&&revision===e.revision&&Array.isArray(lineas)&&lineas.length>0&&lineas.length<=8,'PEDIDO','Revisa la cesta y vuelve a confirmar.')
+ exigir(a.fisica&&m?.compras&&revision===e.revision&&Array.isArray(lineas)&&lineas.length>0&&lineas.length<=limitePedido,'PEDIDO','Revisa la cesta y vuelve a confirmar.')
  const extras=listado(vista),opciones=[...base,...extras],elegidos=new Set()
  const pedido=lineas.map(({id,precio,clave,variante})=>{
   let p=id?.startsWith('jardin.')?leerJardin(id):id?.startsWith('aerea.')?decodificar(id):clave?semillas(vista,clave,{[clave]:variante}).find(q=>q.id===id):opciones.find(q=>q.id===id)

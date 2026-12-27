@@ -54,10 +54,23 @@ try{
  // El kit queda pagado en el notebook. Se incorpora al inventario al abrir
  // la caja de Q-Express, así que aquí corresponde verificar el envío.
  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('invernadero.campana.v1')).campana.envios?.[0]?.items.some(i=>i.id==='tierra'))
+ assert.ok(await p.locator('#tablero').isHidden())
+ const inicial=await leer()
+ assert.equal(inicial.logistica.saldoCLP,12000000-181480)
+ // Desde el catálogo, encargar semillas sin volver a abrir el notebook.
+ for(const tecla of ['Tab','Space','Enter'])await p.keyboard.press(tecla)
+ const seguida=await leer()
+ assert.deepEqual(seguida.campana.envios.map(q=>q.items.length),[3,1])
+ const sobre=seguida.campana.envios[1].items[0]
+ assert.ok(sobre.clave)
+ assert.equal(seguida.logistica.saldoCLP,inicial.logistica.saldoCLP-sobre.precio)
+ assert.ok(await p.locator('#tablero').isHidden())
+ await foto('SegundoPedido')
+ await p.keyboard.press('Escape')
  await p.locator('#tablero').waitFor({state:'visible'})
  const estado=await leer()
  assert.equal(estado.campana.mundo.prologo.llamada,3)
- assert.equal(estado.logistica.saldoCLP,12000000-181480)
+ assert.equal(estado.logistica.saldoCLP,seguida.logistica.saldoCLP)
  const pos=estado.campana.mundo.visita
  await p.keyboard.down('s')
  await p.waitForFunction(([x,z])=>{
@@ -80,6 +93,7 @@ try{
  assert.equal(reanudada.logistica.saldoCLP,estado.logistica.saldoCLP)
  assert.equal(reanudada.campana.envios[0].numero,estado.campana.envios[0].numero)
  assert.deepEqual(reanudada.campana.envios[0].items,estado.campana.envios[0].items)
+ assert.deepEqual(reanudada.campana.envios[1].items,[sobre])
  assert.equal(reanudada.campana.envios[0].items.filter(i=>i.id==='tierra').length,1)
  assert.ok(!reanudada.campana.mundo.compras.tierra)
  assert.deepEqual(errores,[])

@@ -196,6 +196,9 @@ try{
  }
  if(!responderAlInstalar)await responderCata()
  await tecla('Enter')
+ assert.equal(await escritorio(),'Insumos')
+ assert.ok(await p.evaluate(()=>lab.mundo.ctx.enModal))
+ await tecla('Escape')
  await p.waitForFunction(()=>!lab.mundo.ctx.enModal)
  const pagado=partida.saldo-181480
  assert.equal((await datos()).saldo,pagado)

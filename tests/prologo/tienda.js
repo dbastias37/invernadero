@@ -65,6 +65,7 @@ try{
  await p.evaluate(()=>t.t.escritorio.abrir(''))
  await p.mouse.click(103,76)
  const app=()=>p.evaluate(()=>t.t.escritorio.app)
+ const vistaTienda=()=>p.evaluate(()=>t.textos.slice(t.textos.lastIndexOf('Casa')))
  await ver()
  for(const y of [80,177,314,445,564]) {
   await p.mouse.click(18,y)
@@ -130,12 +131,41 @@ try{
  })
  assert.equal(resumen.n,2,JSON.stringify(resumen))
  assert.equal(resumen.saldo,antes-resumen.pagado)
- await p.evaluate(()=>t.t.abrir(false))
- await p.keyboard.press('w')
+ assert.equal(await app(),'Insumos')
+ assert.ok((await vistaTienda()).includes('Cesta (0)'))
  await click(1200,115)
  assert.ok(await p.evaluate(()=>t.textos.slice(-35).includes('En preparación')))
  assert.ok(await p.evaluate(()=>t.textos.slice(-35).some(s=>s.includes('Lechuga de hoja  × 2'))))
  await foto('16-seguimiento')
+ // Llenar la cesta, confirmar con el mouse y volver a comprar desde la
+ // misma búsqueda, sin cerrar el notebook ni volver a abrir la aplicación.
+ await p.keyboard.press('/')
+ await p.keyboard.type('lechuga de hoja')
+ await p.keyboard.press('Enter')
+ await click(243,724)
+ const compras=()=>p.evaluate(()=>{
+  const e=t.ctx.juego.leer()
+  return {saldo:e.saldo,envios:e.envios.map(q=>q.items.length)}
+ })
+ const previas=await compras()
+ for(let i=0;i<8;i++)await p.keyboard.press('Space')
+ assert.ok((await vistaTienda()).includes('8 de 8 artículos'))
+ await click(560,280) // La novena unidad no se agrega ni se cobra.
+ assert.deepEqual(await compras(),previas)
+ await foto('17-cesta-llena')
+ await click(1030,610)
+ const precio=resumen.pagado/2
+ assert.deepEqual(await compras(),{saldo:previas.saldo-8*precio,envios:[...previas.envios,8]})
+ assert.equal(await app(),'Insumos')
+ const pagina=await vistaTienda()
+ for(const frase of ['lechuga de hoja','Ver · Disponibles','Cesta (0)','Agregar a cesta'])assert.ok(pagina.includes(frase),frase)
+ await foto('18-seguir-comprando')
+ await click(810,650)
+ await click(1040,650)
+ assert.deepEqual(await compras(),{saldo:previas.saldo-9*precio,envios:[...previas.envios,8,1]})
+ assert.equal(await app(),'Insumos')
+ await click(1170,40)
+ assert.equal(await app(),'')
  if(process.env.TODO){
   const vistos=await p.evaluate(async()=>{
    const v=t.expositor(()=>{}),fallos=[]

@@ -54,6 +54,26 @@ test('Casa&Jardín · el trío del prólogo deja una entrega única y el saldo c
  assert.equal(ctx.abrir().vivero.sustrato,20000)
 })
 
+test('Casa&Jardín · se puede corregir una cesta y encargar de nuevo antes del primer reparto',()=>{
+ const ctx=local(),carro=productos.slice(0,3)
+ assert.equal(pagar(ctx,carro),'')
+ const primero=ctx.abrir()
+ const sobre=semillas(primero,'lechuga').find(q=>q.clave==='F001')
+ carro.push(...Array(9).fill(sobre))
+ assert.ok(pagar(ctx,carro))
+ assert.equal(carro.length,9)
+ assert.equal(ctx.abrir().saldo,primero.saldo)
+ assert.deepEqual(ctx.abrir().envios,primero.envios)
+ carro.pop()
+ assert.equal(pagar(ctx,carro),'')
+ assert.equal(carro.length,0)
+ carro.push(sobre)
+ assert.equal(pagar(ctx,carro),'')
+ const final=ctx.abrir()
+ assert.deepEqual(final.envios.map(q=>q.items.length),[3,8,1])
+ assert.equal(final.saldo,primero.saldo-9*sobre.precio)
+})
+
 test('Los sobres respetan la progresión del barrio y la entrega de Cata no se duplica',()=>{
  const ctx=local()
  assert.equal(semillas(ctx.juego.leer()).length,303)

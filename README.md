@@ -197,7 +197,9 @@ La **pizarra de pedidos** cuelga del riel en la pared de vidrio del fondo del in
 
 La pizarra muestra la visita en curso, los retiros, las reservas con abono y los insumos de Casa&Jardín. Cuando llegue el camión, retira la caja en la vereda. La libreta del mostrador sigue disponible para revisar la demanda y los precios.
 
-En la web de **Casa&Jardín** elige un artículo y arrastra el modelo para girarlo. **F** alterna entre la vista 3D y la foto. Prueba el zoom, compara dos artículos o mira cómo queda tu planta en una maceta. **C** abre la cesta. Revisa el importe y confirma con **Enter**.
+En la web de **Casa&Jardín** elige un artículo y arrastra el modelo para girarlo. **F** alterna entre la vista 3D y la foto. Prueba el zoom, compara dos artículos o mira cómo queda tu planta en una maceta.
+
+Cada pedido admite hasta **8 artículos**. La cesta se abre al llenarse o al pulsar **C**. Revisa el total y pulsa **Confirmar pedido** o **Enter**. La tienda vuelve al mismo catálogo con el saldo actualizado y la cesta vacía. Puedes hacer otro pedido enseguida. Cuando termines, pulsa **Esc** para salir del notebook.
 
 Q-Express deja los pedidos en la vereda. Los artículos con distintos plazos llegan en cajas separadas. Mira la caja con las manos libres. Haz cuatro arrastres, soltando entre uno y otro. Baja la cinta, abre la solapa izquierda hacia la izquierda y la derecha hacia la derecha, y levanta el contenido. Se cobra al comprar. Si interrumpes la apertura, los pasos terminados se conservan.
 

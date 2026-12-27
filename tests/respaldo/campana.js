@@ -41,13 +41,15 @@ try{
  await tecla('2')
  await p.locator('.cata-tel [data-elige="1"]').click()
  await tecla('Enter')
+ assert.equal(await p.evaluate(()=>lab.mundo.prologo.catalogo.escritorio.app),'Insumos')
+ await tecla('Escape')
  await p.waitForFunction(()=>!lab.mundo.ctx.enModal)
  const id=await p.evaluate(()=>lab.juego.leer().id)
 
  const archivo=async()=>{
   await p.evaluate(()=>{
-   const {ctrl,mundo,draw,T,camera,objects,scene}=lab,{ctx}=mundo
-   const panel=objects.get('pc').node.getObjectByName('Casa&Jardín')
+   const {ctrl,mundo,draw,T,camera,scene}=lab,{ctx}=mundo
+   const panel=mundo.prologo.pc.pantalla
    const q=panel.localToWorld(new T.Vector3()),lugar=panel.localToWorld(new T.Vector3(0,0,.99))
    Object.assign(ctrl.player,{x:lugar.x,z:lugar.z,bob:0,side:0})
    ctx.mirar(q.x,q.y,q.z)
@@ -56,7 +58,7 @@ try{
    if(!mundo.enModal)throw Error('No abre el notebook')
    window.pcArchivo=(x,y)=>{
     const {width,height}=panel.geometry.parameters
-    const v=panel.localToWorld(new T.Vector3((x/1260-.5)*width,(.5-y/750)*height,0)).project(camera)
+    const v=panel.localToWorld(new T.Vector3((x/1260-.5)*width,(.5-(44+y*650/750)/750)*height,0)).project(camera)
     const r=ctx.canvas.getBoundingClientRect()
     return [r.left+(v.x+1)*r.width/2,r.top+(1-v.y)*r.height/2]
    }

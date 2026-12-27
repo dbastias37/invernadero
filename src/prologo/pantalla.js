@@ -18,7 +18,7 @@ import {especies} from '../cultivo/especies.js'
 import {rasgos} from '../barrio/catalogo.js'
 import {porClave,peso,comercial} from '../vivero/catalogo.js'
 import {tendencias,nivelMercado} from '../ventas/fichas.js'
-import {productos,discos,semillas,presupuesto,pagar,disponible,listo,filtrar} from './pedido.js'
+import {productos,discos,semillas,presupuesto,pagar,disponible,listo,filtrar,limitePedido} from './pedido.js'
 
 const tintas=['#194c3d','#faf5e8','#e9b55e','#b45034','#547761']
 const [tinta,papel,miel,teja,oliva]=tintas
@@ -37,7 +37,7 @@ export function tienda(ctx,pc,acciones){
  let orden=0,filtro=0,ancla=null,comparando=false
  const ordenes=['Catálogo','Precio ↑','Precio ↓','A → Z']
  const filtros=['Todos','Disponibles','Al alcance']
- let album=null,visible=false,elegido=0,cantidad=1,prueba=-1,foto=false,arrastre=null,tiempo=0,ultima='Insumos',sucia=false
+ let album=null,visible=false,elegido=0,cantidad=1,prueba=-1,foto=false,arrastre=null,tiempo=0,sucia=false
  const blanco='#ffffff',arena='#e5ece7',fondo='#f4f4ee'
  const panel={ctx,caja,texto,boton,avisar,cerrar,refrescar:dibujar,desde:()=>desde,b}
  const buzon=correoEditorial({...panel,zona,sobre:()=>encima,automatico:pantallaCorreo,volver:()=>escritorio.abrir(''),
@@ -54,8 +54,11 @@ export function tienda(ctx,pc,acciones){
  const seleccion=()=>lista[elegido]
  const unico=q=>q.categoria==='Jardineras'||q.categoria==='Aéreas'||q.id.startsWith('cosechera.')?false:q.extra||q.maximo===1||(!q.clave&&!['discos'].includes(q.id))
  const enViaje=q=>pendiente(ctx.juego.leer(),q.id)
+ // Un kit pagado libera los controles de compra, aunque aún esté en tránsito.
+ const comprado=q=>c()[q.id]||enViaje(q)
+ const kitPedido=()=>comprado(productos[0])&&comprado(productos[1])&&(comprado(productos[2])||comprado(discos))
  const falta=q=>!q?'':q.bloqueada?(q.razon||'Disponible en el nivel '+q.nivel):unico(q)&&enViaje(q)?'Pedido en camino':!q.extra&&!disponible(q,c())?'Ya recibido':''
- const maximo=q=>unico(q)?1:Math.min(q.maximo||8,Math.max(1,8-carro.length))
+ const maximo=q=>unico(q)?1:Math.min(q.maximo||limitePedido,Math.max(1,limitePedido-carro.length))
  const misPlantas=()=>Object.values(ctx.juego.leer().vivero.plantas).filter(p=>p.edad>=2&&!p.muerta)
  const tabs=['Insumos','Semillas','Maceteros','Aéreas','Cuidados','Iluminación','Cosecha','Obras','Equipos','Jardineras','Bodega','Entregas']
  const fichas=()=>productos.concat(discos).map(p=>{
@@ -144,16 +147,23 @@ export function tienda(ctx,pc,acciones){
   visible=buscando=sucia=comparando=false;arrastre=ancla=null
   estudio.quitar()
  }
- let navegacion
+ // La cesta puede quedar abierta al alternar entre aplicaciones. Conserva
+ // por separado el catálogo desde el que se llegó a ella.
+ let navegacion,ultimoCatalogo
+ const vistaWeb=()=>({compatibles,seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando})
  function guardarWeb(){
-  navegacion={compatibles,seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando}
+  navegacion=vistaWeb()
   buscando=false;arrastre=null
  }
- function restaurarWeb(){
-  if(!navegacion)return false
-  ;({compatibles,seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando}=navegacion)
+ function restaurarWeb(vista=navegacion){
+  if(!vista)return false
+  ;({compatibles,seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando}=vista)
   mensaje='';acciones.voz.callar();dibujar()
   return true
+ }
+ function volverAlCatalogo(){
+  if(!ultimoCatalogo)return cambiar('Insumos')
+  restaurarWeb({...ultimoCatalogo,cantidad:1})
  }
  function restablecer(sec){
   compatibles=false;seccion=sec;orden=filtro=desde=elegido=0;cantidad=1;prueba=-1;foto=comparando=false
@@ -161,7 +171,7 @@ export function tienda(ctx,pc,acciones){
  }
  function cambiar(sec){
   acciones.voz.callar()
-  if(productosActivos()&&seccion!=='Buscar')ultima=seccion
+  if(productosActivos())ultimoCatalogo=vistaWeb()
   restablecer(sec)
   if(sec==='Correo')buzon.iniciar()
   if(sec==='Plantipedia')return wiki.iniciar()
@@ -202,23 +212,24 @@ export function tienda(ctx,pc,acciones){
   if(!prod)return
   if(falta(prod))return avisar(falta(prod))
   if(unico(prod)&&sumados(prod))return cambiar('Cesta')
-  if(carro.length+n>8)return avisar('La cesta admite ocho artículos. Confirma el pedido o retira una unidad.')
+  if(carro.length+n>limitePedido)return avisar('La cesta admite '+limitePedido+' artículos. Confirma el pedido o retira una unidad.')
   for(let i=0;i<n;i++)carro.push(prod)
   if(carro.length+Number(!!c().meson)+Number(!!c().bandeja)+Number(!!(c().tierra||c().discos))>=2&&!listo(c()))acciones.llamar()
   cantidad=1;mensaje='';ctx.sonido('hoja')
-  if(ir)cambiar('Cesta')
+  if((ir||carro.length===limitePedido)&&seccion!=='Cesta')cambiar('Cesta')
   else dibujar()
  }
  function trio(conDiscos=false){
-  if(listo(c()))return avisar('Ya tienes los tres insumos iniciales.')
+  if(kitPedido())return avisar('Ya pediste los tres insumos iniciales.')
   const medio=conDiscos?discos:productos[2]
-  const necesarios=productos.slice(0,2).filter(q=>!c()[q.id]&&!enViaje(q)&&!sumados(q))
-  if(!c().discos&&!c().tierra&&!enViaje(medio)&&!sumados(medio))necesarios.push(medio)
+  const necesarios=productos.slice(0,2).filter(q=>!comprado(q)&&!sumados(q))
+  if(!comprado(discos)&&!comprado(productos[2])&&!sumados(medio))necesarios.push(medio)
   const anteriores=carro.filter(q=>q.id!==(conDiscos?'tierra':'discos'))
-  if(anteriores.length+necesarios.length>8)return avisar('Deja espacio en la cesta para el primer pedido.')
+  if(anteriores.length+necesarios.length>limitePedido)return avisar('Deja espacio en la cesta para el primer pedido.')
   carro=anteriores
   for(const q of necesarios)agregar(q)
-  cambiar('Cesta')
+  if(seccion!=='Cesta')cambiar('Cesta')
+  else dibujar()
  }
  function confirmar(){
   if(!carro.length)return avisar('Primero agrega a la cesta los artículos que vas a pedir.')
@@ -226,7 +237,9 @@ export function tienda(ctx,pc,acciones){
   if(mensaje){ctx.sonido('error');dibujar();return}
   ctx.sonido('monedas');acciones.recibir()
   if(!listo(c()))ctx.avisar(ctx.ultimoPedido)
-  cerrar()
+  if(seccion==='Cesta')return volverAlCatalogo()
+  cantidad=1
+  dibujar()
  }
  function buscar(){
   if(seccion!=='Buscar')cambiar('Buscar')
@@ -287,7 +300,8 @@ export function tienda(ctx,pc,acciones){
  }
  function pie(e){
   const popular=tendencias(e).slice(0,3).map(f=>f.nombre).join('   ·   ')
-  const consejo=!listo(c())?'Primera siembra   ·   Necesitas mesón, bandeja y sustrato o discos.':
+  const consejo=seccion==='Cesta'&&carro.length===limitePedido?'Cesta llena. Confirma el pedido para seguir comprando.':
+    !kitPedido()?'Primera siembra   ·   Necesitas mesón, bandeja y sustrato o discos.':
     seccion==='Entregas'?'Devoluciones sin abrir · Cajas en la vereda y sobres en el buzón de Cata.':
     seccion==='Bodega'?'Las existencias pertenecen a esta sucursal.':'En demanda   ·   '+popular
   caja(0,696,1260,54,mensaje?'#923a28':'#e2ebe4')
@@ -313,7 +327,7 @@ export function tienda(ctx,pc,acciones){
    boton('regresar','‹   Volver a Aéreas',22,704,224,39,()=>cambiar('Aéreas'),tinta,papel,19)
    texto(muro?'Para soportes de pared':'Para macetas de techo',275,723,20,tinta,'bold',456)
    boton('todas','Ver todas las especies',743,704,233,39,()=>cambiar('Semillas'),blanco,tinta,19)
-  }else if(!mensaje&&productosActivos()&&listo(c())){
+  }else if(!mensaje&&productosActivos()&&kitPedido()){
    boton('orden','Orden · '+ordenes[orden],22,704,183,39,()=>{orden=(orden+1)%ordenes.length;escoger(0)},papel,tinta,19)
    boton('filtro','Ver · '+filtros[filtro],215,704,187,39,()=>{filtro=(filtro+1)%filtros.length;escoger(0)},filtro?tinta:papel,filtro?papel:tinta,19)
    const q=seleccion()
@@ -530,7 +544,7 @@ export function tienda(ctx,pc,acciones){
  }
  function cobro(q){
   caja(0,608,1260,88,blanco)
-  if(!listo(c())){
+  if(!kitPedido()){
    texto('Primer pedido',25,634,22,tinta,'bold serif',159)
    texto('Kit de siembra',25,666,19,oliva,'',153)
    boton('trio','A   Con saco',191,627,139,52,()=>trio(),miel,tinta,20)
@@ -557,7 +571,7 @@ export function tienda(ctx,pc,acciones){
   lista=agrupar()
   caja(24,163,785,507,blanco,16)
   texto('Tu cesta',49,205,36,tinta,'bold serif')
-  texto(carro.length+' de 8 artículos',579,205,20,oliva,'bold',180,'right')
+  texto(carro.length+' de '+limitePedido+' artículos',579,205,20,oliva,'bold',180,'right')
   if(lista.length>6){
    boton('arriba','↑',649,183,57,44,()=>mover(-6),arena,tinta,23)
    boton('abajo','↓',715,183,57,44,()=>mover(6),arena,tinta,23)
@@ -582,7 +596,7 @@ export function tienda(ctx,pc,acciones){
   texto('Saldo final',854,361,22,tinta)
   texto(peso(saldo),1200,361,25,saldo<0?teja:tinta,'bold',220,'right')
   parrafo(e.reparto?.dia===e.dia?'Q-Express ya pasó hoy. Recibirás este pedido mañana en la vereda.':'Q-Express pasa una vez al día. Recibe todas tus cajas en la vereda.',854,428,22,342,27,3)
-  boton('seguir','Seguir mirando',852,514,355,51,()=>cambiar(ultima),blanco,tinta)
+  boton('seguir','Seguir mirando',852,514,355,51,volverAlCatalogo,blanco,tinta)
   boton('pagar','Enter   Confirmar pedido',852,581,355,62,carro.length?confirmar:null,carro.length?tinta:oliva)
  }
  function entregas(e){
@@ -653,7 +667,7 @@ export function tienda(ctx,pc,acciones){
   if(app!=='Insumos'&&app!=='Cesta')return ''
   if(seccion==='Cesta'&&carro.length)return '<kbd>Enter</kbd> Confirmar pedido　·　<kbd>Esc</kbd> Revisar la tienda'
   if(!productosActivos()&&seccion!=='Cesta')return ''
-  if(enViaje(productos[0])&&enViaje(productos[1])&&(enViaje(productos[2])||enViaje(discos)))return '<kbd>Esc</kbd> Salir a buscar el pedido'
+  if(kitPedido())return 'Puedes seguir comprando　·　<kbd>Esc</kbd> Salir a buscar el pedido'
   return 'Primer kit　 <kbd>A</kbd> Con sustrato　 <kbd>D</kbd> Con discos de turba'
  }
  function guiar(){
@@ -786,7 +800,7 @@ export function tienda(ctx,pc,acciones){
   if(!escritorio.app){if(k==='Enter')escritorio.abrir('Insumos');return}
   if(seccion==='Mascotas'&&mascotas.tecla(e))return
   if(k==='Escape'&&comparando){comparando=false;dibujar();return}
-  if(k==='Escape')return seccion==='Cesta'?cambiar(ultima):cerrar()
+  if(k==='Escape')return seccion==='Cesta'?volverAlCatalogo():cerrar()
   if(k==='Tab'&&escritorio.app==='Insumos'){
    const actual=tabs.indexOf(seccion),n=tabs.length
    return cambiar(tabs[actual===-1?0:(actual+(e.shiftKey?-1:1)+n)%n])
@@ -809,5 +823,5 @@ export function tienda(ctx,pc,acciones){
    dibujar()
   }
  }
- return {escritorio,abrir,tecla,apuntar,mover,paso,ocultar,campoWiki:e=>wikiActiva()&&wiki.esCampo(e),reiniciar(){ocultar();wiki.reiniciar();escritorio.reiniciar();navegacion=null;carro=[];variedades={};album=null;ultima='Insumos'},get correo(){return correo},get buscando(){return buscando||wikiActiva()&&wiki.buscando}}
+ return {escritorio,abrir,tecla,apuntar,mover,paso,ocultar,campoWiki:e=>wikiActiva()&&wiki.esCampo(e),reiniciar(){ocultar();wiki.reiniciar();escritorio.reiniciar();navegacion=ultimoCatalogo=null;carro=[];variedades={};album=null},get correo(){return correo},get buscando(){return buscando||wikiActiva()&&wiki.buscando}}
 }
