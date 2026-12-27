@@ -1,6 +1,6 @@
 html,body{overflow:hidden}
 body>canvas[aria-label=Invernadero]{position:fixed;inset:0;width:100vw!important;height:100vh!important}
-#germinando{position:fixed;inset:0;z-index:500;display:grid;align-content:center;justify-items:center;text-align:center;gap:2.2vh;background:radial-gradient(ellipse at 50% 44%,#2d5946,#133d34 58%,#092921);color:#f1d79a;pointer-events:all;transition:opacity .37s}
+#germinando{font-family:JardinHoja,Georgia,serif;position:fixed;inset:0;z-index:500;display:grid;align-content:center;justify-items:center;text-align:center;gap:2.2vh;background:radial-gradient(ellipse at 50% 44%,#2d5946,#133d34 58%,#092921);color:#ffda83;pointer-events:all;transition:opacity .37s}
 #germinando[hidden]{display:none}
 #germinando.sale{opacity:0;pointer-events:none}
 #germinando strong{font:normal clamp(19px,3.6vh,45px) JardinHoja,Georgia,serif;color:#fff4d4;letter-spacing:.02em}

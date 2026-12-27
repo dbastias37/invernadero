@@ -1,72 +1,85 @@
-#tablero .mirada{position:absolute;right:1.65vw;top:47%;transform:translateY(-50%);pointer-events:none;--verde:#a7d77d;--borde:#e0be7db3}
+/* La ficha sigue al ejemplar señalado. Su tamaño depende de la ventana y de
+   la escala de la interfaz. El centro de la mira queda libre. */
+#tablero .mirada{
+ position:absolute;right:2.5vw;top:46%;transform:translateY(-50%);pointer-events:none;
+ filter:drop-shadow(0 2px 0 #a67b46) drop-shadow(1px 7px 9px #23160652)
+}
+#tablero .mirada:has(.tierra:not([hidden])){top:50%}
 #tablero .mirada *{box-sizing:border-box}
-#tablero .mirada svg:not(.rama){fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75}
-#tablero:has(.mirada:not([hidden])) .rumbo,body.con-rueda #tablero .mirada,#tablero:has(.guia:not([hidden])) .mirada{visibility:hidden}
-#tablero .mirada .ficha{--f:clamp(12px,min(1.24vw,2vh) * var(--escala,1),18px);font:400 var(--f)/1.3 RobotoPlantipedia,Arial,JardinHoja,sans-serif;color:var(--crema);width:min(23em,39vw);letter-spacing:-.01em;border-radius:.47em 1.67em 1.67em 1.67em;padding:1.07em 1.34em 1.08em;border:1px solid var(--borde);background:linear-gradient(122deg,rgba(15,56,46,.91),rgba(16,53,43,.84));box-shadow:inset 0 1px 0 #fff6bd0d,0 0 0 2px #092c2452,0 14px 35px #0b251f40;text-shadow:0 1px 3px #091a1226}
-#tablero .mirada .ficha .titulo,#tablero .mirada .etapas,#tablero .mirada .cuenta,#tablero .mirada .fila,#tablero .mirada .fila label,#tablero .mirada .subtitulo,#tablero .mirada .consejo{display:flex;align-items:center}
-#tablero .mirada .titulo{justify-content:space-between;gap:.4em}
-#tablero .mirada .titulo strong{font:normal 2.05em/1.08 var(--letra);letter-spacing:-.02em}
-#tablero .mirada .largo .titulo strong{font-size:1.57em}
-#tablero .mirada .rama{width:3.35em;height:1.64em;color:var(--oro);flex:none}
-#tablero .mirada .largo .rama{display:none}
-#tablero .mirada .etapas{gap:.53em;margin-top:.42em;font-size:1em;color:var(--crema);font-weight:700}
-#tablero .mirada .etapas em{font-style:normal;color:var(--oro);font-weight:400}
-#tablero .mirada .etapas svg{width:1.46em;height:1.2em;color:var(--oro);stroke-width:1.9}
-#tablero .mirada .cuenta{gap:.5em;font-size:.9em;color:var(--oro);margin-top:.36em}
-#tablero .mirada .cuenta svg{width:1.15em;height:1.15em}
+#tablero:has(.mirada:not([hidden])) .rumbo,body.con-rueda #tablero .mirada,
+#tablero:has(.guia:not([hidden])) .mirada{visibility:hidden}
+#tablero .mirada .ficha{
+ --c:1.26em;--esquinas:polygon(0 var(--c),var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - .34em),calc(100% - .34em) 100%,.34em 100%,0 calc(100% - .34em));
+ --f:clamp(13px,min(1.14vw,2.03vh) * var(--escala,1),min(2.48vh,1.78vw,26px));
+ position:relative;isolation:isolate;width:min(19.75em,40vw);padding:.92em 1.57em 1.53em;
+ color:var(--iv-tinta);background:var(--iv-papel);clip-path:var(--esquinas);
+ font:400 var(--f)/1.26 var(--iv-texto);letter-spacing:-.008em;text-shadow:none
+}
+#tablero .mirada .ficha::before,#tablero .mirada .ficha::after{
+ content:"";position:absolute;z-index:-1;clip-path:var(--esquinas);inset:.39em;background:var(--iv-laton)
+}
+#tablero .mirada .ficha::after{inset:calc(.39em + 1.5px);background:inherit;box-shadow:inset 0 0 0 3px #ffebc7,inset 0 0 0 4px #b98b536b}
+#tablero .mirada svg{color:inherit}
+#tablero .mirada svg:not(.ojal,.grabado){fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+#tablero .mirada .ojal{width:11.2em;height:1.45em;display:block;margin:0 auto .46em}
+#tablero .mirada .especie{display:flex;align-items:center;gap:.18em;min-height:4.55em}
+#tablero .mirada .estampa{order:2;flex:none;width:4.3em;margin-right:-.48em}
+#tablero .mirada .grabado{width:100%;height:auto}
+#tablero .mirada .identidad{min-width:0;flex:1;overflow-wrap:anywhere}
+#tablero .mirada .titulo strong{display:block;font:400 2.03em/1.02 var(--iv-titulo);letter-spacing:-.029em;text-wrap:balance}
+#tablero .mirada .largo .titulo strong{font-size:1.65em}
+#tablero .mirada :is(.etapas,.cuenta,.rango,.fila,.fila label,.consejo,.mirar){display:flex;align-items:center}
+#tablero .mirada :is(.etapas,.cuenta,.rango){gap:.36em;flex-wrap:wrap;margin-top:.27em}
+#tablero .mirada .etapas em{font-style:normal;color:#69552b}
+#tablero .mirada .cuenta{font-size:.93em;color:#4b583c;gap:.32em}
 #tablero .mirada .cuenta b,#tablero .mirada .fila b{font-variant-numeric:tabular-nums}
-#tablero .mirada .cuenta b{font-size:1.14em;letter-spacing:.025em}
-#tablero .mirada .madura .etapas svg,#tablero .mirada .madura .etapas em{display:none}
-#tablero .mirada .indicadores{margin-top:.86em;padding-top:.67em;border-top:1px solid #f6d58d44}
-#tablero .mirada .fila{gap:.65em;font-size:.94em;min-height:1.84em}
-#tablero .mirada .fila label{gap:.59em;flex:0 0 42.4%}
-#tablero .mirada .fila svg{width:1.23em;height:1.23em;color:var(--oro);stroke-width:1.75}
-#tablero .mirada .mineral{display:inline-grid;place-items:center;width:1.3em;height:1.31em;border-radius:.3em;color:var(--oro);font-size:.92em;font-weight:700;flex:none;line-height:1}
-#tablero .mirada .barra{height:.43em;flex:1;background:#fff7d732;border-radius:2em;overflow:hidden}
-#tablero .mirada .barra i{display:block;height:100%;border-radius:2em;background:linear-gradient(90deg,#86c474,var(--verde));transition:width 340ms}
-#tablero .mirada .fila b{font-weight:700;min-width:2.73em;text-align:right;font-size:.98em}
-#tablero .mirada .fila.aviso b,#tablero .mirada .fila.aviso label{color:var(--oro)}
-#tablero .mirada .subtitulo{gap:1em;font-size:.716em;font-weight:700;color:var(--oro);text-transform:uppercase;letter-spacing:.16em;margin:1.24em 0 .6em}
-#tablero .mirada .subtitulo:after{height:1px;background:#f6d58d44;content:'';flex:1}
-#tablero .mirada .consejo{align-items:flex-start;gap:.65em;padding-top:.84em;margin-top:.93em;border-top:1px solid #f6d58d44;font-size:.91em;line-height:1.39}
-#tablero .mirada .consejo svg{font-size:1.15em;color:var(--oro);margin-left:-.08em}
-#tablero .mirada .consejo strong{display:block;color:var(--oro);margin-bottom:.15em;font-weight:700}
-#tablero .mirada .consejo span{display:block;text-wrap:pretty}
-#tablero .mirada .mirar{font-size:.87em;line-height:1.34;display:flex;align-items:center;gap:.71em;color:var(--oro);margin-top:1em;padding-top:.87em;border-top:1px solid #f6d58d44;text-wrap:pretty}
-#tablero .mirada .mirar svg{width:1.4em;height:1.4em}
-#tablero .mirada .consejo:not([hidden])+.mirar{border:0;font-size:.821em;padding-top:0;margin-top:.74em;color:var(--oro)}
-#tablero .mirada .ficha.planta .consejo{margin-top:.83em;padding-top:.77em}
-#tablero .mirada .tierra .dueña{font-size:.87em;text-align:right;color:var(--oro)}
-#tablero .mirada .tierra .rango{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.69em;row-gap:.16em;color:var(--oro);margin-top:.41em;font-size:.89em}
-#tablero .mirada .tierra .rango span{border-left:1px solid #f6d58d70;padding-left:.69em}
-#tablero .mirada .tierra .rango b,#tablero .mirada .tierra .rango span{white-space:nowrap}
-#tablero .mirada .tierra .indicadores{margin-top:.73em}
-#tablero .mirada .tierra .identidad{display:block}
-#tablero .mirada .etapas{flex-wrap:wrap}
-#tablero .mirada .titulo strong{overflow-wrap:anywhere}
-@media(max-height:590px),(max-width:850px){
- #tablero .mirada .ficha{padding:.76em .92em;font-size:12px;width:min(23em,41vw)}
- #tablero .mirada .titulo strong{font-size:1.5em}
- #tablero .mirada .rama,#tablero .mirada .mineral,#tablero .mirada .consejo svg{display:none}
- #tablero .mirada .minerales,#tablero .mirada .planta .indicadores{display:grid;grid-template-columns:1fr 1.2fr;gap:.55em 1em}
- #tablero .mirada :is(.minerales,.planta) .fila{display:grid;grid-template-columns:1fr auto;gap:.23em}
- #tablero .mirada :is(.minerales,.planta) .barra{grid-column:1/-1;grid-row:2}
- #tablero .mirada .fila b{min-width:0}
- #tablero .mirada .fila label{flex-basis:auto;gap:.23em}
- #tablero .mirada :is(.indicadores,.consejo,.mirar){margin-top:.5em;padding-top:.45em}
- #tablero .mirada .subtitulo{margin:.6em 0 .36em}
- #tablero .mirada .consejo :is(strong,span){display:inline}
- #tablero .mirada .consejo strong:after{content:'. '}
+#tablero .mirada .madura .etapas svg,#tablero .mirada .madura .etapas em,#tablero .mirada .madura .cuenta svg{display:none}
+#tablero .mirada .madura :is(.etapas,.cuenta){display:inline;font-size:.96em;color:#435844}
+#tablero .mirada .madura .titulo{margin-bottom:.32em}
+#tablero .mirada .madura .cuenta:before{content:" · ";color:#87512d}
+#tablero .mirada :is(.indicadores,.reservas,.consejo,.mirar){position:relative;margin-top:.79em;padding-top:.91em;background:linear-gradient(90deg,#bb974c96,#bc99576b 46%,transparent 46%,transparent 54%,#bc99576b 54%,#bb974c96) top /100% 1.4px no-repeat}
+#tablero .mirada :is(.indicadores,.reservas,.consejo,.mirar)::before{content:"";position:absolute;width:.37em;height:.37em;left:50%;top:.6px;transform:translate(-50%,-50%) rotate(45deg);background:#a87a39}
+#tablero .mirada .fila{gap:.5em;min-height:1.88em;font-size:1.06em}
+#tablero .mirada .fila label{gap:.53em;flex:0 0 32%}
+#tablero .mirada .barra{height:.42em;flex:1;background:#d8cdac;border-radius:.4em;box-shadow:inset 0 1px 1px #665f3725}
+#tablero .mirada .barra i{display:block;height:100%;border-radius:inherit;background:#326646}
+#tablero .mirada .fila b{min-width:2.68em;text-align:right}
+#tablero .mirada :is(.aviso,[data-k=estres]) i{background:#b56331}
+#tablero .mirada .aviso{color:#8d401c}
+#tablero .mirada .dueña{display:block;margin-top:.21em}
+#tablero .mirada .rango{font-size:.93em;gap:.14em}
+#tablero .mirada .rango span{flex-basis:100%}
+#tablero .mirada .subtitulo{font:400 1.52em/1.08 var(--iv-titulo);margin-bottom:.21em}
+#tablero .mirada .minerales .fila{font-size:1em;min-height:1.6em;justify-content:space-between}
+#tablero .mirada .minerales label{flex:auto}
+#tablero .mirada .mineral{width:1.3em;color:#885523;font-size:.88em;font-weight:700}
+#tablero .mirada .minerales .barra{display:none}
+#tablero .mirada :is(.consejo,.mirar){align-items:flex-start;gap:.6em;text-wrap:pretty}
+#tablero .mirada .consejo strong{color:#784316;display:block}
+#tablero .mirada .consejo:not([hidden])+.mirar{background:none;font-size:.92em;padding-top:0}
+#tablero .mirada .consejo:not([hidden])+.mirar::before{display:none}
+@media(max-height:640px),(max-width:940px){
+ #tablero .mirada .ficha{font-size:clamp(12px,2.06vh,14px);width:min(22.3em,41vw);padding:1.1em 1.24em;--c:.86em}
+ #tablero .mirada .ojal{display:none}
+ #tablero .mirada .estampa{width:3.1em}
+ #tablero .mirada .especie{min-height:0}
+ #tablero .mirada .titulo strong{font-size:1.63em}
+ #tablero .mirada .minerales{display:grid;grid-template-columns:1fr 1.35fr;gap:.12em .64em}
+ #tablero .mirada .minerales .fila{gap:.12em;font-size:.94em}
+ #tablero .mirada .mineral{display:none}
+ #tablero .mirada .tierra .rango span{flex:auto;margin-left:.25em}
+ #tablero .mirada :is(.indicadores,.consejo,.mirar,.reservas){margin-top:.49em;padding-top:.55em}
+ #tablero .mirada .subtitulo{font-size:1.28em}
 }
 @media(max-height:510px){
- #tablero .mirada{top:calc(var(--mt, 2vh) + 48px);transform:none}
- #tablero .mirada .ficha{font-size:11px;padding:.58em .83em}
+ #tablero .mirada,#tablero .mirada:has(.tierra:not([hidden])){top:calc(var(--mt, 2vh) + 49px);transform:none}
+ #tablero .mirada .ficha{font-size:11px;padding:.91em 1.18em}
  #tablero .mirada .consejo span{display:none}
- #tablero .mirada .consejo strong:after{content:''}
+ #tablero .mirada .rango{display:block}
+ #tablero .mirada .fila{min-height:1.5em}
 }
 @media(max-aspect-ratio:4/5){
- #tablero .mirada{top:15%;transform:none;right:3vw}
- #tablero .mirada .ficha{width:min(24em,94vw)}
+ #tablero .mirada,#tablero .mirada:has(.tierra:not([hidden])){top:13.5%;right:3vw;transform:none}
+ #tablero .mirada .ficha{font-size:clamp(11px,1.58vh,16px);width:min(25em,94vw)}
  #tablero:has(.mirada:not([hidden])) .tarea{visibility:hidden}
 }
-@media(prefers-reduced-motion:reduce){#tablero .mirada .barra i{transition:none}}

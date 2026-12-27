@@ -19,8 +19,8 @@ function buzon(scene){
  batch(g)
  sign(g,0,.19,.070,.337,.119,0,(b,w,h)=>{
   b.fillStyle='#ffdda0';b.textAlign='center';b.textBaseline='middle'
-  b.font='bold 104px Arial';b.fillText('CORREO',w/2,h*.226)
-  b.fillStyle='#fff3cd';b.font='italic bold 204px Georgia';b.fillText('Cata',w/2,h*.642)
+  b.font='bold 104px DMInvernadero,Arial,sans-serif';b.fillText('CORREO',w/2,h*.226)
+  b.fillStyle='#fff3cd';b.font='italic bold 204px JardinHoja,Georgia,serif';b.fillText('Cata',w/2,h*.642)
  })
  const carta=group(g,0,.076,.083)
  box(carta,0xe5b87b,0,0,0,.326,.077,.021,.006)

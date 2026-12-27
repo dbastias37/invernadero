@@ -4,7 +4,7 @@ Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio.
 
 La demo de navegador y Windows recorre el primer capítulo con 20 especies. Después de la primera venta y la foto para Cata, puedes seguir cultivando, podando y atendiendo en tu florería sin límite de días. La Placita, Pasaje Claro y el resto del catálogo forman parte del juego completo.
 
-**[Descargar Invernadero para Windows x64 · ZIP de 13,7 MB](https://raw.githubusercontent.com/dbastias37/invernadero/main/descargas/Invernadero-Windows-x64.zip)**
+**[Descargar Invernadero para Windows x64 · ZIP de 14,0 MB](https://raw.githubusercontent.com/dbastias37/invernadero/main/descargas/Invernadero-Windows-x64.zip)**
 
 1. Extrae el ZIP y abre **Invernadero.exe**.
 2. Pulsa **Actualizar y jugar** para abrir la última versión de `main`. Si estás sin conexión, pulsa **Jugar** para usar la copia incluida o la última que descargaste.
@@ -15,6 +15,8 @@ Necesitas Windows 10 u 11 de 64 bits y Edge o Chrome con WebGL 2. Puedes descarg
 ![La florería Jardín de Cata el día de la apertura](capturas/web/floreria.webp)
 
 **Ayudas en PC** · La flecha indica por qué puerta pasar y dónde está el siguiente objetivo. Al apuntar a una tarea, el mouse destaca el botón y muestra el gesto. Mantén el clic para llenar o regar, arrastra de lado para alisar y hacia arriba para levantar el cepellón o sacar una boleta. Mantén **H** para consultar la guía y el plano. En **Configuración → Imagen e interfaz** puedes reducir el movimiento u ocultar las ayudas.
+
+**Etiquetas de cultivo** · Apunta al tallo, las hojas o la flor para ver la etapa, la vida y el estrés de la planta. Mira la tierra de la misma maceta para consultar el riego y los nutrientes. Al retirar la mira, la etiqueta se guarda.
 
 **Vitrinas** · Desde la vereda, mira un vidrio lateral con las manos libres y pulsa **E**. Usa las flechas para probar diseños en ambas vitrinas. Empiezas con diez y desbloqueas ocho por nivel hasta llegar a cincuenta. En **Dibujar**, cada trazo se refleja en las cuatro esquinas. Pulsa **E** para guardar o **Esc** para cancelar.
 
@@ -71,7 +73,7 @@ Para editarla en un secuenciador, ejecuta `node scripts/midi.js` desde la raíz 
 
 ## Misiones diarias
 
-Sigue la gema dorada bajo el reloj. El rombo del paso actual tiene un doble contorno. Al completarlo se rellena y el texto queda en negrita. Pulsa **Tab** o toca **Ver todas** para consultar la lista completa con el tiempo en pausa. Vuelve al juego con **Tab**, **Esc** o la cruz de la esquina.
+La gema dorada bajo el reloj marca el objetivo actual. Pulsa **Tab** o toca el objetivo en la pantalla táctil para ver el diario completo con el tiempo en pausa. En el diario, el rombo del paso actual tiene un doble contorno. Al completarlo se rellena y el texto queda en negrita. Vuelve al juego con **Tab**, **Esc** o la cruz de la esquina.
 
 La primera jornada te guía desde el correo de Cata hasta la vitrina. Puedes adelantar la restauración mientras crece el almácigo. La lista indica las partes pendientes del salón y qué hace falta para abrir.
 

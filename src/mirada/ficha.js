@@ -1,5 +1,6 @@
 import {datosFicha,nombres,nutrientes} from './cultivo.js'
-import {rama} from '../menu/dibujo.js'
+import {grabado,ojal} from './grabados.js'
+import {porClave} from '../vivero/catalogo.js'
 const dibujos={
  ojo:'M1.6 12Q12-3 22.4 12 12 27 1.6 12ZM15.5 12A3.5 3.5 0 1 1 8.5 12a3.5 3.5 0 1 1 7 0Z',
  vida:'M12 21 3.5 12.3C-1.7 6.2 6.1-.8 12 5.9 17.9-.8 25.7 6.2 20.5 12.3Z',
@@ -19,11 +20,11 @@ function fila(k){
  return '<div class="fila" data-k="'+k+'"><label>'+mini+'<span>'+nombres[k]+'</span></label><div class="barra" role="meter" aria-label="'+nombres[k]+'" aria-valuemin="0" aria-valuemax="100"><i></i></div><b></b></div>'
 }
 function lecturaPlanta(){
- return '<div class="identidad"><div class="titulo"><strong></strong>'+rama+'</div><div class="etapas"><span></span>'+icono('flecha')+'<em></em></div><div class="cuenta">'+icono('reloj')+'<span></span><b></b></div></div>'+
+ return '<div class="especie"><div class="estampa"></div><div class="identidad"><div class="titulo"><strong></strong></div><div class="etapas"><span></span>'+icono('flecha')+'<em></em></div><div class="cuenta">'+icono('reloj')+'<span></span><b></b></div></div></div>'+
   '<div class="indicadores">'+principales.map(fila).join('')+'</div>'
 }
 function lecturaTierra(){
- return '<div class="identidad"><div class="titulo"><strong>Tierra</strong><span class="dueña"></span></div><div class="rango"><b></b><span></span></div></div>'+
+ return '<div class="especie"><div class="estampa"></div><div class="identidad"><div class="titulo"><strong>Tierra</strong><span class="dueña"></span></div><div class="rango"><b></b><span></span></div></div></div>'+
   '<div class="indicadores">'+fila('agua')+'</div>'+
   '<div class="reservas"><div class="subtitulo">Nutrientes</div><div class="minerales">'+nutrientes.map(fila).join('')+'</div></div>'
 }
@@ -32,15 +33,23 @@ function crearFicha(el,zona){
  el.className='ficha '+zona
  el.dataset.zona=zona
  el.setAttribute('aria-label',suelo?'Tierra, riego y nutrientes':'Planta, crecimiento y salud')
- el.innerHTML=(suelo?lecturaTierra():lecturaPlanta())+
+ el.innerHTML=ojal(zona)+(suelo?lecturaTierra():lecturaPlanta())+
   '<div class="consejo">'+icono('tip')+'<div><strong></strong><span></span></div></div>'+
-  (suelo?'':'<div class="mirar">'+icono('ojo')+'<span>Mira la tierra para ver los nutrientes y el riego.</span></div>')
+  (suelo?'':'<div class="mirar">'+icono('ojo')+'<span>Mira la tierra para ver el riego y los nutrientes.</span></div>')
  const $=sel=>el.querySelector(sel)
  const titulo=$('.titulo strong'),actual=$('.etapas span'),proxima=$('.etapas em'),tiempo=$('.cuenta b'),leyenda=$('.cuenta span')
  const tip=$('.consejo'),explicacion=$('.consejo span'),problema=$('.consejo strong')
  const filas=[...el.querySelectorAll('[data-k]')].map(row=>({k:row.dataset.k,b:row.querySelector('b'),barra:row.querySelector('.barra'),row}))
  const texto=(n,t)=>{if(n.textContent!==t)n.textContent=t}
- function pintar(d){
+ const estampa=$('.estampa')
+ let especie
+ function pintar(d,clave){
+  if(clave!==especie){
+   especie=clave
+   const e=porClave.get(clave)
+   estampa.innerHTML=grabado(e,zona)
+   estampa.style.color='#'+e.color.toString(16).padStart(6,'0')
+  }
   const c=d.consejo
   if(suelo){
    texto($('.dueña'),d.nombre)
@@ -101,6 +110,6 @@ export function crearVisor(panel){
    anterior=ficha
   }
   ultimo=p;revision=s.revision;segundos=s.segundos;agua=titular.agua
-  ficha.pintar(datosFicha(s,p,titular,zona))
+  ficha.pintar(datosFicha(s,p,titular,zona),p.clave)
  }
 }

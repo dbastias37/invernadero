@@ -64,7 +64,7 @@ export function pintarMes(lienzo,e,citas,dia,seleccion=null,compacto=false){
   if(j>=5){
    b.fillStyle='#f8eff060';b.fillRect(x,y0-61,ancho,alto+61)
   }
-  trazo(semana[j].slice(0,3).toUpperCase(),x+ancho/2,198,'bold '+(compacto?44:35)+'px RobotoPlantipedia,Arial, sans-serif',j>4?vino:lapiz,ancho,'center')
+  trazo(semana[j].slice(0,3).toUpperCase(),x+ancho/2,198,'bold '+(compacto?44:35)+'px DMInvernadero,Arial, sans-serif',j>4?vino:lapiz,ancho,'center')
   if(j)linea(x,y0-54,0,alto+54,'#ba8597',2.4)
  }
  for(let f=0;f<=filas;f++)linea(x0,y0+altoFila*f,ancho*7,0,f===0?vino:'#bc8798',f===0?4:2.6)
@@ -80,7 +80,7 @@ export function pintarMes(lienzo,e,citas,dia,seleccion=null,compacto=false){
    }
   }
   const color=d<e.dia?'#938a92':hoy?vino:lapiz
-  trazo(d-primero+1,x+40,y+50,'bold '+(compacto&&!hoy?52:40)+'px RobotoPlantipedia,Arial, sans-serif',color,64,'center')
+  trazo(d-primero+1,x+40,y+50,'bold '+(compacto&&!hoy?52:40)+'px DMInvernadero,Arial, sans-serif',color,64,'center')
   if(hoy)indicarHoy(b,x,y,compacto)
   const notas=[]
   if(marca)notas.push([marca.tipo,corto[marca.tipo]])
@@ -104,7 +104,7 @@ export function pintarMes(lienzo,e,citas,dia,seleccion=null,compacto=false){
  for(const tipo of ['pedido','retiro','vecinal','nocturna','rebajas']){
   const color=tinta[tipo]
   b.fillStyle=color;b.beginPath();b.arc(x+13,1068,11,0,2*Math.PI);b.fill()
-  trazo(nombreEvento[tipo],x+39,1080,'bold 32px RobotoPlantipedia,Arial, sans-serif',color,320)
+  trazo(nombreEvento[tipo],x+39,1080,'bold 32px DMInvernadero,Arial, sans-serif',color,320)
   x+={pedido:224,retiro:210,vecinal:365,nocturna:390,rebajas:0}[tipo]
  }
 }

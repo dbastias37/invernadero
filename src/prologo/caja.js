@@ -33,8 +33,8 @@ export function paquete(ctx,terminar){
  const letrero=sign(caja,0,.128,-.067,.286,.155,0,(b,w,h)=>{
   b.fillStyle='#fff6d8';b.fillRect(0,0,w,h)
   b.strokeStyle='#d4bb92';b.lineWidth=4;b.strokeRect(14,14,w-28,h-28)
-  b.fillStyle='#254d3a';b.textAlign='center';b.font='italic bold 72px Georgia';b.fillText('Para el primer día',w/2,118)
-  b.font='italic 50px Georgia'
+  b.fillStyle='#254d3a';b.textAlign='center';b.font='italic bold 72px JardinHoja, Georgia';b.fillText('Para el primer día',w/2,118)
+  b.font='italic 50px JardinHoja, Georgia'
   const versos=['Guardé el sobre más chico dentro','del más grande. Me pareció un sistema','excelente hasta que tuve que escribirte esto.']
   versos.forEach((t,i)=>b.fillText(t,w/2,218+72*i,w-90))
   b.fillStyle='#ad553c';b.fillText('Con cariño, Cata',w/2,480)

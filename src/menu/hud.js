@@ -4,26 +4,34 @@ import {guiaMovil,pistaMovil} from '../tactil/pistas.js'
 import {crearAyudas} from './ayudas.js'
 import {resumen} from '../misiones/panel.js'
 import {grupo,paso as hito} from '../misiones/lista.js'
-import {rotuloFecha} from '../agenda/fechas.js'
+import {fecha,meses} from '../agenda/fechas.js'
+import {climaHUD,moneda} from './insignias.js'
 import {raton} from './raton.js'
 import {plano} from './plano.js'
 import {icono,pesos,html} from './dibujo.js'
 import {etapa} from '../barrio/jornada.js'
 const hora=h=>[Math.floor(h),Math.floor(h*60)%60].map(n=>String(n).padStart(2,'0')).join(':')
+// Durante un cambio de frente el agua y las nubes aún se están interpolando.
+// El medallón debe coincidir con el nombre que ya muestra el reloj.
+const simbolos={parcial:'nube',garua:'lluvia',lluvia:'lluvia',tormenta:'lluvia'}
 const nombre={pc:'Notebook',almaciguero:'Bandeja de almácigos',saco:'Saco de sustrato',regadera:'Regadera',spray:'Pulverizador',pala:'Pala',balde:'Balde',martillo:'Martillo',agua:'Lavadero',caja:'Caja registradora',meson:'Mesón de cultivo',escritorio:'Escritorio',mostrador:'Mostrador'}
 export function crearHUD({accion,opciones,ctrl,objects,vivero}){
  const {tecla,prefs}=opciones,tactil=pantallaTactil()
  const panel=document.createElement('section');panel.id='tablero';panel.hidden=true
- panel.innerHTML='<div class="columnaDia"><div class="cinta estado"></div><aside class="tarea" aria-label="Misiones" hidden></aside></div><div class="cinta saldo"></div><div class="mira"></div><aside class="fichaPlano" hidden></aside><div class="meta"></div><div class="medida" hidden><i></i></div><nav class="cinta atajos"></nav><aside class="guia" hidden></aside>'
+ panel.innerHTML='<div class="columnaDia"><div class="cinta estado"></div><aside class="tarea" aria-label="Misiones" hidden></aside></div><div class="cinta saldo"></div><div class="mira"></div><aside class="fichaPlano" hidden></aside><div class="medida" hidden><i></i></div><div class="franja"><div class="meta"></div><nav class="atajos"></nav></div><div class="planoBreve" hidden><kbd>H</kbd> Guía y plano</div><aside class="guia" hidden></aside>'
  const aviso=document.createElement('div');aviso.id='aviso';aviso.setAttribute('role','status');aviso.hidden=true
  document.body.append(panel,aviso)
  const mostrarFicha=crearVisor(panel)
- let demora,fase=0,ultimaLista,guiaAnterior
- const $=k=>panel.querySelector('.'+k)
+ let demora,fase=0,ultimaLista,guiaAnterior,ultimoReloj,ultimoSaldo
+ const elementos=new Map(),valores=new Map()
+ const $=k=>{
+  if(!elementos.has(k))elementos.set(k,panel.querySelector('.'+k))
+  return elementos.get(k)
+ }
  const pintar=(k,s)=>{
   const el=$(k)
-  if(el.dataset.valor===s)return
-  el.innerHTML=s;el.hidden=!s;el.dataset.valor=s
+  if(valores.get(k)===s)return
+  el.innerHTML=s;el.hidden=!s;valores.set(k,s)
  }
  function avisar(s){
   clearTimeout(demora)
@@ -37,7 +45,7 @@ export function crearHUD({accion,opciones,ctrl,objects,vivero}){
   if(a?.dataset.tecla==='cerrarGuia'||e.target===panel&&tactil){$('guia').hidden=true;return}
   if(a){a.blur();accion(a.dataset.tecla)}
  }
- panel.querySelector('.guia').innerHTML=tactil?guiaMovil:`<h3>La primera hoja</h3>
+ panel.querySelector('.guia').innerHTML=tactil?guiaMovil:`<div class="textoGuia"><h3>La primera hoja</h3>
  <b>En el invernadero</b>
  <p>Pulsa la rueda para abrir los útiles. Gírala para recorrerlos. Mantén el clic izquierdo y desliza arriba o abajo para cambiar de grupo. Haz clic izquierdo para equipar y pulsa Q para guardar. También puedes entrar con E por la puerta Solo personal. Abre el notebook con E. Pide mezcla con A o discos con D y confirma con Enter. Abre el pedido en la vereda. Vuelve al invernadero y apunta el plano del mesón al piso. R gira y E instala cuando esté azul. En Archivo puedes probar el día 4.</p>
  <p><b>Planos de cultivo</b> · Elige el plano azul o los rollos en Herramientas. Con E marca dos esquinas o usa T para el cajón. Mira el plano y pulsa E para moverlo, R para girar y E para guardar. Pide el kit y abre la caja de Q-Express en la vereda. Arrastra de lado sobre el plano para instalar.</p>
@@ -51,13 +59,23 @@ export function crearHUD({accion,opciones,ctrl,objects,vivero}){
  <p><b>Agenda</b> · Pulsa E en la pizarra blanca del ventanal que da al invernadero. Elige una casilla para anotar pedidos, retiros o una venta especial. Hasta cuatro días al mes puedes convocar al barrio para recuperar plantas en el carro de cuidados.</p>
  <p>Con T pon precio y anuda el cordel. Lleva la maceta a la vitrina. Mueve el letrero de lado para abrir o cerrar y hacia arriba para retiros. Para terminar el día, cierra la tienda y termina de atender. En el notebook elige Inicio → Cerrar sesión. Haz clic en Apagar y terminar el día y confirma para volver a las 08:00. Responde con 1, 2 o 3 y tira de la boleta hacia arriba para cobrar.</p>
  <p><b>Feria</b> · Cosecha en Casa&Jardín. E apila hasta cinco bandejas o levanta desde la que miras hacia arriba. R toma toda la pila. Usa una bandeja suelta para macetas. En el puesto, E embolsa y R retira la bandeja o devuelve una unidad. T toma una pieza. Pesa adentro y cobra en caja. Lleva los descartes a la compostera.</p>
- <small>WASD caminar · Shift correr · Q devolver · Esc pausar</small>`
+ <small>WASD caminar · Shift correr · Q devolver · Esc pausar</small></div>
+ <small class="pasarGuia">Rueda del mouse para leer · Suelta H para volver</small>`
  const ayudas=tactil?null:crearAyudas(panel,opciones,ctrl,objects,vivero)
  const dibujarPlano=plano($('guia'),ctrl,objects)
  function abrirGuia(){
   if(!tactil)$('teclaPostura').textContent=tecla('KeyC')
   $('guia').hidden=false;$('guia').scrollTop=0
+  if(!tactil)$('textoGuia').scrollTop=$('plano').scrollTop=0
  }
+ // Con el puntero capturado la rueda sigue llegando al lienzo del juego.
+ if(!tactil)window.addEventListener('wheel',e=>{
+  const guia=$('guia')
+  if(panel.hidden||guia.hidden||e.ctrlKey||e.metaKey||!e.deltaY)return
+  const pagina=guia.scrollHeight>guia.clientHeight?guia:e.target.closest?.('.plano')||$('textoGuia')
+  pagina.scrollTop+=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?pagina.clientHeight:1)
+  e.preventDefault();e.stopPropagation()
+ },{capture:true,passive:false})
  window.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!panel.hidden&&!e.repeat)abrirGuia()})
  window.addEventListener('keyup',e=>{if(e.code==='KeyH')$('guia').hidden=true})
  window.addEventListener('blur',()=>$('guia').hidden=true)
@@ -105,16 +123,26 @@ export function crearHUD({accion,opciones,ctrl,objects,vivero}){
   mostrarFicha(e?.vivero,pista.mirada)
   dibujarPlano(e)
   const h=reloj.hour
-  const sub=e?html(e.nombre)+(e.sede==='placita'?' · La Placita':e.sede==='pasaje'?' · Pasaje Claro':'')+' · '+(!e.restaurada?'En obras':e.abierta?e.mercado?.soloRetiros?'Solo retiros':'Abierta':'Cerrada'):guia?'Tutorial':'Recorrido libre'
-  panel.style.setProperty('--escala',prefs.hud/100)
-  const corto=(e?'Día '+e.dia+' · ':'')+hora(h)
-  const inferior=reloj.clima?.techo||sub
-  const clima=icono(reloj.clima?.agua>.1?'lluvia':reloj.clima?.nubes>.5?'nube':h>6&&h<20?'sol':'luna')
-  const fecha=tactil?corto:(e?'Día '+e.dia+' · '+rotuloFecha(e.dia,true)+' · ':'')+hora(h)+
-   (reloj.clima?' · '+(reloj.clima.tipo==='sol'&&(h<6||h>20)?'Despejado':reloj.clima.nombre):'')
-  pintar('estado',clima+'<div><span>'+fecha+'</span><small>'+inferior+(reloj.preview!=null?' · Ensayo solar':'')+'</small></div>')
-  const nivel=e?.mercado&&etapa(e.mercado)
-  pintar('saldo',e?icono('caja')+'<div><span>'+pesos(e.saldo)+'</span>'+(nivel?'<small>Nivel '+nivel.nivel+' · '+e.mercado.xp+' XP</small>':'')+'</div>':'')
+  if(panel.style.getPropertyValue('--escala')!==String(prefs.hud/100))panel.style.setProperty('--escala',prefs.hud/100)
+  const estado=e?!e.restaurada?'En obras':e.abierta?e.mercado?.soloRetiros?'Solo retiros':'Tienda abierta':'Tienda cerrada':guia?'Tutorial':'Recorrido libre'
+  const c=reloj.clima,tiempo=simbolos[c?.tipo]||(h>6&&h<20?'sol':'luna')
+  const nombreClima=c?.tipo==='sol'&&tiempo==='luna'?'Despejado':c?.nombre
+  // Evitar recalcular el calendario y componer los grabados en cada fotograma.
+  const claveReloj=[Math.floor(h*60),e?.dia,estado,tiempo,nombreClima,c?.techo,reloj.preview!=null].join('|')
+  if(ultimoReloj!==claveReloj){
+   ultimoReloj=claveReloj
+   const dia=e&&!tactil&&fecha(e.dia)
+   const calendario=dia?'<span class="fecha">'+dia.numero+' de '+meses[dia.mes]+'</span>':''
+   const detalle=[e&&'Día '+e.dia,!tactil&&nombreClima,estado,reloj.preview!=null&&'Ensayo solar'].filter(Boolean).join(' · ')
+   const techo=c?.techo?'<small class="techo">'+html(c.techo)+'</small>':''
+   pintar('estado',climaHUD[tiempo]+'<div><span class="hora">'+hora(h)+'</span>'+calendario+'<small>'+html(detalle)+'</small>'+techo+'</div>')
+  }
+  const claveSaldo=e?e.saldo+'|'+e.mercado?.xp:''
+  if(ultimoSaldo!==claveSaldo){
+   ultimoSaldo=claveSaldo
+   const nivel=e?.mercado&&etapa(e.mercado)
+   pintar('saldo',e?'<div><span>'+pesos(e.saldo)+'</span>'+(nivel?'<small>Nivel '+nivel.nivel+' · '+e.mercado.xp+' XP</small>':'')+'</div>'+moneda:'')
+  }
   const f=pista.plano
   pintar('fichaPlano',f?'<strong>'+html(f.nombre)+'</strong><span>'+html(f.medidas)+'</span><small>'+html(f.capacidad)+'</small><b>'+html(f.detalle)+'</b>':'')
   $('fichaPlano').classList.toggle('invalido',!!f?.error)
@@ -136,15 +164,22 @@ export function crearHUD({accion,opciones,ctrl,objects,vivero}){
    mira.className='mira';mira.removeAttribute('style')
   }
   const progreso=pista.progreso
-  $('medida').hidden=!Number.isFinite(progreso)||progreso<=0
-  if(!$('medida').hidden)$('medida i').style.width=Math.min(100,100*progreso)+'%'
-  const mapa='<kbd>H</kbd> Guía y plano'
+  const avanzando=Number.isFinite(progreso)&&progreso>0
+  if($('medida').hidden===avanzando)$('medida').hidden=!avanzando
+  if(avanzando)$('medida i').style.width=Math.min(100,100*progreso)+'%'
+  // Con la mira sobre un ejemplar, la guía ocupa la esquina y la acción
+  // de agacharse acompaña a la cámara. Las teclas siguen la configuración.
+  const observando=!!(e&&pista.mirada&&!pista.boquilla&&!tactil)
+  panel.classList.toggle('observando',observando)
+  const mostrarPlano=observando&&prefs.ayudas
+  if($('planoBreve').hidden===mostrarPlano)$('planoBreve').hidden=!mostrarPlano
+  const mapa=observando?'':'<kbd>H</kbd> Guía y plano'
   const barra=boquilla?'Puedes soltar y retomar el trazo':consejo?consejo+(e?'　'+mapa:''):
-   e?(!prefs.ayudas?'':pista.ubicando||ctrl.turning||ctrl.examinando||pista.cepellon||pista.movimiento?mapa:
+   e?(!prefs.ayudas||observando?'':pista.ubicando||ctrl.turning||ctrl.examinando||pista.cepellon||pista.movimiento?mapa:
     mapa+'　'+raton(prefs.quieto,'central')+' Clic central · Herramientas'):
     boton('KeyB','Banco botánico','hoja')+boton('KeyF','Mesón de práctica','mano')+boton('Escape','Pausa','pausa')
   const postura=prefs.ayudas&&!ctrl.ajustes.escalando&&(ctrl.player.agachado||pista.planta)?
-   '　'+teclaEn('KeyC')+(ctrl.player.agachado?' Levantarse':' Agacharse'):''
+   (barra?'　':'')+teclaEn('KeyC')+(ctrl.player.agachado?' Levantarse':' Agacharse'):''
   pintar('atajos',tactil?'':barra+postura)
   panel.classList.toggle('campana',!!e)
  }

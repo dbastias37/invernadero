@@ -5,7 +5,7 @@ import {handsLayer,triggerAngle,furnitureHands} from './grip.js'
 import {installation} from './site.js'
 export function controls(canvas,scene,camera,building,objects,clock){
  const note=document.createElement('output')
- note.style.cssText='position:fixed;bottom:4%;left:50%;transform:translateX(-50%);background:#17372fea;color:#fff5dc;padding:.55em 1.1em;border:1px solid #f3d2a360;border-radius:1.4em;text-align:center;pointer-events:none;max-width:90vw;width:max-content;font:500 clamp(13px,1.14vw,19px) Arial,sans-serif'
+ note.style.cssText='position:fixed;bottom:4%;left:50%;transform:translateX(-50%);background:#17372fea;color:#fff5dc;padding:.55em 1.1em;border:1px solid #f3d2a360;border-radius:1.4em;text-align:center;pointer-events:none;max-width:90vw;width:max-content;font:500 clamp(13px,1.14vw,19px) DMInvernadero,Arial,sans-serif'
  document.body.append(note)
  function tell(text=''){
   if(note.textContent!==text)note.textContent=text

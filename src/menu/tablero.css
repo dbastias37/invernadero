@@ -1,0 +1,92 @@
+/* Hora, caja y acciones son parte del paisaje. Las sombras van solo donde
+   hay texto. La simulación y el lienzo de la cámara no reciben filtros. */
+#tablero{
+ position:fixed;inset:0;pointer-events:none;z-index:5;isolation:isolate;
+ font:400 clamp(14px,min(1.32vw,2.34vh) * var(--escala,1),min(1.98vw,3.28vh,34px))/1.24 var(--iv-texto);
+ text-shadow:var(--iv-sombra);color:var(--iv-crema)
+}
+#tablero::before,#tablero .saldo::before,#tablero .franja::before{
+ content:"";position:absolute;pointer-events:none;z-index:-1
+}
+#tablero::before{inset:0 auto auto 0;width:max(32vw,31em);height:20em;background:radial-gradient(ellipse 99% 100% at 6% 6%,#061d17f5,#051813c7 33%,#06191373 60%,transparent 92%)}
+#tablero:has(.tarea[hidden])::before{height:10em}
+#tablero .saldo::before{top:-5vh;right:-3vw;width:calc(100% + 8em);height:10.7em;background:radial-gradient(ellipse 98% 100% at 98% 2%,#061913ef,#061913ac 42%,transparent 96%)}
+#tablero svg{width:1.22em;height:1.22em;color:var(--iv-oro);vertical-align:middle;flex-shrink:0}
+#tablero .columnaDia{position:absolute;left:2.45vw;top:3.6vh;display:flex;flex-direction:column;align-items:flex-start;gap:1.74em}
+#tablero .cinta{display:flex;align-items:center;gap:.77em;box-sizing:border-box}
+#tablero .estado{max-width:36vw}
+#tablero .cinta>div{min-width:0}
+#tablero .estado .tiempo{width:3.72em;height:3.72em}
+#tablero .tiempo svg{width:56px;height:56px}
+#tablero .cinta>svg,#tablero .tarea .gema{filter:drop-shadow(0 .13em .16em #130f0888)}
+#tablero .cinta .hora,#tablero .saldo span{font:400 2.36em/1 var(--iv-titulo);letter-spacing:-.026em}
+#tablero .estado .fecha{font-size:1.07em;margin-left:.72em;padding-left:.72em;border-left:1px solid #ffdf93a6}
+#tablero .cinta small{display:block;font-size:.88em;color:#f5e4bd;margin-top:.18em;text-wrap:balance}
+#tablero .cinta .techo{color:var(--iv-oro);font-weight:700}
+#tablero .saldo{position:absolute;right:2.55vw;top:4vh;text-align:right;max-width:32vw;overflow-wrap:anywhere}
+#tablero .saldo span{font-size:2.08em}
+#tablero .moneda{width:2.75em;height:2.75em}
+#tablero button{display:flex;align-items:center;gap:.36em;pointer-events:auto;text-shadow:inherit;font-size:.95em}
+#tablero button:focus-visible,#tablero button:hover{color:var(--iv-oro);text-decoration:underline}
+#tablero kbd{
+ display:inline-block;min-width:1em;vertical-align:baseline;text-align:center;padding:.13em .34em .16em;
+ color:#fff4cd;background:#172e26ac;border:1.5px solid #fff3ca;border-radius:.27em;
+ font:700 .9em/1.08 var(--iv-texto);box-shadow:0 2px 0 #938465,0 4px 5px #1618134d
+}
+#tablero .franja{
+ position:absolute;bottom:3.6vh;left:0;right:0;display:flex;align-items:center;
+ flex-direction:column;justify-content:center;gap:.68em
+}
+#tablero .franja::before{inset:-7vh 0 -4vh;background:linear-gradient(to top,#04110df5,#04110d92 55%,transparent)}
+#tablero .franja:has(.meta[hidden]):has(.atajos[hidden])::before,body.con-rueda #tablero .franja::before{display:none}
+#tablero .atajos,#tablero .meta{display:flex;align-items:center;justify-content:center;max-width:86vw;text-align:center}
+#tablero .atajos{gap:.74em;flex-wrap:wrap;font-size:.94em;line-height:1.3}
+#tablero.campana .atajos{gap:.48em;font-size:.86em;color:#fff5d8}
+#tablero .meta{max-width:min(82vw,44em);gap:.5em;font-weight:700;text-wrap:pretty}
+#tablero .meta button{color:var(--iv-oro)}
+#tablero .meta.conGesto{gap:.45em}
+#tablero .meta.conGesto strong{display:block;font-size:.86em;color:var(--iv-oro)}
+#tablero .meta.conGesto .ratonGuia{width:2.66em;height:2.38em}
+#tablero .meta:not(.conGesto) strong,#tablero.observando .meta:has([data-gesto=clic]) strong{display:none}
+#tablero .meta .rombo,#tablero.observando .atajos::before{display:inline-block;content:"";vertical-align:middle;width:.29em;height:.29em;background:#e5b967;transform:rotate(45deg)}
+#tablero .meta .rombo{margin:0 .77em}
+#tablero .meta .accionFicha{display:inline-block;max-width:100%;vertical-align:middle}
+#tablero.observando .franja{flex-direction:row;gap:1em;bottom:4.35vh}
+#tablero.observando .meta{max-width:min(52vw,42em)}
+#tablero.observando .atajos{font-size:1em;font-weight:700;flex:none}
+#tablero.observando .atajos::before{margin-right:.47em}
+#tablero.observando .meta[hidden]+.atajos::before{display:none}
+#tablero .planoBreve{position:absolute;right:2.6vw;bottom:4.8vh;font-size:.91em}
+#tablero .planoBreve kbd{margin-right:.32em}
+body.con-rueda #tablero .planoBreve,#tablero:has(.guia:not([hidden])) .planoBreve{visibility:hidden}
+#tablero .mira{position:absolute;left:50%;top:50%;border-radius:50%;background:#fff7db;box-shadow:0 0 .2em 1px #112b20aa;width:max(4px,.27em);height:max(4px,.27em);transform:translate(-50%,-50%)}
+#tablero.observando .mira:not(.boquilla)::before{position:absolute;content:"";inset:-.4em;border:2px solid #fff8dc;border-radius:50%;box-shadow:0 0 3px #0c2119,inset 0 0 3px #0c2119}
+@media(max-width:950px),(max-height:570px){
+ #tablero .estado{max-width:44vw}
+ #tablero .columnaDia{gap:1.26em;top:2.7vh}
+ #tablero .cinta{font-size:.86em;gap:.5em}
+ #tablero .cinta .tiempo{width:3.2em;height:3.2em}
+ #tablero .saldo{top:2.7vh}
+ #tablero .cinta .hora,#tablero .saldo span{font-size:1.77em}
+ #tablero .cinta small{font-size:.96em}
+ #tablero .franja{gap:.4em;bottom:2.65vh}
+ #tablero .meta,#tablero.observando .atajos{font-size:.93em}
+ #tablero .meta .rombo{margin:0 .6em}
+ #tablero.observando .franja{gap:.6em}
+ #tablero::before{width:54vw}
+}
+@media(max-width:670px){
+ #tablero .estado .fecha{display:none}
+ #tablero .cinta{font-size:.8em}
+ #tablero .cinta .moneda{display:none}
+ #tablero .cinta .tiempo{width:2.2em;height:2.2em}
+ #tablero.observando .franja{flex-direction:column}
+ #tablero.observando .meta{max-width:87vw}
+ #tablero.observando .atajos::before{display:none}
+ #tablero .planoBreve{font-size:.78em;bottom:4.35vh}
+ #tablero .saldo::before{width:calc(100% + 3em)}
+}
+@media(max-width:430px){
+ #tablero .planoBreve{right:0;left:0;bottom:2.1vh;text-align:center}
+ #tablero.observando .franja{bottom:calc(3.5vh + 1.4em)}
+}

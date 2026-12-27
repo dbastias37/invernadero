@@ -24,9 +24,9 @@ function ejemplar(escritorio,guia){
   b.strokeStyle=b.fillStyle=tinta;b.lineWidth=6
   b.strokeRect(24,24,w-48,h-48)
   b.lineWidth=2;b.strokeRect(40,40,w-80,h-80)
-  b.textAlign='center';b.font='bold 56px Georgia'
+  b.textAlign='center';b.font='bold 56px JardinHoja,Georgia,serif'
   b.fillText(guia?'G U Í A   D E   B O L S I L L O':'H E R B A R I O',w/2,h*.14,w*.77)
-  b.font='italic bold 167px Georgia'
+  b.font='italic bold 167px JardinHoja,Georgia,serif'
   b.fillText(guia?'La primera':'Lo que creció',w/2,h*.334,w*.83)
   b.fillText(guia?'hoja':'aquí',w/2,h*.445,w*.77)
   b.lineWidth=10
@@ -34,7 +34,7 @@ function ejemplar(escritorio,guia){
   for(const [x,y,r] of [[.47,.743,-.65],[.447,.786,.53],[.506,.676,.67],[.538,.626,-.42],[.64,.542,.93]]){
    b.beginPath();b.ellipse(x*w,y*h,w*.055,h*.078,r,0,Math.PI*2);b.fill()
   }
-  b.font='italic 73px Georgia';b.fillText(guia?'de Cata':'Invernadero',w/2,h*.919)
+  b.font='italic 73px JardinHoja,Georgia,serif';b.fillText(guia?'de Cata':'Invernadero',w/2,h*.919)
  })
  titulo.rotation.x=-Math.PI/2
  titulo.material.map.anisotropy=8

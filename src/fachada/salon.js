@@ -12,8 +12,8 @@ function lamina(indice){
   b.strokeStyle=tallo;b.lineWidth=3;b.strokeRect(31,31,w-62,h-62)
   b.strokeStyle='#a48351';b.lineWidth=1;b.strokeRect(42,42,w-84,h-84)
   b.fillStyle=tallo;b.textAlign='center'
-  b.font='italic 49px Georgia,serif';b.fillText(nombre,w*.5,h*.912,w*.85)
-  b.font='bold 22px Georgia,serif';b.fillText('HERBARIO   ·   '+['I','II','III'][indice],w/2,h*.105)
+  b.font='italic 49px JardinHoja, Georgia,serif';b.fillText(nombre,w*.5,h*.912,w*.85)
+  b.font='bold 22px JardinHoja, Georgia,serif';b.fillText('HERBARIO   ·   '+['I','II','III'][indice],w/2,h*.105)
   b.translate(w*.5,h*.805)
   const s=h/860
   b.scale(s,s)
@@ -58,7 +58,7 @@ function alfombra(){
   }
   b.strokeStyle='#513c26';b.lineWidth=4;b.strokeRect(14,14,w-28,h-28)
   b.strokeStyle='#edd095';b.lineWidth=2;b.strokeRect(23,23,w-46,h-46)
-  b.fillStyle='#422e21';b.font='italic bold 62px Georgia,serif'
+  b.fillStyle='#422e21';b.font='italic bold 62px JardinHoja, Georgia,serif'
   b.textAlign='center';b.textBaseline='middle';b.fillText('Bienvenidos',w/2,h*.52)
  })
  return standard(0xffffff,{map,bumpMap:map,bumpScale:.005})

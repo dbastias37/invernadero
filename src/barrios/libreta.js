@@ -9,7 +9,7 @@ function papel(map,titulo,barrio,lineas,pie){
  const {width:w,height:h}=map.image,b=map.image.getContext('2d')
  b.fillStyle='#fff0cf';b.fillRect(0,0,w,h)
  function texto(t,x,y,size,ancho,color=tinta,centrar=false){
-  b.fillStyle=color;b.font='bold '+size+'px '+(size<65?'Arial':'Georgia')
+  b.fillStyle=color;b.font='bold '+size+'px '+(size<65?'DMInvernadero,Arial,sans-serif':'JardinHoja,Georgia,serif')
   b.textBaseline='middle';b.textAlign=centrar?'center':'left';b.fillText(t,x,y,ancho)
  }
  texto(titulo,w/2,h*.115,87,w*.92,tinta,true)

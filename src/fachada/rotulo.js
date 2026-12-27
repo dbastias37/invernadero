@@ -34,6 +34,7 @@ for(const {id,css} of fuentes){
  const bytes=Uint8Array.from(atob(tipos[id]),c=>c.charCodeAt(0)).buffer
  datos.set(id,bytes)
  if(typeof FontFace!=='undefined'&&document.fonts){
+  if(id==='jardin'&&document.getElementById('tiposInvernadero'))continue
   const cara=new FontFace(css,bytes)
   document.fonts.add(cara)
   cara.load().catch(()=>document.fonts.delete(cara))

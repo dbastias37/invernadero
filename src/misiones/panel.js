@@ -32,11 +32,15 @@ export function resumen(grupos,tutorial=false,tactil=false){
   const atributos=tutorial?'':' type="button" data-tecla="Tab" aria-label="Ver todas las misiones"'
   return '<'+accion+atributos+' class="pendiente">'+gema+'<span class="texto">'+html(g.pasos[foco]?.texto||g.titulo)+'</span>'+cuenta(g)+'</'+accion+'>'
  }
- // Mantener un hito anterior y los siguientes sin llenar la vista de texto.
+ // Mostrar solo el objetivo actual. Conservar el contexto de avance para
+ // el lector y el último paso cuando se acaba de completar el grupo.
  const inicio=Math.max(0,Math.min(foco-1,g.pasos.length-4))
  const filas=g.pasos.slice(inicio,inicio+4).map((p,i)=>fila(p,i+inicio===g.actual,false)).join('')
- const pie=tutorial?'':'<footer><button tabindex="-1" data-tecla="Tab" aria-label="Ver todas las misiones"><kbd>Tab</kbd> Ver todas</button>'+nota(grupos)+'</footer>'
- return '<header>'+(tutorial?'Primeros pasos':'Misiones diarias')+cuenta(g)+'</header><h3>'+gema+html(g.titulo)+'</h3><ul>'+filas+'</ul>'+pie
+ const n=grupos.reduce((s,t)=>s+t.pasos.length-t.hechos,0)
+ const ver=n>1?'Ver las '+n+' tareas':'Ver tareas'
+ const pie=tutorial?'':'<footer><button tabindex="-1" data-tecla="Tab" aria-label="Ver todas las misiones"><kbd>Tab</kbd> '+ver+'</button>'+nota(grupos)+'</footer>'
+ const guiar=tutorial||g.id==='inicio'
+ return '<h3>'+gema+html(g.titulo)+'</h3><ul class="'+(guiar?'explicado':'breve')+'">'+filas+'</ul>'+pie
 }
 
 function seccion(g,principal){
@@ -72,7 +76,8 @@ export function crearDiario(ctx,leer){
   if(d.open||ctx.enModal)return
   const e=ctx.juego.leer(),grupos=leer(true)
   if(!grupos.length)return
-  d.querySelector('header small').textContent='Día '+e.dia+' · '+rotuloFecha(e.dia)
+  const sede={placita:'La Placita',pasaje:'Pasaje Claro'}[e.sede]
+  d.querySelector('header small').textContent=[e.nombre,sede,'Día '+e.dia,rotuloFecha(e.dia)].filter(Boolean).join(' · ')
   lista.innerHTML=grupos.map((g,i)=>seccion(g,i===0)).join('')
   ctx.modal(true)
   ctx.sonido('hoja')

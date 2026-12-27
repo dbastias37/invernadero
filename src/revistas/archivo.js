@@ -65,7 +65,7 @@ export function archivo(refrescar){
   d.id='pruebaPortada'
   d.setAttribute('aria-label','Portada de '+revistas.get(o.revista).nombre)
   d.innerHTML=`<style>
-   #pruebaPortada{box-sizing:border-box;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border:0;padding:12px;overflow:hidden;background:#081715f5;color:#fff;font:15px Arial,sans-serif}
+   #pruebaPortada{box-sizing:border-box;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border:0;padding:12px;overflow:hidden;background:#081715f5;color:#fff;font:15px DMInvernadero,Arial,sans-serif}
    #pruebaPortada[open]{display:flex;flex-direction:column;align-items:center;gap:12px}
    #pruebaPortada::backdrop{background:#071311}
    #pruebaPortada div{flex:1;min-height:0;width:100%;display:grid;place-items:center;overflow:auto}

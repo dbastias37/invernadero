@@ -49,7 +49,7 @@ export function plano(guia,ctrl,objects){
   // letras y los números de dos dígitos a tamaños menores de un píxel.
   function rotular(texto,x,z,alto,color){
    b.save();b.translate(x,z);b.scale(1/escala,1/escala)
-   b.fillStyle=color;b.textAlign='center';b.font='bold '+Math.round(alto*escala)+'px Arial'
+   b.fillStyle=color;b.textAlign='center';b.font='bold '+Math.round(alto*escala)+'px DMInvernadero,Arial,sans-serif'
    b.fillText(texto,0,0);b.restore()
   }
   for(const [nombre,x] of [['Vereda',-2.35],['Salón',4.2],['Invernadero',(8.4+testero)/2]]){
@@ -75,7 +75,7 @@ export function plano(guia,ctrl,objects){
    const {x,z,w,d,a}=huellaMueble(o)
    b.save();b.translate(x,z);b.rotate(-a)
    zona(-w/2,-d/2,w,d,o.puesto?'#c46c39':'#8b9c7d')
-   if(o.puesto){b.fillStyle='#fff0c8';b.font='bold .48px Arial';b.fillText('F',0,.16)}
+   if(o.puesto){b.fillStyle='#fff0c8';b.font='bold .48px DMInvernadero,Arial,sans-serif';b.fillText('F',0,.16)}
    b.restore()
   }
   for(const p of [mundo?.trazado,mundo?.planoCajon])if(p){

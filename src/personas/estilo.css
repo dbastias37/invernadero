@@ -1,4 +1,4 @@
-#vestidor{position:fixed;inset:0;z-index:180;display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,41vw,820px);font:500 clamp(14px,min(1.14vw,2vh),26px)/1.2 Arial,sans-serif;color:#1c4033;--tinta:#1c493b;--hoja:#316a52;--borde:#dcd8c2;--papel:#fff8e9;--serif:Georgia,serif;user-select:none}
+#vestidor{position:fixed;inset:0;z-index:180;display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,41vw,820px);font:500 clamp(14px,min(1.14vw,2vh),26px)/1.2 DMInvernadero,Arial,sans-serif;color:#1c4033;--tinta:var(--iv-tinta);--hoja:#316a52;--borde:#dcd8c2;--papel:#fff8e9;--serif:JardinHoja,Georgia,serif;user-select:none}
 #vestidor[hidden]{display:none}
 #vestidor *{box-sizing:border-box}
 #vestidor :is(button,input){font:inherit;color:inherit}
@@ -14,14 +14,14 @@
 #vestidor .v-escena header>span{font:italic 1.56em var(--serif);letter-spacing:-.05em;gap:.33em}
 #vestidor .v-escena header>span svg{width:1em;height:1em}
 #vestidor .v-pose>span{gap:.46em;font-size:.91em}
-#vestidor .v-pose>div,#vestidor [data-persona=zoom]{background:#fff9e9d9;border-radius:2em;padding:.24em;box-shadow:0 3px 9px #254c2f13}
+#vestidor .v-pose>div,#vestidor [data-persona=zoom]{background:#fff9e9d9;border-radius:.45em;padding:.24em;box-shadow:0 3px 9px #254c2f13}
 #vestidor .v-pose button{width:2.22em;height:2.22em}
 #vestidor .v-pose [data-persona=repetir]{width:7.4em;font-weight:600}
 #vestidor [data-persona=zoom]{padding:.71em 1em}
-#vestidor .v-ficha{margin:0;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;padding:clamp(1em,5vh,4em) 9% clamp(.9em,4vh,3em);background:var(--papel);box-shadow:-14px 0 45px #3553431a}
-#vestidor .v-ficha h1{font:normal clamp(32px,min(3.7vw,6.6vh),85px)/1.04 JardinHoja,var(--serif);letter-spacing:-.045em;margin:0 0 .6em}
-#vestidor .v-genero{border:1px solid var(--borde);padding:.19em;border-radius:2em;gap:.14em}
-#vestidor .v-genero button{flex:1;padding:.69em;font-weight:600;border-radius:2em}
+#vestidor .v-ficha{margin:0;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;padding:clamp(1em,5vh,4em) 9% clamp(.9em,4vh,3em);background:var(--iv-papel);outline:3px double #a77940a8;outline-offset:-.58em;box-shadow:-14px 0 45px #3553431a}
+#vestidor .v-ficha h1{font:normal clamp(32px,min(3.7vw,6.6vh),85px)/1.04 var(--serif);letter-spacing:-.045em;margin:0 0 .6em}
+#vestidor .v-genero{border:1px solid var(--borde);padding:.19em;border-radius:.45em;gap:.14em}
+#vestidor .v-genero button{flex:1;padding:.69em;font-weight:600;border-radius:.45em}
 #vestidor .v-genero [aria-pressed=true],#vestidor button[type=submit]{background:var(--tinta);color:white}
 #vestidor .v-ficha label{margin:1.1em 0 1.6em;gap:1em;font-weight:600}
 #vestidor input{font-weight:500;min-width:0;flex:1;background:#fffdf7;border-radius:.59em;border:1px solid var(--borde);padding:.76em .9em;color:#1e3628}
@@ -41,7 +41,7 @@
 #vestidor .v-muestras button{width:clamp(20px,1.9vw,2.18em);aspect-ratio:1;border-radius:50%;background:var(--muestra);box-shadow:inset 0 0 0 1px #233e2c1f}
 #vestidor .v-muestras button:is(:hover,[aria-pressed=true]){outline:2px solid var(--tinta);outline-offset:2px}
 #vestidor .v-ficha footer{padding:.68em 0 0}
-#vestidor button[type=submit]{width:100%;border-radius:2em;padding:1.04em;font-weight:600;font-size:1.07em;gap:.91em}
+#vestidor button[type=submit]{width:100%;border-radius:.45em;padding:1.04em;font-weight:600;font-size:1.07em;gap:.91em}
 #vestidor button[type=submit]:hover{background:var(--hoja)}
 @media(max-height:680px){
  #vestidor .v-ficha{padding:1.1em 7% .9em}

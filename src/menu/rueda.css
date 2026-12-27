@@ -1,15 +1,15 @@
-#implementos{position:fixed;z-index:31;pointer-events:none;bottom:2.8vh;left:50%;transform:translateX(-50%);width:42em;height:14.4em;color:#fffbdf;font:clamp(10px,min(2.1vw,2.15vh),24px)/1.2 Arial,sans-serif;text-align:center;user-select:none;filter:drop-shadow(0 .32em .5em #07191466)}
+#implementos{position:fixed;z-index:31;pointer-events:none;bottom:2.8vh;left:50%;transform:translateX(-50%);width:42em;height:14.4em;color:#fffbdf;font:clamp(10px,min(2.1vw,2.15vh),24px)/1.2 DMInvernadero,Arial,sans-serif;text-align:center;user-select:none;filter:drop-shadow(0 .32em .5em #07191466)}
 #implementos[hidden]{display:none}
 #implementos .piezas{position:absolute;top:5.55em;left:50%;width:0;height:0}
 #implementos .pieza svg{width:69%;height:69%;filter:drop-shadow(0 .08em .04em #0d272623)}
-#implementos .nombre{position:absolute;left:10%;width:80%;top:6.55em;font:bold 1.4em Georgia;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#implementos .nombre{position:absolute;left:10%;width:80%;top:6.24em;font:400 1.48em JardinHoja,Georgia,serif;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 body.con-rueda #tablero :is(.meta,.medida,.atajos){visibility:hidden}
 @media(max-width:500px){#implementos{font-size:2.24vw}}
 
 body.con-rueda #tablero .fichaPlano{visibility:hidden}
 
 /* Amiga comparte el carrusel. K sigue disponible al capturar el puntero. */
-#implementos .atajoAmiga{position:absolute;left:.35em;top:-.43em;display:flex;align-items:center;gap:.43em;padding:.22em .58em .22em .24em;background:#123c33;color:#fff0c8;border:1px solid #e6c583;border-radius:3em;font:600 .98em Arial,sans-serif;cursor:pointer;pointer-events:auto}
+#implementos .atajoAmiga{position:absolute;left:.35em;top:-.43em;display:flex;align-items:center;gap:.43em;padding:.22em .58em .22em .24em;background:#123c33;color:#fff0c8;border:1px solid #e6c583;border-radius:3em;font:600 .98em DMInvernadero,Arial,sans-serif;cursor:pointer;pointer-events:auto}
 #implementos .atajoAmiga[hidden],#implementos:not(.con-amiga) :is(.detalleAmiga,.raciones){display:none}
 #implementos .atajoAmiga svg{width:2.28em;height:2.28em}
 #implementos .atajoAmiga kbd{font:inherit;font-size:.82em;padding:.14em .32em;border:1px solid #edd296a6;border-radius:.34em}
@@ -21,12 +21,12 @@ body.con-rueda #tablero .fichaPlano{visibility:hidden}
 #implementos .detalleAmiga{top:11.12em;color:#ffefcd}
 #implementos .raciones{top:14.18em;font-size:.9em;color:#a9d6bc;font-variant-numeric:tabular-nums}
 #implementos.con-amiga .pista{border-top:1px solid #ffeebb36;bottom:.88em;padding-top:.79em}
-#implementos .arco{position:absolute;inset:3.7em 2.4em 0;background:linear-gradient(#214b40f5,#102f2afc);border:1px solid #a49468;border-radius:50% 50% 1em 1em/34% 34% 1em 1em;box-shadow:inset 0 0 0 .23em #173b32,inset 0 0 0 .28em #dfc48b55}
-#implementos .marca{position:absolute;top:.1em;left:50%;transform:translateX(-50%);padding:.55em 1.1em;color:#f5daa0;background:#163a31;border:1px solid #ac9768;border-radius:.38em;font:600 .87em Arial;letter-spacing:.115em;text-transform:uppercase;white-space:pre;font-variant-numeric:tabular-nums}
+#implementos .arco{position:absolute;inset:3.7em 2.4em 0;background:linear-gradient(#183b30f5,#102c24fa);border:1px solid #a49468;border-radius:50% 50% 1em 1em/34% 34% 1em 1em;box-shadow:inset 0 0 0 .23em #173b32,inset 0 0 0 .28em #dfc48b55}
+#implementos .marca{position:absolute;top:.1em;left:50%;transform:translateX(-50%);padding:.55em 1.1em;background:linear-gradient(100deg,#ffedc8,#fff6d9);color:#143c32;border:3px double #ac7739;border-radius:.38em;font:600 .87em DMInvernadero,Arial,sans-serif;letter-spacing:.115em;text-transform:uppercase;white-space:pre;font-variant-numeric:tabular-nums}
 #implementos .pieza{position:absolute;left:-2.32em;top:-2.32em;width:4.64em;height:4.64em;display:grid;place-items:center;border:1px solid #98ab8c;border-radius:50%;background:#30554a;color:#ffedc8;--papel:#426b5e;--esmalte:#b26845;box-shadow:0 .18em .24em #071e19aa,inset 0 0 0 .2em #26483e;box-sizing:border-box}
-#implementos .elegida{background:#fff2ce;color:#183f35;--papel:#f3c77f;--esmalte:#e48251;border:.12em solid #fff5d2;box-shadow:0 0 0 .13em #bd9154,0 0 0 .27em #15352e,inset 0 0 0 .09em #b89961}
+#implementos .elegida{background:linear-gradient(120deg,#fff7dc,#f4d7a2);color:#183f35;--papel:#f3c77f;--esmalte:#e48251;border:.12em solid #fff5d2;box-shadow:0 0 0 .13em #bd9154,0 0 0 .27em #15352e,inset 0 0 0 .09em #b89961}
 #implementos .pieza img{width:57%;transform:rotate(-5deg);filter:drop-shadow(.06em .11em .07em #14231f66)}
-#implementos .flechas{position:absolute;top:3em;left:9%;width:82%;display:flex;justify-content:space-between;color:#e5c18b;font:2em Georgia}
+#implementos .flechas{position:absolute;top:3em;left:9%;width:82%;display:flex;justify-content:space-between;color:#e5c18b;font:2em JardinHoja,Georgia,serif}
 #implementos .pista{position:absolute;left:9%;width:82%;bottom:1.16em;font-size:.88em;color:#d0e2d2;border-top:1px solid #e4cf973d;padding-top:.85em;display:flex;justify-content:space-evenly;align-items:center}
 #implementos .pista b{color:#f5d69a;margin-right:.2em}
 #implementos .ratonGuia,#tablero.campana .atajos .ratonGuia{display:inline-block;width:2.24em;height:2.4em;vertical-align:middle;opacity:.9;flex-shrink:0}
@@ -37,7 +37,7 @@ body.con-rueda #tablero .fichaPlano{visibility:hidden}
 #implementos .soloTactil{display:none}
 #implementos.tactil{
  inset:0;width:auto;height:auto;transform:none;filter:none;pointer-events:auto;touch-action:none;
- display:flex;align-items:end;justify-content:center;overflow:hidden;font:14px/1.2 Arial,sans-serif;
+ display:flex;align-items:end;justify-content:center;overflow:hidden;font:14px/1.2 DMInvernadero,Arial,sans-serif;
  padding:0 max(7px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left));
  background:linear-gradient(transparent 46%,#061c174d);-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent
 }
@@ -63,7 +63,7 @@ body.con-rueda #tablero .fichaPlano{visibility:hidden}
 #implementos.tactil.unObjeto button:is(.anteriorRueda,.siguienteRueda){display:none}
 #implementos.tactil .atajoAmiga{
  top:0;left:3px;height:44px;min-width:44px;box-sizing:border-box;justify-content:center;
- padding:0 8px;background:none;border:none;font:600 12px Arial,sans-serif
+ padding:0 8px;background:none;border:none;font:600 12px DMInvernadero,Arial,sans-serif
 }
 #implementos.tactil .atajoAmiga svg{width:28px;height:28px}
 #implementos.tactil .marca{

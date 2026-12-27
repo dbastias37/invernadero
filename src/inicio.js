@@ -1,4 +1,5 @@
 import {prepararEdicion} from './demo/edicion.js'
+import {instalarTipos} from './menu/tipos.js'
 
 // Los catálogos se inicializan al importar el juego.
-prepararEdicion().then(()=>import('./game.js'))
+Promise.all([prepararEdicion(),instalarTipos(document)]).then(()=>import('./game.js'))

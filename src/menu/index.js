@@ -4,6 +4,7 @@ import {raton} from './raton.js'
 import {pantallaTactil} from '../tactil/panel.js'
 import mirada from '../mirada/ficha.css'
 import gestos from './gestos.css'
+import tablero from './tablero.css'
 import tabla from './tabla.webp'
 import estilo from './estilo.css'
 import {fuentes,patronNombre} from '../fachada/index.js'
@@ -23,7 +24,7 @@ const titulo=(t,sub)=>`<p class="titulo">${sub}</p><h2>${t}</h2>${filo}`
 const volver=boton('volver','Volver')
 export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantalla,verFachada,ir,avisar}){
  const {prefs,tecla}=opciones
- const css=document.createElement('style');css.textContent=estilo+gestos+mirada;document.head.append(css)
+ const css=document.createElement('style');css.textContent=estilo+gestos+tablero+mirada;document.head.append(css)
  const panel=document.createElement('main')
  panel.id='portada'
  panel.innerHTML=`<div id="particulas" aria-hidden="true"></div>

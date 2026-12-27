@@ -1,4 +1,4 @@
-#amistades{--pino:#174d41;--musgo:#336657;--arcilla:#8a421e;--linea:#d3c9ad;--titulo:JardinHoja,Georgia,RobotoPlantipedia,serif;width:min(94vw,880px);height:min(92dvh,660px);padding:0;max-width:none;max-height:none;overflow:hidden;border:0;border-radius:18px;background:#fbf5e6;color:#223f35;box-shadow:0 16px 80px #071e18a6;font:16px/1.4 RobotoPlantipedia,Arial,sans-serif}
+#amistades{--pino:#174d41;--musgo:#336657;--arcilla:#8a421e;--linea:#d3c9ad;--titulo:JardinHoja,Georgia,serif;width:min(94vw,880px);height:min(92dvh,660px);padding:0;max-width:none;max-height:none;overflow:hidden;border:0;border-radius:7px;background:var(--iv-papel);outline:3px double #be995d;outline-offset:-5px;color:#223f35;box-shadow:0 16px 80px #071e18a6;font:16px/1.4 DMInvernadero,Arial,sans-serif}
 #amistades::backdrop{background:#0d251fba;backdrop-filter:blur(8px)}
 #amistades *{box-sizing:border-box}
 #amistades .libreta{display:grid;grid-template-columns:28% 1fr;height:100%;min-height:0}
@@ -14,25 +14,25 @@
 #amistades header span{display:block;font-size:13px;color:#cfdfc7;margin-top:4px}
 #amistades header small,#amistades footer{color:#eed7a1}
 #amistades nav{display:grid;gap:6px}
-#amistades button{font:600 14px/1.21 RobotoPlantipedia,Arial,sans-serif;color:var(--pino);background:#fffaf0;border:1px solid #a4b5a1;border-radius:9px;min-height:42px;display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:9px 14px;cursor:pointer;touch-action:manipulation}
+#amistades button{font:600 14px/1.21 DMInvernadero,Arial,sans-serif;color:var(--pino);background:#fffaf0;border:1px solid #a4b5a1;border-radius:9px;min-height:42px;display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:9px 14px;cursor:pointer;touch-action:manipulation}
 #amistades button:hover{background:#f4e4b9;border-color:#ab935c}
 #amistades :is(button,input,textarea,select):focus-visible{outline:3px solid #ca762c;outline-offset:2px}
 #amistades nav button{justify-content:flex-start;color:inherit;background:none;border-color:transparent;font-size:16px;gap:12px;padding:13px}
 #amistades nav button:is(:hover,.actual){background:#fff3ce;color:var(--pino)}
 #amistades nav b{font-size:13px;color:#fff9e6;background:#a95127;border-radius:20px;padding:2px 7px;margin-left:auto}
-#amistades footer{margin-top:auto;display:grid;place-items:center;padding-top:32px;gap:12px;font:italic 17px Georgia,RobotoPlantipedia,serif}
+#amistades footer{margin-top:auto;display:grid;place-items:center;padding-top:32px;gap:12px;font:italic 17px JardinHoja,Georgia,serif}
 #amistades footer img{transform:rotate(-6deg);width:72px}
 #amistades .papel{display:flex;flex-direction:column;min-width:0;min-height:0;background:linear-gradient(90deg,#bca97845,transparent 3%,#fffaee66 95%,#e0d3af40);overflow:hidden;overflow-wrap:anywhere}
 #amistades .cabecera,#amistades .banda,#amistades .fila{display:flex;gap:12px;align-items:center;justify-content:space-between}
 #amistades .cabecera{padding:12px 6% 8px;border-bottom:1px solid var(--linea)}
-#amistades .cerrar{font:30px/1 Georgia,RobotoPlantipedia,serif;min-width:40px;min-height:40px;border:none;background:transparent;padding:0}
+#amistades .cerrar{font:30px/1 JardinHoja,Georgia,serif;min-width:40px;min-height:40px;border:none;background:transparent;padding:0}
 #amistades .hoja{padding:18px 6% 32px;overflow-y:auto;overscroll-behavior:contain;outline:none;scrollbar-color:#b7ac8e transparent}
 #amistades .banda{margin:0 0 16px;flex-wrap:wrap}
 #amistades h2,#amistades h3{font:36px/1.12 var(--titulo);margin:0;color:var(--pino)}
 #amistades h3{font-size:25px}
 #amistades p{margin:5px 0 10px}
 #amistades .nota,#amistades .vacio p,#amistades .fila small,#amistades .ejemplar small{font-size:14px;color:#586555;line-height:1.45;letter-spacing:normal;text-transform:none;font-weight:400}
-#amistades h4,#amistades small{display:block;font:bold 11px/1.45 RobotoPlantipedia,Arial,sans-serif;text-transform:uppercase;letter-spacing:.13em;color:var(--arcilla)}
+#amistades h4,#amistades small{display:block;font:bold 11px/1.45 DMInvernadero,Arial,sans-serif;text-transform:uppercase;letter-spacing:.13em;color:var(--arcilla)}
 #amistades h4{margin:21px 0 10px;border-bottom:1px solid var(--linea);padding-bottom:7px;font-size:12px}
 #amistades .grupo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 #amistades .grupo .marcado{border-color:var(--musgo);background:#dfebdc}
@@ -43,16 +43,16 @@
 #amistades .copiar button,#amistades .buscar button{flex:none;white-space:nowrap}
 #amistades .buscar label{margin:0;flex:1;min-width:0}
 #amistades label{font-weight:600;font-size:15px;display:block;margin-bottom:12px}
-#amistades input,#amistades select,#amistades textarea{width:100%;min-height:42px;min-width:0;border-radius:7px;padding:9px 11px;font:16px/1.35 RobotoPlantipedia,Arial,sans-serif;display:block;background:#fffdf7;color:#263c2f;border:1px solid #b9b296;margin:5px 0 0;user-select:text}
-#amistades input[readonly]{font:14px RobotoPlantipedia,monospace}
+#amistades input,#amistades select,#amistades textarea{width:100%;min-height:42px;min-width:0;border-radius:7px;padding:9px 11px;font:16px/1.35 DMInvernadero,Arial,sans-serif;display:block;background:#fffdf7;color:#263c2f;border:1px solid #b9b296;margin:5px 0 0;user-select:text}
+#amistades input[readonly]{font:14px DMInvernadero,monospace}
 #amistades textarea{resize:vertical}
 #amistades .confirmacion{display:flex;gap:10px;align-items:center;padding:14px;background:#ffebcb}
 #amistades .confirmacion input{width:20px;min-height:20px;flex:none;accent-color:var(--pino)}
 #amistades .credencial,#amistades .vacio{display:flex;align-items:center;gap:22px;border:1px solid var(--linea);border-radius:10px;padding:20px;background:linear-gradient(115deg,#f0e5c8,#fffaec);margin-bottom:20px}
 #amistades .credencial{outline:1px solid #c6b996;outline-offset:-6px;min-height:154px}
 #amistades .credencial .retrato,#amistades .credencial img{width:24%;max-width:114px}
-#amistades .credencial code,#amistades .identificador{font:14px/1.4 RobotoPlantipedia,monospace;user-select:text}
-#amistades .credencial i{display:block;font:italic 16px Georgia;margin:4px 0}
+#amistades .credencial code,#amistades .identificador{font:14px/1.4 DMInvernadero,monospace;user-select:text}
+#amistades .credencial i{display:block;font:italic 16px JardinHoja,Georgia,serif;margin:4px 0}
 #amistades .vacio{background:transparent;border:0;padding:12px 4px;margin:4px 0}
 #amistades .vacio img{width:78px;transform:rotate(-5deg)}
 #amistades .vacio h3{font-size:21px}
@@ -71,8 +71,8 @@
 #amistades [role=status]:not(:empty),#amistades .pendiente{background:#f6e0ab;color:#553714;padding:12px 6%;margin-top:auto;font-size:14px}
 #amistades article{background:#fffdf7;box-shadow:0 3px 14px #60502b22;padding:26px;margin:12px 0;border-top:4px solid #af6943;user-select:text}
 #amistades article img{float:right;margin:0 0 12px 15px;transform:rotate(7deg)}
-#amistades article p{white-space:pre-wrap;font:18px/1.65 Georgia,RobotoPlantipedia,serif;margin:18px 0}
-#amistades article strong{font:italic 23px Georgia,RobotoPlantipedia,serif}
+#amistades article p{white-space:pre-wrap;font:17px/1.55 var(--iv-texto);margin:18px 0}
+#amistades article strong{font:italic 23px JardinHoja,Georgia,serif}
 #amistades .origen{border-left:3px solid #bb8849;padding-left:12px;margin-top:18px}
 #amistades ol{padding:0;margin:0}
 #amistades li{list-style:none;display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dotted var(--linea)}

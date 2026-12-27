@@ -1,7 +1,7 @@
 #agendaLocal {
- --hoja:#194f42;--vino:#95334d;--raya:#d9ceba;--gris:#605f54;
+ --hoja:var(--iv-tinta);--vino:#95334d;--raya:#d4b784;--gris:#605f54;
  --letra:JardinHoja,Georgia,serif;
- color:#263f38;font:clamp(14px,min(1.31vw,2.5vh),22px)/1.35 RobotoPlantipedia,Arial,sans-serif;
+ color:#263f38;font:clamp(14px,min(1.31vw,2.5vh),22px)/1.35 DMInvernadero,Arial,sans-serif;
  width:min(95vw,193vh,1680px);max-width:none;max-height:96dvh;
  overflow:visible;padding:0;border:none;background:transparent;user-select:none
 }

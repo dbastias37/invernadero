@@ -10,13 +10,13 @@ export function crearSelector(ctx){
  const panel=document.createElement('section'),velo=document.createElement('div')
  const css=document.createElement('style')
  css.textContent=`
- #acabados{position:fixed;z-index:301;inset:auto 0 0;padding:5vh 12px 3vh;background:linear-gradient(transparent,#081d19cf);color:#fff6df;text-align:center;font:600 clamp(12px,1.6vh,18px) Arial,sans-serif}
+ #acabados{position:fixed;z-index:301;inset:auto 0 0;padding:5vh 12px 3vh;background:linear-gradient(transparent,#081d19cf);color:#fff6df;text-align:center;font:600 clamp(12px,1.6vh,18px) DMInvernadero,Arial,sans-serif}
  #acabados small{letter-spacing:.17em;text-transform:uppercase;color:#ffdf9c;text-shadow:0 1px 5px #07211a}
  #acabados div{display:flex;justify-content:center;align-items:center;gap:.5em;margin:.66em 0}
- #acabados strong{font:normal clamp(19px,3.3vh,38px) Georgia;min-width:min(52vw,11em);text-shadow:0 1px 6px #07211a}
+ #acabados strong{font:normal clamp(19px,3.3vh,38px) JardinHoja,Georgia,serif;min-width:min(52vw,11em);text-shadow:0 1px 6px #07211a}
  #acabados button{cursor:pointer;background:#142f28de;color:inherit;padding:.61em 1em;border-radius:2em;border:1px solid #fdd89770;margin:0 .2em;font:inherit}
  #acabados button:hover,#acabados button:focus-visible{outline:2px solid #fff0b7}
- #acabados div button{font:24px Georgia;padding:0;width:1.48em;height:1.48em}
+ #acabados div button{font:24px JardinHoja,Georgia,serif;padding:0;width:1.48em;height:1.48em}
  #acabados button:last-child[data-ok]{background:#f6d795;border-color:#f6d795;color:#17372e}
  @media(max-height:510px){#acabados{padding:4px 0}#acabados div{margin:.12em 0}#acabados div button{font-size:18px}}
  `

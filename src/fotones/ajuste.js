@@ -9,8 +9,8 @@ const lista=(clave,nombre,arr,val)=>`<label>${nombre}<select data-campo="${clave
 const hora=h=>pad(h)+':00'
 const rango=(n,min=0,sufijo='')=>Array.from({length:n},(_,i)=>[i+min,pad(i+min)+sufijo])
 const estilos=`
-#luzCuadro{font:15px/1.35 Arial,sans-serif;color:#254239;background:#fbf7ea;position:fixed;right:2vw;top:50%;transform:translateY(-50%);padding:18px;border-radius:16px;box-shadow:0 12px 65px #061e2680;z-index:9000;width:min(388px,45vw);max-height:91dvh;overflow:auto;box-sizing:border-box;cursor:default;touch-action:pan-y;user-select:none}
-#luzCuadro h2{font:25px Georgia,serif;margin:0 0 10px}
+#luzCuadro{font:15px/1.35 DMInvernadero,Arial,sans-serif;color:#254239;background:var(--iv-papel);position:fixed;right:2vw;top:50%;transform:translateY(-50%);padding:18px;border-radius:6px;outline:3px double var(--iv-laton);outline-offset:-7px;box-shadow:0 12px 65px #061e2680;z-index:9000;width:min(388px,45vw);max-height:91dvh;overflow:auto;box-sizing:border-box;cursor:default;touch-action:pan-y;user-select:none}
+#luzCuadro h2{font:29px/1.04 var(--iv-titulo);margin:0 0 10px}
 #luzCuadro :is(label,header,footer,section){display:flex;align-items:center;justify-content:space-between;gap:5px;margin:6px 0}
 #luzCuadro :is(select,button){padding:8px;border-radius:8px;color:inherit;border:1px solid #c1cbbf;background:#fffdf5;cursor:pointer;font:inherit}
 #luzCuadro button:hover{background:#f2d891}

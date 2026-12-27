@@ -15,7 +15,7 @@ function impresion({marca,titulo,detalle,tono,cantidad}){
  const oval=(x,y,w,h,a,color)=>{
   c.beginPath();c.ellipse(x,y,w,h,a,0,2*PI);c.fillStyle=color;c.fill()
  }
- const texto=(s,y,t,color,fuente='bold Georgia',max=490)=>{
+ const texto=(s,y,t,color,fuente='bold JardinHoja, Georgia',max=490)=>{
   c.fillStyle=color;c.textAlign='center'
   c.font=fuente.replace(' ',' '+t+'px ')+(fuente.includes('Georgia')?', serif':', sans-serif');c.fillText(s,320,y,max)
  }
@@ -41,12 +41,12 @@ function impresion({marca,titulo,detalle,tono,cantidad}){
  }
  c.strokeStyle=crema;c.lineWidth=2
  c.beginPath();c.moveTo(267,138);c.lineTo(311,170);c.moveTo(327,159);c.lineTo(370,122);c.stroke()
- texto(marca,249,53,tinta,'italic Georgia',430)
- texto(detalle.toUpperCase(),309,27,tinta,'bold Arial',436)
- texto(titulo.toUpperCase(),426,64,crema,'bold Arial',448)
+ texto(marca,249,53,tinta,'italic JardinHoja, Georgia',430)
+ texto(detalle.toUpperCase(),309,27,tinta,'bold DMInvernadero, Arial',436)
+ texto(titulo.toUpperCase(),426,64,crema,'bold DMInvernadero, Arial',448)
  banda(468,74,tono)
  c.beginPath();c.roundRect(164,454,312,64,32);c.fillStyle=crema;c.fill()
- texto(cantidad.toUpperCase(),495,24,tinta,'bold Arial',268)
+ texto(cantidad.toUpperCase(),495,24,tinta,'bold DMInvernadero, Arial',268)
  for(let i=0;i<640;i+=18){
   c.fillStyle=crema;c.fillRect(i,580,11,3)
  }

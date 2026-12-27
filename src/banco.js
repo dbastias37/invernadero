@@ -1,3 +1,5 @@
+import {instalarTipos} from './menu/tipos.js'
+
 // El catálogo solo crea un segundo contexto WebGL cuando se solicita.
 export function instalarBanco(ctrl,meson,canvas){
  const panel=document.getElementById('practica'),btn=document.createElement('button')
@@ -18,6 +20,15 @@ export function instalarBanco(ctrl,meson,canvas){
    if(nueva!==frame)return
    const doc=frame.contentDocument
    if(!doc)return
+   instalarTipos(doc)
+   const estilo=doc.createElement('style')
+   estilo.textContent=`
+    :root,body,body :is(input,select,button,textarea,small){font-family:var(--iv-texto)}
+    body :is(h1,h2,h3,.word){font-family:var(--iv-titulo);color:inherit}
+    :root{--ink:var(--iv-tinta);--paper:#fff4d9;--line:#d6bd91}
+    body button,body select{border-radius:5px}
+   `
+   doc.head.append(estilo)
    doc.addEventListener('keydown',e=>{
     if(e.code==='Escape'&&doc.querySelector('dialog[open]'))return
     if(e.code==='Escape'||(e.code==='KeyB'&&!e.repeat&&!e.target.matches('input,textarea,select'))){e.preventDefault();salir()}
@@ -39,7 +50,7 @@ export function instalarBanco(ctrl,meson,canvas){
   if(document.pointerLockElement)document.exitPointerLock()
   modal=document.createElement('section')
   modal.id='bancoJuego';modal.style.cssText='position:fixed;inset:0;background:#f8f6ed;display:flex;flex-direction:column;z-index:100'
-  modal.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 2vw;background:#102f28;font:13px Arial;color:#fff9df"><span>Recorrido en pausa</span><button style="cursor:pointer;border:0;background:#fae3ab;font:600 13px Arial;color:#173d31;padding:7px 14px;border-radius:8px">Volver al local · Esc</button></div>'
+  modal.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 2vw;background:#102f28;font:13px DMInvernadero,Arial,sans-serif;color:#fff9df"><span>Recorrido en pausa</span><button style="cursor:pointer;border:0;background:#fae3ab;font:600 13px DMInvernadero,Arial,sans-serif;color:#173d31;padding:7px 14px;border-radius:8px">Volver al local · Esc</button></div>'
   modal.querySelector('button').onclick=salir
   document.body.append(modal)
   const panelActual=modal

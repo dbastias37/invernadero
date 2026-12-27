@@ -14,7 +14,7 @@
 #libroBotanico .lb-ilustracion canvas.impresa{animation:lb-tinta .14s ease-out}
 #libroBotanico .lb-cita{padding:.54em .8em;text-align:left}
 #libroBotanico .lb-cita p{margin-top:.1em;font-size:.96em}
-#libroBotanico .lb-cita em{display:block;text-align:right;font-family:TintaHoja,Georgia,serif;font-size:1.43em;margin-top:.18em;color:var(--tierra)}
+#libroBotanico .lb-cita em{display:block;text-align:right;font-family:JardinHoja,Georgia,serif;font-size:1.43em;margin-top:.18em;color:var(--tierra)}
 #libroBotanico .lb-linea .elegido{font-weight:bold;color:var(--verde)}
 #libroBotanico .lb-linea .elegido:before{content:'◆ ';font-size:.59em}
 #libroBotanico .lb-lista .lb-fila{min-height:2.65em}
@@ -37,7 +37,7 @@
 #libroBotanico .lb-fotografia{background:#fffcf1;border:1px solid #c8b690;position:relative;padding:.66em .66em 1.08em;transform:rotate(-1.3deg);box-shadow:.12em .23em .42em #62432836;margin:1em .4em .35em}
 #libroBotanico .lb-fotografia:before{content:'';position:absolute;top:-.38em;left:32%;width:36%;height:1.16em;background:#d0b880a8;transform:rotate(-4deg)}
 #libroBotanico .lb-fotografia img{width:100%;display:block;max-height:19em;object-fit:contain}
-#libroBotanico .lb-fotografia figcaption{font-family:TintaHoja,Georgia,serif;font-size:1.34em;color:#713721;margin:.36em 0 0;text-align:center}
+#libroBotanico .lb-fotografia figcaption{font-family:JardinHoja,Georgia,serif;font-size:1.34em;color:#713721;margin:.36em 0 0;text-align:center}
 #libroBotanico .lb-derecha .lb-fotografia{transform:rotate(1.3deg)}
 #libroBotanico .lb-indicio{font-size:.82em;text-align:center;color:#745732;font-style:italic}
 #libroBotanico .lb-hoja{overflow-wrap:anywhere}
@@ -67,7 +67,7 @@
 
 #libroBotanico .lb-volumen .lb-cinta{
  position:absolute;z-index:2;right:1.45em;top:0;width:1.68em;height:2.38em;
- padding-bottom:.56em;background:#85503a;color:#fff0c8;font:1.4em Georgia;
+ padding-bottom:.56em;background:#85503a;color:#fff0c8;font:1.4em JardinHoja,Georgia,serif;
  clip-path:polygon(0 0,100% 0,100% 100%,50% 79%,0 100%);box-shadow:inset 0 0 0 2px #e1c88688
 }
 #libroBotanico .lb-volumen .lb-cinta[aria-pressed=true]{background:#296248;color:#ffd88c}
@@ -75,8 +75,8 @@
 #libroBotanico .lb-ilustracion{background:radial-gradient(ellipse at 50% 68%,#d9bd7030,transparent 66%)}
 #libroBotanico .lb-volumen .lb-linea:has([data-accion="grupo"]){display:flex;flex-wrap:wrap;gap:.36em .85em;justify-content:center;font-size:.91em}
 #libroBotanico .lb-hoja:has(.lb-cinta) .lb-signatura{padding-inline:2.8em}
-#libroBotanico .lb-fotografia .lb-ampliar{position:absolute;right:1em;top:1em;background:#10382fde;color:#fff8e6;border:1px solid #ffffff80;border-radius:.3em;padding:.36em .64em;font:600 .8em Arial,sans-serif}
-.fotoOriginal{max-width:96vw;max-height:96vh;background:#12251e;border:none;color:#fffaec;border-radius:.5em;padding:0;font:15px Arial,sans-serif}
+#libroBotanico .lb-fotografia .lb-ampliar{position:absolute;right:1em;top:1em;background:#10382fde;color:#fff8e6;border:1px solid #ffffff80;border-radius:.3em;padding:.36em .64em;font:600 .8em DMInvernadero,Arial,sans-serif}
+.fotoOriginal{max-width:96vw;max-height:96vh;background:#12251e;border:none;color:#fffaec;border-radius:.5em;padding:0;font:15px DMInvernadero,Arial,sans-serif}
 .fotoOriginal::backdrop{background:#07140ff2}
 .fotoOriginal img{display:block;max-width:96vw;max-height:calc(96vh - 4em);object-fit:contain}
 .fotoOriginal footer{display:flex;align-items:center;gap:1em;padding:.75em 1em}

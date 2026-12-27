@@ -5,7 +5,7 @@ const colores=['#366751','#a04626','#2c5876']
 const crema='#fff0cd'
 export const posicion={x:-2.10,y:1.62,z:10.02}
 
-function letra(b,frase,x,y,tamano,ancho,color,familia='Georgia'){
+function letra(b,frase,x,y,tamano,ancho,color,familia='JardinHoja,Georgia,serif'){
  b.fillStyle=color
  b.font='bold '+tamano+'px '+familia
  b.textBaseline='middle';b.textAlign='center'
@@ -53,7 +53,7 @@ export function parada(raiz){
    b.ellipse(w*l+k*17,h*.5+Math.abs(k)*8,6,14,k*.75,0,pi*2);b.fill()
   }
  })
- sign(m,0,-.478,.054,2.017,.15,0,(b,w,h)=>letra(b,'Lleva una maceta en mano para trasladarla',w/2,h*.5,h*.54,w*.95,crema,'Arial'))
+ sign(m,0,-.478,.054,2.017,.15,0,(b,w,h)=>letra(b,'Lleva una maceta en mano para trasladarla',w/2,h*.5,h*.54,w*.95,crema,'DMInvernadero,Arial,sans-serif'))
  for(let i=0;i<3;i++){
   const x=(i-1)*.7
   box(m,parseInt(colores[i].slice(1),16),x,0,.066,.652,.72,.025,.012)
@@ -76,7 +76,7 @@ export function parada(raiz){
    b.fillStyle=actual?'#ffce78':crema
    b.fillRect(w*.046,h*.79,w*.908,h*.185)
    const tarifa=actual?'Estás aquí':alquilada?'Viajar':'$'+precio.toLocaleString('es-CL')
-   letra(b,tarifa,w*.5,h*.894,h*.109,w*.838,colores[i],'Arial')
+   letra(b,tarifa,w*.5,h*.894,h*.109,w*.838,colores[i],'DMInvernadero,Arial,sans-serif')
    map.needsUpdate=true
   })
  }

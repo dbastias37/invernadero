@@ -26,7 +26,7 @@ function lamina(c,w,h,b,cajon){
  c.fillStyle='#164577';c.fillRect(0,0,w,h)
  reticula(c,w,h,12)
  c.strokeStyle=blanco;c.lineWidth=3;c.strokeRect(17,17,w-34,h-34)
- c.fillStyle=blanco;c.font='bold 35px Georgia'
+ c.fillStyle=blanco;c.font='bold 35px JardinHoja,Georgia,serif'
  c.fillText(cajon?'Cajón de cultivo':'Bancal de cultivo',40,67)
  c.font='bold 22px monospace';c.fillStyle=oro;c.fillText('Nº 01',w-133,63)
  trazo(c,[18,87,w-18,87],blanco)

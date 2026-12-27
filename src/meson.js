@@ -15,8 +15,8 @@ export function instalarMeson(renderer,ctrl,objects,prefs){
  const panel=document.createElement('section')
  panel.id='practica'
  panel.innerHTML=`<style>
- #practica{position:fixed;inset:0;pointer-events:none;color:#fff8df;font:14px Arial,sans-serif}
- #practica button,#practica select{cursor:pointer;pointer-events:auto;font:600 14px Arial,sans-serif;background:#184839;color:#fff9e8;border:1px solid #fffffc52;border-radius:10px;padding:11px 15px}
+ #practica{position:fixed;inset:0;pointer-events:none;color:#fff8df;font:14px DMInvernadero,Arial,sans-serif}
+ #practica button,#practica select{cursor:pointer;pointer-events:auto;font:600 14px DMInvernadero,Arial,sans-serif;background:#184839;color:#fff9e8;border:1px solid #fffffc52;border-radius:10px;padding:11px 15px}
  #practica button:hover,#practica [aria-pressed=true],#practica .primario{background:#e1ecab;color:#133d32}
  #practica [hidden]{display:none!important}
  #practica .fila{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
@@ -24,7 +24,7 @@ export function instalarMeson(renderer,ctrl,objects,prefs){
  #abrirMeson{position:absolute;right:18px;top:17px}
  #practica .arriba{position:absolute;top:16px;left:50%;width:max-content;max-width:95%;transform:translateX(-50%)}
  #practica .abajo{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);width:min(96%,650px);box-sizing:border-box}
- #practica .marca{font:22px Georgia,serif;margin:0 9px}
+ #practica .marca{font:22px JardinHoja,Georgia,serif;margin:0 9px}
  #practica .linea{height:4px;background:#f2f8db36;border-radius:3px;margin:9px 7px 12px}
  #practica .linea div{height:100%;background:#e1ecab;border-radius:3px;width:0}
  #practica .mensaje{display:flex;align-items:center;justify-content:space-between;margin:2px 7px;gap:12px;line-height:1.32}

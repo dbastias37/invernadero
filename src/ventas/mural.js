@@ -93,7 +93,7 @@ export function crearMural(ctx){
  function boton(texto,accion){
   const b=document.createElement('button')
   b.textContent=texto;b.onclick=accion
-  b.style.cssText='border:1px solid #edca84;border-radius:.4em;padding:.5em .9em;color:#fff3d4;font:600 16px Arial;background:#295749;cursor:pointer'
+  b.style.cssText='border:1px solid #edca84;border-radius:.4em;padding:.5em .9em;color:#fff3d4;font:600 16px DMInvernadero,Arial,sans-serif;background:#295749;cursor:pointer'
   nav.append(b);return b
  }
  const anterior=boton('‹ Anterior',()=>cambiar(-1)),siguiente=boton('Siguiente ›',()=>cambiar(1))

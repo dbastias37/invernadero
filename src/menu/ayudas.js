@@ -17,6 +17,7 @@ export function atajos(texto,tecla,fisicas=false){
  })
 }
 const caminar=tecla=>[...'WASD'].map(k=>boton(tecla('Key'+k))).join('')
+const arrastre={lateral:'de lado',arriba:'hacia arriba',abajo:'hacia abajo'}
 export const instruccion=(texto,movimiento)=>movimiento==='soltar'?texto.replace(/^Suelta el clic · /,''):
  texto.replace(/^(?:Clic (?:\+ |y )?arrastre(?: lateral| hacia (?:arriba|abajo))?|Mantén clic|Arrastra (?:hacia abajo|hacia arriba|de lado|[↑↓])|Frota ↔)\s*·\s*/i,'')
 
@@ -61,7 +62,13 @@ export function crearAyudas(panel,opciones,ctrl,objects,vivero){
   }else if(guiando&&examinar)contenido='Gira el objeto · Suelta para volver'
   else if(pista.texto&&!girar){
    const original=guiando&&mov?instruccion(pista.texto,mov):pista.texto
-   contenido=guiando?atajos(original,tecla,pista.teclasFisicas):html(original)
+   if(guiando&&pista.mirada){
+    // El dibujo ya indica la dirección de cosecha. Si hay que arrastrar,
+    // mantener explícita la diferencia con el clic corto para inspeccionar.
+    const breve=mov==='clic'?original.replace('Clic para inspeccionar','Inspeccionar'):
+     arrastre[mov]?original.replace(' · Clic y arrastra '+arrastre[mov],''):original
+    contenido=breve.split(' · ').map(t=>'<span class="accionFicha">'+atajos(t,tecla,pista.teclasFisicas)+'</span>').join('<i class="rombo" aria-hidden="true"></i>')
+   }else contenido=guiando?atajos(original,tecla,pista.teclasFisicas):html(original)
   }
   if(guiando&&!e&&!contenido&&!practica&&p.x<0){
    const mirar=document.pointerLockElement?'mirar':'libre'

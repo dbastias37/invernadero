@@ -1,7 +1,7 @@
 export const estilo=`
 #libroBotanico {
  --verde:#1f4b3b;--tinta:#283c2e;--tierra:#874a2c;--oro:#a3763a;--borde:#9d743a76;
- --papel:#f7edcf;--titulo:JardinHoja,Georgia,serif;--cuerpo:Georgia,"Times New Roman",serif;
+ --papel:#f7edcf;--titulo:JardinHoja,Georgia,serif;--cuerpo:var(--iv-texto);
  position:fixed;inset:0;z-index:500;display:grid;place-items:center;overflow:auto;isolation:isolate;
  font-size:clamp(14px,min(1.42vw,2.12vh),20px);font-family:var(--cuerpo);line-height:1.22;
  color:var(--tinta);background:radial-gradient(ellipse,#15231830,#081b16bd);backdrop-filter:blur(5px);
@@ -33,7 +33,7 @@ export const estilo=`
 #libroBotanico .lb-lista:has(.lb-exlibris){flex:1}
 #libroBotanico .lb-exlibris{margin:auto 0 .55em;color:#8e6c3d;text-align:center;padding-top:1em}
 #libroBotanico .lb-exlibris svg{display:block;margin:auto;width:83%;height:auto;opacity:.76}
-#libroBotanico .lb-exlibris div{font:1.56em/1.1 TintaHoja,Georgia,serif}
+#libroBotanico .lb-exlibris div{font:1.56em/1.1 JardinHoja,Georgia,serif}
 #libroBotanico .lb-exlibris span{font:italic .64em/1.1 var(--cuerpo);margin-right:.3em}
 #libroBotanico .lb-derecha{
  border-radius:7% 2% 2% 6%/3% 1% 1% 2%;text-align:center;gap:.46em;

@@ -1,13 +1,13 @@
 import {crearVoz} from './voz.js'
 import {esDemo} from '../demo/edicion.js'
 const estilos=`
-.cata-tel,.cata-guia{position:fixed;z-index:37;color:#f9f4dc;font:500 clamp(14px,1.1vw,19px)/1.35 Arial,sans-serif;pointer-events:none}
+.cata-tel,.cata-guia{position:fixed;z-index:37;color:#f9f4dc;font:500 clamp(14px,1.1vw,19px)/1.35 DMInvernadero,Arial,sans-serif;pointer-events:none}
 .cata-tel{right:1.25vw;top:19%;width:clamp(228px,20vw,352px);border-radius:20px;background:#133b32f7;box-shadow:0 12px 50px #0b261d63;overflow:hidden;border:2px solid #fff0cc33}
 .cata-tel [data-elige]{pointer-events:auto;cursor:pointer}
 .cata-tel [data-elige]:hover{background:#fff3c5;color:#194739}
 .cata-tel header{display:flex;align-items:center;gap:.75em;background:#275747;padding:.85em 1em}
-.cata-tel header i{font:italic bold 2em Georgia;color:#264832;background:#fac975;display:flex;width:1.35em;height:1.35em;align-items:center;justify-content:center;border-radius:100%}
-.cata-tel strong{font:700 1.28em Georgia}
+.cata-tel header i{font:italic bold 2em JardinHoja,Georgia,serif;color:#264832;background:#fac975;display:flex;width:1.35em;height:1.35em;align-items:center;justify-content:center;border-radius:100%}
+.cata-tel strong{font:700 1.28em JardinHoja,Georgia,serif}
 .cata-tel small{display:block;color:#c4e0c6;font-size:.85em}
 .cata-tel p{margin:.9em 1em}
 .cata-tel footer{display:grid;gap:.34em;padding:0 .75em .75em}
@@ -20,7 +20,7 @@ const estilos=`
 .cata-guia:not([hidden]){box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.3em}
 .cata-guia>div{flex:1}
 .cata-guia strong,.cata-guia small,.cata-guia span{display:block}
-.cata-guia strong{font:700 1.47em Georgia;color:#ffe5ac}
+.cata-guia strong{font:700 1.47em JardinHoja,Georgia,serif;color:#ffe5ac}
 .cata-guia small{margin:.42em auto;font-size:.98em}
 .cata-guia span:not(:empty){margin:.55em 0}
 .cata-guia i{display:block;height:100%;background:#f5bd63;border-radius:12px}

@@ -1,7 +1,6 @@
-// La misma familia que los títulos de la guía de siembra. Las texturas
-// se imprimen al crear la escena, sin esperar a la fuente de la fachada.
+// Los carteles, precios y fichas comparten la letra del letrero de la tienda.
 export const fuenteRotulo=(px,estilo='bold')=>
- estilo+' '+Math.round(px)+'px Georgia, "Noto Serif", "Liberation Serif", serif'
+ estilo+' '+Math.round(px)+'px JardinHoja, Georgia, "Noto Serif", "Liberation Serif", serif'
 
 // Centrar la tinta real mantiene las tildes y las cifras dentro del marco.
 // Reducir primero el cuerpo evita aplastar los nombres anchos con fillText.

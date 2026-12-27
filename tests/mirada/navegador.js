@@ -42,6 +42,12 @@ try{
   assert.equal(hoja.zona,'planta')
   assert.ok(hoja.visible)
   assert.match(hoja.ayuda,/inspeccionar/)
+  if(!process.env.TACTIL){
+   const acciones=await p.locator('#tablero .meta').innerText()
+   assert.match(acciones,/Corta las hojas exteriores/)
+   assert.match(acciones,/Clic para inspeccionar/)
+   assert.doesNotMatch(acciones,/Clic y arrastra de lado/)
+  }
   assert.match(hoja.texto,/Lechuga de hoja.*Vida.*Estrés.*Mira la tierra/s)
   assert.doesNotMatch(hoja.texto,/Nitrógeno|Humedad ideal/)
   const tierra=await apuntar(.13,0,.10)
