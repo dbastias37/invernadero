@@ -35,11 +35,10 @@ export function crearPoda(ctx,tijera){
  contra.position.set(2,1,-3);sol.position.set(-2,4,3)
  scene.add(sol,contra,new T.HemisphereLight(0xfffae7,0x93897e,1.94))
  const mano=gesto(tijera,ctx.renderer)
- let datos,grupo,guias,zonas,lista,danadas,angulo,inclinacion,distancia,drag,fijo,sel,retomar,sucio
+ let datos,grupo,guias,zonas,lista,danadas,angulo,inclinacion,distancia,drag,fijo,sel,sucio
  let formar,nudos=[],ejes=[],tramos,restaurar,animacion,ancho,alto,turno=0
  const abrir=(p,modelo,config,altura)=>{
   if(datos||ctx.enModal)return
-  retomar=!!document.pointerLockElement
   ctx.modal(true);datos={p,modelo,config,altura};el.hidden=false;el.focus()
   if(ctx.prefs?.ayudas&&!ctx.tactil){
    const mouse=k=>raton(ctx.prefs.quieto,k)
@@ -272,7 +271,6 @@ export function crearPoda(ctx,tijera){
   nudos=[];ejes=[];q('.nudos').replaceChildren()
   grupo=guias=zonas=lista=danadas=datos=drag=sel=restaurar=null
   el.hidden=true;ctx.modal(false)
-  if(retomar)try{ctx.canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{}
  }
  function soltar(){marcar(null)}
  q('.fin').onclick=cerrar;q('.soltar').onclick=soltar;q('.corte').onclick=cortar
@@ -291,7 +289,7 @@ export function crearPoda(ctx,tijera){
  }
  el.onpointerdown=e=>{
   if(e.button||e.target!==el)return
-  el.setPointerCapture(e.pointerId)
+  if(!document.pointerLockElement)el.setPointerCapture(e.pointerId)
   dedos.set(e.pointerId,e)
   drag=dedos.size===1?{x:e.clientX,y:e.clientY,dist:0}:null
  }

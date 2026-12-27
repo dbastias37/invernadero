@@ -203,8 +203,10 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
   capturar(e);pulsado=e.button;distancia=0;arrastro=false;renovar()
  },true)
  window.addEventListener('mousemove',e=>{
+  if(panel.hidden)return
+  capturar(e)
   if(pulsado<0)return
-  capturar(e);distancia+=e.movementY
+  distancia+=e.movementY
   if(Math.abs(distancia)<39)return
   const sentido=Math.sign(distancia)
   distancia=0;arrastro=true;arrastreHecho=true;cambiar(sentido)

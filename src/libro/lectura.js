@@ -380,7 +380,7 @@ export function encuadernar(ctx){
   const hoja=ev.target.closest('.lb-hoja')
   if(!hoja)return
   arrastre={x:ev.clientX,y:ev.clientY,id:ev.pointerId,modelo:!!ev.target.closest('.lb-ilustracion')}
-  hoja.setPointerCapture(ev.pointerId)
+  if(!document.pointerLockElement)hoja.setPointerCapture(ev.pointerId)
  })
  raiz.addEventListener('pointermove',ev=>{
   if(ev.pointerId!==arrastre?.id||!arrastre.modelo)return

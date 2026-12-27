@@ -151,5 +151,5 @@ export function crearPrologo(ctx){
   tel.voz.callar()
   if(modal==='caja'){caja.tecla('');caja.puntero({type:'pointercancel'})}
  })
- return {cerrarTapa:pc.cerrarTapa,...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa:tel.pausa,get ubicando(){return activo&&plano.pendiente()},get modal(){return modal}}
+ return {cerrarTapa:pc.cerrarTapa,...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa:tel.pausa,get respondiendo(){return activo&&tel.respondiendo},get ubicando(){return activo&&plano.pendiente()},get modal(){return modal}}
 }

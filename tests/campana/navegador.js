@@ -4,11 +4,17 @@ import assert from 'node:assert/strict'
 
 // El navegador está sin red y la interacción usa los mismos eventos que el
 // HTML distribuido. Solo acortamos los desplazamientos entre estaciones.
-const b=await chromium.launch({executablePath:process.env.BROWSER||undefined,
+// El launcher usa un perfil de disco. Aislarlo en una carpeta temporal
+// para verificar también las recargas de la partida desde el HTML local.
+const b=await chromium.launchPersistentContext('',{
+ viewport:{width:1152,height:648},offline:true,reducedMotion:'reduce',executablePath:process.env.BROWSER||undefined,
  args:['--enable-unsafe-swiftshader','--no-sandbox','--disable-dev-shm-usage']})
 const capturas=!!process.env.CAPTURAS
 const responderAlInstalar=!!process.env.CATA_TARDIA
-const p=await b.newPage({viewport:{width:1152,height:648},offline:true,reducedMotion:'reduce'})
+const p=await b.newPage()
+// Este recorrido usa posiciones absolutas y también valida el modo sin
+// permiso de captura. tests/acceso/puntero.js recorre la versión capturada.
+await p.addInitScript(()=>{delete Element.prototype.requestPointerLock})
 const errores=[]
 p.setDefaultTimeout(90000)
 p.on('pageerror',e=>{errores.push(e.message);console.error(e.stack)})

@@ -183,5 +183,5 @@ export function crearHUD({accion,opciones,ctrl,objects,vivero}){
   pintar('atajos',tactil?'':barra+postura)
   panel.classList.toggle('campana',!!e)
  }
- return {paso,avisar,abrirGuia,visible(b){panel.hidden=!b;if(!b)$('guia').hidden=true},reiniciar(){ayudas?.reiniciar();fase=0;guiaAnterior=ultimaLista=null;pintar('tarea','')}}
+ return {paso,avisar,abrirGuia,get guiaAbierta(){return !panel.hidden&&!$('guia').hidden},visible(b){panel.hidden=!b;if(!b)$('guia').hidden=true},reiniciar(){ayudas?.reiniciar();fase=0;guiaAnterior=ultimaLista=null;pintar('tarea','')}}
 }

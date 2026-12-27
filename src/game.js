@@ -1,3 +1,4 @@
+import {crearPuntero} from './menu/puntero.js'
 import {archivoLocal} from './respaldo.js'
 import {crearCliente,codigo} from './amigos/cliente.js'
 import {crearPanel} from './amigos/panel.js'
@@ -48,6 +49,16 @@ function start(){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(68,1,.025,115),exterior=new T.PerspectiveCamera(41,1,.04,115)
  const config=opciones(),{prefs}=config, musica=crearMusica(),sonido=musica.efecto
+ // Instalar antes que los oyentes de captura del notebook, la rueda y el mundo.
+ const puntero=crearPuntero(canvas,()=>{
+  if(ocupado)return 'transicion'
+  if(personas.abierto)return 'vestidor'
+  if(menu.abierto||amigos.abierto)return 'menu'
+  if(meson.abierto||banco.abierto||mundo.enModal)return 'panel'
+  if(mundo.rueda.abierta)return 'rueda'
+  if(mundo.prologo.respondiendo||hud.guiaAbierta)return 'consulta'
+  return ''
+ },()=>modo!=='inicio'||personas.abierto)
  const correo=crearCliente(),juego=sesiones(undefined,correo.firma)
  const amigos=crearPanel(juego,correo,sonido,{
   jugar:()=>ir('continuar'),
@@ -141,7 +152,6 @@ function start(){
   suspenderMedicion()
   tomaPausa=vistaPendiente=false
   mundo.rueda.cerrar();ctrl.suspender(true)
-  if(document.pointerLockElement)document.exitPointerLock()
   hud.visible(false)
   acc=0
  }
@@ -166,7 +176,7 @@ function start(){
   ctrl.cancel()
   if(mundo.salir()===false)return
   guardarPosicion();suspender()
-  modo='inicio';pausa=false;practica.hidden=true
+  modo='inicio';pausa=false;practica.hidden=true;puntero.salir()
   juego.cerrar();estado=null;avisar('')
   rendimiento.ocultar();amiga.cerrar()
   distribuir(null);musica.modo('menu');menu.abrir(seleccion?'campanas':'inicio')
@@ -246,6 +256,7 @@ function start(){
  }
  function ir(id,mensaje){
   if(ocupado)return
+  if(id!=='inicio')puntero.solicitar()
   if(id==='seguir'){retomar();return}
   if(id==='renovada'){retomar();sonido('monedas');avisar(mensaje);return}
   if(id==='inicio'){mostrarPortada();return}
@@ -422,7 +433,7 @@ function start(){
   }
  }
  document.addEventListener('pointerlockchange',()=>{
-  if(document.pointerLockElement){capturado=true;if(mundo.inspeccion.abierta||mundo.aereas.poda.abierta)document.exitPointerLock();return}
+  if(document.pointerLockElement===canvas){capturado=true;return}
   if(mundo.rueda.abierta){mundo.rueda.cerrar();capturado=false;return}
   if(capturado&&mundo.activo&&!mundo.enModal&&!personas.abierto&&!pausa&&(ctrl.devuelto||mundo.ctx.util)){
    if(mundo.ctx.util)mundo.ctx.equipar(null)
@@ -501,6 +512,7 @@ function start(){
  let ultimoPaso=0,ultimaPuerta=false
  function frame(now){
   requestAnimationFrame(frame)
+  puntero.sincronizar()
   if(__TEST__&&window.lab.paused){anterior=now;return}
   if(document.hidden||mundo.agenda.abierta||mundo.misiones.diario.abierta||banco.abierto||pausa&&!menu.previa&&!ocupado){
    anterior=now;acc=0;hud.visible(false)

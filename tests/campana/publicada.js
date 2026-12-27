@@ -23,7 +23,7 @@ try{
  await p.fill('#nombreLocal','Raíces del Sur')
  await menu('firma');await menu('confirmar')
  await p.fill('#vestidor input[name=nombre]','Antonia')
- await p.locator('#vestidor [data-persona="confirmar"]').click()
+ await p.locator('#vestidor [data-persona="confirmar"]').press('Enter')
  await salirCarga()
  await p.waitForFunction(()=>localStorage.getItem('invernadero.campana.v1')&&JSON.parse(localStorage.getItem('invernadero.campana.v1')).campana.mundo?.perfil)
  await foto('InicioReal')

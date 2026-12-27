@@ -21,6 +21,14 @@ export function instalarBanco(ctrl,meson,canvas){
    const doc=frame.contentDocument
    if(!doc)return
    instalarTipos(doc)
+   // OrbitControls intenta capturar el arrastre en su propio documento.
+   // Con Pointer Lock ya se lo enviamos al lienzo de origen hasta soltar.
+   for(const lienzo of doc.querySelectorAll('canvas')){
+    for(const metodo of ['setPointerCapture','releasePointerCapture']){
+     const nativo=lienzo[metodo].bind(lienzo)
+     lienzo[metodo]=id=>{if(!document.pointerLockElement)nativo(id)}
+    }
+   }
    const estilo=doc.createElement('style')
    estilo.textContent=`
     :root,body,body :is(input,select,button,textarea,small){font-family:var(--iv-texto)}
@@ -47,7 +55,6 @@ export function instalarBanco(ctrl,meson,canvas){
  async function abrir(){
   if(modal||meson.abierto||ctrl.turning||ctrl.moving?.kind==='large')return
   ctrl.suspender(true)
-  if(document.pointerLockElement)document.exitPointerLock()
   modal=document.createElement('section')
   modal.id='bancoJuego';modal.style.cssText='position:fixed;inset:0;background:#f8f6ed;display:flex;flex-direction:column;z-index:100'
   modal.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 2vw;background:#102f28;font:13px DMInvernadero,Arial,sans-serif;color:#fff9df"><span>Recorrido en pausa</span><button style="cursor:pointer;border:0;background:#fae3ab;font:600 13px DMInvernadero,Arial,sans-serif;color:#173d31;padding:7px 14px;border-radius:8px">Volver al local · Esc</button></div>'

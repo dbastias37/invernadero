@@ -414,10 +414,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
  canvas.onmousedown=e=>{if(enMeson)return;
   if(turning){if(e.button===0)drag=true;return}
   if(e.button===0&&moving?.o.trigger&&!inspect){squeezing=true;drag=!locked;return}
-  if(e.button===0){
-   drag=true
-   if(e.isTrusted&&!locked&&!ajustes.sobrePlanta)try{canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{/* Se puede mirar arrastrando. */}
-  }
+  if(e.button===0)drag=true
   if(e.button===2&&moving&&!travel){inspect=true;squeezing=false;rx=.11;ry=0}
  }
  window.onmouseup=e=>{if(enMeson)return;if(e.button===0){drag=false;squeezing=false}if(e.button===2)inspect=false}

@@ -33,7 +33,7 @@ export function crearInspeccion(ctx){
  const cursor=new T.Vector2(),ray=new T.Raycaster(),centro=v(),destino=v()
  let optica,muestra,estado,zona,actualizar=false,ultimo=0,anterior=0,distancia,tiempo=0
  let alto=0,objetivo=0,angulo=0,elevacion=0,azimut=0,inclinar=0,profundidad=0
- let anchoLienzo,altoLienzo,retomar=false,moverFoco
+ let anchoLienzo,altoLienzo,moverFoco
  const gestos=new Map()
  const limite=()=>Math.min(1,innerWidth/innerHeight)
  const radianes=a=>acotar(a,-1.53,1.53)
@@ -78,7 +78,6 @@ export function crearInspeccion(ctx){
  }
  function abrir({p,titular=p,r,exposicion}){
   if(muestra||ctx.enModal||!p)return
-  retomar=document.pointerLockElement===canvas
   ctx.modal(true)
   try{
    estado=lectura(p,titular)
@@ -116,18 +115,14 @@ export function crearInspeccion(ctx){
    ir('planta',true)
    tiempo=ultimo=anterior=0
   }catch(error){
-   console.error(error);cerrar(false);ctx.avisar('No se pudo ampliar este ejemplar.')
+   console.error(error);cerrar();ctx.avisar('No se pudo ampliar este ejemplar.')
   }
  }
- function cerrar(volver=true){
+ function cerrar(){
   gestos.clear();el.hidden=true
   muestra?.destruir();muestra=estado=null
   optica?.soltar();moverFoco=null
   ctx.modal(false)
-  if(volver&&retomar&&!document.pointerLockElement){
-   try{canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{}
-  }
-  retomar=false
  }
  // La mira de la campaña resuelve alvéolo, bancal y ejemplar del cuenco.
  function elegir(h=ctx.hit()){
@@ -191,7 +186,7 @@ export function crearInspeccion(ctx){
  el.addEventListener('pointerdown',e=>{
   if(e.button===2){e.preventDefault();cerrar();return}
   if(e.button!==0||e.target.closest('button,nav,.aumento'))return
-  e.preventDefault();el.setPointerCapture?.(e.pointerId)
+  e.preventDefault();if(!document.pointerLockElement)el.setPointerCapture?.(e.pointerId)
   gestos.set(e.pointerId,{x:e.clientX,y:e.clientY,d:0})
   if(gestos.size>=2)for(const a of gestos.values())a.d=20
  })
@@ -270,6 +265,6 @@ export function crearInspeccion(ctx){
   optica.dibujar(scene,cam,distancia+profundidad,span*(zoom()<1.4?1.5:.86))
   return true
  }
- return {elegir,abrir,dibujar,preparar,get abierta(){return !!muestra},salir(){if(muestra)cerrar(false)},
+ return {elegir,abrir,dibujar,preparar,get abierta(){return !!muestra},salir(){if(muestra)cerrar()},
   get vista(){return {zona,alto,angulo,elevacion,profundidad,centro:centro.toArray()}}}
 }

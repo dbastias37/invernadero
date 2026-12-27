@@ -271,7 +271,6 @@ export function instalarVivero({ctrl,objects,meson,banco,canvas,clock,scene,rend
  function abrir(clave,v=0){
   if(dlg.open||banco.abierto||meson.abierto||ctrl.turning||ctrl.moving?.kind==='large')return
   ctrl.suspender(true)
-  if(document.pointerLockElement)document.exitPointerLock()
   dlg.showModal()
   visual??=vitrina($('Modelo'))
   const objeto=ctrl.moving?.id||ctrl.hover

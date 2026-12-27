@@ -14,6 +14,8 @@ Necesitas Windows 10 u 11 de 64 bits y Edge o Chrome con WebGL 2. Puedes descarg
 
 ![La florería Jardín de Cata el día de la apertura](capturas/web/floreria.webp)
 
+**Mouse en PC** · Al entrar a jugar con el mouse, permite que el navegador capture el puntero. Los paneles usan una flecha interna. Ciérralos para volver a mirar sin otro clic. Para pausar manteniendo la captura, usa **P**. **Esc** o cambiar de ventana pueden liberarla. Si ocurre, pulsa **Volver al juego** o haz clic dentro del juego. Si el navegador no permite la captura, mantén el clic y arrastra para mirar.
+
 **Ayudas en PC** · La flecha indica por qué puerta pasar y dónde está el siguiente objetivo. Al apuntar a una tarea, el mouse destaca el botón y muestra el gesto. Mantén el clic para llenar o regar, arrastra de lado para alisar y hacia arriba para levantar el cepellón o sacar una boleta. Mantén **H** para consultar la guía y el plano. En **Configuración → Imagen e interfaz** puedes reducir el movimiento u ocultar las ayudas.
 
 **Etiquetas de cultivo** · Apunta al tallo, las hojas o la flor para ver la etapa, la vida y el estrés de la planta. Mira la tierra de la misma maceta para consultar el riego y los nutrientes. Al retirar la mira, la etiqueta se guarda.
@@ -187,7 +189,7 @@ El ensayo usa su propia licencia. En **Archivo** puedes **Volver a la anterior**
 
 ## El último pendiente
 
-1. Lee el mensaje automático del notebook. **R** cambia la despedida. **Enter** lo guarda. Haz clic en la escena para controlar la mirada con el mouse.
+1. Lee el mensaje automático del notebook. **R** cambia la despedida. **Enter** lo guarda. Al cerrarlo, mueve el mouse para mirar alrededor.
 2. Acércate al notebook y pulsa **E**. En Casa&Jardín, **A** agrega el mesón negro, la bandeja y el saco de sustrato de uso ilimitado. Con **D** cambia el pedido inicial a doce discos de turba. También puedes armarlo por separado. **Enter** confirma el despacho. Partes con $12.000.000 CLP. Los tres artículos cuestan $181.480 en total.
 3. Contesta a Cata con **1** o **2**. Puedes seguir comprando mientras hablan. **V** permite escucharla si el navegador ofrece una voz local en español. El notebook conserva los mensajes y los recibos.
 4. Abre el pedido de **Q-Express** en la vereda. Entra al invernadero para desplegar el plano del mesón y apunta al piso. **R** lo gira en cuartos de vuelta. El rojo indica que necesitas otra ubicación. Deja libre el frente del lavadero, las puertas y los pasillos. Cuando el plano esté azul, pulsa **E** para instalarlo y seguir con las demás tareas.

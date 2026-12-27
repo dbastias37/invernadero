@@ -123,7 +123,6 @@ export function instalarMeson(renderer,ctrl,objects,prefs){
   if(abierto||ctrl.turning||ctrl.moving?.kind==='large')return
   ctrl.suspender(true);abierto=true
   $('abrirMeson').hidden=true;$('herramientas').hidden=false
-  if(document.pointerLockElement)document.exitPointerLock()
   if(!practica){
    practica=new T.Scene();taller(practica);actor=cuerpo(practica)
    for(const {mesh,upper,lower,shoulder,elbow,rib} of actor.limbs){

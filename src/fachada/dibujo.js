@@ -43,7 +43,7 @@ export function crearDibujo(panel,cambiar,prefs){
  canvas.onpointerdown=e=>{
   if(e.button||activo!==null)return
   if(trazos.length>=96){editor.querySelector('span').textContent='96 trazos · Deshaz uno para seguir';return}
-  activo=e.pointerId;canvas.setPointerCapture(activo)
+  activo=e.pointerId;if(!document.pointerLockElement)canvas.setPointerCapture(activo)
   trazos.push({color,g:[2,4,8][g],p:[]});punto(e)
  }
  canvas.onpointermove=punto

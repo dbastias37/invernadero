@@ -155,7 +155,7 @@ export function crearPersonas({renderer,ctrl,sonido=()=>{}}){
  })
  cuadro.addEventListener('pointerdown',e=>{
   if(e.target.closest('button'))return
-  dedo={id:e.pointerId,x:e.clientX};cuadro.setPointerCapture(e.pointerId)
+  dedo={id:e.pointerId,x:e.clientX};if(!document.pointerLockElement)cuadro.setPointerCapture(e.pointerId)
  })
  cuadro.addEventListener('pointermove',e=>{
   if(e.pointerId!==dedo?.id)return

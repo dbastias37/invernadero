@@ -127,8 +127,7 @@ export function crearTurno(base){
   acceso.pausa(enModal||suspendido)
   if(enModal)avisar('')
   soltar();ctrl.suspender(enModal||suspendido)
-  if(enModal&&document.pointerLockElement)document.exitPointerLock()
-  else if(!enModal)canvas.focus()
+  if(!enModal)canvas.focus()
  }
  function viveroAccion(orden){
   const lugares=[...vivero.lugares.espacios].filter(([k,{o}])=>!o.cultivo||!!juego.leer().vivero.plantas[k]).map(([k])=>k)
@@ -306,7 +305,7 @@ export function crearTurno(base){
  }
  let pendiente=null,recorrido=0
  function soltar(){
-  pendiente=null;recorrido=0;ctrl.ajustes.sobrePlanta=false
+  pendiente=null;recorrido=0
   pulsado=false;ctrl.ajustes.gestoFijo=false;dx=dy=0
   const f=previo;previo=null;f?.soltar?.()
  }
@@ -415,7 +414,7 @@ export function crearTurno(base){
  canvas.addEventListener('mousedown',e=>{
   if(!puede()||e.button!==0)return
   ctrl.look();buscar();pulsado=true;dx=dy=0
-  pendiente=accionDirecta(focos[0])?focos[0]:seleccionar(e.clientX,e.clientY);recorrido=0;ctrl.ajustes.sobrePlanta=!!pendiente
+  pendiente=accionDirecta(focos[0])?focos[0]:seleccionar(e.clientX,e.clientY);recorrido=0
   ctrl.ajustes.gestoFijo=!!focos.find(f=>f.gesto)?.fijar||focos[0]?.id==='horario'
  },true)
  window.addEventListener('mousemove',e=>{

@@ -170,5 +170,5 @@ export function telefono(ctx,alResponder){
   else if(p().foto===1)mostrar('foto','Cata','¡La primera venta! ¿Me mandas una foto de la planta?',['Ya se la llevaron.'])
   else if([2,3].includes(p().foto))pedirFoto()
  }
- return {iniciar,ocultar,llamar,entrega,paso,tecla,fotoVenta,voz,pausa(v){if(v)voz.callar();suspendida=v;tel.hidden=v||!estado},get visible(){return !!estado},get enLlamada(){return llamada}}
+ return {iniciar,ocultar,llamar,entrega,paso,tecla,fotoVenta,voz,pausa(v){if(v)voz.callar();suspendida=v;tel.hidden=v||!estado},get visible(){return !!estado},get respondiendo(){return !tel.hidden&&opciones.length>0&&estado!=='album'},get enLlamada(){return llamada}}
 }
