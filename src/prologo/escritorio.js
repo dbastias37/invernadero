@@ -108,7 +108,8 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
   objetivos=[];ventana=null
   const e=ctx.juego.leer(),nombre=ctx.datos.perfil?.nombre||e.nombre
   const tiempo=ctx.clock.hour,hora=[Math.floor(tiempo),Math.floor(tiempo*60)%60].map(i=>String(i).padStart(2,'0')).join(':')
-  b.drawImage(fondo,0,0)
+  const cubierto=llena&&app==='Insumos'
+  if(!cubierto)b.drawImage(fondo,0,0)
   if(app==='Entrar'){
    rect(0,0,1260,750,'#09313963')
    if(confirmando){
@@ -140,7 +141,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
   }
   const nuevo=sinLeer(e,ctx.datos.prologo)
   const invitaciones=e.prensa?.ofertas.filter(o=>!o.leida).length||0
-  for(const [i,[k,n]] of apps.entries()){
+  if(!cubierto)for(const [i,[k,n]] of apps.entries()){
    const y=10+(i%6)*112,x=i>=6?179:0
    zona('icon'+i,14+x,y,177,110,()=>abrir(k))
    icon(i,74+x,y+9,58)
@@ -201,7 +202,8 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
   }else{
    const indice=apps.findIndex(a=>a[0]===app),web=app==='Insumos'
    const x=llena?0:left,y=llena?0:top,w=llena?1260:1060,h=llena?694:600
-   b.shadowColor='#06171198';b.shadowBlur=28;rect(x,y,w,h,'#f5f6f6',4);b.shadowBlur=0
+   if(cubierto)rect(x,y,w,44,'#f5f6f6')
+   else {b.shadowColor='#06171198';b.shadowBlur=28;rect(x,y,w,h,'#f5f6f6',4);b.shadowBlur=0}
    zona('titulo',x,y,w-152,43,()=>{})
    icon(indice,x+11,y+7,29)
    texto(apps[indice][1],x+53,y+23,21,'#163744')
@@ -219,7 +221,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
     texto(s,cx+25,y+23,28,'#18353b',true)
    }
    ventana={x,y:y+44,w,h:h-44}
-   b.imageSmoothingQuality='high'
+   b.imageSmoothingQuality=web?'low':'high'
    b.drawImage(pagina,x,y+44,w,h-44)
   }
   rect(0,694,1260,56,'#0b242eff')
@@ -252,6 +254,20 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
   }
   pc.actualizar()
  }
+ // Durante un cambio de foco sólo hay que trasladar los rectángulos
+ // afectados. Mantener la misma transformación que usa la página completa.
+ function actualizarZonas(regiones){
+  const {x,y,w,h}=ventana
+  b.save();b.beginPath()
+  for(const r of regiones){
+   const x0=Math.floor(x+r.x*w/1260),y0=Math.floor(y+r.y*h/750)
+   b.rect(x0,y0,Math.ceil(x+(r.x+r.w)*w/1260)-x0,Math.ceil(y+(r.y+r.h)*h/750)-y0)
+  }
+  b.clip()
+  b.drawImage(pagina,x,y,w,h)
+  b.restore()
+  pc.actualizar()
+ }
  function punto(p){
   if(!p||!ventana||inicio)return null
   const {x,y,w,h}=ventana
@@ -279,7 +295,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
   }else if(clic&&inicio){inicio=false;actualizar();return true}
   return !!z||!contenido
  }
- return {get confirmando(){return confirmando},cancelar:()=>confirmar(false),pagina,pintar,punto,puntero,abrir,entrar,ocultar,
+ return {actualizarZonas,get admiteZonas(){return app==='Insumos'&&ventana&&!inicio&&!moviendo},get confirmando(){return confirmando},cancelar:()=>confirmar(false),pagina,pintar,punto,puntero,abrir,entrar,ocultar,
   reposo(){ocultar();app=sesion?'':'Entrar';pintar()},
   iniciar(){ocultar();abiertas.clear();app=sesion?'':'Entrar'},
   reiniciar(){sesion=false;ocultar()},

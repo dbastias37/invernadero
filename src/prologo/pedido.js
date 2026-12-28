@@ -18,9 +18,15 @@ const iniciales=productos.slice(0,2)
 export const listo=c=>iniciales.every(p=>c[p.id])&&!!(c.tierra||c.discos)
 export const disponible=(p,c)=>p.id==='tierra'||p.id==='discos'||p.extra&&!p.unico||!c[p.id]||!!p.clave
 export const filtrar=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+const indice=new WeakMap()
+function coincide(f,texto){
+ if(!texto)return true
+ if(!indice.has(f))indice.set(f,filtrar([f.nombre,f.latin,f.clave,f.grupo,...f.formas].join(' ')))
+ return indice.get(f).includes(texto)
+}
 export function semillas(estado,busqueda='',v={},inventario=false){
  const texto=filtrar(busqueda),nivel=nivelMercado(estado)
- return catalogo.filter(f=>(inventario||incluyeEspecie(f.clave))&&filtrar([f.nombre,f.latin,f.clave,f.grupo,...f.formas].join(' ')).includes(texto))
+ return catalogo.filter(f=>(inventario||incluyeEspecie(f.clave))&&coincide(f,texto))
  .map(f=>{
   const variante=v[f.clave]||0,n=fichaMercado(f.clave).nivel
   return {id:codigo(f.clave,variante),nombre:f.nombre,clave:f.clave,precio:coste(f,variante),

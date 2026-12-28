@@ -24,10 +24,14 @@ const {outputFiles}=await build({bundle:true,write:false,loader:{'.webp':'dataur
  const page=t.escritorio.pagina.getContext('2d')
  const colores={},textos=[],escribir=page.fillText.bind(page)
  const pintar=page.drawImage.bind(page)
- let imagenes=0
- page.drawImage=(...args)=>{imagenes++;pintar(...args)}
+ let imagenes=0,modelo=false
+ page.drawImage=(...args)=>{
+  imagenes++
+  if(args[0].width===704&&args[0].height===594&&args[3]===514)modelo=true
+  pintar(...args)
+ }
  const actualizar=pc.actualizar
- pc.actualizar=()=>{pc.conImagen=imagenes>0;imagenes=0;actualizar()}
+ pc.actualizar=()=>{pc.conImagen=imagenes>0;pc.modelo=modelo;modelo=false;imagenes=0;actualizar()}
  page.fillText=(s,...args)=>{colores[s]=page.fillStyle;textos.push(s);escribir(s,...args)}
  window.t={ctx,t,hoja,colores,textos,pc,ofertas,productos,discos,semillas,expositor,get dibujos(){return dibujos}}
  hoja.onpointerdown=e=>t.apuntar(e,true)
@@ -47,7 +51,7 @@ try{
  await p.addScriptTag({content:outputFiles[0].text})
  const foto=async nombre=>{if(process.env.CAPTURAS)await p.screenshot({path:process.env.CAPTURAS+'/'+nombre+'.jpg',quality:92})}
  const imagen=()=>p.evaluate(()=>{const c=document.createElement('canvas');c.width=180;c.height=150;c.getContext('2d').drawImage(t.hoja,798,480,760,552,0,0,180,150);return c.toDataURL()})
- const ver=()=>p.waitForFunction(()=>t.pc.conImagen)
+ const ver=()=>p.waitForFunction(()=>t.pc.modelo)
  await p.keyboard.press('Enter')
  await foto('00-escritorio')
  await p.mouse.click(282,76)
@@ -66,7 +70,7 @@ try{
  await p.mouse.click(103,76)
  const app=()=>p.evaluate(()=>t.t.escritorio.app)
  const vistaTienda=()=>p.evaluate(()=>t.textos.slice(t.textos.lastIndexOf('Casa')))
- await ver()
+ await p.waitForFunction(()=>t.pc.conImagen)
  for(const y of [80,177,314,445,564]) {
   await p.mouse.click(18,y)
   assert.equal(await app(),'Insumos')
@@ -79,14 +83,14 @@ try{
  assert.equal(await app(),'Insumos')
  await p.mouse.click(1080,72)
  const click=(x,y)=>p.mouse.click(x,44+y*650/750)
- await ver();await foto('01-portada')
+ await p.waitForFunction(()=>t.pc.conImagen);await foto('01-portada')
  for(const [x,y,nombre] of [[691,249,'Tomate cherry compacto'],[825,312,'Greda'],[972,243,'Lechuga de hoja']]){
   await p.mouse.move(x,44+y*650/750)
   await p.waitForFunction(n=>Object.keys(t.colores).some(k=>k.startsWith(n)&&k.includes('$')&&t.colores[k]==='#134635'),nombre)
  }
  await click(529,380)
  assert.ok((await vistaTienda()).some(x=>x.includes('Días 1 a 7')))
- await click(80,295);await ver()
+ await click(80,295);await p.waitForFunction(()=>t.pc.conImagen)
  await click(799,653)
  assert.ok((await vistaTienda()).includes('Ir a la cesta  →'))
  await click(1217,179)
@@ -98,7 +102,7 @@ try{
  await p.mouse.move(596,343);await p.mouse.down();await p.mouse.move(718,408,{steps:2});await p.mouse.up()
  await p.waitForFunction(()=>t.dibujos>2)
  assert.notEqual(await imagen(),original)
- await p.keyboard.press('f');await foto('02-foto')
+ await p.keyboard.press('f');await ver();await foto('02-foto')
  assert.notEqual(await imagen(),original)
  await p.keyboard.press('Tab');await ver();await foto('03-semillas')
  await p.keyboard.press('Tab');await ver();await foto('04-macetas')

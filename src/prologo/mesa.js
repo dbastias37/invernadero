@@ -88,8 +88,37 @@ export function escritorio(pc){
   pantalla.getWorldQuaternion(cam.quaternion)
   cam.updateMatrixWorld()
  }
+ // En primer plano el panel queda paralelo a la cámara. El navegador puede
+ // componer la hoja directamente sin enviar otra textura de 15 MB a WebGL.
+ // Las dos esquinas proyectadas también definen la punta del cursor.
+ const superior=new T.Vector3(),inferior=new T.Vector3()
+ let marco
+ function proyectar(cam,canvas){
+  if(!canvas.isConnected||!canvas.clientWidth||!canvas.clientHeight){retirar();return false}
+  const w=canvas.clientWidth,h=canvas.clientHeight
+  pantalla.localToWorld(superior.set(-.1764,.105,0)).project(cam)
+  pantalla.localToWorld(inferior.set(.1764,-.105,0)).project(cam)
+  const x=(superior.x+1)*w/2,y=(1-superior.y)*h/2
+  const ancho=(inferior.x-superior.x)*w/2,alto=(superior.y-inferior.y)*h/2
+  if(!(ancho>0&&alto>0)){retirar();return false}
+  if(marco&&marco.w===canvas.width&&marco.h===canvas.height&&
+     Math.abs(marco.x-x)+Math.abs(marco.y-y)+Math.abs(marco.ancho-ancho)+Math.abs(marco.alto-alto)<.01)return true
+  marco={x,y,ancho,alto,w:canvas.width,h:canvas.height}
+  hoja.style.cssText='position:fixed;pointer-events:none;z-index:1;display:block;left:'+x+'px;top:'+y+'px;width:'+ancho+'px;height:'+alto+'px'
+  hoja.setAttribute('aria-hidden','true')
+  if(!hoja.isConnected)canvas.after(hoja)
+  return false
+ }
+ function retirar(){
+  if(!marco)return
+  hoja.remove();marco=null;mapa.needsUpdate=true
+ }
  const ray=new T.Raycaster()
  function cursor(e,cam,canvas){
+  if(marco){
+   const x=(e.clientX-marco.x)/marco.ancho,y=(e.clientY-marco.y)/marco.alto
+   return x>=0&&x<1&&y>=0&&y<1?[x*1260,y*750]:null
+  }
   const r=canvas.getBoundingClientRect()
   ray.setFromCamera(new T.Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),cam)
   const hit=ray.intersectObject(pantalla,false)[0]
@@ -125,5 +154,5 @@ export function escritorio(pc){
   mano.root.rotation.set(-.8,1.45,-.32*giro,'YXZ')
   mano.update(dedos({id:'pellizcar'},1,retiro,.76))
  }
- return {cerrarTapa,hoja,pantalla,acercar,cursor,mostrar,actualizar:()=>{mapa.needsUpdate=true}}
+ return {cerrarTapa,hoja,pantalla,acercar,cursor,mostrar,proyectar,retirar,actualizar:()=>{if(!marco)mapa.needsUpdate=true}}
 }

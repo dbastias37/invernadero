@@ -43,7 +43,7 @@ export function referencia(q){
  q.id.replace(/\.[2-5]$/,'.1'))
 }
 export function escaparate({b,caja,zona,sobre,invalidar,ir,ver,buscar,cesta,agregar,falta,guardar,favorito}){
- const cache=new Map()
+ const cache=new Map(),trazos=new Map()
  function imagen(k,x,y,w,h,recortar=false,fila=-1){
   if(k!=='portada'&&k!=='temporadas'&&!fotos[k])return
   let f=cache.get(k)
@@ -71,7 +71,8 @@ export function escaparate({b,caja,zona,sobre,invalidar,ir,ver,buscar,cesta,agre
  function icono(k,x,y,n=24,c=tinta,relleno=false){
   b.save();b.translate(x-n/2,y-n/2);b.scale(n/24,n/24)
   b.strokeStyle=b.fillStyle=c;b.lineWidth=1.7;b.lineJoin=b.lineCap='round'
-  const camino=new Path2D(ink[k])
+  if(!trazos.has(k))trazos.set(k,new Path2D(ink[k]))
+  const camino=trazos.get(k)
   if(relleno)b.fill(camino)
   b.stroke(camino);b.restore()
  }
@@ -196,7 +197,7 @@ export function escaparate({b,caja,zona,sobre,invalidar,ir,ver,buscar,cesta,agre
   }
   if(!portada)txt(lista.length?' '+(offset+1)+'–'+Math.min(offset+paso,lista.length)+' / '+lista.length:'0',1111,y,17,gris,100,'right')
   if(!lista.length)txt(sec==='Favoritos'?'Guarda un producto con el corazón para verlo aquí.':'Sin resultados para estos filtros.',630,405,27,gris,800,'center')
-  lista.slice(offset,offset+paso).forEach((q,i)=>tarjeta(q,i,20+(i%5)*246,portada?410:211+Math.floor(i/5)*248,portada?268:238,promos))
+  tarjetas(lista,offset,portada,promos)
   caja(0,707,1260,43,suave)
   if(!kit){
    txt('Primera siembra',22,729,18)
@@ -208,6 +209,13 @@ export function escaparate({b,caja,zona,sobre,invalidar,ir,ver,buscar,cesta,agre
   txt('Esta semana    ·    Días '+semana.desde+' a '+semana.hasta+'   →',1230,729,18,tinta,388,'right')
   zona('semanal',830,708,415,42,()=>ir('Semana'))
  }
- return {cabecera,catalogo,accion,txt,icono,imagen}
+ function tarjetas(lista,offset,portada,promos,indices){
+  const n=Math.min(lista.length-offset,portada?5:10)
+  for(let i=0;i<n;i++){
+   if(indices&&!indices.has(i))continue
+   tarjeta(lista[offset+i],i,20+(i%5)*246,portada?410:211+Math.floor(i/5)*248,portada?268:238,promos)
+  }
+ }
+ return {cabecera,catalogo,tarjetas,accion,txt,icono,imagen}
 }
 

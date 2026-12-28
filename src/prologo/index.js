@@ -43,7 +43,7 @@ export function crearPrologo(ctx){
   if(!modal)return
   const correo=modal==='pc'&&catalogo.correo
   if(modal==='caja')caja.cerrar()
-  if(modal==='pc'){catalogo.ocultar();catalogo.escritorio.reposo()}
+  if(modal==='pc'){pc.retirar();catalogo.ocultar();catalogo.escritorio.reposo()}
   modal='';canvas.style.cursor='';ctx.modal(false);ctrl.look();ctx.guardar()
   if(correo)avisar('Vuelve al notebook con E y abre Tienda para pedir tus insumos.')
  }
@@ -110,6 +110,11 @@ export function crearPrologo(ctx){
   if(caja.visible)return {id:'cata',prioridad:111,texto:'E   Abrir la caja de Cata',usar:abrirCaja}
   return null
  }
+ const enTienda=()=>modal==='pc'&&!catalogo.correo&&catalogo.escritorio.app==='Insumos'
+ function fondoTienda(){
+  if(!enTienda()){pc.retirar();return false}
+  return pc.proyectar(camera,canvas)
+ }
  function paso(dt){
   tel.paso(dt)
   if(tel.visible||modal||caja.llevando||plano.pendiente())insignia.ocultar()
@@ -173,5 +178,5 @@ export function crearPrologo(ctx){
  window.addEventListener('blur',()=>{
   if(modal==='caja'){caja.tecla('');caja.puntero({type:'pointercancel'})}
  })
- return {recoger,mostrarPaquete:caja.mostrar,get llevando(){return caja.llevando},cerrarTapa:pc.cerrarTapa,...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa(v){if(v)insignia.ocultar();tel.pausa(v)},get respondiendo(){return activo&&tel.respondiendo},get ubicando(){return activo&&plano.pendiente()},get modal(){return modal}}
+ return {enTienda,fondoTienda,refrescarTienda:()=>catalogo.paso(0),recoger,mostrarPaquete:caja.mostrar,get llevando(){return caja.llevando},cerrarTapa:pc.cerrarTapa,...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa(v){if(v)insignia.ocultar();tel.pausa(v)},get respondiendo(){return activo&&tel.respondiendo},get ubicando(){return activo&&plano.pendiente()},get modal(){return modal}}
 }

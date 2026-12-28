@@ -162,10 +162,21 @@ function escenario(escena,g,q,a,tono){
 }
 export function expositor(invalidar){
  let v,ticket=0,actual,modeloActual,az,el,zoom,cargando=false
+ let demora,despertar,conFoto=false,fotografiando=false,errorFoto=false,escala=1
+ // Ceder el hilo antes de construir geometría. Descartar artículos que
+ // sólo cruzaron la pantalla durante la escritura o el desplazamiento.
+ function diferir(){
+  return new Promise(resolve=>{
+   despertar=resolve
+   demora=setTimeout(()=>{despertar=null;resolve()},85)
+  })
+ }
  const motor=document.createElement('canvas'),estudio=frame(),foto=frame()
  function liberar(g){if(g){g.removeFromParent();limpiar(g)}}
  function quitar(){
+  clearTimeout(demora);despertar?.();despertar=null
   ticket++;liberar(modeloActual);modeloActual=null;actual='';cargando=false
+  conFoto=fotografiando=errorFoto=false
  }
  function dibujar(){
   if(!modeloActual)return
@@ -175,9 +186,43 @@ export function expositor(invalidar){
   componerFondo(estudio,paleta,motor,false)
  }
  let paleta,fallo,tamanio
- async function preparar(q,prueba){
+ // La foto de ambientación puede incluir varias plantas adultas. Se
+ // genera una vez y sólo si el jugador abre la pestaña de fotografía.
+ async function fotografiar(q,t){
+  if(!modeloActual||fotografiando||conFoto||errorFoto)return
+  fotografiando=true
+  let ejemplo,entorno,montado=false
+  try{
+   await new Promise(resolve=>requestAnimationFrame(resolve))
+   if(t!==ticket)return
+   ejemplo=await modelo(q,true)
+   if(t!==ticket)return
+   const sku=skuModelo(q),a=sku==='mueble.meson'?-1.04:q.clave?.19:-.46
+   montado=true
+   v.montar(ejemplo,a,/^(kit|bandeja|pellet|techo)/.test(sku)?.57:.23,true,1.035)
+   entorno=escenario(v.scene,ejemplo,q,a,paleta)
+   v.luz(paleta===paletas.oscuro)
+   v.render.shadowMap.needsUpdate=true
+   v.dibujar()
+   componerFondo(foto,paleta,motor,true)
+   conFoto=true
+  }catch(err){
+   if(t===ticket){errorFoto=true;console.warn('Casa&Jardín · foto',q.id,err)}
+  }finally{
+   liberar(ejemplo);liberar(entorno)
+   if(t===ticket){
+    if(montado){
+     v.luz(false);v.montar(modeloActual,az,el,true,escala)
+     v.cam.zoom=zoom;v.cam.updateProjectionMatrix()
+     v.render.shadowMap.needsUpdate=true
+    }
+    fotografiando=false;invalidar()
+   }
+  }
+ }
+ async function preparar(q,prueba,verFoto=false,esperar=false){
   const id=q.id+'-'+q.modelo+'-'+(prueba?.id||'')+'-'+firmaPoda(prueba)+'-'+q.variante
-  if(id===actual)return
+  if(id===actual){if(verFoto&&modeloActual&&!conFoto&&!fotografiando&&!errorFoto)return fotografiar(q,ticket);return}
   quitar()
   actual=id;cargando=true;fallo=false;tamanio=null
   const t=ticket
@@ -187,7 +232,8 @@ export function expositor(invalidar){
   az=q.clave?.18:mesa?-1.04:horizontal?.37:.46
   el=q.clave?.10:horizontal?.62:.34
   zoom=q.clave?.88:.94
-  let ejemplo,g,entorno
+  let g
+  if(esperar){await diferir();if(t!==ticket)return}
   try{
    if(!v){
     v=visor(motor,false);v.ajustar(W,H)
@@ -198,18 +244,8 @@ export function expositor(invalidar){
    if(/^(jardin\.|salud\.|foco\.|feria\.|cosechera\.|compostera|cuadro|adorno)/.test(q.id)){
     tamanio=limitesVisibles(g).getSize(new Vector3()).toArray().map(real).join(' × ')
    }
-   ejemplo=await modelo(q,true)
-   if(t!==ticket)return
-   const a=mesa?-1.04:q.clave?.19:-.46
-   v.montar(ejemplo,a,horizontal?.57:.23,true,1.035)
-   entorno=escenario(v.scene,ejemplo,q,a,paleta)
-   v.luz(paleta===paletas.oscuro)
-   v.render.shadowMap.needsUpdate=true
-   v.dibujar()
-   componerFondo(foto,paleta,motor,true)
-   liberar(ejemplo);ejemplo=null;liberar(entorno);entorno=null
-   v.luz(false)
-   v.montar(g,az,el,true,mesa?1.06:.99)
+   escala=mesa?1.06:.99
+   v.montar(g,az,el,true,escala)
    v.render.shadowMap.needsUpdate=true
    modeloActual=g;g=null
    dibujar()
@@ -217,12 +253,13 @@ export function expositor(invalidar){
    console.warn('Casa&Jardín',q.id,err)
    if(t===ticket)fallo=true
   }finally{
-   liberar(ejemplo);liberar(entorno);liberar(g)
+   liberar(g)
    if(t===ticket){cargando=false;invalidar()}
   }
  }
  const limitar=(n,a,b)=>Math.max(a,Math.min(b,n))
  return {preparar,quitar,estudio,foto,
+  get fotoLista(){return conFoto},get errorFoto(){return errorFoto},get preparando(){return cargando||fotografiando},
   get listo(){return !!modeloActual&&!cargando&&!fallo},get fallo(){return fallo},
   get medida(){return modeloActual?real(v.escala*W*.15):''},get tamanio(){return tamanio},
   girar(x,y=0){if(modeloActual){az+=x;el=limitar(el+y,-1.48,1.48);dibujar()}},
