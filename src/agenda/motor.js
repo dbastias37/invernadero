@@ -1,15 +1,24 @@
 import {exigir} from '../logistica/base.js'
+import {referido} from './cata.js'
 import {agendarCita,cancelarCita} from './comercio.js'
 import {iniciarLlamado,tieneCarro,faltaCarro} from './vecinos.js'
 import {diaValido,eventoEn,llamadosDelMes,maxLlamados,nombreEvento,rotuloFecha} from './fechas.js'
 
-export function agendar({campana:a},orden){
+export function agendar({campana:a,vivero:v},orden){
  const {accion,dia,tipo,id}=orden
  if(accion==='cancelarCita'){
   exigir(a.mercado,'ETAPA','Entra en la tienda antes de cambiar los pedidos.')
   return cancelarCita(a,id)
  }
  exigir(diaValido(dia)&&dia>=a.dia,'FECHA','Elige hoy o una fecha futura.')
+ if(accion==='referido'){
+  const cita=referido(a,v,orden.clave)
+  exigir(cita&&dia===cita.dia&&orden.nivel===cita.nivel,'ETAPA','La disponibilidad cambió. Revisa la agenda.')
+  const mensaje=agendarCita(a,cita)
+  const s=a.mercado
+  ;(s.referidosCata??={})[cita.nivel]='agenda-'+s.serieCitas
+  return mensaje
+ }
  if(accion==='cita'){
   exigir(a.mercado,'ETAPA','Entra en la tienda antes de agendar pedidos.')
   return agendarCita(a,orden)

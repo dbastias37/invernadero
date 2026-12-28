@@ -3,7 +3,7 @@ import {catalogo,comercial} from '../vivero/catalogo.js'
 import {rasgos} from '../barrio/catalogo.js'
 import {compatible,requisitos} from '../barrio/jornada.js'
 import {porId,coincide} from '../campana/catalogo.js'
-import {compatible as maceta,colgantes} from '../aereas/catalogo.js'
+import {colgantes} from '../aereas/catalogo.js'
 import {taxonomia} from './taxonomia.js'
 import {cuidados} from './cultivo.js'
 import {propagacion} from './propagacion.js'
@@ -28,7 +28,7 @@ export function crearIndice(){
   const texto=normalizar([identidad,rasgosVenta,venta.grupo,f.inicio,f.rasgo,f.tipo,f.semilla,f.flor,f.producto,
    f.origen==='Sin marca de origen'?'':f.origen,f.suelo,f.riesgo,guia.uso,guia.propiedades,guia.metodo,...guia.etiquetas,
    colgantes.includes(f.clave)?'maceta aerea':''].join(' '))
-  return {f,venta,taxon,guia,ciclo,nombre,identidad,texto,nivel:maceta(30,f.clave)?1:venta.nivel}
+  return {f,venta,taxon,guia,ciclo,nombre,identidad,texto,nivel:venta.nivel}
  }).sort((a,b)=>collator.compare(a.nombre,b.nombre))
 }
 

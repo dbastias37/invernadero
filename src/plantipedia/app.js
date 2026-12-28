@@ -74,10 +74,13 @@ export function plantipedia(panel){
   }
   refrescar()
  }
- function iniciar(){
+ function iniciar(clave){
   indice??=crearIndice()
   const e=ctx.juego.leer()
   nivel=nivelMercado(e);cliente=consulta(e);listaVenta=listasParaVender(e)
+  if(clave){
+   recordar();salir();Object.assign(estado,limpiar());actualizar(clave);return
+  }
   const actualizarPedido=!!estado.pedido
   if(actualizarPedido){estado.pedido=cliente;historia.length=0}
   modo='';soltar();actualizar(estado.clave,!actualizarPedido)

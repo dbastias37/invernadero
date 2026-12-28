@@ -1,5 +1,4 @@
 import {incluyeEspecie} from '../demo/catalogo.js'
-import {compatible} from '../aereas/catalogo.js'
 import {catalogo,coste,codigo} from '../vivero/catalogo.js'
 import {fichaMercado,nivelMercado} from '../ventas/fichas.js'
 
@@ -23,7 +22,7 @@ export function semillas(estado,busqueda='',v={},inventario=false){
  const texto=filtrar(busqueda),nivel=nivelMercado(estado)
  return catalogo.filter(f=>(inventario||incluyeEspecie(f.clave))&&filtrar([f.nombre,f.latin,f.clave,f.grupo,...f.formas].join(' ')).includes(texto))
  .map(f=>{
-  const variante=v[f.clave]||0,n=compatible(30,f.clave)?1:fichaMercado(f.clave)?.nivel||1
+  const variante=v[f.clave]||0,n=fichaMercado(f.clave).nivel
   return {id:codigo(f.clave,variante),nombre:f.nombre,clave:f.clave,precio:coste(f,variante),
    variante,formas:f.formas,detalle:f.formas[variante]+' · '+(f.sobre?f.unidades+' semillas':f.inicio),donde:f.zona||f.grupo,
    nivel:n,bloqueada:n>nivel||!incluyeEspecie(f.clave),razon:!incluyeEspecie(f.clave)?'Disponible en el juego completo.':''}

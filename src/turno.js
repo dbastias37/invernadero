@@ -68,6 +68,7 @@ export function crearTurno(base){
  const agenda=crearAgenda(ctx)
  Object.assign(ctx,{auxilio,reparto,fotones})
  const misiones=crearMisiones(ctx,accesoMostrador)
+ ctx.misiones=misiones
  const modulos=[agenda,filas,selector,galeria,jardineras,aereas,feria,inspeccion,camara,reparto,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
  const fisicos={pala:'Pala',regadera:'Regadera',spray:'Pulverizador',balde:'Balde',saco:'Saco de sustrato',martillo:'Martillo'}
  const disponible=()=>!prologo.ubicando&&!prologo.llevando&&!reparto.dialogo&&!techo.subida&&!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&

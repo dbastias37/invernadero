@@ -3,6 +3,7 @@ import {planoMeson} from './meson.js'
 import {escritorio} from './mesa.js'
 import {tienda} from './pantalla.js'
 import {paquete} from './caja.js'
+import {insigniaCata} from './aviso.js'
 import {telefono} from './cata.js'
 import {envioCata} from './envio.js'
 import {listo} from './pedido.js'
@@ -11,6 +12,7 @@ export function crearPrologo(ctx){
  const {ctrl,camera,canvas,objects,avisar,sonido}=ctx
  const pc=escritorio(objects.get('pc')),mesa=objects.get('meson'),tel=telefono(ctx,alResponder)
  const caja=paquete(ctx,terminar),catalogo=tienda(ctx,pc,{llamar:tel.llamar,cerrar,recibir,voz:tel.voz})
+ const insignia=insigniaCata(ctx,pc)
  const plano=planoMeson(ctx,mesa,instalar)
  const p=()=>ctx.datos.prologo,c=()=>ctx.datos.compras
  const entregada=()=>ctx.juego.leer().vivero.regalo
@@ -47,6 +49,7 @@ export function crearPrologo(ctx){
   if(correo)avisar('Vuelve al notebook con E y abre Tienda para pedir tus insumos.')
  }
  function abrirPC(correo=false){
+  insignia.ocultar()
   ctx.datos.apagado=false;pc.cerrarTapa(0)
   modal='pc';ctx.modal(true)
   catalogo.abrir(correo);pc.acercar(camera,tel.visible)
@@ -72,7 +75,7 @@ export function crearPrologo(ctx){
   if(listo(c())&&!entregada()&&!p().llamada)tel.llamar()
  }
  function salir(){
-  plano.salir();cerrar();activo=false;pc.mostrar(false);tel.ocultar();caja.ocultar()
+  insignia.ocultar();plano.salir();cerrar();activo=false;pc.mostrar(false);tel.ocultar();caja.ocultar()
   for(const id of paquetes)objects.get(id).node.visible=true
  }
  function instalar(){
@@ -110,6 +113,8 @@ export function crearPrologo(ctx){
  }
  function paso(dt){
   tel.paso(dt)
+  if(tel.visible||modal||caja.llevando||plano.pendiente())insignia.ocultar()
+  else insignia.paso()
   if(modal==='pc'){pc.acercar(camera,tel.visible);catalogo.paso?.(dt)}
   caja.paso(dt)
   if(!p().avisada&&!modal&&p().llamada===3&&!ctrl.moving&&!caja.llevando&&envio()?.suelo)tel.entrega()
@@ -170,5 +175,5 @@ export function crearPrologo(ctx){
   tel.voz.callar()
   if(modal==='caja'){caja.tecla('');caja.puntero({type:'pointercancel'})}
  })
- return {recoger,mostrarPaquete:caja.mostrar,get llevando(){return caja.llevando},cerrarTapa:pc.cerrarTapa,...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa:tel.pausa,get respondiendo(){return activo&&tel.respondiendo},get ubicando(){return activo&&plano.pendiente()},get modal(){return modal}}
+ return {recoger,mostrarPaquete:caja.mostrar,get llevando(){return caja.llevando},cerrarTapa:pc.cerrarTapa,...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa(v){if(v)insignia.ocultar();tel.pausa(v)},get respondiendo(){return activo&&tel.respondiendo},get ubicando(){return activo&&plano.pendiente()},get modal(){return modal}}
 }

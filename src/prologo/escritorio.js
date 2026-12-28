@@ -1,3 +1,4 @@
+import {sinLeer} from './administracion.js'
 import {fuente as fuenteWiki} from '../plantipedia/tipo.js'
 // Todo se dibuja sobre el panel físico del notebook, incluso el inicio de
 // sesión. La textura y el cursor comparten el mismo sistema de coordenadas.
@@ -59,7 +60,7 @@ function paisaje(){
  return papel
 }
 
-export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,guardarWeb,restaurarWeb}){
+export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,guardarWeb,restaurarWeb,avisoCata}){
  const fondo=paisaje(),b=pc.hoja.getContext('2d'),pagina=lienzo()
  pagina.width=pc.hoja.width;pagina.height=pc.hoja.height
  pagina.getContext('2d').scale(pagina.width/1260,pagina.height/750)
@@ -81,16 +82,16 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
   objetivos.push({id,x,y,w,h,fn})
   if(sobre===id)rect(x,y,w,h,c,2)
  }
- function abrir(k){
+ function abrir(k,destino){
   if(app==='Insumos'&&k!=='Insumos')guardarWeb()
   inicio=false;moviendo=null
   if(!k||k==='Entrar'){app=k;actualizar();return}
   sesion=true
   app=apps.some(a=>a[0]===k)?k:'Insumos'
-  const restaurar=k==='Insumos'&&abiertas.has(app)
+  const restaurar=!destino&&k==='Insumos'&&abiertas.has(app)
   abiertas.add(app)
   if(restaurar&&restaurarWeb())return
-  cambiar(k==='Insumos'?'Destacados':k)
+  cambiar(k==='Insumos'&&!destino?'Destacados':k,destino)
  }
  function confirmar(valor){
   confirmando=valor
@@ -137,14 +138,15 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
    zona('salir',1045,646,173,51,cerrar);texto('Esc   Salir',1131,672,22,'white',true)
    pc.actualizar();return
   }
+  const nuevo=sinLeer(e,ctx.datos.prologo)
   const invitaciones=e.prensa?.ofertas.filter(o=>!o.leida).length||0
   for(const [i,[k,n]] of apps.entries()){
    const y=10+(i%6)*112,x=i>=6?179:0
    zona('icon'+i,14+x,y,177,110,()=>abrir(k))
    icon(i,74+x,y+9,58)
-   if(k==='Correo'&&invitaciones){
+   if(k==='Correo'&&invitaciones||k==='Cata'&&nuevo){
     rect(115+x,y+1,32,32,'#af381f',16)
-    texto(invitaciones,131+x,y+18,19,'white',true)
+    texto(k==='Cata'?1:invitaciones,131+x,y+18,19,'white',true)
    }
    b.shadowColor='#001f28';b.shadowBlur=5;texto(n,103+x,y+90,21,'white',true,165);b.shadowBlur=0
   }
@@ -155,6 +157,23 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
    rect(445,627,370,51,'#112e36c9',25)
    zona('abrirweb',445,627,370,51,()=>abrir('Insumos'))
    texto('Enter   Abrir Tienda',630,653,22,'#fcffe9',true)
+   if(nuevo){
+    const nota=avisoCata()
+    const tarea=nota.tareas[0]
+    rect(835,456,388,222,'#061e2885',15)
+    rect(835,452,388,222,'#103b34',15)
+    zona('avisoCata',835,452,388,222,()=>abrir('Cata'),'#ffffff13')
+    rect(855,469,45,45,'#f7c779',24)
+    texto('C',877,493,27,'#183c33',true)
+    texto('Cata',915,484,24,'#fff8e1')
+    texto('Tu hermana  ·  Día '+e.dia,915,509,18,'#c2dfcb')
+    rect(1184,477,13,13,'#ffc16f',7)
+    texto(tarea?.titulo||'La florería',857,550,20,'#f8cf8b',false,341)
+    texto(tarea?.texto||'Te dejé una nota para hoy',857,583,23,'white',false,341)
+    rect(856,611,344,1,'#587971')
+    texto(nota.ficha?.oferta?'También vi una oferta':'Ver mensajes',857,642,20,'#f4f3e1',false,255)
+    texto(ctx.tactil?'→':'I   →',1167,642,21,'#f4f3e1',true)
+   }
    const colaboracion=e.prensa?.ofertas.find(o=>o.id===e.prensa.activa)
    if(invitaciones||colaboracion){
     rect(787,333,436,100,'#102e3ee6',12)
@@ -202,6 +221,10 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
    if(app===k)rect(x,694,63,56,'#ffffff25')
    zona('barra'+i,x,694,63,56,()=>abrir(app===k?'':k))
    icon(i,x+14,704,35)
+   if(k==='Cata'&&nuevo){
+    rect(x+39,698,21,21,'#bd492b',11)
+    texto('1',x+49,709,15,'white',true)
+   }
    if(abiertas.has(k))rect(x+5,746,53,4,'#89e4f4')
   }
   texto(ctx.clock.clima?.nombre||'',850,723,19,'#c9e5e8',true,255)

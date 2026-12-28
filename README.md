@@ -81,6 +81,14 @@ La primera jornada te guía desde el correo de Cata hasta la vitrina. Puedes ade
 
 Los pedidos y retiros muestran el nombre, la especie o las características, la cantidad y las macetas que faltan. Las ventas se anotan al cobrar la boleta. **Lo más buscado** sugiere qué cultivar para la vitrina y es opcional. Los eventos de la pizarra aparecen el día que corresponden.
 
+### Mensajes de Cata
+
+Después del correo inicial, el globo con **1** sobre el notebook indica que Cata te escribió. Al iniciar sesión, abre la notificación de la esquina inferior derecha o pulsa **I**. Las flechas recorren las mismas misiones del diario. El aviso se borra al leerlo y vuelve al cambiar de día o subir de nivel. El historial conserva las últimas 14 notas, las llamadas y la foto de la primera venta.
+
+Cata revisa el inventario y la demanda. Puede sugerirte una especie recién disponible, localizar una herramienta o avisarte de una oferta de Casa&Jardín. Los enlaces abren la ficha de Plantipedia o el artículo en la tienda. Tú confirmas cada compra. Las seis especies del regalo se venden desde el primer nivel. Las demás se habilitan según el nivel indicado en su ficha.
+
+Después de la primera venta, Cata puede recomendar tu florería a un vecino si tienes una planta apta del nivel actual. **Agendar mañana** crea un pedido normal en la pizarra, como máximo uno por nivel y sucursal. Puedes moverlo o cancelarlo desde el ventanal.
+
 ## Agenda del ventanal
 
 Desde el salón, mira el ventanal que separa la tienda del invernadero. En el local inicial, busca la pizarra blanca a la izquierda de la puerta. Pulsa **E** o haz clic para abrirla. El día 1 corresponde al viernes 1 de enero de 2027. **Hoy** te devuelve a la casilla marcada con «Tú estás aquí». Puedes usar las flechas del teclado para recorrer los días y **Esc** para volver al salón.
@@ -193,7 +201,7 @@ El ensayo usa su propia licencia. En **Archivo** puedes **Volver a la anterior**
 2. Acércate al notebook y pulsa **E**. En Casa&Jardín, **A** agrega el mesón negro, la bandeja y el saco de sustrato de uso ilimitado. Con **D** cambia el pedido inicial a doce discos de turba. También puedes armarlo por separado. **Enter** confirma el despacho. Partes con $12.000.000 CLP. Los tres artículos cuestan $181.480 en total.
 3. Contesta a Cata con **1** o **2**. Puedes seguir comprando mientras hablan. **V** permite escucharla si el navegador ofrece una voz local en español. El notebook conserva los mensajes y los recibos.
 4. Abre el pedido de **Q-Express** en la vereda. Entra al invernadero para desplegar el plano del mesón y apunta al piso. **R** lo gira en cuartos de vuelta. El rojo indica que necesitas otra ubicación. Deja libre el frente del lavadero, las puertas y los pasillos. Cuando el plano esté azul, pulsa **E** para instalarlo y seguir con las demás tareas.
-5. Con el equipo inicial reunido y la llamada resuelta, encontrarás el paquete de Cata sobre el mesón. Acércate con las manos libres. Arrastra para cortar la cinta, abrir las cuatro solapas, levantar el papel y sacar el regalo. Puedes volver a la caja si te interrumpen.
+5. Con el equipo inicial reunido y la llamada resuelta, busca el paquete de Cata en la vereda. Reconocerás la guía de Concepción. Llévalo al invernadero y déjalo en el mesón negro con **E**. Arrastra para cortar la cinta, abrir las cuatro solapas, levantar el papel y sacar el regalo. Puedes volver a la caja si te interrumpen.
 
 ## Comprar y recibir pedidos
 
