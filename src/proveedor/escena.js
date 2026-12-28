@@ -9,7 +9,7 @@ import {paquete} from './paquete.js'
 
 export function crearReparto(ctx){
  const {ctrl,juego,ray}=ctx,leer=juego.leer
- const g=group(ctx.scene),paquetes=new Map(),suelo=new Map()
+ const g=group(ctx.scene),paquetes=new Map(),suelo=new Map(),reposando=new Set()
  g.name='Q-Express · Reparto en la vereda'
  const bases=()=>[...obstaculos(ctx.objects),...bultos]
  const indicador=group(g),marcas=[]
@@ -35,7 +35,7 @@ export function crearReparto(ctx){
    suelo.set(q.numero,q)
   }
   for(const [id,b] of paquetes)if(!suelo.has(id)&&!e.reparto?.carga.includes(id)){
-   b.quitar();paquetes.delete(id)
+   reposando.delete(b);b.quitar();paquetes.delete(id)
   }
   actual=suelo.get(actual?.numero)
   animar()
@@ -99,7 +99,8 @@ export function crearReparto(ctx){
  function confirmar(){
   ctx.guardar()
   const {numero,paso}=actual
-  const r=ctx.juego.accion('recibirEnvio',{numero,paso,lugares:actual.regalo?ctx.vivero.lugares.libres():undefined})
+  const primeraSolapa=paquetes.get(numero).primera
+  const r=ctx.juego.accion('recibirEnvio',{numero,paso,primeraSolapa,lugares:actual.regalo?ctx.vivero.lugares.libres():undefined})
   if(r.ok&&paso===3){
    const m=ctx.juego.leer().mundo
    Object.assign(ctx.datos.compras,m.compras)
@@ -115,11 +116,17 @@ export function crearReparto(ctx){
   ctx.avisar(r.ok&&paso===3&&ctx.prologo.ubicando?'Mesón recibido · Entra al invernadero para colocar el plano.':r.mensaje)
   avance=0;refrescar();animar()
  }
+ function cambiarCaja(elegida){
+  if(actual===elegida)return
+  devolucion=false;soltar()
+  if(actual)reposando.add(paquetes.get(actual.numero))
+  actual=elegida
+  if(actual)reposando.delete(paquetes.get(actual.numero))
+ }
  function foco(){
-  if(!visible||ctx.enModal||ctrl.moving||ctx.util)return
+  if(!visible||ctx.enModal||ctrl.moving||ctx.util)return cambiarCaja()
   const charla=conversar()
-  if(charla)return charla
-  if(ctrl.player.x>=0)return
+  if(charla||ctrl.player.x>=0){cambiarCaja();return charla}
   let cerca=2.85,elegida
   for(const [id,q] of suelo){
    if(distancia(ctrl.player,q.suelo)>2.7)continue
@@ -131,15 +138,14 @@ export function crearReparto(ctx){
     if(o===raiz){cerca=h.distance;elegida=q;break}
    }
   }
-  if(actual!==elegida){
-   devolucion=false;soltar();actual=elegida
-  }
+  if(!elegida&&actual&&distancia(ctrl.player,actual.suelo)<=2.7&&paquetes.get(actual.numero).bajoMira(ray.ray,cerca))elegida=actual
+  cambiarCaja(elegida)
   if(!actual)return
   const {numero,paso,items}=actual
   const total=items.reduce((s,p)=>s+p.precio,0)
   const instruccion=devolucion?'Devolver caja por '+peso(total)+' · Izquierda confirma · Abajo cancela':
    (paso+1)+'/4  ·  '+leyendas[paso]+(paso===0&&!actual.regalo?' · Arriba para devolver':'')
-  return {id:'despacho-'+numero+'-'+paso,prioridad:105,fijar:true,progreso:Math.max(avance,retorno),
+  return {id:'despacho-'+numero,prioridad:105,fijar:true,progreso:Math.max(avance,retorno),
    texto:items[0].nombre+'  ·  '+instruccion,soltar,
    movimiento:listo?'soltar':devolucion?'izquierda':['abajo','izquierda','derecha','arriba'][paso],
    usar(){ctx.avisar(items.map(p=>p.nombre).join(' · '))},
@@ -167,7 +173,9 @@ export function crearReparto(ctx){
       animar();return
      }
     }
-    avance=Math.min(1,Math.max(0,avance+[dy,-dx,dx,-dy][paso]/85))
+    const recorrido=[dy,-dx,dx,-dy][paso]
+    if(paso<3&&!avance&&recorrido>0)paquetes.get(numero).orientar(ctrl.player.yaw,paso)
+    avance=Math.min(1,Math.max(0,avance+recorrido/85))
     animar()
     if(avance>=1){listo=true;confirmar()}
    }}
@@ -175,6 +183,7 @@ export function crearReparto(ctx){
  function paso(dt){
   if(!visible)return
   refrescar()
+  for(const b of reposando)if(b.reposar(ctx.prefs.quieto?Infinity:dt))reposando.delete(b)
   if(ctx.enModal)return
   if(dialogo&&(ctx.util||ctrl.moving||ctrl.player.x>0))responder()
   if(!viaje?.fase){
@@ -217,7 +226,7 @@ export function crearReparto(ctx){
    responder();viaje?.ocultar()
    visible=g.visible=false;actual=null;devolucion=false;soltar()
    for(const b of paquetes.values())b.quitar()
-   paquetes.clear();suelo.clear();bultos=[]
+   paquetes.clear();suelo.clear();reposando.clear();bultos=[]
    delete ctx.ctrl.ajustes.reparto
   },
   objetivo(){

@@ -49,38 +49,86 @@ function etiqueta(q,nombre){
 // Una misma malla desde el rodillo hasta la apertura. Las etiquetas superiores
 // son hijas de la solapa y el precinto también envuelve los dos cantos.
 export function paquete(padre,q,nombre){
- const {w,h,d}=medidas(q),raiz=group(padre),base=group(raiz)
+ const {w,h,d}=medidas(q),raiz=group(padre),modelo=group(raiz),base=group(modelo)
  raiz.name='Q-Express · '+q.numero
  const guia=etiqueta(q,nombre)
  papel(base,0,.004,0,w,.008,d)
- const precinto=group(raiz,0,h+.005,0)
+ const precinto=group(modelo,0,h+.005,0),cantos=[]
  for(const s of [-1,1]){
   papel(base,0,h/2,s*(d/2-.004),w,h,.008)
   papel(base,s*(w/2-.004),h/2,0,.008,h,d-.016)
   impresion(base,'tinta',-s*w*.19,h*.53,s*(d/2+.001),w*.49,w*.095,s<0?pi:0)
   geom(base,new T.PlaneGeometry(w*.36,w*.225),guia,s*w*.255,h*.53,s*(d/2+.001)).rotation.y=s<0?pi:0
-  box(precinto,0x103b46,s*(w/2+.001),-.041,0,.002,.082,.048)
+  cantos.push(box(precinto,0x103b46,s*(w/2+.001),-.041,0,.002,.082,.048))
  }
  const alas=[-1,1].map(s=>{
-  const ala=group(raiz,0,h+.002,s*d/2)
+  const ala=group(modelo,0,h+.002,s*d/2)
+  ala.name='Solapa '+s
   papel(ala,0,0,-s*d*.247,w-.002,.006,d*.49)
   if(s===1)geom(ala,new T.PlaneGeometry(w*.34,w*.19),guia,-.16*w,.0035,-d*.212).rotation.x=-pi/2
   return ala
  })
- impresion(precinto,'cinta',0,.001,0,w,.048).rotation.x=-pi/2
- const interior=group(raiz)
+ const tira=impresion(precinto,'cinta',0,.001,0,w,.048)
+ tira.name='Cinta Q-Express'
+ tira.rotation.x=-pi/2
+ const interior=group(modelo)
  box(interior,0xefe6cd,0,h*.45,0,w-.04,h*.72,d-.04,.016)
  box(interior,0x39655d,0,h*.816,0,w-.038,.004,.038)
  batch(base)
- const sombra=contact(raiz,0,.002,0,w*1.62,d*1.77,.75)
+ const sombra=contact(modelo,0,.002,0,w*1.62,d*1.77,.75)
  raiz.traverse(o=>{o.castShadow=false})
+ // La entrega y las colisiones conservan el ángulo del suelo. Al manipular
+ // la caja, el eje X del precinto apunta hacia el jugador y Z cruza la vista.
+ // En partidas antiguas la primera solapa siempre era la de Z negativo.
+ let primera=q.primeraSolapa===1?1:-1,desde=0,giro=0
+ function orientar(yaw,paso){
+  const relativo=yaw-raiz.rotation.y-modelo.rotation.y
+  if(paso<2)primera=Math.sin(relativo)<-1e-6?-1:1
+  const delta=relativo-primera*pi/2
+  desde=modelo.rotation.y
+  giro=Math.atan2(Math.sin(delta),Math.cos(delta))
+ }
+ function reposar(dt){
+  const a=modelo.rotation.y,resto=Math.atan2(Math.sin(a),Math.cos(a))
+  modelo.rotation.y=Math.abs(resto)<.003?0:resto*Math.exp(-23*dt)
+  raiz.updateWorldMatrix(true,true)
+  return modelo.rotation.y===0
+ }
+ // Si el giro aparta una esquina de la mira, conservar el agarre inicial.
+ const volumen=new T.Box3(new T.Vector3(-w/2,0,-d/2),new T.Vector3(w/2,h+.008,d/2))
+ const local=new T.Ray(),inversa=new T.Matrix4(),impacto=new T.Vector3()
+ function bajoMira(rayo,alcance){
+  if(!modelo.rotation.y)return false
+  local.copy(rayo).applyMatrix4(inversa.copy(raiz.matrixWorld).invert())
+  return local.intersectBox(volumen,impacto)&&local.origin.distanceTo(impacto)<alcance
+ }
+ function retirarCinta(p){
+  // Recortar el dibujo desde el extremo lejano, sin comprimir las letras
+  // ni arrastrar las dos pestañas laterales por el interior de la caja.
+  tira.position.x=primera*w*p/2
+  tira.scale.x=1-p
+  cantos[0].visible=!p||primera<0
+  cantos[1].visible=!p||primera>0
+  const uv=tira.geometry.attributes.uv
+  const u=primera>0?p:0,v=primera>0?1:1-p
+  if(uv.getX(0)===u&&uv.getX(1)===v)return
+  uv.setX(0,u);uv.setX(2,u);uv.setX(1,v);uv.setX(3,v)
+  uv.needsUpdate=true
+ }
  function abrir(paso,progreso=0,devolver=false){
-  const p=devolver?0:progreso
+  let p=devolver?0:progreso
+  if(paso<3&&p>0&&giro){
+   // Acomodar antes de despegar o levantar. La orientación queda estable
+   // entre gestos, incluso si cambia la revisión del pedido.
+   const ajuste=Math.abs(giro)/pi*.4
+   modelo.rotation.y=desde+giro*T.MathUtils.smoothstep(p,0,ajuste)
+   p=Math.max(0,(p-ajuste)/(1-ajuste))
+  }
   precinto.visible=paso===0
-  precinto.scale.x=paso===0?Math.max(.001,1-p):1
-  precinto.position.x=paso===0?w*p/2:0
-  alas[0].rotation.x=-(paso>1?1:paso===1?p:0)*2.02
-  alas[1].rotation.x=(paso>2?1:paso===2?p:0)*2.02
+  if(precinto.visible)retirarCinta(p)
+  const izquierda=paso>1?1:paso===1?p:0,derecha=paso>2?1:paso===2?p:0
+  alas[0].rotation.x=-(primera<0?izquierda:derecha)*2.02
+  alas[1].rotation.x=(primera>0?izquierda:derecha)*2.02
   interior.position.y=paso===3?p*.36:0
  }
  abrir(q.paso)
@@ -89,5 +137,5 @@ export function paquete(padre,q,nombre){
   raiz.traverse(o=>{o.geometry?.dispose()})
   guia.map.dispose();guia.dispose();sombra.material.dispose()
  }
- return {raiz,abrir,quitar,sombra,w,h,d}
+ return {raiz,abrir,orientar,reposar,bajoMira,get primera(){return primera},quitar,sombra,w,h,d}
 }

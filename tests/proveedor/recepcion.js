@@ -35,6 +35,8 @@ try{
  await p.keyboard.press('/')
  await p.keyboard.type('compostera')
  for(let n=0;n<3;n++)await p.keyboard.press('Enter')
+ // La tienda sigue abierta para otro pedido. Salir antes de ir a la vereda.
+ await p.keyboard.press('Escape')
  const r=await p.evaluate(()=>{
   const {mundo,ctrl,juego,scene}=lab,{ctx}=mundo
   const envio=()=>juego.leer().envios.at(-1)

@@ -94,10 +94,11 @@ function colocar(e,p){
  else instalar(e,id)
 }
 const disponibleEnVereda=(e,numero)=>e.campana.envios?.find(q=>q.numero===numero&&q.suelo&&!q.recibido)
-export function retirar(ctx,{numero,paso,lugares}){
+export function retirar(ctx,{numero,paso,primeraSolapa,lugares}){
  const {e}=ctx
  const q=disponibleEnVereda(e,numero)
  exigir(q&&numero===q.numero&&q.paso===paso,'ENTREGA','El paquete cambió. Revisa la etiqueta.')
+ if(paso===1)q.primeraSolapa=primeraSolapa===1?1:-1
  if(++q.paso===4){
   if(q.regalo)abrirRegalo(e,q,lugares)
   else for(const p of q.items)colocar(e,p)
