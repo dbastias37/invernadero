@@ -4,6 +4,7 @@ import {actualizarPrensa,colaborar} from '../revistas/motor.js'
 import {migrarLlamado} from '../agenda/vecinos.js'
 import {agendar,actualizarAgenda} from '../agenda/motor.js'
 import {hayRetiros} from '../agenda/comercio.js'
+import {envioCata,moverCata,prepararCata} from '../prologo/envio.js'
 import {repartir} from '../proveedor/reparto.js'
 import {tiendaAmiga} from '../amiga/catalogo.js'
 import {clavePartida} from './espacios.js'
@@ -97,6 +98,7 @@ function actuar(ctx,tipo,datos){
  if(tipo==='agenda')return agendar(e,datos)
  if(tipo==='fotografiar')return fotografiar(e,datos)
  if(tipo==='delegar')return activarDelegacion(ctx,datos)
+ if(tipo==='paqueteCata')return moverCata(e,datos)
  if(tipo==='reparto')return repartir(ctx,datos)
  if(tipo==='encargarInsumos')return encargar(ctx,datos,publicar(e))
  if(tipo==='devolverEnvio')return devolverEnvio(ctx,datos)
@@ -115,13 +117,18 @@ function actuar(ctx,tipo,datos){
  }
  if(tipo==='devolverSobre')return devolver(ctx,datos)
  if(tipo==='vivero'){
+  const caja=datos.orden?.tipo==='regalo'&&envioCata(a)
+  if(caja)exigir(caja.ubicacion==='meson'&&a.mundo.prologo?.instalado&&a.mundo.prologo.paso===6,'ENTREGA','Abre el regalo de Cata sobre el mesón negro.')
   const mensaje=gestionar(ctx,datos)
+  if(caja)caja.recibido=true
   if(a.fisica&&['comprar','plantar'].includes(datos.orden.tipo))actualizarSellos(ctx,datos.orden)
   return mensaje
  }
  if(tipo==='local')return atenderLocal(ctx,datos)
  if(tipo==='bitacora'||tipo==='equipo'){
   const msg=bitacora(ctx,datos,tipo==='equipo')
+  // Equipo recibido por el buzón o antes de existir el reparto del regalo.
+  if(a.mundo.prologo?.llamada===3&&!e.vivero.regalo)prepararCata(e)
   if(datos.salir){
    a.ausente??=Math.max(a.ultimoUTC||0,Date.now())
    if(a.abierta&&!a.mercado?.acuerdo){

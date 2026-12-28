@@ -11,7 +11,7 @@ import {componer,humedad,nombrePareja} from '../bancales/rosetas.js'
 import {faseCosecha,limiteCosecha} from '../cosechas/motor.js'
 import {enmendar,cambioSuelo} from '../cuidados/motor.js'
 import {trabajar,sector} from '../huerto/medio.js'
-import {catalogo,porClave,codigo,coste,venta,peso,comercial} from './catalogo.js'
+import {sobresCata,porClave,codigo,coste,venta,peso,comercial} from './catalogo.js'
 import casos from '../../prompts/casos.json' with {type:'json'}
 export const nueva=()=>({version:1,revision:0,serie:0,segundos:0,saldo:casos.saldoInicialCLP,sustrato:10000,lotes:{},plantas:{},cosecha:[],ventas:[],regalo:false})
 export const celda=s=>s.startsWith('celda-')
@@ -106,7 +106,7 @@ export function operar(original,orden,lugares){
  switch(tipo){
  case 'regalo':
   if(s.regalo)return rechazar('Ya recibiste los sobres de Cata.')
-  for(const f of catalogo.slice(0,6))sumar(codigo(f.clave,0),f.unidades)
+  for(const f of sobresCata)sumar(codigo(f.clave,0),f.unidades)
   s.regalo=true;mensaje='Cata te dejó seis sobres. Están en Existencias.';break
  case 'comprar':{
   if(!incluyeEspecie(clave))return rechazar('Esta especie está disponible en el juego completo.')

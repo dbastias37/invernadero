@@ -24,6 +24,7 @@ export const catalogo=[...primera,...cultivos].map(e=>{
   unidades:sobre?(e.semillasPorSobre||20):1,
   precio,venta:ficha.precio}
 })
+export const sobresCata=catalogo.slice(0,6)
 export const porClave=new Map(catalogo.map(x=>[x.clave,x]))
 export const codigo=(clave,variante)=>clave+'-'+variante
 export const peso=n=>'$'+n.toLocaleString('es-CL')

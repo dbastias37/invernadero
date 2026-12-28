@@ -25,8 +25,12 @@ export function crearReparto(ctx){
   revision=e.revision
   suelo.clear();bultos=cajas(e)
   for(const q of e.envios){
-   if(q.recibido||!q.suelo&&!e.reparto?.carga.includes(q.numero))continue
+   if(q.recibido||!q.suelo&&!q.ubicacion&&!e.reparto?.carga.includes(q.numero))continue
    if(!paquetes.has(q.numero))paquetes.set(q.numero,paquete(g,q,e.nombre))
+   if(q.ubicacion){
+    ctx.prologo.mostrarPaquete(paquetes.get(q.numero),q.ubicacion)
+    continue
+   }
    if(!q.suelo)continue
    const b=paquetes.get(q.numero)
    b.raiz.position.set(q.suelo.x,0,q.suelo.z);b.raiz.rotation.y=q.suelo.a
@@ -34,7 +38,7 @@ export function crearReparto(ctx){
    b.raiz.updateWorldMatrix(true,true)
    suelo.set(q.numero,q)
   }
-  for(const [id,b] of paquetes)if(!suelo.has(id)&&!e.reparto?.carga.includes(id)){
+  for(const [id,b] of paquetes)if(!suelo.has(id)&&!e.reparto?.carga.includes(id)&&!e.envios.some(q=>q.numero===id&&!q.recibido&&q.ubicacion)){
    reposando.delete(b);b.quitar();paquetes.delete(id)
   }
   actual=suelo.get(actual?.numero)
@@ -123,9 +127,9 @@ export function crearReparto(ctx){
   actual=elegida
   if(actual)reposando.delete(paquetes.get(actual.numero))
  }
- function foco(){
+ function foco(soloCata=false){
   if(!visible||ctx.enModal||ctrl.moving||ctx.util)return cambiarCaja()
-  const charla=conversar()
+  const charla=!soloCata&&conversar()
   if(charla||ctrl.player.x>=0){cambiarCaja();return charla}
   let cerca=2.85,elegida
   for(const [id,q] of suelo){
@@ -142,6 +146,8 @@ export function crearReparto(ctx){
   cambiarCaja(elegida)
   if(!actual)return
   const {numero,paso,items}=actual
+  if(actual.cata)return ctx.prologo.recoger(numero)
+  if(soloCata)return
   const total=items.reduce((s,p)=>s+p.precio,0)
   const instruccion=devolucion?'Devolver caja por '+peso(total)+' · Izquierda confirma · Abajo cancela':
    (paso+1)+'/4  ·  '+leyendas[paso]+(paso===0&&!actual.regalo?' · Arriba para devolver':'')
@@ -212,7 +218,7 @@ export function crearReparto(ctx){
   }
   return b
  }
- return {foco,paso,get dialogo(){return dialogo},get viaje(){return viaje},
+ return {foco,paso,actualizar:refrescar,get dialogo(){return dialogo},get viaje(){return viaje},
   tecla(k){
    if(!dialogo||!['KeyQ','Escape'].includes(k))return false
    responder('Está bien. Sigo con el reparto.');return true
@@ -235,7 +241,9 @@ export function crearReparto(ctx){
    if(viaje?.aviso)return 'Q-Express · '+viaje.aviso
    if(dialogo)return 'El repartidor espera tu respuesta.'
    if(viaje?.fase&&leer().reparto?.carga.length)return 'Q-Express · El camión está afuera. Acércate al repartidor y pulsa E para hablar.'
-   if(suelo.size)return 'Q-Express · '+(suelo.size===1?'Abre tu caja':'Abre tus '+suelo.size+' cajas')+' en la vereda. Mira una caja y arrastra la cinta hacia abajo.'
+   const pedidos=suelo.size-Number([...suelo.values()].some(q=>q.cata))
+   if(pedidos)return 'Q-Express · '+(pedidos===1?'Abre tu caja':'Abre tus '+pedidos+' cajas')+' en la vereda. Mira una caja y arrastra la cinta hacia abajo.'
+   if(suelo.size)return 'Q-Express · Recoge la caja de Cata en la vereda y llévala al mesón negro.'
    const e=leer()
    if(e.mundo?.trazado?.entregado||e.mundo?.planoCajon?.entregado)return 'Kit recibido. Mira el plano azul en el suelo y arrastra de lado para instalarlo. Con E puedes moverlo.'
    if(pendientes(e).length&&!e.vivero.regalo)return e.reparto?.dia===e.dia?'Q-Express · El próximo reparto llega mañana.':'Q-Express · Preparando el pedido. Espera el camión en la vereda.'

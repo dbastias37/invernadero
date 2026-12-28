@@ -16,6 +16,7 @@ const estilos=`
 .cata-tel img{display:block;margin:.85em auto 0;border-radius:8px;width:85%;max-height:19vh;object-fit:cover}
 .cata-tel header span{flex:1}
 .cata-tel header em{font-style:normal;font-size:.95em;color:#f9cd71}
+canvas.cata-lectura{position:fixed;z-index:36;left:50%;height:auto;transform:translateX(-50%);pointer-events:none;clip-path:inset(5% 19% 6% 4%)}
 .cata-guia{bottom:3vh;left:50%;width:min(90vw,680px);transform:translateX(-50%);text-align:center;background:#163c31f2;border-radius:20px;padding:1em}
 .cata-guia:not([hidden]){box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.3em}
 .cata-guia>div{flex:1}
@@ -26,6 +27,12 @@ const estilos=`
 .cata-guia i{display:block;height:100%;background:#f5bd63;border-radius:12px}
 .cata-guia div div{margin:.76em auto 0;height:7px;border-radius:12px;background:#ffffff2d}
 .cata-tel img[hidden],.cata-tel[hidden],.cata-guia[hidden]{display:none}
+@media(max-height:500px){
+ .cata-guia{bottom:1vh;padding:.42em .8em;font-size:12px}
+ .cata-guia strong{font-size:1.29em}
+ .cata-guia small,.cata-guia span:not(:empty){margin:.15em 0}
+ .cata-guia div div{margin-top:.25em;height:4px}
+}
 @media(max-width:1040px){.cata-tel{width:220px;right:4px;top:5%;font-size:14px}}
 @media(max-aspect-ratio:4/3){.cata-tel{top:0;right:0;max-width:88vw;width:max-content}.cata-tel header{padding:.35em .6em}.cata-tel header i{display:none}.cata-tel p{margin:.4em .8em}.cata-tel footer{display:flex;padding:.35em}}
 `
@@ -81,7 +88,7 @@ export function telefono(ctx,alResponder){
    mostrar('inicial','Tu hermana · llamada',nota+' ¿Cuántas patas tiene el mesón que estás mirando?',['Cuatro.','A ver… parece que cuatro.'])
   }else if(s.llamada===2){
    llamada=true
-   mostrar('patas','En llamada', (s.duda?'¡Revísalo!':'Perfecto.')+' El del aviso tenía tres. Te mandé una caja con el equipo de Q-Express. No compres semillas y ábrela por arriba, por favor.',['¿Y si la abro por abajo?','Ya, te aviso cuando llegue.'])
+   mostrar('patas','En llamada', (s.duda?'¡Revísalo!':'Perfecto.')+' El del aviso tenía tres. Te mandé una caja desde Concepción por Q-Express. Va aparte del pedido. No compres semillas y ábrela por arriba, por favor.',['¿Y si la abro por abajo?','Ya, te aviso cuando llegue.'])
   }
  }
  function llamar(){
@@ -97,7 +104,7 @@ export function telefono(ctx,alResponder){
    s.duda=n===2;s.llamada=2;pregunta()
   }else if(estado==='patas'){
    s.llamada=3;s.broma=n===1;llamada=false
-   mostrar('respuesta','Fin de la llamada',s.broma?'Vas a tener que aprender al tiro a barrer. ¡Suerte hoy!':'Que te vaya bonito. Y guarda la nota, por si se te olvida lo del sobre.',[],4)
+   mostrar('respuesta','Fin de la llamada',s.broma?'Vas a tener que aprender al tiro a barrer. ¡Suerte hoy!':'Que te vaya bonito. Y guarda la tarjetita que te mandé.',[],4)
   }else if(estado==='foto'){
    s.foto=2;mostrar('espera','Escribiendo…','·  ·  ·',[],1.6)
   }else if(estado==='finDemo'){
@@ -132,7 +139,7 @@ export function telefono(ctx,alResponder){
  function entrega(){
   if(p().avisada)return
   p().avisada=true
-  mostrar('caja','Cata · Tu hermana','Mi regalo venía dentro del pedido. Lo puedes abrir sobre el mesón negro.',[],5,imagenLocal())
+  mostrar('caja','Cata · Tu hermana','¡Me llegó el aviso de Q-Express! Dejaron mi caja en la vereda. Busca la que dice Concepción y llévala al mesón negro.',[],6)
   ctx.guardar()
  }
  function paso(dt){

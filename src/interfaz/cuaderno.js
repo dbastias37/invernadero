@@ -128,7 +128,7 @@ export function libro(s,d){
       <p>Al cajón en ${tiempo(f.alCajon)}. Venta joven en ${tiempo(f.venta)}. ${f.hitos.map(([k,t])=>k+' a los '+t+' min').join(', ')}.</p>
       <p>${ps.length?'Cultivadas · '+ps.length:'Sobre adquirido'} · ${ps.filter(p=>p.cortes).length} con cosecha · ${ps.filter(p=>p.venta==='vendida').length} vendidas</p>
       ${ps.filter(p=>!p.final).map(p=>btn('ver:'+p.id,'Ver '+p.id)).join(' ')}`:
-    `<h3>La primera hoja</h3><p>Desde el notebook compra el kit inicial. Recibe el pedido, instala el mesón y abre la caja de Cata.</p>
+    `<h3>La primera hoja</h3><p>Desde el notebook compra el kit inicial. Abre el pedido en la vereda y recoge la caja que Cata envió desde Concepción. Instala el mesón negro en el invernadero, deja la caja encima y ábrela.</p>
     <p>Elige lechuga y lavanda en dos celdas. Prepara la mezcla, llena la regadera y humedece. Cada sobre te guía con la profundidad.</p>
     <p>Mientras crecen, encarga el cajón y los materiales del salón. Primero prepara el destino. Cuando el pan de tierra salga entero, usa la pala y asienta la planta.</p>
     <p>Después elige entre macetero y producción. Para inaugurar, exhibe una planta sana y termina las tareas del cartel.</p>

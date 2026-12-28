@@ -12,6 +12,7 @@ import {correoEditorial} from '../revistas/correo.js'
 import {escritorioVirtual} from './escritorio.js'
 import {crearGestion} from '../campana/gestion.js'
 import {archivo} from './archivo.js'
+import {nota,origen} from './envio.js'
 import {ofertas,historial,plazo,pendiente} from './ofertas.js'
 import {expositor,medidas,skuModelo} from './expositor.js'
 import {porSku} from '../estudio/manifiesto.js'
@@ -25,7 +26,7 @@ import {productos,discos,semillas,pagar,disponible,listo,filtrar,limitePedido} f
 const tintas=['#194c3d','#faf5e8','#e9b55e','#b45034','#547761']
 const [tinta,papel,miel,teja,oliva]=tintas
 const cierres=['Para todo lo demás, también.','Si es por las plantas, ahora atiendo en persona.','No voy a echar de menos las reuniones.']
-export const nota=['Guardé el sobre más chico dentro del más grande.','Me pareció un sistema excelente hasta que tuve que escribirte esto.']
+export {nota}
 export function tienda(ctx,pc,acciones){
  const escritorio=escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar:dibujar,invalidar:()=>{sucia=true},guardarWeb,restaurarWeb})
  const guia=document.createElement('aside')
@@ -744,9 +745,9 @@ export function tienda(ctx,pc,acciones){
     if(!esPropio&&acciones.voz.disponible)boton('escuchar'+i,'Oír',x,y-19,65,38,()=>acciones.voz.leer(s),'#dce5d4',tinta,20)
     texto(s,x+80,y,23,esPropio?teja:tinta,'serif',745)
    })
-   if(e.vivero.regalo){
-    texto('Nota de la caja',33,529,25,teja,'bold serif')
-    nota.forEach((s,i)=>texto(s,34,570+i*33,23,teja,'italic serif',album?570:825))
+   if(e.vivero.regalo||p().paso>=5){
+    texto('Tarjeta de Cata · '+origen,33,509,24,teja,'bold serif')
+    nota.forEach((s,i)=>texto(s,34,543+i*30,23,tinta,'italic serif',560))
    }
    if(album?.complete&&album.naturalWidth){
     caja(622,494,246,180,'#fffdf6',7)

@@ -421,7 +421,7 @@ function start(){
    return
   }
   if(mundo.rueda.tecla(k,e.repeat)){bloquear();return}
-  if((!mundo.prologo.ubicando&&mundo.techo.tecla(k,e))||(mundo.activo&&mundo.tecla(k,e))){
+  if((!mundo.prologo.ubicando&&!mundo.prologo.llevando&&mundo.techo.tecla(k,e))||(mundo.activo&&mundo.tecla(k,e))){
    // Los mandos y el panel táctil disparan directamente sobre window.
    // Una E contextual consumida no debe levantar otro objeto al soltarla.
    if(k==='KeyE')ctrl.consumirE()
@@ -437,7 +437,7 @@ function start(){
  document.addEventListener('pointerlockchange',()=>{
   if(document.pointerLockElement===canvas){capturado=true;return}
   if(mundo.rueda.abierta){mundo.rueda.cerrar();capturado=false;return}
-  if(capturado&&mundo.activo&&!mundo.enModal&&!personas.abierto&&!pausa&&(ctrl.devuelto||mundo.ctx.util)){
+  if(capturado&&mundo.activo&&!mundo.enModal&&!personas.abierto&&!pausa&&!mundo.prologo.llevando&&(ctrl.devuelto||mundo.ctx.util)){
    if(mundo.ctx.util)mundo.ctx.equipar(null)
    capturado=false;return
   }

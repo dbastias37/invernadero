@@ -20,7 +20,7 @@ export function pendientes(e){
  const fin=proximo(e)
  for(const q of e.envios||[])if(!q.recibido){
   const min=Math.ceil((fin-e.tiempo)/60),estado=estadoEnvio(e,q)
-  for(const item of q.items)lista.push(['Q-Express',item.nombre,1,estado,q.suelo?'Abrir caja':estado==='En preparación'&&min>0?min+' min':'Vereda'])
+  for(const item of q.items)lista.push(['Q-Express',item.nombre,1,estado,q.cata?(q.ubicacion==='meson'?'Abrir caja':q.ubicacion?'Mesón negro':'Retirar en la vereda'):q.suelo?'Abrir caja':estado==='En preparación'&&min>0?min+' min':'Vereda'])
  }
  return lista
 }

@@ -1,4 +1,5 @@
 import {T,box,geom,group,pi,texture,standard,contact,batch} from '../art.js'
+import {guiaCata,selloCata,timbreOrigen} from '../prologo/papeleria.js'
 import {medidas} from './vereda.js'
 import {kraft} from './kraft.js'
 import logo from '../../assets/reparto/logo.webp'
@@ -31,6 +32,7 @@ function papel(g,x,y,z,w,h,d){
  return o
 }
 function etiqueta(q,nombre){
+ if(q.cata)return standard(0xffffff,{map:texture(960,600,b=>guiaCata(b,nombre,q.numero))})
  const map=texture(512,320,b=>{
   b.fillStyle='#fffaf0';b.fillRect(0,0,512,320)
   b.fillStyle='#103b46';b.fillRect(0,0,512,62)
@@ -52,6 +54,8 @@ export function paquete(padre,q,nombre){
  const {w,h,d}=medidas(q),raiz=group(padre),modelo=group(raiz),base=group(modelo)
  raiz.name='Q-Express · '+q.numero
  const guia=etiqueta(q,nombre)
+ const sello=q.cata&&standard(0xffffff,{map:texture(512,256,selloCata)})
+ const timbre=q.cata&&standard(0xffffff,{map:texture(960,420,timbreOrigen),alphaTest:.48})
  papel(base,0,.004,0,w,.008,d)
  const precinto=group(modelo,0,h+.005,0),cantos=[]
  for(const s of [-1,1]){
@@ -59,21 +63,30 @@ export function paquete(padre,q,nombre){
   papel(base,s*(w/2-.004),h/2,0,.008,h,d-.016)
   impresion(base,'tinta',-s*w*.19,h*.53,s*(d/2+.001),w*.49,w*.095,s<0?pi:0)
   geom(base,new T.PlaneGeometry(w*.36,w*.225),guia,s*w*.255,h*.53,s*(d/2+.001)).rotation.y=s<0?pi:0
+  if(timbre)geom(base,new T.PlaneGeometry(.322,.141),timbre,s*(w/2+.001),.175,0).rotation.y=s*pi/2
   cantos.push(box(precinto,0x103b46,s*(w/2+.001),-.041,0,.002,.082,.048))
  }
  const alas=[-1,1].map(s=>{
   const ala=group(modelo,0,h+.002,s*d/2)
   ala.name='Solapa '+s
   papel(ala,0,0,-s*d*.247,w-.002,.006,d*.49)
-  if(s===1)geom(ala,new T.PlaneGeometry(w*.34,w*.19),guia,-.16*w,.0035,-d*.212).rotation.x=-pi/2
+  if(q.cata){
+   // La guía y la dedicatoria no cruzan la cinta. Ambas viajan con su solapa.
+   const impreso=geom(ala,new T.PlaneGeometry(.161,s>0?.101:.081),s>0?guia:sello,s*.102,.0037,-s*.089)
+   impreso.rotation.set(-pi/2,-pi/2+(s>0?0:-.069),0,'YXZ')
+   if(s<0)impresion(ala,'tinta',.124,.0037,.101,.188,.038).rotation.x=-pi/2
+   else impresion(ala,'simbolo',-.132,.0037,-.098,.088,.088).rotation.set(-pi/2,-pi/2,0,'YXZ')
+  }else if(s===1)geom(ala,new T.PlaneGeometry(w*.34,w*.19),guia,-.16*w,.0035,-d*.212).rotation.x=-pi/2
   return ala
  })
  const tira=impresion(precinto,'cinta',0,.001,0,w,.048)
  tira.name='Cinta Q-Express'
  tira.rotation.x=-pi/2
  const interior=group(modelo)
- box(interior,0xefe6cd,0,h*.45,0,w-.04,h*.72,d-.04,.016)
- box(interior,0x39655d,0,h*.816,0,w-.038,.004,.038)
+ if(!q.cata){
+  box(interior,0xefe6cd,0,h*.45,0,w-.04,h*.72,d-.04,.016)
+  box(interior,0x39655d,0,h*.816,0,w-.038,.004,.038)
+ }
  batch(base)
  const sombra=contact(modelo,0,.002,0,w*1.62,d*1.77,.75)
  raiz.traverse(o=>{o.castShadow=false})
@@ -135,6 +148,7 @@ export function paquete(padre,q,nombre){
  function quitar(){
   raiz.removeFromParent()
   raiz.traverse(o=>{o.geometry?.dispose()})
+  for(const m of [sello,timbre])if(m){m.map.dispose();m.dispose()}
   guia.map.dispose();guia.dispose();sombra.material.dispose()
  }
  return {raiz,abrir,orientar,reposar,bajoMira,get primera(){return primera},quitar,sombra,w,h,d}

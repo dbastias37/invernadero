@@ -61,7 +61,7 @@ export function historial(ctx){
  const presentes=(e.envios||[]).slice().reverse().flatMap(q=>{
   const tiempo=Math.max(0,Math.ceil(fin-e.tiempo))
   const estado=estadoEnvio(e,q)
-  return q.items.map(p=>({...p,estado,dia:q.dia,donde:q.devuelto?'Reembolso completo · Casa&Jardín':q.recibido?p.donde:'Q-Express · Frente a la tienda',
+  return q.items.map(p=>({...p,estado,dia:q.dia,donde:q.cata?(q.ubicacion||q.recibido?'Desde '+q.origen+' · Mesón negro':'Desde '+q.origen+' · Vereda de la tienda'):q.devuelto?'Reembolso completo · Casa&Jardín':q.recibido?p.donde:'Q-Express · Frente a la tienda',
    restante:tiempo&&estado==='En preparación'?Math.floor(tiempo/60)+' min '+String(tiempo%60).padStart(2,'0')+' s':''}))
  })
  return presentes.concat((ctx.datos.prologo.recibos||[]).map(p=>({...p,estado:'Recibido',restante:''})))

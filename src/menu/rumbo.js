@@ -70,7 +70,7 @@ export function crearRumbo(ctrl,objects,vivero){
   const p=ctrl.player,mano=ctrl.moving?.id
   if(ctrl.turning||ctrl.examinando||pista.plano||pista.boquilla||pista.movimiento)return
   let k=grupo?.pasos[grupo.actual]?.destino
-  if(pista.ubicando)k='invernadero'
+  if(pista.ubicando&&!(p.x<0&&k?.cata))k='invernadero'
   if(e&&['spray','regadera'].includes(mano)&&(e.vivero.medio?.agua[mano]??(mano==='spray'?1000:0))===0)k='agua'
   if(mano&&mano!==k&&['martillo','pala','spray','saco'].includes(k))return
   const q=objetivo(e,k,ctrl,objects,vivero)

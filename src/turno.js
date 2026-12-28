@@ -70,7 +70,7 @@ export function crearTurno(base){
  const misiones=crearMisiones(ctx,accesoMostrador)
  const modulos=[agenda,filas,selector,galeria,jardineras,aereas,feria,inspeccion,camara,reparto,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
  const fisicos={pala:'Pala',regadera:'Regadera',spray:'Pulverizador',balde:'Balde',saco:'Saco de sustrato',martillo:'Martillo'}
- const disponible=()=>!prologo.ubicando&&!reparto.dialogo&&!techo.subida&&!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
+ const disponible=()=>!prologo.ubicando&&!prologo.llevando&&!reparto.dialogo&&!techo.subida&&!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
   (!ctrl.moving||Object.hasOwn(fisicos,ctrl.moving.id))&&!huerto.llevaCepellon&&
   !util?.startsWith('bolsa')&&!['cuidados-traslado','cuidados-rescate','cuidados-vecinal','cuidados-carro'].includes(util)
  function grupos(){
@@ -292,9 +292,9 @@ export function crearTurno(base){
  function buscar(){
   hitActual=null
   ray.setFromCamera(centro,camera)
-  if(prologo.ubicando){
+  if(prologo.ubicando||prologo.llevando){
    const {x,z}=ctrl.player
-   const interior=enSala(x,z),f=interior?obras.foco():prologo.foco()
+   const interior=enSala(x,z),f=interior?obras.foco():(x<0&&reparto.foco(true))||prologo.foco()
    focos=f&&(!interior||f.id==='cuarto-servicio')?[f]:[]
    return
   }
@@ -321,7 +321,7 @@ export function crearTurno(base){
    if(!e.repeat&&!pulsado&&!ctrl.turning&&!techo.subida&&!selector.activa)misiones.diario.abrir()
    return true
   }
-  if(prologo.ubicando){
+  if(prologo.ubicando||prologo.llevando){
    // La calle y el invernadero siguen siendo transitables. No permitir
    // que la misma E inicie el arrastre del lavadero, ni al soltarla.
    if(!e.repeat&&prologo.tecla(k))return true
@@ -351,7 +351,7 @@ export function crearTurno(base){
   }
   return false
  }
- const puede=()=>!prologo.ubicando&&!techo.subida&&activo&&!suspendido&&!enModal&&!ctrl.turning
+ const puede=()=>!prologo.ubicando&&!prologo.llevando&&!techo.subida&&activo&&!suspendido&&!enModal&&!ctrl.turning
  const rayoClick=new T.Raycaster()
  const accionDirecta=f=>f?.abrirLuz||f?.abrirAgenda
  const seleccionable=()=>puede()&&!rueda.abierta&&!ctrl.moving&&!util&&!focos[0]?.id?.startsWith('nudo-')
@@ -488,7 +488,7 @@ export function crearTurno(base){
   const cubierta=!prologo.ubicando&&techo.pista()
   if(cubierta)return cubierta
   if(!activo)return {}
-  if(prologo.ubicando)return {texto:focos[0]?.texto||'Vuelve al salón por la puerta',plano:focos[0]?.plano,movimiento:focos[0]?.movimiento,teclasFisicas:true,misiones:misiones.leer,ubicando:true}
+  if(prologo.ubicando||prologo.llevando)return {texto:focos[0]?.texto||'Vuelve al salón por la puerta',plano:focos[0]?.plano,movimiento:focos[0]?.movimiento,teclasFisicas:true,misiones:misiones.leer,ubicando:prologo.ubicando,util}
   const foco=previo||focos[0],e=juego.leer()
   const ver=seleccionable()&&inspeccion.elegir()
   // Compartir el impacto de la mira con la inspección y el riego.

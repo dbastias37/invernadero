@@ -98,7 +98,7 @@ function colocar(e,p){
  }else if(['collar','lavable','balanza'].includes(id))cosechar(e,id)
  else instalar(e,id)
 }
-const disponibleEnVereda=(e,numero)=>e.campana.envios?.find(q=>q.numero===numero&&q.suelo&&!q.recibido)
+const disponibleEnVereda=(e,numero)=>e.campana.envios?.find(q=>q.numero===numero&&q.suelo&&!q.recibido&&!q.cata)
 export function retirar(ctx,{numero,paso,primeraSolapa,lugares}){
  const {e}=ctx
  const q=disponibleEnVereda(e,numero)

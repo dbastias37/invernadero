@@ -150,7 +150,7 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
   }else if(p.startsWith('guia')){
    const n=Number(p.slice(4))
    const guia=[
-    ['El lunes','tienda','Cierra el correo con Enter. Apunta al notebook y pulsa E. Haz clic en Casa&Jardín y pide el mesón, la bandeja y el sustrato o la turba. Responde a Cata y sigue la flecha hasta el pedido.'],
+    ['El lunes','tienda','Cierra el correo con Enter. Apunta al notebook y pulsa E. Haz clic en Casa&Jardín y pide el mesón, la bandeja y el sustrato o la turba. Responde a Cata. En la vereda abre el pedido y lleva su caja de Concepción al mesón negro.'],
     ['El recorrido','mano','Camina con WASD y corre con Shift. Arrastra para mirar. Pulsa C para agacharte y otra vez para levantarte. Usa E para tomar, dejar o abrir y Q para devolver. Mantén E para mover muebles. Pulsa R y arrastra para girar. Con E fija el ángulo y vuelve a pulsar E para apoyar.'],
     ['El primer brote','hoja','Abre el saco y mantén el clic sobre una celda para llenarla. Pulsa Q y alisa la tierra de lado a lado. Pulsa la rueda y elige un sobre para sembrar. Con el pulverizador, mantén el clic para regar o recargar en el lavadero.'],
     ['De la raíz a la maceta','mano','Compra el kit de cajón en el notebook. Arma el marco con el martillo, llena y nivela cada espacio. Apunta la pala a la base del brote. Arrastra hacia arriba para levantar el cepellón y mantén el clic en la tierra preparada para plantarlo.'],
@@ -163,7 +163,7 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
    ]
    const tactil=pantallaTactil()
    if(tactil){
-    guia[0][2]='Firma la licencia, elige tu personaje y cierra el correo. Apunta al notebook y toca Abrir. En Casa&Jardín pide mesón, bandeja y tierra o discos. Toca una respuesta para hablar con Cata.'
+    guia[0][2]='Firma la licencia, elige tu personaje y cierra el correo. Apunta al notebook y toca Abrir. En Casa&Jardín pide mesón, bandeja y tierra o discos. Responde a Cata. Abre el pedido en la vereda y lleva su caja al mesón negro.'
     guia[1][2]='Camina con la palanca y arrastra la imagen para mirar. Mantén el botón dorado para mover muebles. En Más elige Girar. Arrastra y toca Fijar. Luego toca Dejar.'
     guia[2][2]='Toca Útiles. Desliza arriba o abajo hasta Siembra y de lado para recorrer los sobres. Elige la turba y toca una celda por disco. Humedécela antes de sembrar. Si usas tierra, toca cada celda llena para aplanarla.'
     guia[3][2]='Arma el cajón y prepara la tierra. Apunta la pala al brote y desliza hacia arriba desde Usar. Apunta al lugar preparado y mantén Usar para plantar el cepellón.'

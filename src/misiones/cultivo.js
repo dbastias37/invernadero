@@ -1,3 +1,4 @@
+import {envioCata} from '../prologo/envio.js'
 import {listo as equipado} from '../prologo/pedido.js'
 import {envio,BANCAL,CAJON} from '../bancales/planos.js'
 import {alveolo,sector,listo,lleno,nuevoMedio,pasosMarco} from '../huerto/medio.js'
@@ -16,7 +17,7 @@ function entrega(e,q){
 }
 export function paquetes(e,{datos,reparto,accion,tactil}){
  const grupos=[],{compras:c,prologo:p}=datos
- const cajas=e.envios.filter(q=>!q.recibido)
+ const regalo=envioCata(e),cajas=e.envios.filter(q=>!q.recibido&&!q.cata)
  const inicial=q=>!e.vivero.regalo&&q.items.some(i=>basicos.has(i.id))
  const inicio=cajas.filter(inicial)
  if(!e.vivero.regalo){
@@ -30,12 +31,19 @@ export function paquetes(e,{datos,reparto,accion,tactil}){
    hacia('pc',paso('Pide el equipo inicial',equipado(pedido),tactil?'Abre el notebook. En Casa&Jardín elige el kit con sustrato o con discos y confirma la compra.':'Abre el notebook con '+accion+'. Elige A para sustrato o D para turba y confirma con Enter.',
     [paso('Mesón plegable',pedido.meson),paso('Bandeja de almácigos',pedido.bandeja),paso('Sustrato o discos de turba',pedido.tierra||pedido.discos)])),
    paso('Responde a Cata',p.llamada===3,tactil?'Toca una respuesta en la llamada.':'Elige 1 o 2 en la llamada.'),
-   hacia('reparto',paso('Recibe el pedido en la vereda',equipado(c),ayuda||'Abre las cajas que deje Q-Express.',inicio.flatMap(q=>q.suelo?gestos(q):[]))),
+   hacia(llega?.suelo?{...llega.suelo,nombre:'Equipo inicial'}:'reparto',paso('Recibe el pedido en la vereda',equipado(c),ayuda||'Abre las cajas que deje Q-Express.',inicio.flatMap(q=>q.suelo?gestos(q):[]))),
+   hacia(regalo?.suelo?{...regalo.suelo,y:.23,cata:true,nombre:'Caja de Cata'}:'reparto',paso('Recoge la caja de Cata',regalo?.ubicacion,
+    regalo?.suelo?'Busca la guía de Concepción en la vereda. '+(tactil?'Toca Tomar.':'Pulsa '+accion+' para recogerla.'):
+    regalo&&estadoEnvio(e,regalo)==='Mañana'?'La caja de Cata llegará mañana.':'Espera a que Q-Express deje la caja de Concepción en la vereda.')),
    hacia('invernadero',paso('Instala el mesón negro',p.instalado,tactil?'Apunta al piso del invernadero y toca Instalar cuando el plano esté azul.':'Entra al invernadero, apunta al piso y confirma con '+accion+' cuando el plano esté azul.')),
+   hacia('meson',paso('Deja la caja en el mesón negro',regalo?.ubicacion==='meson',tactil?'Apunta al mesón y toca Dejar.':'Apunta al mesón y pulsa '+accion+'.')),
    hacia('meson',paso('Abre el regalo de Cata'+(p.paso?' · '+p.paso+'/7':''),false,tactil?'Mira la caja del mesón, toca Abrir y sigue las flechas para sacar los sobres.':accion+' sobre la caja del mesón. Sigue las flechas hasta sacar los sobres.'))
   ]
   if(inicio.length&&faltan.length)pasos[1].ayuda='Falta pedir '+faltan.join(', ')+'. Revisa la cesta del notebook.'
-  grupos.push(grupo('inicio','Tu primer invernadero',pasos,c.meson&&!p.instalado?4:p.llamada&&p.llamada<3?2:llega?.suelo&&!equipado(c)?3:-1))
+  // Con un pedido dividido, instalar primero el mesón libera las manos para la otra compra.
+  const instalar=c.meson&&!p.instalado&&(!equipado(c)||regalo?.ubicacion||!regalo)
+  const actual=p.llamada&&p.llamada<3?2:instalar?5:llega?.suelo&&!equipado(c)?3:-1
+  grupos.push(grupo('inicio','Tu primer invernadero',pasos,actual))
  }
  const otras=cajas.filter(q=>!inicial(q))
  if(otras.length){

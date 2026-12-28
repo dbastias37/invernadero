@@ -9,9 +9,9 @@ export function repartir(j){
   assert.ok(r.ok,accion+' · '+r.mensaje)
  }
  enviar('salir')
- const plan=planificar(lote,cajas(e))
- assert.equal(plan.length,lote.length)
- lote.forEach(({numero},i)=>enviar('dejar',{numero,punto:plan[i].p}))
+ const carga=pendientes(j.leer()),plan=planificar(carga,cajas(e))
+ assert.equal(plan.length,carga.length)
+ carga.forEach(({numero},i)=>enviar('dejar',{numero,punto:plan[i].p}))
  enviar('cerrar')
 }
 export function abrirCaja(j,{numero}){

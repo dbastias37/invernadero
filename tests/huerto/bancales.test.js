@@ -73,6 +73,11 @@ test('Primer pedido alternativo con discos de turba, hidratación parcial y siem
   const r=juego.accion('vivero',{orden:{tipo,lugar,manual:true,...datos},lugares:[lugar]})
   assert.equal(r.ok,ok,r.mensaje)
  }
+ const {numero}=juego.leer().envios.find(q=>q.cata)
+ Object.assign(datos.prologo,{llamada:3,instalado:true})
+ ctx.guardar()
+ for(const accion of ['tomar','apoyar'])assert.ok(juego.accion('paqueteCata',{numero,accion}).ok)
+ datos.prologo.paso=6;ctx.guardar()
  acc('regalo',{manual:false})
  acc('ponerDisco',{paquetes:0},false)
  acc('ponerDisco',{paquetes:1})

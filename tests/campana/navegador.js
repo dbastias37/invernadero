@@ -35,10 +35,10 @@ const tecla=k=>p.keyboard.press(k)
 const menu=k=>p.locator('#portada [data-id="'+k+'"]').click()
 const foto=async k=>{
  console.log(k)
- if(process.env.FOTO_PLANO&&['PlanoMeson','PlanoOcupado','PuertaInterior','Meson'].includes(k)){
+ if(process.env.FOTO_PLANO&&['PlanoMeson','PlanoOcupado','PuertaInterior','Meson','Vereda','Transporte','Caja','Tarjeta','Sobres','Regador','Carta'].includes(k)){
   await p.evaluate(()=>{
    const {draw,hud,juego,clock,mundo}=lab
-   draw(.016);hud.avisar('');hud.paso(juego.leer(),clock,false,mundo.pista());hud.visible(true)
+   draw(.016);hud.avisar('');hud.paso(juego.leer(),clock,false,mundo.pista());hud.visible(!mundo.ctx.enModal)
   })
   await p.screenshot({path:'dist/'+k+'.png'})
  }else if(capturas)await p.screenshot({path:'dist/'+k+'.jpg',quality:92})
@@ -229,7 +229,26 @@ try{
  assert.ok(await pendiente())
  await tecla('e')
  assert.ok(await pendiente(),'No se puede instalar desde la vereda')
+ const regalo=async()=>(await datos()).envios.find(q=>q.cata)
+ const recoger=async()=>{
+  await p.evaluate(()=>{
+   const {ctrl,mundo,scene,juego}=lab
+   const {x,z}=juego.leer().envios.find(q=>q.cata).suelo
+   Object.assign(ctrl.player,{x:x-1.05,z,bob:0,side:0})
+   mundo.ctx.mirar(x,.27,z);scene.updateMatrixWorld(true);ctrl.update();mundo.paso(.02)
+  })
+  assert.match(await p.evaluate(()=>lab.mundo.pista().texto),/Tomar la caja de Cata/)
+  await foto('Vereda')
+  await tecla('e')
+  assert.equal((await regalo()).ubicacion,'manos')
+  assert.equal((await regalo()).suelo,undefined)
+  await foto('Transporte')
+ }
+ assert.equal((await regalo()).origen,'Concepción')
+ assert.ok((await regalo()).suelo)
+ if(!responderAlInstalar)await recoger()
  await continuar()
+ assert.equal(await p.evaluate(()=>lab.mundo.prologo.llevando),!responderAlInstalar)
  assert.ok(await pendiente(),'Se conserva el pedido abierto, sin materializar la mesa')
  // E conserva el acceso por las dos puertas antes de colocar la mesa.
  for(const [id,x,z] of [['calle',0,4.8],['servicio',8.4,8.6]]){
@@ -282,11 +301,19 @@ try{
  assert.deepEqual(await grifo(),fija)
  assert.ok(Math.abs(await p.evaluate(()=>lab.objects.get('meson').node.rotation.y)-angulo)<.001)
  await mirarMesa()
- // Si se compra mientras Cata habla, su respuesta también debe entregar la caja.
+ // La llamada puede terminar después de instalar la mesa. La caja espera afuera.
  if(responderAlInstalar){
   await responderCata()
+  assert.ok((await regalo()).suelo)
+  assert.equal(await p.evaluate(()=>lab.scene.getObjectByName('Regalo de Cata').visible),false)
+  await recoger()
   await mirarMesa()
  }
+ assert.match(await p.evaluate(()=>lab.mundo.pista().texto),/Dejar la caja de Cata/)
+ await tecla('e')
+ assert.equal((await regalo()).ubicacion,'meson')
+ assert.equal(await p.evaluate(()=>lab.mundo.ctx.enModal),false)
+ await mirarMesa()
  await foto('Meson')
  await tecla('e')
  await p.waitForFunction(()=>lab.mundo.ctx.enModal)
@@ -303,6 +330,13 @@ try{
   assert.equal(await p.locator('.cata-guia svg.ratonGuia').getAttribute('data-gesto'),sentido)
   await arrastrar(x,y)
   await p.waitForFunction(n=>lab.mundo.ctx.datos.prologo.paso===n,i+1)
+  if(i===2)await foto('Tarjeta')
+  if(i===3){
+   assert.match(await p.locator('.cata-guia').getAttribute('aria-label'),/sentir compañía en tu nueva tienda/)
+   await foto('Carta')
+  }
+  if(i===4)await foto('Sobres')
+  if(i===5)await foto('Regador')
   if(i<6)assert.equal((await datos()).vivero.regalo,false)
   if(i===2){
    await tecla('Escape')
@@ -319,6 +353,7 @@ try{
  }
  await p.waitForFunction(()=>lab.juego.leer().vivero.regalo)
  const entrega=await datos()
+ assert.ok((await regalo()).recibido)
  assert.equal(Object.keys(entrega.vivero.lotes).length,6)
  assert.equal(entrega.saldo,pagado)
  assert.equal(entrega.vivero.sustrato,10000)

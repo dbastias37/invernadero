@@ -101,7 +101,7 @@ export function planoMeson(ctx,mesa,alInstalar){
   const accion=tecla('KeyE'),puerta=ctx.hit()?.door
   if(puerta||p.x<house.x+.1){
    mostrar?.(null)
-   const texto=puerta?accion+' · '+(ctrl.actuators[puerta].target?'Cerrar':'Abrir')+' puerta':'Lleva el plano del mesón al invernadero'
+   const texto=puerta?accion+' · '+(ctrl.actuators[puerta].target?'Cerrar':'Abrir')+' puerta':ctx.prologo?.llevando?'Lleva la caja y el plano al invernadero':'Lleva el plano del mesón al invernadero'
    return {id:'llevar-meson',texto,usar:()=>puerta?ctrl.dispatch({door:puerta}):avisar(texto)}
   }
   if(ctx.ray.ray.direction.y>.12){

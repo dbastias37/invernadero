@@ -59,6 +59,7 @@ export function panelMovil(){
  }
  function actualizar({texto='',ubicando,boquilla,ajuste,accion,directo},ctx){
   const {ctrl,util,reparto}=ctx,lleva=!!(ctrl.moving||util),libre=!ctrl.ajustes.campana
+  const cargando=util==='paquete-cata'
   const puerta=ctrl.actuators?.[ctrl.hover]
   const giro=ctrl.turning
   const verbo=texto.match(/\bE[ ·]+(Abrir|Cerrar|Bajar|Subir|Hablar|Tomar|Dejar|Instalar|Soltar|Podar|Recoger|Mover|Elegir|Apilar|Regar)\b/i)?.[1]
@@ -70,8 +71,8 @@ export function panelMovil(){
   mostrar('KeyE',!soloUso)
   nombre('arrastre',giro?'Girar':util==='discos-turba'?'Colocar':util==='huerto-sobre'?'Sembrar':directo?'Aplanar':'Usar')
   nombre('KeyQ',reparto?.dialogo?'Rechazar':ctrl.moving?'Devolver':'Guardar')
-  mostrar('KeyQ',!boquilla&&(lleva||!!reparto?.dialogo))
-  mostrar('arrastre',!boquilla&&!ubicando)
+  mostrar('KeyQ',!cargando&&!boquilla&&(lleva||!!reparto?.dialogo))
+  mostrar('arrastre',!cargando&&!boquilla&&!ubicando)
   mostrar('KeyX',/\bX\b/.test(texto))
   nombre('KeyX',/plegar/i.test(texto)?'Plegar':'Vaciar')
   mostrar('KeyR',!giro&&(!!ctrl.moving||!!ubicando||util==='escalera'||/\bR\b/.test(texto)))
@@ -84,7 +85,7 @@ export function panelMovil(){
   mostrar('KeyF',libre||(!lleva&&!ubicando&&!!ctx.juego?.leer()?.vivero?.regalo))
   nombre('KeyF',libre?'Práctica':'Foto')
   mostrar('menos',!!ajuste);mostrar('mas',!!ajuste)
-  mostrar('utiles',!giro&&!boquilla&&!ubicando&&!reparto?.dialogo&&!ctx.techo?.subida)
+  mostrar('utiles',!cargando&&!giro&&!boquilla&&!ubicando&&!reparto?.dialogo&&!ctx.techo?.subida)
  }
  return {g,desplegar,actualizar,get abierto(){return !menu.hidden}}
 }

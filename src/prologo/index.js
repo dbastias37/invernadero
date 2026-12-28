@@ -4,6 +4,7 @@ import {escritorio} from './mesa.js'
 import {tienda} from './pantalla.js'
 import {paquete} from './caja.js'
 import {telefono} from './cata.js'
+import {envioCata} from './envio.js'
 import {listo} from './pedido.js'
 
 export function crearPrologo(ctx){
@@ -13,15 +14,14 @@ export function crearPrologo(ctx){
  const plano=planoMeson(ctx,mesa,instalar)
  const p=()=>ctx.datos.prologo,c=()=>ctx.datos.compras
  const entregada=()=>ctx.juego.leer().vivero.regalo
- let modal='',activo=false,pendiente=false
+ let modal='',activo=false
+ const envio=()=>envioCata(ctx.juego.leer())
  const paquetes=['meson','almaciguero','saco','pala','regadera','vivero-0','vivero-1','vivero-2','vivero-3','martillo']
  function sincronizar(){
   const a=c(),recibida=entregada()
   const instalado=a.meson&&p().instalado
   const visible={meson:instalado,almaciguero:a.bandeja&&instalado,saco:a.tierra||ctx.juego.leer().vivero.medio?.mezcla,martillo:a.kit||ctx.juego.leer().vivero.medio?.martillo}
   for(const id of paquetes)objects.get(id).node.visible=id in visible?!!visible[id]:recibida
-  const enMesa=!!(listo(a)&&p().instalado&&p().llamada===3&&!recibida)
-  caja.mostrar(enMesa)
   mesa.node.updateWorldMatrix(true,true)
  }
  function recibir(){
@@ -33,7 +33,7 @@ export function crearPrologo(ctx){
   ctx.ultimoPedido=''
  }
  function terminar(){
-  cerrar();sincronizar()
+  cerrar();caja.ocultar();sincronizar()
   sonido('elegir')
   avisar('Regalo de Cata · Pala, regadera y seis sobres en la repisa del fondo.')
  }
@@ -58,7 +58,7 @@ export function crearPrologo(ctx){
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)canvas.animate([{opacity:0},{opacity:1}],{duration:400,easing:'ease-out'})
  }
  function iniciar(){
-  activo=true;modal='';pendiente=false;catalogo.reiniciar()
+  activo=true;modal='';catalogo.reiniciar()
   if(entregada())Object.assign(p(),{correo:true,llamada:3,paso:7,instalado:true,avisada:true})
   plano.iniciar()
   pc.cerrarTapa(ctx.datos.apagado?1:0);pc.mostrar(true);catalogo.escritorio.reposo();sincronizar();tel.iniciar()
@@ -72,18 +72,35 @@ export function crearPrologo(ctx){
   if(listo(c())&&!entregada()&&!p().llamada)tel.llamar()
  }
  function salir(){
-  plano.salir();cerrar();activo=false;pc.mostrar(false);tel.ocultar();caja.mostrar(false)
+  plano.salir();cerrar();activo=false;pc.mostrar(false);tel.ocultar();caja.ocultar()
   for(const id of paquetes)objects.get(id).node.visible=true
  }
  function instalar(){
   sincronizar();ctx.guardar()
-  if(caja.visible)pendiente=true
+  if(caja.llevando)avisar('Apunta al mesón negro y deja la caja de Cata con E.')
+ }
+ function mover(accion,numero){
+  if(ctx.guardar()===false)return
+  const r=ctx.juego.accion('paqueteCata',{accion,numero})
+  if(r.ok){ctx.reparto.actualizar();sonido('hoja')}
+  avisar(r.mensaje)
+ }
+ function recoger(numero){
+  const falta=!listo(c())?'Primero abre el pedido de Casa&Jardín.':p().llamada!==3?'Termina la llamada con Cata.':''
+  return {id:'recoger-cata',prioridad:140,texto:falta?'Cata · Concepción · '+falta:'E · Tomar la caja de Cata · Desde Concepción',
+   usar:()=>falta?avisar(falta):mover('tomar',numero)}
  }
  function foco(){
-  if(!activo||modal||ctx.util)return null
+  if(!activo||modal||ctx.util&&!caja.llevando)return null
   if(plano.pendiente())return plano.foco()
   if(ctrl.moving)return null
   const o=ctx.hit()?.o,id=o?.id||ctrl.hover
+  if(caja.llevando){
+   const puerta=ctx.hit()?.door
+   if(puerta)return {id:'pasar-cata',texto:'E · '+(ctrl.actuators[puerta].target?'Cerrar':'Abrir')+' puerta',usar:()=>ctrl.dispatch({door:puerta})}
+   if(o===mesa||o?.parent===mesa||id==='meson')return {id:'apoyar-cata',texto:'E · Dejar la caja de Cata en el mesón negro',usar:()=>mover('apoyar',envio().numero)}
+   return {id:'llevar-cata',texto:'Lleva la caja de Cata al mesón negro del invernadero.'}
+  }
   if(id==='pc'||id==='escritorio'&&ctrl.hover==='pc')return {
    id:'notebook',prioridad:100,texto:'E   Notebook   ·   Escritorio',usar:()=>abrirPC()
   }
@@ -94,18 +111,20 @@ export function crearPrologo(ctx){
  function paso(dt){
   tel.paso(dt)
   if(modal==='pc'){pc.acercar(camera,tel.visible);catalogo.paso?.(dt)}
-  if(modal==='caja')caja.paso(dt)
-  if(pendiente&&!modal&&!ctrl.moving){pendiente=false;tel.entrega()}
+  caja.paso(dt)
+  if(!p().avisada&&!modal&&p().llamada===3&&!ctrl.moving&&!caja.llevando&&envio()?.suelo)tel.entrega()
  }
  function objetivo(){
   if(plano.pendiente())return 'Entra al invernadero y apunta el plano del mesón al piso.'
   if(entregada())return null
   if(tel.enLlamada)return 'Cata está en línea. Responde con 1 o 2.'
   if(!listo(c()))return 'Notebook del invernadero · Pide mesón y bandeja con saco o discos de turba.'
-  return 'Hay un paquete de Cata sobre el mesón negro. Acércate y usa E.'
+  if(caja.llevando)return 'Lleva la caja de Cata al mesón negro del invernadero.'
+  if(caja.visible)return 'Abre la caja de Cata sobre el mesón negro con E.'
+  return envio()?.suelo?'Recoge la caja de Cata en la vereda.':'Espera la caja de Cata en la vereda.'
  }
  function alResponder(){
-  if(p().llamada===3&&!entregada()){sincronizar();pendiente=caja.visible}
+  if(p().llamada===3&&!entregada())sincronizar()
  }
  function tecla(k){
   if(tel.tecla(k))return true
@@ -151,5 +170,5 @@ export function crearPrologo(ctx){
   tel.voz.callar()
   if(modal==='caja'){caja.tecla('');caja.puntero({type:'pointercancel'})}
  })
- return {cerrarTapa:pc.cerrarTapa,...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa:tel.pausa,get respondiendo(){return activo&&tel.respondiendo},get ubicando(){return activo&&plano.pendiente()},get modal(){return modal}}
+ return {recoger,mostrarPaquete:caja.mostrar,get llevando(){return caja.llevando},cerrarTapa:pc.cerrarTapa,...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa:tel.pausa,get respondiendo(){return activo&&tel.respondiendo},get ubicando(){return activo&&plano.pendiente()},get modal(){return modal}}
 }

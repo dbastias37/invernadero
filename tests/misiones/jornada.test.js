@@ -38,9 +38,16 @@ test('El pedido, la llamada, la entrega y la instalación son hitos diferentes',
  e.envios[0].recibido=true
  assert.equal(inicio().pasos[1].hecho,false)
  Object.assign(c.datos.compras,{meson:1,bandeja:1,discos:1})
+ const q={cata:true,items:[{id:'cata'}],suelo:{x:-2,z:7}}
+ e.envios.push(q)
  assert.equal(inicio().actual,4)
- c.datos.prologo.instalado=true
+ assert.match(inicio().pasos[4].ayuda,/Concepción/)
+ delete q.suelo;q.ubicacion='manos'
  assert.equal(inicio().actual,5)
+ c.datos.prologo.instalado=true
+ assert.equal(inicio().actual,6)
+ q.ubicacion='meson'
+ assert.equal(inicio().actual,7)
  e.vivero.regalo=true
  assert.equal(inicio(),undefined)
 })

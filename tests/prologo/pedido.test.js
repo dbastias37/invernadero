@@ -8,7 +8,7 @@ function abrir(ctx){
  const r=ctx.viveroAccion({tipo:'tiempo',segundos:180})
  assert.ok(r.ok,r.mensaje)
  repartir(ctx.juego)
- for(const q of ctx.juego.leer().envios.filter(q=>!q.recibido).sort((a,b)=>a.llega-b.llega)){
+ for(const q of ctx.juego.leer().envios.filter(q=>!q.recibido&&!q.cata).sort((a,b)=>a.llega-b.llega)){
   for(let paso=0;paso<4;paso++){
    const r=ctx.juego.accion('recibirEnvio',{numero:q.numero,paso})
    assert.ok(r.ok,r.mensaje)
