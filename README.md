@@ -138,7 +138,7 @@ En campaña, abre **Notebook → Tienda → Cosecha**. Compra los equipos y abre
 
 **Vender por kilo.** Tras la primera venta de una planta, pide el módulo lavable y la balanza y móntalos en el mostrador. Abre la tienda con mercadería afuera. Cuando llegue un pedido, mira el producto y pulsa **E** por cada unidad para llenar una bolsa de papel. **R** devuelve una pieza. Entra con la bolsa, pulsa **E** sobre la balanza y otra vez para recogerla. El precio se calcula sobre los gramos netos. Espera al cliente en la caja y tira de la boleta hacia arriba para cobrar. Puedes despedirlo con **3**.
 
-**Frescura y compost.** Cada unidad conserva su peso, origen y edad al cambiar de recipiente. La fruta se mantiene afuera. En el interior pierde frescura seis veces más rápido, incluso en la balanza. Si la fruta se pudre, pulsa **E** en el puesto para separar los descartes. Llévalos al fondo del invernadero y usa **E** sobre la compostera. También puedes llevar el canasto o la bandeja con descartes. Se conservan las unidades sanas. Carga la mezcla y gira la manivela para iniciar el compostaje.
+**Frescura y compost.** Cada unidad conserva su peso, origen y edad al cambiar de recipiente. La fruta se mantiene afuera. En el interior pierde frescura seis veces más rápido, incluso en la balanza. Si la fruta se pudre, pulsa **E** en el puesto para separar los descartes. Llévalos al fondo del invernadero y usa **E** sobre la compostera. También puedes llevar el canasto o la bandeja con descartes. Se conservan las unidades sanas. Carga los restos y gira la manivela. La compostera electrónica arranca sola.
 
 ## Inspeccionar un cultivo
 
@@ -256,13 +256,30 @@ Pulsa **E** frente a la puerta **Solo personal** para entrar al cuarto de servic
 
 - Guarda la escoba con **Q**, apunta a la base de la isla central y mantén **E**. Desplázala un metro con **WASD** y pulsa **E** para dejarla. Vuelve a elegir la escoba en **Taller** y barre donde estaba la isla.
 - Barre los seis sectores del salón y los tres de la vereda, arrastra los montones al recogedor y reúne los trozos de greda. Lleva las dos bolsas a los compartimentos de hojas y restos del **basurero interior, al fondo del invernadero**.
-- **Tutorial → Practicar compost** permite ensayar con restos de cosecha en una sesión independiente. En campaña, pide la compostera en **Casa&Jardín → Equipos**. La guía de la primera tanda aparece en **Tab** y junto a la compostera. Carga hojas o restos con un arrastre hacia abajo, gira la manivela de lado y deja reposar la mezcla. Son 8 segundos en la práctica y 3 minutos en campaña. Tira hacia abajo para aportar 3 L al saco de sustrato. La greda va al basurero.
+- **Tutorial → Practicar compost** permite probar la compostera de madera en una sesión independiente de reposo breve (8 segundos). En campaña, la guía de la primera tanda aparece en **Tab** y junto a la estación. Consulta [Compostaje 2.0](#compostaje-20) para comparar los tres equipos.
 - Usa la llave para retirar los tablones y ajustar vidrios, vitrinas y caja. Apunta al vidrio y pulsa **E**. La botella rocía dos veces y la plumilla vuelve a tu mano. Arrastra de lado a lado para limpiar cada cara. En las puertas, elige la plumilla en la rueda antes de pulsar **E** para que no se abran.
 - Carga el rodillo en uno de los 26 tarros del cuarto de servicio. Con la rueda elige mate, satinado o uno de los diez diseños de papel tapiz. Pinta ambas paredes del salón y sal a la vereda para pintar los cuatro pilares. Cada superficie guarda lo que llevas hecho. El barrido se completa al 90 %, la pintura al 96 % y los cristales al 98 %. Cambiar el acabado de una superficie ya pintada cuesta $1.900.
 - Desde la vereda, con las manos libres, apunta a un toldo o faro y pulsa **E**. Prueba los diseños con **←** y **→**. Confirma la pareja con **E** o cancela con **Esc**.
 - En **Decoración** de la rueda, elige un cuadro y apunta a una pared lateral para colgarlo con **E**. Para cambiarlo de sitio vuelve a pulsar **E**. También puedes instalar dos repisas en el suelo con **E** y girarlas con **R**. Admiten macetas en sus distintos niveles.
 - Compra el cuadro botánico o el jarrón en el notebook. Abre el envío, toma la pieza en el taller, busca un espacio libre en el piso del salón y arrastra hacia abajo para desplegar el soporte. Tras la primera venta puedes exhibir una lámina de Miga de Monte. Recibirás una sola muestra de 10 L.
 - Deja libre la ruta desde la entrada hasta la caja. Con al menos una planta apta y etiquetada, gira de lado el letrero del ventanal para inaugurar.
+
+## Compostaje 2.0
+
+![Composteras de madera, plástico y electrónica con sus tapas abiertas](capturas/composteras.webp)
+
+En el notebook, abre **Casa&Jardín → Equipos** y elige una compostera. Cada local tiene una base junto al basurero del fondo. Puedes empezar por cualquier modelo y después subir de nivel. El equipo cambia al abrir la caja de Q-Express. Si una tanda ya estaba madurando, conserva su plazo y sus nutrientes.
+
+| Nivel | Modelo | Precio de lista | Tiempo por 3 L | Inicio |
+| --- | --- | ---: | ---: | --- |
+| 1 | Madera | $42.990 | 3 min | Manivela |
+| 2 | Plástico | $79.990 | 90 s | Manivela |
+| 3 | Electrónica | $169.990 | 45 s | Automático |
+
+1. Lleva la bolsa de hojas o usa restos de poda, cosecha o feria. La greda va al basurero.
+2. Arrastra hacia abajo para cargar. En los dos primeros modelos, arrastra de lado para airear la mezcla.
+3. Sigue trabajando mientras madura. Al apuntar a la compostera verás una barra verde sin números. Cuando esté llena, tira hacia abajo para retirar el cajón.
+4. El saco mezcla el compost con la tierra a medida que la viertes. Cada tanda aporta nutrientes a los próximos 3 L, incluso con el saco ilimitado. La electrónica entrega compost enriquecido con más nitrógeno, fósforo, potasio y micronutrientes. Si juntas ambos tipos, se usa primero el enriquecido.
 
 ## Conversar y cobrar
 

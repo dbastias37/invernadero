@@ -433,6 +433,8 @@ export function crearHuerto(ctx){
   if(mano==='saco'&&!m.apertura)return abrir()
   if(!mano&&!ctx.util&&o===bolsa&&bolsa.node.visible&&h.hit.distance<=alcance){
    if(!m.apertura)return abrir()
+   const compost=s().compost
+   if(compost?.ricoML||compost?.normalML)return texto('E · Tomar sustrato · '+litros(compost.ricoML||compost.normalML)+' de compost'+(compost.ricoML?' enriquecido':'')+' para el próximo vertido',52)
    return texto('E · Tomar sustrato · '+(ctx.datos.compras.tierra?'Uso ilimitado':'Quedan '+litros(suelto()))+(m.mezcla?' + '+litros(m.mezcla)+' de cajón':''),52)
   }
   if(o===cajon&&cajon.node.visible&&h.hit.distance<=alcance&&!apto(m,'sector-0'))return construir(h)

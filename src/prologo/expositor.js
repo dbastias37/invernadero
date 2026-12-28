@@ -17,7 +17,8 @@ import {follaje} from '../aereas/follaje.js'
 import {porClave} from '../vivero/catalogo.js'
 import {porId} from '../bancales/catalogo.js'
 import {modeloEquipo} from '../expansion/modelos.js'
-import {compostera} from '../obras/compost.js'
+import {compostera} from '../obras/modelosCompost.js'
+import {equipoCompost} from '../obras/compostaje.js'
 import {decoracion} from '../obras/modelos.js'
 
 const modelos={meson:'mueble.meson',bandeja:'bandeja.12',discos:'pellet.12u',tierra:'sustrato.almacigo.10000ml',kit:'kit.cajon.2x3',
@@ -92,9 +93,9 @@ async function modelo(q,usoReal,prueba){
   g.add(muestraFeria(sku,usoReal))
  }else if(equipo){
   g.add(equipo)
- }else if(sku==='compostera'){
-  const pieza=compostera(g)
-  if(usoReal)pieza.tapa.rotation.x=-1.16
+ }else if(equipoCompost(sku)){
+  const pieza=compostera(g,equipoCompost(sku).nivel)
+  if(usoReal)pieza.actualizar(1,0,0,0,1)
  }else if(q.id==='cuadro'||q.id==='adorno'){
   g.add(decoracion(q.id))
  }else if(q.id==='collar'&&usoReal){
@@ -135,7 +136,7 @@ function escenario(escena,g,q,a,tono){
  const largo=Math.max(...limite.getSize(new Vector3()).toArray(),.01)
  const ambiente=grupo(escena,centro.x,limite.min.y-largo*.008,centro.z)
  ambiente.scale.setScalar(largo);ambiente.rotation.y=a
- const patio=/^(obra|techo|kit|mueble)/.test(skuModelo(q))||q.id==='compostera'
+ const patio=/^(obra|techo|kit|mueble)/.test(skuModelo(q))||equipoCompost(q.id)
  const metal=q.categoria==='Cosecha'
  const tabla=metal?0xbac7c2:patio?0xd4bb94:tono[3]
  for(let i=-9;i<10;i++){
@@ -199,7 +200,7 @@ export function expositor(invalidar){
    if(t!==ticket)return
    const sku=skuModelo(q),a=sku==='mueble.meson'?-1.04:q.clave?.19:-.46
    montado=true
-   v.montar(ejemplo,a,/^(kit|bandeja|pellet|techo)/.test(sku)?.57:.23,true,1.035)
+   v.montar(ejemplo,a,equipoCompost(sku)?.46:/^(kit|bandeja|pellet|techo)/.test(sku)?.57:.23,true,1.035)
    entorno=escenario(v.scene,ejemplo,q,a,paleta)
    v.luz(paleta===paletas.oscuro)
    v.render.shadowMap.needsUpdate=true

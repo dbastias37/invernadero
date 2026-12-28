@@ -106,6 +106,9 @@ body>output{bottom:16%!important;z-index:6;font-family:var(--iv-texto)!important
 #tablero .medida{position:absolute;left:50%;top:55%;width:min(22vw,235px);height:7px;transform:translateX(-50%);border-radius:8px;background:#0b342cda;overflow:hidden;border:1px solid #fff7d3a1}
 #tablero .boquilla~.medida{top:78%;width:min(32vw,260px)}
 #tablero .medida i{height:100%;display:block;background:#fadb86}
+#tablero .medida.compost{height:10px;border-color:#d5ffd7;box-shadow:0 1px 5px #10282099}
+#tablero .medida.compost i{background:#6fea91}
+@media(prefers-reduced-motion:no-preference){#tablero .medida.compost i{transition:width .3s linear}}
 #tablero .guia{position:absolute;max-height:92vh;top:50%;left:2.3vw;transform:translateY(-50%);background:var(--iv-papel);color:var(--iv-tinta);box-shadow:0 12px 48px #0b241f60;padding:1.3em 1.7em;border-left:.45em solid #a16b44;text-shadow:none;font:normal clamp(10px,min(1.12vw,2.06vh),17px)/1.31 var(--iv-texto)}
 #tablero .guia h3{font:normal 2em var(--iv-titulo);margin:0 0 .42em}
 #tablero .guia p{margin:.4em 0 .65em}

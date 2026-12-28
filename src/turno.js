@@ -523,7 +523,7 @@ export async function crearTurno(base,progreso){
     (e.abierta?'Atiende en el mostrador':'Gira el letrero junto a la entrada')
   }
   const detalle=mirada?foco?.breve??foco?.texto:foco?.texto
-  return {mirada,texto:((detalle||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,
+  return {mirada,texto:((detalle||'')+foto).replace(/^ · /,''),progreso:foco?.progreso,maduracion:foco?.maduracion,
    movimiento:foco?.movimiento||(ver||accionDirecta(foco)?'clic':null),
    planta:!!ver,teclasFisicas:!!foco?.plano,cepellon:huerto.llevaCepellon,
    get objetivo(){return objetivoAnterior()},misiones:misiones.leer,util,plano:foco?.plano}

@@ -1,3 +1,4 @@
+import {instalada} from '../obras/compostaje.js'
 import {referido} from '../agenda/cata.js'
 import {apta} from '../campana/caja.js'
 import {envioCata,origen} from './envio.js'
@@ -86,7 +87,7 @@ function pendiente(e,datos,plantas,objetos){
   }
  }
  const c=v.compost
- if(datos.compras.compostera){
+ if(instalada(datos.compras)){
   if(c?.paso===1)return 'Quedó mezcla en la compostera. Gira la manivela para airearla.'
   if(c?.paso===2&&e.tiempo>=c.lista)return 'El compost ya reposó. Retira los tres litros para el saco de sustrato.'
   if(!c?.paso&&v.restosOrganicos>0)return 'Guardaste restos de cosecha. Llévalos a la compostera para preparar sustrato.'

@@ -1,3 +1,4 @@
+import {equipoCompost} from '../obras/compostaje.js'
 import {agenda,cotizar,incluye,sello} from './promociones.js'
 import {escaparate,referencia} from './portada.js'
 import {macetas as jardineras,paneles,producto as jardin,decodificar as leerJardin} from '../jardineras/catalogo.js'
@@ -226,6 +227,7 @@ export function tienda(ctx,pc,acciones){
   if(!prod)return
   if(falta(prod))return avisar(falta(prod))
   if(unico(prod)&&sumados(prod))return cambiar('Cesta')
+  if(equipoCompost(prod.id)&&carro.some(p=>equipoCompost(p.id)))return avisar('Hay una sola base. Retira la otra compostera de la cesta para cambiar de modelo.')
   if(carro.length+n>limitePedido)return avisar('La cesta admite '+limitePedido+' artículos. Confirma el pedido o retira una unidad.')
   chat.invalidar()
   omitidos.delete(prod.id)

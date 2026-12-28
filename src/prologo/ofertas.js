@@ -1,3 +1,4 @@
+import {equiposCompost} from '../obras/compostaje.js'
 import {incluyeMaceta} from '../demo/catalogo.js'
 import {estadoEnvio,proximo} from '../proveedor/reparto.js'
 import {ofertasFeria} from '../feria/catalogo.js'
@@ -37,7 +38,7 @@ export function listado(e,inventario=false){
  opciones.push({id:juego,nombre:'Cacao · Juego de 9',precio:9990,categoria:'Maceteros',modelo:'macetero.cacao.9u',unico:true,
   bloqueada:macetas.some(p=>p.tipo==='cacao'&&(c['maceta.'+p.id]||pendiente(e,'maceta.'+p.id))),razon:'Ya tienes macetas de esta serie.',
   donde:'Al fondo del invernadero, junto al vidrio',detalle:'Nueve recipientes de un litro'})
- opciones.push({id:'compostera',nombre:'Compostera de madera',precio:42990,categoria:'Equipos',unico:true,detalle:'Restos vegetales y hojas secas · 3 L por tanda',donde:'Junto al basurero en el fondo'})
+ opciones.push(...equiposCompost(e))
  const b=e.mundo?.trazado
  if(valido(b,BANCAL)&&!b.entregado&&!e.vivero.kitPagado){
   const m=e.vivero.medio

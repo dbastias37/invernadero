@@ -1,3 +1,4 @@
+import {equipoCompost,instalada,instalarCompostera,iniciarCiclo,tandaML} from '../obras/compostaje.js'
 import {agenda,cotizar} from '../prologo/promociones.js'
 import {abrirRegalo} from '../amigos/envios.js'
 import {decodificar as leerJardin,recibir as recibirJardin} from '../jardineras/catalogo.js'
@@ -28,6 +29,7 @@ export function encargar(ctx,{lineas,revision,totalMostrado},vista){
   if(!clave&&!id.startsWith('jardin.')&&!id.startsWith('aerea.')&&id!=='discos'&&id!=='tierra'&&!id.startsWith('cosechera.')){
    exigir(!elegidos.has(id)&&!pendiente(vista,id),'DUPLICADO','Ya hay un pedido para '+p.nombre+'.')
    if(id.startsWith('techo.'))exigir(![...elegidos].some(k=>k.startsWith('techo.')&&k.split('.').at(-1)===id.split('.').at(-1)),'TECHO','Elige un vidrio por tramo.')
+   if(equipoCompost(id))exigir(![...elegidos].some(equipoCompost),'DUPLICADO','Elige una sola compostera para esta sucursal.')
    elegidos.add(id)
   }
   return p
@@ -92,7 +94,9 @@ function colocar(e,p){
   // Un pedido directo también permite elegir sitio antes de colocar las tablas.
   m[CAJON]??=inicialCajon()
   m[CAJON].entregado=true
- }else if(id.startsWith('maceta.')||id==='compostera'||base.some(q=>q.id===id)){
+ }else if(equipoCompost(id)){
+  instalarCompostera(e,equipoCompost(id))
+ }else if(id.startsWith('maceta.')||base.some(q=>q.id===id)){
   if(id==='tierra'&&c.tierra)s.sustrato+=10000
   c[id]=(c[id]||0)+1
  }else if(['collar','lavable','balanza'].includes(id))cosechar(e,id)
@@ -131,28 +135,38 @@ export function devolverEnvio(ctx,{numero}){
 }
 export function compostar(ctx,{paso,hojas}){
  const {e}=ctx,s=e.vivero,c=s.compost??={paso:0}
- exigir(e.campana.mundo?.compras?.compostera&&c.paso===paso,'COMPOST','Revisa el estado de la compostera.')
+ const compras=e.campana.mundo?.compras,equipo=instalada(compras)
+ exigir(equipo&&c.paso===paso&&[0,1,2].includes(paso),'COMPOST','Revisa el estado de la compostera.')
  const practica=e.campana.id==='ensayo-compost'
- const mensajes=['Gira la manivela para airear la mezcla.',practica?'Práctica · Reposo de 8 segundos. En campaña son 3 minutos.':'Deja reposar la mezcla tres minutos.',
-  (c.tutorialCompleto?'':'Tutorial completado · ')+'Recogiste 3 L de compost para el saco de sustrato.'+(practica?' Vuelve al menú de pausa para salir.':'')]
+ let mensaje
  if(paso===0){
   if(hojas){
    const d=e.campana.mundo.obras
    exigir(d?.avance&&!d.avance.bolsa0,'COMPOST','La bolsa ya se vació.')
    d.avance.bolsa0=1
   }else{
-  exigir(s.restosOrganicos>0,'COMPOST','Usa restos vegetales de una cosecha o la bolsa de hojas.')
-  s.restosOrganicos--
+   exigir(s.restosOrganicos>0,'COMPOST','Usa restos vegetales de una cosecha o la bolsa de hojas.')
+   s.restosOrganicos--
   }
- }else if(paso===1)c.lista=e.reloj.cultivoSeg+(practica?8:180)
- else{
-  exigir(e.reloj.cultivoSeg>=c.lista,'COMPOST','El compost aún no está maduro.')
-  s.sustrato+=3000
-  const compras=e.campana.mundo.compras
-  if(!compras.tierra){compras.tierra=1;s.sustrato=Math.max(0,s.sustrato-10000)}
-  c.tutorialCompleto=true
-  delete c.lista
+  c.paso=1
+  mensaje='Gira la manivela para airear la mezcla.'
  }
- c.paso=(paso+1)%3;s.revision++
- return mensajes[paso]
+ if(paso===1||paso===0&&equipo.automatica){
+  iniciarCiclo(c,equipo,e.reloj.cultivoSeg,practica)
+  mensaje=(equipo.automatica?'Ciclo automático iniciado.':'Mezcla aireada.')+' Cuando la barra verde se llene, retira el compost.'
+ }else if(paso===2){
+  exigir(e.reloj.cultivoSeg>=c.lista,'COMPOST','El compost aún no está maduro.')
+  s.sustrato+=tandaML
+  if(!compras.tierra){compras.tierra=1;s.sustrato=Math.max(0,s.sustrato-10000)}
+  const reserva=c.enriquecido?'ricoML':'normalML'
+  c[reserva]=(c[reserva]||0)+tandaML
+  mensaje=(c.tutorialCompleto?'':'Tutorial completado · ')+'Recogiste 3 L de compost'+(c.enriquecido?' enriquecido':'')+' para el saco de sustrato.'+(practica?' Vuelve al menú de pausa para salir.':'')
+  c.tutorialCompleto=true
+  c.paso=0
+  delete c.lista
+  delete c.duracion
+  delete c.enriquecido
+ }
+ s.revision++
+ return mensaje
 }

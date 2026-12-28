@@ -1,3 +1,4 @@
+import {instalada} from '../obras/compostaje.js'
 import {exteriores} from '../jardineras/espacio.js'
 import {exigir} from '../logistica/base.js'
 import {nuevoMedio} from '../huerto/medio.js'
@@ -138,7 +139,8 @@ export function operarFeria(ctx,d){
   return etiqueta(u.clave)+' · '+p.cubos[n].length+'/12 en el balde.'
  }
  if(d.accion==='compostar'){
-  validar(e.campana.mundo.compras.compostera,'Pide la compostera en Equipos.')
+  const equipo=instalada(e.campana.mundo.compras)
+  validar(equipo,'Pide la compostera en Equipos.')
   const l=d.id==='canasto'?s.cosecha[0]:d.id==='bolsa'?bolsa:b
   const us=l?.unidades,malas=us?.filter(mala)
   validar(malas?.length,'Solo se separan los productos podridos.')
@@ -155,7 +157,7 @@ export function operarFeria(ctx,d){
    if(!l.unidades.length)delete f.bolsa
   }
   s.restosOrganicos=(s.restosOrganicos||0)+1
-  return 'Al compost · '+malas.length+' unidades. Gira la manivela después de cargar la mezcla.'
+  return 'Al compost · '+malas.length+' unidades. '+(equipo.automatica?'Carga los restos para iniciar el ciclo.':'Gira la manivela después de cargar la mezcla.')
  }
  if(d.accion==='separar'){
   const us=listaPuesto(f,d.puesto,n)

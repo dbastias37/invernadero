@@ -59,6 +59,7 @@ export function crearHUD({accion,opciones,ctrl,objects,vivero}){
  <p><b>Agenda</b> · Pulsa E en la pizarra blanca del ventanal que da al invernadero. Elige una casilla para anotar pedidos, retiros o una venta especial. Hasta cuatro días al mes puedes convocar al barrio para recuperar plantas en el carro de cuidados.</p>
  <p>Con T pon precio y anuda el cordel. Lleva la maceta a la vitrina. Mueve el letrero de lado para abrir o cerrar y hacia arriba para retiros. Para terminar el día, cierra la tienda y termina de atender. En el notebook elige Inicio → Cerrar sesión. Haz clic en Apagar y terminar el día y confirma para volver a las 08:00. Responde con 1, 2 o 3 y tira de la boleta hacia arriba para cobrar.</p>
  <p><b>Feria</b> · Cosecha en Casa&Jardín. E apila hasta cinco bandejas o levanta desde la que miras hacia arriba. R toma toda la pila. Usa una bandeja suelta para macetas. En el puesto, E embolsa y R retira la bandeja o devuelve una unidad. T toma una pieza. Pesa adentro y cobra en caja. Lleva los descartes a la compostera.</p>
+ <p><b>Compost</b> · En Equipos elige madera, plástico o electrónica. Arrastra hacia abajo para cargar restos y de lado para airear. La electrónica arranca sola. Cuando se llene la barra verde, tira hacia abajo para recoger el compost. Se mezcla con la tierra al verterla.</p>
  <small>WASD caminar · Shift correr · Q devolver · Esc pausar</small></div>
  <small class="pasarGuia">Rueda del mouse para leer · Suelta H para volver</small>`
  const ayudas=tactil?null:crearAyudas(panel,opciones,ctrl,objects,vivero)
@@ -163,8 +164,10 @@ export function crearHUD({accion,opciones,ctrl,objects,vivero}){
   }else if(mira.classList.contains('boquilla')){
    mira.className='mira';mira.removeAttribute('style')
   }
-  const progreso=pista.progreso
-  const avanzando=Number.isFinite(progreso)&&progreso>0
+  const compost=Number.isFinite(pista.maduracion)
+  const progreso=compost?pista.maduracion:pista.progreso
+  const avanzando=compost||Number.isFinite(progreso)&&progreso>0
+  $('medida').classList.toggle('compost',compost)
   if($('medida').hidden===avanzando)$('medida').hidden=!avanzando
   if(avanzando)$('medida i').style.width=Math.min(100,100*progreso)+'%'
   // Con la mira sobre un ejemplar, la guía ocupa la esquina y la acción

@@ -1,3 +1,4 @@
+import {abonar} from '../obras/compostaje.js'
 // Índices de juego, sin equivalencia química. El suelo conserva sus reservas
 // al rotar cultivos, mientras que la planta conserva su historial sanitario.
 import {malezaDe} from './malezas.js'
@@ -75,10 +76,14 @@ export function cambioSuelo(s,orden,previo){
   const p=s.plantas[k]
   p.cuidados=nuevo(p,original?.[k]?.fertilidad)
  }else if(tipo==='verterTierra'&&suelos?.[k]){
-  for(const q of raizComun(k)?raices(k):[k]){
+  const destinos=raizComun(k)?raices(k):[k]
+  const ml=destinos.reduce((total,q)=>total+Math.max(0,(suelos[q]?.ml||0)-(original?.[q]?.ml||0)),0)
+  const aporte=abonar(s.compost,ml),entrada=fresco()
+  for(const n of nutrientes)entrada[n]+=aporte
+  for(const q of destinos){
    const origen=original?.[q],t=suelos[q]
    if(!t?.ml||origen?.ml===t.ml)continue
-   t.fertilidad=mezcla(origen?.fertilidad||fresco(),fresco(),(origen?.ml||0)/t.ml)
+   t.fertilidad=mezcla(origen?.fertilidad||fresco(),entrada,(origen?.ml||0)/t.ml)
    t.fertilidad.maleza=origen?.fertilidad?.maleza||false
   }
  }else if(tipo==='trasplantar'&&s.plantas[d]){

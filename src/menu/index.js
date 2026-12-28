@@ -159,7 +159,7 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
     ['La vereda','tienda','En Casa&Jardín, abre Cosecha. Pide bandejas y un puesto. Abre las cajas de Q-Express en la vereda. Busca las maderas junto a los arbustos. E elige el sitio, R gira y E confirma. Arma con el martillo.'],
     ['Bandejas','mano','Con E coloca y saca macetas. R levanta la bandeja completa. Cosecha con la bandeja en la mano o pasa productos desde el canasto con E. Usa T para tomar una pieza. El mesón recibe bandejas y los baldes solo alimentos sueltos.'],
     ['Venta por kilo','caja','Monta el módulo lavable y la balanza. Abre la tienda. E agrega a la bolsa y R devuelve una pieza al puesto. Pesa con E, retira la bolsa y tira de la boleta hacia arriba. La fruta se pudre rápido adentro. E separa los descartes para la compostera.'],
-    ['Tu primer compost','hoja','Pide la compostera en Casa&Jardín → Equipos. Al fondo, junto al basurero, arrastra hacia abajo para cargar hojas o restos de cosecha. Gira la manivela con un arrastre lateral. Tras 3 minutos, tira hacia abajo y recoge 3 L para el saco de sustrato.']
+    ['Tu primer compost','hoja','Pide la compostera en Casa&Jardín → Equipos. Al fondo, junto al basurero, arrastra hacia abajo para cargar hojas o restos de cosecha. Arrastra de lado para airear. La electrónica arranca sola. Con la barra verde llena, tira hacia abajo y recoge 3 L para el saco.']
    ]
    const tactil=pantallaTactil()
    if(tactil){
@@ -170,7 +170,7 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
     guia[5][2]='Apunta a una maceta sana y elige Más → Precio. Ajusta con − y +. Desliza desde Usar para atar la etiqueta. Toca la respuesta al cliente y tira de la boleta hacia arriba desde Usar.'
     guia[6][2]='En Casa&Jardín, abre Cosecha. Pide bandejas y un puesto. Abre las cajas en la vereda. Elige el sitio con el botón dorado, gira desde Más y confirma. Arma con el martillo.'
     guia[7][2]='El botón dorado coloca y saca macetas. Para levantar la pila o tomar una sola pieza, abre Más. Pasa productos del canasto a la bandeja y de la bandeja a los baldes.'
-    guia[9][2]='Pide la compostera en Casa&Jardín → Equipos. Lleva hojas o usa restos de cosecha. Apunta a la compostera junto al basurero. Desde Usar desliza hacia abajo para cargar y de lado para girar la manivela. Tras 3 minutos, desliza hacia abajo para recoger 3 L.'
+    guia[9][2]='Pide la compostera en Casa&Jardín → Equipos. Lleva hojas o usa restos de cosecha. Apunta a la compostera junto al basurero. Desde Usar desliza hacia abajo para cargar y de lado para airear. La electrónica arranca sola. Con la barra verde llena, desliza hacia abajo para recoger 3 L.'
     guia[8][2]='Monta la balanza y abre la tienda. Usa el botón dorado para agregar, pesar y retirar la bolsa. En Más puedes devolver una pieza. Desliza hacia arriba desde Usar para cobrar.'
    }
    const [t,k,m]=guia[n]

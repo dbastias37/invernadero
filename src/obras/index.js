@@ -1,3 +1,4 @@
+import {instalada} from '../obras/compostaje.js'
 import {fondoTaller} from './recinto.js'
 import {servicio} from './servicio.js'
 import {enMano} from '../cuidados/puesto.js'
@@ -204,7 +205,7 @@ export function crearObras(ctx){
   return [primero(isla),primero(piso)||primero(bolsa),primero(greda),...otras.flat()].filter(p=>p&&!p.hecho).map(p=>p.texto)
  }
  function destinoBolsa(id){
-  return id==='bolsa0'&&ctx.datos.compras.compostera&&!ctx.juego.leer().vivero.compost?.paso?
+  return id==='bolsa0'&&instalada(ctx.datos.compras)&&!ctx.juego.leer().vivero.compost?.paso?
    'Lleva las hojas a la compostera junto al basurero del fondo.':'Lleva la bolsa al basurero del fondo del invernadero.'
  }
  function objetivo(){
