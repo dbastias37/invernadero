@@ -230,6 +230,8 @@ En la tienda del notebook puedes comprar **fibra de coco**, **urea** y **vermicu
 
 Mantén el clic sobre el sustrato o las hojas para regar. El atomizador de 1 L proyecta microgotas en abanico. La regadera de 4 L reparte el agua por 39 orificios y el balde de 10 L vierte por el borde. A medida que baja el nivel, disminuyen el caudal y la velocidad de salida. El riego se detiene cuando sueltas el botón, se agota el agua o la planta alcanza su límite de humedad.
 
+**[Regador 2.0 · Estudio 3D](jugar/Invernadero_Regador_2.0.html)**. Descarga el HTML y ábrelo sin conexión. En **Roseta** puedes separar y volver a encajar la boquilla. En **Asa** puedes ver cómo se cierra la mano. Ajusta el agua con el deslizador y pulsa **Probar riego** para ver la lluvia. Tras instalar las dependencias, puedes regenerar el estudio con `node scripts/visor-regador.js`.
+
 Para recargar, mantén el clic sobre el lavadero. El recipiente se coloca bajo la llave y el atomizador se abre automáticamente. Puedes soltar antes de llenarlo y conservar la cantidad recibida. Para probar los gestos en cámara lenta, abre el **Mesón de práctica** con **F** en el recorrido libre.
 
 ## El jardín exterior

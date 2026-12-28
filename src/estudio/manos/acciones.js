@@ -1,3 +1,4 @@
+import {agarre} from '../../agua/cotas-regadera.js'
 import {chorro as emitir,salidas,anguloRoseta} from '../../agua/chorros.js'
 import {sacoFlexible} from '../../sacos.js'
 import {rodear,envolver,anillas} from '../../agarres.js'
@@ -361,15 +362,15 @@ export async function montaje(clip,opciones={}){
    const off=lev?1-u(0,lata?410:320):dejar?u(380,740):0
    if(lata){
     const k=lev?0:u(0,525)-u(806,1210)
-    const q=giro(Q(0,pi),Q(0,pi,-.865),k)
-    const asa=V(.253-.084*alto-.073*k,.331+.099*alto+.017*k,-.078+.018*alto)
-    mover(jarra,asa.clone().sub(V(-.035,.331,0).applyQuaternion(q)),q)
+    const q=giro(Q(0,pi),Q(0,pi,-1.13),k)
+    const asa=V(.253-.084*alto-.073*k,agarre[1]+.099*alto+.035*k,-.078+.018*alto)
+    mover(jarra,asa.clone().sub(V(...agarre).applyQuaternion(q)),q)
     nivel.actualizar(.63-(lev?0:.044*u(410,970)),dt)
     if(!lev)agua.mostrar('regadera',pt(jarra,...salidas.regadera),V(-.145,h-.006,-.096),(t-410)/1000,{
      emision:.56,presion:.82,ancho:.053,
      lado:V(Math.cos(anguloRoseta),Math.sin(anguloRoseta),0).applyQuaternion(q),
      fondo:V(0,0,1).applyQuaternion(q)})
-    return [null,anclar(abrir(barGrip(),off),jarra,-.035-.087*off,.331+.061*off,-.108*off,Q(0,pi))]
+    return [null,anclar(abrir(barGrip(),off),jarra,agarre[0]-.087*off,agarre[1]+.061*off,agarre[2]-.108*off,Q(0,pi))]
    }
    const apretar=lev||dejar?0:u(49,240)-u(240,430)
    if(datos.gatillo)datos.gatillo.rotation.z=triggerAngle(apretar)

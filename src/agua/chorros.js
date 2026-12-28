@@ -1,13 +1,10 @@
 import * as T from 'three'
 
-export const roseta=Array.from({length:39},(_,i)=>{
- const r=.0057*Math.sqrt(i),a=2.4*i
- return [r*Math.cos(a),r*Math.sin(a)]
-})
-export const anguloRoseta=-1.47
+import {roseta,salidaRegadera} from './cotas-regadera.js'
+export {roseta,anguloRoseta} from './cotas-regadera.js'
 export const salidas={
  spray:[.0905,.237,0],balde:[-.15,.27,0],
- regadera:[.256-.024*Math.sin(anguloRoseta),.231+.024*Math.cos(anguloRoseta),0]
+ regadera:salidaRegadera
 }
 const v=(...a)=>new T.Vector3(...a)
 const comun=`
@@ -202,7 +199,7 @@ export function chorro(padre){
   u.ancho.value=spray?Math.min(ancho,largo*.26):ancho
   u.radio.value=radio??(lluvia?.00132:carga?.012:.018)*Math.sqrt(presion)
   hilos.visible=!spray&&t<=emision+vuelo
-  hilos.geometry.setDrawRange(0,hilos.geometry.index.count/39*(lluvia?Math.ceil(39*presion):1))
+  hilos.geometry.setDrawRange(0,hilos.geometry.index.count/roseta.length*(lluvia?Math.ceil(roseta.length*presion):1))
   gotas.visible=true
   gotas.geometry.setDrawRange(0,Math.round((spray?3200:lluvia?114:65)*presion))
  }

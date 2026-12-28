@@ -1,3 +1,4 @@
+import {agarre as agarreRegadera} from '../agua/cotas-regadera.js'
 import {fichas,etapas} from './fichas.js'
 export const manifiesto=[]
 const paleta={greda:0xc66038,basalto:0x383934,trenza:0xc8995f,pliegue:0xf4efe3,surco:0xe5cba1,cacao:0x7b4936,patio:0x52654b}
@@ -69,8 +70,8 @@ for(let tipo of ['crecimiento','floracion','potasio','equilibrado','insecticida'
  alta((fertilizante?'abono.':'sanidad.')+tipo+(fertilizante?'.1000g':'.500ml'),tipo[0].toUpperCase()+tipo.slice(1),'Cuidados','13',fertilizante?[.14,.224,.093]:[.09,.195,.072],fertilizante?'papel metalizado':'envase opaco',{tipo,animaciones:fertilizante?['saco']:['tratar'],estados:['precinto','abierto','usado']})
 }
 lista('Herramientas','16',[
- ['regadera.4000ml','Regadera · 4 L',.52,.35,.23,'metal esmaltado',{t1:'regadera',contacto:[-.036,.33,0],animaciones:['regar']}],
- ['regadera.roseta','Roseta separable',.09,.041,.09,'cobre'],['balde.10000ml','Balde · 10 L',.315,.424,.315,'plástico',{t1:'balde',contacto:[0,.424,0]}],
+ ['regadera.4000ml','Regadera · 4 L',.52,.355,.23,'metal esmaltado',{t1:'regadera',contacto:agarreRegadera,agarre:'asa',animaciones:['regar']}],
+ ['regadera.roseta','Roseta separable',.086,.061,.086,'acero'],['balde.10000ml','Balde · 10 L',.315,.424,.315,'plástico',{t1:'balde',contacto:[0,.424,0]}],
  ['cubeta.mezcla','Cubeta para mezcla',.39,.16,.31,'plástico'],['aspersor.agua.1000ml','Agua · 1 L',.15,.246,.121,'ABS',{t1:'spray',contacto:[0,.179,0],animaciones:['pulverizar']}],
  ['aspersor.limpieza','Limpieza de vidrio',.14,.26,.102,'ABS azul'],['aspersor.tratamiento','Tratamiento',.159,.245,.129,'ABS ámbar',{animaciones:['tratar']}],
  ['herramienta.pala','Pala corta',.421,.063,.128,'acero y madera',{t1:'pala',contacto:[-.106,.032,0],animaciones:['palanca','distribuir']}],

@@ -2,6 +2,7 @@
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
+import {salidaRegadera,anguloRoseta,roseta} from '../../src/agua/cotas-regadera.js'
 
 const navegador=await chromium.launch({executablePath:process.env.BROWSER||undefined,args:[
  '--no-sandbox','--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
@@ -17,7 +18,9 @@ try{
  })
  await p.goto(pathToFileURL('dist/test.html').href,{waitUntil:'commit'})
  await p.waitForFunction(()=>window.lab)
- const datos=await p.evaluate(()=>{
+ // Esperar la transición inicial para que draw() también simule la muñeca.
+ await p.waitForSelector('#germinando',{state:'hidden'})
+ const datos=await p.evaluate(({salidaRegadera,anguloRoseta,roseta})=>{
   const {juego,ctrl,mundo:m,objects,vivero,menu,T,scene,draw}=lab
   const ctx=m.ctx,huerto=m.huerto
   const verificar=(ok,txt)=>{if(!ok)throw Error(txt)}
@@ -73,6 +76,17 @@ try{
     const boca=lavadero.node.localToWorld(new T.Vector3(0,1.1565,-.035))
     verificar(hilos.material.uniforms.inicio.value.distanceTo(boca)<.0001,'Chorro fuera del caño')
    }
+   if(herramienta==='regadera'&&id!=='agua'){
+    const {eye}=ctrl.arms,u=hilos.material.uniforms
+    const capturar=(v,camara)=>{v.project(camara);return new T.Vector2(v.x*360,v.y*202.5)}
+    for(const [x,z] of roseta){
+     const local=new T.Vector3(x*Math.cos(anguloRoseta),x*Math.sin(anguloRoseta),z)
+     local.add(new T.Vector3(...salidaRegadera))
+     const plato=capturar(ctrl.moving.node.localToWorld(local),eye)
+     const hilo=capturar(u.inicio.value.clone().addScaledVector(u.lado.value,x).addScaledVector(u.fondo.value,z),lab.camera)
+     verificar(plato.distanceTo(hilo)<1,'Hilo fuera del plato')
+    }
+   }
    f.soltar()
    if(id==='agua'){
     verificar(!hilos.visible,'Chorro tras cerrar la llave')
@@ -100,7 +114,7 @@ try{
   ctrl.cancel();m.paso(.05)
   verificar(!scene.children.some(o=>o.name.startsWith('Agua ·')&&o.visible),'Chorro tras cancelar')
   return {usado,carga,regadera,bajo,alto,balde}
- })
+ },{salidaRegadera,anguloRoseta,roseta})
  assert.deepEqual(errores,[])
  console.log('Riego en campaña · mililitros',datos)
 }finally{await navegador.close()}

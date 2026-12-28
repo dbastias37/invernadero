@@ -1,3 +1,4 @@
+import {interiorRegadera} from './cotas-regadera.js'
 import * as T from 'three'
 
 const v=(...p)=>new T.Vector3(...p)
@@ -6,7 +7,7 @@ const saturar=T.MathUtils.clamp
 // para poder ver el menisco aun cuando el depósito marca su capacidad.
 export const perfiles={
  spray:[[.004,.043],[.009,.050],[.022,.052],[.079,.052],[.089,.051],[.097,.046],[.105,.035],[.112,.021],[.122,.015],[.198,.015]],
- regadera:[[.014,.099],[.18,.1],[.215,.077],[.221,.076]],
+ regadera:interiorRegadera,
  fina:[[.007,.053],[.129,.057],[.147,.043]],
  balde:[[.009,.126],[.229,.146],[.263,.139],[.269,.144]],
  nutriente:[[-.076,.038],[-.071,.044],[.028,.044],[.042,.04],[.055,.021],[.078,.018]],

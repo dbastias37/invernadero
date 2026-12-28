@@ -1,3 +1,4 @@
+import {agarre as agarreRegadera} from './agua/cotas-regadera.js'
 import {borde} from './agua/pileta.js'
 import {rodear,envolver} from './agarres.js'
 import * as T from 'three'
@@ -232,7 +233,7 @@ export function handsLayer(){
   }else if(type==='balde'||type==='regadera'){
    const q=type==='balde'?empty():yaw(pi)
    if(type==='balde')attach(1,barGrip(),0,o.bodyH+.15,0,q)
-   else attach(1,barGrip(),-.035,.331,0,q)
+   else attach(1,barGrip(),...agarreRegadera,q)
   }else if(type==='pala'||type==='martillo'){
    if(type==='pala')attach(1,envolver(1,true),-.072,.032,0,yaw(-pi/2))
    else attach(1,power(o.mango.r*100),o.mango.x,o.mango.y,0,punoMartillo)

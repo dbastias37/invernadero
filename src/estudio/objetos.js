@@ -1,3 +1,4 @@
+import {cabezal,fondoRoseta} from '../agua/regadera.js'
 import {jiffy} from '../huerto/jiffy.js'
 import {liquido} from '../agua/volumen.js'
 import {modelo as objetoDetallado} from './objetos/modelos.js'
@@ -153,12 +154,7 @@ export async function objeto(g,o,f){
    for(let i of [-1,1])cil(g,laton,i*.064,.18,0,.024,.084)
    imprimir(g,o,.155,.084,.086,.079)
   }else if(s==='regadera.roseta'){
-   cil(g,laton,0,.02,0,.045,.04,.023)
-   aro(g,laton,0,.04,0,.043,.002)
-   for(let j=0;j<42;j++){
-    const r=.0059*Math.sqrt(j)
-    cil(g,hierro,r*cos(j*2.4),.041,r*sin(j*2.4),.002,.002,.002,8)
-   }
+   cabezal(grupo(g,0,fondoRoseta,0))
   }else if(s==='herramienta.huincha'){
    caja(g,laton,0,.046,0,w,h,d,.016);cil(g,hierro,0,.048,d/2,.032,.007).rotation.x=PI/2
    caja(g,papel,.12,.005,0,.17,.003,.016)

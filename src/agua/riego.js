@@ -1,3 +1,4 @@
+import {ejeTubo} from './cotas-regadera.js'
 import {salida,apoyo as fondoPileta} from './pileta.js'
 import * as T from 'three'
 import {depositos} from '../huerto/medio.js'
@@ -72,6 +73,28 @@ export function crearAgua({scene,camera,ctrl,objects}){
   if(llave)llave.rotation.y=0
   grip.quaternion.identity()
  }
+ // La capa de las manos se puede recolocar después del gesto. Volver
+ // a proyectar la cara del plato al dibujar, incluso con la cámara en pausa.
+ const ladoPlato=v(),fondoPlato=v()
+ function proyectarRoseta(o){
+  eye.updateMatrixWorld()
+  inicio.fromArray(salidas.regadera)
+  eje.set(.01*Math.cos(anguloRoseta),.01*Math.sin(anguloRoseta),0).add(inicio)
+  ejeZ.set(0,0,.01).add(inicio)
+  alMundo(o.node.localToWorld(eje),eye,camera)
+  alMundo(o.node.localToWorld(ejeZ),eye,camera)
+  alMundo(o.node.localToWorld(inicio),eye,camera)
+  ladoPlato.subVectors(eje,inicio).multiplyScalar(100)
+  fondoPlato.subVectors(ejeZ,inicio).multiplyScalar(100)
+ }
+ flujo.piezas[0].onBeforeRender=()=>{
+  if(animacion?.tipo!=='regadera'||animacion.emision!==Infinity)return
+  proyectarRoseta(animacion.objeto)
+  const u=flujo.uniforms
+  u.inicio.value.copy(inicio)
+  u.lado.value.copy(ladoPlato)
+  u.fondo.value.copy(fondoPlato)
+ }
  function emitir(accion,t,fin,presion,ancho){
   const o=ctrl.moving
   if(!o||!aguas[o.id]||ctrl.turning||!ctrl.inHand)return
@@ -88,20 +111,15 @@ export function crearAgua({scene,camera,ctrl,objects}){
    final.copy(inicio);final.y=inicio.y-salida[1]+fondoPileta+aguas[o.id].plano.w
    a.config={ancho:o.id==='spray'?.009:.035,radio:o.id==='spray'?.0075:.013}
   }else{
-   eye.updateMatrixWorld()
-   inicio.set(...salidas[o.id])
-   if(o.id==='regadera'){
-    eje.set(.01*Math.cos(anguloRoseta),.01*Math.sin(anguloRoseta),0).add(inicio)
-    ejeZ.set(0,0,.01).add(inicio)
-    alMundo(o.node.localToWorld(eje),eye,camera)
-    alMundo(o.node.localToWorld(ejeZ),eye,camera)
-   }
-   alMundo(o.node.localToWorld(inicio),eye,camera)
    final.copy(fin)
    if(o.id==='regadera'){
-    eje.sub(inicio).multiplyScalar(100);ejeZ.sub(inicio).multiplyScalar(100)
-    a.config={presion,ancho,lado:eje.clone(),fondo:ejeZ.clone()}
-   }else a.config={presion,ancho}
+    proyectarRoseta(o)
+    a.config={presion,ancho,lado:ladoPlato,fondo:fondoPlato}
+   }else{
+    eye.updateMatrixWorld()
+    alMundo(o.node.localToWorld(inicio.fromArray(salidas[o.id])),eye,camera)
+    a.config={presion,ancho}
+   }
   }
   flujo.mostrar(a.tipo,inicio,final,tiempo,a.config)
  }
@@ -124,9 +142,12 @@ export function crearAgua({scene,camera,ctrl,objects}){
     const balde=o.id==='balde',spray=o.id==='spray'
     // Orientar boca y muñeca juntas. La roseta baja y el balde vuelca
     // sobre su borde izquierdo. El índice sigue el pistón de la botella.
-    grip.position.x+=(balde?.124:spray?.086:.137)*inclinacion
-    grip.position.y+=(balde?.162:spray?.064:.151)*inclinacion
-    grip.rotation.set(-.08*inclinacion,0,(balde?.87:spray?.28:.84)*inclinacion)
+    grip.position.x+=(balde?.124:spray?.086:.112)*inclinacion
+    // Al mirar a lo lejos, elevar el puño para mantener la roseta
+    // por encima de la tierra y a la izquierda del antebrazo.
+    const altura=.32-.20*suave(-eye.rotation.x,.24,1.03)
+    grip.position.y+=(balde?.162:spray?.064:altura)*inclinacion
+    grip.rotation.set(-.08*inclinacion,0,(balde?.87:spray?.28:.74)*inclinacion)
     if(a&&!balde&&a.tipo!=='llave'){
      eye.updateMatrixWorld()
      destino.copy(final).project(camera)
@@ -137,9 +158,11 @@ export function crearAgua({scene,camera,ctrl,objects}){
       const boca=o.node.localToWorld(avance.set(...salidas[o.id]))
       direccion.subVectors(destino,boca)
       if(!spray)direccion.y+=Math.min(.16,direccion.length()*.18)
-      eje.set(1,spray?0:.1,0).normalize().applyQuaternion(spin.quaternion).applyQuaternion(grip.quaternion)
+      if(spray)eje.set(1,0,0)
+      else eje.fromArray(ejeTubo)
+      eje.applyQuaternion(spin.quaternion).applyQuaternion(grip.quaternion)
       giro.setFromUnitVectors(eje,direccion.normalize())
-      const factor=Math.min(spray?.67:.58,.46/Math.max(.001,giro.angleTo(identidad)))
+      const factor=Math.min(spray?.67:.42,(spray?.46:.235)/Math.max(.001,giro.angleTo(identidad)))
       giro.slerp(identidad,1-factor*inclinacion)
       grip.quaternion.premultiply(giro)
      }

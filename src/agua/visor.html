@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es-CL">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Regador 2.0 · Estudio 3D de Invernadero</title>
+<style>
+/*FUENTES*/
+:root{--pino:#153e33;--tinta:#203f33;--gris:#52665a;--linea:#163e3326;--marfil:#fffef6;--margen:clamp(24px,5.2vw,110px)}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;min-height:320px;overflow:hidden;color:var(--tinta);font:15px DM,Arial,sans-serif;background:linear-gradient(112deg,#f7f4e9 4%,#eceee1 48%,#d7dfd3)}
+button,input{cursor:pointer;color:inherit;font:inherit;accent-color:var(--pino)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0;border:none;background:none;border-radius:30px;font-weight:700;transition:background .18s,color .18s,box-shadow .2s}
+button:hover{background:#fff9}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #b6702c;outline-offset:3px}
+button:active{transform:scale(.98)}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+canvas{display:block;touch-action:none;cursor:grab;position:absolute;inset:0;width:100%;height:100%}
+canvas:active{cursor:grabbing}
+/* Con el zoom al máximo, fundir solo los márgenes que ocupan los mandos. */
+canvas{mask-image:linear-gradient(90deg,transparent 1%,#0000 24%,#000 41%)}
+body:has([data-vista=roseta][aria-pressed=true]) canvas{mask-image:linear-gradient(90deg,transparent 25%,#000 48%)}
+#orbita[aria-pressed=false],#pantalla{background:#f5f6eef0}
+#orbita[aria-pressed=false]:hover,#pantalla:hover{background:white}
+header,main,.zoom,.controles,.pista,#extra,#error{position:absolute}
+header{display:flex;align-items:center;top:clamp(18px,4vh,52px);left:var(--margen);right:var(--margen);gap:12px;pointer-events:none}
+header strong{font:700 25px Fraunces,Georgia,serif;letter-spacing:-1.05px}
+.logo{width:40px;height:40px;color:var(--marfil);padding:7px;border-radius:50%;background:var(--pino);stroke-width:1.45}
+header span{font-size:12px;letter-spacing:.14em;font-weight:700;border-left:1px solid #203f335c;padding-left:20px;margin-left:8px;color:var(--gris)}
+header button{pointer-events:auto}
+#orbita{margin-left:auto;font-size:14px;min-height:44px;padding:0 16px;border:1px solid var(--linea)}
+#orbita[aria-pressed=true],nav button[aria-pressed=true]{background:var(--pino);color:#fffef4}
+#pantalla,.zoom button{width:44px;height:44px}
+#pantalla{border:1px solid var(--linea)}
+main{left:var(--margen);top:46%;transform:translateY(-50%);width:max-content;pointer-events:none}
+.etiqueta{letter-spacing:.17em;color:#936038;font-size:12px;font-weight:700;display:flex;align-items:center;gap:12px;text-transform:uppercase}
+.etiqueta:before{content:"";width:32px;height:2px;background:#af7648}
+h1{font:700 clamp(43px,4.4vw,83px)/1.08 Fraunces,Georgia,serif;letter-spacing:-.055em;margin:13px 0 9px}
+h1 i{font-weight:400;color:#43715e}
+p{margin:0;line-height:1.5;color:var(--gris);font-size:clamp(14px,1.15vw,18px)}
+nav{margin-top:clamp(26px,6vh,78px);display:flex;flex-direction:column;gap:6px;width:190px;pointer-events:auto}
+nav button{height:48px;justify-content:start;padding:0 19px;gap:15px;font-size:15px}
+nav svg{width:23px;height:23px;stroke-width:1.55}
+#extra{margin-top:17px;border:1px solid #29514359;pointer-events:auto;height:42px;font-size:14px;padding:0 20px}
+.zoom{display:flex;flex-direction:column;top:50%;right:var(--margen);transform:translateY(-50%);background:#fffef5a8;padding:3px;border-radius:32px;border:1px solid #fff9}
+.zoom{background:#f8f9eff0}
+.zoom button:hover{background:#14342612}
+.zoom button:nth-child(2){border-radius:0}
+.controles{bottom:clamp(24px,6.5vh,88px);left:61%;transform:translateX(-50%);padding:10px 24px 10px 10px;border-radius:50px;display:flex;align-items:center;gap:24px;background:#fffef7f2;box-shadow:0 8px 34px #2a392412,0 2px 4px #223b240b;border:1px solid #fff}
+#regar{background:var(--pino);color:var(--marfil);height:54px;padding:0 25px;min-width:174px}
+#regar:hover{background:#295844}
+#regar[aria-pressed=true]{background:#8a482c}
+#regar[aria-pressed=true] .gota,#regar[aria-pressed=false] .parar{display:none}
+.agua{min-width:clamp(145px,14vw,240px);display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;line-height:20px;font-size:13px}
+output{font-weight:700;min-width:37px;font-variant-numeric:tabular-nums;text-align:right}
+input[type=range]{grid-column:1/-1;width:100%;height:18px;margin:0;padding:0;appearance:none;background:transparent;--nivel:100%}
+input::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(to right,#477f71 var(--nivel),#d9ded3 var(--nivel))}
+input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;margin-top:-4.5px;border-radius:50%;background:var(--pino);border:2px solid white;box-shadow:0 0 0 1px #153e3333}
+.pista{left:var(--margen);bottom:calc(clamp(24px,6.5vh,88px) + 16px);color:var(--gris);display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.5;pointer-events:none}
+.pista svg{width:25px;height:25px}
+#error{inset:40% 12% auto 12%;background:white;padding:25px;border-radius:20px;z-index:4}
+@media(max-height:690px) and (min-width:781px){
+ main{top:45%} nav{margin-top:18px;gap:0} nav button{height:41px}
+ .controles{bottom:18px} #extra{margin-top:5px}
+}
+@media(max-width:780px),(max-aspect-ratio:1/1){
+ :root{--margen:5vw}
+ canvas,body:has([data-vista=roseta][aria-pressed=true]) canvas{mask-image:linear-gradient(transparent 19%,black 28%,black 62%,transparent 72%)}
+ header{top:3vh;gap:7px}header span,.pista{display:none}header strong{font-size:21px}.logo{width:34px;height:34px}
+ #pantalla,#orbita{height:38px;min-height:38px;width:38px;padding:0}#orbita b{display:none}
+ main{inset:11.5vh 0 auto;transform:none;text-align:center;width:100%;height:80vh}
+ h1{font-size:clamp(32px,5.5vh,50px);margin:0 0 4px}.etiqueta{display:none}p{font-size:13px}
+ nav{position:absolute;top:61vh;left:50%;transform:translateX(-50%);flex-direction:row;width:max-content;gap:2px;margin:0}
+ nav button{flex-direction:column;justify-content:center;border-radius:16px;gap:3px;font-size:12px;width:21.5vw;padding:0;max-width:104px;height:62px}
+ #extra{top:54vh;left:50%;transform:translateX(-50%);margin:0;background:var(--marfil);white-space:nowrap;height:36px}
+ .zoom{top:28vh;right:4vw;transform:none}.zoom button{width:34px;height:36px}
+ .controles{left:50%;bottom:4.5vh;width:min(92vw,425px);padding:8px 16px 8px 8px;gap:15px}
+ .agua{min-width:0;flex:1;font-size:12px;column-gap:4px}
+ #regar{height:47px;min-width:0;width:42%;font-size:13px;padding:0 6px;gap:7px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ canvas,body:has([data-vista=roseta][aria-pressed=true]) canvas{mask-image:linear-gradient(90deg,transparent 26%,black 41%)}
+ :root{--margen:3vw}header{top:3vh}header strong{font-size:18px}.logo{width:31px;height:31px}header span,.etiqueta,.pista,#orbita b{display:none}
+ #orbita,#pantalla,.zoom button{padding:0;min-height:0;height:34px;width:34px}
+ main{top:18vh;left:var(--margen);width:fit-content;transform:none;text-align:left}
+ h1{font-size:29px;margin:0 0 5px}p{font-size:12px}nav{position:static;transform:none;flex-direction:column;margin-top:2vh;gap:0;width:140px}
+ nav button{height:9.5vh;width:140px;flex-direction:row;justify-content:start;padding-left:12px;font-size:12px;gap:9px}
+ nav svg{width:19px}#extra{top:58vh;left:0;transform:none;font-size:12px;height:34px;padding:0 12px}
+ .controles{padding:5px 15px 5px 5px;gap:14px;left:62%;bottom:2.5vh;width:315px}
+ #regar{height:38px;min-width:130px;font-size:13px;padding:0 8px}
+ .agua{font-size:12px;min-width:135px}
+}
+</style>
+<body>
+<canvas aria-label="Regador de cuatro litros en tres dimensiones. Arrastra para girar. Usa la rueda o pellizca para acercar."></canvas>
+<header>
+ <svg class="logo" viewBox="0 0 26 26"><path d="M13 22v-6C12 10 8 9 3 9c.4 6 4 9 10 8M13 14C13 7 17 4 23 4c-.6 7-4 10-10 10m0 0 5-5m-5 8-6-5M7 22h12"/></svg>
+ <strong>Invernadero</strong><span>ESTUDIO 3D</span>
+ <button id="orbita" aria-pressed="false" aria-label="Giro automático" title="Giro automático"><svg viewBox="0 0 24 24"><path d="M8 14l3 3-3 3M11 17C5 17 2 15 2 12s4-5 10-5 10 2 10 5c0 2-2 3.5-5.5 4.4M12 3v4"/></svg><b>Giro automático</b></button>
+ <button id="pantalla" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</header>
+<main>
+ <div class="etiqueta">Riego tipo lluvia</div>
+ <h1>Regador <i>2.0</i></h1>
+ <p id="detalle" aria-live="polite">4 litros · Metal esmaltado</p>
+ <nav aria-label="Vistas del modelo">
+  <button data-vista="general" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h12v11H3zM4 9C4 2 13 2 13 9m2 9 6-10-6 6m4-8 4 3M3 11c-4 0-4 7 0 7"/></svg>General</button>
+  <button data-vista="roseta" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-width="2.2" d="M12 7h0M8 9.5h0M16 9.5h0M12 12h0M8 14.5h0M16 14.5h0M12 17h0"/></svg>Roseta</button>
+  <button data-vista="asa" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 16v-5a8 8 0 0 1 16 0v5M2 16h4v3H2zm16 0h4v3h-4zM8 4Q12 1 16 4l-1 3q-3-1.6-6 0z"/></svg>Asa</button>
+  <button data-vista="boca" aria-pressed="false"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="10" ry="4"/><ellipse cx="12" cy="15" rx="6" ry="2"/><path d="M12 2c-2 3-3 4-3 5a3 3 0 0 0 6 0c0-1-1-2-3-5z"/></svg>Llenado</button>
+ </nav>
+ <button id="extra" hidden></button>
+</main>
+<div class="zoom">
+ <button id="mas" title="Acercar" aria-label="Acercar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+ <button id="menos" title="Alejar" aria-label="Alejar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+ <button id="inicio" title="Restablecer vista" aria-label="Restablecer vista"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 2 8M4 4v6h6"/></svg></button>
+</div>
+<div class="pista"><svg viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="6.5"/><path d="M12 6v4"/></svg>Arrastra para girar<br>Usa la rueda para acercar</div>
+<div class="controles">
+ <button id="regar" aria-pressed="false"><svg class="gota" viewBox="0 0 24 24"><path d="M12 2C9 7 5 11 5 15a7 7 0 1 0 14 0C19 11 15 7 12 2zM8.5 15q0 2 2 3"/></svg><svg class="parar" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg><span>Probar riego</span></button>
+ <label class="agua" for="nivel">Agua<output id="litros" for="nivel">4,0 L</output><input type="range" id="nivel" min="0" max="4000" step="10" value="4000" aria-label="Cantidad de agua"></label>
+</div>
+<div id="error" hidden>El estudio necesita WebGL 2. Abre el archivo con la aceleración gráfica activada en Chrome o Edge.</div>
+<script>/*BUNDLE*/</script>
+</body></html>
