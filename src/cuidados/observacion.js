@@ -1,25 +1,23 @@
 import {T,group,cyl,ring,clay,ivory} from '../art.js'
 import {enMano,accesorio} from './puesto.js'
 
-// El sustrato y la celda siguen reservados. Solo viaja la copa con el
-// cepellón, protegida por el aro. Cualquier cancelación devuelve la mano
-// al último apoyo confirmado (mesa o celda), incluso después de recargar.
+// El cultivo conserva el id, la celda y el sustrato. El registro solo cambia
+// al apoyar. Cancelar el traslado devuelve el ejemplar al último apoyo.
 export function observacion(ctx,puesto){
  const bandeja=group(puesto.raiz,0,.745,.241)
  cyl(bandeja,clay,0,.044,0,.089,.088,.074)
  ring(bandeja,ivory,0,.089,0,.09,.007)
  cyl(bandeja,0x65412b,0,.09,0,.087,.006)
  const capucha=accesorio('aro');capucha.position.y=.175;bandeja.add(capucha)
- const mano=enMano('aro')
- const tierra=cyl(mano,0x66442f,0,-.074,-.105,.078,.052,.057)
- tierra.rotation.z=.07
+ const mano=enMano('aro'),aro=mano.children[0]
+ cyl(mano,0x66442f,0,-.074,-.105,.078,.052,.057).rotation.z=.07
  const clave='cuidados-traslado'
  let oculto,tejido,lleva=null,t=0,fin=false
  const registro=()=>ctx.datos.cuidados
  const planta=ref=>{
   if(!ref)return
   const p=ctx.juego.leer().vivero.plantas[ref.lugar]
-  if(p?.id===ref.id&&p.cuarentena&&p.cuidados?.barrera)return p
+  if(p?.id===ref.id&&(p.cuidados?.barrera||ref.alta))return p
  }
  const enMesa=()=>planta(registro().observacion)
  const enManoAhora=()=>ctx.util===clave&&planta(lleva)
@@ -28,7 +26,6 @@ export function observacion(ctx,puesto){
   const v=ctx.vivero.mundo?.vistos?.get(p.lugar)
   return v?.ejemplares?.get(p.id)||v?.g?.children[1]
  }
- const alta=p=>p.tratada&&p.cuidados.revisiones>=2
  function limpiar(){
   if(oculto)oculto.visible=true
   oculto=null;tejido?.removeFromParent();tejido=null
@@ -50,16 +47,24 @@ export function observacion(ctx,puesto){
   }
   oculto.visible=false
   bandeja.visible=!lleva
+  aro.visible=capucha.visible=!!p.cuidados.barrera
   const base=lleva?mano:bandeja
   if(tejido.parent!==base){
    base.add(tejido)
    tejido.position.set(0,lleva?-.062:.095,lleva?-.105:0)
   }
  }
+ function alta(id){
+  const ref=registro().observacion
+  if(ref?.id!==id)return
+  ref.alta=true
+  ctx.guardar()
+  ctx.avisar('Anillo retirado · Levanta la planta y devuélvela a '+ctx.vivero.lugares.nombre(ref.lugar)+'.')
+ }
  function mover(p,subir){
-  const mesa=!!enMesa(),ref={id:p.id,lugar:p.lugar}
-  const texto=subir?mesa?'Levanta la planta para devolverla a su lugar':'Lleva el cepellón a la mesa de aislamiento':
-   mesa?'Asienta el cepellón y retira el aro':'Deja el cepellón sobre la bandeja central'
+  const mesa=!!enMesa(),ref={id:p.id,lugar:p.lugar,alta:!p.cuidados.barrera}
+  const texto=subir?mesa?'Levantar para devolver a '+ctx.vivero.lugares.nombre(p.lugar):'Llevar la planta aislada a Observación':
+   mesa?'Devolver a su lugar':'Apoyar la planta en Observación'
   return {id:'traslado-aislado-'+p.id+'-'+subir,texto:(subir?'Arrastra ↑ · ':'Arrastra ↓ · ')+texto,
    fijar:true,prioridad:89,movimiento:subir?'arriba':'abajo',progreso:t,soltar(){fin=false;t=0},
    gesto({dy}){
@@ -68,16 +73,15 @@ export function observacion(ctx,puesto){
     if(t<1||!planta(ref))return
     fin=true
     if(subir){
-     lleva=ref;ctx.equipar(clave,mano)
+     if(!ctx.equipar(clave,mano))return
+     lleva=ref
     }else{
      if(mesa){
-      const r=ctx.viveroAccion({tipo:'cuidar',accion:'aro',...ref})
-      if(!r.ok){ctx.avisar(r.mensaje);return}
       delete registro().observacion
-      ctx.avisar('Alta · El ejemplar volvió a su lugar.')
+      ctx.avisar('La planta volvió a su lugar.')
      }else{
       registro().observacion=ref
-      ctx.avisar('Planta aislada en la mesa. Toma el rociador adecuado.')
+      ctx.avisar('En Observación · Haz clic en la planta para verla de cerca.')
      }
      lleva=null;ctx.equipar(null);ctx.guardar()
     }
@@ -85,19 +89,23 @@ export function observacion(ctx,puesto){
    }}
  }
  const pista=texto=>({texto,prioridad:89})
- function foco(zona,k,h,atender){
+ function foco(zona,k,h,atender,central){
   const mesa=enMesa(),viaje=enManoAhora(),p=ctx.juego.leer().vivero.plantas[k]
   if(viaje){
    if(mesa)return k===mesa.lugar?mover(mesa,false):pista('Vuelve a '+ctx.vivero.lugares.nombre(mesa.lugar)+' · Q para cancelar')
-   return zona==='aislado'?mover(viaje,false):pista('Lleva la planta a la bandeja central del carro · Q para cancelar')
+   return zona==='aislado'&&!central?mover(viaje,false):pista('Lleva la planta a la bandeja central del carro · Q para cancelar')
   }
   if(zona==='aislado'){
-   if(!mesa)return pista('Observación · Con el aro, levanta un ejemplar diagnosticado y aislado.')
-   if(alta(mesa))return h==='aro'?mover(mesa,true):pista('Dos controles limpios · Usa el aro para volver al cultivo.')
+   if(central)return
+   if(!mesa)return pista('Observación libre · Levanta una planta aislada con la mano libre.')
+   if(!mesa.cuidados.barrera)return h?pista('Q · Deja la herramienta para devolver la planta'):mover(mesa,true)
    return atender(mesa)
   }
-  if(mesa&&k===mesa.lugar)return pista('Lugar reservado · El ejemplar está en la mesa de aislamiento.')
-  if(!mesa&&h==='aro'&&p?.cuidados?.barrera&&p.cuidados.foco&&!p.acompanante&&origen(p))return mover(p,true)
+  if(mesa&&k===mesa.lugar)return pista('Lugar reservado · La planta está en Observación.')
+  if(!zona&&(!h||h==='aro')&&p?.cuidados?.barrera&&p.cuidados.foco&&!p.acompanante&&origen(p)){
+   if(mesa||central)return pista('Observación ocupada · Usa el rociador aquí mismo.')
+   return mover(p,true)
+  }
  }
- return {actualizar,foco,limpiar,enTraslado}
+ return {actualizar,foco,limpiar,enTraslado,enMesa,alta,capucha}
 }

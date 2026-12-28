@@ -17,11 +17,11 @@ function dibujo(k){
 const opciones={
  pedido:['Preparar una compra','Un vecino vendrá a comprar estas plantas cuando abras al público. Si te falta alguna, podrás aceptar el encargo en el mesón.'],
  retiro:['Entregar plantas reservadas','Prepara las macetas para entregar en el mesón. Puedes abrir solo para retiros deslizando hacia arriba el letrero de la entrada.'],
- vecinal:['Tres plantas para recuperar','Abre al público el día de la cita. Tres vecinos llegarán por turno con sus plantas. Recibe cada maceta en el mesón y llévala a la bandeja Rescate del carro.'],
+ vecinal:['Tres plantas para recuperar','Abre al público el día de la cita. Tres vecinos llegarán por turno con sus plantas. Recibe cada maceta en el mesón y llévala a Rescate u Observación en el carro.'],
  nocturna:['Desde las 19:00 · 3 visitas extra','Abre al público a partir de las 19:00 o deja la tienda abierta. Recibirás tres visitas más. La venta termina al atender al último cliente o al terminar el día.'],
  rebajas:['−20 % en macetas · 2 visitas extra','Al abrir al público, las etiquetas de las macetas mostrarán un 20 % de descuento. Llegarán dos visitas más. Los precios originales vuelven tras el último cliente o al terminar el día.']
 }
-const ayudaCarro='Usa E para recibir y dejar la maceta. Sigue las indicaciones de la bandeja izquierda. Tras el alta, vuelve al mesón con la planta y pulsa E para devolverla.'
+const ayudaCarro='Usa E para recibir y dejar la maceta. Elige una bandeja libre y sigue las indicaciones del carro. Tras el alta, vuelve al mesón con la planta y pulsa E para devolverla.'
 const boton=(orden,t,clase='simple')=>'<button class="'+clase+'" data-orden="'+orden+'">'+t+'</button>'
 const volver=boton('volver','‹ Volver','simple volver')
 const guardar=t=>boton('guardar',t,'principal')

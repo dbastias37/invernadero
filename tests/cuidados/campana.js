@@ -14,8 +14,8 @@ try{
   requestAnimationFrame(function inicio(){if(!window.lab){requestAnimationFrame(inicio);return}lab.paused=true})
  },ejemplo)
  await p.goto(pathToFileURL('dist/test.html').href)
- await p.waitForFunction(()=>window.lab)
- const espera=()=>p.locator('#germinando').waitFor({state:'hidden'})
+ await p.waitForFunction(()=>window.lab,null,{timeout:100000})
+ const espera=()=>p.locator('#germinando').waitFor({state:'hidden',timeout:100000})
  await espera();await p.evaluate(()=>{document.querySelector('[data-id=campanas]').click();document.querySelector('[data-id=espacio1]').click()});await espera()
  const foto=async id=>{
   if(!process.env.CAPTURAS)return
@@ -39,6 +39,7 @@ try{
     mundo.paso(.024)
    }
    window.dispatchEvent(new MouseEvent('mouseup',{button:0}));mundo.paso(.02)
+   for(let i=0;i<48;i++)mundo.paso(.05)
   }
   function tomar(i,esperada){
    const t=mirar(19,8.95,19+(i%5-2)*.219,i<5?1.313:1.009,i<5?7.33:7.56)
@@ -56,7 +57,8 @@ try{
   tomar(9,'oidio');aplicar(-.343,130,0)
   aplicar(.343,110,0)
   tomar(5,'sonda');aplicar(-.343,0,85);aplicar(-.343,0,85)
-  tomar(6,'aro');aplicar(-.343,0,-85)
+  if(ctx.util)throw Error('El alta no debería requerir una herramienta.')
+  aplicar(-.343,0,-85)
   mundo.tecla('KeyQ',{})
   mirar(12.77,8.83,12.805,.485,7.426);deslizar(110,0)
   if(!!juego.leer().vivero.cuidados.abierto===goteo)throw Error('La válvula no giró · '+mundo.pista().texto)

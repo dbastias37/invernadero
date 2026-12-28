@@ -36,10 +36,12 @@ const primera=[
 ]
 const cuidados=[
  ['Equipo','En el notebook, pide el carro de cuidados en Casa&Jardín. Incluye la sonda, los frascos y una mesa de aislamiento.'],
- ['Hojas débiles','Baja la sonda sobre la planta. Antes de abonar, revisa el agua, la aireación y el pH. Pasa la horquilla si la mezcla está compacta.'],
+ ['Hojas débiles','Baja la sonda hasta la tierra. Con la rueda, consulta humedad, nutrientes, aireación y pH. Si la tierra está compacta, mueve la horquilla de lado a lado.'],
  ['Nutrición','Si falta un nutriente, toma el frasco correspondiente y vierte una medida. Deja que la planta responda antes de repetir.'],
- ['Manchas o insectos','Confirma el problema con la sonda, baja el aro sobre la planta y barre las hojas con el rociador adecuado.'],
- ['Alta','Lava el rociador en la pileta. Haz dos controles limpios con la sonda y levanta el aro.'],
+ ['Manchas o insectos','Confirma el problema con la sonda, baja el anillo sobre la planta y barre las hojas con el rociador adecuado.'],
+ ['Observación','Si la bandeja central está libre, levanta una planta aislada con la mano libre y bájala sobre la bandeja. Haz clic para examinarla. Su lugar queda reservado.'],
+ ['Enjuague','Mueve el rociador de lado a lado bajo la llave. Si lo guardaste, pulsa E en la pileta para recuperarlo.'],
+ ['Alta','Haz dos controles con la sonda. Cuando estén limpios, mira el anillo de la planta y pulsa E o arrastra hacia arriba. Si está en Observación, levanta la planta y devuélvela a su lugar.'],
  ['Luz y agua','Pulsa E en la luz para ajustar su altura, reloj y potencia. Lúmina programa el LED adaptativo desde el notebook. En Cuidados, compra el tambor y mejora a presión y cortina. E en la máquina para tender la red o mover el equipo. E sobre cada planta para conectar o retirar una salida y Q para terminar. Gira la llave para abrir o cerrar. Desde el nivel 2 puedes programar hora y caudal. El nivel 3 regula cada planta por humedad en automático.']
 ]
 const fases=[['Semilla',.02],['Raíz',.65],['Brote',2.15],['Cepellón',3.19],['Madurez',6.89]]

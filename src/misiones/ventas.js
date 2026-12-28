@@ -131,12 +131,12 @@ export function rescate(e,accion,c={}){
    if(v.vecinal.visita||p.alta){
     if(!e.abierta||e.mercado?.soloRetiros)return hacia('letrero',paso('Abre al público',false,'Gira el letrero de lado para recibir a '+p.nombre+'.'))
     if(!e.cliente?.rescate)return paso('Atiende a tu cliente',false,'Después llegará '+p.nombre+'.')
-    if(v.vecinal.visita)return lleva?hacia(carro,paso('Lleva la maceta a Rescate',false,accion+' sobre la bandeja izquierda del carro de cuidados.')):
+    if(v.vecinal.visita)return lleva?hacia(carro,paso('Rescate · Deja la maceta en el carro',false,accion+' sobre una bandeja libre de Rescate u Observación.')):
      hacia('mostrador',paso('Recibe la planta de '+p.nombre,false,'Espera en el mesón y pulsa '+accion+' mirando la maceta.'))
     if(lleva)return hacia('mostrador',paso('Devuelve la planta a '+p.nombre,false,accion+' mirando a '+p.nombre+' en el mesón.'))
    }
    const guia=casos.guia.replace(/^E /,accion+' ')
-   return hacia(carro,paso(texto,false,(p.revisada?'':'Carro de cuidados · Bandeja de rescate. ')+guia))
+   return hacia(carro,paso(texto,false,(p.revisada?'':'Carro de cuidados · ')+guia))
   }
   return paso('Recupera la planta '+(i+1))
  })

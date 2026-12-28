@@ -259,7 +259,12 @@ function aplicar(s,{accion,lugar:k,id,producto,alcance}){
   s.saldo-=costoRecarga;t.stock[producto]=12
   return bien('Envase recargado · 12 usos.')
  }
- if(accion==='lavar'){t.sucio=false;return bien('Rociador limpio. Vuelve a inspeccionar.')}
+ if(accion==='lavar'){
+  if(producto&&producto!=='pileta'&&t.rociadorSucio&&producto!==t.rociadorSucio)return error('Ese no es el rociador usado.')
+  t.sucio=false
+  delete t.rociadorSucio
+  return bien('Rociador limpio · Haz dos controles con la sonda.')
+ }
  if(accion==='adoptar'){
   const p=t.rescate
   if(!p||p.cuarentena||s.plantas[k]||!s.medio||!listo(s.medio,k)||alveolo(k)||sector(k))return error('Prepara una maceta vacía con tierra nivelada.')
@@ -281,12 +286,12 @@ function aplicar(s,{accion,lugar:k,id,producto,alcance}){
   if(p.plaga&&!c.foco&&!p.cuarentena)infectar(p,problema(p))
   if(c.foco){
    c.confirmado=true
-   return terminar(problemas[c.foco].nombre+' en '+problemas[c.foco].organo+' · '+(c.barrera?'Busca el rociador correspondiente':'Coloca el aro de aislamiento.'))
+   return terminar(problemas[c.foco].nombre+' en '+problemas[c.foco].organo+' · '+(c.barrera?'Busca el rociador correspondiente':'Coloca el anillo de aislamiento.'))
   }
   if(p.cuarentena){
-   if(t.sucio)return error('Frota el rociador en la pileta azul de Cuidados.')
+   if(t.sucio)return error('Mueve el rociador de lado a lado bajo la llave de Enjuague.')
    c.revisiones=Math.min(2,c.revisiones+1)
-   return terminar(c.revisiones===2?'Dos controles limpios · Retira el aro hacia arriba.':'Control 1 de 2 · Suelta y revisa otra hoja.')
+   return terminar(c.revisiones===2?'Dos controles limpios · Levanta el anillo directamente desde la planta.':'Control 1 de 2 · Suelta y revisa otra hoja.')
   }
   evaluar(p,e,0,false)
   const lectura=diagnostico(p)
@@ -336,12 +341,13 @@ function aplicar(s,{accion,lugar:k,id,producto,alcance}){
   if(t.stock[producto]<compatibles.length)return error('Faltan usos. Reduce el alcance o recarga el rociador.')
   t.stock[producto]-=compatibles.length
   t.sucio=true
+  t.rociadorSucio=producto
   for(const q of compatibles){
    Object.assign(q.cuidados,{foco:null,severidad:0,extension:0,revisiones:0})
    q.tratada=true
    evaluar(q,porClave.get(q.clave),0,false)
   }
-  return terminar('Foco tratado · Frota el rociador en la pileta azul.')
+  return terminar('Foco tratado · Mueve el rociador de lado a lado bajo la llave de Enjuague.')
  }
  return error('Revisa la herramienta.')
 }

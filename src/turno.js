@@ -487,7 +487,7 @@ export async function crearTurno(base,progreso){
   if(ctx.tactil){
    const f=previo||focos[0],id=f?.id
    const ajuste=util==='escalera'||!!ctrl.moving&&!ctrl.turning||!!f?.abrirLuz||id?.startsWith('nudo-')||
-    util==='rodillo'||util==='cuidados-carro'||util==='cuidados-bomba'||/Rueda (para ver más|Una|Par|Cajón)/.test(p.texto)
+    util==='rodillo'||util==='cuidados-sonda'||util==='cuidados-carro'||util==='cuidados-bomba'||/Rueda (para ver más|Una|Par|Cajón)/.test(p.texto)
    const directo=f?.tocar&&f.gesto?id:null
    const accion=f?.abrirLuz?'Ajustar':f?.abrirAgenda||id==='notebook'?'Abrir':f?.usar?'Acción':null
    acceso.contextual({texto:p.texto,ubicando:p.ubicando,boquilla:p.boquilla,ajuste,accion,directo})

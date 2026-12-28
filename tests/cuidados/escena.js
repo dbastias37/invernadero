@@ -23,7 +23,7 @@ scene.add(new T.HemisphereLight(0xfffcf0,0xffeaab,2.55))
 const dir=new T.DirectionalLight(0xffeccd,1.3)
 dir.position.set(-2,2,3)
 scene.add(dir)
-const ctx={scene,ray:new T.Raycaster(),ctrl:{},datos:{compras:{"salud.carro":1,"salud.goteo":1}},vivero:{lugares:{espacios:new Map()}},avisar(){},sonido(){},
+const ctx={scene,camera:cam,ojo:new T.PerspectiveCamera(68,cam.aspect,.008,8),ray:new T.Raycaster(),ctrl:{},datos:{compras:{"salud.carro":1,"salud.goteo":1}},vivero:{lugares:{espacios:new Map()}},avisar(){},sonido(){},
  juego:{leer:()=>({vivero:s})},hit:()=>({}),huerto:{zona:()=>ctx.lugar},
  equipar(k,o){ctx.util=k;ctx.obj=o;return true},
  viveroAccion(orden){const r=cuidar(s,orden);if(r.error)throw Error(r.error);s.revision++;return {ok:true,mensaje:r.mensaje}}
@@ -51,12 +51,13 @@ function gesto(k,dx,dy){
  if(!f?.gesto)throw Error('Falta gesto en '+k+' '+JSON.stringify(f))
  for(let i=0;i<10;i++){f.gesto({dx:dx/10,dy:dy/10,dt:.01,inicio:i===0});cuidados.paso(.01)}
  f.soltar()
+ for(let i=0;i<48;i++)cuidados.paso(.05)
 }
-renderer.render(scene,cam)
 const b=ctx.barrio={listo:true,cerca:()=>true,posicion:{x:5.7,z:4.8},
  mostrarRescate(id,visible){this.visible=visible},devolverRescate(p){this.visible=true}}
 const cuidados=crearCuidados(ctx)
 cuidados.iniciar()
+renderer.render(scene,cam)
 function mostrador(){
  const r=ctx.ray.ray
  r.origin.set(7,1.62,4.8);r.direction.set(5.7,1.22,4.8).sub(r.origin).normalize()
@@ -65,11 +66,11 @@ function mostrador(){
  if(!f?.usar)throw Error('Falta la entrega en el mesón '+f?.texto)
  f.usar()
 }
-function recibir(){
+function recibir(zona='rescate'){
  b.clienteId=s.vecinal.visita.id
  mostrador()
  if(ctx.util!=='cuidados-vecinal'||b.visible||s.vecinal.paciente)throw Error('No tomó la planta del vecino.')
- const bandeja=apuntar('rescate')
+ const bandeja=apuntar(zona)
  if(!bandeja?.usar)throw Error('Falta dejar la maceta. '+bandeja?.texto)
  bandeja.usar()
 }
@@ -102,8 +103,8 @@ window.sinCarro=()=>{
  renderer.render(scene,cam)
 }
 window.vecindario=()=>{
- const devolver=()=>{
-  const pista=apuntar('rescate')
+ const devolver=(zona='rescate')=>{
+  const pista=apuntar(zona)
   if(!pista?.texto.includes('Llevar'))throw Error('Falta el alta. '+pista?.texto)
   pista.usar()
   mostrador()
@@ -111,15 +112,31 @@ window.vecindario=()=>{
  equipar('sonda');gesto('rescate',0,100)
  equipar('aro');gesto('rescate',0,100)
  equipar('acaros');gesto('rescate',120,0)
+ equipar('sonda')
+ const pileta=apuntar('lavar')
+ if(pileta.gesto||!pileta.usar)throw Error('La sonda no se puede lavar como rociador.')
+ pileta.usar()
+ if(ctx.util!=='cuidados-acaros')throw Error('No recuperó el rociador usado.')
  gesto('lavar',100,0)
  equipar('sonda');gesto('rescate',0,100);gesto('rescate',0,100)
- equipar('aro');gesto('rescate',0,-100);devolver()
+ if(ctx.util)throw Error('La sonda debe volver al soporte tras el segundo control.')
+ const retirar=apuntar('rescate')
+ if(!retirar.usar||retirar.movimiento!=='arriba')throw Error('No se puede retirar el anillo desde la maceta.')
+ retirar.usar()
+ for(let i=0;i<25;i++)cuidados.paso(.05)
+ devolver()
  cuidados.salir();cuidados.iniciar()
  for(const k of ['horquilla','N']){
-  recibir()
-  equipar('sonda');gesto('rescate',0,100)
-  equipar(k);gesto('rescate',120,100)
-  equipar('sonda');gesto('rescate',0,100);devolver()
+  const zona=k==='horquilla'?'aislado':'rescate'
+  recibir(zona)
+  cuidados.salir();cuidados.iniciar()
+  apuntar(zona)
+  if(cuidados.ejemplar()?.id!==s.vecinal.paciente.id)throw Error('No se puede inspeccionar la maceta al recargar.')
+  apuntar(zona==='aislado'?'rescate':'aislado')
+  if(cuidados.ejemplar())throw Error('La maceta está en dos bandejas.')
+  equipar('sonda');gesto(zona,0,100)
+  equipar(k);gesto(zona,120,100)
+  equipar('sonda');gesto(zona,0,100);devolver(zona)
  }
  cuidados.paso(.01)
  return {fin:estadoLlamado(s,1).terminado,visible:scene.getObjectByName('Carro de cuidados').visible,
@@ -130,6 +147,8 @@ window.probar=()=>{
  for(const k of utiles)equipar(k)
  equipar('sonda')
  gesto('rescate',0,100)
+ if(!cuidados.rueda(100)||!cuidados.objetivo().includes('Nitrógeno'))throw Error('Falta la página de nutrientes.')
+ if(!cuidados.rueda(100)||!cuidados.objetivo().includes('pH'))throw Error('Falta la página de sustrato.')
  equipar('aro')
  gesto('rescate',0,100)
  equipar('oidio')
@@ -138,13 +157,23 @@ window.probar=()=>{
  equipar('sonda')
  gesto('rescate',0,100)
  gesto('rescate',0,100)
- equipar('aro')
+ if(ctx.util)throw Error('El alta debe dejar las manos libres.')
+ const parcial=apuntar('rescate')
+ parcial.gesto({dx:0,dy:-27});cuidados.paso(.3);parcial.soltar()
+ if(!s.cuidados.rescate.cuidados.barrera)throw Error('Un gesto corto retiró el anillo.')
  gesto('rescate',0,-100)
  ctx.equipar(null)
  equipar('rescate')
  gesto('greda',0,120)
  equipar('N')
- gesto('greda',0,120)
+ const dosis=apuntar('greda')
+ dosis.gesto({dx:0,dy:42});cuidados.paso(.3);dosis.soltar()
+ if(s.cuidados.stock.N!==12||ctx.obj.objeto.parent!==ctx.obj)throw Error('Cancelar perdió producto o el envase.')
+ dosis.gesto({dx:0,dy:140});dosis.soltar()
+ for(let i=0;i<22;i++)cuidados.paso(.05)
+ if(s.cuidados.stock.N!==12||!scene.getObjectByName('Cuidados · Tierra removida').visible)throw Error('El vertido fue instantáneo.')
+ for(let i=0;i<26;i++)cuidados.paso(.05)
+ if(s.cuidados.stock.N!==11)throw Error('Una pasada debe gastar una sola dosis.')
  const g=new T.Group()
  g.add(new T.Group(),new T.Mesh(new T.SphereGeometry(.2),new T.MeshBasicMaterial()))
  ctx.vivero.mundo={vistos:new Map([['greda',{g}]])}
@@ -177,7 +206,8 @@ window.probar=()=>{
   if(k==='greda'||k==='bomba')continue
   destinos[k]=[19-(z-7.6),y,6.9+x-19]
  }
- for(const k of utiles)equipar(k)
+ for(const k of utiles)if(k!=='aro')equipar(k)
+ if(apuntar('aro').usar||carro.getObjectByName('Aislamiento').visible)throw Error('Apareció un segundo anillo durante el tratamiento.')
  if(g.children[1].visible)throw Error('Duplicó el cepellón al volver.')
  equipar('oidio')
  gesto('aislado',120,0)
@@ -185,7 +215,10 @@ window.probar=()=>{
  equipar('sonda')
  gesto('aislado',0,100)
  gesto('aislado',0,100)
- equipar('aro')
+ if(ctx.util)throw Error('La planta del cultivo requiere un segundo aro.')
+ gesto('aislado',0,-100)
+ if(p.cuarentena||!ctx.datos.cuidados.observacion?.alta)throw Error('Debe poder retirarse el anillo en la mesa.')
+ cuidados.salir();cuidados.iniciar()
  gesto('aislado',0,-100)
  gesto('greda',0,100)
  if(!g.children[1].visible||ctx.datos.cuidados.observacion||p.cuarentena)throw Error('No volvió al cultivo.')

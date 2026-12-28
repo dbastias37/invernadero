@@ -62,15 +62,15 @@ export function iniciarLlamado(s,dia){
 export function pasoVecinal(p){
  const c=p.cuidados
  const paso=(accion,util,guia)=>({accion,util,guia})
- if(p.alta)return paso('devolver',null,'E en Rescate para llevar la planta al mesón y devolverla a '+p.nombre+'.'+
+ if(p.alta)return paso('devolver',null,'Pulsa E sobre la maceta y devuélvela a '+p.nombre+'.'+
   (p.hojasCortadas?.length?'':' Antes puedes podar con las tijeras de Cuidados.'))
- if(!p.revisada)return paso('sonda','sonda','Toma la sonda y arrástrala hacia abajo sobre la planta.')
- if(p.sucio)return paso('lavar','pileta','Frota el rociador en la pileta azul de la derecha.')
+ if(!p.revisada)return paso('sonda','sonda','Baja la sonda hasta la tierra para medir y revisar la planta.')
+ if(p.sucio)return paso('lavar','pileta','En la pileta de Enjuague, mueve el rociador de lado a lado.')
  if(p.cuarentena){
-  if(!c.barrera)return paso('aro','aro',problemas[c.foco].nombre+' · Baja el aro para aislar la planta.')
+  if(!c.barrera)return paso('aro','aro',problemas[c.foco].nombre+' · Baja el anillo de aislamiento sobre la planta.')
   if(c.foco)return paso('tratar',c.foco,'Usa el rociador de '+problemas[c.foco].nombre+' de lado a lado.')
-  if(c.revisiones<2)return paso('sonda','sonda','Control '+(c.revisiones+1)+'/2 · Baja la sonda sobre las hojas.')
-  return paso('aro','aro','Dos controles limpios · Levanta el aro.')
+  if(c.revisiones<2)return paso('sonda','sonda','Control '+(c.revisiones+1)+'/2 · Baja la sonda y revisa la planta.')
+  return paso('aro',null,'Dos controles limpios · Arrastra el anillo de la planta hacia arriba.')
  }
  if(p.corregida)return paso('sonda','sonda','Comprueba la recuperación con la sonda.')
  if(p.caso==='nitrogeno_bajo')return paso('nutrir','N','Nitrógeno bajo · Vierte una medida del frasco N.')
@@ -111,10 +111,12 @@ export function cuidarVecino(s,orden,aplicar){
  }
  // Usar el motor del carro con la dosis que trae la familia. Ni el stock
  // ni el rociador del cultivo se mezclan con los de la visita vecinal.
- const t={stock:{[util]:1},sucio:p.sucio}
+ const t={stock:{[util]:1},sucio:p.sucio,rociadorSucio:p.rociadorSucio}
  const r=aplicar({plantas:{vecinal:p},cuidados:t},{...orden,alcance:0})
  if(r.error)return r
  p.sucio=!!t.sucio
+ if(t.rociadorSucio)p.rociadorSucio=t.rociadorSucio
+ else delete p.rociadorSucio
  if(accion==='sonda'){
   p.revisada=true
   if(p.corregida)p.alta=true
