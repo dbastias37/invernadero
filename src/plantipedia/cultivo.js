@@ -31,7 +31,7 @@ const lugares={
 const carnivora=f=>f.tipo?.startsWith('Carnívora')
 function regar(f,c){
  const margen=f.humedad.join('–')+' %'
- if(f.aerea)return 'Pulveriza las hojas y deja secar con buena ventilación. Mantén la reserva en '+margen+'. El goteo no alcanza esta planta.'
+ if(f.aerea)return 'Pulveriza las hojas y deja secar con buena ventilación. Mantén la reserva en '+margen+'. Usa la línea aérea de presión o la cortina de techo.'
  const pauta=carnivora(f)?'Revisa el nivel con frecuencia. Si se acerca al mínimo, humedece la mezcla antes de que se seque.':agua[c.riego]
  return rasgos[c.riego].nombre+' · '+margen+' en la sonda. '+pauta
 }

@@ -1,11 +1,13 @@
 import temporadas from './temporadas.webp'
 import paisaje from './jardin.webp'
-import fotos from './vitrina.json' with {type:'json'}
+import vitrina from './vitrina.json' with {type:'json'}
+import miniaturas from '../riego/miniaturas.json' with {type:'json'}
 import {porId} from '../bancales/catalogo.js'
 import {peso} from '../vivero/catalogo.js'
 import {nivelMercado} from '../ventas/fichas.js'
 import {escena,condiciones,incluye,sello} from './promociones.js'
 
+const fotos={...vitrina,...miniaturas}
 const ink={
  truck:'M2 18h2m4 0h8m4 0h2v-6l-4-5h-4M2 13V5h12v13M1 9h7M1 12h4 M8 18a2 2 0 1 0-4 0 2 2 0 1 0 4 0m12 0a2 2 0 1 0-4 0 2 2 0 1 0 4 0M15 12h6',
  menu:'M3 5h18M3 12h18M3 19h18',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',

@@ -336,55 +336,12 @@ export function montar(scene){
  return {raiz,objetos,zonas,planta,sintomas,barrera,lavar,ruedas,orientar}
 }
 
-export function maquina(scene){
- const raiz=group(scene),g=group(raiz)
- raiz.name='Unidad de goteo'
- for(const x of [-.221,.221])for(const z of [-.189,.189])
-  cyl(g,iron,x,.053,z,.042,.106)
- box(g,azul,0,.156,0,.56,.134,.483,.026)
- cyl(g,0x4c9d9c,0,.562,-.034,.229,.708)
- for(const y of [.245,.319,.794,.889])ring(g,ivory,0,y,-.034,.23,.013)
- cyl(g,azul,0,.934,-.034,.245,.07)
- cyl(g,iron,0,.985,-.034,.082,.043)
- tube(g,gris,[[0,1,-.034],[.19,1.082,-.04],[.263,.934,-.052],[.253,.411,-.049],[.29,.1,.046],[.25,.019,.247]],.019)
- tube(g,azul,[[-.097,.166,.186],[-.259,.27,.16],[-.273,.779,.133],[-.11,.843,.16]],.021)
- cyl(g,copper,-.142,.441,.184,.041,.242)
- for(const y of [.337,.545])ring(g,iron,-.142,y,.184,.039,.007)
- box(g,pine,.05,.764,.178,.353,.208,.124,.023)
- box(g,ivory,.05,.764,.247,.309,.165,.022,.015)
- sign(g,.05,.807,.261,.265,.055,0,writing('GOTEO','#224c4b'))
- cyl(g,copper,.035,.485,.224,.046,.084).rotation.x=Math.PI/2
- const llave=group(raiz,.035,.485,.276)
- ring(llave,0xe66140,0,0,0,.116,.016).rotation.x=0
- for(let i=0;i<3;i++)box(llave,0xe66140,0,0,0,.233,.019,.021).rotation.z=i*Math.PI/3
- ball(llave,ivory,.094,0,.015,.021)
- const estado=group(raiz,.05,.732,.261)
- const luz=ball(estado,0x2fb455,-.103,0,0,.016)
- const rotulo=sign(estado,.018,0,.001,.194,.043,0,()=>{})
- batch(g);batch(llave)
- let anterior
- return {raiz,llave,marcar(abierto){
-  if(anterior===abierto)return
-  anterior=abierto
-  const tex=rotulo.material.map,b=tex.image
-  b.getContext('2d').clearRect(0,0,b.width,b.height)
-  writing(abierto?'En marcha':'Cerrado','#1e4144')(b.getContext('2d'),b.width,b.height)
-  tex.needsUpdate=true
-  luz.visible=abierto
- }}
-}
-// Se monta en el mismo nodo que la tierra. Si el recipiente gira o se mueve
-// la barrera y el gotero lo acompañan. Ningún accesorio intercepta la mira.
+// La barrera sigue el recipiente y deja libre la mira.
 export function accesorio(tipo){
  const g=new T.Group()
  if(tipo==='aro'){
   pieza(g,'aro',ocre)
- }else if(tipo==='goteo'){
-  tube(g,azul,[[-.105,-.033,0],[-.105,.024,0],[-.08,.049,0],[-.056,.04,0]],.006,9)
-  const gota=ball(g,new T.MeshPhongMaterial({color:0xbfeeff,transparent:true,opacity:.69,depthWrite:false,
-   specular:0xffffff,shininess:75}),-.056,.026,0,.003,.005,.003)
-  gota.name='Gota de riego'
-  }
+ }
  batch(g)
  g.traverse(o=>{o.raycast=()=>{}})
  return g

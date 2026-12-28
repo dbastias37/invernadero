@@ -19,7 +19,7 @@ function pagar(ctx,costo){
   ultimo.saldoCLP=l.saldoCLP-=pago
  }else asiento(ctx,'electricidad',-pago,dia)
 }
-function simular({campana:a,vivero:s},segundos,hora,protegida,ausente,transporte){
+function simular({campana:a,vivero:s},segundos,hora,protegida,ausente,transporte,delegado=false){
  envejecer(s,segundos,transporte)
  const antes=Object.values(s.plantas).map(p=>({p,agua:Math.min(p.agua,porClave.get(p.clave).humedad[0]+1),plaga:p.plaga,edad:p.edad}))
  let costo=0
@@ -31,7 +31,7 @@ function simular({campana:a,vivero:s},segundos,hora,protegida,ausente,transporte
     const luz=clima(a.id,a.dia,(h+dt/240)%24)
     costo+=avanzarLuz(s,a.mundo,dt,h,luz.sol)
     if(ausente)s.energia=medidor
-    avanzarCuidados(s,a.mundo,dt,h,protegida)
+    avanzarCuidados(s,a.mundo,dt,h,protegida,delegado)
    }
    adelantar(s,dt)
    if(protegida)for(const {p,agua,plaga} of antes){
@@ -64,7 +64,7 @@ export function transcurrir(ctx,{segundos,hora,posiciones,transporte},ausente=fa
    const siguiente=d.modo==='vender'?intervalo-(d.transcurrido||0):60
    const dt=Math.min(60,segundos-n,Math.max(1,siguiente))
    cuidarLocal(sucursal)
-   const r=simular(sucursal,dt,h,true,false)
+   const r=simular(sucursal,dt,h,true,false,null,true)
    costo+=r.costo;cambios+=r.cambios
    turnoDelegado(ctx,k,sucursal,dt,h,e.reloj.cultivoSeg+n)
    n+=dt

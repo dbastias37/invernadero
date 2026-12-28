@@ -1,6 +1,7 @@
 import {abonar} from '../obras/compostaje.js'
 // Índices de juego, sin equivalencia química. El suelo conserva sus reservas
 // al rotar cultivos, mientras que la planta conserva su historial sanitario.
+import {kits,instalar,configurar,distribuir} from '../riego/motor.js'
 import {malezaDe} from './malezas.js'
 import {raizComun} from '../jardineras/catalogo.js'
 import {raices} from '../jardineras/sustrato.js'
@@ -11,7 +12,7 @@ import {especies,banda,limitar} from '../cultivo/especies.js'
 import {problemas} from '../cultivo/sanidad.js'
 import {porClave} from '../vivero/catalogo.js'
 import {detectar} from '../bancales/catalogo.js'
-import {capacidad,reserva,listo,sector,alveolo} from '../huerto/medio.js'
+import {capacidad,listo,sector,alveolo} from '../huerto/medio.js'
 
 const acotar=n=>limitar(n,0,100)
 export const nombresNPK={N:'Nitrógeno',P:'Fósforo',K:'Potasio'}
@@ -28,7 +29,7 @@ export function broteActivo(p){
  if(p.tratada||p.muerta||!p.plaga&&!c?.foco)return null
  return {foco:c?.foco||problema(p),intensidad:c?.foco?c.extension??c.severidad??60:12+Math.min(38,(c?.sospecha||0)/8)}
 }
-export const costoRiego=89990,costoRecarga=6290
+export const costoRiego=kits[0].precio,costoRecarga=6290
 const iniciar=s=>s.cuidados??={tic:0,ml:0,stock:Object.fromEntries(stock.map(k=>[k,12])),rescate:paciente()}
 
 function paciente(){
@@ -180,11 +181,13 @@ function evaluar(p,e,dt,ausente){
   c.estres>=25?'En recuperación · Estrés '+Math.round(c.estres):''
 }
 
-export function avanzarCuidados(s,mundo,seg,horaInicio,ausente=false){
+export function avanzarCuidados(s,mundo,seg,horaInicio,ausente=false,delegado=false){
  if(!Number.isFinite(seg)||seg<=0)return
  const plantas=Object.values(s.plantas)
  if(!plantas.length&&!s.cuidados)return
  const t=iniciar(s)
+ // La vecina se hace cargo de la llave al delegar el riego.
+ if(!delegado)distribuir(s,mundo,seg,horaInicio)
  for(const p of plantas){
   const e=porClave.get(p.clave)
   const c=p.cuidados??=nuevo(p)
@@ -199,11 +202,6 @@ export function avanzarCuidados(s,mundo,seg,horaInicio,ausente=false){
   if(c.foco&&!ausente&&!c.latente){
    const favorable=c.foco==='oidio'?p.agua>80:c.foco==='acaros'?p.agua<30:c.estres>45
    c.extension=acotar((c.extension??c.severidad??60)+seg*(favorable?.038:.022)*(c.barrera?.35:1))
-  }
-  if(t.abierto&&!e.aerea&&p.agua<=e.humedad[0]+6){
-   const objetivo=e.humedad[1]-5
-   const ml=Math.ceil((objetivo-p.agua)*reserva(p.lugar)/100)
-   if(ml>0){c.anterior=p.agua;p.agua=objetivo;t.ml+=ml;c.goteo=s.segundos}
   }
   const antes=c.estres
   evaluar(p,e,seg,ausente)
@@ -242,6 +240,7 @@ export function opciones(s,p,producto,alcance){
  return {compatibles,excluidas:grupo.length-compatibles.length}
 }
 export function cuidar(s,orden){
+ if(['programar','conexion','tender'].includes(orden.accion))return configurar(s,orden)
  return orden.lugar==='vecinal'?cuidarVecino(s,orden,aplicar):aplicar(s,orden)
 }
 function aplicar(s,{accion,lugar:k,id,producto,alcance}){
@@ -252,7 +251,7 @@ function aplicar(s,{accion,lugar:k,id,producto,alcance}){
    s.saldo-=costoRiego;s.riego=true
   }
   t.abierto=!t.abierto
-  return bien(t.abierto?'Goteo en marcha · Vigila las reservas en tu ausencia.':'Llave cerrada · Riego manual.')
+  return bien(t.abierto?'Llave abierta · Revisa el riego.':'Llave cerrada · Riego manual.')
  }
  if(accion==='reponer'){
   if(!stock.includes(producto)||t.stock[producto])return error('Todavía queda producto.')
@@ -351,7 +350,8 @@ function aplicar(s,{accion,lugar:k,id,producto,alcance}){
 // que la primera apertura de la válvula y la reposición carecen de cargo.
 export function equiparCuidados(s,sku){
  const t=iniciar(s)
- if(sku==='salud.goteo'){s.riego=true;t.abierto=false}
+ const kit=kits.find(k=>k.sku===sku)
+ if(kit)instalar(s,kit)
  else if(sku.startsWith('salud.recarga.')){
   const producto=sku.split('.').at(-1)
   if(!stock.includes(producto)||t.stock[producto])throw new RangeError('Recarga no disponible')

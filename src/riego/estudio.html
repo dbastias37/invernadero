@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es-CL">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invernadero · Estudio de riego</title>
+<style>
+/*FUENTES*/
+*{box-sizing:border-box}
+:root{--tinta:#183d33;--oro:#d9af61;--papel:#fbf9ef;--borde:#d9d9c6;--agua:#337676}
+body{margin:0;font:15px DM,sans-serif;color:var(--tinta);background:var(--papel)}
+button,select{cursor:pointer;font:inherit;color:inherit;background:none;border:1px solid var(--borde);border-radius:7px;padding:8px 12px;transition:background .15s}
+button:hover,select:hover{background:#edeada}button:focus-visible,select:focus-visible{outline:3px solid #d2993b;outline-offset:2px}
+button[aria-pressed=true],button.primary{background:var(--tinta);color:#fffced;border-color:var(--tinta)}
+button.primary:hover{background:#275846}
+header,nav,footer,.pair,.stats,.linea,.switch,.vista,.placa{display:flex;align-items:center}
+header{height:76px;justify-content:space-between;padding:0 3vw;background:#103d34;color:#fff9df}
+.marca{font:700 25px Fraunces,serif;display:flex;align-items:center;gap:12px}
+.marca svg{width:34px;stroke:#e1c383;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.marca span{font:700 11px DM;letter-spacing:.18em;margin-left:12px;border-left:1px solid #d9cb9666;padding:4px 0 4px 24px;color:#eddbb0}
+nav{gap:8px}nav button{border-color:transparent;display:flex;gap:9px;align-items:center;border-radius:20px;padding:9px 17px}
+nav b{font:italic 19px Fraunces;color:#e7c37a}nav button:hover{background:#ffffff10}
+nav button[aria-pressed=true]{background:#f4eccf;color:#163c30}nav button[aria-pressed=true] b{color:#9a5b27}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,28vw,430px);height:calc(100dvh - 76px)}
+#escena{isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 60% 40%,#f7f2df,#e0e2d3 78%,#c2cdbd)}
+#escena.niebla{background:linear-gradient(165deg,#3d5d57 0%,#68857e 40%,#a8b9a5 65%,#e1debf 91%)}
+#filas .linea[aria-pressed=true]{background:transparent;color:inherit;border:0}
+#filas .linea:hover{background:#efeddf}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#encuadres,.vista,footer{position:absolute;left:0;right:0;justify-content:center;display:flex}
+#encuadres{top:23px;gap:3px}
+#encuadres button,.vista button{background:#fffdf2e8;border:0;font-weight:700;font-size:13px;padding:10px 16px}
+#encuadres button[aria-pressed=true],.vista button[aria-pressed=true]{background:#255244}
+#encuadres button:first-child{border-radius:25px 5px 5px 25px}
+#encuadres button:last-child{border-radius:5px 25px 25px 5px}
+.vista{bottom:53px;gap:5px}
+.vista button:hover,#encuadres button:hover{box-shadow:0 1px 7px #16393236}
+footer{bottom:20px;color:#183e35;text-shadow:0 0 4px #fffee1;font-size:13px;pointer-events:none}
+#pines button{position:absolute;top:0;left:0;width:27px;height:27px;padding:0;background:#fff9e6;color:var(--tinta);border:2px solid #fff7da;box-shadow:0 2px 7px #10291f55;border-radius:50%;font-size:12px;font-weight:700}
+#pines button[aria-pressed=true]{background:#237167;color:white}#pines button:hover{background:var(--oro);color:#172d25}
+#pines button:after{content:'';width:1px;height:11px;background:#fff8e3;position:absolute;left:50%;top:100%}
+aside{overflow-y:auto;padding:clamp(19px,2.1vw,34px);border-left:1px solid #c3c9b6;scrollbar-width:thin}
+.placa{font-size:11px;letter-spacing:.16em;font-weight:bold;color:#916335;justify-content:space-between}
+#reloj{font-variant-numeric:tabular-nums;letter-spacing:.04em;font-size:14px;color:#315f54;display:flex;align-items:center;gap:8px}
+h1{font:700 clamp(27px,2.45vw,40px)/1.03 Fraunces;margin:11px 0 10px;letter-spacing:-.038em}
+p,small{font-size:14px;color:#536257;line-height:1.44;margin:5px 0 13px}
+small{font-size:13px;display:block}
+.stats{background:#e7eee0;margin:18px 0 10px;padding:12px 14px;justify-content:space-between;border-radius:8px;border-left:4px solid var(--agua)}
+.stats strong{display:block;font-size:20px;letter-spacing:-.03em;line-height:1.1}
+.stats span{font-size:12px;color:#475c51}#estado{font-size:13px;color:var(--agua);font-weight:700;margin:0 0 10px}
+.pair,.switch{gap:7px}.pair button,.switch button{flex:1;font-size:14px;font-weight:700;padding:11px 7px}
+.switch button:last-child{flex:0 0 auto}
+h2{font-size:14px;margin:19px 0 10px;border-top:1px solid var(--borde);padding-top:15px;display:flex;justify-content:space-between}
+h2 span{font-weight:400;color:#64786a;font-size:13px}
+label{display:flex;align-items:center;justify-content:space-between;margin:7px 0;font-size:14px}
+select{background:#fffef6;padding:7px 9px;min-width:130px}
+.linea{width:100%;gap:8px;font-size:13px;border:0;border-radius:4px;padding:5px 0;text-align:left}
+.linea i{font-style:normal;font-size:12px;font-weight:bold;border-radius:5px;background:#e5e2d4;color:#64655b;width:22px;line-height:22px;text-align:center}
+.linea.on i{background:#29746c;color:white}.linea span{flex:1;min-width:98px}
+.linea em{flex:0 0 25%;position:relative;height:7px;background:#e5e1d3;border-radius:4px;overflow:hidden}
+.linea em:before{position:absolute;left:var(--min);width:var(--zona);height:100%;background:#abceb1;content:''}
+.linea u{display:block;height:3px;position:absolute;top:2px;background:#217683}
+.linea strong{width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.linea strong.seco{color:#a2612e}
+#tiempo{flex-wrap:wrap}#tiempo button{font-size:12px;white-space:nowrap;padding:8px 5px}
+#leyenda{margin:11px 0;color:#435f52;font-size:12px}
+#leyenda:before{content:'';display:inline-block;background:#abceb1;border-radius:4px;width:17px;height:7px;margin-right:6px}
+#error{position:absolute;top:35%;padding:18px;background:white}
+@media(max-width:980px){header{padding:0 2vw}.marca span{display:none}nav button{font-size:13px;padding:8px 10px}.vista button{font-size:12px;padding:9px 10px}main{grid-template-columns:1fr 319px}aside{padding:20px}}
+@media(max-width:755px){header{height:auto;flex-wrap:wrap;justify-content:center;padding:10px;gap:8px}.marca{font-size:20px}.marca svg{width:24px}.marca span{display:block;padding-left:14px;margin-left:3px;font-size:10px}nav{width:100%;justify-content:center;gap:2px}nav button{font-size:12px;gap:4px;padding:5px 9px}main{display:block;height:auto}#escena{height:54dvh;min-height:345px}aside{overflow:visible;padding:23px 6vw 40px}#encuadres{top:10px}#encuadres button{padding:7px 12px}footer{font-size:11px;bottom:9px}.vista{bottom:32px;gap:3px}.vista button{font-size:11px;padding:8px}h1{font-size:32px}.stats{margin-top:11px}#pines button{width:23px;height:23px}}
+</style>
+<header>
+<div class="marca"><svg viewBox="0 0 38 42"><path d="M3 37h32V15L19 4 3 15zM19 36V23Q6 24 9 14q12 1 10 13 1-12 11-11 1 11-11 11M13 36l-2-6h16l-2 6"/></svg>Invernadero<span>ESTUDIO DE RIEGO</span></div>
+<nav aria-label="Nivel de riego"><button data-n="1"><b>01</b> Goteo</button><button data-n="2"><b>02</b> Presión</button><button data-n="3"><b>03</b> Cortina</button></nav>
+</header>
+<main>
+<section id="escena">
+<canvas aria-label="Vista 3D del sistema de riego"></canvas>
+<div id="pines"></div>
+<div id="encuadres"><button data-s="bancal">Bancal de 6</button><button data-s="maceta">Maceta individual</button></div>
+<div class="vista"><button data-v="general">Conjunto</button><button data-v="equipo">Máquina</button><button data-v="boca">Boquilla</button><button data-v="arriba">Desde arriba</button></div>
+<footer>Arrastra para girar · Acerca con la rueda o con dos dedos</footer>
+<p hidden id="error">Activa WebGL 2 en tu navegador para ver los modelos.</p>
+</section>
+<aside>
+<div class="placa"><span id="nivel"></span><span id="reloj"></span></div>
+<h1 id="titulo"></h1><p id="descripcion"></p>
+<div class="stats"><div><strong id="litros"></strong><span>Agua aplicada</span></div><div><strong id="salidas"></strong><span>Conectadas</span></div><div><strong id="activas"></strong><span>Regando</span></div></div>
+<div id="estado" role="status"></div>
+<div class="switch"><button id="llave" class="primary"></button><button id="reset">Reiniciar</button></div>
+<div id="programa"></div>
+<h2>Tendido <span id="radio"></span></h2>
+<div class="pair"><button id="todo">Conectar todo</button><button id="nada">Recoger red</button></div>
+<small id="instruccion">Pulsa un número en la escena o el nombre de una planta para conectar o retirar su salida.</small>
+<div id="filas"></div>
+<div id="leyenda">Franja verde · Humedad ideal para cada especie</div>
+<h2>Tiempo de prueba</h2>
+<div class="pair" id="tiempo"><button id="pausa">Pausar</button><button id="hora">+1 hora</button><button id="noche">+12 horas</button></div>
+<small id="nota"></small>
+</aside>
+</main>
+<script>/*BUNDLE*/</script>
+</html>

@@ -33,6 +33,7 @@ export function crearVivero(objects,juego,clock,ctrl){
   for(const k of claves){
    const p=posicion(k)
    if(p)posiciones[k]=p
+   else if(lugares.espacios.has(k))posiciones[k]={...partida.vivero.plantas[k].pos,moviendo:true}
   }
   const carga=ctrl?.moving?.type==='cosechera'?ctrl.moving.id:ctrl?.ajustes?.llevaBolsa?'bolsa':null
   const transporte=carga?{id:carga,dentro:ctrl.player.x>0}:undefined

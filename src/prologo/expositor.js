@@ -32,6 +32,9 @@ export function skuModelo(q){
  return q.modelo||modelos[q.id]||q.id
 }
 export function medidas(q){
+ if(q.id==='salud.goteo')return '68 × 74 cm · 5 m de alcance'
+ if(q.id==='salud.presion')return '129 × 76 cm · 9 m de alcance'
+ if(q.id==='salud.cortina')return '72 × 57 cm · Rieles de techo'
  if(q.id.startsWith('cosechera.'))return '77 × 59 × 18 cm · 12 unidades'
  if(q.id==='feria.baldes')return '129 × 104 × 158 cm · 4 baldes'
  if(q.id==='feria.inclinado')return '95 × 133 × 158 cm · 2 niveles'

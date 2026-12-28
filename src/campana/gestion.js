@@ -153,8 +153,8 @@ export function crearGestion({ctx,caja,texto,boton,avisar,refrescar}){
   }else{
    caja(385,389,810,174,savia,15)
    titulo(modo==='cerrar'?'La tienda queda en reposo':'Tu vecina se ocupa del riego',413,431,754)
-   texto(modo==='cerrar'?'El goteo instalado sigue su horario. Las citas esperan.':'Riega lo que necesita agua y deja las plantas aisladas en observación.',413,483,21,tinta,'',754)
-   texto(modo==='cerrar'?'Tus plantas quedan protegidas durante la ausencia.':'Puedes arrendar otro local aunque no tengas goteo. No hay cobro.',413,525,21,tinta,'',754)
+   texto(modo==='cerrar'?'El riego conserva su configuración. Las citas esperan.':'Pausa la máquina, riega a mano y respeta los aislamientos.',413,483,21,tinta,'',754)
+   texto(modo==='cerrar'?'Revisa la llave y las conexiones antes de salir.':'Puedes arrendar otro local aunque no tengas goteo. No hay cobro.',413,525,21,tinta,'',754)
   }
   texto(s.stock+' macetas libres en la vitrina',385,611,23,tinta,'bold',434)
   texto('La autorización termina cuando vuelves.',385,648,20,oliva,'',443)

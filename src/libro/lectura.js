@@ -40,7 +40,7 @@ const cuidados=[
  ['Nutrición','Si falta un nutriente, toma el frasco correspondiente y vierte una medida. Deja que la planta responda antes de repetir.'],
  ['Manchas o insectos','Confirma el problema con la sonda, baja el aro sobre la planta y barre las hojas con el rociador adecuado.'],
  ['Alta','Lava el rociador en la pileta. Haz dos controles limpios con la sonda y levanta el aro.'],
- ['Luz y agua','Pulsa E en la luz para ajustar su altura, reloj y potencia. Lúmina programa el LED adaptativo desde el notebook. Para el goteo, gira la rueda roja de la máquina de riego.']
+ ['Luz y agua','Pulsa E en la luz para ajustar su altura, reloj y potencia. Lúmina programa el LED adaptativo desde el notebook. En Cuidados, compra el tambor y mejora a presión y cortina. E en la máquina para tender la red o mover el equipo. E sobre cada planta para conectar o retirar una salida y Q para terminar. Gira la llave para abrir o cerrar. Desde el nivel 2 puedes programar hora y caudal. El nivel 3 regula cada planta por humedad en automático.']
 ]
 const fases=[['Semilla',.02],['Raíz',.65],['Brote',2.15],['Cepellón',3.19],['Madurez',6.89]]
 const alias={X029:'patitas de oso',O101:'flor de la pasión pasionaria passiflora'}
