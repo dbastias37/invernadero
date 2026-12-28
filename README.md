@@ -157,6 +157,18 @@ En la rueda elige **Cuidados → Tijeras de poda**, apunta a una planta o a la b
 - **Poda de forma** permite quitar piezas sanas. La planta conserva los cortes al crecer, cambiar de maceta y cargar la campaña. Deja siempre al menos una pieza.
 - En las colgantes puedes elegir **Hojas** o **Tramos**. Al cortar por nudo se retiran también las ramas que dependen de ese tramo. El rebrote sigue el tiempo de cultivo.
 
+## Taller de bonsáis
+
+En **Casa&Jardín → Bonsáis** puedes elegir entre ocho especies, cada una como plantón o árbol preformado. Todos vienen con maceta. En **Materiales** encontrarás alambre, mezclas, piedras, musgo, abono y un kit reutilizable para trasplantar.
+
+1. Recibe el pedido de Q-Express y abre la caja. Elige el ejemplar en **Rueda → Bonsáis** y colócalo en una superficie libre.
+2. Apunta al árbol y pulsa **E** con las manos libres o con las tijeras. En **Poda** selecciona una rama, una ramilla o el punto de corte. Una rama de sacrificio acelera el engrosamiento del tronco.
+3. En **Guiar** prueba la curva y confirma el alambrado. Cada bobina alcanza para ocho ramas. Revisa el aviso de retirada para evitar marcas.
+4. En **Maceta** puedes trasplantar, trabajar las raíces y componer el paisaje. La maceta anterior vuelve a la bodega. En **Cuidados** consulta la estación y las necesidades del árbol.
+5. Vuelve con **Esc**. Para regar usa la regadera, el balde o el pulverizador del invernadero. Cada día de cultivo de la campaña representa un mes para los bonsáis colocados.
+
+En modo automático, el taller alterna cuatro instrumentales originales sin batería. *Bajo el arce* y *Bosque de cedros* tienen inspiración japonesa tradicional. *Último andén* y *Faroles de verano* combinan jazz y city pop. El selector permite volver a la banda de la campaña. Se respetan los ajustes de volumen y silencio.
+
 ## El escritorio y los libros
 
 Mira el notebook y pulsa **E**. El primer correo de la campaña se abre directamente. Cuando vuelvas al equipo, elige **Iniciar sesión** o pulsa **Enter**. El escritorio toma el nombre de tu personaje. Las aplicaciones funcionan sin internet y no piden una contraseña.

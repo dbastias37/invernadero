@@ -1,3 +1,4 @@
+import {crearBonsais} from './bonsai/index.js'
 import {crearJardineras} from './jardineras/index.js'
 import {crearMisiones} from './misiones/index.js'
 import {crearAgenda} from './agenda/index.js'
@@ -65,6 +66,7 @@ export async function crearTurno(base,progreso){
  const camara=ctx.camara=crearCamara(ctx,libreta)
  const inspeccion=crearInspeccion(ctx)
  const aereas=ctx.aereas=crearAereas(ctx)
+ const bonsai=ctx.bonsai=crearBonsais(ctx)
  const jardineras=ctx.jardineras=crearJardineras(ctx)
  const selector=crearSelector(ctx),galeria=crearGaleria(ctx)
  const filas=crearFilas(ctx)
@@ -73,7 +75,7 @@ export async function crearTurno(base,progreso){
  const llegada=ctx.llegada=crearLlegada(ctx)
  const misiones=crearMisiones(ctx,accesoMostrador)
  ctx.misiones=misiones
- const modulos=[agenda,filas,selector,galeria,jardineras,aereas,feria,inspeccion,camara,reparto,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
+ const modulos=[agenda,filas,selector,galeria,bonsai,jardineras,aereas,feria,inspeccion,camara,reparto,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
  const fisicos={pala:'Pala',regadera:'Regadera',spray:'Pulverizador',balde:'Balde',saco:'Saco de sustrato',martillo:'Martillo'}
  const disponible=()=>!prologo.ubicando&&!prologo.llevando&&!reparto.dialogo&&!techo.subida&&!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
   (!ctrl.moving||Object.hasOwn(fisicos,ctrl.moving.id))&&!huerto.llevaCepellon&&
@@ -100,7 +102,7 @@ export async function crearTurno(base,progreso){
   return [['Herramientas',[mano,...bancales.implementos(),...herramientas,...ventas.implementos(),...techo.implementos()]],
     ['Taller',obras.implementos()],['Decoración',galeria.opciones()],
     ['Siembra',huerto.implementos()],['Cuidados',[aereas.herramientas()[0],...cuidados.implementos()]],
-    ['Iluminación',fotones.implementos()],['Aéreas',aereas.herramientas()],['Jardineras',jardineras.herramientas()],['Biblioteca',biblioteca],...mascota]
+    ['Iluminación',fotones.implementos()],['Aéreas',aereas.herramientas()],['Jardineras',jardineras.herramientas()],['Bonsáis',bonsai.herramientas()],['Biblioteca',biblioteca],...mascota]
  }
  const rueda=crearRueda({...base,permitido:disponible,opciones:grupos,
   actual:()=>huerto.sobreEnMano||util||ctrl.moving?.id||'mano',
@@ -174,7 +176,7 @@ export async function crearTurno(base,progreso){
    const {x,z,yaw,pitch}=v;Object.assign(ctrl.player,{x,z,yaw,pitch});clock.natural=v.hora
   }
   ctrl.look()
-  for(const m of [expansion,aereas,jardineras,ventas,agenda,obras,selector,galeria,prologo,bancales,huerto,cuidados,filas,fotones,cosechas,feria,barrios,auxilio,libreta,reparto,acceso])m.iniciar?.()
+  for(const m of [expansion,aereas,jardineras,ventas,agenda,obras,selector,galeria,prologo,bancales,huerto,cuidados,filas,fotones,cosechas,feria,barrios,auxilio,libreta,reparto,acceso,bonsai])m.iniciar?.()
   techo.iniciar(false)
   llegada.iniciar()
   guardar()

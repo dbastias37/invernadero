@@ -1,3 +1,4 @@
+import {avanzarBonsais} from '../bonsai/motor.js'
 import {envejecer} from '../feria/producto.js'
 import {clima} from '../meteorologia.js'
 import {cuidarLocal,turnoDelegado,intervalo} from './delegacion.js'
@@ -20,6 +21,7 @@ function pagar(ctx,costo){
  }else asiento(ctx,'electricidad',-pago,dia)
 }
 function simular({campana:a,vivero:s},segundos,hora,protegida,ausente,transporte,delegado=false){
+ if(s.bonsai)avanzarBonsais(s,segundos,protegida)
  envejecer(s,segundos,transporte)
  const antes=Object.values(s.plantas).map(p=>({p,agua:Math.min(p.agua,porClave.get(p.clave).humedad[0]+1),plaga:p.plaga,edad:p.edad}))
  let costo=0

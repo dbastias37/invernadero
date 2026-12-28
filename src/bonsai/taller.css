@@ -1,0 +1,73 @@
+#taller-bonsai{
+ position:fixed;inset:0;z-index:118;display:grid;grid-template-columns:minmax(0,1fr) clamp(335px,31vw,446px);
+ font:clamp(14px,1.09vw,17px)/1.36 var(--iv-texto,Arial,sans-serif);background:#f1e8cf;color:#25463b;
+ --verde:#174438;--oro:#f6d58d;--claro:#fff9e9;--borde:#c8ccb5;--teja:#963e2b;user-select:none;isolation:isolate
+}
+#taller-bonsai *{box-sizing:border-box}
+#taller-bonsai .paisaje{position:absolute;inset:0;z-index:-2}
+#taller-bonsai .escena{position:relative;isolation:isolate;min-width:0;overflow:hidden}
+#taller-bonsai .vista{position:absolute;inset:0;cursor:grab;touch-action:none}
+#taller-bonsai .vista:active{cursor:grabbing}
+#taller-bonsai aside{background:#fff8e9f7;box-shadow:-7px 0 40px #3f33182b;display:flex;flex-direction:column;overflow:hidden;position:relative}
+#taller-bonsai header{padding:1.07em 1.22em .95em;background:var(--verde);color:var(--claro);border-bottom:3px solid #bb905e}
+#taller-bonsai .fila{display:flex;align-items:center;gap:.48em}
+#taller-bonsai .fila>*{flex:1;min-width:0}
+#taller-bonsai h2,#taller-bonsai h3{font:normal 2.05em/1.1 var(--iv-titulo,Georgia,serif);margin:0 0 .13em}
+#taller-bonsai h3{font-size:1.52em;margin:.13em 0 .32em}
+#taller-bonsai header i{color:#e5e7cc;font:italic 1em Georgia,serif}
+#taller-bonsai .sello{color:var(--oro);letter-spacing:.16em;font-size:.76em;font-weight:bold;display:block;margin-bottom:.74em}
+#taller-bonsai button,#taller-bonsai select{font:inherit;font-weight:600;cursor:pointer;color:var(--verde);background:var(--claro);border:1px solid var(--borde);border-radius:.49em;padding:.59em .68em;transition:background .15s;width:100%;min-height:2.55em;white-space:normal}
+#taller-bonsai button:hover,#taller-bonsai button:focus-visible,#taller-bonsai select:hover{background:#f3e8bf;border-color:#9a8856}
+#taller-bonsai button.activo,#taller-bonsai button.fuerte{color:var(--claro);background:var(--verde);border-color:var(--verde)}
+#taller-bonsai button.fuerte:hover{background:#306958}
+#taller-bonsai button.corte{background:var(--teja);color:white;border-color:var(--teja)}
+#taller-bonsai button:disabled{opacity:.47;cursor:default}
+#taller-bonsai .menu{display:grid;grid-template-columns:repeat(4,1fr);font-size:.95em;padding:.75em .8em .48em;gap:.22em}
+#taller-bonsai .menu button{padding:.5em .12em}
+#taller-bonsai .panel{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:.6em 1.18em 1em;scrollbar-width:thin}
+#taller-bonsai .panel>*{margin:0 0 .72em}
+#taller-bonsai .panel p{font-size:.95em;color:#4f6455}
+#taller-bonsai .panel label{display:block;font-weight:600;font-size:.94em}
+#taller-bonsai select{margin-top:.24em;white-space:nowrap;text-overflow:ellipsis}
+#taller-bonsai output{float:right;color:var(--teja);font-weight:bold}
+#taller-bonsai input{accent-color:var(--verde);cursor:pointer}
+#taller-bonsai input[type=range]{display:block;width:100%;margin:.36em 0 0;min-height:1.45em}
+#taller-bonsai input[type=checkbox]{width:1.17em;height:1.17em;vertical-align:middle;margin-right:.48em}
+#taller-bonsai .guia{border-left:3px solid #bc935d;padding:.54em .73em;background:#edead5;border-radius:0 .35em .35em 0;font-size:.93em}
+#taller-bonsai .aviso{margin:0;padding:.7em 1.22em;border-top:1px solid var(--borde);background:#e3ead7;font-size:.95em}
+#taller-bonsai .aviso:empty{display:none}
+#taller-bonsai .aviso.error{background:#ffe2c9;color:#8c3324}
+#taller-bonsai footer{padding:.67em 1em .87em;border-top:1px solid var(--borde);background:#f6eedc}
+#taller-bonsai .musica{margin:0 0 .6em;font-size:.91em;background:transparent;padding:.36em .51em}
+#taller-bonsai .marca{position:absolute;top:4.1%;left:4.2%;pointer-events:none;color:#254338;display:flex;align-items:center;gap:.91em}
+#taller-bonsai .marca b{font:normal 1.57em var(--iv-titulo,Georgia,serif);display:block}
+#taller-bonsai .marca svg{width:2.73em;fill:none;stroke:#fff2d4;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5;background:#a3422e;border:2px solid #a3422e;outline:1px solid #fff2d4;outline-offset:-4px;border-radius:.31em;padding:.36em;transform:rotate(-3deg)}
+#taller-bonsai .controles{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);max-width:98%;display:flex;align-items:center;gap:.32em;padding:.35em;background:#1b392fea;border:1px solid #c5ba8a;border-radius:.79em;box-shadow:0 6px 18px #382d182e}
+#taller-bonsai .controles button{background:transparent;color:var(--claro);border:0;padding:.41em .76em;min-width:2em;white-space:nowrap;font-size:.95em;width:auto}
+#taller-bonsai .controles button:hover,#taller-bonsai .controles .activo{background:#476857;color:#ffe1a2}
+#taller-bonsai .pines button{position:absolute;transform:translate(-50%,-50%);padding:0;border-radius:50%;width:2.05em;height:2.05em;min-height:0;font-weight:bold;box-shadow:0 2px 7px #1b241995;border:2px solid #fffbe3;background:#20473ee3;color:#fff7da;font-size:.96em}
+#taller-bonsai .pines button.activo,#taller-bonsai .pines button:hover{background:#f9d487;border-color:#fff9e4;color:#512b18;z-index:2}
+#taller-bonsai .pines button.pendiente{box-shadow:0 0 0 4px #b85738}
+#taller-bonsai .barras{display:grid;grid-template-columns:1fr 1fr;gap:.76em 1em;font-size:.94em}
+#taller-bonsai .barras b{display:block;height:.42em;background:#e6dfcb;border-radius:.3em;overflow:hidden;margin-top:.3em}
+#taller-bonsai .barras i{display:block;height:100%;background:#5e8659}
+#taller-bonsai .barras span{float:right}
+@media(max-height:655px),(max-width:850px){
+ #taller-bonsai{font-size:13px;grid-template-columns:minmax(0,1fr) clamp(280px,39vw,330px)}
+ #taller-bonsai h2{font-size:1.53em}
+ #taller-bonsai header{padding:.56em 1em}
+ #taller-bonsai .sello,#taller-bonsai header i{display:none}
+ #taller-bonsai .panel{padding:.32em 1em}
+ #taller-bonsai footer{padding:.42em .85em}
+ #taller-bonsai .musica{margin:0 0 .28em}
+ #taller-bonsai .controles{gap:.1em}
+ #taller-bonsai .controles button{padding:.4em .42em}
+}
+@media(max-width:690px) and (orientation:portrait){
+ #taller-bonsai{grid-template-columns:1fr;grid-template-rows:45% 55%}
+ #taller-bonsai .marca{font-size:10px}
+ #taller-bonsai header{display:none}
+ #taller-bonsai footer{display:flex;gap:.5em}
+ #taller-bonsai footer>*{flex:1;min-width:0}
+ #taller-bonsai .musica{max-width:40%}
+}

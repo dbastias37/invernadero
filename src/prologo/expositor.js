@@ -1,3 +1,4 @@
+import {muestraBonsai} from '../bonsai/modelos.js'
 import {muestra} from '../jardineras/muestra.js'
 import {insumos} from '../huerto/insumos.js'
 import {sacoFlexible} from '../sacos.js'
@@ -82,6 +83,7 @@ function plantaEnMaceta(g,clave,variante=0){
  componer(o,g,p)
 }
 async function modelo(q,usoReal,prueba){
+ if(q.categoria==='Bonsáis')return muestraBonsai(q)
  if(q.categoria==='Jardineras')return muestra(q,usoReal)
  if(q.categoria==='Aéreas')return conjunto(q,usoReal).g
  const sku=skuModelo(q),o=porSku.get(sku)

@@ -1,3 +1,4 @@
+import bonsais from '../bonsai/miniaturas.json' with {type:'json'}
 import temporadas from './temporadas.webp'
 import paisaje from './jardin.webp'
 import vitrina from './vitrina.json' with {type:'json'}
@@ -7,8 +8,9 @@ import {peso} from '../vivero/catalogo.js'
 import {nivelMercado} from '../ventas/fichas.js'
 import {escena,condiciones,incluye,sello} from './promociones.js'
 
-const fotos={...vitrina,...miniaturas}
+const fotos={...vitrina,...miniaturas,...bonsais}
 const ink={
+ bonsai:'M3 17h18l-2 4H5zM11 17c7-6-5-5 2-11M12 12l6-3M11 12 6 9M7 10c-7 2-6-6 1-5 1-5 10-4 10 0 7 1 5 7-1 5M6 22v-1m12 1v-1',
  truck:'M2 18h2m4 0h8m4 0h2v-6l-4-5h-4M2 13V5h12v13M1 9h7M1 12h4 M8 18a2 2 0 1 0-4 0 2 2 0 1 0 4 0m12 0a2 2 0 1 0-4 0 2 2 0 1 0 4 0M15 12h6',
  menu:'M3 5h18M3 12h18M3 19h18',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
  box:'M3 7 12 2l9 5v10l-9 5-9-5V7Zm0 0 9 5 9-5M12 12v10M7.5 4.5l9 5V13',
@@ -36,8 +38,8 @@ const ink={
 }
 
 const tinta='#134635',suave='#ecf4ee',gris='#566c61',borde='#d5e1d9',blanco='#fff',rojo='#ac431e'
-const secciones=['Destacados','Semillas','Maceteros','Jardineras','Aéreas','Insumos','Cuidados','Iluminación','Cosecha','Equipos','Obras']
-const iconos=['star','sprout','pot','garden','hanging','soil','care','light','harvest','tools','works']
+const secciones=['Destacados','Semillas','Maceteros','Jardineras','Aéreas','Insumos','Cuidados','Iluminación','Cosecha','Equipos','Obras','Bonsáis']
+const iconos=['star','sprout','pot','garden','hanging','soil','care','light','harvest','tools','works','bonsai']
 export function referencia(q){
  const mac=porId.get(q.id.slice(7))
  return q.clave|| (mac?mac.tipo+mac.v:q.id==='maceta.cacao.9u'?'cacao9':
@@ -135,7 +137,7 @@ export function escaparate({b,caja,zona,sobre,invalidar,ir,ver,buscar,cesta,agre
   icono('heart',x+w-24,y+24,23,fav?rojo:tinta,fav)
   zona(marca,x+w-47,y,47,49,()=>guardar(k))
   txt(q.nombre,x+13,y+h-116,19,'#20362a',w-26)
-  txt(q.formas?q.formas[q.variante]+' · '+q.detalle.split(' · ').at(-1):q.detalle?.split(' · ')[0]||q.categoria,x+13,y+h-91,16,gris,w-24,'left',400)
+  txt(q.formas?q.formas[q.variante]+' · '+q.detalle.split(' · ').at(-1):q.breve||q.detalle?.split(' · ')[0]||q.categoria,x+13,y+h-91,16,gris,w-24,'left',400)
   txt(peso(precio-rebaja),x+13,y+h-66,23,'#20362a',115)
   if(rebaja){
    txt(peso(precio),x+w-16,y+h-66,16,gris,90,'right',400)
@@ -174,7 +176,7 @@ export function escaparate({b,caja,zona,sobre,invalidar,ir,ver,buscar,cesta,agre
    }
   }
  }
- function catalogo({sec,lista,todos,offset,promos,girar,kit,trio,ordenar,filtro,orden,anterior}){
+ function catalogo({grupoBonsai,cambiarGrupo,sec,lista,todos,offset,promos,girar,kit,trio,ordenar,filtro,orden,anterior}){
   const [hoy,semana]=promos,portada=sec==='Destacados',promo=sec==='Hoy'?hoy:sec==='Semana'?semana:null
   caja(0,145,1260,605,blanco)
   if(portada)banner(todos,hoy)
@@ -187,7 +189,11 @@ export function escaparate({b,caja,zona,sobre,invalidar,ir,ver,buscar,cesta,agre
   }else{
    accion('atras','‹ Volver',20,y-20,107,39,anterior)
    txt(promo?promo.titulo:sec,145,y,25,tinta,305)
-   if(promo)txt(condiciones(promo),461,y,17,rojo,545)
+   if(sec==='Bonsáis'){
+    ;['Todo','Plantones','Preformados','Macetas','Materiales'].forEach((etiqueta,i)=>{
+     accion('bonsai'+i,etiqueta,285+i*139,y-19,133,38,()=>cambiarGrupo(i),grupoBonsai===i)
+    })
+   }else if(promo)txt(condiciones(promo),461,y,17,rojo,545)
    else{
     accion('orden',orden,486,y-19,210,38,()=>ordenar(1))
     accion('filtrar',filtro,708,y-19,218,38,()=>ordenar(2))
@@ -201,7 +207,8 @@ export function escaparate({b,caja,zona,sobre,invalidar,ir,ver,buscar,cesta,agre
   if(!lista.length)txt(sec==='Favoritos'?'Guarda un producto con el corazón para verlo aquí.':'Sin resultados para estos filtros.',630,405,27,gris,800,'center')
   tarjetas(lista,offset,portada,promos)
   caja(0,707,1260,43,suave)
-  if(!kit){
+  if(sec==='Bonsáis')txt('Abre la caja y elige el árbol en la rueda. Colócalo y pulsa E.',21,729,17,tinta,566)
+  else if(!kit){
    txt('Primera siembra',22,729,18)
    accion('trio','A   Con sustrato',193,711,185,35,()=>trio())
    accion('discos','D   Con discos',390,711,180,35,()=>trio(true))

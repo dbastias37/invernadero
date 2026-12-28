@@ -438,6 +438,16 @@ export function crearHuerto(ctx){
    return texto('E · Tomar sustrato · '+(ctx.datos.compras.tierra?'Uso ilimitado':'Quedan '+litros(suelto()))+(m.mezcla?' + '+litros(m.mezcla)+' de cajón':''),52)
   }
   if(o===cajon&&cajon.node.visible&&h.hit.distance<=alcance&&!apto(m,'sector-0'))return construir(h)
+  if(o?.bonsai&&herramientaAgua(mano)&&h.hit?.distance<=alcance){
+   const f=s().bonsai?.arboles.find(t=>t.id===o.bonsai),volumen=m.agua[mano]
+   if(!f?.pos)return null
+   if(!volumen)return texto('Sin agua · Mantén clic en el lavadero para recargar',66)
+   if(f.S.water>=92)return texto('El bonsái ya está húmedo · Quedan '+litros(volumen),66)
+   const potencia=presion(mano,volumen)
+   return herramienta('verterAgua',o.id,'Mantén clic · Regar bonsái · '+Math.round(f.S.water)+' % · Quedan '+litros(volumen),1,
+    o.node.localToWorld(v(.08,o.suelo,.02)),ml=>ejecutar({tipo:'bonsai',accion:'regar',unidad:o.bonsai,ml,herramienta:mano},false),
+    {flujo:potencia*(mano==='spray'?105:225),potencia,ancho:.085,nivel:f.S.water/92})
+  }
   if(herramientaAgua(mano)&&o?.id==='agua'&&h.hit.distance<=alcance){
    const volumen=m.agua[mano],tope=depositos[mano]
    if(volumen>=tope)return texto('Lleno · '+litros(tope),66)

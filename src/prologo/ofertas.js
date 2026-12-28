@@ -1,3 +1,4 @@
+import {catalogoBonsai} from '../bonsai/catalogo.js'
 import {equiposCompost} from '../obras/compostaje.js'
 import {incluyeMaceta} from '../demo/catalogo.js'
 import {estadoEnvio,proximo} from '../proveedor/reparto.js'
@@ -53,7 +54,7 @@ export function listado(e,inventario=false){
   const viaja=otroTecho||pendiente(e,p.id),tiene=p.unico&&!!c[p.id]
   const razon=viaja?'Pedido en camino':tiene?'Instalado en esta sucursal':p.bloqueada?p.motivo||p.razon||'Pendiente de requisitos':''
   return {...p,maximo:p.maximo||1,categoria:p.categoria||'Equipos',bloqueada:!!razon,razon,plazo:plazo(p)/60+' min',extra:true}
- })
+ }).concat(catalogoBonsai)
 }
 export const ofertas=(ctx,inventario=false)=>listado(ctx.juego.leer(),inventario)
 export function historial(ctx){

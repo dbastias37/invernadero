@@ -1,3 +1,4 @@
+import {accionBonsai} from '../bonsai/motor.js'
 import {tieneCarro,faltaCarro} from '../agenda/vecinos.js'
 import {adaptarJardineras} from '../jardineras/sustrato.js'
 import {nuevoMedio} from '../huerto/medio.js'
@@ -66,6 +67,12 @@ export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null,enCaja
    exigir(a.abierta&&a.cliente?.rescate&&a.cliente.id===orden.id,'CLIENTE','Espera a la persona de la cita en el mesón.')
  }
  const acuerdo=e.campana.mercado?.acuerdo?.lote
+ if(orden.tipo==='bonsai'){
+  const r=accionBonsai(s,orden)
+  exigir(!r.error,'VIVERO',r.error)
+  s.revision++
+  return r.mensaje
+ }
  if(orden.tipo==='jardin'){
   const mensaje=accionJardin(s,orden,acuerdo,cajas(e.campana))
   exigir(mensaje,'VIVERO','Revisa los anclajes, la reserva y el espacio disponible.')

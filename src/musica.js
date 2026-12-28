@@ -60,7 +60,7 @@ const frecuencia = nota => 440 * 2 ** ((nota - 69) / 12)
 const azar = (min,max) => min + Math.random() * (max - min)
 const volumen = n => Math.max(0,Math.min(1,n))
 
-export function crearMusica(audioAmiga){
+export function crearMusica(audioAmiga,taller=[]){
  let ctx,master,aire,ruido,bus,mezcla,envio,timer
  let modoActual='menu',zonaActual='calle',pista,ave=0,ultimoPaso=0
  const niveles={musica:.66,efectos:.68,ambiente:.55}
@@ -114,12 +114,39 @@ export function crearMusica(audioAmiga){
   }
   mezclaLocal()
  }
+ // Solo una pista decodificada por vez. Al salir, el bus de campaña recupera su nivel.
+ let sesion=0,local=null
+ function bonsai(i=-1,alCambiar){
+  const turno=++sesion,actual=ctx,previa=local
+  local=null
+  if(previa){
+   const {fuente,ganancia}=previa
+   fuente.onended=()=>ganancia.disconnect()
+   cambiar(ganancia,0,.24);fuente.stop(ctx.currentTime+.27)
+  }
+  if(!ctx||!bus||!taller[i]||!ctx.decodeAudioData){
+   if(ctx&&bus)mezclaLocal()
+   return
+  }
+  ctx.decodeAudioData(taller[i].datos.slice().buffer).then(buffer=>{
+   if(sesion!==turno||ctx!==actual)return
+   const fuente=ctx.createBufferSource(),ganancia=canal(mezcla.musica,0)
+   fuente.buffer=buffer;fuente.connect(ganancia)
+   fuente.onended=()=>{
+    ganancia.disconnect()
+    if(sesion!==turno||ctx!==actual)return
+    local=null;bonsai((i+1)%taller.length,alCambiar)
+   }
+   fuente.start();local={fuente,ganancia,i};mezclaLocal();alCambiar?.(i)
+  }).catch(()=>{if(sesion===turno&&ctx===actual){mezclaLocal();alCambiar?.(-1)}})
+ }
  function mezclaLocal(){
   const pausa=modoActual==='pausa',juego=modoActual==='juego'
   const locucion=juego&&dialogo
   const nivel=pausa?.29:juego?(pista?.tema==='vidrio'?.48:.61):.89
   const nivelMusical=nivel*(locucion?.37:1)
-  cambiar(bus.musica,fuenteAmiga?0:escenaAmiga==='vereda'?.06:nivelMusical,locucion?.14:.68)
+  if(local)cambiar(local.ganancia,fuenteAmiga?0:nivelMusical,.42)
+  cambiar(bus.musica,fuenteAmiga||local?0:escenaAmiga==='vereda'?.06:nivelMusical,locucion?.14:.68)
   if(gananciaAmiga)cambiar(gananciaAmiga,nivelMusical,.55)
   cambiar(bus.efectos,locucion?.48:.93,locucion?.11:.33)
  }
@@ -545,6 +572,7 @@ export function crearMusica(audioAmiga){
   }
  }
  function destruir(){
+  sesion++;local=null
   clearInterval(timer)
   if(ctx)document.removeEventListener('visibilitychange',visibilidad)
   if(ctx)ctx.close().catch(()=>{})
@@ -555,6 +583,6 @@ export function crearMusica(audioAmiga){
   limites.clear()
  }
  efecto.gesto=gesto
- return {iniciar,ajustar,modo,zona,escena,efecto,destruir,get pista(){return fuenteAmiga?'Mi primera clienta':banda==='clasica'?temas[tema].nombre:canciones[pista?.indice??0].nombre},
+ return {iniciar,ajustar,modo,zona,escena,efecto,destruir,bonsai,get pista(){return fuenteAmiga?'Mi primera clienta':local?taller[local.i].nombre:banda==='clasica'?temas[tema].nombre:canciones[pista?.indice??0].nombre},
   get indice(){return pista?.indice??0}}
 }

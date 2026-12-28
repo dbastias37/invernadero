@@ -1,3 +1,4 @@
+import {existenciasBonsai} from '../bonsai/catalogo.js'
 import {equipoCompost} from '../obras/compostaje.js'
 import {agenda,cotizar,incluye,sello} from './promociones.js'
 import {escaparate,referencia} from './portada.js'
@@ -68,7 +69,7 @@ export function tienda(ctx,pc,acciones){
  const productosActivos=()=>!['Plantipedia','Lumina','Mascotas','Cesta','Entregas','Cata','Archivo','Locales','Correo'].includes(seccion)
  const lineas=()=>seccion==='Cesta'?6:5
  const seleccion=()=>lista[elegido]
- const unico=q=>q.categoria==='Jardineras'||q.categoria==='Aéreas'||q.id.startsWith('cosechera.')?false:q.extra||q.maximo===1||(!q.clave&&!['discos'].includes(q.id))
+ const unico=q=>q.categoria==='Bonsáis'||q.categoria==='Jardineras'||q.categoria==='Aéreas'||q.id.startsWith('cosechera.')?false:q.extra||q.maximo===1||(!q.clave&&!['discos'].includes(q.id))
  const enViaje=q=>pendiente(ctx.juego.leer(),q.id)
  // Un kit pagado libera los controles de compra, aunque aún esté en tránsito.
  const comprado=q=>c()[q.id]||enViaje(q)
@@ -76,7 +77,7 @@ export function tienda(ctx,pc,acciones){
  const falta=q=>!q?'':q.bloqueada?(q.razon||'Disponible en el nivel '+q.nivel):unico(q)&&enViaje(q)?'Pedido en camino':!q.extra&&!disponible(q,c())?'Ya recibido':''
  const maximo=q=>unico(q)?1:Math.min(q.maximo||limitePedido,Math.max(1,limitePedido-carro.length))
  const misPlantas=()=>Object.values(ctx.juego.leer().vivero.plantas).filter(p=>p.edad>=2&&!p.muerta)
- const tabs=['Insumos','Semillas','Maceteros','Aéreas','Cuidados','Iluminación','Cosecha','Obras','Equipos','Jardineras','Bodega','Entregas']
+ const tabs=['Insumos','Semillas','Maceteros','Aéreas','Cuidados','Iluminación','Cosecha','Obras','Equipos','Jardineras','Bonsáis','Bodega','Entregas']
  const fichas=()=>productos.concat(discos).map(p=>{
   const q={...p,...(p.id==='tierra'&&c().tierra?{bloqueada:true,razon:'Ya tienes sustrato ilimitado'}:{}),categoria:['cuadro','adorno'].includes(p.id)?'Equipos':'Insumos'}
   if(p.id==='kit'&&ctx.juego.leer().vivero.medio?.martillo)Object.assign(q,{precio:116230,detalle:'Tablas y clavos · Ya tienes martillo'})
@@ -157,8 +158,8 @@ export function tienda(ctx,pc,acciones){
  }
  // La cesta puede quedar abierta al alternar entre aplicaciones. Conserva
  // por separado el catálogo desde el que se llegó a ella.
- let navegacion,ultimoCatalogo
- const vistaWeb=()=>({grilla,offset,regreso,compatibles,seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando})
+ let navegacion,ultimoCatalogo,grupoBonsai=0
+ const vistaWeb=()=>({grupoBonsai,grilla,offset,regreso,compatibles,seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando})
  function guardarWeb(){
   navegacion=vistaWeb()
   buscando=false;arrastre=null
@@ -166,7 +167,7 @@ export function tienda(ctx,pc,acciones){
  function restaurarWeb(vista=navegacion){
   if(!vista)return false
   bolsa=false;buscando=false
-  ;({grilla,offset,regreso,compatibles,seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando}=vista)
+  ;({grupoBonsai,grilla,offset,regreso,compatibles,seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando}=vista)
   mensaje='';dibujar()
   return true
  }
@@ -175,6 +176,7 @@ export function tienda(ctx,pc,acciones){
   restaurarWeb({...ultimoCatalogo,cantidad:1})
  }
  function restablecer(sec){
+  grupoBonsai=0
   regreso=null;offset=0;bolsa=grilla=compatibles=false;seccion=sec;orden=filtro=desde=elegido=0;cantidad=1;prueba=-1;foto=comparando=false
   buscando=false;mensaje=busqueda='';arrastre=null
  }
@@ -355,10 +357,14 @@ export function tienda(ctx,pc,acciones){
    datos=todos.filter(q=>incluye(p,q)).sort((a,b)=>Number(!!falta(a))-Number(!!falta(b)))
   }else if(seccion==='Favoritos')datos=todos.filter(q=>favoritos().has(referencia(q)))
   else if(seccion!=='Todo')datos=todos.filter(q=>q.clave?seccion==='Semillas':q.categoria===seccion)
+  if(seccion==='Bonsáis'&&grupoBonsai){
+   const clases=['','planton','arbol','maceta']
+   datos=datos.filter(q=>grupoBonsai===4?!clases.includes(q.clase):q.clase===clases[grupoBonsai])
+  }
   lista=ordenar(e,datos)
   if(offset>=lista.length)offset=0
   }
-  portada.catalogo({sec:seccion,lista,todos,offset,promos,girar:desplazar,kit:kitPedido(),trio,
+  portada.catalogo({grupoBonsai,cambiarGrupo:n=>{grupoBonsai=n;offset=0;dibujar()},sec:seccion,lista,todos,offset,promos,girar:desplazar,kit:kitPedido(),trio,
    ordenar:n=>{if(n===1)orden=(orden+1)%ordenes.length;else filtro=(filtro+1)%filtros.length;offset=0;dibujar()},
    orden:'Orden · '+ordenes[orden],filtro:'Ver · '+filtros[filtro],anterior:()=>ir('Destacados')})
  }
@@ -494,6 +500,7 @@ export function tienda(ctx,pc,acciones){
   texto(carro.length?'Cesta · '+peso(total()):'Día '+e.dia,1230,724,20,mensaje?papel:tinta,'bold',230,'right')
  }
  function existencias(q,e){
+  if(q.categoria==='Bonsáis')return existenciasBonsai(e.vivero,q)
   if(q.categoria==='Jardineras')return (e.vivero.jardineras||[]).filter(f=>f.maceta===q.maceta&&f.panel===q.panel).length
   if(q.clave)return e.vivero.lotes[q.id]||0
   const mac=q.id.startsWith('maceta.')&&porId.get(q.id.slice(7))

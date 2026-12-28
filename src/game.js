@@ -33,6 +33,7 @@ import {crearVitrina} from './vitrina/index.js'
 import {crearBarrio} from './barrio/index.js'
 import {sesiones} from './campana/sesiones.js'
 import {claveVisita} from './campana/espacios.js'
+import {pistasBonsai} from './bonsai/musica.js'
 import primeraClienta from '../assets/amiga/primera-clienta.mp3'
 import {crearMusica} from './musica.js'
 import {opciones} from './menu/opciones.js'
@@ -50,7 +51,7 @@ const ensayo={nombre:'Florería',fuente:'jardin',abierta:false,restaurada:true}
 export async function start(carga){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(68,1,.025,115),exterior=new T.PerspectiveCamera(41,1,.04,115)
- const config=opciones(),{prefs}=config, musica=crearMusica(primeraClienta),sonido=musica.efecto
+ const config=opciones(),{prefs}=config, musica=crearMusica(primeraClienta,pistasBonsai),sonido=musica.efecto
  // Instalar antes que los oyentes de captura del notebook, la rueda y el mundo.
  const puntero=crearPuntero(canvas,()=>{
   if(ocupado||mundo.llegada.cine)return 'transicion'
@@ -149,7 +150,7 @@ export async function start(carga){
  const menu=crearMenu({juego,amigos,sonido,musica,opciones:config,actualizar,pantalla,verFachada,ir,avisar})
  const personas=crearPersonas({renderer,ctrl,sonido})
  await carga.etapa(73,'Preparando las herramientas y el notebook…')
- const mundo=await crearTurno({abrirGuia:hud.abrirGuia,lluvia,prefs,amiga,puedeElegir:()=>modo!=='inicio'&&!pausa&&!ocupado&&!personas.abierto&&!meson.abierto&&!banco.abierto,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar},
+ const mundo=await crearTurno({musica,pistasBonsai,abrirGuia:hud.abrirGuia,lluvia,prefs,amiga,puedeElegir:()=>modo!=='inicio'&&!pausa&&!ocupado&&!personas.abierto&&!meson.abierto&&!banco.abierto,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar},
   n=>{carga.avance(n);return carga.pintar()})
  window.addEventListener('keydown',teclado,true)
  const meson=instalarMeson(renderer,ctrl,objects,prefs),banco=instalarBanco(ctrl,meson,canvas)
@@ -588,7 +589,7 @@ export async function start(carga){
    return
   }
   const delta=anterior?Math.min(.4,Math.max(0,(now-anterior)/1000)):0;anterior=now
-  if(mundo.aereas.poda.dibujar()||mundo.inspeccion.dibujar(now)){suspenderMedicion();hud.visible(false);acc=0;return}
+  if(mundo.ctx.bonsai.abierto||mundo.aereas.poda.dibujar()||mundo.inspeccion.dibujar(now)){suspenderMedicion();hud.visible(false);acc=0;return}
   if(personas.abierto){personas.paso(delta);return}
   if(meson.dibujar(now)){suspenderMedicion();hud.visible(false);acc=0;return}
   tiempo+=delta
