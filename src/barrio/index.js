@@ -257,6 +257,7 @@ export function crearBarrio(scene,building,objects,ctrl){
   if(venta)v.f.carga.visible=lleva>.62
  }
  function animarPuerta(dt,portada){
+  if(ctrl?.ajustes?.esperaAmiga&&!portada){automatico=false;return}
   const libre=visitas.every(v=>v.p.x< -1.11||v.p.x>1.73||abs(v.p.z-4.8)>.88)
   if(!libre&&!puerta.target){
    puerta.target=1

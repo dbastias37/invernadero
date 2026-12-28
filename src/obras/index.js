@@ -268,7 +268,7 @@ export function crearObras(ctx){
  function paso(dt){
   if(!d)return
   if(faltaMover()&&!ctrl.moving&&movida()){
-   d.avance.moverIsla=1;ctx.guardar()
+   d.avance.moverIsla=1;ctx.guardar();ctx.llegada?.revisar()
    avisar('¡Bien! Elige la escoba en la rueda del Taller y barre donde estaba la isla.')
   }
   tiempo+=dt
@@ -401,7 +401,7 @@ export function crearObras(ctx){
    const avance=Math.min(1,valor(id)+Math.min(delta,longitud*.42)/longitud)
    d.avance[id]=avance
    if(avance===1){
-    fin();actualizar();ctx.guardar();sonido('elegir')
+    fin();actualizar();ctx.guardar();ctx.llegada?.revisar();sonido('elegir')
    }else actualizar()
   },soltar:()=>ctx.guardar()}
  }
@@ -463,7 +463,7 @@ export function crearObras(ctx){
     sonido('elegir')
     if(pared)delete d.capas[id].previa
     avisar(nombre+' · '+(papel?'Ahora arrastra el montón a la pala.':'¡Listo!'))
-    ctx.guardar()
+    ctx.guardar();ctx.llegada?.revisar()
    }
   },soltar:()=>{ultimo=null;ctx.guardar()}}
  }

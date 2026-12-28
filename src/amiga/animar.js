@@ -97,6 +97,7 @@ export function animadora(){
   const caza=a.acecho*sin(t*16)*(.48+.52*onda(t*1.15))
   const pelvis=V(-.66*vaiven+1.15*apego+caza,20.3-12.55*sit-12.08*lie-8.55*flexionTrasera+1.7*estirar+arco-2.7*impulso-.42*bob+1.2*galope*sin(tau*fase),-12+4.76*sit+4*lie+2.1*flex+2.16*reune)
   const pecho=V(.48*vaiven+1.18*aseo+2*apego+shake*sin(32*t)+a.toque,20+1.42*sit-10.91*lie-11*estirar-5.45*bajar-7.6*flex+2.8*impulso+res+.52*bob+.82*amasar*sin(t*5.9),11-3.76*sit-1.78*flex+1.7*estirar-1.34*lie-1.88*reune+.38*walk)
+  if(ctx.puerta)pecho.x+=1.48*ctx.puerta.subir
   if(poseSalto){
    pelvis.lerp(V(0,poseSalto.cy,poseSalto.ca),peso)
    pecho.lerp(V(0,poseSalto.py,poseSalto.pe),peso)
@@ -173,6 +174,15 @@ export function animadora(){
     z=mezclar(z,poseSalto.patas[i][0],peso)
     y=mezclar(y,poseSalto.patas[i][1],peso)
     if(bajada)x=mezclar(x,s*(frente?4.21:4.88),peso)
+   }
+   // Golpecito en el zócalo. Subir el carpo antes de extender los dedos
+   // y llevar el peso al otro apoyo durante el contacto.
+   if(i===0&&ctx.puerta){
+    const {subir,extender}=ctx.puerta
+    x-=1.45*subir
+    y+=16.7*subir+2.2*extender
+    z+=3.1*subir+11.4*extender
+    raiz.z+=1.85*subir
    }
    const pie=V(x,y,z),art=V(),tob=V()
    if(!poseSalto&&ctx.suelo&&v>.095&&pie.y<14&&a.sit+a.lie+aseo+air<.12)suelo.apoyar(i,pie,paso.apoyo,ctx.suelo,dt)

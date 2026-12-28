@@ -57,6 +57,20 @@ export function jornada(e,c){
  const ev=eventoEn(e,e.dia)
  const especial=ev&&!ev.terminado&&ev.tipo!=='vecinal'
  const trabajo=restauracion(c)
+ const fase=c.datos.prologo.amiga?.fase
+ if(fase==='puerta'||fase==='entrada'){
+  agregar(grupo('visita','Alguien llama a la puerta',[
+   hacia({x:0,z:4.53,y:.58,nombre:'Puerta de la calle'},paso('Ábrele a la gatita',false,c.tactil?'Mira la puerta de la calle y toca Abrir.':'Apunta a la puerta de la calle y pulsa '+c.accion+'.'))
+  ]),124)
+ }else if(['caricia','foto','correo'].includes(fase)){
+  const rueda=c.tactil?'En Útiles, toca Amiga y elige Acariciarla.':'Clic central, luego K. Elige Acariciarla y confirma con clic izquierdo.'
+  const camara=c.tactil?'Abre Biblioteca en Útiles, elige Cámara y toca Disparar.':'Pulsa F, encuadra su carita y dispara con clic o Enter. F para salir.'
+  agregar(grupo('amiga','Amiga · Mi primera clienta',[
+   hacia(c.gata,paso('Acaricia a Amiga',fase!=='caricia',rueda)),
+   hacia(c.gata,paso('Sácale una foto',fase==='correo',camara)),
+   hacia('pc',paso('Escríbele a Cata',false,'En el notebook, abre Correo y elige Redactar. Revisa la foto y pulsa Enviar.'))
+  ]),117)
+ }
  const faltaObra=trabajo?.actual>=0
  const necesitaPlanta=!e.ventas&&!c.expuestas.length
  const faltaAbrir=!c.caja||!c.acceso||faltaObra||necesitaPlanta

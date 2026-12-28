@@ -1,3 +1,4 @@
+import {enCasa} from './encuentro.js'
 import {asiento,exigir} from '../logistica/base.js'
 
 export const articulos=[
@@ -14,7 +15,7 @@ export const articulos=[
 
 export function tiendaAmiga(ctx,{id,modo}){
  const a=ctx.e.campana,q=articulos.find(p=>p.id===id)
- exigir(a.restaurada&&q,'ETAPA','Termina la restauración para comprarle a Amiga.')
+ exigir(enCasa(a)&&q,'ETAPA','Recibe a Amiga en la florería para comprarle algo.')
  const {stock,uso}=a.mascotas??={stock:{},uso:{}}
  if(modo==='comprar'){
   exigir(q.unidad||!stock[id],'DUPLICADO','Ya lo tienes.')

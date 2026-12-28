@@ -124,7 +124,7 @@ export function crearHUD({accion,opciones,ctrl,objects,vivero}){
   dibujarPlano(e)
   const h=reloj.hour
   if(panel.style.getPropertyValue('--escala')!==String(prefs.hud/100))panel.style.setProperty('--escala',prefs.hud/100)
-  const estado=e?!e.restaurada?'En obras':e.abierta?e.mercado?.soloRetiros?'Solo retiros':'Tienda abierta':'Tienda cerrada':guia?'Tutorial':'Recorrido libre'
+  const estado=e?!e.restaurada&&!e.mundo?.prologo?.amiga?'En obras':e.abierta?e.mercado?.soloRetiros?'Solo retiros':'Tienda abierta':'Tienda cerrada':guia?'Tutorial':'Recorrido libre'
   const c=reloj.clima,tiempo=simbolos[c?.tipo]||(h>6&&h<20?'sol':'luna')
   const nombreClima=c?.tipo==='sol'&&tiempo==='luna'?'Despejado':c?.nombre
   // Evitar recalcular el calendario y componer los grabados en cada fotograma.

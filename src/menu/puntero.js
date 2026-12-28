@@ -101,7 +101,7 @@ export function crearPuntero(canvas,interfaz,enPartida){
   const actual=bloqueado()?interfaz():''
   if(actual===modo)return modo
   cancelar();modo=actual
-  if(modo){
+  if(modo&&modo!=='transicion'){
    if(!cursor.isConnected){
     x=Math.floor(innerWidth/2);y=Math.floor(innerHeight/2)
    }

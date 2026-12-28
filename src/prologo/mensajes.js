@@ -2,10 +2,12 @@ import {nota as notaCaja,origen} from './envio.js'
 import {prepararNota,leerNota,firmaCata} from './administracion.js'
 
 const tinta='#194c3d',verde='#356853',oliva='#536e61',papel='#fffdf7',arena='#e1eee2',teja='#974931'
-export function conversaciones({ctx,b,caja,texto,boton,parrafo,voz,refrescar,abrir,diario,carro}){
+export function conversaciones({ctx,b,caja,texto,boton,parrafo,refrescar,abrir,diario,carro}){
  let actual,album,respuesta,archivo=false,indice=0,desde=0
  const prologo=()=>ctx.datos.prologo
- const consultar=()=>prepararNota(ctx.juego.leer(),ctx.datos,ctx.misiones?.leer(true)||[],carro(),ctx.objects)
+ // El encuentro se lo cuenta el jugador. Cata aún no conoce a la gatita.
+ const consultar=()=>prepararNota(ctx.juego.leer(),ctx.datos,
+  (ctx.misiones?.leer(true)||[]).filter(g=>g.id!=='amiga'&&g.id!=='visita'),carro(),ctx.objects)
  function aviso(){
   if(!actual||actual.firma!==firmaCata(ctx.juego.leer()))actual=consultar()
   return actual
@@ -44,9 +46,6 @@ export function conversaciones({ctx,b,caja,texto,boton,parrafo,voz,refrescar,abr
   else indice=i
   refrescar()
  }
- function escuchar(id,s,x,y){
-  if(voz.disponible)boton(id,'Oír',x,y,77,41,()=>voz.leer(s),arena,tinta,20)
- }
  function flechas(x,y,n,i,paso=1){
   if(n<=paso)return
   const ir=(d,etiqueta,izq,ok)=>boton('cataPaso'+d,etiqueta,izq,y,49,46,ok?()=>mover(d):null,arena,ok?tinta:'#9eafa5',28)
@@ -62,7 +61,6 @@ export function conversaciones({ctx,b,caja,texto,boton,parrafo,voz,refrescar,abr
    const y=205+i*173
    caja(42,y,723,164,autor==='Tú'?arena:papel,14)
    texto(autor,66,y+29,21,teja,'bold')
-   if(autor!=='Tú')escuchar('oirArchivo'+i,s,662,y+9)
    parrafo(s,66,y+65,s.length>228?18:21,673,22,5)
   })
   if(prologo().paso>=5||ctx.juego.leer().vivero.regalo){
@@ -88,7 +86,6 @@ export function conversaciones({ctx,b,caja,texto,boton,parrafo,voz,refrescar,abr
   const paso=tarea?.texto||'Podemos tomarnos un respiro.'
   parrafo(paso,47,460,27,642,33,2)
   parrafo(tarea?.ayuda,47,545,22,632,29,4,oliva)
-  escuchar('oirCata',[saludo,paso,tarea?.ayuda].filter(Boolean).join(' '),619,392)
   if(tarea?.id==='inicio'&&tarea.destino==='pc')
    boton('cataKit','Ver el equipo inicial',45,655,294,59,()=>abrir('Insumos','kit'))
   else if(tarea?.id==='reparto')boton('cataEnvios','Revisar entregas',45,655,294,59,()=>abrir('Entregas'))
@@ -131,7 +128,7 @@ export function conversaciones({ctx,b,caja,texto,boton,parrafo,voz,refrescar,abr
   texto('Tu hermana   ·   Día '+actual.dia,137,82,20,'#c6e3ce')
   for(const [i,t] of ['Hoy','Historial'].entries()){
    const activa=!!i===archivo
-   boton('pestanaCata'+i,t,868+i*172,31,161,52,()=>{archivo=!!i;voz.callar();refrescar()},activa?papel:verde,activa?tinta:papel)
+   boton('pestanaCata'+i,t,868+i*172,31,161,52,()=>{archivo=!!i;refrescar()},activa?papel:verde,activa?tinta:papel)
   }
   if(archivo)historial()
   else jornada()

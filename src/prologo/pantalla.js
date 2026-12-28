@@ -44,7 +44,7 @@ export function tienda(ctx,pc,acciones){
  let visible=false,elegido=0,cantidad=1,prueba=-1,foto=false,arrastre=null,tiempo=0,sucia=false
  const blanco='#ffffff',arena='#e5ece7',fondo='#f4f4ee'
  const panel={ctx,caja,texto,boton,avisar,cerrar,refrescar:dibujar,desde:()=>desde,b}
- const chat=conversaciones({...panel,parrafo,voz:acciones.voz,abrir:escritorio.abrir,carro:()=>carro,
+ const chat=conversaciones({...panel,parrafo,abrir:escritorio.abrir,carro:()=>carro,
   diario:()=>{cerrar();ctx.misiones.diario.abrir()}})
  const buzon=correoEditorial({...panel,zona,sobre:()=>encima,automatico:pantallaCorreo,volver:()=>escritorio.abrir(''),
   visible:()=>visible&&!correo&&escritorio.app==='Correo'})
@@ -166,7 +166,7 @@ export function tienda(ctx,pc,acciones){
   if(!vista)return false
   bolsa=false;buscando=false
   ;({grilla,offset,regreso,compatibles,seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando}=vista)
-  mensaje='';acciones.voz.callar();dibujar()
+  mensaje='';dibujar()
   return true
  }
  function volverAlCatalogo(){
@@ -178,7 +178,6 @@ export function tienda(ctx,pc,acciones){
   buscando=false;mensaje=busqueda='';arrastre=null
  }
  function cambiar(sec,destino){
-  acciones.voz.callar()
   if(productosActivos())ultimoCatalogo=vistaWeb()
   restablecer(sec)
   if(['Destacados','Hoy','Semana'].includes(sec))grilla=true
@@ -301,7 +300,6 @@ export function tienda(ctx,pc,acciones){
  const destacado=()=>seccion==='Destacados'
  function ir(sec){
   if(['Bodega','Entregas','Cesta'].includes(sec))return cambiar(sec)
-  acciones.voz.callar()
   restablecer(sec)
   grilla=true;offset=0;regreso=null
   ctx.sonido('hoja');dibujar()
@@ -749,6 +747,7 @@ export function tienda(ctx,pc,acciones){
   if(encima==='modelo'&&productosActivos()&&escritorio.app==='Insumos'&&!foto&&!comparando)
    return raton(ctx.prefs.quieto,'libre')+'Arrastra para girar　·　Rueda para acercar'
   if(p().llamada===1||p().llamada===2)return '<kbd>1</kbd> o <kbd>2</kbd>　Responde a Cata'
+  if(p().amiga?.fase==='correo'&&!escritorio.app)return '<kbd>M</kbd> Correo　·　Redactar para Cata'
   if(listo(c())||ctx.juego.leer().vivero.regalo)return ''
   const app=escritorio.app
   if(app==='Entrar')return '<kbd>Enter</kbd> Iniciar sesión'

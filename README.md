@@ -199,7 +199,7 @@ El ensayo usa su propia licencia. En **Archivo** puedes **Volver a la anterior**
 
 1. Lee el mensaje automático del notebook. **R** cambia la despedida. **Enter** lo guarda. Al cerrarlo, mueve el mouse para mirar alrededor.
 2. Acércate al notebook y pulsa **E**. En Casa&Jardín, **A** agrega el mesón negro, la bandeja y el saco de sustrato de uso ilimitado. Con **D** cambia el pedido inicial a doce discos de turba. También puedes armarlo por separado. **Enter** confirma el despacho. Partes con $12.000.000 CLP. Los tres artículos cuestan $181.480 en total.
-3. Contesta a Cata con **1** o **2**. Puedes seguir comprando mientras hablan. **V** permite escucharla si el navegador ofrece una voz local en español. El notebook conserva los mensajes y los recibos.
+3. Contesta a Cata con **1** o **2**. Puedes seguir comprando mientras hablan. El notebook conserva los mensajes y los recibos.
 4. Abre el pedido de **Q-Express** en la vereda. Entra al invernadero para desplegar el plano del mesón y apunta al piso. **R** lo gira en cuartos de vuelta. El rojo indica que necesitas otra ubicación. Deja libre el frente del lavadero, las puertas y los pasillos. Cuando el plano esté azul, pulsa **E** para instalarlo y seguir con las demás tareas.
 5. Con el equipo inicial reunido y la llamada resuelta, busca el paquete de Cata en la vereda. Reconocerás la guía de Concepción. Llévalo al invernadero y déjalo en el mesón negro con **E**. Arrastra para cortar la cinta, abrir las cuatro solapas, levantar el papel y sacar el regalo. Puedes volver a la caja si te interrumpen.
 
@@ -489,9 +489,13 @@ El modo de capturas regenera las vistas del recorrido. La campaña se prueba sin
 
 ## Amiga en la florería
 
-En campaña, al terminar la restauración, abre **Mascotas** en el escritorio del notebook o pulsa **P** en el PC. Dentro de Bigotes, cambia de categoría con el mouse, las flechas o **Tab**. El saldo se descuenta al comprar. En **Mis pedidos** puedes seguir el reparto de Q-Express. Abre la caja en la vereda para que Amiga pueda usar el artículo. Usa **Guardar** para retirarlo y **Usar** para recuperarlo. La cama se instala en un rincón libre. Puedes combinar rosita y medalla. La rueda de Amiga sirve una porción del alimento elegido y vuelve a las croquetas básicas al agotarse.
+Cuando completes la última tarea de limpieza o restauración, Amiga se acercará a la florería. Tras la escena, apunta a la puerta de calle y pulsa **E**. La gatita espera hasta que le abras. Si ya conocías a Amiga en esa campaña, puedes seguir jugando con ella como antes.
 
-Amiga aparece en Recorrido libre y, en campaña, al terminar la restauración. Pulsa el botón central del mouse y selecciona **Amiga** o presiona **K** con la rueda abierta. Gira para elegir una acción y haz clic izquierdo para confirmarla. Puedes llamarla, acariciarla, darle comida o agua, pedirle que baje, jugar con el ovillo, invitarla a descansar o dejarla a su aire.
+La rueda se abre en **Acariciarla**. Confirma con clic izquierdo, pulsa **F**, encuadra a Amiga y toma la foto cuando el visor te avise. En el notebook, elige **Correo → Redactar**. Revisa el mensaje y la foto, pulsa **Enviar** y sigue jugando. Cata te contestará por el teléfono. La pista original *Mi primera clienta* acompaña la entrada y el tutorial hasta el envío.
+
+Para comprarle algo, abre **Mascotas** en el escritorio del notebook o pulsa **P** en el PC. Dentro de Bigotes, cambia de categoría con el mouse, las flechas o **Tab**. El saldo se descuenta al comprar. En **Mis pedidos** puedes seguir el reparto de Q-Express. Abre la caja en la vereda para que Amiga pueda usar el artículo. Usa **Guardar** para retirarlo y **Usar** para recuperarlo. La cama se instala en un rincón libre. Puedes combinar rosita y medalla. La rueda de Amiga sirve una porción del alimento elegido y vuelve a las croquetas básicas al agotarse.
+
+En Recorrido libre, Amiga ya está en la tienda. Pulsa el botón central del mouse y selecciona **Amiga** o presiona **K** con la rueda abierta. Gira para elegir una acción y haz clic izquierdo para confirmarla. Puedes llamarla, acariciarla, darle comida o agua, pedirle que baje, jugar con el ovillo, invitarla a descansar o dejarla a su aire.
 
 Durante la atención, Amiga suele subir al lado derecho del mesón si hay sitio. Puede observar u olfatear la planta y quedarse dormida. Si te acercas o llega otro cliente, alza la cabeza unos segundos y sigue con su siesta. Si la acaricias, puede acomodarse bajo la mano sin bajar. El hambre, la sed y el estrés pueden interrumpir el descanso.
 

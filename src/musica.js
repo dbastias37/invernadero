@@ -60,7 +60,7 @@ const frecuencia = nota => 440 * 2 ** ((nota - 69) / 12)
 const azar = (min,max) => min + Math.random() * (max - min)
 const volumen = n => Math.max(0,Math.min(1,n))
 
-export function crearMusica(){
+export function crearMusica(audioAmiga){
  let ctx,master,aire,ruido,bus,mezcla,envio,timer
  let modoActual='menu',zonaActual='calle',pista,ave=0,ultimoPaso=0
  const niveles={musica:.66,efectos:.68,ambiente:.55}
@@ -84,11 +84,43 @@ export function crearMusica(){
    actual.decodeAudioData(datos.buffer,listo,()=>{})?.catch(()=>{})
   }catch{/* El acompañamiento de Web Audio sigue disponible. */}
  }
+ // El motivo de la llegada comparte la mezcla y los controles de volumen.
+ // El disco sigue su curso en silencio y recupera el compás al salir.
+ let escenaAmiga='',grabacion,fuenteAmiga,gananciaAmiga
+ function encuentro(fase){
+  if(!audioAmiga||!ctx.decodeAudioData||escenaAmiga===fase)return
+  if(escenaAmiga==='amiga'&&!fase)grabacion=null
+  escenaAmiga=fase
+  if(fase&&!grabacion){
+   grabacion=ctx.decodeAudioData(audioAmiga.slice().buffer).catch(()=>null)
+  }
+  if(fase==='amiga'){
+   const actual=ctx
+   grabacion.then(buffer=>{
+    if(actual!==ctx||escenaAmiga!=='amiga'||fuenteAmiga)return
+    if(!buffer)return
+    gananciaAmiga=canal(mezcla.musica,0)
+    fuenteAmiga=ctx.createBufferSource()
+    fuenteAmiga.buffer=buffer;fuenteAmiga.loop=true
+    fuenteAmiga.connect(gananciaAmiga);fuenteAmiga.start()
+    mezclaLocal()
+   })
+  }else if(fuenteAmiga){
+   const salida=gananciaAmiga
+   cambiar(salida,0,1.24)
+   fuenteAmiga.onended=()=>salida.disconnect()
+   fuenteAmiga.stop(ctx.currentTime+1.28)
+   fuenteAmiga=gananciaAmiga=null
+  }
+  mezclaLocal()
+ }
  function mezclaLocal(){
   const pausa=modoActual==='pausa',juego=modoActual==='juego'
   const locucion=juego&&dialogo
   const nivel=pausa?.29:juego?(pista?.tema==='vidrio'?.48:.61):.89
-  cambiar(bus.musica,nivel*(locucion?.37:1),locucion?.14:.49)
+  const nivelMusical=nivel*(locucion?.37:1)
+  cambiar(bus.musica,fuenteAmiga?0:escenaAmiga==='vereda'?.06:nivelMusical,locucion?.14:.68)
+  if(gananciaAmiga)cambiar(gananciaAmiga,nivelMusical,.55)
   cambiar(bus.efectos,locucion?.48:.93,locucion?.11:.33)
  }
  let aguaExterior=0
@@ -96,6 +128,7 @@ export function crearMusica(){
   aguaExterior=agua
   if(!ctx||!bus||modoActual!=='juego')return
   const t=ctx.currentTime
+  encuentro(mundo?.activo?mundo.llegada?.musica||'':'')
   const puertaNueva=Math.round(volumen(apertura)*5)/5
   if(puerta!==puertaNueva){puerta=puertaNueva;zona(zonaActual,true)}
   if(t<lectura)return
@@ -106,7 +139,7 @@ export function crearMusica(){
   ultimoPasoCaja=paso
   cata??=document.querySelector('.cata-tel')
   vecino??=document.getElementById('vozVecinal')
-  const voz=!!((cata&&!cata.hidden)||(vecino&&!vecino.hidden&&!vecino.classList.contains('pensar'))||globalThis.speechSynthesis?.speaking)
+  const voz=!!((cata&&!cata.hidden)||(vecino&&!vecino.hidden&&!vecino.classList.contains('pensar')))
   if(voz!==dialogo){dialogo=voz;mezclaLocal()}
   const correo=mundo?.prologo?.modal==='pc'&&!prologo?.correo
   if(banda!=='clasica'){
@@ -313,6 +346,7 @@ export function crearMusica(){
   modoActual=m
   if(!bus)return
   if(m==='menu'){
+   encuentro('');grabacion=null
    tema='lunes';propuesta=null;dialogo=false;regreso=false;brotaron=false
    candidato='';ultimoPasoCaja=0;puerta=0
   }
@@ -369,7 +403,7 @@ export function crearMusica(){
   aire.type='lowpass'
   aire.connect(mezcla.ambiente)
   bus={musica:canal(mezcla.musica),efectos:canal(mezcla.efectos),ambiente:canal(aire)}
-  // Reflexión lateral filtrada. La voz de Cata mantiene su propio canal.
+  // Reflexión lateral filtrada de los efectos.
   const rebote=ctx.createDelay(.15)
   rebote.delayTime.value=.061
   brillo=ctx.createBiquadFilter()
@@ -441,6 +475,9 @@ export function crearMusica(){
    return
   }
   switch(nombre){
+   case 'patita':
+    roce(out,t,1320,.049,.063,.006)
+    tono(out,t,348,.065,.11,.003,238);break
    case 'amiga':{
     // Llamada breve con una subida nasal y una salida de aire.
     const f=azar(469,513)
@@ -513,10 +550,11 @@ export function crearMusica(){
   if(ctx)ctx.close().catch(()=>{})
   capas.clear();labor='';lectura=actividad=lluvia=0
   sonaron.clear();propuesta=null
+  escenaAmiga='';grabacion=fuenteAmiga=gananciaAmiga=null
   ctx=bus=mezcla=aire=pista=tocar=null
   limites.clear()
  }
  efecto.gesto=gesto
- return {iniciar,ajustar,modo,zona,escena,efecto,destruir,get pista(){return banda==='clasica'?temas[tema].nombre:canciones[pista?.indice??0].nombre},
+ return {iniciar,ajustar,modo,zona,escena,efecto,destruir,get pista(){return fuenteAmiga?'Mi primera clienta':banda==='clasica'?temas[tema].nombre:canciones[pista?.indice??0].nombre},
   get indice(){return pista?.indice??0}}
 }

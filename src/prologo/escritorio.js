@@ -183,6 +183,15 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
     texto(invitaciones?'Nuevas invitaciones de portada  ·  '+invitaciones:'Responde con tu foto de portada',810,405,21,'white',false,389)
    }
    const pedido=e.cliente&&!e.cliente.feria&&!e.cliente.rescate
+   const amiga=ctx.datos.prologo?.amiga?.fase
+   if(['caricia','foto','correo'].includes(amiga)){
+    const carta=amiga==='correo'
+    rect(365,446,436,113,'#102e3ee6',12)
+    zona('primeraClienta',365,446,436,113,()=>abrir(carta?'Correo':'Mascotas'))
+    icon(carta?1:4,383,462,41)
+    texto(carta?'Correo   ·   Cata':'Mascotas   ·   Bigotes',440,485,24,'#f8dc9e')
+    texto(carta?'Redactar con la foto de Amiga':'Camas, comida y juguetes para Amiga',388,529,21,'white',false,390)
+   }
    rect(787,174,436,146,'#102e3ee6',12)
    zona('consejoWiki',787,174,436,146,()=>abrir('Plantipedia'))
    icon(apps.findIndex(a=>a[0]==='Plantipedia'),805,188,42)

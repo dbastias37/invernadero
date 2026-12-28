@@ -1,3 +1,4 @@
+import {cartaAmiga} from '../amiga/encuentro.js'
 import {fuente,escalaY} from '../plantipedia/tipo.js'
 import {rotuloFecha} from '../agenda/fechas.js'
 import {peso,porClave} from '../vivero/catalogo.js'
@@ -16,6 +17,7 @@ export function correoEditorial({ctx,b,caja,zona,sobre,refrescar,visible,cerrar,
  const actualizar=()=>{if(visible())refrescar()}
  const album=archivo(actualizar)
  let vista,id,pagina,fallo='',soloFoto=false
+ const amiga=()=>ctx.datos?.prologo?.amiga
  const elegido=()=>prensa(juego.leer()).ofertas.find(o=>o.id===id)
  const aplicar=(accion,original)=>{
   const resultado=juego.accion('revista',{accion,id,original})
@@ -32,6 +34,7 @@ export function correoEditorial({ctx,b,caja,zona,sobre,refrescar,visible,cerrar,
  }
  function iniciar(){
   const p=prensa(juego.leer())
+  if(amiga()?.jpeg)album.mini(amiga())
   vista='bandeja';id=p.activa||p.ofertas[0]?.id;pagina=0;fallo='';soloFoto=false
   if(elegido()&&!elegido().leida)aplicar('leer')
   prepararTipos().then(actualizar)
@@ -80,7 +83,10 @@ export function correoEditorial({ctx,b,caja,zona,sobre,refrescar,visible,cerrar,
   }
   txt('Fuera de oficina',846,34,18,encima('auto')?'#fff':'#b6d0ca',500,181,'center')
   zonaReal('auto',750,5,195,57,()=>ir('auto'))
-  txt(peso(e.saldo),1227,34,23,papel,620,266,'right')
+  if(amiga()?.jpeg){
+   const pendiente=amiga().fase==='correo'
+   btn('redactar',pendiente?'Redactar':'Enviados · Cata',982,11,249,44,()=>ir('amiga'),pendiente?'#ffdc9a':'#c7e5d9',tinta)
+  }else txt(peso(e.saldo),1227,34,23,papel,620,266,'right')
  }
  function vacio(t,m){
   txt(t,630,285,47,tinta,600,1030,'center','Fraunces')
@@ -89,6 +95,38 @@ export function correoEditorial({ctx,b,caja,zona,sobre,refrescar,visible,cerrar,
  function camara(){
   cerrar()
   ctx.camara?.tecla('KeyF')
+ }
+ function enviarAmiga(){
+  const a=amiga()
+  if(!a?.jpeg||a.fase!=='correo')return
+  Object.assign(a,{fase:'enviado',espera:24,dia:ctx.juego.leer().dia})
+  if(ctx.guardar()===false){
+   a.fase='correo';delete a.espera;delete a.dia
+   fallo='No se pudo guardar el envío. Tu borrador sigue aquí.'
+   actualizar();return
+  }
+  ctx.sonido('hoja')
+  cerrar()
+  ctx.avisar('Mensaje enviado a Cata con la foto de Amiga.')
+ }
+ function mensajeAmiga(){
+  const a=amiga(),pendiente=a.fase==='correo',im=album.mini(a)
+  caja(0,66,1260,584,fondo)
+  caja(29,89,1202,535,papel,12)
+  txt(pendiente?'NUEVO MENSAJE':'ENVIADOS   /   '+fecha(a.dia),64,126,17,verde,720)
+  txt('Para     Cata',64,174,22,tinta,560)
+  txt('Mi primera clienta',63,226,36,tinta,660)
+  caja(63,260,1134,1,linea)
+  const bases=[304,356,436,518]
+  cartaAmiga.forEach((texto,i)=>parrafo(texto,64,bases[i],22,752,28))
+  caja(850,133,345,350,fondo,9)
+  if(im){
+   const w=a.vertical?210:317,h=a.vertical?280:238
+   b.drawImage(im,1022-w/2,293-h/2,w,h)
+  }else txt('Cargando foto…',1022,293,21,gris,500,300,'center')
+  txt('Amiga.jpg   ·   1 adjunto',1022,457,19,gris,550,308,'center')
+  if(pendiente)btn('enviarAmiga','Enviar',850,514,345,62,enviarAmiga)
+  else txt('✓   Enviado a Cata',1022,545,22,verde,650,311,'center')
  }
  function bandeja(e,p){
   const o=elegido()||activa(p)||p.ofertas[0]
@@ -255,7 +293,8 @@ export function correoEditorial({ctx,b,caja,zona,sobre,refrescar,visible,cerrar,
   try{
    b.scale(1,escalaY);b.imageSmoothingQuality='high'
    barra(e,p)
-   if(vista==='portadas')portadas(p)
+   if(vista==='amiga'&&amiga()?.jpeg)mensajeAmiga()
+   else if(vista==='portadas')portadas(p)
    else if(vista==='resenas')resenas(p)
    else if(vista==='elegir'&&elegido())elegir(e)
    else if(vista==='prueba'||vista==='publicada')prueba(e,p,vista==='publicada')
@@ -277,6 +316,8 @@ export function correoEditorial({ctx,b,caja,zona,sobre,refrescar,visible,cerrar,
  }
  function tecla(k){
   if(vista==='auto')return false
+  if(k==='KeyR'&&amiga()?.jpeg){ir('amiga');return true}
+  if(k==='Enter'&&vista==='amiga'){enviarAmiga();return true}
   if(k==='Escape'||k==='KeyE'){
    if(vista==='bandeja')volver()
    else if(vista==='publicada')ir('portadas',id,pagina)

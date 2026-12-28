@@ -92,7 +92,7 @@ export function crearCompost(ctx,padre){
     const r=ctx.juego.accion('compostar',{paso:n,hojas})
     if(r.ok){
      const m=ctx.juego.leer().mundo
-     if(hojas){ctx.datos.obras.avance.bolsa0=1;ctx.equipar(null)}
+     if(hojas){ctx.datos.obras.avance.bolsa0=1;ctx.equipar(null);ctx.llegada?.revisar()}
      if(n===2){Object.assign(ctx.datos.compras,m.compras);ctx.recibirEquipo()}
      ctx.guardar();ctx.sonido('hoja')
     }

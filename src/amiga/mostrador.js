@@ -1,3 +1,4 @@
+import {enCasa} from './encuentro.js'
 import * as T from 'three'
 import {articulos} from './catalogo.js'
 import {modelo} from './modelos.js'
@@ -123,7 +124,7 @@ export function tiendaMascotas(panel){
   const derecha=x+w-19
   texto(pesos(q.precio),x+21,551,26,verde,760,110)
   if(compra){
-   const bloqueado=!e.restaurada?'Cerrado':e.saldo<q.precio?'Falta saldo':''
+   const bloqueado=!enCasa(e)?'Cerrado':e.saldo<q.precio?'Falta saldo':''
    const chico=n&&q.unidad
    const ancho=chico?126:156
    accion('pedir'+q.id,bloqueado||'Comprar',derecha-ancho,527,ancho,48,
@@ -139,8 +140,8 @@ export function tiendaMascotas(panel){
   }
  }
  function pie(e,lista){
-  const cerrado=!e.restaurada,alerta=cerrado||aviso&&error
-  const mensaje=cerrado?'Termina de restaurar la florería para comprarle a Amiga.':aviso||
+  const cerrado=!enCasa(e),alerta=cerrado||aviso&&error
+  const mensaje=cerrado?'Termina las obras y ábrele la puerta a Amiga para comprar aquí.':aviso||
    (!e.fisica?'Los artículos se añaden a tu colección al comprar.':e.reparto?.dia===e.dia?
     'Q-Express ya pasó hoy. El próximo reparto llega mañana.':'Q-Express deja tus pedidos en la vereda de la florería.')
   icono(alerta?'aviso':aviso?'listo':e.fisica?'envio':'caja',49,622,26,alerta?rojo:verde)

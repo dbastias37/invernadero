@@ -8,6 +8,7 @@ import {sombrasCultivo} from './fotones/sombraCopa.js'
 import {crearOclusion} from './oclusion.js'
 import {enSala} from './obras/recinto.js'
 import {medidor} from './amiga/medicion.js'
+import {enCasa} from './amiga/encuentro.js'
 import {crearAmiga} from './amiga/tienda.js'
 import {crearVivero} from './vivero/partida.js'
 import {crearTurno} from './turno.js'
@@ -31,6 +32,7 @@ import {crearVitrina} from './vitrina/index.js'
 import {crearBarrio} from './barrio/index.js'
 import {sesiones} from './campana/sesiones.js'
 import {claveVisita} from './campana/espacios.js'
+import primeraClienta from '../assets/amiga/primera-clienta.mp3'
 import {crearMusica} from './musica.js'
 import {opciones} from './menu/opciones.js'
 import {escala3D,medirFluidez} from './menu/pantalla.js'
@@ -48,10 +50,10 @@ const ensayo={nombre:'Florería',fuente:'jardin',abierta:false,restaurada:true}
 function start(){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(68,1,.025,115),exterior=new T.PerspectiveCamera(41,1,.04,115)
- const config=opciones(),{prefs}=config, musica=crearMusica(),sonido=musica.efecto
+ const config=opciones(),{prefs}=config, musica=crearMusica(primeraClienta),sonido=musica.efecto
  // Instalar antes que los oyentes de captura del notebook, la rueda y el mundo.
  const puntero=crearPuntero(canvas,()=>{
-  if(ocupado)return 'transicion'
+  if(ocupado||mundo.llegada.cine)return 'transicion'
   if(personas.abierto)return 'vestidor'
   if(menu.abierto||amigos.abierto)return 'menu'
   if(mundo.prologo.modal==='pc')return 'pc'
@@ -233,7 +235,7 @@ function start(){
    if(Object.keys(estado.vivero.plantas).length)mundo.inspeccion.preparar()
   }
   amiga.iniciar(libre||juego.ensayo?null:estado.id)
-  amiga.grupo.visible=libre||(!juego.ensayo&&estado.restaurada)
+  amiga.grupo.visible=libre||(!juego.ensayo&&enCasa(estado))
   if(libre&&!practicar)avisar(mundo.ctx.tactil?'Toca Útiles y elige Amiga.':'Clic central y luego K para abrir las acciones de Amiga.')
   if(practicar)meson.abrir()
  }
@@ -410,6 +412,7 @@ function start(){
   const bloquear=()=>{e.preventDefault();e.stopImmediatePropagation()}
   if(ocupado){bloquear();return}
   if(personas.abierto){e.stopImmediatePropagation();return}
+  if(mundo.llegada.cine){bloquear();return}
   if(mundo.enModal)return
   if(menu.abierto){e.stopImmediatePropagation();menu.teclado(e);return}
   if(meson.abierto||banco.abierto)return
@@ -466,7 +469,7 @@ function start(){
   if(!ocupado)mundo.paso(delta)
   if(!mundo.activo)mundo.huerto.aguaLibre(delta,mundo.techo.aguaLibre)
   if(modo!=='inicio'&&!ocupado&&!mundo.enModal){
-   amiga.grupo.visible=pasoLibre()||(!juego.ensayo&&estado?.restaurada===true)
+   amiga.grupo.visible=pasoLibre()||(!juego.ensayo&&enCasa(estado))
    const inicio=rendimiento.activo?performance.now():0
    amiga.paso(delta)
    if(inicio)rendimiento.registrar(performance.now()-inicio)
@@ -474,10 +477,11 @@ function start(){
   const frente=lluvia.paso(pasoLibre()?null:estado,delta)
   if(!ocupado)mundo.techo.paso(delta)
   jardin.paso(delta,clock.hour,frente,prefs.quieto)
-  light(clock.hour,camera,frente)
+  const vista=mundo.llegada.camara||mundo.fotones.vista||camera
+  light(clock.hour,vista,frente)
   const modal=mundo.prologo.modal
   const reponer=mundo.fotones.aislar()
-  try{dibujarEscena(mundo.fotones.vista||camera,modal==='pc'?'notebook':modal||'recorrido',clock.hour,delta)}
+  try{dibujarEscena(vista,modal==='pc'?'notebook':modal||'recorrido',clock.hour,delta)}
   finally{reponer?.()}
   dibujarManos()
   if(filtros.activos&&!fluidez.pausados&&!mundo.enModal&&!mundo.camara.activa)filtros.aplicar(instante)
@@ -539,7 +543,7 @@ function start(){
    light(clock.hour,vista,clock.clima);renderer.render(scene,vista)
    return
   }
-  if(!ctrl.turning){
+  if(!ctrl.turning&&!mundo.llegada.cine){
    const h=clock.natural;clock.step(delta)
    if(e&&clock.natural<h)juego.accion('amanecer')
    barrio.paso(delta,e||{});vivero.paso(delta)
@@ -560,7 +564,7 @@ function start(){
   ultimaPuerta=d
   if(now-guardado>2600){guardarPosicion();guardado=now}
  }
- if(__TEST__)window.lab={amiga,jardin,lluvia,vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,filtros,pantalla,fluidez,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
+ if(__TEST__)window.lab={amiga,musica,jardin,lluvia,vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,filtros,pantalla,fluidez,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
  mostrarPortada()
  recibirPase(avisar)
  requestAnimationFrame(frame)

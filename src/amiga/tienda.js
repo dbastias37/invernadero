@@ -144,7 +144,56 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   if(q)ovillo.reiniciar(q)
   ovillo.grupo.visible=!!q
  }
+ // Contacto suave con la vereda y el piso, también en días cubiertos.
+ // Una sola malla toma la altura de cada pata del esqueleto.
+ const patas=Array.from({length:4},()=>new T.Vector3())
+ const sombra=new T.Mesh(new T.PlaneGeometry(.72,.94),new T.ShaderMaterial({
+  transparent:true,depthWrite:false,uniforms:{patas:{value:patas}},
+  vertexShader:`varying vec2 p;
+   void main(){
+    p=vec2(position.x,-position.y);
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+   }`,
+  fragmentShader:`varying vec2 p;
+   uniform vec3 patas[4];
+   void main(){
+    vec2 q=p*vec2(8.,4.9);
+    float a=.22*exp(-dot(q,q));
+    for(int i=0;i<4;i++){
+     vec2 d=(p-patas[i].xz)*vec2(29.,24.);
+     a+=.44*exp(-dot(d,d))*clamp((.058-patas[i].y)*24.,0.,1.);
+    }
+    gl_FragColor=vec4(.115,.074,.042,a);
+   }`
+ }))
+ sombra.visible=false;soporte.add(sombra)
+ function contacto(pies){
+  sombra.visible=p.y<.009&&soporte.position.y<.008
+  if(!sombra.visible)return
+  sombra.position.set(p.x,.0015,p.z)
+  sombra.rotation.set(-Math.PI/2,gato.rotation.y,0,'YXZ')
+  for(let i=0;i<4;i++)patas[i].copy(pies[i]).multiplyScalar(.01)
+ }
+ const retrato=new T.Vector3()
+ function actuar(dt,accion,x,z,angulo,vel,mirada={}){
+  if(soporte.parent!==scene)scene.add(soporte)
+  grupo.visible=false
+  p.set(x,.002,z);gato.rotation.y=angulo
+  rig.cara.visible=rig.pelo.visible=rig.m.castShadow=true
+  const pose=rig.paso(dt,accion,{suelo:{x,z,rumbo:angulo},vel,emocion:'curiosa',...mirada})
+  contacto(pose.pies)
+  retrato.copy(pose.cabeza).multiplyScalar(.01).applyAxisAngle(Y,angulo).add(p)
+ }
+ function retirar(){
+  grupo.add(soporte);sombra.visible=false
+ }
+ function recibir(){
+  grupo.add(soporte);grupo.visible=true;avisada=true
+  actualizarMapa()
+  encadenar([pausa('curiosa',2.4),pausa('sentada',6),pausa('lenta',2.7)])
+ }
  function iniciar(campana){
+  retirar()
   clienteVisto=planta=interes=estimulo=focoSiesta=null
   proximaMirada=0;alLado=false;proximoMeson=42
   guardar();clave=campana?claveAmiga(campana):null
@@ -816,6 +865,8 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
    yaw:clamp(yaw,ruta.length?-.46:-1.06,ruta.length?.46:1.06),
    alto:mirar?Math.atan2(altura,d)*(ruta.length?.23:.69):0}
   const {cabeza,pecho,pies}=rig.paso(delta,id,ctx)
+  contacto(pies)
+  retrato.copy(cabeza).multiplyScalar(.01).applyAxisAngle(Y,gato.rotation.y).add(p);retrato.y+=soporte.position.y
   if(collar){
    collar.visible=dije.visible=true
    // La cinta sigue el eje del cuello. La medalla cuelga por gravedad.
@@ -875,8 +926,8 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   const a=trayecto?.fin||p
   return Math.abs(punto.y-a.y)<.15&&distancia(punto,a)<radio+.21
  }
- return {grupo,gato,cama,alimento,despejar,reservado,paso,iniciar,llamar,servir,guardar,estado,excursion,encadenar,orden,ovillo,
-  cerrar(){guardar();clave=null;grupo.visible=false},
+ return {grupo,gato,cama,actuar,recibir,retirar,retrato,alimento,despejar,reservado,paso,iniciar,llamar,servir,guardar,estado,excursion,encadenar,orden,ovillo,
+  cerrar(){guardar();clave=null;retirar();grupo.visible=false},
   get id(){return id},get animo(){return mente.nombre},get emocion(){return mente.emocion},
   get actividad(){return actividad},get mapa(){return mapa},get plato(){return cuenco},get apoyo(){return apoyo},get mirando(){return (id==='vistazo'||id==='mimo')&&focoSiesta||actual?.observar&&planta||objetivo}}
 }

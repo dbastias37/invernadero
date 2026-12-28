@@ -1,4 +1,4 @@
-import {crearVoz} from './voz.js'
+import {respuestaCata} from '../amiga/encuentro.js'
 import {esDemo} from '../demo/edicion.js'
 const estilos=`
 .cata-tel,.cata-guia{position:fixed;z-index:37;color:#f9f4dc;font:500 clamp(14px,1.1vw,19px)/1.35 DMInvernadero,Arial,sans-serif;pointer-events:none}
@@ -38,7 +38,6 @@ canvas.cata-lectura{position:fixed;z-index:36;left:50%;height:auto;transform:tra
 `
 
 export function telefono(ctx,alResponder){
- const voz=crearVoz(ctx)
  const style=document.createElement('style');style.textContent=estilos
  const tel=document.createElement('aside')
  tel.className='cata-tel';tel.hidden=true;tel.setAttribute('aria-live','polite')
@@ -46,15 +45,14 @@ export function telefono(ctx,alResponder){
  document.body.append(style,tel)
  const label=tel.querySelector('small'),msg=tel.querySelector('p'),pie=tel.querySelector('footer'),foto=tel.querySelector('img')
  const p=()=>ctx.datos.prologo
- let estado='',tiempo=0,suspendida=false,mensaje='',llamada=false,opciones=[]
+ let estado='',tiempo=0,suspendida=false,llamada=false,opciones=[]
  function efecto(){
   ctx.sonido('elegir')
   setTimeout(()=>{if(!tel.hidden)ctx.sonido('elegir')},210)
  }
  function mostrar(id,titulo,texto,respuestas=[],seg=0,imagen=''){
-  voz.callar()
-  estado=id;tiempo=seg;mensaje=texto
-  if(id==='inicial'||id==='patas'||id==='caja'||id==='foto')efecto()
+  estado=id;tiempo=seg
+  if(id==='amiga'||id==='inicial'||id==='patas'||id==='caja'||id==='foto')efecto()
   else ctx.sonido('hoja')
   label.textContent=titulo;msg.textContent=texto;pie.replaceChildren();tel.hidden=suspendida
   foto.hidden=!imagen
@@ -64,18 +62,12 @@ export function telefono(ctx,alResponder){
    k.textContent=(id==='foto'||id==='album')?'M':String(i+1)
    linea.dataset.elige=i+1;linea.append(k,s);pie.append(linea)
   })
-  if(voz.disponible&&id!=='espera'){
-   const audio=document.createElement('div')
-   audio.dataset.elige='voz';audio.textContent=ctx.tactil?'Escuchar mensaje':'V  Escuchar mensaje'
-   pie.append(audio)
-   if(p().voz)voz.leer(texto)
-  }
   opciones=respuestas
   const h=p().historial??=[]
   if(id!=='espera'&&h.at(-1)!==texto)h.push(texto)
  }
  function ocultar(){
-  voz.callar();estado='';tiempo=0;tel.hidden=true;opciones=[];llamada=false
+  estado='';tiempo=0;tel.hidden=true;opciones=[];llamada=false
  }
  function pedirFoto(){
   mostrar('album','Cata','Entonces manda una del espacio que dejó. Apunta a la repisa donde estaba la planta.',['Tomar la foto'])
@@ -115,15 +107,10 @@ export function telefono(ctx,alResponder){
  }
  tel.addEventListener('pointerdown',e=>{
   const n=e.target.closest('[data-elige]')?.dataset.elige
-  if(n){e.preventDefault();e.stopPropagation();if(n==='voz')escuchar();else responder(Number(n))}
+  if(n){e.preventDefault();e.stopPropagation();responder(Number(n))}
  })
- function escuchar(){
-  if(!estado||!voz.leer(mensaje))return false
-  p().voz=true;ctx.guardar();return true
- }
  function tecla(k){
   if(suspendida)return false
-  if(k==='KeyV')return escuchar()
   if(estado==='foto'||estado==='album')return k==='KeyM'&&responder(1)
   return /^(Digit|Numpad)[12]$/.test(k)&&responder(+k.at(-1))
  }
@@ -151,7 +138,19 @@ export function telefono(ctx,alResponder){
     p().foto=3;ctx.guardar()
    }else ocultar()
   }
-  if(ctx.enModal||estado)return
+  if(ctx.enModal||estado||ctx.camara?.activa)return
+  // Cuenta únicamente tiempo de juego. Una llamada o la foto de la
+  // primera venta conservan sus respuestas y su propio estado.
+  const a=p().amiga
+  if(a?.fase==='enviado'&&!ctx.rueda?.abierta&&!ctx.reparto?.dialogo&&!ctx.prologo?.llevando){
+   a.espera=Math.max(0,a.espera-dt)
+   if(!a.espera){
+    a.fase='respuesta'
+    mostrar('amiga','Cata · Desde Concepción',respuestaCata,[],11)
+    ctx.guardar()
+    return
+   }
+  }
   if(ctx.juego.leer().ventas&&!p().foto){
    p().foto=1;mostrar('foto','Cata','¡La primera venta! ¿Me mandas una foto de la planta?',['Ya se la llevaron.'])
    ctx.guardar()
@@ -177,5 +176,5 @@ export function telefono(ctx,alResponder){
   else if(p().foto===1)mostrar('foto','Cata','¡La primera venta! ¿Me mandas una foto de la planta?',['Ya se la llevaron.'])
   else if([2,3].includes(p().foto))pedirFoto()
  }
- return {iniciar,ocultar,llamar,entrega,paso,tecla,fotoVenta,voz,pausa(v){if(v)voz.callar();suspendida=v;tel.hidden=v||!estado},get visible(){return !!estado},get respondiendo(){return !tel.hidden&&opciones.length>0&&estado!=='album'},get enLlamada(){return llamada}}
+ return {iniciar,ocultar,llamar,entrega,paso,tecla,fotoVenta,pausa(v){suspendida=v;tel.hidden=v||!estado},get visible(){return !!estado},get respondiendo(){return !tel.hidden&&opciones.length>0&&estado!=='album'},get enLlamada(){return llamada}}
 }

@@ -1,7 +1,7 @@
 import {activa as encargo,efectos,coincide,revistas,tema,enfoque} from '../revistas/editoriales.js'
 import {porClave} from '../vivero/catalogo.js'
 import {detalleFotografico} from '../vivero/fotografia.js'
-import {encuadrar,vistaSalon} from './encuadre.js'
+import {encuadrar,vistaSalon,formato} from './encuadre.js'
 import {crearObjetivo} from './objetivo.js'
 import {guardarOriginal} from './originales.js'
 import {visorFoto} from './visorFoto.js'
@@ -26,6 +26,24 @@ export function crearCamara(ctx,libreta){
  const {camera,juego,avisar,ctrl}=ctx
  const activo=()=>ctx.util==='objetivo'
  const detalle=detalleFotografico()
+ const paraCata=()=>ctx.llegada?.fase==='foto'
+ // Proyectar el centro de la cabeza animada dentro del recorte del JPEG.
+ // La comprobación de oclusión usa los mismos obstáculos que la mira.
+ function retrato(marco){
+  const a=ctx.amiga
+  if(!a?.grupo.visible)return
+  const punto=a.retrato.clone().applyMatrix4(camera.matrixWorldInverse),z=-punto.z
+  if(z<.24||z>4.6)return
+  punto.applyMatrix4(camera.projectionMatrix)
+  const w=marco*formato(vertical)/camera.aspect
+  if(Math.abs(punto.x)>.88*w||Math.abs(punto.y)>.87*marco)return
+  const rayo=new ctx.T.Raycaster()
+  rayo.setFromCamera(punto,camera)
+  rayo.far=camera.position.distanceTo(a.retrato)-.095
+  const h=ctrl.pick(rayo)
+  if(h.hit||h.door)return
+  return z
+ }
  let vertical=false,efecto=0,desbloqueada=false,oferta,campana
  let visor,objetivo,nivel=2,zoomPrevio=1,recorrido=0,pendiente=false,usado=false
  let exposicion=0,manual=null,apertura=2.8,modo='auto',nombre='',ultimo=0
@@ -67,7 +85,7 @@ export function crearCamara(ctx,libreta){
    if(k==='KeyR'){manual=null;exposicion=efecto=0;modo='auto';return true}
    return ['KeyM','KeyN','KeyG','KeyJ','KeyL','KeyO','KeyZ'].includes(k)
   }
-  if(k!=='KeyF'||!juego.leer().vivero.regalo)return false
+  if(k!=='KeyF'||!juego.leer().vivero.regalo&&!paraCata())return false
   if(ctrl.moving||ctx.util){avisar('Deja lo que tienes en la mano antes de sacar la cámara.');return true}
   if(!ctx.equipar('objetivo'))return true
   ctx.huerto.efecto.parar()
@@ -82,6 +100,12 @@ export function crearCamara(ctx,libreta){
   if(nueva){
    vertical=true;modo=revistas.get(nueva.revista).tipo
    if(nueva.id!==oferta?.id)nivel=modo==='planta'?2:1
+  }
+  if(paraCata()){
+   modo='auto';vertical=false
+   // Partir más cerca si ya mira a la gata. Conservar el control del encuadre.
+   const d=camera.position.distanceTo(ctx.amiga.retrato)
+   nivel=limite(Math.round(d*8)/4,1,4)
   }
   oferta=nueva
   visor??=visorFoto(tecla,rueda,ctx)
@@ -113,6 +137,14 @@ export function crearCamara(ctx,libreta){
   libreta.foto();ctx.sonido('hoja')
   const despues=juego.leer()
   avisar(coincide(oferta,despues.album.at(-1))?'¡Lista para '+revistas.get(oferta.revista).nombre+'! Adjunta la foto en Correo.':r.mensaje)
+  if(datos.amiga&&paraCata()){
+   const {jpeg,vertical}=despues.album.at(-1)
+   const a=ctx.datos.prologo.amiga
+   Object.assign(a,{jpeg,original,vertical:!!vertical,fase:'correo'})
+   ctx.guardar()
+   avisar('Foto de Amiga lista. En el notebook, elige Correo y luego Redactar.')
+   cerrar()
+  }
   const actuales=new Set(despues.album.map(f=>f.original))
   for(const v of despues.prensa?.publicadas||[])actuales.add(v.original)
   const retiradas=(antes.album||[]).map(f=>f.original).filter(id=>id&&!actuales.has(id))
@@ -137,7 +169,13 @@ export function crearCamara(ctx,libreta){
    const p=raiz&&(raiz.id===planta.id?raiz:raiz.acompanante)
    nombre=tipo==='escena'?'Vista general':tipo==='conjunto'?cantidad+' plantas en foco':
     p?porClave.get(p.clave).nombre+' · '+Math.round(p.agua)+' % de agua':'Planta en vitrina'
-   if(oferta){
+   if(paraCata()){
+    const z=retrato(marco)
+    if(z){
+     Object.assign(datos,{amiga:true,tipo:'escena',desde:Math.max(.03,z-.18),hasta:z+.33,planta:null})
+     nombre='Amiga · Encuadre listo'
+    }else nombre='Encuadra a Amiga'
+   }else if(oferta){
     datos.cumple=coincide(oferta,{tipo,cantidad,vertical,salon,clave:tipo==='planta'?p?.clave:undefined})
     const falta=!vertical?'V · Vertical':modo!==revistas.get(oferta.revista).tipo?'T · '+enfoque(oferta):
      tipo==='escena'&&oferta.revista==='patio'?'Apunta al interior del salón':tema(oferta)

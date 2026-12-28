@@ -11,7 +11,7 @@ import {listo} from './pedido.js'
 export function crearPrologo(ctx){
  const {ctrl,camera,canvas,objects,avisar,sonido}=ctx
  const pc=escritorio(objects.get('pc')),mesa=objects.get('meson'),tel=telefono(ctx,alResponder)
- const caja=paquete(ctx,terminar),catalogo=tienda(ctx,pc,{llamar:tel.llamar,cerrar,recibir,voz:tel.voz})
+ const caja=paquete(ctx,terminar),catalogo=tienda(ctx,pc,{llamar:tel.llamar,cerrar,recibir})
  const insignia=insigniaCata(ctx,pc)
  const plano=planoMeson(ctx,mesa,instalar)
  const p=()=>ctx.datos.prologo,c=()=>ctx.datos.compras
@@ -41,7 +41,6 @@ export function crearPrologo(ctx){
  }
  function cerrar(){
   if(!modal)return
-  tel.voz.callar()
   const correo=modal==='pc'&&catalogo.correo
   if(modal==='caja')caja.cerrar()
   if(modal==='pc'){catalogo.ocultar();catalogo.escritorio.reposo()}
@@ -172,7 +171,6 @@ export function crearPrologo(ctx){
   capturar(e)
  },{capture:true,passive:false})
  window.addEventListener('blur',()=>{
-  tel.voz.callar()
   if(modal==='caja'){caja.tecla('');caja.puntero({type:'pointercancel'})}
  })
  return {recoger,mostrarPaquete:caja.mostrar,get llevando(){return caja.llevando},cerrarTapa:pc.cerrarTapa,...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa(v){if(v)insignia.ocultar();tel.pausa(v)},get respondiendo(){return activo&&tel.respondiendo},get ubicando(){return activo&&plano.pendiente()},get modal(){return modal}}

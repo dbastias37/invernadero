@@ -277,11 +277,18 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(h?.door){toggleDoor(h.door)}
   else if(h?.o?.kind==='small')begin(h.o)
  }
+ function cerrarEntrada(){
+  const d=actuators.calle
+  d.target=d.t=0;d.direction=1
+  for(const l of leaves)if(l.door==='calle'){
+   l.rect=leafRect(l,0);l.pivot.rotation.y=0;l.pivot.updateMatrixWorld(true)
+  }
+ }
  function toggleDoor(id){
   const d=actuators[id]
   if(d.t===0&&d.target===0){
    const l=leaves.find(l=>l.door===id)
-   d.direction=player.x<=l.x?1:-1
+   d.direction=player.x<=l.x||id==='calle'&&ajustes.esperaAmiga?1:-1
   }
   d.target=1-d.target
  }
@@ -373,6 +380,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
  let enMeson=false,devuelto=false
  function suspender(valor){
   enMeson=valor
+  if(valor)hint.visible=false
   heldKeys.clear();drag=false;inspect=false;pressed=null;squeezing=false;trigger=0
   if(moving?.o.trigger)moving.o.trigger.rotation.z=triggerAngle(0)
   tell()
@@ -438,5 +446,5 @@ export function controls(canvas,scene,camera,building,objects,clock){
   if(travel)travel.reach=T.MathUtils.clamp(travel.reach+Math.sign(delta)*.09,.63,3.25)
   else dist=T.MathUtils.clamp(dist+Math.sign(delta)*.039,-.075,.32)
  }
- return {alternarPostura,ajustarDistancia,obstaculos:blocks,registrarAccesorio,get devuelto(){return devuelto},get corriendo(){return !travel&&(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))},pick,consumirE(){pressed=null},guardarDistribucion:()=>moving?false:save(),suspender,seleccionar,ajustes,player,step,update,arms,actuators,get examinando(){return inspect},get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
+ return {cerrarEntrada,alternarPostura,ajustarDistancia,obstaculos:blocks,registrarAccesorio,get devuelto(){return devuelto},get corriendo(){return !travel&&(heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'))},pick,consumirE(){pressed=null},guardarDistribucion:()=>moving?false:save(),suspender,seleccionar,ajustes,player,step,update,arms,actuators,get examinando(){return inspect},get inHand(){return moving?.o.kind==='small'&&!pivot},get turning(){return turning},get angle(){return rotation},get blocked(){return blocked},get moving(){return moving?.o},get hover(){return hot?.o?.id||hot?.door},begin,cancel,commit,destination,focused,look,dispatch,relocate}
 }

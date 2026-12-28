@@ -47,7 +47,7 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
  let arrastreHecho=false,giroHecho=false
  let grupos=[],categoria=0,indice=0,pulsado=-1,distancia=0,arrastro=false,espera
  const memoria=new Map(),atajo=el('atajoAmiga')
- let grupoAmiga=-1,grupoAnterior=0,refresco,recienAbierta=false
+ let presentando=false,grupoAmiga=-1,grupoAnterior=0,refresco,recienAbierta=false
  const enAmiga=()=>categoria===grupoAmiga
  const esTactil=()=>panel.classList.contains('tactil')
  const limpiarGesto=gestosRueda(panel,{girar,cambiar,cerrar})
@@ -57,7 +57,9 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
   const {comida,agua}=amiga.estado
   const nombre='Amiga · '+amiga.animo+' · '+(indice+1)+' / '+items().length
   const plato='Comida '+comida+'/2 · Agua '+agua+'/3'
-  const pista=items()[indice][5]()
+  const pista=presentando&&items()[indice][0]==='amiga-acariciar'
+   ?'Bigotes · Comida y juguetes en Mascotas del notebook'
+   :items()[indice][5]()
   if(el('detalleAmiga').textContent!==pista)el('detalleAmiga').textContent=pista
   if(el('marca').textContent!==nombre)el('marca').textContent=nombre
   if(el('raciones').textContent!==plato)el('raciones').textContent=plato
@@ -72,7 +74,7 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
  const items=()=>grupos[categoria][1]
  const capturar=e=>{e.preventDefault();e.stopImmediatePropagation()}
  function cerrar(){
-  clearTimeout(espera);clearInterval(refresco);panel.hidden=true;pulsado=-1;recienAbierta=false
+  clearTimeout(espera);clearInterval(refresco);presentando=false;panel.hidden=true;pulsado=-1;recienAbierta=false
   if(esTactil()){limpiarGesto();panel.classList.remove('tactil')}
   document.body.classList.remove('con-rueda')
  }
@@ -223,5 +225,13 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
  },{passive:false})
  window.addEventListener('blur',cerrar)
  document.addEventListener('visibilitychange',cerrar)
- return {cerrar,girar,tecla,abrirTactil,get tactil(){return esTactil()},get abierta(){return !panel.hidden}}
+ function presentarAmiga(tactil){
+  if(!abrir(tactil))return
+  if(grupoAmiga<0){cerrar();return}
+  presentando=true;categoria=grupoAmiga
+  indice=items().findIndex(a=>a[0]==='amiga-acariciar')
+  pintar()
+  clearTimeout(espera)
+ }
+ return {presentarAmiga,cerrar,girar,tecla,abrirTactil,get tactil(){return esTactil()},get abierta(){return !panel.hidden}}
 }

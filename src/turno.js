@@ -4,6 +4,7 @@ import {crearAgenda} from './agenda/index.js'
 import {hayRetiros} from './agenda/comercio.js'
 import {crearFilas} from './fotones/filas.js'
 import {enSala} from './obras/recinto.js'
+import {crearLlegada} from './amiga/llegada.js'
 import {gruposAmiga} from './amiga/menu.js'
 import {crearAereas} from './aereas/index.js'
 import {crearGaleria} from './obras/galeria.js'
@@ -67,6 +68,7 @@ export function crearTurno(base){
  const filas=crearFilas(ctx)
  const agenda=crearAgenda(ctx)
  Object.assign(ctx,{auxilio,reparto,fotones})
+ const llegada=ctx.llegada=crearLlegada(ctx)
  const misiones=crearMisiones(ctx,accesoMostrador)
  ctx.misiones=misiones
  const modulos=[agenda,filas,selector,galeria,jardineras,aereas,feria,inspeccion,camara,reparto,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
@@ -86,12 +88,13 @@ export function crearTurno(base){
   const mano=['mano','Manos libres','mano',()=>{}]
   const mascota=gruposAmiga(base.amiga)
   if(!activo)return [['Herramientas',[mano,...herramientas,...techo.implementos()]],...mascota]
+  const objetivo=['objetivo','Cámara','camara',()=>camara.tecla('KeyF')]
   const biblioteca=juego.leer().vivero.regalo?[
-   ['objetivo','Cámara','camara',()=>camara.tecla('KeyF')],
+   objetivo,
    ['guia','La primera hoja','libro',()=>libreta.abrir('guia')],
    ['herbario','Lo que creció aquí','libro',()=>libreta.abrir('herbario')],
    ['album','Álbum de fotos','libro',()=>libreta.abrir('album')],
-   ['diario','Diario de la florería','libro',()=>libreta.abrir('diario')]]:[]
+   ['diario','Diario de la florería','libro',()=>libreta.abrir('diario')]]:llegada.fase==='foto'?[objetivo]:[]
   return [['Herramientas',[mano,...bancales.implementos(),...herramientas,...ventas.implementos(),...techo.implementos()]],
     ['Taller',obras.implementos()],['Decoración',galeria.opciones()],
     ['Siembra',huerto.implementos()],['Cuidados',[aereas.herramientas()[0],...cuidados.implementos()]],
@@ -171,6 +174,7 @@ export function crearTurno(base){
   ctrl.look()
   for(const m of [expansion,aereas,jardineras,ventas,agenda,obras,selector,galeria,prologo,bancales,huerto,cuidados,filas,fotones,cosechas,feria,barrios,auxilio,libreta,reparto,acceso])m.iniciar?.()
   techo.iniciar(false)
+  llegada.iniciar()
   guardar()
  }
  function iniciarLibre(){
@@ -189,6 +193,7 @@ export function crearTurno(base){
     return false
    }
   }
+  llegada.salir()
   misiones.diario.cerrar()
   equipar(null)
   for(const m of modulos)m.salir?.()
@@ -246,6 +251,7 @@ export function crearTurno(base){
   const e=juego.leer()
   if(e.abierta&&e.mercado?.acuerdo){avisar('Termina el cobro o vuelve a conversar antes de cerrar.');return}
   if(!e.abierta){
+   if(llegada.fase==='puerta'){avisar('Ábrele la puerta a la gatita antes de girar el letrero.');return}
    faltan=pendientes()
    if(faltan.length){avisar('Pendiente · '+faltan.join(' · '));return}
    ventas.registrar()
@@ -456,8 +462,10 @@ export function crearTurno(base){
  function paso(dt){
   if(!activo){acceso.paso(dt);return}
   if(suspendido)return
+  if(llegada.cine){llegada.paso(dt);return}
   ray.setFromCamera(centro,camera);hitActual=null
   for(const m of modulos)m.paso?.(dt)
+  llegada.paso(dt)
   if(enModal){focos=[];return}
   buscar()
   const actual=pulsado&&focos.find(f=>f.gesto)
@@ -518,6 +526,6 @@ export function crearTurno(base){
    planta:!!ver,teclasFisicas:!!foco?.plano,cepellon:huerto.llevaCepellon,
    get objetivo(){return objetivoAnterior()},misiones:misiones.leer,util,plano:foco?.plano}
  }
- return {ctx,agenda,misiones,reparto,techo,selector,galeria,camara,aereas,inspeccion,rueda,iniciar,iniciarLibre,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
+ return {ctx,llegada,agenda,misiones,reparto,techo,selector,galeria,camara,aereas,inspeccion,rueda,iniciar,iniciarLibre,salir,pausa,visibilidad,dibujar,tecla,paso,guardar,pista,pendientes,
   prologo,huerto,ventas,feria,obras,barrios,expansion,bancales,cuidados,cosechas,fotones,get activo(){return activo},get enModal(){return enModal}}
 }
