@@ -201,9 +201,13 @@ La **pizarra de pedidos** cuelga del riel en la pared de vidrio del fondo del in
 
 La pizarra muestra la visita en curso, los retiros, las reservas con abono y los insumos de Casa&Jardín. Cuando llegue el camión, retira la caja en la vereda. La libreta del mostrador sigue disponible para revisar la demanda y los precios.
 
-En la web de **Casa&Jardín** elige un artículo y arrastra el modelo para girarlo. **F** alterna entre la vista 3D y la foto. Prueba el zoom, compara dos artículos o mira cómo queda tu planta en una maceta.
+Abre **Tienda** en el notebook. En la portada de **Casa&Jardín**, pasa el cursor por los signos **+** para ver cada nombre y precio. Pulsa uno para abrir su ficha. El corazón guarda favoritos de la campaña en este dispositivo. Puedes regresar a la portada pulsando el logo.
 
-Cada pedido admite hasta **8 artículos**. La cesta se abre al llenarse o al pulsar **C**. Revisa el total y pulsa **Confirmar pedido** o **Enter**. La tienda vuelve al mismo catálogo con el saldo actualizado y la cesta vacía. Puedes hacer otro pedido enseguida. Cuando termines, pulsa **Esc** para salir del notebook.
+**Oferta del día** cambia con cada jornada del juego. **Esta semana** mantiene su selección durante siete días. Hay 48 promociones diarias y 16 semanales que rotan en distinto orden por campaña. Volver a abrir una partida conserva la selección. Cada oferta indica sus productos, duración y cantidades. En una promoción de segunda unidad, la tienda ordena los artículos participantes de mayor a menor precio y descuenta el más barato de cada pareja. El resumen muestra el ahorro y **Mis pedidos** conserva lo pagado para las devoluciones.
+
+Elige un artículo y arrastra el modelo para girarlo. **F** alterna entre la vista 3D y la foto. Prueba el zoom, compara dos artículos o mira cómo queda tu planta en una maceta.
+
+Cada pedido admite hasta **8 artículos**. La cesta se abre al llenarse o al pulsar **C**. Revisa el total y pulsa **Confirmar pedido** o **Enter**. La tienda vuelve al mismo catálogo con el saldo actualizado. Los artículos que desmarcaste quedan en la cesta para otro pedido. Puedes hacer otro pedido enseguida. Cuando termines, pulsa **Esc** para salir del notebook.
 
 Q-Express deja los pedidos en la vereda. Los artículos con distintos plazos llegan en cajas separadas. Mira la caja con las manos libres. Haz cuatro arrastres, soltando entre uno y otro. Baja la cinta, abre la solapa izquierda hacia la izquierda y la derecha hacia la derecha, y levanta el contenido. Se cobra al comprar. Si interrumpes la apertura, los pasos terminados se conservan.
 

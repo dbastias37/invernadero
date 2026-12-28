@@ -1,3 +1,5 @@
+import {agenda,cotizar,incluye,sello} from './promociones.js'
+import {escaparate,referencia} from './portada.js'
 import {macetas as jardineras,paneles,producto as jardin,decodificar as leerJardin} from '../jardineras/catalogo.js'
 import {trepa} from '../jardineras/guias.js'
 import {incluyeAerea} from '../demo/catalogo.js'
@@ -18,7 +20,7 @@ import {especies} from '../cultivo/especies.js'
 import {rasgos} from '../barrio/catalogo.js'
 import {porClave,peso,comercial} from '../vivero/catalogo.js'
 import {tendencias,nivelMercado} from '../ventas/fichas.js'
-import {productos,discos,semillas,presupuesto,pagar,disponible,listo,filtrar,limitePedido} from './pedido.js'
+import {productos,discos,semillas,pagar,disponible,listo,filtrar,limitePedido} from './pedido.js'
 
 const tintas=['#194c3d','#faf5e8','#e9b55e','#b45034','#547761']
 const [tinta,papel,miel,teja,oliva]=tintas
@@ -48,7 +50,7 @@ export function tienda(ctx,pc,acciones){
  const locales=crearGestion(panel),mascotas=tiendaMascotas({...panel,zona,sobre:()=>encima,activa:()=>visible&&!correo&&escritorio.app==='Mascotas'})
  const estudio=expositor(()=>{if(visible&&!correo)dibujar()})
  const sumados=q=>carro.filter(t=>t.id===q.id).length
- const total=()=>presupuesto(c(),carro).costo
+ const total=()=>resumen().total
  const productosActivos=()=>!['Plantipedia','Lumina','Mascotas','Cesta','Entregas','Cata','Archivo','Locales','Correo'].includes(seccion)
  const lineas=()=>seccion==='Cesta'?6:5
  const seleccion=()=>lista[elegido]
@@ -144,35 +146,37 @@ export function tienda(ctx,pc,acciones){
  }
  function ocultar(){
   guia.hidden=true;wiki.salir();buzon.salir();escritorio.ocultar()
-  visible=buscando=sucia=comparando=false;arrastre=ancla=null
+  bolsa=visible=buscando=sucia=comparando=false;arrastre=ancla=null
   estudio.quitar()
  }
  // La cesta puede quedar abierta al alternar entre aplicaciones. Conserva
  // por separado el catálogo desde el que se llegó a ella.
  let navegacion,ultimoCatalogo
- const vistaWeb=()=>({compatibles,seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando})
+ const vistaWeb=()=>({grilla,offset,regreso,compatibles,seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando})
  function guardarWeb(){
   navegacion=vistaWeb()
   buscando=false;arrastre=null
  }
  function restaurarWeb(vista=navegacion){
   if(!vista)return false
-  ;({compatibles,seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando}=vista)
+  bolsa=false;buscando=false
+  ;({grilla,offset,regreso,compatibles,seccion,desde,busqueda,elegido,cantidad,orden,filtro,prueba,foto,comparando}=vista)
   mensaje='';acciones.voz.callar();dibujar()
   return true
  }
  function volverAlCatalogo(){
-  if(!ultimoCatalogo)return cambiar('Insumos')
+  if(!ultimoCatalogo)return ir('Destacados')
   restaurarWeb({...ultimoCatalogo,cantidad:1})
  }
  function restablecer(sec){
-  compatibles=false;seccion=sec;orden=filtro=desde=elegido=0;cantidad=1;prueba=-1;foto=comparando=false
+  regreso=null;offset=0;bolsa=grilla=compatibles=false;seccion=sec;orden=filtro=desde=elegido=0;cantidad=1;prueba=-1;foto=comparando=false
   buscando=false;mensaje=busqueda='';arrastre=null
  }
  function cambiar(sec){
   acciones.voz.callar()
   if(productosActivos())ultimoCatalogo=vistaWeb()
   restablecer(sec)
+  if(sec==='Destacados')grilla=true
   if(sec==='Correo')buzon.iniciar()
   if(sec==='Plantipedia')return wiki.iniciar()
   if(sec==='Mascotas')mascotas.iniciar()
@@ -205,18 +209,20 @@ export function tienda(ctx,pc,acciones){
  function sacar(q){
   const n=carro.findIndex(a=>a.id===q.id)
   if(n>=0)carro.splice(n,1)
-  mensaje='';desde=Math.min(desde,Math.max(0,agrupar().length-6))
+  mensaje='';if(seccion==='Cesta')desde=Math.min(desde,Math.max(0,agrupar().length-6))
   ctx.sonido('hoja');dibujar()
  }
- function agregar(prod,n=1,ir=false){
+ function agregar(prod,n=1,directa=false,mostrar=false){
   if(!prod)return
   if(falta(prod))return avisar(falta(prod))
   if(unico(prod)&&sumados(prod))return cambiar('Cesta')
   if(carro.length+n>limitePedido)return avisar('La cesta admite '+limitePedido+' artículos. Confirma el pedido o retira una unidad.')
+  omitidos.delete(prod.id)
   for(let i=0;i<n;i++)carro.push(prod)
   if(carro.length+Number(!!c().meson)+Number(!!c().bandeja)+Number(!!(c().tierra||c().discos))>=2&&!listo(c()))acciones.llamar()
   cantidad=1;mensaje='';ctx.sonido('hoja')
-  if((ir||carro.length===limitePedido)&&seccion!=='Cesta')cambiar('Cesta')
+  if((directa||carro.length===limitePedido)&&seccion!=='Cesta')cambiar('Cesta')
+  else if(mostrar&&seccion!=='Cesta')abrirBolsa()
   else dibujar()
  }
  function trio(conDiscos=false){
@@ -232,9 +238,13 @@ export function tienda(ctx,pc,acciones){
   else dibujar()
  }
  function confirmar(){
+  if(ultimaFecha!==ctx.juego.leer().dia)return avisar('Cambió el día. Revisa el total actualizado antes de confirmar.')
   if(!carro.length)return avisar('Primero agrega a la cesta los artículos que vas a pedir.')
-  mensaje=pagar(ctx,carro)
+  const compra=seleccionados()
+  if(!compra.length)return avisar('Selecciona los artículos del pedido.')
+  mensaje=pagar(ctx,compra,total())
   if(mensaje){ctx.sonido('error');dibujar();return}
+  carro=carro.filter(q=>omitidos.has(q.id));omitidos.clear();bolsa=false
   ctx.sonido('monedas');acciones.recibir()
   if(!listo(c()))ctx.avisar(ctx.ultimoPedido)
   if(seccion==='Cesta')return volverAlCatalogo()
@@ -249,6 +259,8 @@ export function tienda(ctx,pc,acciones){
   if(correo||!dir||!escritorio.app||escritorio.app==='Entrar')return
   const punto=e&&escritorio.punto(pc.cursor(e,ctx.camera,ctx.canvas))
   if(e&&!punto)return
+  if(bolsa){paginaBolsa+=Math.sign(dir);return dibujar()}
+  if(grilla)return desplazar(dir)
   if(seccion==='Correo')return buzon.mover(dir)
   if(wikiActiva())return wiki.mover(dir,punto)
   if(seccion==='Mascotas')return mascotas.mover(dir)
@@ -259,45 +271,153 @@ export function tienda(ctx,pc,acciones){
   desde=Math.max(0,Math.min(lista.length-lineas(),desde+dir))
   dibujar()
  }
- function cabecera(e){
-  caja(0,0,1260,750,fondo)
-  caja(0,0,1260,84,blanco)
-  // Una sola firma tipográfica, sin isotipo.
-  b.save()
-  b.font='bold 45px Arial, "Liberation Sans", sans-serif'
-  b.textAlign='left';b.textBaseline='middle'
-  b.translate(24,45)
-  b.scale(Math.min(1,304/b.measureText('Casa&Jardín').width),1)
-  for(const parte of ['Casa','&','Jardín']){
-   b.fillStyle=parte==='&'?teja:tinta
-   b.fillText(parte,0,0)
-   b.translate(b.measureText(parte).width,0)
+ const portada=escaparate({b,caja,zona,sobre:()=>encima,invalidar(){sucia=true},ir,ver,buscar,
+  cesta:()=>{if(seccion==='Cesta')return;abrirBolsa()},agregar:q=>agregar(q,1,false,true),falta,
+  favorito:k=>favoritos().has(k),guardar:k=>{
+   const f=favoritos()
+   if(f.has(k))f.delete(k);else f.add(k)
+   try{localStorage.setItem(claveFav,JSON.stringify([...f]))}catch{}
+   dibujar()
+  }})
+ let claveFav,guardados
+ function favoritos(){
+  const clave='invernadero.casa.favoritos.'+ctx.juego.leer().id
+  if(clave!==claveFav){
+   claveFav=clave
+   try{guardados=new Set(JSON.parse(localStorage.getItem(clave)||'[]'))}catch{guardados=new Set()}
   }
-  b.restore()
-  caja(354,16,365,52,buscando?tinta:encima==='buscar'?oliva:'#c7d4cd',5)
-  caja(356,18,361,48,buscando?blanco:'#f7f9f7',4)
-  b.beginPath();b.arc(380,39,9,0,Math.PI*2);b.moveTo(387,46);b.lineTo(396,55)
-  b.lineWidth=2.6;b.strokeStyle=tinta;b.stroke()
-  texto(buscando?busqueda+' ▏':busqueda||'Buscar productos',409,43,22,tinta,'',296)
-  zona('buscar',354,16,365,52,buscar)
-  texto('Saldo   ·   Nivel '+nivelMercado(e),922,26,18,oliva,'',184,'right')
-  texto(peso(e.saldo),922,55,27,tinta,'bold',184,'right')
-  boton('cesta','Cesta ('+carro.length+')',949,16,151,52,()=>cambiar('Cesta'),tinta,blanco)
-  boton('cerrar','Escritorio',1112,16,124,52,()=>escritorio.abrir(''),arena,tinta,20)
-  caja(0,84,1260,58,tinta)
-  let x=12
-  b.font='bold 20px Arial, "Liberation Sans", sans-serif'
-  const anchos=tabs.map(t=>Math.ceil(b.measureText(t).width)),suma=anchos.reduce((a,b)=>a+b)
-  for(const [i,t] of tabs.entries()){
-   if(t==='Bodega'){caja(x+5,98,1,30,'#90ad9e');x+=10}
-   const w=anchos[i]+(1226-suma)/tabs.length
-   const activo=seccion===t,sobre=encima==='tab'+i
-   if(sobre||activo)caja(x+2,91,w-4,44,activo?papel:'#376955',4)
-   texto(t,x+w/2,114,20,activo?tinta:blanco,'bold',w-10,'center')
-   zona('tab'+i,x+2,91,w-4,44,()=>cambiar(t))
-   x+=w
-  }
+  return guardados
  }
+ let grilla=false,offset=0,regreso=null,bolsa=false,paginaBolsa=0,omitidos=new Set(),ultimaFecha
+ const seleccionados=()=>carro.filter(q=>!omitidos.has(q.id))
+ const resumen=(items=seleccionados())=>cotizar(items,agenda(ctx.juego.leer()))
+ const destacado=()=>seccion==='Destacados'
+ function ir(sec){
+  if(['Bodega','Entregas','Cesta'].includes(sec))return cambiar(sec)
+  acciones.voz.callar()
+  restablecer(sec)
+  grilla=true;offset=0;regreso=null
+  ctx.sonido('hoja');dibujar()
+ }
+ function ver(q){
+  const vista=vistaWeb()
+  let cat=q.clave?'Semillas':q.categoria
+  if(cat==='Jardineras'){
+   modoJardin=q.maceta==null?1:q.panel==null?0:2
+   if(q.panel!=null)celosia=q.panel
+  }
+  if(cat==='Aéreas'){
+   muro=aereas[q.i].pared
+   receta={...inicial}
+   for(const k of Object.keys(inicial))receta[k]=q[k]
+  }
+  restablecer(cat);regreso=vista
+  const pos=ordenar(ctx.juego.leer()).findIndex(l=>l.id===q.id)
+  elegido=Math.max(0,pos);desde=Math.max(0,elegido-2)
+  ctx.sonido('hoja');dibujar()
+ }
+ function desplazar(d){
+  const paso=destacado()?5:10,n=Math.ceil(lista.length/paso)
+  if(n>1){offset=((Math.floor(offset/paso)+Math.sign(d)+n)%n)*paso;dibujar()}
+ }
+ function mostrarCatalogo(e){
+  const promos=agenda(e),p=promos[seccion==='Hoy'?0:1]
+  const todos=[...fichas(),...ofertas(ctx),...semillas(e,'',variedades),
+   ...jardineras.map(m=>jardin(m.i,null)),...paneles.map(t=>jardin(null,t.i)),
+   ...aereas.filter(a=>incluyeAerea(a.i)).map(a=>producto(a.i))]
+  const porRef=new Map(todos.map(q=>[referencia(q),q]))
+  let datos=todos
+  if(destacado()){
+   const escoger=p=>todos.filter(q=>incluye(p,q)&&!falta(q))
+   const delDia=escoger(promos[0]),semana=escoger(promos[1])
+   const base=['greda0','tierra','O021','a0','j0','X001','bandeja','O002','foco.panel','coco','trenza0','O001','salud.carro','discos','kit','cosechera.azul','F030','F061'].map(k=>porRef.get(k))
+   datos=[...new Set([delDia[0],base[0],semana[0],base[1],base[3],...semana,...delDia,...base].filter(Boolean))]
+  }else if(seccion==='Hoy'||seccion==='Semana'){
+   datos=todos.filter(q=>incluye(p,q)).sort((a,b)=>Number(!!falta(a))-Number(!!falta(b)))
+  }else if(seccion==='Favoritos')datos=todos.filter(q=>favoritos().has(referencia(q)))
+  else if(seccion!=='Todo')datos=todos.filter(q=>q.clave?seccion==='Semillas':q.categoria===seccion)
+  lista=ordenar(e,datos)
+  if(offset>=lista.length)offset=0
+  portada.catalogo({sec:seccion,lista,todos,offset,promos,girar:desplazar,kit:kitPedido(),trio,
+   ordenar:n=>{if(n===1)orden=(orden+1)%ordenes.length;else filtro=(filtro+1)%filtros.length;offset=0;dibujar()},
+   orden:'Orden · '+ordenes[orden],filtro:'Ver · '+filtros[filtro],anterior:()=>ir('Destacados')})
+ }
+ function abrirBolsa(){
+  bolsa=true;paginaBolsa=Math.max(0,agrupar().length-4)
+  buscando=false;arrastre=null;dibujar()
+ }
+ function ocultarBolsa(){bolsa=false;dibujar()}
+ function linea(q,i,x,y,w,mini){
+  const id=q.id,off=omitidos.has(id),h=mini?99:69
+  const col=off?oliva:tinta
+  caja(x,y,w,1,'#dce7df')
+  caja(x,y+h/2-11,22,22,off?'#c3d0c4':tinta,5)
+  if(off)caja(x+2,y+h/2-9,18,18,blanco,4);else portada.icono('check',x+11,y+h/2,18,blanco)
+  zona('marcar'+i,x-6,y+5,36,h-10,()=>{if(off)omitidos.delete(id);else omitidos.add(id);dibujar()})
+  portada.imagen(referencia(q),x+32,y+4,60,h-9)
+  texto(q.nombre,x+101,y+21,20,col,'bold',mini?w-234:270)
+  const detalle=q.formas?.[q.variante]||q.detalle?.split(' · ')[0]||entrega(q)
+  texto(detalle,x+101,y+46,17,oliva,'',mini?w-234:248)
+  const bx=x+(mini?102:369),by=y+(mini?59:14)
+  boton('menos'+i,'−',bx,by,39,36,q.n>1?()=>sacar(q):null,arena,q.n>1?tinta:oliva,23)
+  texto(q.n,bx+62,by+19,20,tinta,'bold',40,'center')
+  if(!unico(q))boton('mas'+i,'+',bx+86,by,39,36,carro.length<8?()=>agregar(q):null,arena,tinta,23)
+  texto(peso(q.precio*q.n),x+w-5,y+23,21,col,'bold',mini?123:160,'right')
+  if(q.n>1)texto(peso(q.precio)+' c/u',x+w-5,y+47,16,oliva,'',124,'right')
+  const tx=mini?x+w-19:x+539,ty=mini?y+76:y+33
+  portada.icono('trash',tx,ty,22,encima==='eliminar'+i?teja:tinta)
+  zona('eliminar'+i,tx-21,ty-19,42,39,()=>{carro=carro.filter(p=>p.id!==id);omitidos.delete(id);mensaje='';dibujar()})
+ }
+ function totales(e,x,y,w){
+  const {subtotal,ahorro,total,aplicadas}=resumen()
+  const fila=(k,n,dy,grande=false,c=tinta)=>{
+   texto(k,x,y+dy,grande?24:18,c,grande?'bold':'',w*.59)
+   texto(n,x+w,y+dy,grande?27:19,c,'bold',w*.40,'right')
+  }
+  fila('Productos ('+seleccionados().length+')',peso(subtotal),0)
+  aplicadas.forEach((a,i)=>fila(a.titulo,'−'+peso(a.ahorro),31+29*i,false,'#1c7546'))
+  if(!ahorro)fila('Despacho Q-Express','Sin costo',32)
+  caja(x,y+80,w,1,'#ccded0')
+  fila('Total',peso(total),106,true)
+  if(!bolsa)fila('Saldo final',peso(e.saldo-total),149,false,e.saldo<total?teja:tinta)
+ }
+ function lateral(e){
+  const items=agrupar()
+  paginaBolsa=Math.max(0,Math.min(items.length-4,paginaBolsa))
+  caja(0,0,1260,750,'#10291f73');caja(736,0,524,750,blanco)
+  zonas=[];zona('fondo',0,0,736,750,ocultarBolsa)
+  texto('Tu cesta ('+carro.length+')',762,40,30,tinta,'bold')
+  texto(carro.length+' de 8 artículos',762,79,18,oliva,'bold')
+  portada.accion('cerrarBolsa','×',1192,16,48,45,ocultarBolsa)
+  if(items.length>4)for(const d of [-1,1])portada.accion('desplazar'+d,d<0?'↑':'↓',1040+d*30,55,52,39,()=>{paginaBolsa+=d;dibujar()})
+  items.slice(paginaBolsa,paginaBolsa+4).forEach((q,i)=>linea(q,i,760,103+i*100,476,true))
+  if(!items.length)texto('Tu cesta está vacía.',761,195,23,oliva)
+  caja(760,510,476,1,arena);totales(e,760,538,476)
+  portada.accion('seguirBolsa','Seguir comprando',756,677,238,53,ocultarBolsa)
+  portada.accion('irCesta','Ir a la cesta  →',1006,677,230,53,()=>cambiar('Cesta'),true)
+ }
+ function cesta(e){
+  lista=agrupar()
+  desde=Math.max(0,Math.min(desde,lista.length-6))
+  caja(24,163,785,507,blanco,16)
+  texto('Tu cesta',49,205,36,tinta,'bold serif')
+  texto(carro.length+' de '+limitePedido+' artículos',579,205,20,oliva,'bold',180,'right')
+  if(lista.length>6){
+   boton('arriba','↑',649,183,57,44,()=>mover(-6),arena,tinta,23)
+   boton('abajo','↓',715,183,57,44,()=>mover(6),arena,tinta,23)
+  }
+  if(!lista.length)texto('Todavía no agregas productos.',60,306,27,oliva,'italic serif')
+  lista.slice(desde,desde+6).forEach((q,i)=>linea(q,i,48,243+i*69,727,false))
+  caja(827,163,405,507,blanco,16)
+  texto('Resumen de la compra',854,205,29,tinta,'bold',355)
+  totales(e,854,254,350)
+  parrafo(e.reparto?.dia===e.dia?'Q-Express ya pasó hoy. El pedido llegará mañana.':'Q-Express pasa una vez al día por la vereda de tu florería.',854,453,20,342,24,2)
+  portada.accion('seguir','Seguir comprando',852,514,355,51,volverAlCatalogo)
+  if(seleccionados().length)portada.accion('pagar','Enter   Confirmar pedido',852,581,355,62,confirmar,true)
+  else texto('Selecciona artículos para continuar',1028,607,20,oliva,'bold',345,'center')
+ }
+
+
  function pie(e){
   const popular=tendencias(e).slice(0,3).map(f=>f.nombre).join('   ·   ')
   const consejo=seccion==='Cesta'&&carro.length===limitePedido?'Cesta llena. Confirma el pedido para seguir comprando.':
@@ -345,7 +465,11 @@ export function tienda(ctx,pc,acciones){
     dibujar()
    },ancla?tinta:papel,ancla?papel:tinta,19)
    if(ancla&&!igual)boton('quitarComparacion','Quitar referencia',714,704,257,39,()=>{ancla=null;comparando=false;dibujar()},papel,teja,19)
-   else texto('En demanda · '+popular.split('   ·   ')[0],711,723,19,tinta,'bold',279)
+   else{
+    const promo=q&&agenda(e).find(p=>incluye(p,q))
+    if(promo)portada.accion('fichaPromo',promo.etiqueta+' →',707,704,284,38,()=>ir(promo.hasta===promo.desde?'Hoy':'Semana'))
+    else texto('En demanda · '+popular.split('   ·   ')[0],711,723,19,tinta,'bold',279)
+   }
   }else texto(mensaje||consejo,27,724,21,mensaje?papel:tinta,'bold',963)
   texto(carro.length?'Cesta · '+peso(total()):'Día '+e.dia,1230,724,20,mensaje?papel:tinta,'bold',230,'right')
  }
@@ -403,14 +527,17 @@ export function tienda(ctx,pc,acciones){
   if(seccion==='Buscar'){
    const q=filtrar(busqueda.trim())
    const todo=base.concat(extra,jardineras.map(m=>jardin(m.i,null)),paneles.map(p=>jardin(null,p.i))).filter(a=>filtrar([a.id,a.nombre,a.categoria,a.detalle].join(' ')).includes(q))
-   return todo.concat(semillas(e,q,variedades))
+   const a=soportes(false).concat(soportes(true)).map(t=>producto(t.i)).filter(p=>filtrar(p.nombre+' '+p.detalle).includes(q))
+   return todo.concat(a,semillas(e,q,variedades))
   }
   return base.concat(extra).filter(q=>q.categoria===seccion)
  }
- function ordenar(e){
-  let datos=cargar(e)
-  if(filtro)datos=datos.filter(q=>!falta(q)&&(!(filtro===2)||q.precio+total()<=e.saldo))
-  if(orden===1||orden===2)datos.sort((a,b)=>(a.precio-b.precio)*(orden===1?1:-1))
+ function ordenar(e,datos=cargar(e)){
+  if(filtro)datos=datos.filter(q=>!falta(q)&&(!(filtro===2)||resumen([...seleccionados(),q]).total<=e.saldo))
+  if(orden===1||orden===2){
+   const ofertas=agenda(e),valor=q=>cotizar([q],ofertas).total
+   datos.sort((a,b)=>(valor(a)-valor(b))*(orden===1?1:-1))
+  }
   if(orden===3)datos.sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))
   return datos
  }
@@ -419,7 +546,8 @@ export function tienda(ctx,pc,acciones){
   caja(35,213,267,2,arena)
   const n=lista.length
   const paginar=n>5
-  texto(seccion==='Buscar'?'Resultados':seccion,40,188,26,tinta,'bold serif',paginar?151:200)
+  if(regreso)portada.accion('regresarLista','‹  Volver',35,169,151,38,()=>restaurarWeb(regreso))
+  else texto(seccion==='Buscar'?'Resultados':seccion,40,188,26,tinta,'bold serif',paginar?151:200)
   if(paginar){
    boton('prev','↑',206,169,42,38,()=>escoger(elegido-5),arena,tinta)
    boton('next','↓',257,169,42,38,()=>escoger(elegido+5),arena,tinta)
@@ -431,7 +559,7 @@ export function tienda(ctx,pc,acciones){
    if(activa)caja(28,y,5,68,tinta,2)
    texto(q.nombre,45,y+21,21,tinta,'bold',250)
    const info=marcada?'En cesta × '+marcada:q.nivel?'Nivel '+q.nivel:seccion==='Bodega'?q.categoria:q.categoria==='Aéreas'?(aereas[q.i].n===3?'Triple':'Individual'):''
-   texto(peso(q.precio),45,y+48,20,tinta,'',124)
+   texto(peso(resumen([q]).total),45,y+48,20,tinta,'',124)
    texto(info,294,y+48,18,marcada?teja:oliva,'',124,'right')
    zona('lista'+i,28,y,280,68,()=>escoger(desde+i))
   })
@@ -453,7 +581,7 @@ export function tienda(ctx,pc,acciones){
     b.drawImage(item.lienzo,x,216,234,197)
     texto(item.q.nombre,x+8,440,22,tinta,'bold serif',216)
     texto(item.q.formas?.[item.q.variante]||item.tam||item.q.categoria,x+8,473,17,oliva,'',216)
-    texto(peso(item.q.precio),x+8,507,25,teja,'bold',216)
+    texto(peso(resumen([item.q]).total),x+8,507,25,teja,'bold',216)
    }
    boton('salirComparar','Volver al visor',355,536,475,41,()=>{comparando=false;dibujar()},arena,tinta,20)
    return
@@ -504,7 +632,9 @@ export function tienda(ctx,pc,acciones){
   texto(f?f.clave+'   /   NIVEL '+q.nivel:(q.categoria||'Equipo').toUpperCase(),897,191,17,oliva,'bold',190)
   texto((elegido+1)+' / '+lista.length,1216,191,18,oliva,'bold',96,'right')
   nombre(q.nombre,896,231,32,321)
-  texto(peso(q.precio),895,307,35,tinta,'bold',295)
+  texto(peso(resumen([q]).total),895,307,35,tinta,'bold',157)
+  const oferta=agenda(e).find(p=>incluye(p,q))
+  if(oferta)portada.accion('detalleOferta',sello(oferta)+'   ·   '+(oferta.hasta===oferta.desde?'Hoy':'Semana'),1060,285,153,39,()=>ir(oferta.hasta===oferta.desde?'Hoy':'Semana'))
   caja(896,338,319,2,arena)
   if(seccion==='Jardineras'){
    const m=jardineras[q.maceta],p=paneles[q.panel]
@@ -560,44 +690,14 @@ export function tienda(ctx,pc,acciones){
   }
   if(q){
    const ocupado=falta(q),agregado=sumados(q)&&unico(q)
-   texto('Subtotal',534,635,18,oliva)
-   texto(peso(q.precio*cantidad),534,665,25,tinta,'bold',147)
-   boton('agregar',ocupado?'No disponible':agregado?'Ver cesta':'Agregar a cesta',701,624,196,56,ocupado?null:()=>agregar(q,cantidad),arena,ocupado?oliva:tinta,21)
+   const oferta=agenda(ctx.juego.leer()).find(p=>incluye(p,q))
+   if(oferta)zona('verPromo',510,612,185,73,()=>ir(oferta.hasta===oferta.desde?'Hoy':'Semana'))
+   texto(oferta?sello(oferta)+' · Hasta el día '+oferta.hasta:'Subtotal',520,635,18,oferta?teja:oliva,'bold',169)
+   texto(peso(resumen(Array(cantidad).fill(q)).total),520,665,25,tinta,'bold',167)
+   boton('agregar',ocupado?'No disponible':agregado?'Ver cesta':'Agregar a cesta',701,624,196,56,ocupado?null:()=>agregar(q,cantidad,false,true),arena,ocupado?oliva:tinta,21)
   }
   if(carro.length)boton('pagar','Enter   Comprar   '+peso(total()),913,624,320,56,confirmar,teja)
   else if(q)boton('directa','Comprar ahora',913,624,320,56,falta(q)?null:()=>agregar(q,cantidad,true),falta(q)?arena:teja,falta(q)?oliva:papel)
- }
- function cesta(e){
-  lista=agrupar()
-  caja(24,163,785,507,blanco,16)
-  texto('Tu cesta',49,205,36,tinta,'bold serif')
-  texto(carro.length+' de '+limitePedido+' artículos',579,205,20,oliva,'bold',180,'right')
-  if(lista.length>6){
-   boton('arriba','↑',649,183,57,44,()=>mover(-6),arena,tinta,23)
-   boton('abajo','↓',715,183,57,44,()=>mover(6),arena,tinta,23)
-  }
-  if(!lista.length)texto('Todavía no agregas productos.',60,306,27,oliva,'italic serif')
-  lista.slice(desde,desde+6).forEach((q,i)=>{
-   const y=245+i*69
-   caja(48,y,727,1,arena)
-   texto(q.nombre,52,y+23,23,tinta,'bold',333)
-   texto((q.formas?.[q.variante]?q.formas[q.variante]+'  ·  ':'')+entrega(q),52,y+50,19,oliva,'',339)
-   boton('sacar'+i,q.n>1?'−':'×',420,y+14,47,40,()=>sacar(q),arena,teja,26)
-   texto(q.n,502,y+35,22,tinta,'bold',44,'center')
-   if(!unico(q))boton('duplicar'+i,'+',537,y+14,47,40,()=>agregar(q),arena,tinta,25)
-   texto(peso(q.precio*q.n),766,y+34,25,tinta,'bold',153,'right')
-  })
-  caja(827,163,405,507,'#e2e7d6',16)
-  texto('Confirmar pedido',854,207,31,tinta,'bold serif',355)
-  const saldo=e.saldo-total()
-  texto('Total',854,279,24,oliva)
-  texto(peso(total()),1201,279,33,tinta,'bold',245,'right')
-  caja(855,322,344,2,'#b9c7ae')
-  texto('Saldo final',854,361,22,tinta)
-  texto(peso(saldo),1200,361,25,saldo<0?teja:tinta,'bold',220,'right')
-  parrafo(e.reparto?.dia===e.dia?'Q-Express ya pasó hoy. Recibirás este pedido mañana en la vereda.':'Q-Express pasa una vez al día. Recibe todas tus cajas en la vereda.',854,428,22,342,27,3)
-  boton('seguir','Seguir mirando',852,514,355,51,volverAlCatalogo,blanco,tinta)
-  boton('pagar','Enter   Confirmar pedido',852,581,355,62,carro.length?confirmar:null,carro.length?tinta:oliva)
  }
  function entregas(e){
   // La etiqueta identifica el paquete físico. Los sobres de una misma variedad
@@ -607,8 +707,9 @@ export function tienda(ctx,pc,acciones){
   for(const q of historial(ctx)){
    const lote=paquetes.get(q.numero)
    const k=lote?lote+'-'+q.id:agrupados.size
-   if(!agrupados.has(k))agrupados.set(k,{...q,lote,n:0})
-   agrupados.get(k).n++
+   if(!agrupados.has(k))agrupados.set(k,{...q,lote,n:0,cobrado:0,ahorro:0})
+   const registro=agrupados.get(k)
+   registro.n++;registro.cobrado+=q.precio;registro.ahorro+=(q.precioLista||q.precio)-q.precio
   }
   lista=[...agrupados.values()]
   const catalogo=fichas().concat(ofertas(ctx))
@@ -625,7 +726,8 @@ export function tienda(ctx,pc,acciones){
    texto('Día '+q.dia+'   ·   '+q.donde,47,y+58,20,oliva,'',720)
    texto(q.estado,820,y+29,22,q.estado==='En reparto'?teja:tinta,'bold',178)
    texto(q.restante||'',820,y+58,20,oliva,'',178)
-   texto(peso(q.precio*q.n),1208,y+40,25,tinta,'bold',186,'right')
+   texto(peso(q.cobrado),1208,y+(q.ahorro?27:40),25,tinta,'bold',186,'right')
+   if(q.ahorro)texto('Ahorro '+peso(q.ahorro),1208,y+58,17,oliva,'bold',176,'right')
    if(q.estado==='Recibido'||q.estado==='Devuelto'){
     const item=leerJardin(q.id)||decodificar(q.id)||(q.clave?semillas(e,q.clave,{[q.clave]:q.variante}).find(p=>p.id===q.id):catalogo.find(p=>p.id===q.id||(!q.id&&p.nombre===q.nombre)))
     if(item&&(!q.id?.startsWith('aerea.')||incluyeAerea(item.i))&&!falta(item))boton('repetir'+i,'Repetir',657,y+11,128,38,()=>agregar(item,q.n,true),arena,tinta,19)
@@ -680,6 +782,7 @@ export function tienda(ctx,pc,acciones){
  }
  function dibujar(){
   if(!visible)return
+  if(escritorio.app!=='Insumos')bolsa=false
   if(escritorio.app!=='Correo')buzon.salir()
   guiar()
   zonas=[];sucia=false
@@ -691,7 +794,10 @@ export function tienda(ctx,pc,acciones){
   const e=ctx.juego.leer(),web=escritorio.app==='Insumos'
   if(seccion==='Lumina'){lumina(e);escritorio.pintar(seccion);return}
   if(seccion==='Mascotas'){mascotas.dibujar(e);escritorio.pintar(seccion);return}
-  if(web)cabecera(e)
+  if(web){
+   ultimaFecha=e.dia
+   portada.cabecera(e,{busqueda,buscando,n:carro.length,sec:seccion})
+  }
   else{
    const titulo={Cata:'Conversaciones con Cata',Archivo:'Copias y partidas',Locales:'Administración de sucursales'}
    caja(0,0,1260,750,fondo);caja(0,0,1260,137,tinta)
@@ -700,6 +806,7 @@ export function tienda(ctx,pc,acciones){
   }
   if(seccion==='Locales')locales.dibujar()
   else if(seccion==='Archivo')archivo(panel)
+  else if(grilla)mostrarCatalogo(e)
   else if(seccion==='Cesta')cesta(e)
   else if(seccion==='Entregas')entregas(e)
   else if(seccion==='Cata')mensajes(e)
@@ -709,7 +816,7 @@ export function tienda(ctx,pc,acciones){
    elegido=Math.max(0,Math.min(elegido,lista.length-1))
    estante()
    const q=seleccion()
-   if(q){galeria(q);if(seccion==='Aéreas')armar(q);else detalle(q,e)}
+   if(q){cantidad=Math.min(cantidad,maximo(q));galeria(q);if(seccion==='Aéreas')armar(q);else detalle(q,e)}
    else{
     texto(seccion==='Bodega'?'La bodega está vacía':'No hay coincidencias.',398,303,41,tinta,'bold serif',744)
     texto(seccion==='Bodega'?'Los insumos de la primera siembra están en el catálogo.':'Prueba con otro nombre o un código del libro.',398,371,24,oliva,'',744)
@@ -717,8 +824,9 @@ export function tienda(ctx,pc,acciones){
    }
    cobro(q)
   }
-  if(web)pie(e)
-  else if(mensaje)texto(mensaje,35,716,24,teja,'bold',1190)
+  if(web&&!grilla)pie(e)
+  else if(mensaje){caja(0,705,1260,45,'#fff8e9');texto(mensaje,35,725,21,teja,'bold',1190)}
+  if(web&&bolsa)lateral(e)
   escritorio.pintar(seccion)
  }
  function apuntar(e,clic=false){
@@ -759,6 +867,7 @@ export function tienda(ctx,pc,acciones){
   }
   if((tiempo-=dt)<=0){
    tiempo=.64
+   if(escritorio.app==='Insumos'&&ultimaFecha!==ctx.juego.leer().dia)sucia=true
    if(escritorio.app==='Mascotas'&&mascotas.cambio())sucia=true
    if(seccion==='Lumina'||seccion==='Entregas'||seccion==='Locales'||!escritorio.app||escritorio.app==='Entrar')sucia=true
   }
@@ -771,6 +880,12 @@ export function tienda(ctx,pc,acciones){
   if(correo||escritorio.app==='Correo'){
    if(['Escape','Enter','Space','KeyE'].includes(k))guardarCorreo()
    if(k==='KeyR')variar()
+   return
+  }
+  if(bolsa){
+   if(k==='Escape')return ocultarBolsa()
+   if(k==='Enter'||k==='KeyC')return cambiar('Cesta')
+   if(k==='ArrowDown'||k==='ArrowUp')return mover(k==='ArrowDown'?1:-1)
    return
   }
   if(buscando){
@@ -801,13 +916,20 @@ export function tienda(ctx,pc,acciones){
   if(!escritorio.app){if(k==='Enter')escritorio.abrir('Insumos');return}
   if(seccion==='Mascotas'&&mascotas.tecla(e))return
   if(k==='Escape'&&comparando){comparando=false;dibujar();return}
+  if(k==='Escape'&&regreso)return restaurarWeb(regreso)
   if(k==='Escape')return seccion==='Cesta'?volverAlCatalogo():cerrar()
   if(k==='Tab'&&escritorio.app==='Insumos'){
-   const actual=tabs.indexOf(seccion),n=tabs.length
+   const actual=destacado()?0:tabs.indexOf(seccion),n=tabs.length
    return cambiar(tabs[actual===-1?0:(actual+(e.shiftKey?-1:1)+n)%n])
   }
   if(seccion==='Locales'&&locales.tecla(e))return
   if((k==='KeyA'||k==='KeyD')&&!listo(c())&&(productosActivos()||seccion==='Cesta'))return trio(k==='KeyD')
+  if(grilla){
+   if(k==='Enter'||k==='Space')return k==='Enter'&&carro.length?confirmar():lista[offset]&&ver(lista[offset])
+   if(['ArrowDown','ArrowRight','PageDown'].includes(k))return desplazar(1)
+   if(['ArrowUp','ArrowLeft','PageUp'].includes(k))return desplazar(-1)
+   return
+  }
   if(k==='Enter'){
    if(seccion==='Cesta')return confirmar()
    if(productosActivos())return carro.length?confirmar():agregar(seleccion(),cantidad,true)
@@ -824,5 +946,5 @@ export function tienda(ctx,pc,acciones){
    dibujar()
   }
  }
- return {escritorio,abrir,tecla,apuntar,mover,paso,ocultar,campoWiki:e=>wikiActiva()&&wiki.esCampo(e),reiniciar(){ocultar();wiki.reiniciar();escritorio.reiniciar();navegacion=ultimoCatalogo=null;carro=[];variedades={};album=null},get correo(){return correo},get buscando(){return buscando||wikiActiva()&&wiki.buscando}}
+ return {escritorio,abrir,tecla,apuntar,mover,paso,ocultar,campoWiki:e=>wikiActiva()&&wiki.esCampo(e),reiniciar(){ocultar();wiki.reiniciar();escritorio.reiniciar();navegacion=ultimoCatalogo=null;carro=[];omitidos.clear();variedades={};album=null},get correo(){return correo},get buscando(){return buscando||wikiActiva()&&wiki.buscando}}
 }

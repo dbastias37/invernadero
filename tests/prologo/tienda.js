@@ -22,14 +22,14 @@ const {outputFiles}=await build({bundle:true,write:false,loader:{'.webp':'dataur
  const datos={llamar(){},voz:{callar(){}},recibir(){},cerrar(){}}
  const t=tienda(ctx,pc,datos)
  const page=t.escritorio.pagina.getContext('2d')
- const textos=[],escribir=page.fillText.bind(page)
+ const colores={},textos=[],escribir=page.fillText.bind(page)
  const pintar=page.drawImage.bind(page)
  let imagenes=0
  page.drawImage=(...args)=>{imagenes++;pintar(...args)}
  const actualizar=pc.actualizar
  pc.actualizar=()=>{pc.conImagen=imagenes>0;imagenes=0;actualizar()}
- page.fillText=(s,...args)=>{textos.push(s);escribir(s,...args)}
- window.t={ctx,t,hoja,textos,pc,ofertas,productos,discos,semillas,expositor,get dibujos(){return dibujos}}
+ page.fillText=(s,...args)=>{colores[s]=page.fillStyle;textos.push(s);escribir(s,...args)}
+ window.t={ctx,t,hoja,colores,textos,pc,ofertas,productos,discos,semillas,expositor,get dibujos(){return dibujos}}
  hoja.onpointerdown=e=>t.apuntar(e,true)
  hoja.onpointermove=e=>t.apuntar(e)
  document.onkeydown=e=>{e.preventDefault();t.tecla(e)}
@@ -79,6 +79,19 @@ try{
  assert.equal(await app(),'Insumos')
  await p.mouse.click(1080,72)
  const click=(x,y)=>p.mouse.click(x,44+y*650/750)
+ await ver();await foto('01-portada')
+ for(const [x,y,nombre] of [[691,249,'Tomate cherry compacto'],[825,312,'Greda'],[972,243,'Lechuga de hoja']]){
+  await p.mouse.move(x,44+y*650/750)
+  await p.waitForFunction(n=>Object.keys(t.colores).some(k=>k.startsWith(n)&&k.includes('$')&&t.colores[k]==='#134635'),nombre)
+ }
+ await click(529,380)
+ assert.ok((await vistaTienda()).some(x=>x.includes('Días 1 a 7')))
+ await click(80,295);await ver()
+ await click(799,653)
+ assert.ok((await vistaTienda()).includes('Ir a la cesta  →'))
+ await click(1217,179)
+ await p.keyboard.press('Escape')
+ await click(630,118);await click(110,300)
  await ver();await foto('01-insumos')
  assert.ok(await p.evaluate(()=>t.textos.join('').includes('Casa&Jardín')))
  const original=await imagen()
@@ -116,7 +129,7 @@ try{
  await foto('14-buscar')
  const antes=await p.evaluate(()=>t.ctx.juego.leer().saldo)
  await p.keyboard.press('/');await p.keyboard.press('Backspace')
- await p.keyboard.press('Escape');await click(165,114);await ver()
+ await p.keyboard.press('Escape');await click(165,114);await click(85,285);await ver()
  await p.keyboard.press('Space');await p.keyboard.press('Space');await p.keyboard.press('c')
  await foto('15-cesta')
  assert.equal(await p.evaluate(()=>t.ctx.juego.leer().saldo),antes)
@@ -133,7 +146,7 @@ try{
  assert.equal(resumen.saldo,antes-resumen.pagado)
  assert.equal(await app(),'Insumos')
  assert.ok((await vistaTienda()).includes('Cesta (0)'))
- await click(1200,115)
+ await click(783,63)
  assert.ok(await p.evaluate(()=>t.textos.slice(-35).includes('En preparación')))
  assert.ok(await p.evaluate(()=>t.textos.slice(-35).some(s=>s.includes('Lechuga de hoja  × 2'))))
  await foto('16-seguimiento')
@@ -161,10 +174,11 @@ try{
  for(const frase of ['lechuga de hoja','Ver · Disponibles','Cesta (0)','Agregar a cesta'])assert.ok(pagina.includes(frase),frase)
  await foto('18-seguir-comprando')
  await click(810,650)
- await click(1040,650)
+ await click(1104,706)
+ await click(1040,613)
  assert.deepEqual(await compras(),{saldo:previas.saldo-9*precio,envios:[...previas.envios,8,1]})
  assert.equal(await app(),'Insumos')
- await click(1170,40)
+ await p.mouse.click(1230,22)
  assert.equal(await app(),'')
  if(process.env.TODO){
   const vistos=await p.evaluate(async()=>{

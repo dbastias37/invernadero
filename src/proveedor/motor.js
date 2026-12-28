@@ -1,3 +1,4 @@
+import {agenda,cotizar} from '../prologo/promociones.js'
 import {abrirRegalo} from '../amigos/envios.js'
 import {decodificar as leerJardin,recibir as recibirJardin} from '../jardineras/catalogo.js'
 import {incluyeAerea} from '../demo/catalogo.js'
@@ -15,7 +16,7 @@ import {recibirEquipo as instalar} from '../expansion/tienda.js'
 import {recibirEquipo as cosechar} from '../cosechas/tienda.js'
 
 const base=[...productos,discos]
-export function encargar(ctx,{lineas,revision},vista){
+export function encargar(ctx,{lineas,revision,totalMostrado},vista){
  const {e}=ctx,a=e.campana,m=a.mundo
  exigir(a.fisica&&m?.compras&&revision===e.revision&&Array.isArray(lineas)&&lineas.length>0&&lineas.length<=limitePedido,'PEDIDO','Revisa la cesta y vuelve a confirmar.')
  const extras=listado(vista),opciones=[...base,...extras],elegidos=new Set()
@@ -38,15 +39,19 @@ export function encargar(ctx,{lineas,revision},vista){
  // No volver a reservar dinero para el equipo inicial que ya se pagó.
  const reservados={...m.compras}
  for(const q of a.envios||[])if(!q.recibido)for(const item of q.items)reservados[item.id]=1
- const {costo,reserva}=presupuesto(reservados,pedido)
+ const {reserva}=presupuesto(reservados,pedido)
+ // Recalcular sobre los precios y el día de la campaña, nunca sobre rebajas del cliente.
+ const {total:costo,pagos}=cotizar(pedido,agenda(vista))
+ exigir(totalMostrado===undefined||totalMostrado===costo,'PRECIO','Cambió la promoción. Revisa el nuevo total.')
  exigir(costo+reserva<=disponible(e.logistica),'FONDOS','Falta saldo para la cesta y los insumos iniciales.')
  const envios=a.envios??=[],agrupados=new Map()
  const apertura=!e.vivero.regalo
  for(const [i,p] of pedido.entries()){
-  const {id,nombre,precio,clave,variante}=p,numero=ctx.c.opId+'-'+i
+  const {id,nombre,clave,variante}=p,precio=pagos[i],numero=ctx.c.opId+'-'+i
   asiento({...ctx,c:{opId:numero}},clave?'vivero.comprar':'proveedor',-precio,clave||id)
   const donde=clave?'Repisa de semillas del fondo':p.donde
   const item={id,nombre,precio,donde,clave,variante,numero}
+  if(precio!==p.precio)item.precioLista=p.precio
   if(id==='bancal.medida'){
    const {w,d}=m.trazado
    item.plano={w,d,amplia:cotizacion(vista,BANCAL,m.trazado).amplia||0}

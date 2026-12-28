@@ -37,12 +37,12 @@ export function presupuesto(c,seleccion){
 }
 // La operación reserva todos los renglones y cobra una sola vez. Hasta abrir
 // la caja, el material despachado queda en tránsito, separado de la bodega.
-export function pagar(ctx,carro){
+export function pagar(ctx,carro,totalMostrado){
  if(!carro.length)return 'Agrega un producto al pedido.'
  ctx.guardar()
  const revision=ctx.juego.leer().revision
  const lineas=carro.map(({id,precio,clave,variante})=>({id,precio,clave,variante}))
- const r=ctx.juego.accion('encargarInsumos',{revision,lineas})
+ const r=ctx.juego.accion('encargarInsumos',{revision,lineas,totalMostrado})
  if(!r.ok)return r.mensaje
  const {compras,prologo}=ctx.juego.leer().mundo
  Object.assign(ctx.datos.compras,compras)

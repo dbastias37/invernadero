@@ -90,7 +90,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
   const restaurar=k==='Insumos'&&abiertas.has(app)
   abiertas.add(app)
   if(restaurar&&restaurarWeb())return
-  cambiar(k)
+  cambiar(k==='Insumos'?'Destacados':k)
  }
  function confirmar(valor){
   confirmando=valor
