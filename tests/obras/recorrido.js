@@ -128,11 +128,21 @@ try{
   barrer('cajaSuelo',4.96,8.18,3.5,6.26)
   barrer('taller',4.96,8.18,6.26,8.32)
   for(let i=0;i<3;i++)barrer('calle'+i,-4.38,-.42,.21+i*3.06,3.27+i*3.06)
+  const cubo=lab.scene.getObjectByName('Basurero'),tapa=cubo.getObjectByName('Tapa del basurero')
+  function depositar(id){
+   if(tapa.rotation.x!==0||!cubo.getObjectByName('Reciclaje'))throw Error('Basurero en reposo incorrecto')
+   mirar(18.48,5.36,19.76,.5,5.75)
+   for(let i=0;i<10;i++)obras.paso(.05)
+   if(tapa.rotation.x>-Math.PI/2)throw Error('Tapa cerrada con '+id)
+   aplicar(mirar(18.48,5.36,19.76,.5,5.75),4)
+   for(let i=0;i<12;i++)obras.paso(.05)
+   if(tapa.rotation.x!==0||ctx.util||progreso().avance[id]!==1)throw Error('No se completó el depósito de '+id)
+  }
   usar('tomarbolsa0',2.34,5.41,1.66,.133,5.93)
-  aplicar(mirar(18.48,5.36,19.76,.5,5.75),4)
+  depositar('bolsa0')
   aplicar(mirar(2,6.9,2.24,.112,7.85),5)
   usar('tomarbolsa3',2,6.9,2.24,.143,7.85)
-  aplicar(mirar(18.48,5.36,19.76,.5,5.75),4)
+  depositar('bolsa3')
   equipo('llave',7.53,1.12)
   for(const z of [2.27,7.33])aplicar(mirar(2.13,z,.81,.4,z),7)
   aplicar(mirar(5.64,5.22,6.68,1.22,5.28),7)
@@ -192,6 +202,11 @@ try{
     if(f?.gesto)aplicar(f)
    }
   }
+  // Al terminar el último pilar la cámara de Amiga toma el control de la mira.
+  soltar()
+  lab.mundo.paso(.016)
+  for(let i=0;i<320&&lab.mundo.llegada.cine;i++)lab.mundo.paso(.05)
+  if(lab.mundo.llegada.fase!=='puerta'||lab.mundo.enModal)throw Error('No terminó la llegada de Amiga')
   equipo('cuadro',7.972,1.913)
   aplicar(mirar(2.91,5.53,2.91,0,6.96),6)
   equipo('adorno',7.524,1.913)

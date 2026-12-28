@@ -50,39 +50,6 @@ export function bolsa(g,hojas){
  }
  return batch(g)
 }
-export function contenedor(padre){
- const g=group(padre,19.76,0,5.75)
- g.rotation.y=-pi/2
- box(g,pine,0,.351,0,.518,.553,.48,.036)
- box(g,iron,0,.622,0,.481,.018,.442)
- const tapa=group(g,0,.796,-.27)
- tapa.rotation.x=-1.85
- box(tapa,green,0,.014,.27,.593,.053,.555,.024)
- box(tapa,pine,0,-.014,.27,.502,.021,.471,.01)
- for(const s of [-1,1]){
-  cyl(g,iron,.253*s,.084,-.15,.083,.057).rotation.z=pi/2
-  cyl(g,copper,.253*s,.084,-.15,.038,.062).rotation.z=pi/2
-  cyl(g,iron,s*.196,.791,-.274,.037,.12).rotation.z=pi/2
-  box(g,pine,0,.698,s*.242,.54,.186,.03,.008)
-  box(g,pine,s*.256,.698,0,.03,.186,.5,.008)
-  box(g,green,0,.794,s*.258,.588,.053,.065,.014)
-  box(g,green,s*.265,.794,0,.058,.053,.554,.014)
-  box(g,iron,0,.707,s*.222,.459,.167,.018)
-  box(g,iron,s*.228,.707,0,.018,.167,.456)
-  for(let i=0;i<9;i++){
-   const h=.066+.049*Math.sin(i*23+s)**2
-   box(g,i%2?0x24302e:0x323d39,(i-4)*.061,.829-h/2,s*.258,.064,h,.069,.012)
-   box(g,iron,s*.268,.787,(i-4)*.061,.067,.083,.064,.012)
-  }
- }
- box(g,green,0,.523,.247,.473,.143,.027,.012)
- sign(g,0,.523,.263,.425,.098,0,writing('RESIDUOS','#fbe6ae'))
- for(let i=0;i<5;i++)box(g,green,(i-2)*.093,.278,.244,.026,.262,.022,.009)
- box(g,iron,0,.072,.267,.212,.032,.094,.009)
- for(let i=-3;i<=3;i++)box(g,0x606662,i*.026,.09,.275,.009,.005,.058)
- contact(g,0,0,0,.78,.79)
- return batch(g)
-}
 export function caballete(tipo){
  const g=new T.Group(),pieza=decoracion(tipo)
  g.add(pieza)

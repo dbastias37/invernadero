@@ -4,10 +4,11 @@ import {servicio} from './servicio.js'
 import {enMano} from '../cuidados/puesto.js'
 import {chorro} from '../agua/chorros.js'
 import {alMundo} from '../agua/riego.js'
+import {contenedor} from './contenedor.js'
 import {crearCompost} from './compost.js'
 import {rect,overlap,footprint,validGround,touches} from '../physics.js'
 import {T,group,pi,box,cyl,ball,batch,wood,contact,iron,copper} from '../art.js'
-import {equipo,herramienta,colores,acabados,etiquetas,contenedor,bolsa,trastos,decoracion,caballete} from './modelos.js'
+import {equipo,herramienta,colores,acabados,etiquetas,bolsa,trastos,decoracion,caballete} from './modelos.js'
 import {superficies} from './superficies.js'
 
 const nombres={escoba:'Barre las hojas y arrastra cada montón al recogedor',llave:'Ajusta el mostrador, las dos vitrinas y sus cristales',plumilla:'E sobre el vidrio · Espera dos disparos y arrastra la plumilla',rodillo:'Elige un tarro en Solo personal y pinta las paredes y los cuatro pilares',cuadro:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',adorno:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',raices:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',drenaje:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete'}
@@ -22,7 +23,7 @@ export function crearObras(ctx){
  const {scene,objects,ctrl,fachada,avisar,sonido}=ctx
  const mundo=group(scene)
  mundo.name='Taller y restauración';mundo.visible=false
- const taller=equipo(mundo),cubo=contenedor(mundo),compost=crearCompost(ctx,mundo)
+ const taller=equipo(mundo),{cubo,moverTapa}=contenedor(mundo),compost=crearCompost(ctx,mundo)
  const muestras=Object.entries(taller.objetos).sort(([a],[b])=>Number(b.startsWith("tinte"))-Number(a.startsWith("tinte")))
  const cuarto=servicio(mundo,taller,ctx)
  const {vidrios,suelos,paredes,tablones}=superficies(mundo,ctx.building)
@@ -155,6 +156,7 @@ export function crearObras(ctx){
    p.m.cargar(d.mascaras[p.id]);p.mojar(p.tipo==='vidrio'&&listo('mojar'+p.id));p.refrescar()
   }
   for(const t of d.decoracion)montar(t)
+  moverTapa(0,false,true)
   cuarto.paso();mundo.visible=true;fachada.obra(true);compost.dibujar()
   actualizar();mundo.updateWorldMatrix(true,true)
  }
@@ -274,6 +276,8 @@ export function crearObras(ctx){
   }
   tiempo+=dt
   cuarto.paso();mover(dt);compost.dibujar()
+  const cerca=esBolsa(ctx.util)&&Math.hypot(ctrl.player.x-cubo.position.x,ctrl.player.z-cubo.position.z)<ctx.ray.far
+  moverTapa(dt,cerca,ctrl.ajustes.quieto)
   if(!d.avisoMiga&&ctx.juego.leer().ventas>0&&!ctx.enModal&&ctrl.player.x>2.6&&ctrl.player.x<7.92&&ctrl.player.z>6.65){
    d.avisoMiga=true
    avisar('Miga de Monte · Nos dieron presupuesto para hacer un póster. Lo gastamos en que se entendiera. Si exhibes uno, te regalamos 10 L de sustrato.')
@@ -524,7 +528,7 @@ export function crearObras(ctx){
   if(esBolsa(util)){
    if(ctrl.player.x<16.9||!r.intersectObject(cubo,true).length)return {id:util,prioridad:17,texto:destinoBolsa(util)}
    return arrastrar(util,'Desliza la bolsa hacia el contenedor',()=>{
-    ctx.equipar(null);avisar('Residuos retirados.')
+    ctx.equipar(null);avisar('Bolsa depositada.')
    },{longitud:52})
   }
   if(lavado)return {id:'mojar'+lavado.p.id,texto:'Mojando el vidrio · '+lavado.disparos+'/2',prioridad:98,progreso:lavado.t/1.19,usar:()=>{}}
