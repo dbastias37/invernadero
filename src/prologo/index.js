@@ -110,9 +110,9 @@ export function crearPrologo(ctx){
   if(caja.visible)return {id:'cata',prioridad:111,texto:'E   Abrir la caja de Cata',usar:abrirCaja}
   return null
  }
- const enTienda=()=>modal==='pc'&&!catalogo.correo&&catalogo.escritorio.app==='Insumos'
- function fondoTienda(){
-  if(!enTienda()){pc.retirar();return false}
+ const enPC=()=>modal==='pc'
+ function fondoPC(){
+  if(!enPC()){pc.retirar();return false}
   return pc.proyectar(camera,canvas)
  }
  function paso(dt){
@@ -178,5 +178,5 @@ export function crearPrologo(ctx){
  window.addEventListener('blur',()=>{
   if(modal==='caja'){caja.tecla('');caja.puntero({type:'pointercancel'})}
  })
- return {enTienda,fondoTienda,refrescarTienda:()=>catalogo.paso(0),recoger,mostrarPaquete:caja.mostrar,get llevando(){return caja.llevando},cerrarTapa:pc.cerrarTapa,...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa(v){if(v)insignia.ocultar();tel.pausa(v)},get respondiendo(){return activo&&tel.respondiendo},get ubicando(){return activo&&plano.pendiente()},get modal(){return modal}}
+ return {enPC,fondoPC,refrescarPC:()=>catalogo.paso(0),recoger,mostrarPaquete:caja.mostrar,get llevando(){return caja.llevando},cerrarTapa:pc.cerrarTapa,...(__TEST__?{pc,catalogo}:{}),iniciar,salir,foco,paso,tecla,objetivo,recibir,cerrar,pausa(v){if(v)insignia.ocultar();tel.pausa(v)},get respondiendo(){return activo&&tel.respondiendo},get ubicando(){return activo&&plano.pendiente()},get modal(){return modal}}
 }

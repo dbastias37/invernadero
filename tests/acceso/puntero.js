@@ -1,4 +1,5 @@
 // node build.js --test && BROWSER=/ruta/chromium node tests/acceso/puntero.js
+import {configurarCursor,moverCursor} from './cursor.js'
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
@@ -9,6 +10,7 @@ const p=await browser.newPage({deviceScaleFactor:Number(process.env.DENSIDAD||1)
 const errores=[]
 p.on('pageerror',e=>{errores.push(e.message);console.error(e.stack)})
 p.setDefaultTimeout(60000)
+await p.addInitScript(configurarCursor)
 await p.addInitScript(()=>{
  localStorage.setItem('invernadero.preferencias.v2',JSON.stringify({calidad:50,quieto:true,teclas:{}}))
  requestAnimationFrame(function inicio(){
@@ -19,31 +21,12 @@ await p.addInitScript(()=>{
  if(window!==top)return
  window.cambios=[]
  document.addEventListener('pointerlockchange',()=>cambios.push(!!document.pointerLockElement))
- // Chromium sin pantalla genera recentrados espurios hacia (0,0).
- // Fijamos sólo los deltas, conservando la captura y los eventos nativos.
- window.addEventListener('mousemove',e=>{
-  if(!document.pointerLockElement||!e.isTrusted)return
-  Object.defineProperties(e,{movementX:{value:window.dx||0},movementY:{value:window.dy||0}})
- },true)
- window.addEventListener('pointermove',e=>{
-  if(!document.pointerLockElement||!e.isTrusted)return
-  const [dx,dy]=window.delta||[0,0]
-  window.dx=dx;window.dy=dy;window.delta=null
-  Object.defineProperties(e,{movementX:{value:dx},movementY:{value:dy}})
- },true)
 })
 const key=k=>p.keyboard.press(k)
 const menu=k=>'#portada [data-id="'+k+'"]'
 const cursor=()=>p.locator('#cursorJuego').boundingBox()
 const mirada=()=>p.evaluate(()=>[lab.ctrl.player.yaw,lab.ctrl.player.pitch])
-async function mover(x,y){
- const c=await cursor()
- assert.ok(c,'Falta el cursor del juego')
- await p.evaluate(delta=>window.delta=delta,[Math.round(x-c.x),Math.round(y-c.y)])
- await p.mouse.move(300,200)
- await p.waitForFunction(()=>!window.delta)
- await p.evaluate(()=>new Promise(requestAnimationFrame))
-}
+const mover=(x,y)=>moverCursor(p,x,y)
 // Medir el vértice del dibujo y no sólo el rectángulo que lo contiene.
 async function verificarPunta(id){
  const estado=await p.evaluate(()=>{

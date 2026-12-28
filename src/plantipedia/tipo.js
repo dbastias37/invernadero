@@ -11,5 +11,4 @@ async function instalar(){
 }
 export const robotoLista=instalar().catch(()=>false)
 export const fuente=(n,peso=400)=>(peso||400)+' '+n+'px RobotoPlantipedia, Roboto, "Segoe UI", Arial, sans-serif'
-// La textura mide 1260 × 750 y se proyecta a 1260 × 650 dentro de la ventana.
-export const escalaY=750/650
+export {escalaY} from '../prologo/ventana.js'

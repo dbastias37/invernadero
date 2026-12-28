@@ -11,6 +11,8 @@ import {tiendaMascotas} from '../amiga/mostrador.js'
 import {macetas as aereas,producto,inicial,cuerdas,metales,diametros,anillos,trenzas,modos,decodificar,compatible} from '../aereas/catalogo.js'
 import {correoEditorial} from '../revistas/correo.js'
 import {conversaciones} from './mensajes.js'
+import {interfaz,escalaY,rotulo} from './ventana.js'
+import {respuestaAutomatica} from './respuesta.js'
 import {escritorioVirtual} from './escritorio.js'
 import {crearGestion} from '../campana/gestion.js'
 import {archivo} from './archivo.js'
@@ -44,14 +46,15 @@ export function tienda(ctx,pc,acciones){
  const filtros=['Todos','Disponibles','Al alcance']
  let visible=false,elegido=0,cantidad=1,prueba=-1,foto=false,arrastre=null,tiempo=0,sucia=false
  const blanco='#ffffff',arena='#e5ece7',fondo='#f4f4ee'
- const panel={ctx,caja,texto,boton,avisar,cerrar,refrescar:dibujar,desde:()=>desde,b}
- const chat=conversaciones({...panel,parrafo,abrir:escritorio.abrir,carro:()=>carro,
+ const ui=interfaz({b,caja,zona,sobre:()=>encima})
+ const panel={ctx,caja,texto,boton,avisar,cerrar,refrescar:dibujar,desde:()=>desde,b,ui}
+ const chat=conversaciones({...panel,activa:()=>visible&&escritorio.app==='Cata',abrir:escritorio.abrir,carro:()=>carro,
   diario:()=>{cerrar();ctx.misiones.diario.abrir()}})
  const buzon=correoEditorial({...panel,zona,sobre:()=>encima,automatico:pantallaCorreo,volver:()=>escritorio.abrir(''),
   visible:()=>visible&&!correo&&escritorio.app==='Correo'})
  const wikiActiva=()=>visible&&!correo&&escritorio.app==='Plantipedia'
  const wiki=plantipedia({...panel,zona,sobre:()=>encima,activa:wikiActiva,escritorio:()=>escritorio.abrir('')})
- const lumina=crearLumina(panel)
+ const lumina=crearLumina({...panel,abrir:escritorio.abrir})
  const locales=crearGestion(panel),mascotas=tiendaMascotas({...panel,zona,sobre:()=>encima,activa:()=>visible&&!correo&&escritorio.app==='Mascotas'})
  const estudio=expositor(()=>{if(visible&&!correo)dibujar()})
  const sumados=q=>carro.filter(t=>t.id===q.id).length
@@ -112,13 +115,19 @@ export function tienda(ctx,pc,acciones){
   b.beginPath();b.roundRect(x,y,w,h,r);b.fillStyle=color;b.fill()
  }
  function texto(t,x,y,n=23,color=tinta,peso='',w=1200,alinear='left'){
+  if(seccion==='Locales'||seccion==='Archivo'){
+   b.save();b.translate(x,y);b.scale(1,escalaY)
+   rotulo(b,String(t),0,0,Math.round(n*.94),color,peso.includes('bold')?700:400,w,alinear,peso.includes('serif'))
+   b.restore()
+   return
+  }
   b.textAlign=alinear;b.textBaseline='middle'
   b.font=(peso.includes('serif')?peso.replace('serif','')+' '+n+'px Georgia, "Liberation Serif", serif':peso+' '+n+'px Arial, "Liberation Sans", sans-serif')
   b.fillStyle=color;b.fillText(String(t),x,y,w)
  }
  function boton(id,label,x,y,w,h,fn,bg=tinta,fg=papel,size=22){
   const sobre=fn&&encima===id
-  caja(x,y,w,h,sobre?(bg===teja?'#903a26':teja):bg,5)
+  caja(x,y,w,h,sobre?(seccion==='Locales'?'#27694e':bg===teja?'#903a26':teja):bg,seccion==='Locales'?10:5)
   texto(label,x+w/2,y+h/2+1,size,sobre?papel:fg,'bold',w-16,'center')
   if(fn)zona(id,x,y,w,h,fn)
  }
@@ -133,24 +142,8 @@ export function tienda(ctx,pc,acciones){
   escritorio.iniciar()
   dibujar()
  }
- function pantallaCorreo(){
-  caja(0,0,1260,750,'#ecede3')
-  caja(0,0,1260,91,tinta)
-  texto('Correo',52,46,37,papel,'bold serif')
-  texto('Lunes     ·     08:00',1205,47,25,papel,'',360,'right')
-  caja(76,134,1108,489,'#fffdf6',18)
-  texto('RESPUESTA AUTOMÁTICA',128,188,22,oliva,'bold')
-  caja(921,164,213,46,'#e2eed2',24)
-  texto('●   Activada',1029,188,22,tinta,'bold',185,'center')
-  texto('Fuera de oficina',124,266,58,tinta,'bold serif')
-  caja(128,321,997,2,'#d8dbc8')
-  texto('Estaré fuera de la oficina a partir del lunes.',128,376,32,tinta,'serif')
-  texto('Para temas urgentes, por favor contactar a la persona',128,424,32,tinta,'serif')
-  texto('que contratemos para reemplazarme.',128,469,32,tinta,'serif')
-  texto(cierres[p().linea||0],128,552,31,teja,'italic serif',715)
-  boton('editar','R   Cambiar cierre',861,526,273,54,variar,'#f5e0cc',teja,23)
-  texto('El invernadero es tu nueva oficina.',85,681,28,oliva,'italic serif')
-  boton('cerrar','Enter    Guardar y cerrar',815,647,369,68,guardarCorreo)
+ function pantallaCorreo(volver){
+  respuestaAutomatica(panel,cierres[p().linea||0],variar,guardarCorreo,volver)
  }
  function guardarCorreo(){
   if(correo)return cerrar()
@@ -185,15 +178,15 @@ export function tienda(ctx,pc,acciones){
   regreso=null;offset=0;bolsa=grilla=compatibles=false;seccion=sec;orden=filtro=desde=elegido=0;cantidad=1;prueba=-1;foto=comparando=false
   buscando=false;mensaje=busqueda='';arrastre=null
  }
- function cambiar(sec,destino){
+ function cambiar(sec,destino,restaurar=false){
   if(productosActivos())ultimoCatalogo=vistaWeb()
   restablecer(sec)
   if(['Destacados','Hoy','Semana'].includes(sec))grilla=true
-  if(sec==='Correo')buzon.iniciar()
+  if(sec==='Correo')buzon.iniciar(restaurar)
   if(sec==='Plantipedia')return wiki.iniciar(destino)
-  if(sec==='Mascotas')mascotas.iniciar()
-  if(sec==='Locales')locales.iniciar()
-  if(sec==='Cata')chat.iniciar()
+  if(sec==='Mascotas'&&!restaurar)mascotas.iniciar()
+  if(sec==='Locales'&&!restaurar)locales.iniciar()
+  if(sec==='Cata')chat.iniciar(restaurar)
   if(sec==='Semillas'&&destino){
    surtido=null;variedades[destino]=0
    const i=ordenar(ctx.juego.leer()).findIndex(q=>q.clave===destino)
@@ -770,7 +763,7 @@ export function tienda(ctx,pc,acciones){
  // los controles reasignables de la cámara de primera persona.
  function sugerencia(){
   if(ctx.tactil||!ctx.prefs?.ayudas||buscando||escritorio.confirmando)return ''
-  if(correo)return '<kbd>R</kbd> Cambiar el cierre　·　<kbd>Enter</kbd> Guardar y cerrar'
+  if(correo)return ''
   if(encima==='modelo'&&productosActivos()&&escritorio.app==='Insumos'&&!foto&&!comparando)
    return raton(ctx.prefs.quieto,'libre')+'Arrastra para girar　·　Rueda para acercar'
   if(p().llamada===1||p().llamada===2)return '<kbd>1</kbd> o <kbd>2</kbd>　Responde a Cata'
@@ -843,7 +836,7 @@ export function tienda(ctx,pc,acciones){
   zonas=[];sucia=false
   if(wikiActiva()){wiki.dibujar();escritorio.pintar(seccion);return}
   wiki.salir()
-  if(correo){pantallaCorreo();pc.hoja.getContext('2d').drawImage(escritorio.pagina,0,0,1260,750);pc.actualizar();return}
+  if(correo){pantallaCorreo();escritorio.cartaInicial();return}
   if(!escritorio.app||escritorio.app==='Entrar'){escritorio.pintar();return}
   if(seccion==='Correo'){buzon.dibujar(ctx.juego.leer());escritorio.pintar(seccion);return}
   const e=ctx.juego.leer(),web=escritorio.app==='Insumos'
@@ -854,13 +847,13 @@ export function tienda(ctx,pc,acciones){
    ultimaFecha=e.dia
    portada.cabecera(e,{busqueda,buscando,n:carro.length,sec:seccion})
   }
-  else{
-   const titulo={Archivo:'Copias y partidas',Locales:'Administración de sucursales'}
-   caja(0,0,1260,750,fondo);caja(0,0,1260,137,tinta)
-   texto(titulo[seccion],42,66,42,papel,'bold serif',780)
-   texto('Día '+e.dia+'   ·   '+peso(e.saldo),1204,66,27,papel,'bold',360,'right')
+  if(seccion==='Locales'){
+   ui.pintar(()=>{
+    ui.cabecera('local','Sucursales','Administración de sucursales')
+    ui.txt('Día '+e.dia+'   ·   '+peso(e.saldo),1220,42,21,tinta,700,342,'right')
+   })
+   locales.dibujar()
   }
-  if(seccion==='Locales')locales.dibujar()
   else if(seccion==='Archivo')archivo(panel)
   else if(grilla)mostrarCatalogo(e,regiones)
   else if(seccion==='Cesta')cesta(e)
@@ -889,12 +882,12 @@ export function tienda(ctx,pc,acciones){
   if(clic&&ruedaPendiente)dibujar()
   const pos=pc.cursor(e,ctx.camera,ctx.canvas)
   if(!(e.buttons&1))arrastre=null
-  if(!correo&&!arrastre&&escritorio.puntero(pos,clic,e.buttons)){
+  if(!arrastre&&escritorio.puntero(pos,clic,e.buttons)){
    if(encima){encima='';sucia=true;if(!pos)ctx.canvas.style.cursor=''}
    if(clic)buscando=false
    return
   }
-  const punto=correo?pos:escritorio.punto(pos)
+  const punto=escritorio.punto(pos)
   if(!clic&&arrastre&&punto){
    const [x,y]=punto
    arrastre.dx+=x-arrastre.x;arrastre.dy+=y-arrastre.y;arrastre.x=x;arrastre.y=y

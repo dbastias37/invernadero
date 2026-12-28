@@ -80,7 +80,7 @@ try{
  // Aquí el bucle general está en pausa. Entregar manualmente los eventos
  // de carga de las fotos antes de comprobar el resultado del desplazamiento.
  await p.waitForFunction(()=>{
-  lab.mundo.prologo.refrescarTienda()
+  lab.mundo.prologo.refrescarPC()
   return fotos.size===10
  })
  assert.equal(await p.evaluate(()=>dibujos),a.dibujos)
@@ -89,6 +89,18 @@ try{
  await p.evaluate(()=>{window.dispatchEvent(new Event('resize'));lab.draw(.017)})
  const b=await revisar()
  assert.ok(b.error<.1&&b.dibujos>a.dibujos,JSON.stringify(b))
+ // Todas las aplicaciones usan la misma hoja sin volver a renderizar
+ // el escenario ni transferir texturas cuando cambia el contenido.
+ const cambios=await p.evaluate(()=>{
+  const {pc,catalogo}=lab.mundo.prologo
+  const {hoja}=pc,version=pc.pantalla.material.map.version
+  for(const app of ['Cata','Correo','Locales','Archivo','Plantipedia','Mascotas','Lumina','Insumos']){
+   catalogo.escritorio.abrir(app);lab.draw(.017)
+   if(!hoja.isConnected||hoja!==pc.hoja||catalogo.escritorio.app!==app)return app
+  }
+  return {dibujos,subidas:pc.pantalla.material.map.version-version}
+ })
+ assert.deepEqual(cambios,{dibujos:b.dibujos,subidas:0})
  await p.keyboard.press('Escape')
  assert.ok(await p.evaluate(()=>!lab.mundo.prologo.pc.hoja.isConnected&&lab.mundo.prologo.modal===''))
  assert.deepEqual(errores,[])

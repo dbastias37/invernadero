@@ -1,6 +1,5 @@
-// El notebook usa una textura de 1260 × 750 para una ventana de 1260 × 650.
-// Dibujamos a tamaño de ventana y llevamos los clics a la textura.
-import {escalaY,fuente,robotoLista} from '../plantipedia/tipo.js'
+// Bigotes trabaja en unidades visibles. Los clics vuelven a la cuadrícula del notebook.
+import {escalaY,fuente} from '../prologo/ventana.js'
 import mascota from '../../assets/amiga/retrato.webp'
 import portada from '../../assets/amiga/bigotes.webp'
 import fraunces from '../../web/fuentes/Fraunces_700Bold.woff2'
@@ -28,7 +27,7 @@ function preparar(){
   lamina=new Image()
   lamina.src=portada
   const cara=new FontFace('FrauncesBigotes','url('+fraunces+')',{weight:'700'})
-  preparacion=Promise.allSettled([gato.decode(),lamina.decode(),cara.load().then(f=>document.fonts.add(f)),robotoLista]).then(()=>{retrato=gato})
+  preparacion=Promise.allSettled([gato.decode(),lamina.decode(),cara.load().then(f=>document.fonts.add(f))]).then(()=>{retrato=gato})
  }
  return preparacion
 }
@@ -38,7 +37,7 @@ export function grafica({b,caja,zona,sobre,activa,refrescar}){
   preparar().then(()=>{if(activa())refrescar()})
  }
  function texto(s,x,y,n,color=tinta,peso=500,w=1200,lado='left',serif=false){
-  const tipo=t=>serif?'700 '+t+'px FrauncesBigotes, Georgia, serif':fuente(t,peso)
+  const tipo=t=>serif?'700 '+t+'px FrauncesBigotes, Georgia, serif':fuente(t,peso>=600?700:400)
   b.font=tipo(n)
   const ancho=b.measureText(s).width
   if(ancho>w)b.font=tipo(n*w/ancho)
@@ -54,7 +53,7 @@ export function grafica({b,caja,zona,sobre,activa,refrescar}){
   const encima=fn&&sobre()===id
   caja(x,y,w,h,encima?hover:fondo,radio)
   if(simbolo){
-   b.font=fuente(n,650)
+   b.font=fuente(n,700)
    const tam=n+3,espacio=tam+9,ancho=Math.min(w-18-espacio,b.measureText(s).width)
    const inicio=x+(w-espacio-ancho)/2
    icono(simbolo,inicio+tam/2,y+h/2,tam,letra)

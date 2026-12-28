@@ -164,12 +164,16 @@ Mira el notebook y pulsa **E**. El primer correo de la campaña se abre directam
 | Atajo en el notebook | Aplicación |
 | --- | --- |
 | W | Casa&Jardín, con buscador, comparación en 3D, cesta y entregas |
-| M | Correo y respuesta automática |
-| I | Mensajes de Cata y fotos |
+| M | Correo, invitaciones, portadas, reseñas y respuesta automática |
+| I | Mensajes de Cata, tareas de hoy e historial |
+| N | Plantipedia desde el escritorio |
+| P | Mascotas y pedidos de Bigotes |
 | L | Sucursales, ausencia y balance |
 | G | Mis archivos y partida de muestra |
 
-Usa la barra inferior para alternar entre aplicaciones. Puedes minimizar una ventana, restaurar su tamaño y arrastrarla por el título. **Esc** deja el notebook. Si estás escribiendo, el primer Esc cierra la búsqueda.
+Usa la barra inferior para alternar entre aplicaciones. El botón central de la barra de título cambia el tamaño de la ventana. Cuando esté reducida, puedes arrastrarla por el título. Si minimizas Correo o Mensajes, vuelves a la carta o a la página del historial que estabas leyendo. Pulsa **Esc** desde el escritorio para salir del notebook.
+
+En **Mensajes**, usa las flechas de **Hoy** para recorrer las tareas de Cata. En **Historial** puedes releer las notas y ver los recuerdos. Cuando tengas la foto de Amiga, abre **Correo → Redactar** para revisar el mensaje y su adjunto antes de enviarlo.
 
 Tras abrir la caja de Cata, **N** abre la guía de bolsillo y **B** el herbario. Pulsa la estrella de una ficha para volver a encontrarla en **Mis fichas**. Los marcadores se guardan en el dispositivo para esa campaña. En **Raíces**, recorre el crecimiento y arrastra la ilustración para girarla.
 

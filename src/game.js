@@ -528,7 +528,7 @@ export async function start(carga){
   if(!ocupado)mundo.techo.paso(delta)
   // La cámara del notebook es fija. Conservar el último fondo hasta que
   // cambie el encuadre (llamada o resolución). El mundo sigue simulándose.
-  if(!ocupado&&mundo.prologo.fondoTienda())return
+  if(!ocupado&&mundo.prologo.fondoPC())return
   jardin.paso(delta,clock.hour,frente,prefs.quieto)
   const vista=mundo.llegada.camara||mundo.fotones.vista||camera
   light(clock.hour,vista,frente)
@@ -582,9 +582,9 @@ export async function start(carga){
   }
   // El puntero, las fichas y la cesta siguen el refresco del monitor.
   // El reloj y la logística consumen el tiempo acumulado en el paso normal.
-  const tienda=!ocupado&&mundo.prologo.enTienda()
-  if((tienda&&now-anterior<49)||!due(now,prefs.fps)){
-   if(tienda)mundo.prologo.refrescarTienda()
+  const notebook=!ocupado&&mundo.prologo.enPC()
+  if((notebook&&now-anterior<49)||!due(now,prefs.fps)){
+   if(notebook)mundo.prologo.refrescarPC()
    return
   }
   const delta=anterior?Math.min(.4,Math.max(0,(now-anterior)/1000)):0;anterior=now

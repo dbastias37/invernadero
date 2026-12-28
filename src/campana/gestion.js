@@ -5,8 +5,8 @@ import {nombrePareja} from '../bancales/rosetas.js'
 import {peso} from '../vivero/catalogo.js'
 import {alveolo,sector} from '../huerto/medio.js'
 
-const tinta='#194c3d',papel='#faf5e8',miel='#e9b55e',teja='#aa442c',oliva='#547761'
-const hoja='#fffdf6',savia='#e6edda',linea='#d8dbc8'
+const tinta='#134635',papel='#fff',miel='#efbf77',teja='#a44121',oliva='#51655b'
+const hoja='#ffffff',savia='#e7f2e9',linea='#d5e1d9'
 const destinos=Object.keys(claves)
 const lugares={hoja:'Florería de barrio con patio de luz.',placita:'Pedidos de varias unidades y huertas de la feria.',pasaje:'Plantas de balcón, macetas pequeñas y regalos.'}
 const modos={cerrar:'Cerrado',cuidar:'Solo riego',vender:'Riego y ventas'}
@@ -64,8 +64,8 @@ export function crearGestion({ctx,caja,texto,boton,avisar,refrescar}){
  }
  function titulo(t,x,y,w,c=tinta){texto(t,x,y,31,c,'bold serif',w)}
  function cifra(t,v,x,y,w=390,enfasis=false){
-  texto(t,x,y,21,enfasis?tinta:oliva,enfasis?'bold':'',w*.62)
-  texto(v,x+w,y,22,enfasis?teja:tinta,'bold',w*.38,'right')
+  texto(t,x,y,21,enfasis?tinta:oliva,enfasis?'bold':'',w*.64)
+  texto(v,x+w,y,22,enfasis?teja:tinta,'bold',w*.36,'right')
  }
  function resumen(p,x,y){
   if(!p)return
@@ -178,7 +178,7 @@ export function crearGestion({ctx,caja,texto,boton,avisar,refrescar}){
    })
   for(const [i,v] of valores.entries()){
    const y=359+i*43
-   if(i%2===0)caja(376,y-21,832,42,'#edf0e2',8)
+   if(i%2===0)caja(376,y-21,832,42,'#f2f7f4',8)
    fila(v,y)
   }
   if(!valores.length)texto('Aquí verás el aporte de tus ventas a las próximas obras.',388,402,23,oliva,'italic serif',775)
@@ -214,9 +214,10 @@ export function crearGestion({ctx,caja,texto,boton,avisar,refrescar}){
  }
  function dibujar(){
   const e=leer()
-  caja(0,145,1260,550,'#f5f1e4')
-  caja(26,161,310,520,hoja,17)
-  titulo('Mis locales',49,202,252)
+  caja(25,117,312,565,linea,15)
+  caja(26,118,310,563,hoja,14)
+  titulo('Mis locales',49,168,252)
+  texto('Elige una sucursal',49,206,20,oliva)
   destinos.forEach((k,i)=>{
    const y=241+107*i,s=e.balance.sedes[k],d=ctx.destino(k)
    botonOpcion('gestion-'+k,nombres[k]+(e.sede===k?'  ·  aquí':''),45,y,272,48,()=>elegirBarrio(k),pagina===0&&barrio===k)
@@ -225,9 +226,10 @@ export function crearGestion({ctx,caja,texto,boton,avisar,refrescar}){
   caja(45,562,273,2,linea)
   texto('Disponible en caja',49,598,21,oliva)
   titulo(peso(e.saldo),49,643,260)
-  caja(355,161,877,520,hoja,17)
+  caja(354,117,879,565,linea,15)
+  caja(355,118,877,563,hoja,14)
   const tabs=['Viajes e informe','Mi ausencia','Balance']
-  tabs.forEach((v,i)=>botonOpcion('gestion-tab'+i,v,382+274*i,167,261,45,()=>elegir(i),pagina===i))
+  tabs.forEach((v,i)=>botonOpcion('gestion-tab'+i,v,382+274*i,137,261,64,()=>elegir(i),pagina===i))
   ;[viaje,encargo,fondos][pagina](e)
  }
  function tecla(e){

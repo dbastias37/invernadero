@@ -1,5 +1,6 @@
 // node build.js --test && node tests/revistas/navegador.js
 import assert from 'node:assert/strict'
+import {configurarCursor,clicar} from '../acceso/cursor.js'
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import {writeFile,readFile} from 'node:fs/promises'
@@ -12,13 +13,14 @@ try{
  const errores=[]
  p.on('pageerror',e=>{errores.push(e.message);console.error(e.stack)})
  p.on('console',m=>{if(m.type()==='error')errores.push(m.text())})
+ await p.addInitScript(configurarCursor)
  await p.addInitScript(({estado,planos})=>{
   if(!localStorage.getItem('invernadero.campana.v1')){
    localStorage.setItem('invernadero.campana.v1',JSON.stringify(estado))
    localStorage.setItem('invernadero.segunda-hoja.local.'+estado.campana.id,JSON.stringify(planos.hoja))
    localStorage.setItem('invernadero.preferencias.v2',JSON.stringify({teclas:{},quieto:true,calidad:78}))
   }
-  requestAnimationFrame(function inicio(){if(!window.lab){requestAnimationFrame(inicio);return}lab.paused=true})
+  requestAnimationFrame(function inicio(){if(!window.lab){requestAnimationFrame(inicio);return}lab.paused=true;lab.renderer.shadowMap.enabled=false})
  },ejemplo)
  const tecla=k=>p.keyboard.press(k)
  async function entrar(){
@@ -48,7 +50,7 @@ try{
    rotulos.length=0
    return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2]
   },[x,y])
-  await p.mouse.click(a,b)
+  await clicar(p,a,b)
  }
  async function correo(){
   await p.evaluate(()=>{
