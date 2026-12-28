@@ -239,15 +239,39 @@ export function huerto(lugares){
    alturas()
   }
  }
- function sincronizar(s,escalonar=false){
-  for(const k of vistos.keys())if(!s.plantas[k])quitar(k)
-  for(const [k,p]of Object.entries(s.plantas))sembrar(k,p,escalonar)
+ function finalizar(s){
   for(const {o}of lugares.espacios.values())o.sembrado=false
   for(const k of Object.keys(s.medio?.suelos||{})){const x=lugares.espacios.get(k);if(x)x.o.sembrado=true}
   alturas()
  }
+ // Al restaurar una tienda, cada módulo registra sus propios recipientes.
+ // Construir el follaje una sola vez, con todos los soportes ya en su sitio.
+ let instalando=false
+ async function precargar(instalar,informar){
+  for(const k of vistos.keys())quitar(k)
+  let s
+  instalando=true
+  try{s=await instalar()}finally{instalando=false}
+  const plantas=Object.entries(s.plantas)
+  let inicio=performance.now()
+  for(let i=0;i<plantas.length;i++){
+   const [k,p]=plantas[i]
+   sembrar(k,p)
+   if(performance.now()-inicio>=12||i===plantas.length-1){
+    await informar(i+1,plantas.length)
+    inicio=performance.now()
+   }
+  }
+  finalizar(s)
+ }
+ function sincronizar(s,escalonar=false){
+  if(instalando)return
+  for(const k of vistos.keys())if(!s.plantas[k])quitar(k)
+  for(const [k,p]of Object.entries(s.plantas))sembrar(k,p,escalonar)
+  finalizar(s)
+ }
  const centro=new T.Vector3()
- return {vistos,paso,sincronizar,detalle(camara){
+ return {vistos,paso,sincronizar,precargar,detalle(camara){
   for(const v of vistos.values()){
    v.detalle(camara)
    if(!v.colonia)continue

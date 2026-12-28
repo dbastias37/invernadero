@@ -6,6 +6,7 @@ import {producto,recibir,lugar,plazas,factorRaiz} from '../../src/jardineras/cat
 import {accionJardin,composicion} from '../../src/jardineras/motor.js'
 import {apta,referencia,costoPresentacion} from '../../src/campana/caja.js'
 import {crearCampana} from '../../src/campana/index.js'
+import {agenda,cotizar} from '../../src/prologo/promociones.js'
 import {nueva,operar,adelantar} from '../../src/vivero/motor.js'
 import {capacidad,nuevoMedio} from '../../src/huerto/medio.js'
 import {semillero} from '../campana/avanzada.js'
@@ -16,9 +17,11 @@ test('Q-Express entrega las piezas una vez. Al unir y separar conserva el recamb
  const {j,almacen}=semillero()
  const lineas=[producto(4,null),producto(null,3),aerea(0,{...inicial,u:2})]
  const {revision,saldo}=j.leer()
+ // La campaña puede tener un descuento semanal para este panel.
+ const {total}=cotizar(lineas,agenda(j.leer()))
  assert.ok(!j.accion('encargarInsumos',{revision,lineas:[{...lineas[0],precio:1}]}).ok)
  assert.ok(j.accion('encargarInsumos',{revision,lineas}).ok)
- assert.equal(j.leer().saldo,saldo-lineas.reduce((n,q)=>n+q.precio,0))
+ assert.equal(j.leer().saldo,saldo-total)
  j.accion('vivero',{orden:{tipo:'tiempo',segundos:181}})
  repartir(j)
  const numero=j.leer().envios.at(-1).numero
@@ -40,7 +43,9 @@ test('Q-Express entrega las piezas una vez. Al unir y separar conserva el recamb
  assert.equal(j.leer().vivero.jardineras.length,1)
  assert.ok(hacer(1,'separar').ok)
  assert.ok(hacer(2,'colocar',{sitio:fuera}).ok)
- const v=crearCampana({almacen}).leer().vivero
+ const recarga=crearCampana({almacen}).leer()
+ assert.equal(recarga.saldo,saldo-total)
+ const v=recarga.vivero
  assert.equal(v.jardineras.length,2)
  assert.equal(lugar(v.jardineras[1],3),k)
  assert.ok(v.medio.suelos[k].llano)

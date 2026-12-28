@@ -37,7 +37,7 @@ import {camino,frente} from './barrio/ruta.js'
 
 const datosIniciales=()=>({prologo:{},huerto:{},obras:{},ventas:{},compras:{},perfil:null})
 const limite=n=>Math.min(1,Math.max(0,n))
-export function crearTurno(base){
+export async function crearTurno(base,progreso){
  const {canvas,ctrl,camera,clock,juego,vivero,avisar,fachada,objects,sonido,renderer}=base
  const ray=new T.Raycaster(),centro=new T.Vector2()
  ray.far=3.48
@@ -55,9 +55,11 @@ export function crearTurno(base){
  const techo=crearTecho(ctx)
  const prologo=crearPrologo(ctx),obras=crearObras(ctx),huerto=crearHuerto(ctx),ventas=crearVentas(ctx)
  ctx.huerto=huerto;ctx.recibirEquipo=()=>prologo.recibir()
+ await progreso(76)
  const expansion=crearExpansion(ctx),barrios=crearBarrios(ctx),bancales=crearBancales(ctx)
  const cuidados=crearCuidados(ctx),fotones=crearFotones(ctx),cosechas=crearCosechas(ctx)
  Object.assign(ctx,{ventas,expansion,bancales,cuidados,prologo,obras,cosechas})
+ await progreso(79)
  const feria=ctx.feria=crearFeria(ctx)
  const auxilio=crearAuxilio(ctx),libreta=crearLibreta(ctx),reparto=crearReparto(ctx),acceso=crearAcceso(ctx)
  const camara=ctx.camara=crearCamara(ctx,libreta)

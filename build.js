@@ -1,6 +1,7 @@
 import {gzipSync} from 'node:zlib'
 import {alfabeto,codificar,decodificar} from './scripts/base85.js'
 import {build} from 'esbuild'
+import {crearCarga} from './src/menu/carga.js'
 import {laminas} from './scripts/comprimir-laminas.js'
 import {readFile,mkdir,writeFile} from 'node:fs/promises'
 const beta=process.argv.includes('--beta')
@@ -22,19 +23,29 @@ const html=`<!doctype html><html lang="es-CL"><meta charset=utf-8><title>Inverna
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>body{margin:0;background:#163b32;color:#f4efe3;font:18px Arial,sans-serif}canvas{width:100%;height:100%;display:block;outline:none;touch-action:none}${await leer('src/menu/carga.css')}</style>
 <!-- ${license} --><body>${await leer('src/menu/carga.html')}<canvas tabindex="0" aria-label="Invernadero"></canvas>
+<script>
+const precarga=(${crearCarga})(document.getElementById('germinando'))
+precarga.abrir('Abriendo la florería','Leyendo los archivos del juego…')
+</script>
 <script type="text/plain" id="bancoHTML">${banco}</script>
 <script>
 (async function iniciar(){
- const bytes=(${decodificar})('${programa}','${alfabeto}',${comprimido.length})
- const flujo=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+ await precarga.pintar()
+ const datos='${programa}',partes=[],paso=1250000
+ for(let i=0;i<datos.length;i+=paso){
+  const trozo=datos.slice(i,i+paso)
+  partes.push((${decodificar})(trozo,'${alfabeto}',${comprimido.length}-i/5*4))
+  precarga.avance(10*(i+trozo.length)/datos.length)
+  if(i+paso<datos.length)await new Promise(resolve=>setTimeout(resolve,0))
+ }
+ const flujo=new Blob(partes).stream().pipeThrough(new DecompressionStream('gzip'))
  const juego=document.createElement('script')
  juego.textContent=await new Response(flujo).text()
+ precarga.avance(15)
+ await precarga.pintar()
  document.body.appendChild(juego)
  juego.remove()
-})().catch(error=>{
- console.error(error)
- document.body.textContent='No se pudo abrir Invernadero. Usa Chrome o Edge actualizado y comprueba la descarga.'
-})
+})().catch(precarga.error)
 </script></body></html>`
 await mkdir('dist',{recursive:true})
 if(beta){

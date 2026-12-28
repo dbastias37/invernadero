@@ -66,14 +66,17 @@ export function crearInspeccion(ctx){
   profundidad=0;moverFoco=null;actualizar=true
  }
  let programada=false
+ function precargar(){
+  if(optica||renderer.getContext().isContextLost())return
+  optica=crearOptica(renderer)
+  optica.preparar()
+ }
  function preparar(){
   if(optica||programada||!window.requestIdleCallback)return
   programada=true
   window.requestIdleCallback(()=>{
    programada=false
-   if(optica||document.hidden||renderer.getContext().isContextLost())return
-   optica=crearOptica(renderer)
-   optica.preparar()
+   if(!document.hidden)precargar()
   })
  }
  function abrir({p,titular=p,r,exposicion}){
@@ -265,6 +268,6 @@ export function crearInspeccion(ctx){
   optica.dibujar(scene,cam,distancia+profundidad,span*(zoom()<1.4?1.5:.86))
   return true
  }
- return {elegir,abrir,dibujar,preparar,get abierta(){return !!muestra},salir(){if(muestra)cerrar()},
+ return {elegir,abrir,dibujar,preparar,precargar,get abierta(){return !!muestra},salir(){if(muestra)cerrar()},
   get vista(){return {zona,alto,angulo,elevacion,profundidad,centro:centro.toArray()}}}
 }

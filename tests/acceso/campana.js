@@ -16,7 +16,7 @@ try{
  })
  await p.goto(pathToFileURL('dist/test.html').href)
  await p.waitForFunction(()=>window.lab,null,{timeout:90000})
- await p.locator('#germinando').waitFor({state:'hidden'})
+ await p.locator('#germinando').waitFor({state:'hidden',timeout:90000})
  await p.evaluate(()=>{
   const {juego,ir,renderer}=lab
   renderer.shadowMap.enabled=false
@@ -28,7 +28,7 @@ try{
   if(!r.ok)throw Error(r.mensaje)
   ir('continuar')
  })
- await p.locator('#germinando').waitFor({state:'hidden'})
+ await p.locator('#germinando').waitFor({state:'hidden',timeout:90000})
  await p.evaluate(()=>{
   const {scene,mundo,hud,ctrl,camera,juego,clock,vivero}=lab
   const actualizar=()=>{

@@ -310,9 +310,7 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
    const elegido=lista.find(x=>'espacio'+x.n===id)
    if(!licencia&&!elegido)return
    if(!licencia&&elegido.ocupado){
-    const r=juego.abrir(elegido.n,elegido.partida.id)
-    if(r.ok)ir('continuar')
-    else {mostrar('campanas');avisar(r.mensaje)}
+    ir('abrir',elegido)
     return
    }
    if(licencia&&e.saldo<LICENCIA){sonido('error');avisar('Nueva licencia · '+pesos(LICENCIA)+'  ·  Te faltan '+pesos(LICENCIA-e.saldo));return}

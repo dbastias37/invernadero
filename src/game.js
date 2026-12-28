@@ -1,3 +1,4 @@
+import {esperarCuadro} from './menu/primerCuadro.js'
 import {crearPuntero} from './menu/puntero.js'
 import {archivoLocal} from './respaldo.js'
 import {crearCliente,codigo} from './amigos/cliente.js'
@@ -41,13 +42,12 @@ import {brazosJugador} from './qx/transparencia.js'
 import {crearMenu} from './menu/index.js'
 import {crearHUD} from './menu/hud.js'
 
-const canvas=document.querySelector('canvas'),carga=document.querySelector('#germinando')
-const frases=['Regando los almácigos…','Sacudiendo el polvo de las repisas…','Abriendo las cortinas…','Preparando los pedidos…','Acomodando las macetas…','Afilando las tijeras…']
+const canvas=document.querySelector('canvas')
 const esperar=ms=>new Promise(r=>setTimeout(r,ms))
 const siguiente=()=>new Promise(r=>requestAnimationFrame(r))
 const inicial={nombre:'',fuente:'romance',abierta:false,restaurada:false}
 const ensayo={nombre:'Florería',fuente:'jardin',abierta:false,restaurada:true}
-function start(){
+export async function start(carga){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(68,1,.025,115),exterior=new T.PerspectiveCamera(41,1,.04,115)
  const config=opciones(),{prefs}=config, musica=crearMusica(primeraClienta),sonido=musica.efecto
@@ -67,7 +67,7 @@ function start(){
   jugar:()=>ir('continuar'),
   respaldo:mensaje=>archivoLocal(mundo.ctx,mensaje).usar('exportar')
  })
- let estado=juego.leer(),modo='inicio',pausa=false,ocupado=false,guia=false,indice=0,anterior=0,acc=0,tiempo=0
+ let estado=juego.leer(),modo='inicio',pausa=false,ocupado=true,guia=false,anterior=0,acc=0,tiempo=0
  const filtros=crearFiltros(renderer,prefs),fluidez=medirFluidez()
  const contador=document.createElement('div')
  contador.id='fpsJuego';contador.hidden=true;document.body.append(contador)
@@ -113,13 +113,20 @@ function start(){
    contador.hidden=false
   }else if(!antes&&fluidez.pausados)avisar('Filtros en pausa para mantener la fluidez.')
  }
- const building=makeBuilding(scene),objects=assemble(scene)
+ await carga.etapa(27,'Montando la tienda y el invernadero…')
+ const building=makeBuilding(scene)
+ carga.avance(36);await carga.pintar()
+ const objects=assemble(scene)
+ carga.avance(46);await carga.pintar()
  const jardin=street(scene,building.lamps)
  const fachada=crearFachada(scene,building,jardin),vitrina=crearVitrina(scene,objects)
  const light=lighting(scene,renderer,building.lamps),clock=clocks(),lluvia=precipitacion(scene,objects,clock)
  scene.updateMatrixWorld(true)
+ await carga.etapa(53,'Preparando el barrio y sus habitantes…')
  const ctrl=controls(canvas,scene,camera,building,objects,clock)
+ ctrl.suspender(true)
  const barrio=crearBarrio(scene,building,objects,ctrl)
+ carga.avance(60);await carga.pintar()
  const pasoLibre=()=>modo==='libre'
  const vivero=crearVivero(objects,juego,clock,ctrl)
  const hud=crearHUD({accion,camera,opciones:config,ctrl,objects,vivero}),{avisar}=hud
@@ -138,9 +145,12 @@ function start(){
  }
  actualizar()
  const verFachada=e=>{fachada.actualizar(e??inicial);renderer.shadowMap.needsUpdate=true}
+ carga.avance(68);await carga.pintar()
  const menu=crearMenu({juego,amigos,sonido,musica,opciones:config,actualizar,pantalla,verFachada,ir,avisar})
  const personas=crearPersonas({renderer,ctrl,sonido})
- const mundo=crearTurno({abrirGuia:hud.abrirGuia,lluvia,prefs,amiga,puedeElegir:()=>modo!=='inicio'&&!pausa&&!ocupado&&!personas.abierto&&!meson.abierto&&!banco.abierto,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar})
+ await carga.etapa(73,'Preparando las herramientas y el notebook…')
+ const mundo=await crearTurno({abrirGuia:hud.abrirGuia,lluvia,prefs,amiga,puedeElegir:()=>modo!=='inicio'&&!pausa&&!ocupado&&!personas.abierto&&!meson.abierto&&!banco.abierto,scene,renderer,ctrl,camera,canvas,building,fachada,objects,clock,juego,vivero,barrio,sonido,avisar,dormir,vestirse,viajar},
+  n=>{carga.avance(n);return carga.pintar()})
  window.addEventListener('keydown',teclado,true)
  const meson=instalarMeson(renderer,ctrl,objects,prefs),banco=instalarBanco(ctrl,meson,canvas)
  globalThis.segundaHojaGrabados=atlas
@@ -214,7 +224,7 @@ function start(){
   mundo.visibilidad(document.hidden);anterior=performance.now();acc=0
  })
  window.addEventListener('pageshow',e=>{if(e.persisted)mundo.visibilidad(false)})
- function iniciarMundo(libre,practicar=false,perfil=null){
+ function ubicar(libre){
   ctrl.cancel();modo=libre?'libre':'campana'
   distribuir(libre?ensayo:estado)
   Object.assign(ctrl.player,makePlayer());Object.assign(clock,{natural:8,preview:null,playing:false})
@@ -227,39 +237,81 @@ function start(){
     }
    }catch{}
   }
+ }
+ function iniciarMundo(libre,practicar=false,perfil=null){
   hud.reiniciar();personas.aplicar(perfil)
   retomar()
   if(libre)mundo.iniciarLibre()
   if(!libre){
    mundo.iniciar(perfil)
-   if(Object.keys(estado.vivero.plantas).length)mundo.inspeccion.preparar()
+   if(Object.keys(estado.vivero.plantas).length)mundo.inspeccion.precargar()
   }
   amiga.iniciar(libre||juego.ensayo?null:estado.id)
   amiga.grupo.visible=libre||(!juego.ensayo&&enCasa(estado))
-  if(libre&&!practicar)avisar(mundo.ctx.tactil?'Toca Útiles y elige Amiga.':'Clic central y luego K para abrir las acciones de Amiga.')
   if(practicar)meson.abrir()
  }
  const due=createFrameLimiter()
- async function transicion(frase,hacer){
+ async function primeraVista(dibujar){
+  instante=performance.now()
+  renderer.shadowMap.needsUpdate=true
+  dibujar(0)
+  carga.avance(94)
+  await esperarCuadro(renderer.getContext())
+  await carga.terminar()
+  ocupado=false;anterior=performance.now();acc=0
+ }
+ async function transicion({nombre,libre=false,practicar=false,perfil,espacio,viaje}){
   if(ocupado)return
   ocupado=true;suspender()
-  const inicio=performance.now()
-  carga.hidden=false;carga.classList.remove('sale')
-  carga.querySelector('strong').textContent=frase||frases[indice++%frases.length]
-  const t=setInterval(()=>carga.querySelector('strong').textContent=frases[indice++%frases.length],2350)
+  carga.abrir(nombre,espacio?'Recuperando tu partida…':'Preparando el local y sus muebles…')
   try{
-   await siguiente();await siguiente()
-   hacer()
-   await siguiente()
-   await esperar(Math.max(0,(prefs.quieto?160:1080)-(performance.now()-inicio)))
-  }finally{
-   clearInterval(t);carga.classList.add('sale');ocupado=false;anterior=performance.now()
-   setTimeout(()=>{if(!ocupado)carga.hidden=true},390)
-  }
+   await carga.pintar()
+   if(espacio){
+    const r=juego.abrir(espacio.n,espacio.partida.id)
+    if(!r.ok||!estado.mundo?.perfil){
+     carga.ocultar();ocupado=false
+     if(!r.ok){menu.abrir('campanas');avisar(r.mensaje)}
+     else ir('continuar')
+     return false
+    }
+    perfil=estado.mundo.perfil
+   }
+   if(viaje){ctrl.cancel();mundo.salir(true)}
+   carga.avance(14);await carga.pintar()
+   // Los módulos de la tienda añaden ubicaciones de cultivo al iniciar.
+   // Esperar a tenerlas todas antes de generar los modelos de esta partida.
+   await vivero.mundo.precargar(async()=>{
+    ubicar(libre)
+    const tienePlantas=!libre&&Object.keys(estado.vivero.plantas).length
+    await carga.etapa(32,tienePlantas?'Cargando tus plantas y macetas…':'Preparando el invernadero y las herramientas…')
+    iniciarMundo(libre,practicar,perfil)
+    ctrl.suspender(true)
+    carga.avance(48)
+    return libre?{plantas:{}}:estado.vivero
+   },async(listas,total)=>{
+    carga.avance(48+28*listas/total)
+    await siguiente()
+   })
+   if(!libre)mundo.cosechas.paso(0)
+   if(viaje)guardarPosicion()
+   await carga.etapa(78,'Ajustando la luz y las sombras…')
+   barrio.paso(0,libre?{}:estado)
+   await primeraVista(draw)
+   ctrl.suspender(mundo.enModal||meson.abierto)
+   if(libre&&!practicar)avisar(mundo.ctx.tactil?'Toca Útiles y elige Amiga.':'Clic central y luego K para abrir las acciones de Amiga.')
+   return true
+  }catch(e){carga.error(e);return false}
  }
  function ir(id,mensaje){
   if(ocupado)return
   if(id!=='inicio')puntero.solicitar()
+  if(id==='abrir'){
+   const {nombre,dia}=mensaje.partida
+   transicion({nombre:nombre+' · Día '+dia,espacio:mensaje}).then(ok=>{
+    if(ok&&!juego.persistente)avisar('Este navegador solo conservará la partida durante esta sesión.')
+   })
+   return
+  }
   if(id==='seguir'){retomar();return}
   if(id==='renovada'){retomar();sonido('monedas');avisar(mensaje);return}
   if(id==='inicio'){mostrarPortada();return}
@@ -283,7 +335,9 @@ function start(){
   if(id==='feria'||id==='aereas'||id==='compost')estado=juego.practicar(id)
   guia=id==='guiar'
   const libre=['libre','guiar','practicar'].includes(id)
-  const entrar=perfil=>transicion(id==='nueva'?'Recogiendo las llaves de '+estado.nombre+'…':null,()=>iniciarMundo(libre,id==='practicar',perfil)).then(()=>{
+  const nombre=libre?'Recorrido libre':estado.nombre+' · Día '+estado.dia
+  const entrar=perfil=>transicion({nombre,libre,practicar:id==='practicar',perfil}).then(ok=>{
+   if(!ok)return
    if(id==='aereas'){
     mundo.aereas.herramientas()[0][3]()
     avisar('Tijeras en mano · Apunta al potus y pulsa E para podar. Esta práctica no cambia la campaña.')
@@ -318,11 +372,7 @@ function start(){
   const r=juego.accion('viajar',{destino,lugar,hora:clock.natural})
   if(!r.ok)return r
   mundo.prologo.cerrar()
-  transicion('Próxima parada · '+d.nombre,()=>{
-   ctrl.cancel();mundo.salir(true)
-   iniciarMundo(false,false,estado.mundo.perfil)
-   guardarPosicion()
-  }).then(()=>avisar(r.mensaje))
+  transicion({nombre:d.nombre,viaje:true,perfil:estado.mundo.perfil}).then(ok=>{if(ok)avisar(r.mensaje)})
   return r
  }
  let cerrando=false
@@ -522,6 +572,7 @@ function start(){
  function frame(now){
   requestAnimationFrame(frame)
   puntero.cuadro()
+  if(carga.activa)return
   if(__TEST__&&window.lab.paused){anterior=now;return}
   if(document.hidden||mundo.agenda.abierta||mundo.misiones.diario.abierta||banco.abierto||pausa&&!menu.previa&&!ocupado){
    anterior=now;acc=0;hud.visible(false)
@@ -573,17 +624,22 @@ function start(){
   ultimaPuerta=d
   if(now-guardado>2600){guardarPosicion();guardado=now}
  }
- if(__TEST__)window.lab={amiga,musica,jardin,lluvia,vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,filtros,pantalla,fluidez,paused:false,ir,accion,libre:()=>iniciarMundo(true)}
+ if(__TEST__)window.lab={amiga,musica,jardin,lluvia,vivero,meson,banco,juego,barrio,mundo,personas,menu,hud,T,building,scene,objects,ctrl,camera,clock,renderer,draw,filtros,pantalla,fluidez,paused:false,ir,accion,libre:()=>{ubicar(true);iniciarMundo(true)}}
+ carga.avance(82)
  mostrarPortada()
  recibirPase(avisar)
- requestAnimationFrame(frame)
  function enlaceJardinero(){
   if(ocupado||!menu.abierto||amigos.abierto)return
   if(location.hash==='#amigos'||correo.beta&&!location.hash)amigos.abrir()
   if(location.hash.startsWith('#jardinero=')&&codigo(location.hash))amigos.abrir(codigo(location.hash))
  }
  window.addEventListener('hashchange',enlaceJardinero)
- if(__TEST__&&location.hash==='#recorrido'){iniciarMundo(true);carga.hidden=true}
- else transicion('Abriendo el invernadero…',()=>{}).then(enlaceJardinero)
+ if(__TEST__&&location.hash==='#recorrido'){
+  window.lab.libre();carga.ocultar();ocupado=false
+ }else{
+  await carga.etapa(86,'Iluminando la fachada y la vereda…')
+  await primeraVista(portada)
+  enlaceJardinero()
+ }
+ requestAnimationFrame(frame)
 }
-try{start()}catch(e){document.body.textContent='No se pudo iniciar el recorrido 3D. Prueba con Chrome o Edge y la aceleración gráfica activa. '+e.message;throw e}
