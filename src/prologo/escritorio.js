@@ -59,7 +59,7 @@ function paisaje(){
  return papel
 }
 
-export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,restaurarWeb}){
+export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,guardarWeb,restaurarWeb}){
  const fondo=paisaje(),b=pc.hoja.getContext('2d'),pagina=lienzo()
  pagina.width=pc.hoja.width;pagina.height=pc.hoja.height
  pagina.getContext('2d').scale(pagina.width/1260,pagina.height/750)
@@ -229,7 +229,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
   if(!(botones&1))moviendo=null
   if(p&&moviendo&&!llena){
    left=Math.max(0,Math.min(200,p[0]-moviendo.x))
-   top=Math.max(0,Math.min(94,p[1]-moviendo.y));actualizar();return true
+   top=Math.max(0,Math.min(94,p[1]-moviendo.y));invalidar();return true
   }
   // La ventana cubre los accesos del escritorio. Inicio también bloquea
   // el fondo, incluso en sus márgenes y entre sus opciones.
@@ -239,7 +239,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,guardarWeb,r
    p[0]>=o.x&&p[0]<o.x+o.w&&p[1]>=o.y&&p[1]<o.y+o.h)
   const actual=z?.id||''
   if(actual!==sobre){
-   sobre=actual;ctx.canvas.style.cursor=actual==='titulo'?(llena?'default':'move'):z?'pointer':'';actualizar()
+   sobre=actual;ctx.canvas.style.cursor=actual==='titulo'?(llena?'default':'move'):z?'pointer':'';invalidar()
   }
   if(clic&&z){
    if(z.id==='titulo'&&!llena)moviendo={x:p[0]-left,y:p[1]-top}

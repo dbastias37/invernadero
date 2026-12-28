@@ -25,7 +25,7 @@ const [tinta,papel,miel,teja,oliva]=tintas
 const cierres=['Para todo lo demás, también.','Si es por las plantas, ahora atiendo en persona.','No voy a echar de menos las reuniones.']
 export const nota=['Guardé el sobre más chico dentro del más grande.','Me pareció un sistema excelente hasta que tuve que escribirte esto.']
 export function tienda(ctx,pc,acciones){
- const escritorio=escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar:dibujar,guardarWeb,restaurarWeb})
+ const escritorio=escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar:dibujar,invalidar:()=>{sucia=true},guardarWeb,restaurarWeb})
  const guia=document.createElement('aside')
  guia.className='pistaPC';guia.hidden=true
  document.body.append(guia)
@@ -750,7 +750,8 @@ export function tienda(ctx,pc,acciones){
  }
  let ultimoPaso
  function paso(dt){
-  if(!visible||correo)return
+  if(!visible)return
+  if(correo){if(sucia)dibujar();return}
   if(p().llamada!==ultimoPaso){ultimoPaso=p().llamada;guiar()}
   if(arrastre&&(arrastre.dx||arrastre.dy)){
    estudio.girar(-arrastre.dx*.012,arrastre.dy*.012)

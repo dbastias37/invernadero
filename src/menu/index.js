@@ -41,14 +41,16 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
  let pagina='',base='inicio',captura=null,borrador=null,seleccion=null,actual=false,audio=false,pendiente
  const opcionesVisibles=()=>[...zona.querySelectorAll('button:enabled,input')]
  function marcar(el,sonar=true){
-  if(!el||el.disabled||el===seleccion)return
+  if(!el||el.disabled)return
+  if(el===seleccion){el.classList.add('elegida');return}
   seleccion?.classList.remove('elegida')
   if(sonar)sonido('hover')
   seleccion=el;el.classList.add('elegida')
  }
  function contenido(markup){
   zona.innerHTML=markup;seleccion=null
-  marcar(opcionesVisibles()[0],false)
+  if(document.pointerLockElement)seleccion=opcionesVisibles()[0]
+  else marcar(opcionesVisibles()[0],false)
  }
  function rotulo(id){
   if(id==='fps')return prefs.fps?prefs.fps+' FPS':'Sin límite'
@@ -395,7 +397,10 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
   if(id==='musica'){prefs.silencio=false;actualizarMusica()}
   actualizar()
  }
- panel.onpointerover=e=>{if(zona.contains(e.target))marcar(e.target.closest('button'))}
+ panel.onpointerover=e=>{if(zona.contains(e.target))marcar(e.target.closest('button,input'))}
+ panel.onpointerout=e=>{
+  if(!e.isTrusted&&seleccion?.contains(e.target))seleccion.classList.remove('elegida')
+ }
  panel.addEventListener('focusin',e=>{if(zona.contains(e.target))marcar(e.target)})
  panel.onclick=e=>{
   const b=e.target.closest('button')

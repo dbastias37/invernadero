@@ -54,6 +54,7 @@ function start(){
   if(ocupado)return 'transicion'
   if(personas.abierto)return 'vestidor'
   if(menu.abierto||amigos.abierto)return 'menu'
+  if(mundo.prologo.modal==='pc')return 'pc'
   if(meson.abierto||banco.abierto||mundo.enModal)return 'panel'
   if(mundo.rueda.abierta)return 'rueda'
   if(mundo.prologo.respondiendo||hud.guiaAbierta)return 'consulta'
@@ -512,7 +513,7 @@ function start(){
  let ultimoPaso=0,ultimaPuerta=false
  function frame(now){
   requestAnimationFrame(frame)
-  puntero.sincronizar()
+  puntero.cuadro()
   if(__TEST__&&window.lab.paused){anterior=now;return}
   if(document.hidden||mundo.agenda.abierta||mundo.misiones.diario.abierta||banco.abierto||pausa&&!menu.previa&&!ocupado){
    anterior=now;acc=0;hud.visible(false)

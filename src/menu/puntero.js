@@ -49,12 +49,15 @@ function desplegar(campo,cerrar){
 export function crearPuntero(canvas,interfaz,enPartida){
  const cursor=document.createElement('div')
  cursor.id='cursorJuego';cursor.popover='manual';cursor.setAttribute('aria-hidden','true')
- cursor.style.cssText='position:fixed;inset:0 auto auto 0;margin:0;padding:0;border:0;background:none;width:22px;height:27px;pointer-events:none;z-index:2147483647;overflow:visible;filter:drop-shadow(0 1px 2px #12251e99)'
- cursor.innerHTML='<svg width="22" height="27" viewBox="0 0 22 27"><path d="M2 2L20 15L12 16L16 24L12 26L8 18L2 24Z" fill="#fff5d9" stroke="#163e34" stroke-width="2" stroke-linejoin="round"/></svg>'
+ cursor.style.cssText='position:fixed;inset:0 auto auto 0;margin:0;padding:0;border:0;background:none;width:22px;height:27px;pointer-events:none;z-index:2147483647;overflow:visible;line-height:0;will-change:transform;filter:drop-shadow(0 1px 2px #12251e99)'
+ // La punta exterior es (0,0), sin el margen de una línea de texto ni
+ // medio trazo fuera del SVG. La caja empieza en el mismo píxel que el clic.
+ cursor.innerHTML='<svg style="display:block" width="22" height="27" viewBox="0 0 22 27"><path d="M0 0L22 16L14 17L18 25L12 27L8 19L0 26Z" fill="#163e34"/><path d="M0 0L18 15L11 16L15 24L13 25L9 16L2 22Z" fill="#fff5d9"/></svg>'
  const estilo=document.createElement('style')
  estilo.textContent='[data-puntero-juego]{outline:2px solid #dca64c!important;outline-offset:-2px}'
  document.head.append(estilo)
  let x=0,y=0,modo='',encima,pulsado,menu,pendiente=false,raton=false
+ let movimiento=null,revisar=false
  const bloqueado=()=>document.pointerLockElement===canvas
  function solicitar(){
   if(!raton||pendiente||document.pointerLockElement||!canvas.requestPointerLock||!document.hasFocus())return
@@ -63,15 +66,20 @@ export function crearPuntero(canvas,interfaz,enPartida){
   catch{pendiente=false} // Sin permiso sigue disponible la mirada por arrastre.
  }
  function cerrarLista(){menu?.lista.remove();menu=null}
- function resaltar(el){
-  const nuevo=el?.closest('button:not(:disabled),[data-elige],a[href]')
+ function resaltar(el,e={}){
+  const nuevo=el?.closest('button:enabled,input:enabled,select:enabled,textarea:enabled,[data-elige],a[href]')
   if(nuevo===encima)return
-  encima?.removeAttribute('data-puntero-juego')
+  if(encima){
+   encima.removeAttribute('data-puntero-juego')
+   if(encima.isConnected)despachar(encima,'pointerout',e)
+  }
   encima=nuevo
-  encima?.setAttribute('data-puntero-juego','')
+  if(encima){
+   encima.setAttribute('data-puntero-juego','')
+   despachar(encima,'pointerover',e)
+  }
  }
  function situar(){
-  x=limitar(x,innerWidth);y=limitar(y,innerHeight)
   cursor.style.transform='translate3d('+x+'px,'+y+'px,0)'
  }
  function mostrar(){
@@ -81,6 +89,7 @@ export function crearPuntero(canvas,interfaz,enPartida){
   cursor.showPopover?.()
  }
  function cancelar(){
+  movimiento=null;revisar=false
   if(pulsado){
    const {el,id}=pulsado
    pulsado=null
@@ -94,7 +103,10 @@ export function crearPuntero(canvas,interfaz,enPartida){
   if(actual===modo)return modo
   cancelar();modo=actual
   if(modo){
-   x=innerWidth/2;y=innerHeight/2;situar();mostrar()
+   if(!cursor.isConnected){
+    x=Math.floor(innerWidth/2);y=Math.floor(innerHeight/2)
+   }
+   situar();mostrar();revisar=true
   }else cursor.remove()
   return modo
  }
@@ -102,23 +114,46 @@ export function crearPuntero(canvas,interfaz,enPartida){
   let el=document.elementFromPoint(x,y)||canvas,cx=x,cy=y
   if(el.tagName==='IFRAME'&&el.contentDocument){
    const r=el.getBoundingClientRect()
-   cx-=r.left;cy-=r.top
+   cx-=r.left+el.clientLeft;cy-=r.top+el.clientTop
    el=el.contentDocument.elementFromPoint(cx,cy)||el
   }
   return {el,cx,cy}
  }
  function despachar(el,tipo,e){
-  const marco=el.ownerDocument.defaultView?.frameElement?.getBoundingClientRect()
+  const marco=el.ownerDocument.defaultView?.frameElement
+  const r=marco?.getBoundingClientRect()
   const Evento=tipo==='wheel'?WheelEvent:tipo.startsWith('mouse')?MouseEvent:PointerEvent
   return el.dispatchEvent(new Evento(tipo,{
    bubbles:true,cancelable:true,view:el.ownerDocument.defaultView,
-   clientX:x-(marco?.left||0),clientY:y-(marco?.top||0),
+   clientX:marco?x-r.left-marco.clientLeft:x,clientY:marco?y-r.top-marco.clientTop:y,
    movementX:e.movementX,movementY:e.movementY,buttons:e.buttons,button:e.button,
    pointerId:e.pointerId,pointerType:'mouse',isPrimary:true,detail:tipo==='click'?1:e.detail,
    shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,altKey:e.altKey,metaKey:e.metaKey,
    deltaX:e.deltaX,deltaY:e.deltaY,deltaMode:e.deltaMode
   }))
  }
+ // Agrupar sólo los movimientos libres. Se conserva cada delta y se
+ // resuelve la posición final una vez antes del dibujo, incluso en pausa.
+ // El arrastre y los botones se procesan en orden, sin esperar otro cuadro.
+ function mover(e,el){
+  const objetivo=pulsado?.el||el
+  resaltar(el,e)
+  if(pulsado?.barra)ajustar(objetivo,x-pulsado.origen)
+  despachar(objetivo,'pointermove',e)
+  if(modo==='rueda'&&e.buttons)despachar(canvas,'mousemove',e)
+  situar()
+ }
+ function cuadro(){
+  if(!sincronizar()||modo==='transicion')return
+  if(!movimiento&&!revisar&&(!encima||encima.isConnected))return
+  const e=movimiento
+  movimiento=null;revisar=false
+  const {el}=destino()
+  if(e)mover(e,el)
+  else if(modo==='pc'&&!pulsado)mover({pointerId:1,buttons:0},el)
+  else resaltar(el)
+ }
+ function revisarPosicion(){if(modo)revisar=true}
  const frenar=e=>{e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()}
  function procesar(e){
   if(!e.isTrusted||e.pointerType&&e.pointerType!=='mouse'||e.sourceCapabilities?.firesTouchEvents)return
@@ -133,25 +168,25 @@ export function crearPuntero(canvas,interfaz,enPartida){
   // Ignorar la segunda serie de eventos de compatibilidad del mismo gesto.
   if(modo==='transicion'||e.type.startsWith('mouse')||e.type==='click'||e.type==='auxclick')return
   if(e.type==='pointermove'){
-   x+=e.movementX;y+=e.movementY;situar()
+   if(!e.movementX&&!e.movementY)return
+   x=limitar(x+e.movementX,innerWidth);y=limitar(y+e.movementY,innerHeight)
+   if(!pulsado&&!e.buttons){movimiento=e;return}
   }
   const {el,cx}=destino()
+  if(movimiento){
+   mover(movimiento,el)
+   movimiento=null
+  }
+  if(e.type==='pointermove'){mover(e,el);return}
+  resaltar(el,e)
   if(menu&&!menu.campo.isConnected)cerrarLista()
   if(e.type==='wheel'){
    if(despachar(el,'wheel',e)&&!e.ctrlKey&&!e.metaKey)desplazar(el,e)
+   revisar=true
    return
   }
   if(e.type==='contextmenu'){despachar(el,e.type,e);return}
-  if(e.type==='pointermove'){
-   const destino=pulsado?.el||el
-   const previo=encima
-   resaltar(destino)
-   if(encima&&previo!==encima)despachar(encima,'pointerover',e)
-   if(pulsado?.barra)ajustar(destino,x-pulsado.origen)
-   despachar(destino,e.type,e)
-   if(modo==='rueda'&&e.buttons)despachar(canvas,'mousemove',e)
-   return
-  }
+  revisar=true
   if(e.type==='pointerdown'){
    if(menu&&!menu.lista.contains(el)){cerrarLista();return}
    const barra=el.matches('input[type=range]:enabled')
@@ -191,9 +226,15 @@ export function crearPuntero(canvas,interfaz,enPartida){
    !e.target.closest?.('input,textarea,select,[contenteditable]')&&enPartida())solicitar()
  },true)
  window.addEventListener('blur',cancelar)
- window.addEventListener('resize',()=>{cerrarLista();if(modo)situar()})
+ window.addEventListener('resize',()=>{
+  cerrarLista()
+  if(!modo)return
+  x=limitar(x,innerWidth);y=limitar(y,innerHeight);situar();revisar=true
+ })
+ window.addEventListener('scroll',revisarPosicion,true)
+ window.addEventListener('animationend',revisarPosicion,true)
  document.addEventListener('pointerlockchange',()=>{pendiente=false;sincronizar()})
  document.addEventListener('pointerlockerror',()=>{pendiente=false})
  document.addEventListener('toggle',e=>{if(modo&&e.target.matches('dialog[open]'))mostrar()},true)
- return {solicitar,sincronizar,salir(){if(bloqueado())document.exitPointerLock()}}
+ return {solicitar,cuadro,salir(){if(bloqueado())document.exitPointerLock()}}
 }

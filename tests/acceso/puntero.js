@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 
 const browser=await chromium.launch({executablePath:process.env.BROWSER||undefined,
  args:['--enable-unsafe-swiftshader','--no-sandbox','--disable-dev-shm-usage']})
-const p=await browser.newPage({viewport:{width:1152,height:648},offline:true,reducedMotion:'reduce'})
+const p=await browser.newPage({deviceScaleFactor:Number(process.env.DENSIDAD||1),viewport:{width:1152,height:648},offline:true,reducedMotion:'reduce'})
 const errores=[]
 p.on('pageerror',e=>{errores.push(e.message);console.error(e.stack)})
 p.setDefaultTimeout(60000)
@@ -42,6 +42,23 @@ async function mover(x,y){
  await p.evaluate(delta=>window.delta=delta,[Math.round(x-c.x),Math.round(y-c.y)])
  await p.mouse.move(300,200)
  await p.waitForFunction(()=>!window.delta)
+ await p.evaluate(()=>new Promise(requestAnimationFrame))
+}
+// Medir el vértice del dibujo y no sólo el rectángulo que lo contiene.
+async function verificarPunta(id){
+ const estado=await p.evaluate(()=>{
+  const flecha=document.querySelector('#cursorJuego path')
+  const punta=flecha.getPointAtLength(0).matrixTransform(flecha.getScreenCTM())
+  const caja=document.getElementById('cursorJuego').getBoundingClientRect()
+  const bajo=document.elementFromPoint(punta.x,punta.y)?.closest('button')
+  return {error:Math.hypot(punta.x-caja.x,punta.y-caja.y),bajo:bajo?.dataset.id,
+   sobre:document.querySelector('[data-puntero-juego]')?.dataset.id,
+   marcado:document.querySelector('#letras .elegida')?.dataset.id}
+ })
+ assert.ok(estado.error<.01,'La punta se desplazó '+estado.error+' px')
+ assert.equal(estado.bajo,id)
+ assert.equal(estado.sobre,id)
+ assert.equal(estado.marcado,id)
 }
 async function clic(selector){
  const caja=await p.locator(selector).boundingBox()
@@ -62,7 +79,17 @@ try{
  await mover(-500,1400)
  const borde=await cursor()
  assert.equal(borde.x,0);assert.equal(borde.y,647)
- await clic(menu('ajustes'));await clic(menu('video'))
+ // Fuera por un píxel, dentro por un píxel y salto a la fila vecina.
+ const ajustes=await p.locator(menu('ajustes')).boundingBox()
+ const fila=Math.floor(ajustes.y+ajustes.height/2)
+ await mover(Math.floor(ajustes.x)-1,fila);await verificarPunta(undefined)
+ await mover(Math.ceil(ajustes.x)+1,fila);await verificarPunta('ajustes')
+ await mover(100,98);await verificarPunta(undefined)
+ const tutorial=await p.locator(menu('tutorial')).boundingBox()
+ await mover(576,Math.floor(tutorial.y+tutorial.height)-1);await verificarPunta('tutorial')
+ await mover(576,Math.ceil(ajustes.y)+1);await verificarPunta('ajustes')
+ await p.mouse.down();await p.mouse.up()
+ await clic(menu('video'))
  const barra=await p.locator('[data-clave=calidad]').boundingBox()
  await mover(barra.x+9,barra.y+6);await p.mouse.down()
  await mover(barra.x+barra.width-8,barra.y+6);await p.mouse.up()
@@ -102,10 +129,19 @@ try{
  await p.waitForFunction(()=>lab.mundo.prologo.modal==='pc')
  const punto=await p.evaluate(()=>{
   const {camera,T,mundo}=lab
-  const v=mundo.prologo.pc.pantalla.localToWorld(new T.Vector3((1000/1260-.5)*.3528,(.5-681/750)*.21,0)).project(camera)
+  const v=mundo.prologo.pc.pantalla.localToWorld(new T.Vector3((815/1260-.5)*.3528,(.5-681/750)*.21,0)).project(camera)
   return [(1+v.x)*innerWidth/2,(1-v.y)*innerHeight/2]
  })
- await mover(...punto);await p.mouse.down();await p.mouse.up()
+ const mano=()=>p.evaluate(()=>lab.mundo.ctx.canvas.style.cursor)
+ await mover(Math.floor(punto[0])-1,punto[1])
+ assert.notEqual(await mano(),'pointer')
+ await p.mouse.down();await p.mouse.up()
+ assert.equal(await p.evaluate(()=>lab.mundo.prologo.modal),'pc')
+ await mover(Math.ceil(punto[0])+1,punto[1])
+ assert.equal(await mano(),'pointer')
+ // El primer correo también tiene que volver a dibujar el hover.
+ await p.evaluate(()=>lab.mundo.prologo.paso(1/60))
+ await p.mouse.down();await p.mouse.up()
  await p.waitForFunction(()=>!lab.mundo.enModal)
  await p.waitForSelector('#cursorJuego',{state:'detached'})
  await key('Tab');await p.waitForSelector('#misionesDia[open]')

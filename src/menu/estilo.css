@@ -234,3 +234,6 @@ body:not(.modoTactil) #tablero .guia{display:flex;flex-direction:column;pointer-
  #portada.ajustando #letras .acciones{display:contents}
  #portada.ajustando #letras .acciones button{padding:4px 2px;font-size:14px}
 }
+
+/* El realce no debe invadir el botón de la fila contigua. */
+#portada.pausa #letras button[data-puntero-juego]{transform:none}
