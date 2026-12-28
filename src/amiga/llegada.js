@@ -1,19 +1,15 @@
 import {PerspectiveCamera,MathUtils} from 'three'
 import {touches} from '../physics.js'
 import {angulo} from './rutas.js'
+import {posturaPuerta,inicio,fin as finGesto,toques,distanciaVidrio} from './puerta.js'
 
 const {smoothstep,lerp,clamp}=MathUtils
 const rampa=(t,a,b)=>smoothstep(t,a,b)
 const frente=Math.PI/2
-const umbral={x:-.344,z:4.53}
-const gesto=t=>({
- subir:rampa(t,0,.29)*(1-rampa(t,.65,.99)),
- extender:rampa(t,.19,.42)*(1-rampa(t,.5,.73))
-})
+const umbral={x:-distanciaVidrio*.01,z:4.53}
+const sonidos=[8.08,...toques]
 
-// El mismo esqueleto recorre la vereda y el salón. El punto de contacto
-// está en el zócalo de la hoja izquierda, a 4 cm de su plano central.
-function vereda(t){
+export function vereda(t){
  if(t<4.2){
   const u=t/4.2
   return {x:-1.96+.87*u,z:2.02+2.04*u-.1*u*u,
@@ -21,14 +17,15 @@ function vereda(t){
    accion:t<2.35?'paso':'rastro',yaw:.14*Math.sin(t*3)}
  }
  if(t<7.4){
-  const u=(t-4.2)/3.2,v=u*(2-u),dx=.746,dz=.57
+  const u=(t-4.2)/3.2,v=u*(2-u),dx=1.09+umbral.x,dz=.57
   return {x:-1.09+dx*v,z:3.96+dz*(1-(1-v)**2),giro:Math.atan2(dx,dz*2*(1-v)),
    vel:2*(1-u)/3.2*Math.hypot(dx,2*dz*(1-v)),accion:t<5.6?'rastro':t<6.78?'paso':'curiosa',
    alto:rampa(t,6.1,7.4)*.38}
  }
- const accion=t<9.55?'maullar':t<11.9?'atenta':'sentada'
- return {...umbral,giro:frente,vel:0,accion,alto:.38-.18*rampa(t,9.6,10.3),yaw:.15*Math.sin(t*2),
-  puerta:t>=9.55&&t<11.9?gesto((t-9.55)%1.17):undefined}
+ const puerta=posturaPuerta(t),alza=puerta?.alza||0
+ const accion=t<inicio?'maullar':t<finGesto?'atenta':'sentada'
+ return {...umbral,x:umbral.x+(puerta?.centro||0)*.01,giro:frente,vel:0,accion,puerta,
+  alto:.38+.18*alza,yaw:lerp(.15*Math.sin(t*2),-.16,alza)}
 }
 
 // Se evalúa en cada final de trabajo y al cargar, nunca por cada fotograma.
@@ -106,10 +103,12 @@ export function crearLlegada(ctx){
   if(s<2.7)plano(-3.89+.16*s,.74,5.02+.08*s,x+.26,.36,z+.39,41)
   else if(s<5.6)plano(x-.63,.125,z+.86,x+.05,.17,z+.16,31)
   else if(s<7.4)plano(-1.76,.52,3.35,x+.14,.23,z,33)
-  else if(s<9.55)plano(-.079,.5,5.02-.045*(s-7.4),x+.165,.302,z+.005,34)
-  else if(s<11.86)plano(-.59,.145,5.16,-.119,.18,z+.025,34)
-  else plano(-1.68-.09*(s-11.86),.48,5.67,x+.13,.29,z,37)
-  for(const golpe of [8.08,9.99,11.16])if(s>=golpe&&s-dt<golpe)sonido(golpe===8.08?'amiga':'patita')
+  else if(s<inicio)plano(-.079,.5,5.02-.045*(s-7.4),x+.165,.302,z+.005,34)
+  else if(s<finGesto){
+   const u=rampa(s,inicio,inicio+.93)*(1-rampa(s,finGesto-1,finGesto))
+   plano(-1.54+.18*u,.235,z-.56+.03*(s-inicio),-.19,.268+.072*u,z+.03,35)
+  }else plano(-1.68-.09*(s-finGesto),.48,5.67,x+.13,.29,z,37)
+  for(const golpe of sonidos)if(s>=golpe&&s-dt<golpe)sonido(golpe===8.08?'amiga':'patita')
   velo.style.opacity=String(Math.max(1-rampa(s,0,.65),rampa(s,12.73,13.39)))
   if(s>=13.4){cine='volver';t=0}
  }

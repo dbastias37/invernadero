@@ -68,19 +68,24 @@ export function expresion(){
   const curl=sat(a.sit+a.lie),saludo=sat(a.saludo+a.pedir+.4*a.caricia)
   const impulso=rampa((sin(.93*t+1.35)-.4)/.6)
   const baja=ctx.descenso,sube=ctx.ascenso,cola=baja?.cola||sube?.cola||0
-  const raiz=inclinacion*(baja?.peso||sube?.peso||0)*.97
+  const raiz=inclinacion*(baja?.peso||sube?.peso||ctx.puerta?.alza||0)*.97
   let p=pelvis.clone().add(V(0,2.22*cos(raiz)+5.32*sin(raiz),2.22*sin(raiz)-5.32*cos(raiz)))
   for(let i=0;i<=10;i++){
    const h=i/10,onda=reloj-2.84*h,h2=h*h
    const lat=amplitud*(sin(onda)+.56*cos(reloj*.58-1.81*h))
    const latido=(punta*(.31+.94*impulso)+.64*a.punta+.25*a.acecho)*sin(2.41*reloj-h*4.2)
    const giroReposo=1.15+2.34*rampa((h+.062)/.88)
-   const az=lat*(1-.79*curl)-curl*giroReposo+h2*latido-.29*rot*h
+   let az=lat*(1-.79*curl)-curl*giroReposo+h2*latido-.29*rot*h
    let elev=altura+.52*sin(2.71*h)+.118*sin(onda*.7)-.48*marcha.paso-.53*marcha.galope
    elev=mix(elev,1.02+.58*sin(2.59*h),saludo)
    elev-=rampa((h-.68)/.32)*(rasgos[7]+.44*saludo)
    elev=mix(elev,-.08+.18*sin(onda),sat(air+.77*a.estirar+.74*a.bajar))
    elev=mix(elev,-1.05+.71*h+.43*h2*latido,curl)
+   if(ctx.puerta){
+    // Contrapeso lateral con la punta curvada, libre del lomo al erguirse.
+    az=mix(az,-.68-1.52*h+.12*sin(onda),ctx.puerta.alza)
+    elev=mix(elev,-.52+.47*h+1.96*rampa((h-.45)/.55)+.08*sin(onda),ctx.puerta.alza)
+   }
    // Filtrado independiente de once tramos. Rotación explícita evita el
    // cambio de eje que ocurre al alinear dos vectores opuestos.
    const k=ctx.inmediato?1:1-Math.exp(-dt*(20-7*h))

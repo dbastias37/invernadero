@@ -97,7 +97,11 @@ export function animadora(){
   const caza=a.acecho*sin(t*16)*(.48+.52*onda(t*1.15))
   const pelvis=V(-.66*vaiven+1.15*apego+caza,20.3-12.55*sit-12.08*lie-8.55*flexionTrasera+1.7*estirar+arco-2.7*impulso-.42*bob+1.2*galope*sin(tau*fase),-12+4.76*sit+4*lie+2.1*flex+2.16*reune)
   const pecho=V(.48*vaiven+1.18*aseo+2*apego+shake*sin(32*t)+a.toque,20+1.42*sit-10.91*lie-11*estirar-5.45*bajar-7.6*flex+2.8*impulso+res+.52*bob+.82*amasar*sin(t*5.9),11-3.76*sit-1.78*flex+1.7*estirar-1.34*lie-1.88*reune+.38*walk)
-  if(ctx.puerta)pecho.x+=1.48*ctx.puerta.subir
+  const puerta=ctx.puerta
+  if(puerta){
+   pelvis.set(0,puerta.cy,puerta.ca)
+   pecho.set(-.55*puerta.alza,puerta.py+res*(1-puerta.alza),puerta.pe)
+  }
   if(poseSalto){
    pelvis.lerp(V(0,poseSalto.cy,poseSalto.ca),peso)
    pecho.lerp(V(0,poseSalto.py,poseSalto.pe),peso)
@@ -107,7 +111,7 @@ export function animadora(){
    const h=i/3,p=pelvis.clone().lerp(pecho,h)
    p.y+=sin(h*PI)*(arco*5+sit*2.5+2.05*(bajada?.asoma||0)+1.67*(subida?.carga||0)+1.52*(subida?.plegar||0)+recoger*1.5+.46+res+2.16*reune)
    p.x+=sin(h*PI)*(shake*sin(30*t-2*h)*1.2-ovillo*4-.45*vaiven)
-   giro(i,V(0,20,-12+i*8),p,pitch*mezclar(i===0?.46:.86,i===3?.76:.97,peso)-(arco*.38+.19*reune)*cos(PI*h),(.101*h-.047)*vaiven+ovillo*.42*(h-.5),.04*vaiven)
+   giro(i,V(0,20,-12+i*8),p,pitch*mezclar(i===0?.46:.86,i===3?.76:.97,puerta?.alza||peso)-(arco*.38+.19*reune)*cos(PI*h),(.101*h-.047)*vaiven+ovillo*.42*(h-.5),.04*vaiven)
   }
   const social=clamp(1-lamer-a.cara-bajar-dormir-estirar-air)
   const yaw=ctx.yaw??0
@@ -120,6 +124,10 @@ export function animadora(){
   const cabeza=V(pecho.x+sin(giroH)*3.69-ovillo*2.52-7.46*a.costado-.27*vaiven,
    pecho.y+8.5+sit*2.3-4.52*walk-.51*bob+.24*walk*cos(2*tau*(fase-.123))+inclina*1.81-7.91*dormir-4.98*bajar-3.25*estirar-1.73*lamer-1.15*barrido*lamer-.91*ovillo-.61*a.beber-res*a.beber-.87*a.comer+.4*a.comer*sin(t*17)+.16*a.beber*cos(t*25.13)+.5*a.despertar*sin(t*3)-2.3*a.costado,
    pecho.z+8-3.83*sit+4.89*bajar+3*estirar+3.57*walk+2.32*dormir+3.45*a.pecho-7.48*a.costado-3.94*ovillo+.76*lamer*barrido+2.74*aseo+1.29*flex)
+  if(puerta){
+   cabeza.z-=8*puerta.cuello
+   cabeza.y+=.58*puerta.cuello
+  }
   // Guarda del cuello: la cabeza orbita el pecho durante el fundido.
   // Dos envolventes adicionales protegen mentón y trufa al bajar el hocico.
   const cuello=cabeza.clone().sub(pecho),dist=cuello.length()
@@ -175,14 +183,18 @@ export function animadora(){
     y=mezclar(y,poseSalto.patas[i][1],peso)
     if(bajada)x=mezclar(x,s*(frente?4.21:4.88),peso)
    }
-   // Golpecito en el zócalo. Subir el carpo antes de extender los dedos
-   // y llevar el peso al otro apoyo durante el contacto.
-   if(i===0&&ctx.puerta){
-    const {subir,extender}=ctx.puerta
-    x-=1.45*subir
-    y+=16.7*subir+2.2*extender
-    z+=3.1*subir+11.4*extender
-    raiz.z+=1.85*subir
+   if(puerta){
+    const {alza,alcance,patas}=puerta
+    z=patas[i][0];y=patas[i][1]
+    if(frente){
+     x+=s*2.55*alza
+     raiz.x+=s*1.15*alza
+     if(i===1){
+      // La escápula acompaña la extensión de la pata que llama.
+      raiz.y+=(1.45+4.15*alcance)*alza
+      raiz.z+=2*alcance*alza
+     }
+    }
    }
    const pie=V(x,y,z),art=V(),tob=V()
    if(!poseSalto&&ctx.suelo&&v>.095&&pie.y<14&&a.sit+a.lie+aseo+air<.12)suelo.apoyar(i,pie,paso.apoyo,ctx.suelo,dt)
@@ -234,10 +246,23 @@ export function animadora(){
     }
     flexionar(raiz,art,tob,frente,peso)
    }
+   if(puerta){
+    if(frente){
+     const a=puerta.giro
+     tob.copy(pie).add(V(0,1.55*cos(a)+1.1*sin(a),1.55*sin(a)-1.1*cos(a)))
+    }else{
+     const a=.66-.46*puerta.alza
+     tob.copy(pie).add(V(.1*s,5.9*cos(a),-5.9*sin(a)))
+    }
+    flexionar(raiz,art,tob,frente,puerta.peso)
+   }
    huellas.push(pie);apoyos.push(poseSalto?poseSalto.apoyos[i]:paso.apoyo&&pie.y<1.65)
    tramo(ini,r[0],r[1],raiz,art);tramo(ini+1,r[1],r[2],art,tob)
    tramo(ini+2,r[2],r[3],tob,pie)
-   const dedos=subida?subida.dedos[i]:bajada&&frente&&!bajada.apoyos[i]?.43*bajada.asoma*(1-curva(clamp((bajada.fase-.75)*4))):0
+   let dedos=0
+   if(puerta&&frente)dedos=puerta.giro
+   else if(subida)dedos=subida.dedos[i]
+   else if(bajada&&frente&&!bajada.apoyos[i])dedos=.43*bajada.asoma*(1-curva(clamp((bajada.fase-.75)*4)))
    giro(ini+3,r[3],pie,dedos+paso.angulo+(i===0?.49*a.lavar-1.11*a.cara:0)+.1*toca,s*.05)
   }
   const cola=actitud.cola(dt,ctx,a,t,pelvis,marcha,air,giro,pitch)
