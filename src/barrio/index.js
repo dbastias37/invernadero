@@ -1,3 +1,4 @@
+import {macetaVecinal} from '../cuidados/puesto.js'
 import {prepararEntrega} from '../aereas/entrega.js'
 import {obstaculos,senda,parada} from '../feria/visita.js'
 import {bolsaPapel} from '../feria/modelos.js'
@@ -117,18 +118,24 @@ export function crearBarrio(scene,building,objects,ctrl){
   }
   seguir(v,dt,x,z,atan2(dir*pendiente,dir)+dir*.64*atencion,dir*.54*atencion)
  }
- function recibir(cliente){
+ function cargarRescate(v,p){
+  limpiar(v.f.carga)
+  v.conPlanta=!!p
+  if(p)v.f.carga.add(macetaVecinal(p))
+  v.f.carga.visible=!!p
+ }
+ function recibir(cliente,visitaVecinal){
   const indice=cliente.npc??tipo(cliente.nombre)
   const anterior=visitas.find(w=>w.cliente.nombre===cliente.nombre)
   // Si la tienda acaba de reabrir, la misma persona puede darse vuelta.
   // No reaparece junto a su propia figura en la vereda.
-  if(anterior?.venta)return
+  if(anterior?.venta||anterior&&(anterior.cliente.rescate||cliente.rescate))return
   const lado=visitas.at(-1)?.lado??(indice%2?1:-1)
   const v=anterior??vecino(indice,calle.length?-4.21:-1.98,4.8+lado*(calle.length?4.32:2.55),lado>0?PI:0)
   soltar(v)
   const destino=frente(objects),ruta=[]
   const afuera=v.p.x<umbral.x
-  const visita=!cliente.feria&&consulta?.(cliente)
+  const visita=!cliente.feria&&!cliente.rescate&&consulta?.(cliente)
   if(afuera&&calle.length){
    const puesto=parada(objects,cliente)||(visita?.x<0&&!cliente.retira?{x:visita.x,z:visita.z,visita}:null)
    if(puesto)ruta.push(...senda(calle,v.p,puesto))
@@ -152,6 +159,7 @@ export function crearBarrio(scene,building,objects,ctrl){
   }
   ruta.push(...camino(objects,ruta.at(-1)??v.p,destino))
   Object.assign(v,{cliente,destino,lado,espera:-1,venta:false,salida:false,mirando:null,demora:0,ruta})
+  if(cliente.rescate)cargarRescate(v,visitaVecinal)
   if(!anterior)visitas.push(v)
   actual=v
  }
@@ -242,7 +250,7 @@ export function crearBarrio(scene,building,objects,ctrl){
    }
   }
   v.mirada=girar(v.mirada||0,vista,dt*5)
-  const lleva=v.prestamo?1:venta?curva(1-(v.demora||0)/.78):
+  const lleva=v.conPlanta||v.prestamo?1:venta?curva(1-(v.demora||0)/.78):
    v.mirando?.recoger&&v.consulta?curva((1-v.demora)/.5):0
   seguir(v,dt,x,z,rumbo,v.mirada,v.espera,lleva)
   v.prestamo?.paso(dt)
@@ -268,7 +276,7 @@ export function crearBarrio(scene,building,objects,ctrl){
    }
   }
  }
- function paso(segundos,{abierta,cliente,portada=false}={}){
+ function paso(segundos,{abierta,cliente,vivero,portada=false}={}){
   const dt=max(0,min(.2,segundos))
   reloj+=dt
   reparto=portada?[]:ctrl?.ajustes?.reparto?.()||[]
@@ -278,7 +286,7 @@ export function crearBarrio(scene,building,objects,ctrl){
    retirar(actual)
    actual=null
   }
-  if(abierta&&cliente&&!actual)recibir(cliente)
+  if(abierta&&cliente&&!actual)recibir(cliente,vivero?.vecinal?.visita)
   animarPuerta(dt,portada)
   for(let i=visitas.length-1;i>=0;i--){
    const v=visitas[i]
@@ -315,6 +323,14 @@ export function crearBarrio(scene,building,objects,ctrl){
    if(!fn)for(const v of visitas)soltar(v)
   },
   soltarMaceta(){if(actual)soltar(actual)},
+  // Q devuelve la maceta a su último apoyo sin reconstruirla en cada paso.
+  mostrarRescate(id,visible){
+   if(actual?.cliente.id!==id||!actual.cliente.rescate)return
+   actual.conPlanta=actual.f.carga.visible=visible
+  },
+  devolverRescate(p){
+   if(actual?.cliente.id===p.id&&actual.cliente.rescate)cargarRescate(actual,p)
+  },
   get enConsulta(){return !!actual?.consulta},
   get maceta(){return actual?.prestamo},
   get mirando(){return actual?.mirando},

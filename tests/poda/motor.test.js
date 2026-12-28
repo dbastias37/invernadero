@@ -25,6 +25,7 @@ function ver(p){
 test('Un vecino conserva diagnóstico y controles aunque se retiren todas las hojas dañadas',()=>{
  const s=nueva()
  iniciarLlamado(s,1)
+ assert.ok(cuidar(s,{lugar:'vecinal',accion:'recibir',id:s.vecinal.visita.id}).mensaje)
  const p=s.vecinal.paciente,antes=ver(p)
  assert.deepEqual([antes.h0,antes.h1,antes.h2],[3,2,1])
  for(const [hoja,salud] of [['h0',82],['h1',86],['h2',88]]){
@@ -46,7 +47,7 @@ test('Un vecino conserva diagnóstico y controles aunque se retiren todas las ho
   assert.ok(cuidar(s,{...orden(p),accion,producto:util}).mensaje)
  }
  assert.equal(s.vecinal.completados,1)
- assert.ok(!s.vecinal.paciente.hojasCortadas)
+ assert.ok(!s.vecinal.visita.hojasCortadas)
  assert.ok(podarHoja(s,orden(p,'h3')).error)
  assert.ok(!rescate(s).hojasCortadas)
 })
@@ -54,6 +55,7 @@ test('Un vecino conserva diagnóstico y controles aunque se retiren todas las ho
 test('Una hoja seca retirada no cambia el tamaño ni la posición de las demás',()=>{
  const s=nueva()
  iniciarLlamado(s,1)
+ assert.ok(cuidar(s,{lugar:'vecinal',accion:'recibir',id:s.vecinal.visita.id}).mensaje)
  const p=s.vecinal.paciente
  const antes=new Group(),despues=new Group()
  const a=prepararMesa(antes,p)

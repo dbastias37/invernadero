@@ -74,12 +74,14 @@ export function crearCompost(ctx,padre){
   const hojas=ctx.util==='bolsa0'
   const aviso=texto=>({id:'compost',prioridad:98,texto})
   if(hojas&&n!==0)return aviso('Lote en proceso. Usa el basurero para esta bolsa de hojas.')
-  if(ctx.util&&!hojas)return aviso('Aquí solo van restos vegetales. La greda va al basurero.')
+  if(ctx.util&&!hojas)return aviso(ctx.util==='bolsa3'?'La greda va al basurero.':'Deja lo que llevas para usar la compostera.')
+  if(e.id==='ensayo-compost'&&c.tutorialCompleto)return aviso('Tutorial completado · 3 L de compost en el saco de sustrato.')
   if(n===0&&!hojas&&!s.restosOrganicos)return aviso('Compostera vacía · Reúne hojas del salón o restos al cosechar.')
   const queda=Math.ceil(c.lista-e.tiempo)
   if(n===2&&queda>0)return aviso('Compost en reposo · '+Math.floor(queda/60)+' min '+String(queda%60).padStart(2,'0')+' s')
   return {id:'compost-'+n,prioridad:100,fijar:true,movimiento:n===1?'lateral':'abajo',progreso:avance,
-   texto:['Arrastra abajo para vaciar '+(hojas?'la bolsa de hojas':'restos de la cosecha · '+s.restosOrganicos+' disponibles'),'Gira la manivela con una pasada lateral','Tira hacia abajo para recoger 3 L de compost'][n],
+   texto:['Arrastra hacia abajo · '+(hojas?'Vaciar la bolsa de hojas':'Cargar restos vegetales · '+s.restosOrganicos+(s.restosOrganicos===1?' tanda':' tandas')),
+    'Arrastra de lado · Girar la manivela para airear la mezcla','Arrastra hacia abajo · Recoger 3 L de compost'][n],
    gesto({dx,dy}){
     if(termino)return
     avance=Math.max(0,Math.min(1,avance+(n===1?Math.abs(dx):dy)/(n===1?172:82)))

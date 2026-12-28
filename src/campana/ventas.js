@@ -1,3 +1,4 @@
+import {visitaRescate} from '../agenda/vecinos.js'
 import {resenar} from '../revistas/motor.js'
 import {composicion,desmarcar,reservada} from '../jardineras/motor.js'
 import {unidad} from '../jardineras/catalogo.js'
@@ -83,12 +84,19 @@ export function clientesLocal(e){
   continuar(s)
   s.stock=[]
  }
+ // Una cita de rescate ocupa el mesón, sin consumir un turno de ventas
+ // ni interrumpir una conversación, un retiro o una bolsa de feria.
+ const id='barrio-'+s.dia+'-'+s.numero+'-'+s.actual?.npc
+ if(!s.acuerdo&&(s.fin||a.cliente?.id!==id)&&e.vivero.feria?.visita?.dia!==a.dia){
+  const cita=visitaRescate(a,e.vivero)
+  if(cita)return cita
+ }
  if(s.fin)return null
  if(enRebaja(a))s.actual.rebaja=true
  const feria=atraer(e)
  if(feria)return feria
  const q=s.actual,nombre=vecino(q.npc).nombre
- return {id:'barrio-'+s.dia+'-'+s.numero+'-'+q.npc,npc:q.npc,nombre,texto:q.inicio,retira:!!q.retiro}
+ return {id,npc:q.npc,nombre,texto:q.inicio,retira:!!q.retiro}
 }
 function siguiente(s,e,ids){
  const fin=s.fin
@@ -186,6 +194,7 @@ export function atenderLocal(ctx,d){
   s.xp+=6
   return mensaje+'  +6 XP'
  }
+ exigir(!a.cliente?.rescate,'ETAPA','Termina la visita de rescate en el mesón.')
  exigir(!a.cliente?.feria,'ETAPA','Atiende la bolsa de feria o despide al cliente con 3.')
  exigir(a.abierta&&a.cliente&&d.cliente===a.cliente.id&&!s.fin,'CLIENTE','Esa visita terminó.')
  const q=s.actual

@@ -4,7 +4,7 @@ const inicio=Date.UTC(2027,0,1),ms=86400000
 export const meses='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ')
 export const semana='lunes martes miércoles jueves viernes sábado domingo'.split(' ')
 export const mayuscula=t=>t[0].toUpperCase()+t.slice(1)
-export const nombreEvento={vecinal:'Llamado vecinal',nocturna:'Venta nocturna',rebajas:'Venta rebajada',retiro:'Retiro',pedido:'Pedido'}
+export const nombreEvento={vecinal:'Rescate vecinal',nocturna:'Venta nocturna',rebajas:'Venta rebajada',retiro:'Retiro',pedido:'Pedido'}
 export const maxLlamados=4
 export const diaValido=dia=>Number.isSafeInteger(dia)&&dia>=1&&inicio+(dia-1)*ms<=8640000000000000-62*ms
 export function fecha(dia){

@@ -39,7 +39,7 @@ export function resumen(grupos,tutorial=false,tactil=false){
  const n=grupos.reduce((s,t)=>s+t.pasos.length-t.hechos,0)
  const ver=n>1?'Ver las '+n+' tareas':'Ver tareas'
  const pie=tutorial?'':'<footer><button tabindex="-1" data-tecla="Tab" aria-label="Ver todas las misiones"><kbd>Tab</kbd> '+ver+'</button>'+nota(grupos)+'</footer>'
- const guiar=tutorial||g.id==='inicio'
+ const guiar=tutorial||g.id==='inicio'||g.id==='compost'||g.id==='vecinal'
  return '<h3>'+gema+html(g.titulo)+'</h3><ul class="'+(guiar?'explicado':'breve')+'">'+filas+'</ul>'+pie
 }
 

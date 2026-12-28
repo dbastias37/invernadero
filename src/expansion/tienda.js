@@ -24,7 +24,7 @@ export function equipos(e={}){
   const motivo=unico&&c[id]?'Ya instalado en esta sucursal':razon
   lista.push({id,nombre,precio,detalle,donde,modelo,categoria,unico,razon:motivo,motivo,bloqueada:!!motivo})
  }
- alta('Cuidados','salud.carro','Carro de cuidados',64990,'Sonda, horquilla, aro, pileta y siete frascos de 12 usos. Incluye mesa de aislamiento.','Mesa de observación, al fondo','mueble.aislamiento')
+ alta('Cuidados','salud.carro','Carro de cuidados',64990,'Sonda, horquilla, aro, pileta y siete frascos de 12 usos. Incluye mesa de aislamiento y habilita los rescates vecinales en la agenda.','Mesa de observación, al fondo','mueble.aislamiento')
  alta('Cuidados','salud.goteo','Máquina de goteo',costoRiego,'Riega cada cultivo según su humedad. Gira la rueda roja para abrir el circuito.','Junto a la pileta','mejora.riego',true,s.riego?'Ya instalado en esta sucursal':'')
  for(const [k,nombre,uso,modelo] of repuestos){
   const tiene=c['salud.carro']

@@ -73,12 +73,22 @@ function macetaRescate(g){
   planta=tejido(porClave.get(clave),{ejemplar:p,pose:p?.edad??4,variante:p?.variante||0,semillaVisual,estres:0,lod:1,organos:[],
    sintomas:tipo&&tipo!=='maleza'&&!problemas[tipo].transmite?[{tipo,severidad01:.65,organo:problemas[tipo].organo}]:[]},true)
   const tam=limitesVisibles(planta).getSize(new T.Vector3())
-  planta.scale.setScalar(Math.min(1,.25/Math.max(tam.x,tam.z),.36/tam.y))
+  // La roseta joven debe leerse desde la entrada, sin rebasar el aro.
+  const escala=p?.caso?1.85:1
+  planta.scale.setScalar(Math.min(escala,.25/Math.max(tam.x,tam.z),.36/tam.y))
   if(tipo&&problemas[tipo].transmite)coloniaEnPlanta(planta,p||{semillaVisual},tipo,nivel)
   if(tipo==='maleza')hierba(planta,p||{semillaVisual},.089/planta.scale.x)
   planta.position.y=.119
   g.add(planta)
  }
+}
+
+export const sintomaVecinal=p=>!p.tratada&&!p.corregida&&!p.alta?p.caso:p.cuidados.foco
+export function macetaVecinal(p){
+ const g=new T.Group()
+ g.name='Rescate · '+p.id
+ macetaRescate(g)(sintomaVecinal(p),p.clave,p.semillaVisual,p)
+ return g
 }
 
 export function enMano(k){
@@ -89,7 +99,7 @@ export function enMano(k){
   obj.scale.setScalar(1)
   obj.position.y=-.065
   const ver=macetaRescate(obj)
-  g.actualizarRescate=p=>ver(null,p?.clave,p?.semillaVisual,p)
+  g.actualizarRescate=p=>ver(p?.caso?sintomaVecinal(p):null,p?.clave,p?.semillaVisual,p)
   g.actualizarRescate()
  }else{
   if(k==='aro')obj.position.z=-.105

@@ -3,6 +3,7 @@ import {disponible as carta} from '../barrios/carta.js'
 import {eventoEn,nombreEvento,rotuloFecha} from '../agenda/fechas.js'
 import {hacia,grupo,paso,tramo} from './lista.js'
 import {cultivo,paquetes} from './cultivo.js'
+import {tutorialCompost} from './compost.js'
 import {comercio,rescate} from './ventas.js'
 
 function restauracion(c){
@@ -13,7 +14,7 @@ function restauracion(c){
  const tareas=[
   hacia('isla-1',paso('Mueve la isla central',isla[0].hecho,'Mantén '+c.accion+' en la base, camina un metro y suelta con '+c.accion+'.')),
   tramo('Barre el salón y la vereda',pisos,guia(pisos,'la escoba')+' Lleva cada montón al recogedor.'),
-  paso('Retira la bolsa de hojas',hojas[0].hecho,'Está junto a la entrada. Llévala al basurero del invernadero.'),
+  paso('Retira la bolsa de hojas',hojas[0].hecho,'Está junto a la entrada. Llévala a la compostera o al basurero del invernadero.'),
   tramo('Retira la greda rota',greda,greda[0].hecho?'Lleva la bolsa al basurero del fondo.':'Recoge los trozos junto a la pared sin estantes.'),
   tramo('Repara vitrinas y caja',reparar,guia(reparar,'la llave')),
   tramo('Limpia vidrios y puertas',limpiar,guia(limpiar,'la plumilla')+' Pulsa '+c.accion+' sobre el cristal y espera los dos disparos.'),
@@ -47,6 +48,8 @@ function apertura(e,c,obras){
 // Los números sólo ordenan las secciones. Ninguna marca concede premios,
 // modifica el reloj, aparta existencias ni impone otra condición de apertura.
 export function jornada(e,c){
+ const compost=tutorialCompost(e,c)
+ if(e.id==='ensayo-compost'&&compost)return [compost]
  const secciones=[]
  const agregar=(g,prioridad)=>{
   if(g?.pasos.length)secciones.push({g,prioridad:g.actual<0?0:prioridad})
@@ -69,10 +72,14 @@ export function jornada(e,c){
   const pesos={riego:95,marco:c.util==='martillo'?108:!necesitaPlanta||e.abierta?34:72,siembra:82,trasplante:78,vitrina:81}
   agregar(g,pesos[g.id]||74)
  }
- const rescatar=rescate(e,c.accion)
- agregar(rescatar,c.util?.startsWith('cuidados-')?111:85)
+ if(compost){
+  const cerca=c.util==='bolsa0'||c.juntoCompost&&!c.util&&!e.cliente?.rescate
+  agregar(compost,cerca?116:compost.etapa==='recogida'?87:compost.etapa==='aireacion'?83:38)
+ }
+ const rescatar=rescate(e,c.accion,c)
+ agregar(rescatar,e.cliente?.rescate?115:c.util?.startsWith('cuidados-')?111:faltaAbrir?36:85)
  if(rescatar&&ev?.tipo==='vecinal'&&e.vivero.vecinal.dias[e.vivero.vecinal.indice]<e.dia)
-  agregar(grupo('espera','Llamado de hoy',[paso('Termina el rescate anterior',false,'Las siguientes plantas llegarán al liberar la bandeja.')]),40)
+  agregar(grupo('espera','Rescate de hoy',[paso('Termina el rescate anterior',false,'El siguiente vecino llegará cuando devuelvas la planta.')]),40)
 
  if(e.mercado){
   const venta=comercio(e,c)

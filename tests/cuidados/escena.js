@@ -28,8 +28,6 @@ const ctx={scene,ray:new T.Raycaster(),ctrl:{},datos:{compras:{"salud.carro":1,"
  equipar(k,o){ctx.util=k;ctx.obj=o;return true},
  viveroAccion(orden){const r=cuidar(s,orden);if(r.error)throw Error(r.error);s.revision++;return {ok:true,mensaje:r.mensaje}}
 }
-const cuidados=crearCuidados(ctx)
-cuidados.iniciar()
 const utiles=['N','P','K','micro','horquilla','sonda','aro','pulgon','acaros','oidio']
 const destinos={rescate:[18.657,.838,7.85],aislado:[19,.838,7.85],lavar:[19.343,.838,7.85],bomba:[12.805,.485,7.426],greda:[22,.838,7.85]}
 for(const [i,k] of utiles.entries())destinos[k]=[19+(i%5-2)*.219,i<5?1.313:1.009,i<5?7.33:7.56]
@@ -55,7 +53,27 @@ function gesto(k,dx,dy){
  f.soltar()
 }
 renderer.render(scene,cam)
-window.prestar=()=>{
+const b=ctx.barrio={listo:true,cerca:()=>true,posicion:{x:5.7,z:4.8},
+ mostrarRescate(id,visible){this.visible=visible},devolverRescate(p){this.visible=true}}
+const cuidados=crearCuidados(ctx)
+cuidados.iniciar()
+function mostrador(){
+ const r=ctx.ray.ray
+ r.origin.set(7,1.62,4.8);r.direction.set(5.7,1.22,4.8).sub(r.origin).normalize()
+ cuidados.paso(.03)
+ const f=cuidados.foco()
+ if(!f?.usar)throw Error('Falta la entrega en el mesón '+f?.texto)
+ f.usar()
+}
+function recibir(){
+ b.clienteId=s.vecinal.visita.id
+ mostrador()
+ if(ctx.util!=='cuidados-vecinal'||b.visible||s.vecinal.paciente)throw Error('No tomó la planta del vecino.')
+ const bandeja=apuntar('rescate')
+ if(!bandeja?.usar)throw Error('Falta dejar la maceta. '+bandeja?.texto)
+ bandeja.usar()
+}
+window.sinCarro=()=>{
  cuidados.salir()
  delete ctx.datos.compras['salud.carro']
  cuidados.iniciar()
@@ -75,6 +93,10 @@ window.prestar=()=>{
  if(p.cuidados.maleza||!p.cuidados.desmalezado)throw Error('No se pudo retirar la maleza a mano.')
  delete s.plantas.greda
  iniciarLlamado(s,1)
+ if(apuntar('rescate')||cuidados.implementos().length||scene.getObjectByName('Carro de cuidados').visible)throw Error('Carro sin comprar.')
+ ctx.datos.compras['salud.carro']=1
+ if(cuidados.ejemplar()||apuntar('rescate')?.usar)throw Error('La bandeja debe esperar la visita.')
+ recibir()
  const pista=apuntar('rescate')
  if(!pista?.texto.includes('sonda')||cuidados.ejemplar()?.caso!=='acaros')throw Error('Falta la guía de la bandeja.')
  renderer.render(scene,cam)
@@ -82,8 +104,9 @@ window.prestar=()=>{
 window.vecindario=()=>{
  const devolver=()=>{
   const pista=apuntar('rescate')
-  if(!pista?.texto.includes('Devolver'))throw Error('Falta el alta. '+pista?.texto)
+  if(!pista?.texto.includes('Llevar'))throw Error('Falta el alta. '+pista?.texto)
   pista.usar()
+  mostrador()
  }
  equipar('sonda');gesto('rescate',0,100)
  equipar('aro');gesto('rescate',0,100)
@@ -93,6 +116,7 @@ window.vecindario=()=>{
  equipar('aro');gesto('rescate',0,-100);devolver()
  cuidados.salir();cuidados.iniciar()
  for(const k of ['horquilla','N']){
+  recibir()
   equipar('sonda');gesto('rescate',0,100)
   equipar(k);gesto('rescate',120,100)
   equipar('sonda');gesto('rescate',0,100);devolver()
@@ -183,10 +207,10 @@ try{
  console.log(estado)
  await page.reload()
  await page.addScriptTag({content:js.outputFiles[0].text})
- await page.evaluate(()=>window.prestar())
+ await page.evaluate(()=>window.sinCarro())
  if(process.env.CAPTURA_VECINAL)await page.screenshot({path:process.env.CAPTURA_VECINAL})
  const jornada=await page.evaluate(()=>window.vecindario())
- assert.deepEqual(jornada,{fin:true,visible:false,propietario:false,guardadas:0})
+ assert.deepEqual(jornada,{fin:true,visible:true,propietario:true,guardadas:10})
  assert.deepEqual(errores,[])
  console.log(jornada)
 } finally {await browser.close()}

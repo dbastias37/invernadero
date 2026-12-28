@@ -64,6 +64,7 @@ test('El rescate vecinal permite tirar de la maleza entre los dos controles de s
  const s=nueva()
  s.vecinal={dias:[1],indice:1,completados:1}
  iniciarLlamado(s,2)
+ assert.ok(cuidar(s,{lugar:'vecinal',accion:'recibir',id:s.vecinal.visita.id}).mensaje)
  const p=s.vecinal.paciente
  const actuar=accion=>cuidar(s,{lugar:p.lugar,id:p.id,accion})
  assert.equal(p.caso,'maleza')

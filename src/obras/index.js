@@ -203,10 +203,14 @@ export function crearObras(ctx){
   const primero=lista=>lista.find(p=>!p.hecho)
   return [primero(isla),primero(piso)||primero(bolsa),primero(greda),...otras.flat()].filter(p=>p&&!p.hecho).map(p=>p.texto)
  }
+ function destinoBolsa(id){
+  return id==='bolsa0'&&ctx.datos.compras.compostera&&!ctx.juego.leer().vivero.compost?.paso?
+   'Lleva las hojas a la compostera junto al basurero del fondo.':'Lleva la bolsa al basurero del fondo del invernadero.'
+ }
  function objetivo(){
   if(!d)return null
   const id=ctx.util
-  if(esBolsa(id))return 'Lleva la bolsa al basurero del fondo del invernadero.'
+  if(esBolsa(id))return destinoBolsa(id)
   if(faltaMover()&&(!id||id==='escoba')&&ctrl.player.x>0&&ctrl.player.x<8.4)return guiaIsla()
   if(id==='rodillo'){
    const pendiente=faltas().find(t=>t.startsWith('pintar'))
@@ -240,7 +244,7 @@ export function crearObras(ctx){
   ctx.equipar(id,modelo);anim=arrastre=presion=giroRodillo=0;ultimo=null
   actualizar();mover(0)
   sonido('hoja')
-  avisar(nombres[id]||'Lleva esta bolsa al basurero del fondo.')
+  avisar(nombres[id]||destinoBolsa(id))
  }
  function mover(dt){
   if(lavado||!modelo||modelo.name!==ctx.util)return
@@ -517,7 +521,7 @@ export function crearObras(ctx){
   const abono=compost.foco()
   if(abono)return abono
   if(esBolsa(util)){
-   if(ctrl.player.x<16.9||!r.intersectObject(cubo,true).length)return {id:util,prioridad:17,texto:'Lleva la bolsa al basurero del fondo del invernadero'}
+   if(ctrl.player.x<16.9||!r.intersectObject(cubo,true).length)return {id:util,prioridad:17,texto:destinoBolsa(util)}
    return arrastrar(util,'Desliza la bolsa hacia el contenedor',()=>{
     ctx.equipar(null);avisar('Residuos retirados.')
    },{longitud:52})

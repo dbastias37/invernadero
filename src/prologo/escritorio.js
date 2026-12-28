@@ -163,7 +163,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
     texto('Correo   ·   Revistas',862,370,24,'#f8dc9e')
     texto(invitaciones?'Nuevas invitaciones de portada  ·  '+invitaciones:'Responde con tu foto de portada',810,405,21,'white',false,389)
    }
-   const pedido=e.cliente&&!e.cliente.feria
+   const pedido=e.cliente&&!e.cliente.feria&&!e.cliente.rescate
    rect(787,174,436,146,'#102e3ee6',12)
    zona('consejoWiki',787,174,436,146,()=>abrir('Plantipedia'))
    icon(apps.findIndex(a=>a[0]==='Plantipedia'),805,188,42)

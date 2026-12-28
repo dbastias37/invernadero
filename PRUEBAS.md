@@ -9,7 +9,8 @@
 
 - `node --test tests/agenda/*.test.js` comprueba las fechas de campaña, años bisiestos, cuatro llamados por mes, guardado por sucursal, la cola de citas, abonos, descuentos, turnos de noche y los tratamientos del carro.
 - Tras `node build.js --test`, ejecuta `node tests/agenda/navegador.js` para entrar al local sin red y probar el ventanal con E y clic, los cinco tipos de anotación, el cambio de mes, una recarga y dos tamaños de pantalla móvil.
-- `AGENDA=1 node tests/ventas/recorrido.js` recorre una venta rebajada desde la reserva hasta la boleta. `node tests/cuidados/escena.js` usa las herramientas sobre las tres plantas vecinales, también con un carro prestado.
+- `AGENDA=1 node tests/ventas/recorrido.js` recorre una venta rebajada desde la reserva hasta la boleta. `node tests/cuidados/escena.js` comprueba la ausencia del carro sin comprar y el tratamiento de los tres casos con el carro propio.
+- Tras `node build.js --test`, `node tests/agenda/entrega.js` sigue la maceta desde la vereda, la puerta y las manos del cliente hasta la bandeja y de regreso. Verifica las cancelaciones y que se conserve el turno de ventas. `node tests/misiones/compost.js` completa la práctica desde el menú sin escribir en la campaña.
 
 ## Campaña integrada
 

@@ -1,3 +1,4 @@
+import {conCarro,pedirCarro,recibirCarro} from './carro.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {fecha,mesDe,rotuloFecha,llamadosDelMes} from '../../src/agenda/fechas.js'
@@ -18,8 +19,21 @@ test('El almanaque parte un viernes y respeta semanas, cambios de año y febrero
  assert.equal(mesDe(425,1).primero,426)
  assert.equal(mesDe(425,-1).primero,366)
 })
+test('La agenda exige un carro recibido en esta sede, incluso si ya se pagó el envío',()=>{
+ const {j}=semillero()
+ assert.equal(evento(j,1).codigo,'CARRO')
+ assert.ok(evento(j,2,'rebajas').ok)
+ pedirCarro(j)
+ assert.equal(evento(j,1).codigo,'CARRO')
+ assert.equal(j.leer().vivero.vecinal,undefined)
+ assert.equal(llamadosDelMes(j.leer(),1),0)
+ recibirCarro(j)
+ assert.ok(evento(j,1).ok)
+ assert.equal(j.leer().vivero.vecinal.paciente,null)
+ assert.equal(j.leer().vivero.vecinal.visita.id,'vecinal-1-0')
+})
 test('Cuatro fechas por mes, incluso al guardar, liberar una fecha futura y cruzar de año',()=>{
- const {j,almacen}=semillero()
+ const {j,almacen}=conCarro(semillero)
  for(const dia of [1,15,20,31,32,33,34,59,365,366])assert.ok(evento(j,dia).ok)
  const j2=crearCampana({almacen})
  assert.equal(llamadosDelMes(j2.leer(),1),4)
@@ -34,7 +48,7 @@ test('Cuatro fechas por mes, incluso al guardar, liberar una fecha futura y cruz
  assert.deepEqual(j2.leer().vivero.vecinal.dias,[1])
 })
 test('Una fecha admite citas y un evento. Las órdenes inválidas no se guardan ni duplican casos',()=>{
- const {j,almacen}=semillero()
+ const {j,almacen}=conCarro(semillero)
  assert.ok(evento(j,1).ok)
  assert.ok(j.accion('agenda',{accion:'cita',tipo:'pedido',especie:'lactuca_sativa_hoja',dia:1}).ok)
  assert.equal(citas(j.leer()).length,1)
@@ -48,11 +62,12 @@ test('Una fecha admite citas y un evento. Las órdenes inválidas no se guardan 
  assert.deepEqual(j.leer().vivero.vecinal.dias,[1])
 })
 test('Cada sucursal conserva sus propios encargos y su calendario al viajar',()=>{
- const {j,almacen}=ampliada()
+ const {j,almacen}=conCarro(ampliada)
  const dia=j.leer().dia
  assert.ok(evento(j,dia+1).ok)
  assert.ok(j.accion('viajar',{destino:'placita'}).ok)
  assert.equal(llamadosDelMes(j.leer(),dia),0)
+ assert.equal(evento(j,dia+1).codigo,'CARRO')
  assert.ok(evento(j,dia+1,'nocturna').ok)
  assert.ok(j.accion('amanecer').ok)
  assert.ok(j.accion('viajar',{destino:'hoja'}).ok)
@@ -62,7 +77,7 @@ test('Cada sucursal conserva sus propios encargos y su calendario al viajar',()=
  assert.deepEqual(e.vivero.vecinal.dias,[dia+1])
 })
 test('Salir de la campaña con el letrero abierto pasada medianoche aplica una sola vez el cambio de fecha',()=>{
- const {j,almacen}=semillero()
+ const {j,almacen}=conCarro(semillero)
  const hacer=(tipo,d)=>assert.ok(j.accion(tipo,d).ok)
  hacer('local',{tipo:'exponer',expuestas:[1]})
  assert.ok(evento(j,1,'nocturna').ok)

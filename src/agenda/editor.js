@@ -2,7 +2,7 @@ import css from './agenda.css'
 import {html,icono,pesos} from '../menu/dibujo.js'
 import {eventoEn,fecha,diaValido,llamadosDelMes,maxLlamados,mayuscula,mesDe,meses,nombreEvento,rotuloFecha,semana} from './fechas.js'
 import {citas,especiesAgenda} from './comercio.js'
-import {estadoLlamado} from './vecinos.js'
+import {estadoLlamado,tieneCarro,faltaCarro} from './vecinos.js'
 import {cuadro,pintarMes,tinta} from './pizarra.js'
 
 const trazos={
@@ -17,11 +17,11 @@ function dibujo(k){
 const opciones={
  pedido:['Preparar una compra','Un vecino vendrá a comprar estas plantas cuando abras al público. Si te falta alguna, podrás aceptar el encargo en el mesón.'],
  retiro:['Entregar plantas reservadas','Prepara las macetas para entregar en el mesón. Puedes abrir solo para retiros deslizando hacia arriba el letrero de la entrada.'],
- vecinal:['Tres plantas para recuperar','Tres vecinos traerán plantas con distintas afecciones. Encontrarás la primera en la bandeja de rescate del carro de cuidados. Si aún no tienes carro, el barrio te presta uno.'],
+ vecinal:['Tres plantas para recuperar','Abre al público el día de la cita. Tres vecinos llegarán por turno con sus plantas. Recibe cada maceta en el mesón y llévala a la bandeja Rescate del carro.'],
  nocturna:['Desde las 19:00 · 3 visitas extra','Abre al público a partir de las 19:00 o deja la tienda abierta. Recibirás tres visitas más. La venta termina al atender al último cliente o al terminar el día.'],
  rebajas:['−20 % en macetas · 2 visitas extra','Al abrir al público, las etiquetas de las macetas mostrarán un 20 % de descuento. Llegarán dos visitas más. Los precios originales vuelven tras el último cliente o al terminar el día.']
 }
-const ayudaCarro='Busca el carro al fondo del invernadero o donde lo dejaste. Usa E para tomar el útil señalado y trabaja en la bandeja izquierda. Devuelve cada planta con E.'
+const ayudaCarro='Usa E para recibir y dejar la maceta. Sigue las indicaciones de la bandeja izquierda. Tras el alta, vuelve al mesón con la planta y pulsa E para devolverla.'
 const boton=(orden,t,clase='simple')=>'<button class="'+clase+'" data-orden="'+orden+'">'+t+'</button>'
 const volver=boton('volver','‹ Volver','simple volver')
 const guardar=t=>boton('guardar',t,'principal')
@@ -86,7 +86,7 @@ export function crearEditor(ctx){
   $('header small').textContent=semana[f.columna]+(dia===e.dia?' · Hoy':'')+'  /  Día '+dia
   $('h2').textContent=f.numero+' de '+meses[m.mes]
   const usados=llamadosDelMes(e,dia)
-  $('footer').innerHTML='<span>Llamados del mes · '+usados+' de '+maxLlamados+'</span><span class="cupo" aria-hidden="true">'+
+  $('footer').innerHTML='<span>Rescates del mes · '+usados+' de '+maxLlamados+'</span><span class="cupo" aria-hidden="true">'+
    Array.from({length:maxLlamados},(_,i)=>'<i class="'+(i<usados?'marcado':'')+'"></i>').join('')+'</span>'
  }
  function evento(e,marca){
@@ -94,6 +94,7 @@ export function crearEditor(ctx){
   const sub=caso?caso.completados+' de '+caso.total+' recuperadas'+(caso.nombre?' · '+caso.nombre:''):
    marca.terminado||dia<e.dia?'Jornada finalizada':(marca.iniciado?'En curso · ':'')+opciones[tipo][0]
   const cancelar=!marca.iniciado&&dia>=e.dia?boton('borrar','Quitar evento','simple eliminar'):''
+  if(tipo==='vecinal'&&!tieneCarro(e)&&!marca.terminado)return bloque(tipo,nombreEvento[tipo],faltaCarro,cancelar)
   return bloque(tipo,nombreEvento[tipo],sub,cancelar)+(caso?'<p>'+html(caso.guia)+'</p>'+(!caso.terminado&&!caso.espera?'<p class="ayuda">'+ayudaCarro+'</p>':''):'')
  }
  function porDia(e,lista){
@@ -109,9 +110,9 @@ export function crearEditor(ctx){
   const tipos=[...(!iniciada&&turnos.length<3?['pedido','retiro']:[]),...(!marca?['vecinal','nocturna','rebajas']:[])]
   if(tipos.length)texto+='<span class="subtitulo">Agendar</span>'
   for(const tipo of tipos){
-   const agotado=tipo==='vecinal'&&lleno
-   texto+='<button class="fila" style="--tinta:'+tinta[tipo]+'" data-orden="'+tipo+'"'+(agotado?' disabled':'')+'>'+dibujo(tipo)+
-    '<span><b>'+nombreEvento[tipo]+'</b><small>'+(agotado?'Ya usaste las cuatro fechas':opciones[tipo][0])+'</small></span>'+dibujo('siguiente')+'</button>'
+   const bloqueado=tipo==='vecinal'&&!tieneCarro(e),agotado=tipo==='vecinal'&&lleno
+   texto+='<button class="fila" style="--tinta:'+tinta[tipo]+'" data-orden="'+tipo+'"'+(bloqueado||agotado?' disabled':'')+'>'+dibujo(tipo)+
+    '<span><b>'+nombreEvento[tipo]+'</b><small>'+(bloqueado?faltaCarro:agotado?'Ya usaste las cuatro fechas':opciones[tipo][0])+'</small></span>'+dibujo('siguiente')+'</button>'
   }
   if(iniciada||turnos.length>=3)texto+='<p class="ayuda">'+(iniciada?'La atención de hoy ya comenzó.':'Ya hay tres citas este día.')+' Elige otro día para pedidos y retiros.</p>'
   return texto

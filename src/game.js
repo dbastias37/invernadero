@@ -278,7 +278,7 @@ function start(){
    }
    retomar();if(id==='practicar')meson.abrir();return
   }
-  if(id==='feria'||id==='aereas')estado=juego.practicar(id)
+  if(id==='feria'||id==='aereas'||id==='compost')estado=juego.practicar(id)
   guia=id==='guiar'
   const libre=['libre','guiar','practicar'].includes(id)
   const entrar=perfil=>transicion(id==='nueva'?'Recogiendo las llaves de '+estado.nombre+'…':null,()=>iniciarMundo(libre,id==='practicar',perfil)).then(()=>{
@@ -286,6 +286,7 @@ function start(){
     mundo.aereas.herramientas()[0][3]()
     avisar('Tijeras en mano · Apunta al potus y pulsa E para podar. Esta práctica no cambia la campaña.')
    }
+   if(id==='compost')avisar('Tutorial de compost · Tienes restos de cosecha listos. Esta práctica no cambia tu campaña.')
    if(id==='feria')avisar('Práctica de la feria · Sigue el pedido de arriba. Tu campaña está guardada aparte.')
    if(!libre&&!juego.persistente)avisar('Este navegador solo conservará la partida durante esta sesión.')
   })
@@ -505,7 +506,7 @@ function start(){
   exterior.position.set(-distancia,1.54+mov*.04,2.34+mov*.23)
   exterior.lookAt(0,1.98+mov*.045,a<1?4.8:2.19+mov*.075)
   const visita=!menu.previa&&estado?.abierta
-  barrio.paso(delta,{abierta:visita,cliente:visita?estado.cliente:null,portada:true})
+  barrio.paso(delta,{abierta:visita,cliente:visita?estado.cliente:null,vivero:estado?.vivero,portada:true})
   lluvia.paso(null,0,true);jardin.paso(delta,18.85,null,prefs.quieto)
   light(18.85,exterior);dibujarEscena(exterior,'portada',18.85,delta)
   if(filtros.activos)filtros.aplicar(instante)

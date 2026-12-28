@@ -2,7 +2,7 @@ import {mayuscula,semana,meses,mesDe,eventoEn,nombreEvento} from './fechas.js'
 
 export const tinta={retiro:'#255d92',pedido:'#8a541a',vecinal:'#12664b',nocturna:'#69498e',rebajas:'#a32b4b'}
 const lapiz='#423544',vino='#9b3153',hoja='#1b5347'
-const corto={vecinal:'Llamado',nocturna:'Nocturna',rebajas:'Rebajas',retiro:'Retiro',pedido:'Pedido'}
+const corto={vecinal:'Rescate',nocturna:'Nocturna',rebajas:'Rebajas',retiro:'Retiro',pedido:'Pedido'}
 const x0=56,y0=218,ancho=224,alto=800
 export const cuadro={left:x0/16.8+'%',top:y0/11.2+'%',width:ancho*7/16.8+'%',height:alto/11.2+'%'}
 

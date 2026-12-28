@@ -62,7 +62,7 @@ export function crearVentas(ctx){
  }
  function visitarPlanta(c){
   const s=mercado(),q=s?.actual
-  if(!q||c.feria||c.retira||q.npc!==c.npc)return null
+  if(!q||c.feria||c.rescate||c.retira||q.npc!==c.npc)return null
   // Al reanudar una venta, buscar el ejemplar exacto del acuerdo guardado.
   const p=s.acuerdo?expuestas().find(p=>s.acuerdo.lote.length===1&&s.acuerdo.lote[0].id===p.id):
    buscar(q,false)[0]||expuestas()[0]
@@ -277,7 +277,7 @@ export function crearVentas(ctx){
    }
    return true
   }
-  if(!charlaPosible())return false
+  if(leer().cliente?.rescate||!charlaPosible())return false
   if(!e.repeat)responder(n)
   return true
  }
@@ -300,6 +300,14 @@ export function crearVentas(ctx){
   if(!c||c.id!==barrio.clienteId){voz.ocultar();return}
   const punto=barrio.posicion?.clone().setY(1.54).project(camera)
   const lado=punto&&punto.x>.05&&Math.abs(punto.z)<1
+  if(c.rescate){
+   if(!barrio.listo||!charlaPosible()){voz.ocultar();return}
+   const v=e.vivero.vecinal,p=v.visita||v.paciente
+   const texto=v.visita&&ctx.util!=='cuidados-vecinal'?'¿Puedes revisar mi planta? La traje para el rescate vecinal.':
+    p.alta?'¡Qué bien se ve! ¿Me la puedo llevar?':'Te espero aquí mientras la revisas.'
+   voz.mostrar(c.nombre,texto,[],'Rescate vecinal · '+nombreMaceta(p),lado)
+   return
+  }
   if(!charlaPosible()){
    if(barrio.mirando&&punto&&Math.abs(punto.x)<1&&Math.abs(punto.z)<1){
     const p=e.vivero.plantas[barrio.mirando.lugar]
@@ -453,6 +461,7 @@ export function crearVentas(ctx){
   const evento=eventoEn(e,e.dia)
   const especial=evento&&evento.tipo!=='vecinal'&&!evento.terminado
   const titulo=especial&&evento.iniciado?nombreEvento[evento.tipo]+' · '+s.numero+'/'+s.cupo+' · ':''
+  if(e.cliente?.rescate)return 'Rescate vecinal · '+e.cliente.nombre+' te espera en el mesón.'
   if(e.cliente&&s.actual){
    if(barrio.enConsulta)return barrio.listo?'Atiende a '+e.cliente.nombre+' en el mesón. Pregunta por la planta que lleva.':
     e.cliente.nombre+' está eligiendo una maceta. Te espera en el mesón.'

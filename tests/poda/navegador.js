@@ -2,6 +2,7 @@
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
+import {cuidar} from '../../src/cuidados/motor.js'
 import {iniciarLlamado} from '../../src/agenda/vecinos.js'
 import {diaDePoda} from '../../src/aereas/practica.js'
 import {avanzarPoda,dia} from '../../src/poda/formacion.js'
@@ -16,6 +17,7 @@ try{
  const partida=diaDePoda()
  partida.campana.id='prueba-tijeras'
  iniciarLlamado(partida.vivero,1)
+ assert.ok(cuidar(partida.vivero,{lugar:'vecinal',accion:'recibir',id:partida.vivero.vecinal.visita.id}).mensaje)
  await p.addInitScript(estado=>{
   localStorage.setItem('invernadero.preferencias.v2',JSON.stringify({teclas:{},quieto:true,calidad:80}))
   if(!localStorage.getItem('invernadero.campana.v1'))localStorage.setItem('invernadero.campana.v1',JSON.stringify(estado))

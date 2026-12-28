@@ -1,5 +1,5 @@
 import {nombreEvento,rotuloFecha,eventoEn} from '../agenda/fechas.js'
-import {estadoLlamado} from '../agenda/vecinos.js'
+import {estadoLlamado,tieneCarro,faltaCarro} from '../agenda/vecinos.js'
 import {compatible,disponibles,requisitos,clp} from '../barrio/jornada.js'
 import {vecino} from '../barrio/retratos.js'
 import {apta} from '../campana/caja.js'
@@ -116,17 +116,27 @@ function evento(e,c){
  g.aviso=g.titulo+' · '+(ev.iniciado?n+'/'+extra:nocturna?'19:00':'−20 %')
  return g
 }
-export function rescate(e,accion){
+export function rescate(e,accion,c={}){
  const v=e.vivero,hoy=eventoEn(e,e.dia)
  const casos=estadoLlamado(v)||(hoy?.tipo==='vecinal'&&estadoLlamado(v,e.dia))
  if(!casos)return
- const p=v.vecinal.paciente
+ const p=v.vecinal.paciente||v.vecinal.visita
+ if(!casos.terminado&&!tieneCarro(e))return grupo('vecinal','Rescate vecinal',[hacia('pc',paso('Consigue el carro de cuidados',false,faltaCarro))])
+ const lleva=c.util==='cuidados-vecinal'
+ const carro=c.carro||'invernadero'
  const filas=Array.from({length:casos.total},(_,i)=>{
   if(i<casos.completados)return paso('Planta '+(i+1)+' devuelta',true)
   if(i===casos.completados&&p){
    const texto=porClave.get(p.clave).nombre+' de '+casos.nombre
+   if(v.vecinal.visita||p.alta){
+    if(!e.abierta||e.mercado?.soloRetiros)return hacia('letrero',paso('Abre al público',false,'Gira el letrero de lado para recibir a '+p.nombre+'.'))
+    if(!e.cliente?.rescate)return paso('Atiende a tu cliente',false,'Después llegará '+p.nombre+'.')
+    if(v.vecinal.visita)return lleva?hacia(carro,paso('Lleva la maceta a Rescate',false,accion+' sobre la bandeja izquierda del carro de cuidados.')):
+     hacia('mostrador',paso('Recibe la planta de '+p.nombre,false,'Espera en el mesón y pulsa '+accion+' mirando la maceta.'))
+    if(lleva)return hacia('mostrador',paso('Devuelve la planta a '+p.nombre,false,accion+' mirando a '+p.nombre+' en el mesón.'))
+   }
    const guia=casos.guia.replace(/^E /,accion+' ')
-   return paso(texto,false,(p.revisada?'':'Carro de cuidados · Bandeja de rescate. ')+guia)
+   return hacia(carro,paso(texto,false,(p.revisada?'':'Carro de cuidados · Bandeja de rescate. ')+guia))
   }
   return paso('Recupera la planta '+(i+1))
  })
@@ -140,7 +150,7 @@ export function comercio(e,c){
  const actual=s.actual&&!s.fin?s.actual:null
  const cola=[...s.retiros,...s.encargos].sort((a,b)=>(a.diaCita??e.dia)-(b.diaCita??e.dia)||Number(a.tipoCita==='pedido')-Number(b.tipoCita==='pedido'))
  if(e.cliente?.feria)grupos.push(feria(e,c))
- else if(e.cliente&&actual)grupos.push(atender(e,c,buscar(actual,true,s.acuerdo)))
+ else if(e.cliente&&!e.cliente.rescate&&actual)grupos.push(atender(e,c,buscar(actual,true,s.acuerdo)))
  else if(actual&&(actual.retiro||actual.tipoCita))cola.unshift(actual)
  const hoy=[],despues=[]
  for(const q of cola){
@@ -157,7 +167,7 @@ export function comercio(e,c){
  if(especial)grupos.push(especial)
  const enCurso=s.jornada===e.dia
  const masPublico=enCurso&&s.soloRetiros&&s.fin&&s.numero<s.cupoCompleto
- const fin=enCurso&&s.fin&&!masPublico&&(!especial||especial.actual<0)
+ const fin=!e.cliente?.rescate&&enCurso&&s.fin&&!masPublico&&(!especial||especial.actual<0)
  if(fin){
   grupos.push(grupo('cierre','Fin de la jornada',[
    paso('Visitas atendidas · '+s.cupo+'/'+s.cupo,true),

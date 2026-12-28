@@ -127,7 +127,9 @@ export function devolverEnvio(ctx,{numero}){
 export function compostar(ctx,{paso,hojas}){
  const {e}=ctx,s=e.vivero,c=s.compost??={paso:0}
  exigir(e.campana.mundo?.compras?.compostera&&c.paso===paso,'COMPOST','Revisa el estado de la compostera.')
- const mensajes=['Gira la manivela para airear la mezcla.','Deja reposar la mezcla tres minutos.','Recogiste 3 L de compost para el saco de sustrato.']
+ const practica=e.campana.id==='ensayo-compost'
+ const mensajes=['Gira la manivela para airear la mezcla.',practica?'Práctica · Reposo de 8 segundos. En campaña son 3 minutos.':'Deja reposar la mezcla tres minutos.',
+  (c.tutorialCompleto?'':'Tutorial completado · ')+'Recogiste 3 L de compost para el saco de sustrato.'+(practica?' Vuelve al menú de pausa para salir.':'')]
  if(paso===0){
   if(hojas){
    const d=e.campana.mundo.obras
@@ -137,12 +139,13 @@ export function compostar(ctx,{paso,hojas}){
   exigir(s.restosOrganicos>0,'COMPOST','Usa restos vegetales de una cosecha o la bolsa de hojas.')
   s.restosOrganicos--
   }
- }else if(paso===1)c.lista=e.reloj.cultivoSeg+180
+ }else if(paso===1)c.lista=e.reloj.cultivoSeg+(practica?8:180)
  else{
   exigir(e.reloj.cultivoSeg>=c.lista,'COMPOST','El compost aún no está maduro.')
   s.sustrato+=3000
   const compras=e.campana.mundo.compras
   if(!compras.tierra){compras.tierra=1;s.sustrato=Math.max(0,s.sustrato-10000)}
+  c.tutorialCompleto=true
   delete c.lista
  }
  c.paso=(paso+1)%3;s.revision++

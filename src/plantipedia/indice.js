@@ -36,7 +36,7 @@ export function crearIndice(){
 // Las partidas antiguas pueden traer solo especie, grupo, luz o riego.
 export function consulta(e){
  const c=e?.cliente,q=e?.mercado?.actual
- if(!c||c.feria)return null
+ if(!c||c.feria||c.rescate)return null
  if(q&&(q.id||q.rasgos?.length))return {
   nombre:c.nombre,detalle:requisitos(q),cantidad:q.n,tope:q.tope,salud:q.salud,
   acepta:r=>compatible(r.venta,q)

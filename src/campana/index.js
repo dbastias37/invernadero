@@ -1,6 +1,7 @@
 import {registrarCultivo,migrar} from '../amigos/pasaporte.js'
 import {intercambio} from '../amigos/envios.js'
 import {actualizarPrensa,colaborar} from '../revistas/motor.js'
+import {migrarLlamado} from '../agenda/vecinos.js'
 import {agendar,actualizarAgenda} from '../agenda/motor.js'
 import {hayRetiros} from '../agenda/comercio.js'
 import {repartir} from '../proveedor/reparto.js'
@@ -53,6 +54,7 @@ function comprobar(e,cargar=false){
  if(cargar){
   registrar(e)
   migrar(e)
+  migrarLlamado(e.vivero)
   if(e.album)exigir(albumValido(e.album),'FOTO')
  }
  verificar(e)
@@ -106,7 +108,11 @@ function actuar(ctx,tipo,datos){
  if(tipo==='mascotas')return tiendaAmiga(ctx,datos)
  if(tipo==='compostar')return compostar(ctx,datos)
  if(tipo==='carta')return recibirCarta(ctx,datos)
- if(tipo==='viajar')return viajar(ctx,datos)
+ if(tipo==='viajar'){
+  const mensaje=viajar(ctx,datos)
+  migrarLlamado(e.vivero)
+  return mensaje
+ }
  if(tipo==='devolverSobre')return devolver(ctx,datos)
  if(tipo==='vivero'){
   const mensaje=gestionar(ctx,datos)
@@ -173,7 +179,7 @@ function actuar(ctx,tipo,datos){
   return 'Día '+a.dia+(listos?' · '+(listos===1?'Una planta lista':listos+' plantas listas'):' · Buenos días.')
  }
  if(['vender','encargar','pasar'].includes(tipo)){
-  exigir(a.abierta&&cliente&&datos.cliente===cliente.id,'CLIENTE','Espera al siguiente cliente.')
+  exigir(a.abierta&&cliente&&!cliente.rescate&&datos.cliente===cliente.id,'CLIENTE','Espera al siguiente cliente.')
   if(tipo==='pasar'){
    if(cliente.pedido)a.pedidos.find(p=>p.id===cliente.pedido).pospuesto=a.apertura
    else terminar()

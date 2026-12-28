@@ -146,9 +146,9 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
    <p class="fina">Hecho con Three.js<br>y el trabajo previo de Q-Express.</p>${filo}`+volver)
   }else if(p==='tutorial'){
    contenido(titulo('Tutorial','Primeros pasos')+nav(
-    boton('guiar',actual&&base==='pausa'?'Mostrar la guía':'Practicar en la tienda'),boton('guia0','Cómo jugar'),boton('practicar','Manos y herramientas'),base==='inicio'?boton('feria','Practicar la feria')+boton('aereas','Macetas y poda'):'',volver))
+    boton('guiar',actual&&base==='pausa'?'Mostrar la guía':'Practicar en la tienda'),boton('guia0','Cómo jugar'),boton('practicar','Manos y herramientas'),base==='inicio'?boton('feria','Practicar la feria')+boton('aereas','Macetas y poda')+boton('compost','Practicar compost'):boton('guia9','Cómo hacer compost'),volver))
   }else if(p.startsWith('guia')){
-   const n=+p.at(-1)
+   const n=Number(p.slice(4))
    const guia=[
     ['El lunes','tienda','Cierra el correo con Enter. Apunta al notebook y pulsa E. Haz clic en Casa&Jardín y pide el mesón, la bandeja y el sustrato o la turba. Responde a Cata y sigue la flecha hasta el pedido.'],
     ['El recorrido','mano','Camina con WASD y corre con Shift. Arrastra para mirar. Pulsa C para agacharte y otra vez para levantarte. Usa E para tomar, dejar o abrir y Q para devolver. Mantén E para mover muebles. Pulsa R y arrastra para girar. Con E fija el ángulo y vuelve a pulsar E para apoyar.'],
@@ -158,7 +158,8 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
     ['La primera venta','caja','Mira la maceta sana y pulsa T para ajustar la etiqueta. Colócala en exhibición y gira el letrero junto a la puerta. Responde en la conversación, lleva la compra al mostrador y arrastra la boleta hacia arriba para cobrar.'],
     ['La vereda','tienda','En Casa&Jardín, abre Cosecha. Pide bandejas y un puesto. Abre las cajas de Q-Express en la vereda. Busca las maderas junto a los arbustos. E elige el sitio, R gira y E confirma. Arma con el martillo.'],
     ['Bandejas','mano','Con E coloca y saca macetas. R levanta la bandeja completa. Cosecha con la bandeja en la mano o pasa productos desde el canasto con E. Usa T para tomar una pieza. El mesón recibe bandejas y los baldes solo alimentos sueltos.'],
-    ['Venta por kilo','caja','Monta el módulo lavable y la balanza. Abre la tienda. E agrega a la bolsa y R devuelve una pieza al puesto. Pesa con E, retira la bolsa y tira de la boleta hacia arriba. La fruta se pudre rápido adentro. E separa los descartes para la compostera.']
+    ['Venta por kilo','caja','Monta el módulo lavable y la balanza. Abre la tienda. E agrega a la bolsa y R devuelve una pieza al puesto. Pesa con E, retira la bolsa y tira de la boleta hacia arriba. La fruta se pudre rápido adentro. E separa los descartes para la compostera.'],
+    ['Tu primer compost','hoja','Pide la compostera en Casa&Jardín → Equipos. Al fondo, junto al basurero, arrastra hacia abajo para cargar hojas o restos de cosecha. Gira la manivela con un arrastre lateral. Tras 3 minutos, tira hacia abajo y recoge 3 L para el saco de sustrato.']
    ]
    const tactil=pantallaTactil()
    if(tactil){
@@ -169,10 +170,11 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
     guia[5][2]='Apunta a una maceta sana y elige Más → Precio. Ajusta con − y +. Desliza desde Usar para atar la etiqueta. Toca la respuesta al cliente y tira de la boleta hacia arriba desde Usar.'
     guia[6][2]='En Casa&Jardín, abre Cosecha. Pide bandejas y un puesto. Abre las cajas en la vereda. Elige el sitio con el botón dorado, gira desde Más y confirma. Arma con el martillo.'
     guia[7][2]='El botón dorado coloca y saca macetas. Para levantar la pila o tomar una sola pieza, abre Más. Pasa productos del canasto a la bandeja y de la bandeja a los baldes.'
+    guia[9][2]='Pide la compostera en Casa&Jardín → Equipos. Lleva hojas o usa restos de cosecha. Apunta a la compostera junto al basurero. Desde Usar desliza hacia abajo para cargar y de lado para girar la manivela. Tras 3 minutos, desliza hacia abajo para recoger 3 L.'
     guia[8][2]='Monta la balanza y abre la tienda. Usa el botón dorado para agregar, pesar y retirar la bolsa. En Más puedes devolver una pieza. Desliza hacia arriba desde Usar para cobrar.'
    }
    const [t,k,m]=guia[n]
-   const gesto=['clic','lateral','mantener','arriba','lateral','arriba',null,null,'arriba'][n]
+   const gesto=['clic','lateral','mantener','arriba','lateral','arriba',null,null,'arriba','abajo'][n]
    const dibujo=gesto&&!tactil?raton(prefs.quieto,gesto):icono(k)
    contenido(titulo(t,'Guía '+(n+1)+' / '+guia.length)+`<div class="hojita">${dibujo}</div><p class="texto">${tactil?m:atajos(m,tecla)}</p>`+
     doble(opcion(n?'guia'+(n-1):'tutorial','Anterior'),opcion(n===guia.length-1?'tutorial':'guia'+(n+1),n===guia.length-1?'Terminar':'Siguiente')))
@@ -330,7 +332,7 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
    zona.querySelector('[data-id="'+id+'"] kbd').textContent='…'
   }else if(id==='reiniciar'){prefs.teclas={};actualizar();mostrar('controles')}
   else if(['ayudas','quieto'].includes(id)){prefs[id]=!prefs[id];actualizar();mostrar('imagen')}
-  else if(['seguir','guardar','libre','inicio','practicar','guiar','feria','aereas'].includes(id))ir(id)
+  else if(['seguir','guardar','libre','inicio','practicar','guiar','feria','aereas','compost'].includes(id))ir(id)
   else mostrar(id)
  }
  function teclado(e){

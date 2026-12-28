@@ -1,3 +1,4 @@
+import {entregaVecinal} from './entrega.js'
 import {malezaDe} from './malezas.js'
 import {estadoLlamado,pasoVecinal} from '../agenda/vecinos.js'
 import {rodar} from './carro.js'
@@ -9,7 +10,7 @@ import {anclar} from '../expansion/huella.js'
 import {redDeAgua} from './conduccion.js'
 import {porClave} from '../vivero/catalogo.js'
 import {problemas} from '../cultivo/sanidad.js'
-import {montar,maquina,enMano,herramientas,centro,accesorio,frasco,rociador} from './puesto.js'
+import {sintomaVecinal,montar,maquina,enMano,herramientas,centro,accesorio,frasco,rociador} from './puesto.js'
 import {rescate,diagnostico,opciones} from './motor.js'
 
 const marca='cuidados-'
@@ -25,7 +26,7 @@ export function crearCuidados(ctx){
  let movimiento,bomba,red,mesa,mostrarCarro,mostrarBomba
  const propio=()=>!!ctx.datos.compras?.['salud.carro']
  const paciente=()=>s()?.vecinal?.paciente
- const carro=()=>propio()||!!paciente()
+ const entrega=entregaVecinal(ctx)
  const dosis=k=>{
   const p=paciente()
   return p&&(frasco(k)||rociador(k))&&pasoVecinal(p).util===k
@@ -36,12 +37,8 @@ export function crearCuidados(ctx){
  const modelos=new Map(),piezas=new Map(),accesorios=new Map()
  function iniciar(){
   activo=true
-  // Antes del proveedor el goteo se pagaba al abrir su válvula. Se
-  // mantienen tanto esa inversión como los tratamientos ya iniciados.
-  const v=s(),t=v.cuidados,c=ctx.datos.compras
-  if(v.riego)c['salud.goteo']??=1
-  if(t&&((v.aislamiento&&!v.vecinal?.aislamiento)||t.rescate?.cuidados?.confirmado||Object.values(t.stock||{}).some(n=>n<12)||
-   Object.values(v.plantas).some(p=>p.cuidados?.confirmado)))c['salud.carro']??=1
+  // El goteo antiguo se pagaba al abrir la válvula. El carro es una compra independiente.
+  if(s().riego)ctx.datos.compras['salud.goteo']??=1
   puesto??=montar(ctx.scene)
   mesa??=observacion(ctx,puesto)
   bomba??=maquina(ctx.scene)
@@ -167,11 +164,6 @@ export function crearCuidados(ctx){
  function atenderVecino(p,h){
   const {accion,util,guia}=pasoVecinal(p)
   const orden={lugar:p.lugar,id:p.id,accion,producto:h}
-  if(p.alta)return {...pista('E · Devolver '+clave(p)+' a '+p.nombre),usar(){
-   const r=ctx.viveroAccion({tipo:'cuidar',...orden})
-   ctx.avisar(r.mensaje);ctx.sonido(r.ok?'hoja':'error')
-   if(r.ok)ctx.equipar(null)
-  }}
   if(!h&&accion==='horquilla'&&p.caso==='maleza')return tirar(p)
   if(h!==util||accion==='lavar')return pista(p.nombre+' · '+guia)
   const gesto=accion==='tratar'?'rociar':accion==='horquilla'?'barrer':accion==='aro'&&p.cuidados.barrera?'subir':'bajar'
@@ -215,6 +207,8 @@ export function crearCuidados(ctx){
   const a=puntero(),t=s().cuidados
   const k=ctx.huerto.zona(ctx.hit())
   if(propio()){
+   const intercambio=entrega.foco(s().vecinal,a)
+   if(intercambio||entrega.lleva())return intercambio
    const f=mesa.foco(a,k,h,p=>sobrePlanta(p,h,t))
    if(f)return f
   }
@@ -222,6 +216,7 @@ export function crearCuidados(ctx){
   if(a&&a!=='rescate')return utilidad(a,t)
   if(a==='rescate'){
    if(paciente())return atenderVecino(paciente(),h)
+   if(s().vecinal?.visita)return pista('Bandeja reservada · Recibe la planta en el mesón.')
    const p=rescate(s())
    if(!p)return pista('Puesto de rescate · Tagete recuperado.')
    return sobrePlanta(p,h,t)
@@ -231,21 +226,21 @@ export function crearCuidados(ctx){
   if(!h&&p?.cuidados?.maleza&&!p.cuarentena&&!p.muerta)return tirar(p)
   if(h==='rescate'&&!p)return interactuar(k,'Plantar el tagete en tierra nivelada','bajar',{accion:'adoptar',lugar:k},78)
   if(!propio()){
-   if(h&&paciente())return pista('Carro prestado · Usa la herramienta en la bandeja Rescate.')
    if(p&&(p.cuarentena||p.avisoCuidados))return pista((p.cuarentena?'Revisa las hojas':p.avisoCuidados.split(' · ')[0])+' · Encarga el carro de cuidados en Casa&Jardín.')
    return
   }
   if(p&&(!h&&p.cuarentena||h||p.avisoCuidados))return sobrePlanta(p,h,t)
  }
  function sincronizar(){
-  const v=s(),t=v.cuidados,p=paciente(),r=p||rescate(v)
-  puesto.planta.visible=!!r&&(!!p||actual()!=='rescate')
-  if(r)puesto.sintomas(p&&!p.tratada&&!p.corregida&&!p.alta?p.caso:r.cuidados.foco,r.clave,r.semillaVisual,r)
+  const v=s(),t=v.cuidados,p=paciente(),r=p||(v.vecinal?.visita?null:rescate(v))
+  puesto.planta.visible=!!r&&!entrega.lleva()&&(!!p||actual()!=='rescate')
+  if(r)puesto.sintomas(p?sintomaVecinal(p):r.cuidados.foco,r.clave,r.semillaVisual,r)
   puesto.barrera.visible=!!r?.cuidados.barrera
   if(p){
    const {completados,total,nombre}=estadoLlamado(v),{util}=pasoVecinal(p)
    puesto.orientar('Rescate '+(completados+1)+'/'+total+' · '+nombre,util&&util!==actual()?util:'rescate')
-  }else puesto.orientar('')
+  }else if(v.vecinal?.visita)puesto.orientar('Rescate · '+v.vecinal.visita.nombre,entrega.lleva()?'rescate':null)
+  else puesto.orientar('')
   const activos=new Set()
   for(const [k,p] of Object.entries(v.plantas)){
    const a=ctx.vivero.lugares.espacios.get(k)
@@ -273,10 +268,12 @@ export function crearCuidados(ctx){
  }
  function paso(dt){
   if(!activo)return
-  const h=actual(),v=s()
+  const v=s()
+  entrega.actualizar(v.vecinal)
+  const h=actual()
   const antes=puesto.raiz.visible
-  mostrarCarro(carro());mostrarBomba(!!v.riego)
-  if(carro()&&(!antes||revision===-1))movimiento.restaurar()
+  mostrarCarro(propio());mostrarBomba(!!v.riego)
+  if(propio()&&(!antes||revision===-1))movimiento.restaurar()
   movimiento.paso(dt);mesa.actualizar()
   if(v.revision!==revision||modelo!==ctx.util||delta>1){
    revision=v.revision;modelo=ctx.util;delta=0
@@ -300,7 +297,7 @@ export function crearCuidados(ctx){
    gota.scale.set(.003*u,.002+.004*u,.003*u)
   }
   salida.parar()
-  if(h&&h!=='traslado'&&h!=='carro'&&mano){
+  if(h&&!entrega.lleva()&&h!=='traslado'&&h!=='carro'&&mano){
    const fase=Math.sin(progreso*Math.PI)
    mano.aplicar?.(fase,progreso)
    mano.rotation.x=-.18-fase*(frasco(h)?1.9:.36)
@@ -326,6 +323,7 @@ export function crearCuidados(ctx){
   if(ctx.util==='tijeras')return 'Apunta a una planta y pulsa E para podar. Q para guardar las tijeras.'
   if(h==='carro')return 'Rueda para girar · E o Q para estacionar.'
   if(h==='traslado')return ctx.datos.cuidados.observacion?'Regresa a su celda de origen.':'Bandeja de observación en el centro del carro.'
+  if(entrega.lleva())return paciente()?'Devuelve la maceta en el mesón.':'Deja la maceta en la bandeja Rescate.'
   if(h==='rescate')return 'Busca una maceta con tierra aplanada. Arrastra hacia abajo para plantar.'
   if(paciente()&&(h||puesto.raiz.position.distanceTo(ctx.ray.ray.origin)<3)){
    const {completados,total,guia}=estadoLlamado(s())
@@ -335,21 +333,26 @@ export function crearCuidados(ctx){
   if(h)return nombres[h]+' · Apunta a una planta y arrastra con clic. Q para devolver.'
  }
  function implementos(){
-  if(!activo||!carro())return []
+  if(!activo||!propio())return []
   return herramientas.map(([k,n])=>{
    const cantidad=frasco(k)||rociador(k)?usos(k):null
    return [marca+k,n+(dosis(k)?' · Vecinal':cantidad!=null?' × '+cantidad:''),frasco(k)?'frasco':rociador(k)?'spray':k,()=>tomar(k),cantidad===0?'Repón este tratamiento desde el notebook.':'']
   })
  }
  function ejemplar(){
-  if(!activo||!carro())return
+  if(!activo||!propio())return
   const zona=puntero()
-  if(zona==='rescate')return paciente()||rescate(s())
+  if(zona==='rescate')return !entrega.lleva()&&!s().vecinal?.visita&&(paciente()||rescate(s()))
   if(zona==='aislado'){
    const ref=ctx.datos.cuidados.observacion
    const p=ref&&s().plantas[ref.lugar]
    if(p&&p.id===ref.id)return p
   }
  }
- return {implementos,iniciar,foco,paso,ejemplar,recibir:()=>paso(0),salir,objetivo,rueda}
+ function destinoCarro(){
+  if(!puesto?.raiz.visible)return
+  const {x,z}=puesto.raiz.position
+  return {x,z,y:1,nombre:'Carro de cuidados'}
+ }
+ return {destino:destinoCarro,implementos,iniciar,foco,paso,ejemplar,recibir:()=>paso(0),salir,objetivo,rueda}
 }

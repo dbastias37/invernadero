@@ -157,9 +157,12 @@ test('La noche y las rebajas contabilizan las visitas resueltas, no la que acaba
 })
 
 test('El rescate sigue al paciente activo y marca el alta solo tras devolver la planta',()=>{
- const v=nueva(),e={vivero:v,dia:1,agenda:{eventos:{1:{tipo:'vecinal'}}}}
+ const v=nueva(),e={vivero:v,dia:1,abierta:true,cliente:{rescate:true},mundo:{compras:{'salud.carro':1}},agenda:{eventos:{1:{tipo:'vecinal'}}}}
  iniciarLlamado(v,1)
  for(let i=0;i<3;i++){
+  assert.match(rescate(e,'E').pasos[i].texto,/Recibe/)
+  assert.match(rescate(e,'E',{util:'cuidados-vecinal'}).pasos[i].texto,/Rescate/)
+  assert.ok(cuidar(v,{lugar:'vecinal',id:v.vecinal.visita.id,accion:'recibir'}).mensaje)
   for(let j=0;j<12;j++){
    const g=rescate(e,'E'),p=v.vecinal.paciente
    const {accion,util,guia}=pasoVecinal(p)
@@ -186,4 +189,17 @@ test('La demanda usa el foco guardado y detecta precio, estado y exposición rea
  assert.match(demanda().ayuda,/Pulsa T/)
  for(const p of Object.values(e.vivero.plantas))p.agua=0
  assert.match(demanda().ayuda,/riego/)
+})
+
+test('Acercarse al carro con la planta del vecino no cambia la guía por la de la compostera cercana',()=>{
+ const e=structuredClone(floreria().leer())
+ Object.assign(e.mundo.compras,{compostera:1,'salud.carro':1})
+ iniciarLlamado(e.vivero,1)
+ e.abierta=true
+ e.cliente={rescate:true}
+ for(const util of ['cuidados-vecinal',null]){
+  const lista=jornada(e,contexto(e.mundo,{juntoCompost:true,util}))
+  assert.equal(lista[0].id,'vecinal')
+  assert.ok(buscar(lista,'compost'))
+ }
 })

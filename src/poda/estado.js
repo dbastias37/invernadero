@@ -41,7 +41,7 @@ export function dano(p,id,tipo,nivel=nivelFoliar(p)){
 
 export function ubicar(s,lugar,id){
  if(lugar==='vecinal')return s.vecinal?.paciente
- if(lugar==='rescate')return !s.vecinal?.paciente&&s.cuidados?.rescate
+ if(lugar==='rescate')return !s.vecinal?.paciente&&!s.vecinal?.visita&&s.cuidados?.rescate
  const p=s.plantas[lugar]
  return p?.acompanante?.id===id?p.acompanante:p
 }

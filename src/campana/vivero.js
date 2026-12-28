@@ -1,3 +1,4 @@
+import {tieneCarro,faltaCarro} from '../agenda/vecinos.js'
 import {adaptarJardineras} from '../jardineras/sustrato.js'
 import {nuevoMedio} from '../huerto/medio.js'
 import {cajas} from '../proveedor/vereda.js'
@@ -59,6 +60,12 @@ function registrarVenta(ctx,tipo,recibo,cliente){
 export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null,enCaja=false){
  const {e}=ctx,s=e.vivero
  exigir(orden&&typeof orden.tipo==='string'&&Array.isArray(lugares),'INCOMPATIBLE','Revisa la acción del cuaderno.')
+ if(orden.lugar==='vecinal'){
+  const a=e.campana
+  exigir(tieneCarro(a),'CARRO',faltaCarro)
+  if(orden.tipo==='cuidar'&&['recibir','devolver'].includes(orden.accion))
+   exigir(a.abierta&&a.cliente?.rescate&&a.cliente.id===orden.id,'CLIENTE','Espera a la persona de la cita en el mesón.')
+ }
  const acuerdo=e.campana.mercado?.acuerdo?.lote
  if(orden.tipo==='jardin'){
   const mensaje=accionJardin(s,orden,acuerdo,cajas(e.campana))

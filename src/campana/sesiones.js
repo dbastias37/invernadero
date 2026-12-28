@@ -1,3 +1,4 @@
+import {diaDeCompost} from '../obras/practica.js'
 import {diaDePoda} from '../aereas/practica.js'
 import {almacenamiento,crearCampana} from './index.js'
 import {claveAmiga,claveMarcadores,clavePartida,clavePlano,claveRetorno,claveVisita,espacios} from './espacios.js'
@@ -94,10 +95,12 @@ export function sesiones(almacen=almacenamiento(),firma=()=>null){
  }
  function practicar(tipo){
   if(actual)throw new Error(salir)
-  let dato=JSON.stringify(tipo==='aereas'?diaDePoda():diaDeFeria())
+  let dato=JSON.stringify(tipo==='compost'?diaDeCompost():tipo==='aereas'?diaDePoda():diaDeFeria())
   const j=crearCampana({almacen:{getItem:()=>dato,setItem:(_,v)=>{dato=v}}})
-  const r=j.accion('abrir')
-  if(!r.ok)throw Error(r.mensaje)
+  if(tipo!=='compost'){
+   const r=j.accion('abrir')
+   if(!r.ok)throw Error(r.mensaje)
+  }
   activar(j,null)
   return j.leer()
  }

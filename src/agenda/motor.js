@@ -1,6 +1,6 @@
 import {exigir} from '../logistica/base.js'
 import {agendarCita,cancelarCita} from './comercio.js'
-import {iniciarLlamado} from './vecinos.js'
+import {iniciarLlamado,tieneCarro,faltaCarro} from './vecinos.js'
 import {diaValido,eventoEn,llamadosDelMes,maxLlamados,nombreEvento,rotuloFecha} from './fechas.js'
 
 export function agendar({campana:a},orden){
@@ -22,7 +22,10 @@ export function agendar({campana:a},orden){
  }
  exigir(accion==='evento'&&['vecinal','nocturna','rebajas'].includes(tipo),'ETAPA','Elige un evento del calendario.')
  exigir(!actual,'ETAPA','Ya hay un evento especial ese día.')
- if(tipo==='vecinal')exigir(llamadosDelMes(a,dia)<maxLlamados,'CUPO','Ya hay cuatro llamados en ese mes. Elige otro mes o libera una fecha.')
+ if(tipo==='vecinal'){
+  exigir(tieneCarro(a),'CARRO',faltaCarro)
+  exigir(llamadosDelMes(a,dia)<maxLlamados,'CUPO','Ya hay cuatro rescates en ese mes. Elige otro mes o libera una fecha.')
+ }
  if(tipo==='rebajas'&&dia===a.dia)exigir(!a.mercado?.acuerdo,'ETAPA','Termina el cobro antes de aplicar rebajas.')
  const agenda=a.agenda??={eventos:{}}
  agenda.eventos[dia]={tipo}
@@ -44,7 +47,7 @@ export function actualizarAgenda({campana:a,vivero:v},anterior){
   if(atendido)atendido.terminado=true
  }
  const hoy=eventoEn(a,a.dia)
- if(hoy?.tipo==='vecinal'&&!hoy.iniciado){
+ if(hoy?.tipo==='vecinal'&&!hoy.iniciado&&tieneCarro(a)){
   iniciarLlamado(v,a.dia)
   hoy.iniciado=true
  }
