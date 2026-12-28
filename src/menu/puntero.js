@@ -50,9 +50,8 @@ export function crearPuntero(canvas,interfaz,enPartida){
  const cursor=document.createElement('div')
  cursor.id='cursorJuego';cursor.popover='manual';cursor.setAttribute('aria-hidden','true')
  cursor.style.cssText='position:fixed;inset:0 auto auto 0;margin:0;padding:0;border:0;background:none;width:22px;height:27px;pointer-events:none;z-index:2147483647;overflow:visible;line-height:0;will-change:transform;filter:drop-shadow(0 1px 2px #12251e99)'
- // La punta exterior es (0,0), sin el margen de una línea de texto ni
- // medio trazo fuera del SVG. La caja empieza en el mismo píxel que el clic.
- cursor.innerHTML='<svg style="display:block" width="22" height="27" viewBox="0 0 22 27"><path d="M0 0L22 16L14 17L18 25L12 27L8 19L0 26Z" fill="#163e34"/><path d="M0 0L18 15L11 16L15 24L13 25L9 16L2 22Z" fill="#fff5d9"/></svg>'
+ // El vértice (2,2) de la flecha original coincide con el punto activo.
+ cursor.innerHTML='<svg style="display:block;overflow:visible" width="22" height="27" viewBox="2 2 22 27"><path d="M2 2L20 15L12 16L16 24L12 26L8 18L2 24Z" fill="#fff5d9" stroke="#163e34" stroke-width="2" stroke-linejoin="round"/></svg>'
  const estilo=document.createElement('style')
  estilo.textContent='[data-puntero-juego]{outline:2px solid #dca64c!important;outline-offset:-2px}'
  document.head.append(estilo)
@@ -120,7 +119,9 @@ export function crearPuntero(canvas,interfaz,enPartida){
   return {el,cx,cy}
  }
  function despachar(el,tipo,e){
-  const marco=el.ownerDocument.defaultView?.frameElement
+  // x e y ya son locales al juego, aunque la portada lo aloje en un iframe.
+  // Sólo se descuenta el marco de un documento hijo, como el banco de práctica.
+  const marco=el.ownerDocument===document?null:el.ownerDocument.defaultView?.frameElement
   const r=marco?.getBoundingClientRect()
   const Evento=tipo==='wheel'?WheelEvent:tipo.startsWith('mouse')?MouseEvent:PointerEvent
   return el.dispatchEvent(new Evento(tipo,{
