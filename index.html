@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Invernadero · Simulador de jardinería</title>
-  <meta name="description" content="Juega el primer capítulo de Invernadero en tu navegador o en Windows. Abre tu florería, cultiva una selección de especies y cuida las plantas del barrio.">
+  <meta name="description" content="Abre tu florería, cultiva tus primeras 20 especies y conoce a Amiga. Juega gratis en el navegador o descarga la demo de Invernadero para Windows y Android.">
   <meta name="theme-color" content="#142f23">
   <meta property="og:title" content="Invernadero · Simulador de jardinería">
-  <meta property="og:description" content="Tu primera florería te espera. Juega el capítulo de apertura de Invernadero en el navegador o en Windows. El juego completo llegará a Steam.">
-  <meta property="og:image" content="launcher/portada.webp">
+  <meta property="og:description" content="Una antigua florería de barrio, tus primeras semillas y una gatita llamada Amiga. Prueba la demo de Invernadero en el navegador, Windows o Android.">
+  <meta property="og:image" content="web/banner-itchio.jpg">
+  <meta property="og:image:alt" content="Amiga y la jardinera entre las flores de Invernadero">
   <link rel="icon" href="launcher/icono.svg" type="image/svg+xml">
   <link rel="preload" href="web/fuentes/Fraunces_700Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="web/portada.css">
@@ -34,6 +35,7 @@
       <path d="M16 13c-4 0-6 4-9 7-4 5-1 10 5 8q4-2 8 0c6 2 9-3 5-8-3-3-5-7-9-7Z"/>
     </symbol>
     <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4a2 2 0 0 1 3-1.73l13 8a2 2 0 0 1 0 3.46l-13 8A2 2 0 0 1 5 20Z"/></symbol>
+    <symbol id="pausa" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
     <symbol id="windows" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M1 3.8 10 2.5V11H1Zm11-1.6L23 .7V11H12ZM1 13h9v8.5l-9-1.3Zm11 0h11v10.3l-11-1.5Z"/></symbol>
     <symbol id="flecha" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
     <symbol id="descarga" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
@@ -71,12 +73,25 @@
             <button class="boton principal" data-jugar><svg aria-hidden="true"><use href="#play"/></svg>Jugar demo online</button>
             <a class="boton secundario" href="descargas/Invernadero-Windows-x64.zip" download><svg aria-hidden="true"><use href="#windows"/></svg>Descargar demo para Windows<svg class="bajar" aria-hidden="true"><use href="#descarga"/></svg></a>
           </div>
-          <p class="steam"><span>El juego completo llegará pronto a <strong>Steam</strong></span></p>
+          <p class="plataformas-hero"><a href="#itchio">Jugar en itch.io</a><span>Próximamente en <strong>Steam</strong></span></p>
           <p id="ayuda-descarga" role="status" hidden>Extrae el ZIP, abre <strong>Invernadero.exe</strong> y pulsa <strong>Actualizar y jugar</strong>. <a href="#como-jugar">Ver instrucciones</a></p>
           <noscript>Activa JavaScript para jugar en el navegador. También puedes descargar la versión para Windows.</noscript>
         </div>
         <div class="ancho pie-hero">
           <a class="explorar" href="#el-juego"><svg aria-hidden="true"><use href="#flecha"/></svg>Descubre el juego</a>
+        </div>
+      </section>
+
+      <section id="itchio" class="ancho" aria-labelledby="titulo-itchio">
+        <div class="encabezado-itch">
+          <h2 id="titulo-itchio">También en <em>itch.io</em></h2>
+          <a href="https://diegobastias92.itch.io/invernadero-un-juego-de-plantas#download" target="_blank" rel="noopener">Descargas para Windows y Android</a>
+        </div>
+        <div class="ficha-itch">
+          <a href="https://diegobastias92.itch.io/invernadero-un-juego-de-plantas" target="_blank" rel="noopener" aria-label="Abrir Invernadero en itch.io en otra pestaña">
+            <img src="web/banner-itchio.jpg" width="960" height="320" loading="lazy" decoding="async" alt="Invernadero, con Amiga junto al primer brote y la jardinera sosteniendo un girasol">
+          </a>
+          <iframe title="Invernadero, un juego de plantas en itch.io" loading="lazy" src="https://itch.io/embed/5820782?linkback=true&amp;bg_color=c7fec8&amp;fg_color=000000&amp;link_color=327345&amp;border_color=000000" width="552" height="167"><a href="https://diegobastias92.itch.io/invernadero-un-juego-de-plantas">Invernadero: un juego de plantas by diegobastias92</a></iframe>
         </div>
       </section>
 
@@ -125,6 +140,19 @@
       <section id="cultivo" class="ancho escenas" aria-labelledby="sembrar">
         <p class="rotulo"><svg aria-hidden="true"><use href="#rama"/></svg>En el invernadero</p>
         <h2 id="sembrar">De la semilla <em>a la flor</em></h2>
+        <div id="especies" class="muestrario">
+          <a class="foto" href="capturas/web/300-especies.webp" data-titulo="300 especies de Invernadero" aria-haspopup="dialog" aria-label="Ampliar el mosaico de 300 especies">
+            <img src="capturas/web/300-especies.webp" alt="Mosaico de 300 plantas del juego en sus macetas, desde pequeños cactus hasta girasoles" width="2560" height="1440" loading="lazy" decoding="async">
+            <video src="web/300-especies.mp4" width="1280" height="720" muted playsinline preload="none" hidden aria-hidden="true"></video>
+            <span><svg aria-hidden="true"><use href="#ampliar"/></svg></span>
+          </a>
+          <div>
+            <h3>¿Cuál plantarías primero?</h3>
+            <p>Elige entre <strong>20 especies en la demo</strong>. Puedes empezar con una maceta de lavanda, llenar el bancal de tomates o reservarle el rincón más soleado a un girasol.</p>
+            <p>En el juego completo podrás cultivar <strong>más de 300 especies</strong>.</p>
+            <button class="album" id="animar-especies" hidden><svg aria-hidden="true"><use href="#play"/></svg><span>Ver cómo crecen</span></button>
+          </div>
+        </div>
         <div class="triptico">
           <article>
             <a class="foto" href="capturas/web/semillas.webp" data-titulo="Sobres de semillas" aria-haspopup="dialog" aria-label="Ampliar foto. Sobres de tomate cherry, echeveria, lavanda, lechuga, tagete y papa en la repisa">

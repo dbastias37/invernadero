@@ -7,6 +7,7 @@ const raiz = fileURLToPath(new URL('../', import.meta.url))
 const launcher = 'descargas/Invernadero-Windows-x64.zip'
 const recursos = [
   'web/portada.js', 'web/portada.css', 'web/borde.svg', 'web/rama.svg',
+  'web/banner-itchio.jpg', 'web/300-especies.mp4',
   'web/fuentes/DMSans_400Regular.woff2', 'web/fuentes/DMSans_700Bold.woff2',
   'web/fuentes/Fraunces_700Bold.woff2', 'web/fuentes/Fraunces_400Regular_Italic.woff2',
   'web/fuentes/dm-sans-LICENSE.txt', 'web/fuentes/fraunces-LICENSE.txt',

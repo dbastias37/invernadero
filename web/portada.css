@@ -89,15 +89,28 @@ h1 {font-size:clamp(72px,8.15vw,137px); margin-left:-.045em; text-shadow:0 3px 2
 .secundario {border-color:#fff9e7c9; background:#12241c80; backdrop-filter:blur(8px)}
 .secundario:hover {color:var(--pino); background:var(--crema)}
 .bajar {width:18px; height:18px; margin-left:5px}
-.steam {display:flex; align-items:center; gap:5px; font-size:16px; margin-top:20px; text-shadow:0 1px 5px #0b1e16}
-.steam::before {content:""; width:30px; height:1px; background:var(--miel); margin-right:8px}
-.steam strong {color:var(--miel)}
+.plataformas-hero {display:flex; align-items:center; gap:14px; font-size:16px; margin-top:15px; text-shadow:0 1px 5px #0b1e16}
+.plataformas-hero span {border-left:1px solid #fff9eb80; padding-left:14px; line-height:1.2}
+.plataformas-hero a, .encabezado-itch a {font-weight:700; text-decoration:underline; text-underline-offset:4px; padding-block:10px}
+.plataformas-hero a {color:var(--miel)}
+.plataformas-hero a:hover {color:var(--crema)}
 #ayuda-descarga {max-width:32em; font-size:16px; line-height:1.5; margin-top:18px; text-shadow:0 1px 5px #0b1e16}
 #ayuda-descarga a {text-decoration:underline; text-underline-offset:3px; color:var(--miel)}
 .pie-hero {padding-bottom:54px}
 .explorar, .arriba {gap:11px; width:max-content; font-size:15px}
 .explorar svg {transform:rotate(90deg); color:var(--miel)}
 .arriba svg {transform:rotate(-90deg)}
+
+/* La ilustración enlaza al juego incluso si se bloquean los marcos externos. */
+#itchio {padding-block:clamp(48px,5vw,80px); border-bottom:1px solid #213e3238; scroll-margin-top:5vh}
+.encabezado-itch {display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:24px}
+.encabezado-itch h2 {font-size:clamp(2rem,3.25vw,3rem)}
+.encabezado-itch a {font-size:1rem; text-decoration-color:#66886d}
+.encabezado-itch a:hover {color:#874d17; text-decoration-color:currentColor}
+.ficha-itch {display:grid; grid-template-columns:1.15fr 1fr; align-items:center; gap:4%}
+.ficha-itch a, .ficha-itch img, .ficha-itch iframe {display:block; width:100%; border:0; border-radius:8px}
+.ficha-itch img {height:auto}
+.ficha-itch iframe {height:167px}
 
 /* Álbum de la florería */
 .recorrido, .dudas {display:grid; align-items:center; gap:9%; padding-block:clamp(92px,8vw,145px)}
@@ -150,6 +163,12 @@ figcaption {text-align:center; font:italic 19px/2.6 var(--serif); color:var(--sa
 .triptico {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3.3%; margin-top:44px}
 .triptico h3 {margin:24px 0 13px; text-wrap:balance}
 .escenas h3 {font-size:clamp(24px,2vw,32px)}
+.muestrario {display:grid; grid-template-columns:1.9fr 1fr; align-items:center; gap:5%; margin-top:42px; padding-bottom:46px; border-bottom:1px solid #213e3238; scroll-margin-top:8vh}
+.muestrario p {margin-top:1em; text-wrap:pretty}
+.muestrario .foto {box-shadow:0 10px 28px #61482e20}
+.muestrario .foto:hover img {transform:none}
+.muestrario video {position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+.muestrario .album {margin-top:14px}
 #plantipedia {background:#dde6d5}
 #plantipedia .recorrido {padding-block:clamp(70px,6vw,100px); gap:7%; grid-template-columns:1.23fr 1fr}
 #plantipedia .foto {box-shadow:0 18px 34px #2841362e}
@@ -234,7 +253,11 @@ dialog::backdrop {background:#07150ff0}
   nav a+a {border-top:1px solid #fff9eb45}
 }
 @media(max-width:820px){
-  .recorrido, #amiga .recorrido, #plantipedia .recorrido, .dudas, .plataformas, .triptico, .envios {grid-template-columns:minmax(0,1fr); gap:46px}
+  .recorrido, #amiga .recorrido, #plantipedia .recorrido, .dudas, .plataformas, .triptico, .envios, .ficha-itch, .muestrario {grid-template-columns:minmax(0,1fr); gap:46px}
+  #itchio {max-width:585px}
+  .encabezado-itch {flex-direction:column; align-items:center; text-align:center; gap:4px; margin-bottom:14px}
+  .ficha-itch {gap:18px}
+  .muestrario {gap:25px; margin-top:30px; padding-bottom:26px}
   .escenas {padding-block:72px; max-width:585px}
   .escenas article p {font-size:1rem}
   .triptico {margin-top:32px}
@@ -271,8 +294,8 @@ dialog::backdrop {background:#07150ff0}
   .historia {font-size:17px; margin:16px auto 0; max-width:25em; text-wrap:balance; line-height:1.48}
   .acciones {flex-direction:column; gap:12px; margin-top:26px}
   .acciones .boton {width:min(100%,355px); min-height:54px}
-  .steam {justify-content:center; font-size:15px; margin-top:16px}
-  .steam::after {content:""; width:30px; height:1px; background:var(--miel); margin-left:8px}
+  .plataformas-hero {justify-content:center; flex-wrap:wrap; font-size:15px; margin-top:10px; gap:0 10px}
+  .plataformas-hero span {padding-left:10px}
   .pie-hero {padding-bottom:43px}
   .explorar {margin:auto; font-size:14px}
   .hero::after {height:16px}
@@ -291,6 +314,9 @@ dialog::backdrop {background:#07150ff0}
   .marca {font-size:20px; gap:6px}
   .marca svg {width:32px}
   .historia {font-size:16px}
+  .plataformas-hero {font-size:14px; flex-direction:column}
+  .plataformas-hero span {border:0; padding:0}
+  .encabezado-itch a {font-size:15px; text-wrap:balance}
   .hero .rotulo {gap:8px; letter-spacing:.13em; font-size:10px}
   .acciones .boton {padding-inline:12px; gap:9px}
   .bajar {display:none}

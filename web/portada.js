@@ -58,6 +58,40 @@ buscar('.hero a[download]').onclick = () => {
   buscar('#ayuda-descarga').hidden = false
 }
 
+// El mosaico estático también sirve para ampliar la imagen sin gastar datos en el video.
+const crecimiento = buscar('#especies video')
+const animar = buscar('#animar-especies')
+if (crecimiento.canPlayType('video/mp4')) {
+  const texto = animar.querySelector('span')
+  const simbolo = animar.querySelector('use')
+  const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)')
+  let observador
+  function actualizarControl() {
+    const pausa = crecimiento.paused
+    crecimiento.hidden = crecimiento.ended || !crecimiento.currentTime && pausa
+    simbolo.setAttribute('href', pausa ? '#play' : '#pausa')
+    texto.textContent = !pausa ? 'Pausar animación' : crecimiento.ended ? 'Volver a ver' :
+      crecimiento.currentTime ? 'Continuar animación' : 'Ver cómo crecen'
+  }
+  function reproducir() {
+    observador?.disconnect()
+    crecimiento.play().catch(actualizarControl)
+  }
+  crecimiento.onplaying = crecimiento.onpause = crecimiento.onended = actualizarControl
+  crecimiento.onerror = () => {
+    crecimiento.hidden = animar.hidden = true
+    observador?.disconnect()
+  }
+  animar.hidden = false
+  animar.onclick = () => crecimiento.paused ? reproducir() : crecimiento.pause()
+  if (!menosMovimiento.matches && !navigator.connection?.saveData && 'IntersectionObserver' in window) {
+    observador = new IntersectionObserver(([entrada]) => {
+      if (entrada.intersectionRatio >= .5 && !menosMovimiento.matches) reproducir()
+    }, { threshold: .5 })
+    observador.observe(buscar('#especies .foto'))
+  }
+}
+
 // Las fotos enlazan al archivo original incluso sin JavaScript.
 const galeria = buscar('#galeria')
 const ampliada = galeria.querySelector('img')
