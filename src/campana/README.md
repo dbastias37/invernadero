@@ -22,7 +22,7 @@ El punto de entrada es `src/game.js`. En la portada se registra la florería y s
 | `campana/herbario.js`, `campana/libreta.js` y `libro/` | Herbario con B y guía de bolsillo con N o con E sobre los libros del escritorio. Historia compartida, modelos, raíces, ejercicios y fotos |
 | `campana/camara.js` | Encuadre del mundo antes de dibujar la mano, zoom, disparo y comparación en el libro |
 | `bancales/rosetas.js` | Composición de dos plantas en un cuenco compatible, precio de conjunto y separación |
-| `musica.js` y `audio/` | Cinco temas con percusión OGG integrada y síntesis de ambiente y labores |
+| `musica.js` y `audio/` | Catorce temas y cinco anteriores con sintetizadores sin percusión, ambiente y sonidos de labores |
 | `prologo/archivo.js`, `respaldo.js` y `auxilio/` | Archivo con G en el notebook, exportación, ensayo del día 4, copia anterior, reposición por Cata y comprobantes de devolución |
 | `site.js` | Distribución de objetos, relaciones de apoyo y anclaje del lavadero por partida |
 

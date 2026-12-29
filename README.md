@@ -63,15 +63,15 @@ La primera versión del correo funciona en el mismo PC. Con Node.js 24 ejecuta `
 
 ## Banda sonora · Entre dos hojas
 
-En **Configuración → Sonido → Banda sonora** puedes escuchar 14 instrumentales de cuatro minutos. Las pistas 1 a 10 recuperan su sonido original. *Desvelo y quietud* ocupa la pista 11 y **Ir a los nocturnos** abre la 12.
+En **Configuración → Sonido → Banda sonora** puedes escuchar 14 instrumentales de cuatro minutos. Cada tema conserva su tempo, sus acordes y el fraseo de la partitura. *Desvelo y quietud* ocupa la pista 11 y **Ir a los nocturnos** abre la 12.
 
 Entre las 21:00 y las 07:00, el modo automático alterna *La silla vacía*, *Lluvia en el letrero* y *Aún no amanece*. El cambio de repertorio se hace al terminar el compás. La lluvia favorece el vals. Cada franja mantiene su propia lista de reproducción sin repetir un tema hasta que hayan sonado todos los de esa franja.
 
 Usa **Anterior** y **Siguiente** o las flechas izquierda y derecha para elegir un tema y repetirlo. Con **Modo automático** retomas la selección por escena. **Música anterior** recupera los cinco temas anteriores. Puedes cambiar la selección desde la pausa. Se guarda en las preferencias del dispositivo.
 
-El juego interpreta la música sin conexión con el banco de sonidos de la primera edición. El trío nocturno usa piano, contrabajo y escobillas. Los archivos MIDI guardan la interpretación y el timbre depende del instrumento que elijas en el secuenciador.
+Los 14 temas del disco, incluidos los tres nocturnos, y los cinco temas de **Música anterior** se interpretan sin conexión y sin percusión. Una sola melodía de sintetizador se apoya en acordes sostenidos y un bajo suave. En los descansos de la melodía se escucha el fondo. Los controles de ambiente y efectos siguen siendo independientes.
 
-Para editarla en un secuenciador, ejecuta `node scripts/midi.js` desde la raíz del repositorio. En `exportar/MIDI/` encontrarás un MIDI tipo 1 con once pistas musicales por tema, partes individuales de tipo 0 y una guía de acordes por canción. Las cuatro partes de percusión usan el canal 10 de General MIDI.
+Para editarla en un secuenciador, ejecuta `node scripts/midi.js` desde la raíz del repositorio. En `exportar/MIDI/` encontrarás un MIDI tipo 1 por tema, tres partes individuales de tipo 0 y una guía de acordes por canción. La melodía, el fondo y el bajo usan los canales 1, 2 y 3. El timbre depende de los instrumentos que elijas en tu programa.
 
 ## Misiones diarias
 

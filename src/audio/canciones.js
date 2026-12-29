@@ -1,12 +1,12 @@
 // Invernadero • Entre dos hojas
 // Un espacio entre acordes separa compases, ':' divide un compás.
 // En la melodía, C = do4, c = do5, C, = do3. La duración va en corcheas.
-// r es silencio. Mayúsculas en la forma dan la voz al solista,
-// minúsculas a la segunda voz. I, D y Z son introducción, enlace y coda.
+// r es silencio. Las minúsculas son variaciones de la misma voz.
+// I, D y Z son introducción, enlace y coda.
 export const canciones = [
  {
   nombre:'La llave en el delantal', estilo:'Bossa pop', bpm:84, tonalidad:'G', aire:'llave',
-  voces:['tine','flauta','piano','nylon','redondo'], swing:.055,
+  voz:'luz', swing:.055,
   forma:'IAaBDcCAbBaZ',
   I:['GM9 Bm7:E9 Am9 D13','r3 B d2 A2|F#3 E3|r2 E G B2 A|r4 E2 F#'],
   A:['GM9 Bm7 Em9 Dm9:G13 CM9 Cm6 Bm7:E7b9 Am9:D13',
@@ -21,7 +21,7 @@ export const canciones = [
  },
  {
   nombre:'Bruma en las baldosas', estilo:'Bossa de lluvia', bpm:76, tonalidad:'Dm', aire:'bruma',
-  voces:['flauta','nylon','tine','nylon','madera'], swing:.024,
+  voz:'aire', swing:.024,
   forma:'IAaBCDbAcBZ',
   I:['Dm9 G13 Gm9 A7b9','r4 E F A2|B3 A3|r3 F D2 A,|r E2 C#3'],
   A:['Dm9 Dm9/C Bm7b5 E7b9 Am9 D7b9 Gm9 A7b9',
@@ -36,7 +36,7 @@ export const canciones = [
  },
  {
   nombre:'Amiga al sol', estilo:'Jazz de bolsillo', bpm:96, tonalidad:'F', aire:'amiga',
-  voces:['vibra','limpia','piano','nylon','madera'], swing:.21,
+  voz:'seda', swing:.21,
   forma:'IABaDCcBbADaBZ',
   I:['F69 D7 Gm9 C13','r2 A c r G A2|r2 F# A r D|r G A Bb d2|r c G2 r E F G'],
   A:['FM9 D9 Gm9 C13 Am7 D7b9 Gm9 C9',
@@ -51,7 +51,7 @@ export const canciones = [
  },
  {
   nombre:'Pasaje de las glicinas', estilo:'City pop', bpm:100, tonalidad:'D', aire:'pasaje',
-  voces:['limpia','seda','tine','mute','redondo'], swing:.042,
+  voz:'seda', swing:.042,
   forma:'IAaBbDCcAbCaBZ',
   I:['GM9 A/G F#m9 Bm9','r2 B d f#2 e2|c#3 B A2|r A c#2 e d c# B|F#3 r2 E F# A'],
   A:['GM9 A/G F#m9 Bm9 Em9 A13 DM9 D13',
@@ -66,7 +66,7 @@ export const canciones = [
  },
  {
   nombre:'Horario de riego', estilo:'Vals de jazz', bpm:96, tonalidad:'C', aire:'riego', metro:6,
-  voces:['piano','flauta','piano','nylon','madera'], swing:.125,
+  voz:'nube', swing:.125,
   forma:'IAaBbDCcABDCaBbAaZ',
   I:['CM9 Em7 Am9 Dm9:G7','r2 E G B2|r2 D E G2|C3 B, A,2|r G, A, B, D2'],
   A:['CM9 Em7 Am9 Gm7:C7 FM9 Fm6 Em7:A7 Dm7:G13',
@@ -81,7 +81,7 @@ export const canciones = [
  },
  {
   nombre:'Domingo en la vereda', estilo:'Bossa nova', bpm:92, tonalidad:'Bb', aire:'domingo',
-  voces:['nylon','piano','tine','nylon','madera'], swing:.018,
+  voz:'luz', swing:.018,
   forma:'IABabCcDBaCBZ',
   I:['Bb69 G7b9 Cm9 F9','r D F G r A G F|D3 B,2 r F2|Eb D C2 G,2 Bb,|A,2 C3 r F, A,'],
   A:['BbM9 G7b9 Cm9 F13 Dm7 G9 Cm9 F7b9',
@@ -95,8 +95,8 @@ export const canciones = [
   Z:['Cm9 F9 BbM9 Bb69','r G Eb C G, Bb, C2|r F C A, G,2 F,2|D2 C Bb, r D F2|G2 F D Bb,3']
  },
  {
-  nombre:'Guía de enredaderas', estilo:'Fusión a dos guitarras', bpm:86, tonalidad:'Bm', aire:'guia',
-  voces:['limpia','nylon','tine','limpia','redondo'], swing:.012, siete:'C',
+  nombre:'Guía de enredaderas', estilo:'Fusión', bpm:86, tonalidad:'Bm', aire:'guia',
+  voz:'aire', swing:.012, siete:'C',
   forma:'IAaBDBcCABdaZ',
   I:['Bm9 A69 GM9 F#m7','r F# B2 r c# d A|r E A2 r B c# E|r D G2 r A B2|C#2 E A F#3'],
   A:['Bm9 D69/A GM9 F#m7 Em9 DM9/F# GM9 A13',
@@ -111,7 +111,7 @@ export const canciones = [
  },
  {
   nombre:'La última boleta', estilo:'City pop de tarde', bpm:96, tonalidad:'A', aire:'boleta',
-  voces:['seda','tine','tine','mute','redondo'], swing:.074,
+  voz:'seda', swing:.074,
   forma:'IaABDbCaBcDBbZ',
   I:['DM9 E/D C#m7 F#m9','r3 A c# e2 d|G#2 F#2 B2|r2 E G# c#3 B|A3 F# r C# E2'],
   A:['AM9 C#7b9 F#m9 Em9:A13 DM9 Dm6 C#m7:F#7 Bm9:E13',
@@ -126,7 +126,7 @@ export const canciones = [
  },
  {
   nombre:'Cuando cierra la florería', estilo:'Balada de jazz', bpm:72, tonalidad:'Eb', aire:'cierre',
-  voces:['piano','vibra','piano','nylon','madera'], swing:.27,
+  voz:'nube', swing:.27,
   forma:'IABaDCcBDAZ',
   I:['EbM9 AbM9 Fm9 Bb13','r4 G3 F|C3 Bb,4|r2 G Eb C2 Bb,2|D5'],
   A:['EbM9 G7b9 Cm9 Bbm9:Eb9 AbM9 Abm6 Gm7:C7b9 Fm9:Bb13',
@@ -141,7 +141,7 @@ export const canciones = [
  },
  {
   nombre:'Una hoja para mañana', estilo:'Bossa de cámara', bpm:80, tonalidad:'G', aire:'hoja',
-  voces:['nylon','flauta','tine','nylon','madera'], swing:.038,
+  voz:'aire', swing:.038,
   forma:'IABaDCbcABDZ',
   I:['CM9 G/B Am9 D13','r3 E G B2 d|A3 F# E2|r2 C E B2 G2|F#5 E2'],
   A:['GM9 G7/F CM9/E Cm6/Eb G69/D E7 Am9 D7',
@@ -156,7 +156,7 @@ export const canciones = [
  },
  {
   nombre:'Desvelo y quietud', estilo:'Jazz nocturno', bpm:76, tonalidad:'E', aire:'desvelo',
-  voces:['piano','flauta','piano','nylon','madera'], swing:.071,
+  voz:'luz', swing:.071,
   forma:'IABaCDcBbAZ',
   I:['EM96 F#/E D#m9 G#/F#','r3 G# B3 F#|A#2 G# F# C#3|r D# F# A# F3 D#|C3 D# G#3'],
   A:['EM9 F#9/E D#m9 G#7b9 C#m9 A69 F#m9 B13',
@@ -171,7 +171,7 @@ export const canciones = [
  },
  {
   nombre:'La silla vacía', estilo:'Balada nocturna', bpm:56, tonalidad:'Dm', aire:'silla',
-  nocturno:true, swing:.155, forma:'IABaCcEZ',
+  nocturno:true, voz:'nube', swing:.155, forma:'IABaCcEZ',
   I:['Dm9 DmM9/C# Dm9/C Bm7b5','r2 A3 F E2|r2 A3 F E C#|D4 r A, C F|E5 r3'],
   A:['Dm9 DmM9/C# Dm9/C Bm7b5 BbM9 Gm9 Em7b5 A7b9',
      'r A3 F E2 D|r C#2 E F3 A,|C2 E2 D3 r|B,4 r2 D E|F3 A G2 F D|r Bb, D2 A,3 C|G,2 D F Bb,2 A,2|r E2 C# D C#2 A,'],
@@ -187,7 +187,7 @@ export const canciones = [
  },
  {
   nombre:'Lluvia en el letrero', estilo:'Vals de madrugada', bpm:63, tonalidad:'Fm', aire:'lluvia',
-  nocturno:true, metro:6, swing:.082, forma:'IABaDCcBEbAZ',
+  nocturno:true, voz:'aire', metro:6, swing:.082, forma:'IABaDCcBEbAZ',
   I:['Fm9 FmM9/E Fm9/Eb Dm7b5','C3 G Ab2|r E2 G Ab C|Eb3 C2 Ab,|G,4 r2'],
   A:['Fm9 FmM9/E Fm9/Eb Dm7b5 DbM9 Bbm9 Gm7b5 C7b9',
      'C2 G Ab2 G|r E2 G Ab C|Eb3 C2 Bb,|Ab,2 F2 D2|r Ab, C Eb F2|C3 Bb,2 F,|Db2 F Ab F Db|C3 E,2 r'],
@@ -205,7 +205,7 @@ export const canciones = [
  },
  {
   nombre:'Aún no amanece', estilo:'Jazz noir', bpm:52, tonalidad:'Cm', aire:'amanece',
-  nocturno:true, swing:.212, forma:'IABDCcaZ',
+  nocturno:true, voz:'nube', swing:.212, forma:'IABDCcaZ',
   I:['Cm9 DbM9/C Cm9 Fm6/C','r4 G, Eb2 D|C5 r3|r2 G3 Eb D2|r C2 Ab, G,3 r'],
   A:['Cm9 AbM9/C Fm9 G7b13 Cm9/Bb Am7b5 Abm6 G7b9',
      'r3 G, Eb2 D2|C4 r2 Bb, C|Ab,3 C Eb2 G F|Eb3 D B,3 r|r2 G, Bb, D2 C2|Eb2 C2 A,3 G,|Cb2 Eb F Ab3 Gb|r D B, Ab, G,4'],

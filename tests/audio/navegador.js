@@ -17,7 +17,7 @@ try{
  const datos=await p.evaluate(async()=>{
   const espera=ms=>new Promise(r=>setTimeout(r,ms))
   let contexto,contador=0,analizador
-  const duraciones=[]
+  let decodificaciones=0
   const Audio=AudioContext
   window.AudioContext=class extends Audio{
    constructor(){super();contexto=this}
@@ -29,8 +29,9 @@ try{
     nodo.connect(analizador)
     return nodo
    }
-   decodeAudioData(data,listo,fallo){
-    return super.decodeAudioData(data,b=>{duraciones.push(b.duration);listo(b)},fallo)
+   decodeAudioData(...args){
+    decodificaciones++
+    return super.decodeAudioData(...args)
    }
   }
   const nivel=()=>{
@@ -39,7 +40,7 @@ try{
    return Math.max(...x.map(Math.abs))
   }
   const m=invernadero.crearMusica(),mundo={ctx:{datos:{prologo:{correo:true}}},prologo:{}}
-  m.ajustar({banda:'clasica'})
+  m.ajustar({banda:'clasica',ambiente:0})
   m.iniciar()
   await contexto.resume();await espera(320)
   const pico=nivel(),pistas=[m.pista]
@@ -52,7 +53,9 @@ try{
    await espera(1120);m.escena(h,estado,mundo,1)
    pistas.push(m.pista)
    document.querySelector('.cata-tel').hidden=!abierta
-   await espera(225)
+   await espera(480)
+   const amplitud=nivel()
+   if(!(amplitud>.001&&amplitud<1))throw Error('Nivel inesperado en '+m.pista+' · '+amplitud)
   }
   const base=contador
   m.efecto.gesto('verterTierra-celda-0',null,0,0)
@@ -66,7 +69,7 @@ try{
   await espera(260)
   const silencio=nivel()
   m.destruir()
-  return {pistas,pico,silencio,duraciones,una,repetidas}
+  return {pistas,pico,silencio,decodificaciones,una,repetidas}
  })
  assert.deepEqual(errores,[])
  assert.equal(datos.una,datos.repetidas)
@@ -74,6 +77,6 @@ try{
  assert.ok(datos.pico>0&&datos.pico<1)
  assert.ok(datos.silencio<.0001)
  assert.deepEqual(datos.pistas,['Lunes, 9:03','Dos hojas de verdad','La señora del vidrio','Déjame mirar otra vez','Luz de patio'])
- assert.equal(datos.duraciones.length,5)
+ assert.equal(datos.decodificaciones,0)
  console.log(datos)
 }finally{await b.close()}

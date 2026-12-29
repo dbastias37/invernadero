@@ -18,7 +18,7 @@ El HTML portátil se genera con `npm run build`. Para la compilación de diagnó
 
 | Comprobación | Alcance observado |
 | --- | --- |
-| `npm test` | Pasaron 278 pruebas. Cubren las reglas de campaña, los módulos de simulación y las dos entradas para el Taller. El catálogo recorre 605 presentaciones y ancla los modelos de 303 especies |
+| `npm test` | Pasaron 675 pruebas. Cubren las reglas de campaña, la banda sonora, los módulos de simulación y las dos entradas para el Taller. El catálogo recorre 605 presentaciones y ancla los modelos de 303 especies |
 | `node tests/campana/publicada.js` | Registro, personaje, correo, compra inicial por $181.480, llamada, marcha, plano con H y reanudación tras recargar. Se comprueba que persisten la licencia, el saldo y la compra |
 | `npm run taller` | ZIP de producción con una sola entrada. Se comprobaron la descompresión, el CRC y la igualdad byte por byte con el juego publicado |
 | `node tests/campana/navegador.js` | Eventos de teclado y mouse en el prólogo. Comprueba que Shift corre por ambos lados, E confirma el ángulo sin soltar y el paquete recupera el gesto tras recargar. El pedido y los seis sobres se registran una vez |
@@ -33,7 +33,9 @@ El HTML portátil se genera con `npm run build`. Para la compilación de diagnó
 | `node --test tests/revistas/motor.test.js` | Reseñas, rotación y elección de encargos, seis editoriales, encuadre del salón, negativos verticales, cambio de foto, pago único, respaldo y recarga |
 | `node tests/revistas/navegador.js` | Tras `node build.js --test`, aceptar en Correo, fotografiar, cambiar el adjunto, verificar que prueba y JPG sean idénticos, leer la respuesta y recuperar la portada tras recargar |
 | `node tests/campana/fotos.js` | Dos tomas de la misma lechuga, cambio de aumento, comparación en el libro, búsqueda de tomate, copia y recarga. Descarga del JPG original tras recargar, seis cultivos en foco en el bancal y toma general del salón con cambios de apertura y exposición. Retiro de un sobre de la repisa y devolución por el precio de compra en el buzón |
-| `node tests/audio/navegador.js` | Cinco temas, capas OGG decodificadas sin red, efectos por superficie, límite de repeticiones y silencio |
+| `node --test tests/audio/*.test.js` | Una sola línea melódica, acordes sostenidos y bajo, sin canal de percusión. Duraciones, cambios de compás y exportación MIDI |
+| `node tests/audio/entre-dos-hojas.js` | Reproducción del disco sin red, selección manual, cambio de día a noche y de noche a día, pausa y silencio |
+| `node tests/audio/navegador.js` | Cinco temas anteriores con síntesis sin red, sin bucles de percusión, efectos por superficie, límite de repeticiones y silencio |
 | `node tests/barrios/viajes.js` | Entornos propios de cada local y lectura de la carta de la oficina en el muelle de entregas |
 | `node tests/campana/muestra.js` | Generación de una partida del día 4, exportación y primera obra sobre el estado y saldo de la campaña |
 | `node tests/expansion/recorrido.js` | Ensayo aislado con hitos preparados. Valida las cuatro obras hasta 288 m², testero, colisiones, sombra y vidrio por tramo |
@@ -78,7 +80,7 @@ La primera sucursal permite recorrer la historia hasta cobrar y seguir atendiend
 | T6 | Goteo, nutrición, sales, aireación, diagnóstico, contagios, control y rescate, luz, cosecha individual y propagación | Detalle de raíces y síntomas comparable en todas las especies. Las 303 comparten protocolos por tipo de órgano |
 | T7 y T8 | Restauración, pintura, basurero interior, compost, decoración de pie, catálogo del notebook, entregas y devolución de cajas intactas en el muelle, precios y negociación, encargos con abono, retiro exclusivo y reposición de emergencia. Composición de dos suculentas y devolución de sobres cerrados | Tras abrir la caja solo se devuelven sobres cerrados con comprobante. Una visita presencial activa por local |
 | T9 y T10 | Cuatro ampliaciones, lámparas y vidrios por tramo, tres planos y demandas distintas, arriendo y traslados desde Locales, riego por encargo, ventas por comisión, informe de regreso y balance | Los puestos callejeros son ambientales. Los retiros esperan la vuelta del jugador |
-| T11 | Copia y restauración local, modalidad sin mantener clic, entrada alternativa de mando y táctil, cinco temas con acompañamiento OGG y efectos sintetizados | Validación en dispositivos físicos, grabaciones de campo, balance prolongado y pruebas de carga con cientos de plantas. Se recomienda teclado y mouse en escritorio |
+| T11 | Copia y restauración local, modalidad sin mantener clic, entrada alternativa de mando y táctil, catorce temas y cinco anteriores sin percusión, con efectos sintetizados | Validación en dispositivos físicos, grabaciones de campo, balance prolongado y pruebas de carga con cientos de plantas. Se recomienda teclado y mouse en escritorio |
 
 La voz depende de disponer de síntesis local en español. El regalo requiere abrir la caja y sacar su contenido. La colocación de los útiles en la repisa es automática. Para evitar conflictos con una partida antigua, conviene abrir la prueba en un perfil nuevo. El registro de encargos de la interfaz antigua todavía carece de una migración completa.
 

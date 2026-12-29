@@ -41,7 +41,9 @@ try{
   const titulos=[]
   for(let i=0;i<disco.canciones.length;i++){
    m.ajustar({banda:i})
-   await espera(165)
+   await espera(530)
+   const pico=nivel()
+   if(!(pico>.001&&pico<1))throw Error('Nivel inesperado en '+m.pista+' · '+pico)
    titulos.push(m.pista)
   }
   m.modo('pausa');m.modo('juego')

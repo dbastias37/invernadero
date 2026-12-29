@@ -1,18 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {pulsos} from '../../src/audio/pulsos.js'
+import {interpretar} from '../../src/audio/arreglos.js'
 import {temas,temaDelMomento,material} from '../../src/audio/partituras.js'
 import {intervalo,trabajar} from '../../src/audio/taller.js'
 import {crearMusica} from '../../src/musica.js'
 
-test('Cinco temas a los tempos del documento y un compás Ogg por tema',()=>{
+test('Los cinco temas anteriores conservan sus tempos, melodías y duración de ciclo',()=>{
  assert.deepEqual(Object.values(temas).map(t=>t.bpm),[82,92,100,96,74])
- for(const [k,{bpm}] of Object.entries(temas)){
-  const buffer=Buffer.from(pulsos[k],'base64')
-  assert.equal(buffer.toString('ascii',0,4),'OggS')
-  const fin=buffer.lastIndexOf('OggS')
-  const muestras=Number(buffer.readBigUInt64LE(fin+6))
-  assert.equal(muestras,Math.round(22050*240/bpm))
+ for(const [k,{nombre,bpm,compases}] of Object.entries(temas)){
+  const obra=interpretar(k)
+  assert.equal(obra.c.nombre,nombre)
+  assert.equal(obra.compases.length,['lunes','hojas'].includes(k)?32:16)
+  assert.ok(Math.abs(obra.segundos-compases.length*240/bpm)<1e-8)
+  assert.ok(obra.pistas[0].notas.every(([,n])=>compases.some(b=>b.slice(1).includes(n))))
  }
 })
 test('Correo, invernadero, salón, visitas y madrugada activan arreglos distintos',()=>{

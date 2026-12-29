@@ -1,11 +1,12 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {temas} from '../../src/audio/partituras.js'
 import {canciones} from '../../src/audio/canciones.js'
 import {interpretar,ppq} from '../../src/audio/arreglos.js'
 import {seleccion,siguiente,sugerir} from '../../src/audio/disco.js'
 import {midi} from '../../scripts/midi.js'
 
-test('Entre dos hojas · catorce interpretaciones de cuatro minutos y once partes editables',()=>{
+test('Entre dos hojas · catorce interpretaciones de cuatro minutos y tres partes de sintetizador editables',()=>{
  assert.equal(new Set(canciones.map(c=>c.nombre)).size,14)
  assert.deepEqual(canciones.slice(9).map(c=>c.nombre),[
   'Una hoja para mañana','Desvelo y quietud','La silla vacía','Lluvia en el letrero','Aún no amanece'
@@ -13,7 +14,7 @@ test('Entre dos hojas · catorce interpretaciones de cuatro minutos y once parte
  for(const [i,c] of canciones.entries()){
   const obra=interpretar(i)
   assert.equal(obra.segundos,240)
-  assert.equal(obra.pistas.length,11)
+  assert.equal(obra.pistas.length,3)
   assert.ok(obra.compases.some(b=>b.letra==='c'))
   assert.ok(obra.compases.every(b=>b.melodia.every(([j,n,l])=>j+l<=b.metro)))
   for(const p of obra.pistas){
@@ -29,15 +30,40 @@ test('Entre dos hojas · catorce interpretaciones de cuatro minutos y once parte
   const datos=midi(obra)
   assert.equal(datos.toString('ascii',0,4),'MThd')
   assert.equal(datos.readUInt16BE(8),1)
-  assert.equal(datos.readUInt16BE(10),12)
+  assert.equal(datos.readUInt16BE(10),4)
   assert.equal(datos.readUInt16BE(12),ppq)
   assert.ok(datos.equals(midi(interpretar(i))))
-  for(let j=0;j<11;j++){
+  for(const j of obra.pistas.keys()){
    const parte=midi(obra,j)
    assert.equal(parte.readUInt16BE(8),0)
    assert.equal(parte.readUInt16BE(10),1)
    assert.equal(parte.readUInt32BE(18),parte.length-22)
   }
+ }
+})
+
+test('El disco y los cinco temas anteriores tienen una sola melodía, sin canal de percusión',()=>{
+ for(const id of [...canciones.keys(),...Object.keys(temas)]){
+  const {c,pistas,compases}=interpretar(id)
+  assert.deepEqual(pistas.map(p=>p.rol),['Melodía','Fondo','Bajo'])
+  assert.deepEqual(pistas.map(p=>p.canal),[0,1,2])
+  assert.ok(pistas.every(p=>p.voz!=='kit'&&p.notas.length))
+  const [voz,fondo,bajo]=pistas,tps=c.bpm*ppq/60
+  let fin=0
+  for(const [t,,d] of voz.notas){
+   assert.ok(t>=fin,c.nombre+' · se superponen las colas de la melodía')
+   fin=t+d+.096*tps
+  }
+  const cambios=compases.flatMap(b=>b.armonia.map((a,i)=>{
+   const j=i*b.metro/b.armonia.length
+   // En el vals de riego, el segundo acorde cae en una corchea con swing.
+   assert.equal(a.tick,b.tick+Math.round((j+(j%2===1?c.swing:0))*ppq/2))
+   return a.tick
+  }))
+  assert.equal(bajo.notas.length,cambios.length)
+  assert.ok(bajo.notas.every(([t,,d],i)=>Math.abs(t-cambios[i])<.02*tps&&d>.65*tps))
+  // El fondo acompaña al cambio de acorde, sin marcar las subdivisiones.
+  assert.ok(fondo.notas.every(([t,,d])=>d>.6*tps&&cambios.some(x=>t>=x&&t-x<.13*tps)))
  }
 })
 

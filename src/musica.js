@@ -1,61 +1,8 @@
 import {temas,temaDelMomento,material} from './audio/partituras.js'
 import {trabajar,intervalo} from './audio/taller.js'
-import {pulsos} from './audio/pulsos.js'
 import {canciones} from './audio/canciones.js'
 import {crearBanco} from './audio/instrumentos.js'
 import {prepararTema,seleccion,siguiente,sugerir,esNocturno} from './audio/disco.js'
-// Partitura original para Invernadero. Cada fila es un compás de 4/4.
-// Bajo, cuatro voces de acompañamiento y pares [corchea, nota MIDI].
-// Las frases se tocan en el reloj de audio, independiente de la cámara.
-const acordes = {
- D:[38,45,54,61,64], Dfa:[42,50,57,62,64], Re:[38,45,54,59,62],
- Sol:[43,50,54,59,62], Sol6:[43,50,59,62,64], Si:[35,42,50,57,61],
- Mi:[40,47,55,59,62], Mi9:[40,47,55,62,66], Fa:[42,49,57,61,64],
- La:[45,52,55,61,64], Sus:[45,52,55,59,62], Do:[37,45,52,59,64]
-}
-// «Lunes, 9:03» · piano eléctrico y lápiz, 82 pulsos por minuto.
-const lunes = [
- ['D',2,69,3,73,4,76,7,74], ['Si',0,73,3,69,6,66],
- ['Sol',0,71,3,69,4,66,6,64], ['Sus',0,62,4,64],
- ['Dfa',1,69,2,73,4,76,6,78], ['Si',0,76,1,74,3,73,5,69],
- ['Mi9',0,67,2,71,3,74,6,73], ['La',0,69],
-
- ['Sol',0,74,3,78,4,81,7,78], ['Fa',0,76,4,73,6,69],
- ['Mi',1,67,2,71,5,74,7,76], ['Re',0,74],
- ['Sol6',2,71,3,74,4,76,7,74], ['Dfa',0,69,4,66,7,69],
- ['Mi9',0,71,2,74,4,78,6,76], ['Sus',0,74,4,71],
-
- ['D',2,69,3,73,4,76,7,74], ['Do',0,73,3,69,6,71],
- ['Si',0,74,4,78,6,76], ['Fa',0,73,3,69],
- ['Sol',1,71,2,74,4,78,7,76], ['Dfa',0,74,2,73,4,69,7,66],
- ['Mi',0,67,3,71,4,74,6,71], ['La',0,69,4,64],
-
- ['Si',0,66,4,69,7,71], ['Fa',0,73,4,76,7,73],
- ['Sol',0,74,6,71], ['Re',0,69],
- ['Mi9',2,67,3,71,4,74,7,71], ['Sus',0,69,3,71,4,74,6,76],
- ['Re',0,74,4,69], ['D']
-]
-// «Dos hojas de verdad» · guitarra de nylon y piano, 92 pulsos por minuto.
-const hojas = [
- ['Sol6',0,71,2,74,3,76,6,74], ['Dfa',0,69,4,66],
- ['Mi',2,67,3,71,5,69,7,67], ['Sus',0,64],
- ['D',0,66,2,69,3,73,6,69], ['Si',0,66,4,62,7,66],
- ['Sol',0,67,2,71,5,69,7,66], ['La',0,64],
-
- ['Mi9',2,71,3,74,4,78,7,74], ['Fa',0,73,3,69,6,66],
- ['Sol',0,67,4,71,6,74], ['Re',0,69],
- ['Sol6',2,71,3,76,4,74,7,71], ['Dfa',0,69,3,66,5,64],
- ['Mi',0,62,2,67,4,71,7,69], ['La',0,64],
-
- ['Sol6'], ['Dfa',4,69,6,66], ['Mi9'], ['Sus',4,64,6,69],
- ['Re',0,71,2,69,4,66,7,64], ['Si',0,62],
- ['Sol',2,67,5,71], ['La',0,69,4,64],
-
- ['Si',0,66,2,69,3,74,6,71], ['Fa',0,69,4,64],
- ['Sol',2,62,3,66,4,67,7,71], ['Re',0,69],
- ['Mi9',0,67,3,71,4,74,7,76], ['Sus',0,74,3,71,4,69,7,64],
- ['D',0,66,3,64,4,62], ['Re']
-]
 const frecuencia = nota => 440 * 2 ** ((nota - 69) / 12)
 const azar = (min,max) => min + Math.random() * (max - min)
 const volumen = n => Math.max(0,Math.min(1,n))
@@ -64,26 +11,13 @@ export function crearMusica(audioAmiga,taller=[]){
  let ctx,master,aire,ruido,bus,mezcla,envio,timer
  let modoActual='menu',zonaActual='calle',pista,ave=0,ultimoPaso=0
  const niveles={musica:.66,efectos:.68,ambiente:.55}
- const limites=new Map(),capas=new Map()
+ const limites=new Map()
  const instrumentos={tono,roce,azar}
  let puerta=0,dialogo=false,tema='lunes',candidato='',desde=0,lectura=0,lluvia=0
- let actividad=0,inicioLabor=0,ultimoGesto=-1,labor='',ultimoPasoCaja=0,brotaron=false,regreso=false
+ let actividad=0,inicioLabor=0,ultimoGesto=-1,labor='',ultimoPasoCaja=0
  let cola,brillo,cata,vecino
- const pistas={lunes,hojas}
  const sonaron=new Set()
  let banda='auto',propuesta=null,tocar
- // Los Ogg contienen un compás de percusión. El primer compás queda
- // acústico si todavía se decodifica o si el dispositivo solo admite PCM.
- function cargar(k){
-  if(capas.has(k)||!ctx.decodeAudioData)return
-  const actual=ctx
-  capas.set(k,null)
-  try{
-   const datos=Uint8Array.from(atob(pulsos[k]),c=>c.charCodeAt(0))
-   const listo=buffer=>{if(actual===ctx)capas.set(k,buffer)}
-   actual.decodeAudioData(datos.buffer,listo,()=>{})?.catch(()=>{})
-  }catch{/* El acompañamiento de Web Audio sigue disponible. */}
- }
  // El motivo de la llegada comparte la mezcla y los controles de volumen.
  // El disco sigue su curso en silencio y recupera el compás al salir.
  let escenaAmiga='',grabacion,fuenteAmiga,gananciaAmiga
@@ -173,8 +107,6 @@ export function crearMusica(audioAmiga,taller=[]){
    propuesta=sugerir(hora,zonaActual,e?.abierta,agua,correo)
    return
   }
-  regreso=!!e?.mercado?.actual?.recuerdo
-  if(!brotaron&&e?.vivero?.plantas)brotaron=Object.values(e.vivero.plantas).some(p=>p.edad>=2)
   const deseado=temaDelMomento(hora,e,zonaActual,correo)
   if(deseado!==candidato){candidato=deseado;desde=t}
   if(deseado!==tema&&(correo||t-desde>.96)){tema=deseado;comenzar();mezclaLocal()}
@@ -292,80 +224,20 @@ export function crearMusica(audioAmiga,taller=[]){
   tono(salida,t,f*4.006,v*.046,d*.26,a)
   roce(salida,t,nylon?1580:560,v*.32,.093,.004,1.2)
  }
- function compas(p,i,t){
-  const {tema:k,izq,der,centro}=p
-  const juego=k!=='lunes',noche=k==='patio',obra=k==='vidrio'
-  const parte=pistas[k]||temas[k].compases
-  const [clave,...melodia]=parte[i%parte.length]
-  const [bajo,...voces]=acordes[clave]
-  const c=30/temas[k].bpm
-  if(noche&&i%4===3)return c*8
-  const buffer=capas.get(k)
-  if(buffer&&i%8!==7){
-   const pulso=ctx.createBufferSource()
-   pulso.buffer=buffer
-   pulso.connect(canal(centro,noche?.047:.097))
-   pulso.start(t);pulso.stop(t+c*8)
-  }
-  const final=i%8===7
-  const variacion=Math.floor(i/parte.length)%2
-  const lugar=j=>t+(j+(j%2?.066:0))*c+azar(0,.009)
-  tecla(centro,t,bajo,noche?.051:.078,(obra?2.9:6.4)*c)
-  if(k==='visita'&&!final)tecla(centro,lugar(4),bajo+12,.042,2*c,true)
-  const patron=obra?[1,1,1,2,3,3,6,2]:noche?[1,1,2,3]:juego?[0,2,4,1,5,3,7,2]:[1,0,2,1,3,3,5,2]
-  for(let k=0;k<patron.length;k+=2){
-   const j=patron[k]
-   if(final&&j>=4)continue
-   const voz=voces[patron[k+1]]
-   tecla(izq,lugar(j),voz,azar(.038,.052),c*(obra?1.48:juego?4.9:6.6),juego&&!noche)
-  }
-  for(let k=0;k<melodia.length;k+=2){
-   const j=melodia[k],nota=melodia[k+1]
-   const corcheas=(melodia[k+2]??8)-j
-   const acento=(j===0||j===4)?1:.84
-   if(noche){
-    const f=frecuencia(nota),inicio=lugar(j)
-    tono(der,inicio,f,.071,7*c,.016,f,true)
-    tono(der,inicio,f*1.005,.031,6.7*c,.016)
-    tono(der,inicio,f*3.986,.012,2*c,.004)
-   }else tecla(der,lugar(j),nota,azar(.096,.11)*acento,c*(obra?2.4:4+Math.min(5,corcheas)),false)
-  }
-  // La segunda voz contesta a la melodía durante las respiraciones.
-  const respuesta=k==='hojas'&&brotaron||k==='visita'&&regreso
-  if(respuesta&&(i%4===3||variacion&&i%4===1)&&i%32!==31){
-   for(const [j,n] of [[5,2],[6,1],[7,0]])tecla(izq,lugar(j),voces[n]+12,.035,4.2*c,true)
-  }
-  if(!noche&&i%8>=1&&!final){
-   // Lápiz y escobilla sobre la madera del mesón.
-   for(const j of obra?[0,2,4,6]:[2,6]){
-    const a=lugar(j)
-    roce(centro,a,juego?2900:1650,.018,juego?.22:.104)
-    tono(centro,a,520,.009,.052,.002,340)
-   }
-  }
-  return 8*c
- }
  function comenzar(inicio){
   const ahora=ctx.currentTime
+  const entrada=inicio??ahora+(pista ? .18 : .095)
   if(pista){
    const anterior=pista.salida
-   cambiar(anterior,0,.48)
-   setTimeout(()=>anterior.disconnect(),680)
+   cambiar(anterior,0,Math.max(.04,entrada-ahora))
+   setTimeout(()=>anterior.disconnect(),480)
   }
-  if(banda!=='clasica'){
-   const indice=banda==='auto'?siguiente(sonaron,pista?.indice??-1,propuesta):banda
-   const salida=canal(bus.musica,0)
-   tocar??=crearBanco(ctx)
-   pista=prepararTema(ctx,indice,inicio??ctx.currentTime+.095,salida,tocar)
-   cambiar(salida,1,inicio==null ? .29 : .15)
-   pista.programar(ctx.currentTime,ctx.currentTime+.68,niveles.musica>0)
-   return
-  }
-  cargar(tema)
+  const id=banda==='clasica'?tema:banda==='auto'?siguiente(sonaron,pista?.indice??-1,propuesta):banda
   const salida=canal(bus.musica,0)
-  cambiar(salida,1,pista?1.1:.04)
-  pista={tema,salida,izq:posicion(salida,-.28),der:posicion(salida,.22),
-   centro:salida,i:0,siguiente:ahora+.053}
+  tocar??=crearBanco(ctx)
+  pista=prepararTema(ctx,id,entrada,salida,tocar)
+  cambiar(salida,1,.24)
+  pista.programar(ctx.currentTime,ctx.currentTime+.68,niveles.musica>0)
  }
  function modo(m){
   if(!['menu','pausa','juego'].includes(m))return
@@ -374,7 +246,7 @@ export function crearMusica(audioAmiga,taller=[]){
   if(!bus)return
   if(m==='menu'){
    encuentro('');grabacion=null
-   tema='lunes';propuesta=null;dialogo=false;regreso=false;brotaron=false
+   tema='lunes';propuesta=null;dialogo=false
    candidato='';ultimoPasoCaja=0;puerta=0
   }
   if(!pista||banda==='clasica'&&pista.tema!==tema)comenzar()
@@ -385,18 +257,13 @@ export function crearMusica(audioAmiga,taller=[]){
   if(!ctx||ctx.state!=='running')return
   const ahora=ctx.currentTime
   // Si se durmió el dispositivo, retomar sin disparar los compases omitidos.
-  if(pista.programar){
-   // Al cambiar de franja acaba el compás. Un tema elegido a mano sigue sonando.
-   if(banda==='auto'&&modoActual==='juego'&&propuesta!=null&&esNocturno(propuesta)!==esNocturno(pista.indice)){
-    pista.cambio??=pista.proximoCompas(ahora)
-   }else pista.cambio=null
-   const fin=pista.cambio??pista.fin
-   if(fin<=ahora+.24)comenzar(Math.max(fin,ahora+.055))
-   else pista.programar(ahora,Math.min(fin,ahora+.68),niveles.musica>0)
-  }else{
-   if(pista.siguiente<ahora-.025)pista.siguiente=ahora+.035
-   if(pista.siguiente<ahora+.8)pista.siguiente+=compas(pista,pista.i++,pista.siguiente)
-  }
+  // Al cambiar de franja acaba el compás. Un tema elegido a mano sigue sonando.
+  if(banda==='auto'&&modoActual==='juego'&&propuesta!=null&&esNocturno(propuesta)!==esNocturno(pista.indice)){
+   pista.cambio??=pista.proximoCompas(ahora)
+  }else pista.cambio=null
+  const fin=pista.cambio??pista.fin
+  if(fin<=ahora+.24)comenzar(Math.max(fin,ahora+.055))
+  else pista.programar(ahora,Math.min(fin,ahora+.68),niveles.musica>0)
   if(modoActual==='pausa'||!niveles.ambiente)return
   if(modoActual==='juego'&&aguaExterior>.01){
    if(lluvia<ahora+.15){
@@ -576,7 +443,7 @@ export function crearMusica(audioAmiga,taller=[]){
   clearInterval(timer)
   if(ctx)document.removeEventListener('visibilitychange',visibilidad)
   if(ctx)ctx.close().catch(()=>{})
-  capas.clear();labor='';lectura=actividad=lluvia=0
+  labor='';lectura=actividad=lluvia=0
   sonaron.clear();propuesta=null
   escenaAmiga='';grabacion=fuenteAmiga=gananciaAmiga=null
   ctx=bus=mezcla=aire=pista=tocar=null
