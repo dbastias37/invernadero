@@ -95,39 +95,37 @@ try{
    lab.mundo.paso(.033)
    if(ctrl.moving)throw Error('No se pudo correr la isla')
   }
-  function barrer(id,x0,x1,z0,z1){
-   const x=(x0+x1)/2,z=(z0+z1)/2
-   // Pasadas a cada lado del mostrador, sin cruzar su base.
-   const tramos=id==='cajaSuelo'?[[x0,6.25],[7.1,x1]]:[[x0,x1]]
-   for(const [a,b] of tramos){
-    for(let y=z0+.18;y<z1+.25&&progreso().mascaras[id]!=='1';y+=.54){
-     const fila=Math.min(z1-.04,y)
-     soltar()
-     const inicio=mirar((a+b)/2,z,a+.09,0,fila)
-     if(inicio?.id!==id)throw Error(id+' · inicio '+inicio?.id+' en '+fila)
-     aplicar(inicio)
-     const fin=mirar((a+b)/2,z,b-.09,0,fila)
-     if(fin?.gesto)aplicar(fin)
+  function barrer(id,x,z){
+   soltar()
+   const mundo=lab.mundo
+   const f=mirar(x,z+1.02,x,0,z)
+   if(f?.id!==id||!f.gesto||!f.fijar)throw Error(id+' · '+f?.id+' · '+f?.texto)
+   const yaw=lab.ctrl.player.yaw
+   for(let j=0;j<6&&progreso().avance[id]!==1;j++){
+    ctx.canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}))
+    mundo.paso(.016)
+    for(let i=0;i<15;i++){
+     window.dispatchEvent(new MouseEvent('mousemove',{movementX:-13,movementY:0}))
+     mundo.paso(.033)
     }
+    soltar()
+    for(let i=0;i<31;i++)mundo.paso(.05)
+    if(!j&&(!progreso().barrido[id]||progreso().avance[id]))throw Error('La primera pasada debe juntar los restos de '+id)
    }
-   soltar()
-   if(progreso().mascaras[id]!=='1')throw Error('No se terminó de barrer '+id)
-   const pos=id==='cajaSuelo'?5.68:x
-   aplicar(mirar(pos,z-.9,pos,0,z),5)
-   soltar()
-   if(!progreso().avance[id])throw Error('Falta recoger '+id)
+   if(lab.ctrl.player.yaw!==yaw)throw Error('Se movió la cámara al barrer')
+   if(progreso().avance[id]!==1||progreso().mascaras[id]!=='1'||progreso().barrido[id])throw Error('Falta recoger '+id)
   }
   moverIsla(1.65)
   equipo('escoba',7.98,1.13)
-  barrer('isla',1.1,4.96,.94,3.5)
+  barrer('isla',3.48,2.58)
   moverIsla(-1.65)
   equipo('escoba',7.98,1.13)
-  barrer('entrada',.24,4.96,3.5,6.26)
-  barrer('greda',1.1,4.96,6.26,8.97)
-  barrer('estantes',4.96,8.18,.94,3.5)
-  barrer('cajaSuelo',4.96,8.18,3.5,6.26)
-  barrer('taller',4.96,8.18,6.26,8.32)
-  for(let i=0;i<3;i++)barrer('calle'+i,-4.38,-.42,.21+i*3.06,3.27+i*3.06)
+  barrer('entrada',1.94,4.77)
+  barrer('greda',3.62,7.48)
+  barrer('estantes',6.18,1.87)
+  barrer('cajaSuelo',5.49,4.72)
+  barrer('taller',6.03,7.39)
+  for(let i=0;i<3;i++)barrer('calle'+i,-2.4,1.74+i*3.06)
   const cubo=lab.scene.getObjectByName('Basurero'),tapa=cubo.getObjectByName('Tapa del basurero')
   function depositar(id){
    if(tapa.rotation.x!==0||!cubo.getObjectByName('Reciclaje'))throw Error('Basurero en reposo incorrecto')

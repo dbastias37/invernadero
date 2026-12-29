@@ -44,16 +44,20 @@ try{
   ctrl.begin(isla);ctrl.player.z+=1.33;ctrl.relocate();ctrl.commit();m.paso(.02)
   exigir(!ctrl.moving&&d.avance.moverIsla,'No se pudo mover la isla')
   equipar('escoba')
-  const centros={isla:[3.43,2.3],estantes:[6.18,1.75],entrada:[2.1,4.8],greda:[3.66,7.5],cajaSuelo:[5.66,4.67],taller:[6,7.44],calle0:[-2.4,1.7],calle1:[-2.4,4.8],calle2:[-2.4,7.8]}
-  for(const [id,[x,z]] of Object.entries(centros))pasar(id,[-.26,.26].map(k=>[x-.85,z,x+k,0,z]))
-  // Cubrir el umbral de un sector exterior y recogerlo sin limpiar los otros.
-  for(let k=0;k<6&&d.mascaras.calle1!=='1';k++){
-   const z=3.48+k*.54
-   pasar('calle1',[-4.2,-.63].map(x=>[-2.4,4.8,x,0,z]))
+  const centros={isla:[3.48,2.58],estantes:[6.18,1.87],entrada:[1.94,4.77],greda:[3.62,7.48],cajaSuelo:[5.49,4.72],taller:[6.03,7.39],calle0:[-2.4,1.74],calle1:[-2.4,4.8],calle2:[-2.4,7.86]}
+  const barrer=id=>{
+   const [x,z]=centros[id],f=ver(x,z+1.02,x,0,z)
+   exigir(f?.id===id&&f.gesto,'Sin escoba en '+id+' · '+f?.id+' · '+f?.texto)
+   f.gesto({dx:-186,dy:0,inicio:true,dt:.02})
+   f.soltar()
+   for(let i=0;i<32;i++)m.paso(.05)
   }
-  exigir(d.mascaras.calle1==='1','Quedó tierra en la vereda')
-  const recoger=ver(-2.35,3.7,-2.4,0,4.8)
-  for(let j=0;j<3;j++)gesto(recoger)
+  for(const id of Object.keys(centros)){
+   barrer(id)
+   exigir(d.barrido[id]&&!d.avance[id],'La primera pasada debe juntar el montón '+id)
+  }
+  for(let k=0;k<5&&d.avance.calle1!==1;k++)barrer('calle1')
+  exigir(d.mascaras.calle1==='1'&&!d.barrido.calle1,'Quedó tierra en la vereda')
   exigir(d.avance.calle1===1&&!d.avance.calle0,'Recogida por sectores')
   equipar('rodillo')
   for(const [i,z] of [.2,3.68,5.92,9.4].entries())pasar('pilar'+i,[.69,1.65].map(h=>[-1.65,z,-.21,h,z]))
@@ -111,9 +115,9 @@ try{
   ver(2.06,6.16,2.06,.745,7.44)
   ctrl.commit()
   exigir(maceta.parent?.id==='estante-bajo','La repisa no admite la maceta')
-  const avance=d.mascaras.calle0
+  const avance=d.barrido.calle0
   m.guardar();m.salir();ctrl.seleccionar(j.leer().id);m.iniciar(null);m.prologo.cerrar()
-  exigir(c.datos.obras.mascaras.calle0===avance&&c.datos.obras.marcos.length===4&&objects.get('estante-alto').node.visible,'Guardado incompleto')
+  exigir(c.datos.obras.barrido.calle0===avance&&c.datos.obras.avance.calle1===1&&c.datos.obras.marcos.length===4&&objects.get('estante-alto').node.visible,'Guardado incompleto')
   exigir(maceta.parent?.id==='estante-bajo','Se perdió la maceta al cargar')
   window.mirarPrueba=ver
   return {sectores:Object.keys(centros).length,caras:building.leaves.length*2,marcos:5,repisas:2}

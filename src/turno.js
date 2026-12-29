@@ -119,14 +119,14 @@ export async function crearTurno(base,progreso){
   p.yaw=Math.atan2(p.x-x,p.z-z);p.pitch=Math.atan2(y-alturaOjos(p,ctrl.ajustes.elevacion),Math.hypot(p.x-x,p.z-z))
   ctrl.look()
  }
- function equipar(nuevo,objeto){
+ function equipar(nuevo,objeto,capa=mano){
   if(nuevo&&ctrl.moving)return false
   modelo?.removeFromParent();util=nuevo||null;modelo=objeto||null
-  if(modelo)mano.add(modelo)
+  if(modelo)capa.add(modelo)
   return true
  }
  function dibujar(){
-  if(!modelo||enModal)return
+  if(!modelo||modelo.parent!==mano||enModal)return
   if(ojo.aspect!==camera.aspect){ojo.aspect=camera.aspect;ojo.updateProjectionMatrix()}
   renderer.autoClear=false;renderer.clearDepth();renderer.render(mano,ojo);renderer.autoClear=true
  }

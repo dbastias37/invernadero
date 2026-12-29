@@ -275,13 +275,13 @@ function llave(g){
  anillo(g,oro,0,-97,0,8.5,2).rotation.x=0
  return {partes:[movil,rueda],accion(t){movil.position.x=-.025*t;rueda.rotation.x=-TAU*4*t}}
 }
-function escoba(g){
+function escoba(g,{separar=false}){
  const palo=madera()
  cil(g,palo,0,-431,0,15.6,1025,16.4,32)
  torno(g,esmalte,[[0,94],[13,94],[17,90],[18,79],[18,58],[16,53],[16,52]],32)
  for(const y of [55,75,-70,-77,-857,-865])anillo(g,oro,0,y,0,16,1.85)
  for(let j=0;j<21;j++)anillo(g,0x99623d,0,-64+5.45*j,0,15.65,.84,14)
- const b=grupo(g,0,-970)
+ const b=separar?articulacion(g,0,-970,0,'Cabezal'):grupo(g,0,-970)
  caja(b,palo,0,-1,0,456,49,78,18,3)
  caja(b,esmalte,0,12,0,461,37,81,14,3)
  caja(b,oro,0,-6,0,460,5,80,2)
@@ -309,7 +309,7 @@ function escoba(g){
    hebra.rotation.set(-j*.086+v*.05,0,i*.016+rand()*.047-.023)
   }
  }
- return {partes:[fibras],accion(t){fibras.rotation.x=.39*t;fibras.scale.y=1-.05*t}}
+ return {cabeza:b,partes:separar?[fibras,b]:[fibras],accion(t){fibras.rotation.x=.39*t;fibras.scale.y=1-.05*t}}
 }
 function mango(g,tono){
  torno(g,goma,[[0,-111],[16,-111],[21,-106],[22,-96],[20,-69],[18,-28],[18,33],[22,67],[22,84],[17,93],[0,93]])

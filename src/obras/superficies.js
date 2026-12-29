@@ -35,24 +35,6 @@ function polvoInterior(b,w,h,r){
   b.fillRect(r()*w,r()*h,r()*1.8,r()*1.5)
  }
 }
-function tierra(b,w,h,r){
- // Un velo de tierra y hojas dispersas hasta los bordes de cada sector.
- b.fillStyle='#69422452';b.fillRect(0,0,w,h)
- for(let i=0;i<2400;i++){
-  b.save();b.translate(r()*w,r()*h);b.rotate(r()*2*pi)
-  if(i>2340){
-   b.fillStyle=['#a46027','#bf7824','#7c6a2b','#975123','#dc9f2c'][i%5]
-   const l=10+r()*11
-   b.beginPath();b.moveTo(-l,0);b.quadraticCurveTo(-2,-.92*l,l,0)
-   b.quadraticCurveTo(2,.82*l,-l,0);b.fill()
-   b.fillStyle='#56381e';b.fillRect(-l-4,0,l*1.8,1.1)
-  }else{
-   b.fillStyle=i%2?'#59321cb3':'#352116c4'
-   b.fillRect(0,0,r()*5,r()*4)
-  }
-  b.restore()
- }
-}
 function muro(b,w,h,r){
  b.fillStyle='#d2bf9e';b.fillRect(0,0,w,h)
  for(let j=0;j<440;j++){
@@ -93,12 +75,11 @@ function pigmento(tinte,acabado){
   }
  }
 }
-// Cada máscara se dibuja sobre su plano. Paredes, vidrios y piso usan el
-// mismo camino en metros pero conservan estados, pinceles y texturas propios.
+// Sólo las paredes y los vidrios usan cobertura. El piso conserva partículas.
 function panel(g,tipo,id,ancho,alto,x,y,z,angulo,area,suciedad=polvo){
- const m=cobertura(ancho,alto,area,32,tipo==='suelo'?90:tipo==='pared'?96:98,tipo==='pared')
- const k=tipo==='suelo'?6:4,w=m.nx*k,h=m.ny*k
- const crudo=lienzo(w,h,({suelo:tierra,vidrio:suciedad,pared:muro})[tipo],654+Math.round(100*x+37*z))
+ const m=cobertura(ancho,alto,area,32,tipo==='pared'?96:98,tipo==='pared')
+ const k=4,w=m.nx*k,h=m.ny*k
+ const crudo=lienzo(w,h,({vidrio:suciedad,pared:muro})[tipo],654+Math.round(100*x+37*z))
  const mapa=texture(w,h,b=>b.drawImage(crudo,0,0))
  mapa.wrapS=mapa.wrapT=T.ClampToEdgeWrapping
  mapa.generateMipmaps=false;mapa.minFilter=T.LinearFilter
@@ -106,8 +87,7 @@ function panel(g,tipo,id,ancho,alto,x,y,z,angulo,area,suciedad=polvo){
  const mat=standard(0xffffff,{map:mapa,transparent:tipo!=='pared',depthWrite:tipo==='pared'})
  const placa=geom(g,new T.PlaneGeometry(ancho,alto),mat,x,y,z)
  placa.castShadow=false
- if(tipo==='suelo')placa.rotation.x=-pi/2
- else placa.rotation.y=angulo
+ placa.rotation.y=angulo
  if(tipo==='vidrio'){
   const reves=placa.clone()
   reves.material=mat.clone()
@@ -183,20 +163,20 @@ function panel(g,tipo,id,ancho,alto,x,y,z,angulo,area,suciedad=polvo){
 }
 export function superficies(g,building){
  const suelos=[]
- const sector=(id,nombre,x1,x2,z1,z2,area)=>{
-  const p=panel(g,'suelo',id,x2-x1,z2-z1,(x1+x2)/2,.009,(z1+z2)/2,0,area)
-  p.nombre=nombre;p.fuera=x2<0
-  suelos.push(p)
+ // El sector sigue delimitando la tarea. El derrame se ubica en una zona
+ // alcanzable sin cruzar el mostrador, el montón de greda ni la entrada.
+ const sector=(id,nombre,x1,x2,z1,z2,cx,cz,area)=>{
+  suelos.push({id,nombre,tipo:'suelo',fuera:x2<0,x:(x1+x2)/2,y:.004,z:(z1+z2)/2,
+   ancho:x2-x1,alto:z2-z1,cx,cz,area})
  }
- sector('isla','bajo la isla central',1.1,4.96,.94,3.5)
- sector('entrada','junto a la entrada',.24,4.96,3.5,6.26)
- sector('greda','junto a la greda',1.1,4.96,6.26,8.97)
- sector('estantes','junto a las repisas',4.96,8.18,.94,3.5)
- // Descontar solo el zócalo del mostrador original.
- sector('cajaSuelo','alrededor del mostrador',4.96,8.18,3.5,6.26,(u,v)=>u<1.32||u>2.1||v>2.74)
- sector('taller','frente al taller',4.96,8.18,6.26,8.32)
+ sector('isla','bajo la isla central',1.1,4.96,.94,3.5,3.48,2.58)
+ sector('entrada','junto a la entrada',.24,4.96,3.5,6.26,1.94,4.77)
+ sector('greda','junto a la greda',1.1,4.96,6.26,8.97,3.62,7.48)
+ sector('estantes','junto a las repisas',4.96,8.18,.94,3.5,6.18,1.87)
+ sector('cajaSuelo','alrededor del mostrador',4.96,8.18,3.5,6.26,5.49,4.72,(u,v)=>u<1.32||u>2.1||v>2.74)
+ sector('taller','frente al taller',4.96,8.18,6.26,8.32,6.03,7.39)
  for(const [i,nombre] of ['primera vitrina','entrada','segunda vitrina'].entries())
-  sector('calle'+i,'en la vereda · '+nombre,-4.38,-.42,.21+i*3.06,3.27+i*3.06)
+  sector('calle'+i,'en la vereda · '+nombre,-4.38,-.42,.21+i*3.06,3.27+i*3.06,-2.4,1.74+i*3.06)
  const vidrios=[],tablones=[]
  for(const [i,z] of [1.94,7.66].entries()){
   const f=group(g,-.151,0,z)
