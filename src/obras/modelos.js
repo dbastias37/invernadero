@@ -243,15 +243,78 @@ export function herramienta(tipo,color){
  g.traverse(o=>{o.castShadow=false;o.receiveShadow=false})
  return g
 }
+
+// Dos macetas de greda caídas. La boca, la pared cónica y la cara interna
+// comparten el mismo corte quebrado. Los cascos sueltos conservan esa curva.
 export function trastos(g){
- for(let i=0;i<6;i++){
-  const x=.157*Math.cos(i*1.24),z=.146*Math.sin(i*1.24)
-  const p=group(g,x,.028,z)
-  p.rotation.y=-i*1.24
-  cyl(p,i%2?clay:0x8b4b2c,0,0,0,.077,.059,.05,4).rotation.z=.45
-  box(p,i%2?0xb65a3a:0xd18551,.027,.056,.024,.078,.074,.063).rotation.x=.75
+ const vertices=[],colores=[]
+ const tonos=[0xba5833,0x8d3f29,0xd47444,0x80331e,0xf0ad79,0x5e2c21,0xc5643b].map(n=>new T.Color(n))
+ function cara(a,b,c,d,t){
+  for(const p of [a,b,c,a,c,d]){
+   vertices.push(...p);colores.push(...tonos[t].toArray())
+  }
  }
- box(g,nogal,0,.027,0,.544,.046,.126).rotation.y=.6
- contact(g,0,0,0,.86,.81)
- return batch(g)
+ function girar(desde,x,z,escala,giro,inclinacion){
+  const v=new T.Vector3(),rot=new T.Euler(inclinacion,giro,0,'YXZ')
+  let piso=Infinity
+  for(let i=desde;i<vertices.length;i+=3){
+   v.fromArray(vertices,i).applyEuler(rot).multiplyScalar(escala)
+   vertices[i]=x+v.x;vertices[i+1]=v.y;vertices[i+2]=z+v.z
+   piso=Math.min(v.y,piso)
+  }
+  for(let i=desde+1;i<vertices.length;i+=3)vertices[i]+=.005-piso
+ }
+ function maceta(x,z,tam,giro,inclinacion,perfil){
+  const desde=vertices.length
+  let prev
+  for(let i=0;i<=48;i++){
+   const a=i*pi/24,u=i/48*perfil.length,j=Math.floor(u)
+   const f=perfil[j%perfil.length],h=.236*(f+(perfil[(j+1)%perfil.length]-f)*(u-j))
+   const punto=(y,extra=0)=>{
+    const r=.097+.202*y+extra
+    return [Math.cos(a)*r,y,Math.sin(a)*r]
+   }
+   const h1=Math.min(h,.191),h2=Math.min(h,.198),h3=Math.min(h,.23)
+   const fila=[punto(0,-.081),punto(0,-.008),punto(.009),punto(h1),punto(h2,h>.191?.012:0),
+    punto(h3,h>.191?.012:0),punto(h,h>.191?.007:0),punto(h,-.012),punto(.017,-.013),punto(.017,-.0844),punto(0,-.081)]
+   if(prev)for(let k=0;k<fila.length-1;k++){
+    cara(prev[k],fila[k],fila[k+1],prev[k+1],[1,1,tam<1?6:0,3,2,6,h<.236?4:2,1,5,3][k])
+   }
+   prev=fila
+  }
+  girar(desde,x,z,tam,giro,inclinacion)
+  contact(g,x,.002,z,.75*tam,.69*tam,.78)
+ }
+ maceta(.025,.06,1.12,1.04,-1.34,[1,1,.61,.68,.32,.16,.26,.19,.51,.4,1,1,1,1,1,1])
+ maceta(-.64,-.58,.81,2.18,-.08,[1,.71,.54,.58,.41,.14,.28,.22,.52,1,1,1,1,.64,.76,1])
+ function casco(x,z,tam,giro,borde){
+  const desde=vertices.length
+  let prev
+  for(let i=0;i<=8;i++){
+   const a=pi/2+(i-4)*.125,curva=(y,r)=>[r*Math.cos(a),y,r*Math.sin(a)-.14]
+   const h=[.004,.009,.035,.051,.042,.031,.029,.019,.003][i]
+   const t=borde?0:.023*Math.sin(i*.95)
+   const fila=[curva(t,.158),curva(t,.134),curva(t-h,.134-h*.26),curva(t-h,.145-h*.26),curva(t-h*.24,.157)]
+   if(prev)for(let k=0;k<5;k++)cara(prev[k],fila[k],fila[(k+1)%5],prev[(k+1)%5],[4,1,4,0,borde?2:6][k])
+   if(!i||i===8)cara(...fila.slice(0,4),4)
+   prev=fila
+  }
+  girar(desde,x,z,tam,giro,borde?1.46:-1.68)
+ }
+ const piezas=[[-.27,-.15,1.17,.32],[-.36,.11,.94,-.72],[.19,-.34,1.05,1.8],[-.54,-.28,1.21,-1.1],
+  [-.83,-.43,.86,.61],[.32,.17,.72,-.21],[-.16,-.46,.83,1.7],[.47,-.08,.75,.53]]
+ for(const [i,m] of piezas.entries())casco(...m,i%3!==1)
+ for(let i=1;i<=22;i++){
+  const t=i*2.4,r=.23+.42*(i*17%23)/23
+  casco(r*Math.cos(t),r*Math.sin(t)*.71-.13,.17+.22*(i%5)/4,t,false)
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(colores,3))
+ geo.computeVertexNormals()
+ const piezasRotas=new T.Mesh(geo,standard(0xffffff,{vertexColors:true,side:T.DoubleSide}))
+ piezasRotas.name='Macetas de greda quebradas'
+ piezasRotas.castShadow=piezasRotas.receiveShadow=true
+ g.add(piezasRotas)
+ return g
 }

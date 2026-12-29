@@ -53,7 +53,12 @@ try{
  console.log('Inicio',inicial)
  await p.keyboard.press('Tab')
  await lista.waitFor()
- assert.equal(await lista.locator('[data-grupo=inicio]>ul>li').count(),6)
+ // La recogida y la colocación de la caja de Cata tienen sus propias filas.
+ assert.equal(await lista.locator('[data-grupo=inicio]>ul>li').count(),8)
+ const barrido=lista.locator('[data-grupo=obras]>ul>li').filter({hasText:'Barre el salón y la vereda'})
+ assert.equal(await barrido.locator('ul>li').count(),2)
+ assert.match(await barrido.innerText(),/Salón · 0 %/)
+ assert.match(await barrido.innerText(),/Frontis · 0 %/)
  assert.ok(await lista.locator('[data-grupo=obras] li').count()>25)
  assert.equal(await p.evaluate(()=>lab.mundo.enModal),true)
  await foto('lista')

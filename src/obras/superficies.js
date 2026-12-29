@@ -1,3 +1,4 @@
+import {suelosBarrido} from './barrido.js'
 import {rodillo} from './rodillo.js'
 import {tapiz} from './tapiz.js'
 import {T,group,pi,texture,standard,geom,box,wood,ball,iron,batch,contact} from '../art.js'
@@ -162,21 +163,7 @@ function panel(g,tipo,id,ancho,alto,x,y,z,angulo,area,suciedad=polvo){
  return {m,placa,tipo,id,ancho,alto,x,y,z,estilo,refrescar,pasar,paso,mojar}
 }
 export function superficies(g,building){
- const suelos=[]
- // El sector sigue delimitando la tarea. El derrame se ubica en una zona
- // alcanzable sin cruzar el mostrador, el montón de greda ni la entrada.
- const sector=(id,nombre,x1,x2,z1,z2,cx,cz,area)=>{
-  suelos.push({id,nombre,tipo:'suelo',fuera:x2<0,x:(x1+x2)/2,y:.004,z:(z1+z2)/2,
-   ancho:x2-x1,alto:z2-z1,cx,cz,area})
- }
- sector('isla','bajo la isla central',1.1,4.96,.94,3.5,3.48,2.58)
- sector('entrada','junto a la entrada',.24,4.96,3.5,6.26,1.94,4.77)
- sector('greda','junto a la greda',1.1,4.96,6.26,8.97,3.62,7.48)
- sector('estantes','junto a las repisas',4.96,8.18,.94,3.5,6.18,1.87)
- sector('cajaSuelo','alrededor del mostrador',4.96,8.18,3.5,6.26,5.49,4.72,(u,v)=>u<1.32||u>2.1||v>2.74)
- sector('taller','frente al taller',4.96,8.18,6.26,8.32,6.03,7.39)
- for(const [i,nombre] of ['primera vitrina','entrada','segunda vitrina'].entries())
-  sector('calle'+i,'en la vereda · '+nombre,-4.38,-.42,.21+i*3.06,3.27+i*3.06,-2.4,1.74+i*3.06)
+ const suelos=suelosBarrido()
  const vidrios=[],tablones=[]
  for(const [i,z] of [1.94,7.66].entries()){
   const f=group(g,-.151,0,z)

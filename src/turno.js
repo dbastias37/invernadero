@@ -473,7 +473,7 @@ export async function crearTurno(base,progreso){
   if(enModal){focos=[];return}
   buscar()
   const actual=pulsado&&focos.find(f=>f.gesto)
-  if(previo&&(!actual||actual.id!==previo.id)){
+  if(previo&&(!actual||(actual.continuidad||actual.id)!==(previo.continuidad||previo.id))){
    const viejo=previo;previo=null;viejo.soltar?.()
   }
   if(actual){

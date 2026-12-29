@@ -13,7 +13,7 @@ import {T,group,pi,box,cyl,batch,wood,contact,iron,copper} from '../art.js'
 import {equipo,herramienta,colores,acabados,etiquetas,bolsa,trastos,decoracion,caballete} from './modelos.js'
 import {superficies} from './superficies.js'
 
-const nombres={escoba:'Apunta a las hojas y arrastra a la izquierda · Suelta para volver',llave:'Ajusta el mostrador, las dos vitrinas y sus cristales',plumilla:'E sobre el vidrio · Espera dos disparos y arrastra la plumilla',rodillo:'Elige un tarro en Solo personal y pinta las paredes y los cuatro pilares',cuadro:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',adorno:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',raices:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',drenaje:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete'}
+const nombres={escoba:'Arrastra a la izquierda para barrer · Suelta para recoger',llave:'Ajusta el mostrador, las dos vitrinas y sus cristales',plumilla:'E sobre el vidrio · Espera dos disparos y arrastra la plumilla',rodillo:'Elige un tarro en Solo personal y pinta las paredes y los cuatro pilares',cuadro:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',adorno:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',raices:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete',drenaje:'Apunta al piso del salón y desliza hacia abajo para desplegar el caballete'}
 const coloresPared=p=>colores[p[0]][0]+(p[1]>=2?' · Papel tapiz · ':' · ')+acabados[p[1]]
 
 const esBolsa=id=>id?.startsWith('bolsa')
@@ -41,9 +41,10 @@ export function crearObras(ctx){
  const pedazos=trastos(group(mundo,2.24,0,7.85))
  const bolsas=[group(mundo,1.66,.363,5.93),group(mundo,2.24,.363,7.85)]
  bolsas.forEach((g,i)=>{bolsa(g,!i);contact(g,0,-.36,0,.57,.6)})
- const barrerPiso=barrer(ctx,mundo,suelos,()=>{
+ const barrerPiso=barrer(ctx,mundo,suelos,fuera=>{
   actualizar();ctx.guardar();ctx.llegada?.revisar();sonido('elegir')
-  avisar(suelos.every(s=>listo(s.id))?'Bolsa de hojas lista junto a la entrada.':'Montón recogido.')
+  if(suelos.every(s=>listo(s.id)))avisar('Bolsa de hojas lista junto a la entrada.')
+  else if(suelos.every(s=>s.fuera!==fuera||listo(s.id)))avisar(fuera?'Frontis barrido.':'Salón barrido.')
  })
  const limpiarCristal=chorro(mundo),gotas=group(mundo)
  const salida=new T.Vector3(),impacto=new T.Vector3()
@@ -181,7 +182,12 @@ export function crearObras(ctx){
   const basura=(i,nombre)=>esBolsa(ctx.util)?punto(cubo.position,'Basurero',.63):punto(bolsas[i].position,nombre)
   return [
    [parte('correr la isla central para barrer debajo',!faltaMover())],
-   suelos.map(p=>parte('barrer '+p.nombre,listo(p.id),()=>punto({x:p.cx,y:.035,z:p.cz},p.b?.lista?'Montón de hojas':'Hojas '+p.nombre))),
+   [false,true].map(fuera=>{
+    const lado=suelos.filter(p=>p.fuera===fuera),pendiente=lado.find(p=>!listo(p.id))
+    const nombre=fuera?'Frontis':'Salón'
+    const t=parte(fuera?'barrer el frontis':'barrer el salón',!pendiente,()=>punto(barrerPiso.destino(pendiente),nombre,.035))
+    return {...t,nombre,avance:barrerPiso.progreso(fuera),cerca:fuera===(ctrl.player.x<0)}
+   }),
    [parte('sacar la bolsa de hojas junto a la entrada',listo('bolsa0'),()=>basura(0,'Bolsa de hojas'))],
    [parte('recoger la greda rota junto a la pared sin estantes',listo('recoger'),()=>punto(pedazos.position,'Greda rota')),
     parte('sacar la bolsa de greda',listo('bolsa3'),()=>basura(1,'Bolsa de greda'))],
@@ -214,7 +220,7 @@ export function crearObras(ctx){
   if(id==='escoba'){
    const faltan=suelos.filter(p=>!listo(p.id))
    const p=faltan.find(p=>p.fuera===(ctrl.player.x<0))||faltan[0]
-   if(p)return (suelos.length-faltan.length)+' / '+suelos.length+' sectores · '+(p.b?.lista?'Recoge el montón ':'Barre ')+p.nombre+'.'
+   if(p)return (p.fuera?'Frontis':'Salón')+' · '+Math.floor(100*barrerPiso.progreso(p.fuera))+' % · Barre '+p.nombre+'.'
    return (listo('bolsa0')?'Piso barrido.':'Toma la bolsa junto a la entrada con E.')+' · Q para guardar la escoba'
   }
   if(id==='llave'||id==='plumilla'){
@@ -412,7 +418,6 @@ export function crearObras(ctx){
    const clave='vidrio'+p.indice
    return arrastrar(clave,'Arrastra para soltar los tablones y asegurar el marco',()=>avisar('Cristal ajustado. Limpia las dos caras con la plumilla.'),{herramienta:'llave',fx:'pasos',longitud:187})
   }
-  if(id==='isla'&&faltaMover())return {id,prioridad:26,texto:guiaIsla()}
   if(p.tipo==='suelo')return barrerPiso.foco(p,xy)
   const porcentaje=p.m.porcentaje()
   if(ctx.util!==herramienta){
@@ -548,7 +553,7 @@ export function crearObras(ctx){
     const id=i?'bolsa3':'bolsa0'
     return {id:'tomar'+id,prioridad:73,texto:'E · Llevar bolsa de '+(i?'greda':'hojas')+' al fondo del invernadero',usar:()=>tomar(id)}
    }
-   if(pedazos.visible&&r.intersectObject(pedazos,true).length)return arrastrar('recoger','Arrastra para juntar la greda rota en una bolsa',()=>avisar('E · Lleva la bolsa al fondo del invernadero.'),{longitud:68})
+   if(!util&&pedazos.visible&&r.intersectObject(pedazos,true).length)return arrastrar('recoger','Arrastra para juntar la greda rota en una bolsa',()=>avisar('E · Lleva la bolsa al fondo del invernadero.'),{longitud:68})
    if(!util||util==='llave'){
     const hit=ctx.hit()
     const t=escaparates.find(v=>!listo(v.id)&&(v.id===hit.o?.id||v.id==='caja'&&hit.o?.id==='mostrador'||v.o===hit.o?.parent))
@@ -558,7 +563,7 @@ export function crearObras(ctx){
   let mejor=null
   for(const p of paneles){
    if(util==='escoba'&&p.tipo!=='suelo'||util==='plumilla'&&p.tipo!=='vidrio'||util==='rodillo'&&p.tipo!=='pared')continue
-   if(p.tipo==='suelo'&&listo(p.id))continue
+   if(p.tipo==='suelo'&&listo(p.id)&&util!=='escoba')continue
    if(p.tipo==='vidrio'&&p.m.lista()&&util!=='plumilla')continue
    const xy=punto(p)
    if(!xy||mejor&&xy.t>=mejor.xy.t)continue

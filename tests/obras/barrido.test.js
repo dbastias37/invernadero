@@ -1,91 +1,111 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {barrido} from '../../src/obras/barrido.js'
+import {barrido,pasada,suelosBarrido,suficiente} from '../../src/obras/barrido.js'
 import {ingles} from '../../src/idioma/texto.js'
 
-function simular(b,segundos,fps=60){
- for(let i=0;i<Math.round(segundos*fps);i++)b.avanzar(1/fps)
+function preparar(){
+ const suelos=suelosBarrido()
+ for(const p of suelos)p.b=barrido(p)
+ return suelos
 }
-function pasada(b,dx=-190,dy=0,fps=60){
- b.gesto(dx,dy);b.soltar()
- simular(b,1.48,fps)
+function tiempo(a,segundos,fps=60){
+ for(let i=0;i<Math.round(segundos*fps);i++)a.avanzar(1/fps)
 }
-test('apoyar sin mover, soltar y caminar alrededor no barren',()=>{
- const b=barrido('entrada',false)
- const original=b.guardar()
- b.gesto(0,0);simular(b,.35);b.soltar();simular(b,.53)
- assert.equal(b.guardar(),original)
- assert.equal(b.movidos,0)
- const puntos=b.restos.map(r=>[r.x,r.z])
- b.orientar(1.1);simular(b,.45)
- const c=Math.cos(1.1),s=Math.sin(1.1)
- for(const r of b.restos){
-  const [x,z]=puntos[r.i]
-  assert.ok(Math.hypot(c*r.x+s*r.z-x,c*r.z-s*r.x-z)<1e-8)
- }
-})
-test('las cerdas mueven sólo lo que tocan y una pasada corta deja restos en el piso',()=>{
- const b=barrido('calle2',true)
- const antes=b.restos.map(p=>[p.x,p.z])
- pasada(b,-48)
- assert.ok(b.movidos>0&&b.movidos<b.restos.length)
- assert.equal(b.recogidos,0)
- for(const p of b.restos)if(!p.empujado)assert.deepEqual([p.x,p.z],antes[p.i])
- const fin=b.guardar()
- simular(b,2)
- assert.equal(b.guardar(),fin)
-})
-test('ningún sector pierde hojas en los extremos y sólo se completa al cruzar el labio',()=>{
- for(const id of ['isla','estantes','entrada','cajaSuelo','taller','greda','calle0','calle1','calle2']){
-  for(const [angulo,fps] of [[0,30],[-1.7,60],[2.1,24]]){
-   const b=barrido(id,id.startsWith('calle'))
-   b.orientar(angulo);simular(b,.45,fps)
-   pasada(b,-181,0,fps)
-   assert.ok(b.lista&&!b.terminado)
-   assert.equal(b.recogidos,0)
-   const total=b.restos.length
-   for(let i=0;i<5&&!b.terminado;i++){
-    const antes=b.recogidos
-    pasada(b,-181,0,fps)
-    assert.ok(b.recogidos>=antes)
-    assert.equal(b.restos.filter(r=>r.dentro).length,b.recogidos)
-    assert.equal(b.restos.length,total)
-    for(const r of b.restos)if(r.dentro)assert.ok(r.x<=-.547&&Math.abs(r.z)<.286)
-   }
-   assert.equal(b.recogidos,total,id+' '+angulo)
+function arrastrar(a,dx=-190,dy=0,fps=60){
+ a.gesto(dx,dy);a.soltar();tiempo(a,1.7,fps)
+ assert.ok(a.fin)
+ assert.ok(a.monton.every(m=>m.r.dentro&&m.r.desliz===1))
+}
+test('hay restos en todo el salón, salvo el mostrador, y sólo en la vereda del frontis',()=>{
+ const suelos=preparar()
+ for(const p of suelos){
+  const celdas=new Set()
+  for(const r of p.b.restos){
+   const u=r.x-p.x+p.ancho/2,v=r.z-p.z+p.alto/2
+   assert.ok(u>=0&&u<p.ancho&&v>=0&&v<p.alto)
+   assert.ok(!p.area||p.area(u,v))
+   if(p.fuera)assert.ok(r.x> -4.38&&r.x<-.42&&r.z>.21&&r.z<9.39)
+   celdas.add(Math.floor(u*4/p.ancho)+4*Math.floor(v*4/p.alto))
   }
+  assert.ok(celdas.size>=15,p.id)
  }
+ const [a,b,c]=suelos.filter(p=>p.fuera).map(p=>p.b.restos.length)
+ assert.ok(a>b*1.7&&c>b*1.7&&a!==c)
+ const greda=suelos.find(p=>p.id==='greda').b.restos
+ const cerca=(x,z)=>greda.filter(r=>Math.hypot(x-r.x,z-r.z)<.39).length
+ assert.ok(cerca(2.24,7.85)>4*cerca(4.1,7.85))
 })
-test('recuperar una recogida parcial y migrar un montón de la versión anterior',()=>{
- const b=barrido('calle1',true)
- pasada(b);pasada(b,-188,61)
- assert.ok(b.recogidos>0&&b.recogidos<b.restos.length)
- const datos=b.guardar(),otro=barrido('calle1',true,datos)
- assert.equal(otro.guardar(),datos)
- assert.equal(otro.recogidos,b.recogidos)
- assert.equal(otro.movidos,b.movidos)
- for(let j=0;j<6&&!otro.terminado;j++)pasada(otro)
- assert.ok(otro.terminado)
- const anterior=barrido('entrada',false,null,1,.45)
- assert.equal(anterior.movidos,401)
- assert.equal(anterior.recogidos,Math.round(.45*401))
- assert.ok(anterior.lista)
- for(let j=0;j<5&&!anterior.terminado;j++)pasada(anterior)
- assert.ok(anterior.terminado)
-})
-test('las indicaciones también se muestran en inglés',()=>{
- assert.equal(ingles('Arrastra a la izquierda para barrer · Suelta para volver'),'Drag left to sweep · Release to lift the broom')
- assert.equal(ingles('Empuja los restos hacia la pala de la izquierda'),'Sweep the pile into the dustpan on the left')
-})
-test('cambiar de lado y reanudar tras un barrido diagonal no deja tierra inaccesible',()=>{
- let b=barrido('isla',false)
- for(const [i,a] of [0,.6,-1.76].entries()){
-  b.orientar(a);simular(b,.42)
-  pasada(b,-123,42-i*23)
-  assert.ok(!b.terminado)
-  b=barrido('isla',false,b.guardar())
+test('apoyar la escoba, soltar o moverla en el aire no recoge restos',()=>{
+ const suelos=preparar(),original=suelos.map(p=>p.b.guardar())
+ for(const dx of [0,120]){
+  const a=pasada(suelos,false,1.95,4.65,.2)
+  a.gesto(dx,32);tiempo(a,.5);a.soltar();tiempo(a,.6)
+  assert.equal(a.monton.length,0)
  }
- b.orientar(2.11)
- for(let i=0;i<6&&!b.terminado;i++)pasada(b)
- assert.ok(b.terminado)
+ assert.deepEqual(suelos.map(p=>p.b.guardar()),original)
+})
+test('el montón se junta debajo de las cerdas y la recogida espera el cruce del labio',()=>{
+ const suelos=preparar(),a=pasada(suelos,true,-1.23,1.45,0)
+ const originales=suelos.find(p=>p.id==='calle0').b.restos.map(r=>r.x)
+ a.gesto(-190,0);tiempo(a,.8)
+ assert.ok(a.monton.length>90)
+ assert.ok(a.monton.every(({r})=>r.x<originales[r.i]&&!r.dentro&&r.x<a.x+a.q.x))
+ assert.ok(a.monton.some(({r})=>r.alto>.04))
+ assert.equal(a.q.pala,0)
+ a.soltar();tiempo(a,.16)
+ assert.ok(a.monton.every(m=>!m.r.dentro))
+ tiempo(a,.25)
+ assert.ok(a.monton.every(({r})=>r.dentro&&r.x<=a.x+a.q.labio))
+ tiempo(a,.56)
+ assert.ok(a.fin)
+})
+test('una sola pasada cruza ambos límites del salón y no atraviesa muebles ni la fachada',()=>{
+ const suelos=preparar(),protegido=(x,z)=>x>5.13&&z>3.5
+ const a=pasada(suelos,false,4.96,3.5,0,protegido)
+ arrastrar(a)
+ assert.deepEqual([...a.afectados].map(p=>p.id).sort(),['cajaSuelo','entrada','estantes','isla'])
+ for(const p of suelos)for(const r of p.b.restos){
+  if(p.fuera||protegido(r.x,r.z))assert.ok(!r.dentro)
+ }
+ const b=pasada(suelos,true,-.5,4.75,0)
+ arrastrar(b)
+ assert.ok(b.monton.length&&b.monton.every(({p})=>p.fuera))
+})
+test('una pasada corta sólo recoge la franja tocada y repetirla no suma avance',()=>{
+ const suelos=preparar(),a=pasada(suelos,false,1.95,4.65,0)
+ arrastrar(a,-58)
+ assert.ok(a.monton.length>0)
+ assert.ok(a.monton.every(m=>m.u>0))
+ const b=pasada(suelos,false,1.95,4.65,0)
+ arrastrar(b,-58)
+ assert.equal(b.monton.length,0)
+ const c=pasada(suelos,false,1.95,4.65,0)
+ arrastrar(c)
+ assert.ok(c.monton.length>b.monton.length)
+})
+test('la misma trayectoria diagonal es independiente de los FPS y se recupera al cargar',()=>{
+ const resultado=fps=>{
+  const suelos=preparar()
+  const a=pasada(suelos,false,2.1,7.73,1.39)
+  arrastrar(a,-174,74,fps)
+  const p=suelos.find(p=>p.id==='greda'),datos=p.b.guardar()
+  assert.equal(barrido(p,datos).guardar(),datos)
+  assert.deepEqual(barrido(p,datos).restos.filter(r=>!r.dentro),p.b.restos.filter(r=>!r.dentro))
+  assert.ok(datos.length<360)
+  return datos
+ }
+ assert.equal(resultado(12),resultado(144))
+})
+test('se conserva el avance parcial de los antiguos montones y del barrido por máscara',()=>{
+ const p=suelosBarrido()[0]
+ const bytes=new Uint8Array(5+6*401)
+ for(let i=0;i<300;i++)bytes[10+6*i]=i<100?2:1
+ const anterior=barrido(p,btoa(String.fromCharCode(...bytes)),100/401)
+ assert.ok(anterior.avance()>=200/401&&anterior.avance()<.51)
+ for(const datos of ['','3:!','incorrecto'])assert.ok(barrido(p,datos,.63).avance()>=.63)
+ assert.ok(!suficiente(.9799)&&suficiente(.98)&&suficiente(1))
+})
+test('las instrucciones en inglés explican el nuevo gesto y el porcentaje del frontis',()=>{
+ assert.equal(ingles('Arrastra a la izquierda para barrer · Suelta para recoger'),'Drag left to sweep · Release to collect')
+ assert.equal(ingles('Frontis · 71 %'),'Storefront · 71 %')
 })

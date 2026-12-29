@@ -79,8 +79,8 @@ export function escoba(){
   g.articular(presion,carga)
   pivote.copy(cabeza.position);pivote.y+=.079
   const cruce=limite((.60-x)/1.14),bajar=limite((1.62-altura)/.6)
-  const tx=.091-.35*x+.067*cruce+.012*carga
-  const tz=-.21-.072*cruce-.43*(-z-.92)+.25*alto-.19*bajar
+  const tx=-.13+.13*x-.068*cruce+.019*carga
+  const tz=-.16-.073*cruce-.28*(-z-.92)+.25*alto-.19*bajar
   tope.set(tx,0,tz)
   const horizontal=Math.hypot(tx-pivote.x,tz-pivote.z)
   if(horizontal>.899)tope.lerp(pivote,1-.899/horizontal)
@@ -121,13 +121,15 @@ export function recogedor(padre){
  const sombra=contact(base,-.721,.001,0,.71,.87,.56)
  base.visible=false
  return {base,g,mostrar(p){
-  const q=p?.b?.q
+  const q=p?.q
   base.visible=!!q&&q.pala>.001&&q.salida<.998
   if(!base.visible)return
-  base.position.set(p.cx,p.y,p.cz);base.rotation.y=p.b.angulo
+  const c=Math.cos(p.angulo),s=Math.sin(p.angulo)
+  base.position.set(p.x+c*(q.labio+.55)+s*q.z,.004,p.z-s*(q.labio+.55)+c*q.z)
+  base.rotation.y=p.angulo
   const u=1-q.pala,t=q.salida
   g.position.set(-.55-u*.26-t*.12,.002+.68*u+.72*t,1.24*u+1.23*t)
   g.rotation.z=-.28*u+.1*t;g.rotation.y=-.35*(u+t)
-  sombra.material.opacity=.58*q.pala*(1-t);g.updateMatrix()
+  sombra.material.opacity=.58*q.pala*(1-t);g.updateMatrix();base.updateMatrix()
  }}
 }

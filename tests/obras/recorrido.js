@@ -95,37 +95,45 @@ try{
    lab.mundo.paso(.033)
    if(ctrl.moving)throw Error('No se pudo correr la isla')
   }
-  function barrer(id,x,z){
-   soltar()
-   const mundo=lab.mundo
-   const f=mirar(x,z+1.02,x,0,z)
-   if(f?.id!==id||!f.gesto||!f.fijar)throw Error(id+' · '+f?.id+' · '+f?.texto)
-   const yaw=lab.ctrl.player.yaw
-   for(let j=0;j<6&&progreso().avance[id]!==1;j++){
+  function barrer(id,x1,x2,z1,z2){
+   const mundo=lab.mundo,nx=Math.ceil((x2-x1)/1.34),nz=Math.ceil((z2-z1)/.44)
+   for(let j=0;j<nz;j++)for(let k=0;k<nx;k++){
+    if(progreso().avance[id]===1)return
+    const x=x1+(x2-x1)*(k+.5)/nx,z=z1+(z2-z1)*(j+.5)/nz
+    const sentido=z<2.16||z>3.5&&z<4.68||z>6.25&&z<7.51?1:-1
+    soltar()
+    const f=mirar(x,z+sentido*.89,x,0,z)
+    if(f?.id!==id||!f.gesto||!f.fijar)throw Error([id,x,z,f?.id,f?.texto].join(' · '))
+    const yaw=lab.ctrl.player.yaw
     ctx.canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}))
     mundo.paso(.016)
-    for(let i=0;i<15;i++){
-     window.dispatchEvent(new MouseEvent('mousemove',{movementX:-13,movementY:0}))
-     mundo.paso(.033)
-    }
-    soltar()
-    for(let i=0;i<31;i++)mundo.paso(.05)
-    if(!j&&(!progreso().barrido[id]||progreso().avance[id]))throw Error('La primera pasada debe juntar los restos de '+id)
+    window.dispatchEvent(new MouseEvent('mousemove',{movementX:-190,movementY:0}))
+    mundo.paso(.033);soltar()
+    for(let i=0;i<16;i++)mundo.paso(.1)
+    if(lab.ctrl.player.yaw!==yaw)throw Error('Se movió la cámara al barrer')
    }
-   if(lab.ctrl.player.yaw!==yaw)throw Error('Se movió la cámara al barrer')
-   if(progreso().avance[id]!==1||progreso().mascaras[id]!=='1'||progreso().barrido[id])throw Error('Falta recoger '+id)
+  }
+  function listo(id){
+   const {avance,mascaras,barrido}=progreso()
+   if(avance[id]!==1||mascaras[id]!=='1'||barrido[id])throw Error('Falta recoger '+id+' · '+avance[id])
   }
   moverIsla(1.65)
   equipo('escoba',7.98,1.13)
-  barrer('isla',3.48,2.58)
+  barrer('isla',1.1,4.96,.94,3.5)
+  listo('isla')
   moverIsla(-1.65)
   equipo('escoba',7.98,1.13)
-  barrer('entrada',1.94,4.77)
-  barrer('greda',3.62,7.48)
-  barrer('estantes',6.18,1.87)
-  barrer('cajaSuelo',5.49,4.72)
-  barrer('taller',6.03,7.39)
-  for(let i=0;i<3;i++)barrer('calle'+i,-2.4,1.74+i*3.06)
+  barrer('entrada',.24,4.96,3.5,6.26)
+  barrer('greda',1.1,4.96,6.26,8.97)
+  barrer('estantes',4.96,8.18,.94,3.5)
+  barrer('cajaSuelo',4.96,6.28,3.5,6.26)
+  barrer('cajaSuelo',7.06,8.18,3.5,6.26)
+  barrer('taller',4.96,8.18,6.26,8.32)
+  for(const id of ['entrada','greda','estantes','cajaSuelo','taller'])listo(id)
+  for(let i=0;i<3;i++){
+   barrer('calle'+i,-4.38,-.42,.21+i*3.06,3.27+i*3.06)
+   listo('calle'+i)
+  }
   const cubo=lab.scene.getObjectByName('Basurero'),tapa=cubo.getObjectByName('Tapa del basurero')
   function depositar(id){
    if(tapa.rotation.x!==0||!cubo.getObjectByName('Reciclaje'))throw Error('Basurero en reposo incorrecto')

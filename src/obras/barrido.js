@@ -1,230 +1,175 @@
-// Plano de trabajo en metros, con el origen en el derrame. La vista, las manos
-// y la colisión leen la misma pose de contacto, también a pocos FPS.
-const paso=1/120, labio=-.55, boca=.286
+// Particiones sólo para el guardado y las tareas. Cada resto vive en
+// coordenadas de mundo. El frontis acaba en los dos extremos de la fachada.
+export function suelosBarrido(){
+ const suelos=[]
+ const sector=(id,nombre,x1,x2,z1,z2,area,ocupado=0)=>{
+  suelos.push({id,nombre,tipo:'suelo',fuera:x2<0,x:(x1+x2)/2,y:.004,z:(z1+z2)/2,
+   ancho:x2-x1,alto:z2-z1,area,metros:(x2-x1)*(z2-z1)-ocupado})
+ }
+ sector('isla','bajo la isla central',1.1,4.96,.94,3.5)
+ sector('entrada','junto a la entrada',.24,4.96,3.5,6.26)
+ sector('greda','junto a la greda',1.1,4.96,6.26,8.97)
+ sector('estantes','junto a las repisas',4.96,8.18,.94,3.5)
+ sector('cajaSuelo','alrededor del mostrador',4.96,8.18,3.5,6.26,(u,v)=>u<1.32||u>2.1||v>2.74,.78*2.74)
+ sector('taller','frente al taller',4.96,8.18,6.26,8.32)
+ for(const [i,nombre] of ['primera vitrina','entrada','segunda vitrina'].entries())
+  sector('calle'+i,'en la vereda · '+nombre,-4.38,-.42,.21+i*3.06,3.27+i*3.06)
+ return suelos
+}
+
 const limite=(x,a=0,b=1)=>Math.min(b,Math.max(a,x))
 const suave=t=>t*t*(3-2*t)
 const azar=semilla=>()=>((semilla=Math.imul(semilla,1664525)+1013904223>>>0)/4294967296)
+export const suficiente=fraccion=>fraccion>=.98
 
-function esparcir(id,fuera){
+// Manchas de tierra, rastros de pisadas y hojas retenidas por la fachada.
+// La función es continua a ambos lados de cada unión entre sectores.
+function densidad(x,z,fuera){
+ const foco=(a,b,w,h)=>Math.exp(-(((x-a)/w)**2+((z-b)/h)**2))
+ const onda=Math.sin(x*4+Math.sin(2*z))*Math.cos(3*z-x)+.45*Math.sin(z*7+x*6)
+ if(fuera){
+  const borde=limite(Math.min(z-.21,9.39-z,x+4.38)*2.6)
+  const juntoAlVidrio=Math.exp(-(((x+.87+.21*Math.sin(z*2.7))/.43)**2))
+  const puerta=Math.exp(-(((z-4.8)/1.13)**2))
+  return borde*(.16+.075*onda+(1-puerta)*(.13+.72*juntoAlVidrio)
+   +1.68*foco(-1.17,1.46,.62,.7)+1.08*foco(-2.88,7.38,.86,.49)
+   +.87*foco(-.92,8.39,.35,.71)+.54*foco(-3.81,2.94,.35,.92))
+ }
+ const reguero=foco(3.31,7.21+.26*Math.sin(2.3*x),1.09,.155)
+ return .24+.143*onda+.64*reguero+2.98*foco(2.22,7.8,.59,.38)+1.94*foco(1.58,7.18,.38,.53)
+  +.61*foco(3.34,2.68,.91,.48)+.55*foco(5.85,1.23,1.27,.29)
+  +.38*foco(1.35,4.51,1.72,.49)+.29*foco(7.62,6.23,.39,.94)
+}
+
+function esparcir(p){
+ const {id,ancho,alto,fuera}=p
  const r=azar([...id].reduce((h,c)=>Math.imul(31,h)+c.charCodeAt(0),fuera?331703:11449))
- const restos=[],cantidades=fuera?[66,39,68,190]:[15,21,109,256]
- const focos=[[-.15,-.13],[.13,.19],[.24,-.18],[-.21,.19],[.02,-.02]]
- for(const [tipo,n] of cantidades.entries())for(let i=0;i<n;i++){
-  const [cx,cz]=focos[Math.floor(r()*focos.length)]
-  let x=(r()-.5)*.79,z=(r()-.5)*.63
-  if(tipo>=2&&r()<.76){
-   x=cx+(r()+r()+r()-1.5)*.18
-   z=cz+(r()+r()+r()-1.5)*.14
-  }
-  const escala=Math.max(1,Math.hypot(x/.39,z/.32)/(.84+.22*r()))
-  const radio=[.022+r()*.037,.014+r()*.019,.005+r()*.009,.002+r()*.0042][tipo]
-  restos.push({i:restos.length,tipo,radio,semilla:r(),giro:r()*2*Math.PI,x:x/escala,z:z/escala,
-   vx:0,vz:0,salto:0,alto:0,empujado:false,dentro:false,desliz:0})
+ const restos=[]
+ // Muestreo por rechazo, sin cuadrícula. La densidad modifica la cantidad,
+ // el tamaño y la altura inicial, sin alterar el alcance de las cerdas.
+ const techo=fuera?3:3.5
+ for(let i=0;i<ancho*alto*techo*(fuera?152:248);i++){
+  const u=r()*ancho,v=r()*alto
+  if(p.area&&!p.area(u,v))continue
+  const x=p.x+u-ancho/2,z=p.z+v-alto/2,d=densidad(x,z,fuera)
+  if(r()*techo>d)continue
+  const t=fuera?r():Math.min(1,r()+.115*limite(d-.7)),tipo=fuera?(t<.41?0:t<.63?1:t<.82?2:3):(t<.07?0:t<.19?1:t<.57?2:3)
+  const radio=[.034+r()*.045,.017+r()*.021,.006+r()*.012,.003+r()*.005][tipo]*(.85+.24*limite(d))
+  const relieve=limite(d-.65)*r()**2*(fuera?.054:.029)
+  restos.push({i:restos.length,tipo,radio,semilla:r(),giro:r()*2*Math.PI,x,z,salto:0,alto:relieve,dentro:false,desliz:0})
  }
  return restos
 }
 
-// La semilla reproduce tamaños, especies y tintes. Sólo cambian posición,
-// giro y estado de cada pieza. Nunca se guarda una textura ni la pose del brazo.
-function guardar(restos,angulo,pala){
- const bytes=new Uint8Array(5+6*restos.length),v=new DataView(bytes.buffer)
- v.setFloat32(0,angulo);v.setUint8(4,+pala)
- for(const p of restos){
-  const j=5+p.i*6
-  v.setInt16(j,Math.round(p.x*10000));v.setInt16(j+2,Math.round(p.z*10000))
-  v.setUint8(j+4,Math.round(p.giro*128/Math.PI))
-  v.setUint8(j+5,p.dentro?2:+p.empujado)
+// La distribución se reproduce por semilla. Entre pasadas sólo se necesita
+// un bit por resto. Las partidas con montones conservan su avance anterior.
+function recuperar(restos,datos,previo){
+ let chars=''
+ if(typeof datos==='string'&&datos.length<9000){
+  try{chars=atob(datos.startsWith('3:')?datos.slice(2):datos)}catch{}
+  if(datos.startsWith('3:')&&chars.length===Math.ceil(restos.length/8)){
+   for(const r of restos)r.dentro=!!(chars.charCodeAt(r.i>>3)&(1<<(r.i&7)))
+   return
+  }
+  if(chars.length===5+401*6||chars.length===5+363*6){
+   let suma=0
+   for(let j=10;j<chars.length;j+=6)suma+=Math.min(2,chars.charCodeAt(j))
+   previo=Math.max(previo,suma*3/(chars.length-5))
+  }
  }
- return btoa(String.fromCharCode(...bytes))
-}
-function cargar(restos,datos){
- if(typeof datos!=='string'||datos.length>4000)return
- let chars
- try{chars=atob(datos)}catch{return}
- if(chars.length!==5+6*restos.length)return
- const v=new DataView(Uint8Array.from(chars,c=>c.charCodeAt(0)).buffer)
- const angulo=v.getFloat32(0)
- if(!Number.isFinite(angulo)||Math.abs(angulo)>3.15)return
- for(const p of restos){
-  const j=5+p.i*6
-  p.x=limite(v.getInt16(j)/10000,-.72,.72)
-  p.z=limite(v.getInt16(j+2)/10000,-.72,.72)
-  p.giro=v.getUint8(j+4)*Math.PI/128
-  p.empujado=!!v.getUint8(j+5);p.dentro=v.getUint8(j+5)===2
-  p.desliz=+p.dentro
- }
- return {angulo,pala:!!v.getUint8(4)}
+ for(let i=0;i<Math.ceil(limite(previo)*restos.length);i++)restos[i].dentro=true
 }
 
-export function barrido(id,fuera,datos,barridoPrevio=0,recogidoPrevio=0){
- const restos=esparcir(id,fuera),total=restos.length
- const anterior=cargar(restos,datos)
- let angulo=anterior?.angulo||0,lista=anterior?.pala||false
- // En partidas antiguas las zonas ya barridas aportaban hojas al montón
- // central. Respetar tanto esa fracción como la parte ya recogida.
- if(!anterior&&barridoPrevio>0){
-  for(const p of restos){
-   if(p.semilla>=barridoPrevio)continue
-   p.empujado=true;p.x*=.31;p.z*=.42
-   if(p.i<Math.round(recogidoPrevio*total)){p.dentro=true;p.desliz=1}
-  }
-  lista=barridoPrevio>=.6
+export function barrido(p,datos,previo=0){
+ const restos=esparcir(p)
+ recuperar(restos,datos,previo)
+ function guardar(){
+  const bits=new Uint8Array(Math.ceil(restos.length/8))
+  for(const r of restos)if(r.dentro)bits[r.i>>3]|=1<<(r.i&7)
+  return '3:'+btoa(String.fromCharCode(...bits))
  }
- let recogidos=restos.filter(p=>p.dentro).length,movidos=restos.filter(p=>p.empujado).length
- let tiempo=0,acumulado=0,pulsado=false,pendiente=false,objetivo=0,fila=0,ajuste=0,ancla=0,retirada=0
- const q={x:.56,z:0,alto:.095,angulo:0,presion:0,vx:0,pala:0,salida:0}
- let reposo=0
- const densidad=new Float32Array(40*40)
- function volumen(dt){
-  densidad.fill(0)
-  for(const p of restos)if(!p.dentro){
-   p.celda=Math.floor(p.x*28+20)+40*Math.floor(p.z*28+20)
-   densidad[p.celda]+=[3,1.8,1,.34][p.tipo]
-  }
-  for(const p of restos)if(!p.dentro){
-   const j=p.celda,d=densidad
-   const n=d[j]+(d[j-1]+d[j+1]+d[j-40]+d[j+40])*.66+(d[j-41]+d[j+41]+d[j-39]+d[j+39])*.35
-   const h=p.empujado?limite((n-5.5)*.00174,0,.064)*(.34+.66*Math.sin(p.semilla*2.95)):0
-   p.alto+=(h-p.alto)*(1-Math.exp(-26*dt))
+ const avance=()=>restos.reduce((n,r)=>n+Number(r.dentro),0)/restos.length
+ return {restos,guardar,avance}
+}
+
+// La pala sólo recibe lo que empujó el jugador. Al soltar, el último
+// movimiento corto carga el montón y la escoba vuelve levantada.
+export const alcance=.635
+export function pasada(suelos,fuera,x,z,angulo,bloqueado=()=>false){
+ const c=Math.cos(angulo),s=Math.sin(angulo),cercanos=[],monton=[],afectados=new Set()
+ for(const p of suelos){
+  if(p.fuera!==fuera||!p.b||Math.abs(p.x-x)>p.ancho/2+1||Math.abs(p.z-z)>p.alto/2+1)continue
+  for(const r of p.b.restos){
+   if(r.dentro)continue
+   const dx=r.x-x,dz=r.z-z,u=c*dx-s*dz,v=s*dx+c*dz
+   if(Math.abs(u)>alcance+.12||Math.abs(v)>.62||bloqueado(r.x,r.z))continue
+   cercanos.push({r,p,u,v})
   }
  }
- volumen(1)
- // La escoba vuelve en el aire y se apoya por el lado que aún tiene restos.
- // La profundidad se puede corregir con el componente vertical del arrastre.
- function preparar(){
-  let derecha=-1,cerca=0,lejos=0,primero=0
-  for(const p of restos)if(!p.dentro){
-   if(p.x>derecha){derecha=p.x;primero=p.z}
-   cerca=Math.max(cerca,p.z);lejos=Math.min(lejos,p.z)
-  }
-  fila=lista?primero:cerca-lejos<.4?(cerca+lejos)/2:cerca>=-lejos?cerca-.145:lejos+.145
-  ancla=limite(derecha+.154,.07,.68)
-  objetivo=ancla;ajuste=0
- }
- preparar()
- function orientar(a){
-  // Cambiar el sistema local sólo al cambiar de lado. Las hojas permanecen
-  // en el mismo punto del piso al caminar alrededor de ellas.
-  if(pendiente||pulsado||Math.abs(a-angulo)<.001)return
-  const giro=angulo-a,c=Math.cos(giro),s=Math.sin(giro)
-  for(const p of restos)if(!p.dentro){
-   const x=p.x,z=p.z
-   p.x=c*x+s*z;p.z=c*z-s*x;p.giro+=giro
-   p.vx=p.vz=0
-  }
-  angulo=a;preparar()
- }
+ const q={x:alcance,z:0,alto:.095,presion:0,vx:0,pala:0,salida:0,labio:0}
+ let objetivo=alcance,ajuste=0,suelto=false,reloj=0,fin=false,acumulado=0,volumen=0,reposo=0
  function gesto(dx,dy){
-  if(recogidos===total)return
-  pulsado=true
-  if(!dx&&!dy)return
-  objetivo=limite(objetivo+dx*.0068,lista?-.568:-.335,ancla)
-  ajuste=limite(ajuste+dy*.0026,-.24,.24)
-  pendiente=true
+  if(suelto)return
+  objetivo=limite(objetivo+Math.min(0,dx)*.007,-alcance,alcance)
+  ajuste=limite(ajuste+dy*.0028,-.31,.31)
  }
- function soltar(){
-  pulsado=false
- }
- function parar(){
-  reposo=0;pulsado=pendiente=false;q.alto=.095;q.presion=q.vx=q.pala=0
-  for(const p of restos){p.vx=p.vz=p.salto=0;if(p.dentro)p.desliz=1}
-  preparar()
- }
- function moverRestos(dx,dz,contacto){
-  const sn=Math.sin(q.angulo),cs=Math.cos(q.angulo)
-  const eje=dx*cs-dz*sn,signo=eje<0?-1:1,nx=signo*cs,nz=-signo*sn
-  const dist=Math.hypot(dx,dz),velocidad=dist/paso
-  let cambio=false,vivo=false
-  for(const p of restos){
-   if(p.dentro){
-    if(p.desliz<1){p.desliz=Math.min(1,p.desliz+paso*(3.6+1.7*p.semilla));vivo=true}
-    continue
-   }
-   const hoja=p.tipo<2,grano=p.tipo===2,r=p.radio
-   let toca=false
-   if(contacto){
-    const x=p.x-q.x,z=p.z-q.z
-    const lado=x*sn+z*cs,normal=x*nx+z*nz
-    const frente=.042+r*.39+p.semilla**1.4*(hoja?.116:grano?.111:.106)+.013*(lado/.23)**2
-    if(Math.abs(lado)<.236+r*.62&&normal>=-.049-dist&&normal<frente){
-     const empuje=Math.min(frente-normal,(Math.abs(eje)+dist*.14)*1.46)
-     const lateral=(dx*sn+dz*cs)*(.42+.37*p.semilla)-lado*empuje*(2.04+p.semilla*1.37)+(p.semilla-.5)*.037*dist
-     const u=nx*empuje+sn*lateral,v=nz*empuje+cs*lateral
-     const resbala=(hoja?.29:grano?.109:.162)*(.49+p.semilla*.8)*(fuera?.72:1)
-     p.x+=u;p.z+=v
-     p.vx=u/paso*resbala;p.vz=v/paso*resbala
-     if(!p.empujado){p.empujado=true;movidos++}
-     p.giro+=(p.semilla-.5)*dist*(hoja?8:5)
-     p.salto=Math.max(p.salto,hoja?(.003+Math.abs(Math.sin(tiempo*13+p.i))*.015)*velocidad:.0025*velocidad*p.semilla)
-     toca=cambio=true
-    }
-   }
-   if(!toca&&(p.vx||p.vz)){
-    const f=Math.exp(-paso*(fuera?1.28:1)*(hoja?8.2:grano?21:15))
-    p.vx*=f;p.vz*=f
-    if(Math.abs(p.vx)+Math.abs(p.vz)<.0009)p.vx=p.vz=0
-    p.x+=p.vx*paso;p.z+=p.vz*paso;cambio=true
-   }
-   if(p.salto){p.salto=Math.max(0,p.salto-.124*paso);vivo=true}
-   if(!toca&&!p.vx&&!p.vz)continue
-   // El labio desvía las hojas de los extremos únicamente bajo el empuje de
-   // las cerdas. Una pala que baja sobre un montón nunca se lo lleva sola.
-   const abierta=q.pala>=.999
-   if(abierta&&toca&&Math.abs(p.z)>=boca&&p.x<labio+.103&&dx<0){
-    p.z-=Math.sign(p.z)*Math.min(-dx*1.24,(labio+.103-p.x)*.62)
-   }
-   if(abierta&&p.x<=labio+.003&&Math.abs(p.z)<boca&&p.vx<0){
-    p.dentro=true;p.vx=p.vz=0;recogidos++;cambio=true
-   }else{
-    p.x=limite(p.x,abierta&&Math.abs(p.z)<boca?labio:labio+.027,.52);p.z=limite(p.z,-.395,.395)
-   }
+ function contacto(antes){
+  // El intervalo incluye la posición anterior de las cerdas a cualquier FPS.
+  for(let i=cercanos.length-1;i>=0;i--){
+   const a=cercanos[i],{r,u,v}=a
+   if(u>antes+.052||u<q.x-.065-r.radio*.4||Math.abs(v-q.z)>.243+r.radio*.55)continue
+   cercanos[i]=cercanos[cercanos.length-1];cercanos.pop()
+   a.lado=v-q.z;a.frente=.068+r.semilla**1.6*.089+r.radio*.4
+   volumen+=r.tipo<2?2.1:r.tipo===2?1:.4
+   monton.push(a);afectados.add(a.p)
   }
-  if(vivo||cambio)volumen(paso)
-  return cambio
+ }
+ function empujar(dist,dt){
+  for(const a of monton){
+   const {r,frente}=a,hoja=r.tipo<2
+   a.lado*=1-dist*(1.55+r.semilla)
+   const u=Math.min(a.u,q.x-frente-.025*(a.lado/.25)**2)
+   const v=q.z+a.lado+(r.semilla-.5)*.019
+   r.x=x+c*u+s*v;r.z=z-s*u+c*v
+   r.giro+=(r.semilla-.5)*dist*(hoja?8:5)
+   const h=limite(volumen*.00043,0,.089)*(.3+.7*Math.sin(r.semilla*3.04))
+   r.alto+=(h-r.alto)*(1-Math.exp(-24*dt))
+   r.salto=dist?(hoja?.013:.002)*Math.abs(Math.sin(14*u+r.i)):Math.max(0,r.salto-dt*.16)
+   if(q.pala===1&&u<=q.labio&&Math.abs(v-q.z)<.286)r.dentro=true
+   if(r.dentro)r.desliz=limite(r.desliz+dt*(4.2+1.4*r.semilla))
+  }
  }
  function avanzar(dt){
-  let cambio=false,roce=false,dibujar=false
-  const pala=q.pala,salida=q.salida
+  const paso=1/120
+  let roce=false
   acumulado+=Math.min(.12,dt)
-  while(acumulado>=paso){
-   acumulado-=paso;tiempo+=paso
-   const x=q.x,z=q.z
-   if(recogidos===total){
-    retirada+=paso;q.salida=suave(limite((retirada-.56)/.72))
-    pulsado=pendiente=false
+  while(!fin&&acumulado>=paso){
+   acumulado-=paso
+   const anterior=q.x
+   if(q.alto>0&&!reloj){
+    q.alto=Math.max(0,q.alto-paso*.97)
+   }else if(q.x>objetivo){
+    q.x=Math.max(objetivo,q.x-paso*2.57)
+    q.z+=limite(ajuste+.038*Math.sin((alcance-q.x)*Math.PI/(2*alcance))-q.z,-paso*1.1,paso*1.1)
+    contacto(anterior);roce=true
+   }else if(suelto){
+    if(!monton.length){fin=true;break}
+    reloj+=paso
+    q.labio=objetivo-.225
+    q.pala=suave(limite(reloj/.18))
+    q.x=objetivo-.19*suave(limite((reloj-.18)/.144))
+    q.alto=.095*suave(limite((reloj-.325)/.12))
+    q.salida=suave(limite((reloj-.55)/.32))
+    fin=q.salida===1
    }
-   q.pala=limite(q.pala+(lista?1:-1)*paso*2.4)
-   const bajar=(pendiente||pulsado)&&q.alto<.003
-   // No cortar un gesto corto recibido entre dos fotogramas. Terminar la
-   // trayectoria pedida antes de levantar el cabezal, sin inventar avance.
-   const tx=bajar?objetivo:ancla
-   const u=suave(limite((ancla-tx)/(ancla+.38)))
-   const tz=fila*(1-u*(ancla<=.071?.31:.94))+(bajar?ajuste:0)+Math.sin(Math.PI*u)*.043*Math.sign(fila)
-   const distancia=Math.hypot(tx-x,tz-z)
-   const k=Math.min(1-Math.exp(-paso*(bajar?24:21)),paso*(bajar?1.72:2.9)/(distancia+1e-8))
-   q.x+=(tx-x)*k;q.z+=(tz-z)*k
-   const apoyar=(pulsado||pendiente)&&(bajar||distancia<.009)
-   q.alto=limite(q.alto+(apoyar?-.94:1.14)*paso,0,.095)
+   q.vx+=((q.x-anterior)/paso-q.vx)*.28
    q.presion=1-q.alto/.095
-   q.angulo+=((.13*q.x-.33*fila)-q.angulo)*.14
-   const dx=q.x-x,dz=q.z-z
-   q.vx+=(dx/paso-q.vx)*.27
-   const contacto=bajar&&pendiente&&Math.hypot(dx,dz)>.000015
-   if(contacto){roce=true;reposo=1.3}
-   // Los sectores quietos no recorren sus partículas ni suben matrices.
-   if(reposo>0){
-    if(moverRestos(dx,dz,contacto))cambio=true
-    dibujar=true;reposo-=paso
-   }
-   if(!pulsado&&pendiente&&bajar&&distancia<.002){
-    if(!lista&&movidos>0&&q.x<-.1){lista=true;cambio=true}
-    pendiente=false;preparar()
-   }
+   if(q.x!==anterior||reloj)reposo=0
+   else reposo+=paso
+   if(monton.length&&reposo<.25)empujar(anterior-q.x,paso)
   }
-  return {cambio,roce,dibujar:dibujar||pala!==q.pala||salida!==q.salida}
+  return roce
  }
- return {restos,q,orientar,gesto,soltar,parar,avanzar,
-  guardar:()=>guardar(restos,angulo,lista),
-  get angulo(){return angulo}, get lista(){return lista},get activo(){return pendiente||pulsado},
-  get movidos(){return movidos},get recogidos(){return recogidos},get terminado(){return recogidos===total}}
+ return {q,x,z,angulo,fuera,monton,afectados,gesto,avanzar,soltar(){suelto=true},
+  get dibujar(){return monton.length&&reposo<.25},get fin(){return fin},get suelto(){return suelto}}
 }

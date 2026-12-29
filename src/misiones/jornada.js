@@ -11,9 +11,11 @@ function restauracion(c){
  const [isla,pisos,hojas,greda,reparar,limpiar,pintar]=c.obras
  const falta=lista=>lista.find(p=>!p.hecho)?.texto
  const guia=(lista,util)=>falta(lista)?'Usa '+util+' para '+falta(lista)+'.':''
+ const porcentaje=n=>Math.floor(100*n)+' %'
  const tareas=[
   hacia('isla-1',paso('Mueve la isla central',isla[0].hecho,'Mantén '+c.accion+' en la base, camina un metro y suelta con '+c.accion+'.')),
-  tramo('Barre el salón y la vereda',pisos,guia(pisos,'la escoba')+' Lleva cada montón al recogedor.'),
+  paso('Barre el salón y la vereda',pisos.every(p=>p.hecho),
+   'Arrastra a la izquierda para barrer · Suelta para recoger',pisos.map(p=>paso(p.nombre+' · '+porcentaje(p.avance),p.hecho))),
   paso('Retira la bolsa de hojas',hojas[0].hecho,'Está junto a la entrada. Llévala a la compostera o al basurero del invernadero.'),
   tramo('Retira la greda rota',greda,greda[0].hecho?'Lleva la bolsa al basurero del fondo.':'Recoge los trozos junto a la pared sin estantes.'),
   tramo('Repara vitrinas y caja',reparar,guia(reparar,'la llave')),
@@ -22,10 +24,10 @@ function restauracion(c){
  ]
  const herramienta={escoba:tareas[0].hecho?1:0,bolsa0:2,bolsa3:3,llave:4,plumilla:5,rodillo:6}
  const indice=herramienta[c.util]
- if(indice!=null&&c.pistaObra&&!tareas[indice].hecho)tareas[indice].ayuda=c.pistaObra.replace(/^\d+ \/ \d+ sectores · /,'')
+ if(indice!=null&&c.pistaObra&&!tareas[indice].hecho)tareas[indice].ayuda=c.pistaObra
  const trabajo=grupo('obras','Restaura la tienda',tareas,indice)
  const i=trabajo.actual
- if(i>0)tareas[i].destino=c.obras[i].find(p=>!p.hecho)?.destino
+ if(i>0)tareas[i].destino=(c.obras[i].find(p=>!p.hecho&&p.cerca)||c.obras[i].find(p=>!p.hecho))?.destino
  return trabajo
 }
 

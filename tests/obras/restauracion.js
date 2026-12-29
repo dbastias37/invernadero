@@ -45,8 +45,8 @@ try{
   exigir(!ctrl.moving&&d.avance.moverIsla,'No se pudo mover la isla')
   equipar('escoba')
   const centros={isla:[3.48,2.58],estantes:[6.18,1.87],entrada:[1.94,4.77],greda:[3.62,7.48],cajaSuelo:[5.49,4.72],taller:[6.03,7.39],calle0:[-2.4,1.74],calle1:[-2.4,4.8],calle2:[-2.4,7.86]}
-  const barrer=id=>{
-   const [x,z]=centros[id],f=ver(x,z+1.02,x,0,z)
+  const barrer=(id,[x,z]=centros[id])=>{
+   const f=ver(x,z+(id==='isla'?-.91:1.02),x,0,z)
    exigir(f?.id===id&&f.gesto,'Sin escoba en '+id+' · '+f?.id+' · '+f?.texto)
    f.gesto({dx:-186,dy:0,inicio:true,dt:.02})
    f.soltar()
@@ -54,11 +54,22 @@ try{
   }
   for(const id of Object.keys(centros)){
    barrer(id)
-   exigir(d.barrido[id]&&!d.avance[id],'La primera pasada debe juntar el montón '+id)
+   exigir(d.barrido[id]&&d.avance[id]>0&&d.avance[id]<.3,'Una pasada sólo barre lo que toca en '+id)
   }
-  for(let k=0;k<5&&d.avance.calle1!==1;k++)barrer('calle1')
-  exigir(d.mascaras.calle1==='1'&&!d.barrido.calle1,'Quedó tierra en la vereda')
-  exigir(d.avance.calle1===1&&!d.avance.calle0,'Recogida por sectores')
+  const previo=d.barrido.calle0,otra=d.avance.calle1
+  barrer('calle0',[-2.4,3.24])
+  exigir(d.barrido.calle0!==previo&&d.avance.calle1>otra,'No avanzó a ambos lados del límite')
+  const despues=d.avance.calle1
+  barrer('calle0',[-2.4,3.24])
+  exigir(d.avance.calle1===despues,'Repetir sobre piso limpio sumó avance')
+  for(let fila=0;fila<7;fila++)for(let k=0;k<3&&d.avance.calle1!==1;k++){
+   barrer('calle1',[-3.72+k*1.32,3.48+fila*.44])
+  }
+  exigir(d.mascaras.calle1==='1'&&!d.barrido.calle1,'Quedó tierra en la vereda '+d.avance.calle1)
+  exigir(d.avance.calle1===1&&d.avance.calle0<.5,'Se completó una zona sin barrerla')
+  const pisos=o.trabajos(true)[1]
+  exigir(pisos.length===2&&pisos[1].nombre==='Frontis'&&pisos[1].avance>.33&&pisos[1].avance<1,'Falta el avance exterior')
+  exigir(pisos[1].destino.z<3.27,'La guía no apunta a los restos que quedan')
   equipar('rodillo')
   for(const [i,z] of [.2,3.68,5.92,9.4].entries())pasar('pilar'+i,[.69,1.65].map(h=>[-1.65,z,-.21,h,z]))
   pasar('pilar0',[.42,2.29].map(h=>[-1.65,.2,-.21,h,.2]))
