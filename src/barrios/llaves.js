@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {T,texture,geom,group,pi,box,ring,ball,wood,standard,green,ivory,copper,sign,batch} from '../art.js'
 
 export const direcciones=['hoja','placita','pasaje']
@@ -9,7 +10,7 @@ function letra(b,frase,x,y,tamano,ancho,color,familia='JardinHoja,Georgia,serif'
  b.fillStyle=color
  b.font='bold '+tamano+'px '+familia
  b.textBaseline='middle';b.textAlign='center'
- b.fillText(frase,x,y,ancho)
+ b.fillText(rotular(frase),x,y,ancho)
 }
 
 function placa(g,x,y,z,w,h,pixeles,pintar){

@@ -1,3 +1,4 @@
+import {cambiarIdioma,traducir} from '../idioma/texto.js'
 import combinaciones from '../../assets/estudio/combinaciones.json' with {type:'json'}
 import * as T from 'three'
 import {fotografia,arte,opciones,visor,real,ficha,macetas} from './visor.js'
@@ -10,6 +11,7 @@ import vueltas from '../../assets/estudio/vueltas.json' with {type:'json'}
 import sanidad from '../../assets/estudio/sanidad.json' with {type:'json'}
 
 import {iniciarHuerta} from "./mesa.js"
+if(window.frameElement?.lang==='en')cambiarIdioma('en')
 if(!document.documentElement.hasAttribute("data-iniciales")&&(location.hash==="#raices"||(!location.hash&&(!__PRUEBAS__||window.parent!==window))))iniciarHuerta();else{document.getElementById("huerta").hidden=true;document.getElementById("original").hidden=false
 const $=id=>document.getElementById(id),click=(id,fn)=>$(id).onclick=fn
 const on=(id,b)=>$(id).classList.toggle('on',b),txt=(id,s)=>$(id).textContent=s
@@ -277,7 +279,7 @@ function galeria(tipo='catalogo'){
    }
   }else if(normal){
    let q=$('buscar').value.toLowerCase()
-   for(let o of manifiesto)if((grupo==='Todo'||grupo===o.familia)&&(o.sku+' '+(o.skuComercial??'')+' '+o.nombre).toLowerCase().includes(q))
+   for(let o of manifiesto)if((grupo==='Todo'||grupo===o.familia)&&(o.sku+' '+(o.skuComercial??'')+' '+o.nombre+' '+traducir(o.nombre)).toLowerCase().includes(q))
     agregar(o.nombre,(o.skuComercial??o.sku)+' · '+o.revision,fotos[o.sku],fotos[o.sku]?()=>producto(o.sku):null)
   }else{
    const especie=fichas.find(x=>x.nombre===grupo)

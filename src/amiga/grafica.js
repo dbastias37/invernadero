@@ -1,3 +1,4 @@
+import {traducir} from '../idioma/texto.js'
 // Bigotes trabaja en unidades visibles. Los clics vuelven a la cuadrícula del notebook.
 import {escalaY,fuente} from '../prologo/ventana.js'
 import mascota from '../../assets/amiga/retrato.webp'
@@ -39,6 +40,7 @@ export function grafica({b,caja,zona,sobre,activa,refrescar}){
  function texto(s,x,y,n,color=tinta,peso=500,w=1200,lado='left',serif=false){
   const tipo=t=>serif?'700 '+t+'px FrauncesBigotes, Georgia, serif':fuente(t,peso>=600?700:400)
   b.font=tipo(n)
+  s=traducir(s)
   const ancho=b.measureText(s).width
   if(ancho>w)b.font=tipo(n*w/ancho)
   b.textBaseline='middle';b.textAlign=lado;b.fillStyle=color
@@ -54,7 +56,7 @@ export function grafica({b,caja,zona,sobre,activa,refrescar}){
   caja(x,y,w,h,encima?hover:fondo,radio)
   if(simbolo){
    b.font=fuente(n,700)
-   const tam=n+3,espacio=tam+9,ancho=Math.min(w-18-espacio,b.measureText(s).width)
+   const tam=n+3,espacio=tam+9,ancho=Math.min(w-18-espacio,b.measureText(traducir(s)).width)
    const inicio=x+(w-espacio-ancho)/2
    icono(simbolo,inicio+tam/2,y+h/2,tam,letra)
    texto(s,inicio+espacio,y+h/2+1,n,letra,650,ancho)

@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {lienzoImpreso,texturaImpresa} from '../impresion.js'
 import {fuenteRotulo} from '../rotulos.js'
 import {T,group,geom,box,cyl,tube,batch,wood,green,ivory,iron} from '../art.js'
@@ -8,7 +9,7 @@ const miel='#ffcc7e',blanco='#fff2cf',menta='#a3dbc4'
 function pintar(b,lista,pagina,dia){
  const trazo=(t,x,y,tam,ancho,color=blanco,alinear='left')=>{
   b.fillStyle=color;b.font=fuenteRotulo(tam);b.textAlign=alinear
-  b.fillText(t,x,y,ancho)
+  b.fillText(rotular(t),x,y,ancho)
  }
  const raya=(y,color)=>{b.fillStyle=color;b.fillRect(56,y,1424,3)}
  const fondo=b.createLinearGradient(0,0,0,880)

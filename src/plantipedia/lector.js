@@ -143,7 +143,7 @@ export function lector(panel,p,estado,acciones){
  function dibujar(indice,r){
   const {f,taxon,venta}=r
   texto(f.nombre,x,141,40,tinta,660,650)
-  texto(f.latin,x,189,22,musgo,420,493)
+  texto(f.latin,x,189,22,musgo,420,493,'left',true)
   const familia='Familia  ·  '+taxon.familia+'  →'
   if(!estado.pedido)accion('familia',familia,891,166,334,45,()=>filtrarTaxon({campo:'familia',valor:taxon.familia}),{color:hoja,t:19,peso:500})
   texto(f.clave+'   /   '+(incluyeEspecie(f.clave)?'Nivel '+r.nivel:'Juego completo'),1202,141,18,musgo,500,230,'right')

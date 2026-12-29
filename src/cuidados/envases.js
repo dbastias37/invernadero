@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {lector} from './rotulos.js'
 import {fuenteRotulo} from '../rotulos.js'
 import {cristal,liquido} from '../agua/volumen.js'
@@ -30,7 +31,7 @@ export function banda(g,k,c,radio,y,h,angulo=0){
   b.strokeStyle='#edbc6b';b.lineWidth=5;b.stroke()
   b.textAlign='center';b.textBaseline='middle'
   b.fillStyle='#fff6da';b.font=fuenteRotulo(130);b.fillText(sigla,256,128,135)
-  b.fillStyle='#203d36';b.font=fuenteRotulo(72);b.fillText(titulo,256,262,348)
+  b.fillStyle='#203d36';b.font=fuenteRotulo(72);b.fillText(rotular(titulo),256,262,348)
   for(const s of [-1,1]){
    b.save();b.translate(256+s*140,160);b.scale(s,1)
    b.strokeStyle='#638052';b.lineWidth=5
@@ -135,7 +136,7 @@ export function sonda(g,c){
  box(g,green,0,.015,.027,.057,.014,.002,.001)
  sign(g,0,.015,.0285,.052,.012,0,(b,w,h)=>{
   b.fillStyle='#fff5da';b.textAlign='center';b.font=fuenteRotulo(174)
-  b.fillText('SONDA   03',w/2,h*.78,w*.95)
+  b.fillText(rotular('SONDA   03'),w/2,h*.78,w*.95)
  })
  for(const x of [-.023,.023]){
   cyl(g,acero,x,-.05,0,.0048,.145)

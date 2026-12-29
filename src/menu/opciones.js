@@ -1,8 +1,9 @@
+import {idioma} from '../idioma/texto.js'
 import {validarPantalla} from './pantalla.js'
 export const enlaces={KeyW:'Avanzar',KeyS:'Retroceder',KeyA:'Izquierda',KeyD:'Derecha',KeyE:'Acción',KeyR:'Girar',KeyC:'Agacharse'}
 const clave='invernadero.preferencias.v2'
 const transparenciaInicial=25
-export const letra=k=>k==='Space'?'Espacio':k.replace(/^(Key|Digit)/,'')
+export const letra=k=>k==='Space'?(idioma()==='en'?'Space':'Espacio'):k.replace(/^(Key|Digit)/,'')
 export function opciones(){
  let prefs={musica:55,ambiente:52,efectos:60,hud:100,sensibilidad:100,calidad:100,ayudas:true,quieto:matchMedia('(prefers-reduced-motion: reduce)').matches,teclas:{},silencio:false}
  try{
@@ -16,6 +17,7 @@ export function opciones(){
   else if(Number.isInteger(prefs.banda)&&prefs.banda>=10)prefs.banda='auto'
   prefs.edicionBanda=2
  }
+ prefs.idioma=prefs.idioma==='en'?'en':'es'
  validarPantalla(prefs)
  const porcentaje=prefs.transparenciaBrazos
  prefs.transparenciaBrazos=Number.isFinite(porcentaje)?Math.max(0,Math.min(100,Math.round(porcentaje))):transparenciaInicial

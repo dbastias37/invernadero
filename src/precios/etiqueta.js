@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {lienzoImpreso,texturaImpresa} from '../impresion.js'
 import {fuenteRotulo} from '../rotulos.js'
 import * as T from 'three'
@@ -54,8 +55,8 @@ function imprimir(precio){
  c.font=fuenteRotulo(146)
  c.textAlign='center'
  const texto='$'+clp.format(precio)
- const metrica=c.measureText(texto)
- c.fillText(texto,256,173+(metrica.actualBoundingBoxAscent-metrica.actualBoundingBoxDescent)/2,451)
+ const metrica=c.measureText(rotular(texto))
+ c.fillText(rotular(texto),256,173+(metrica.actualBoundingBoxAscent-metrica.actualBoundingBoxDescent)/2,451)
  c.fillStyle='#bd5c34'
  c.fillRect(110,269,122,3)
  c.fillRect(280,269,122,3)

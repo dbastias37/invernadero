@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {fuenteRotulo} from '../rotulos.js'
 import {modelo as objetoDetallado} from '../estudio/objetos/modelos.js'
 // Objetos del salón. Se comparten entre los soportes y la capa de manos.
@@ -70,8 +71,8 @@ function ilustracion(b,w,h){
  b.fillStyle='#fff0cb';b.fillRect(0,0,720,h/r)
  b.strokeStyle='#bc8b55';b.lineWidth=3;b.strokeRect(25,25,670,h/r-50)
  b.fillStyle='#265345';b.font=fuenteRotulo(26);b.textAlign='center'
- b.fillText('FLORA  DE  CHILE',360,101)
- b.font=fuenteRotulo(48,'italic');b.fillText('Lapageria rosea',360,h/r-86)
+ b.fillText(rotular('FLORA  DE  CHILE'),360,101)
+ b.font=fuenteRotulo(48,'italic');b.fillText(rotular('Lapageria rosea'),360,h/r-86)
  b.fillStyle='#e6be70';b.beginPath();b.arc(442,324,123,0,2*pi);b.fill()
  b.lineWidth=12;b.beginPath();b.moveTo(116,710);b.bezierCurveTo(161,367,589,224,514,387);b.strokeStyle='#355a3b';b.stroke()
  for(const [x,y,a,s] of [[188,525,-1,.86],[321,392,.38,1],[324,400,-.37,1],[156,593,1.3,.98],[411,340,1,.66],[180,536,2,.82]]){
@@ -104,7 +105,7 @@ function lamina(tipo){
    b.fillStyle=papel;b.beginPath();b.ellipse(117,109,8,19,.73,0,Math.PI*2);b.fill()
    b.fillStyle=tinta;b.font=fuenteRotulo(50);b.fillText('Miga de Monte',363,123,362);b.restore()
   }
-  b.fillStyle=cafe;b.font=fuenteRotulo(34);b.fillText(raices?'RAÍCES EN CAPAS':'AGUA EN CAMINO',300,210)
+  b.fillStyle=cafe;b.font=fuenteRotulo(34);b.fillText(rotular(raices?'RAÍCES EN CAPAS':'AGUA EN CAMINO'),300,210)
   const rotulos=raices?['Raíz fina','Raíz principal','Reserva']:['Entrada','Filtrado','Salida']
   for(let i=0;i<3;i++){
    const x=52+170*i
@@ -135,11 +136,11 @@ function lamina(tipo){
      }
     }
    }
-   b.fillStyle=cafe;b.font=fuenteRotulo(24,'italic');b.fillText(rotulos[i],x+78,620,155)
+   b.fillStyle=cafe;b.font=fuenteRotulo(24,'italic');b.fillText(rotular(rotulos[i]),x+78,620,155)
   }
   b.fillStyle=verde;b.font=fuenteRotulo(29,'italic')
-  b.fillText(raices?'Cada brote empieza bajo tierra.':'Deja que escurra el exceso.',300,698)
-  b.font=fuenteRotulo(16);b.fillText('CUADERNOS DE SUELO    ·    '+(raices?'01':'02'),300,742)
+  b.fillText(rotular(raices?'Cada brote empieza bajo tierra.':'Deja que escurra el exceso.'),300,698)
+  b.font=fuenteRotulo(16);b.fillText(rotular('CUADERNOS DE SUELO    ·    '+(raices?'01':'02')),300,742)
  }
 }
 export function decoracion(tipo){

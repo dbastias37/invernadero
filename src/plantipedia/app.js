@@ -1,3 +1,4 @@
+import {idioma} from '../idioma/texto.js'
 import {incluyeEspecie} from '../demo/catalogo.js'
 import {fuente,robotoLista} from './tipo.js'
 import {crearIndice,buscar,consulta,listasParaVender} from './indice.js'
@@ -22,7 +23,7 @@ const limitar=(v,min,max)=>Math.max(min,Math.min(v,max))
 export function plantipedia(panel){
  const {b,caja,zona,sobre,refrescar,activa,ctx}=panel
  const estado=inicio(),historia=[]
- let listaVenta,indice,resultados=[],elegida,modo='',edicion=false,pendientes=[],nivel,cliente
+ let listaVenta,lengua,indice,resultados=[],elegida,modo='',edicion=false,pendientes=[],nivel,cliente
  const p=pincel(panel,album(()=>{if(activa())refrescar()}))
  const {texto,accion,simbolo,marca,foto,parrafo,lineas}=p
  robotoLista.then(lista=>{if(lista&&indice&&activa())refrescar()})
@@ -75,7 +76,7 @@ export function plantipedia(panel){
   refrescar()
  }
  function iniciar(clave){
-  indice??=crearIndice()
+  if(!indice||lengua!==idioma()){indice=crearIndice();lengua=idioma()}
   const e=ctx.juego.leer()
   nivel=nivelMercado(e);cliente=consulta(e);listaVenta=listasParaVender(e)
   if(clave){
@@ -147,7 +148,7 @@ export function plantipedia(panel){
   const x=409-Math.max(0,der-343)
   b.save();b.beginPath();b.rect(407,20,358,54);b.clip()
   if(edicion)caja(x+izq,30,Math.max(2,der-izq),33,der===izq?hoja:'#c7dfc1')
-  texto(s||(!edicion?'Nombre, familia o característica':''),x,48,21,s?tinta:musgo,400,s?Infinity:355)
+  texto(s||(!edicion?'Nombre, familia o característica':''),x,48,21,s?tinta:musgo,400,s?Infinity:355,'left',!!s)
   b.restore()
   zona('buscarWiki',351,17,472,60,editar)
   if(estado.texto)accion('borrar','',769,23,47,48,()=>{escribir('');editar()},{icono:'cerrar'})

@@ -1,3 +1,4 @@
+import {traducir} from '../idioma/texto.js'
 import {fecha,meses} from '../agenda/fechas.js'
 import {porClave} from '../vivero/catalogo.js'
 import {revistas,tema} from './editoriales.js'
@@ -21,6 +22,7 @@ export function componer(o,imagen,ancho=1440){
   b.save()
   b.translate(x,y);b.textBaseline='alphabetic';b.textAlign=alinear
   b.fillStyle=c;b.font=tipografia(familia,tam)
+  if(t!==firma)t=traducir(t)
   b.letterSpacing=espacio+'px'
   const ajuste=Math.min(1,w/Math.max(1,b.measureText(t).width))
   b.scale(ajuste,ajuste);b.fillText(t,0,0)

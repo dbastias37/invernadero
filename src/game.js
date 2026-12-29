@@ -1,3 +1,4 @@
+import {traducir} from './idioma/texto.js'
 import {esperarCuadro} from './menu/primerCuadro.js'
 import {crearPuntero} from './menu/puntero.js'
 import {archivoLocal} from './respaldo.js'
@@ -264,7 +265,7 @@ export async function start(carga){
  async function transicion({nombre,libre=false,practicar=false,perfil,espacio,viaje}){
   if(ocupado)return
   ocupado=true;suspender()
-  carga.abrir(nombre,espacio?'Recuperando tu partida…':'Preparando el local y sus muebles…')
+  carga.abrir(libre?traducir(nombre):nombre.replace(/ · Día (\d+)$/,(_,n)=>' · '+traducir('Día '+n)),espacio?'Recuperando tu partida…':'Preparando el local y sus muebles…')
   try{
    await carga.pintar()
    if(espacio){

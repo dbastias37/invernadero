@@ -1,3 +1,4 @@
+import {traducir,ingles,idioma} from '../idioma/texto.js'
 import {apta} from '../campana/caja.js'
 import {catalogo,comercial} from '../vivero/catalogo.js'
 import {rasgos} from '../barrio/catalogo.js'
@@ -18,16 +19,18 @@ const nombres={
 }
 export const normalizar=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
 const vocabulario=Object.entries(rasgos).map(([k,r])=>[k,normalizar(r.nombre),normalizar(r.frase)])
-const collator=new Intl.Collator('es',{sensitivity:'base'})
+
 export function crearIndice(){
+ const collator=new Intl.Collator(idioma(),{sensitivity:'base'})
  return catalogo.map(f=>{
   const venta=comercial(f),taxon=taxonomia(f),guia=propagacion(f),ciclo=cuidados(f)
-  const nombre=normalizar(f.nombre)
-  const identidad=normalizar([f.nombre,f.clave,f.latin,...f.formas,nombres[f.clave],taxon.familia,taxon.orden].join(' '))
+  const nombre=normalizar(traducir(f.nombre))
+  const identidad=normalizar([f.nombre,ingles(f.nombre),f.clave,f.latin,...f.formas,...f.formas.map(ingles),nombres[f.clave],taxon.familia,taxon.orden].join(' '))
   const rasgosVenta=vocabulario.filter(([k])=>venta.rasgos.includes(k)).flat().join(' ')
-  const texto=normalizar([identidad,rasgosVenta,venta.grupo,f.inicio,f.rasgo,f.tipo,f.semilla,f.flor,f.producto,
+  const campos=[venta.grupo,f.inicio,f.rasgo,f.tipo,f.semilla,f.flor,f.producto,
    f.origen==='Sin marca de origen'?'':f.origen,f.suelo,f.riesgo,guia.uso,guia.propiedades,guia.metodo,...guia.etiquetas,
-   colgantes.includes(f.clave)?'maceta aerea':''].join(' '))
+   colgantes.includes(f.clave)?'maceta aérea':'',...venta.rasgos.map(k=>rasgos[k]?.nombre)]
+  const texto=normalizar([identidad,rasgosVenta,...campos,...campos.map(ingles)].join(' '))
   return {f,venta,taxon,guia,ciclo,nombre,identidad,texto,nivel:venta.nivel}
  }).sort((a,b)=>collator.compare(a.nombre,b.nombre))
 }
@@ -55,13 +58,18 @@ export function listasParaVender(e){
  return conteo
 }
 
-const palabrasVacias=new Set('una un unos las los de el la en y o con del para tengo que quiera quiero busco planta plantas algo necesita sea por a'.split(' '))
+const palabrasVacias=new Set('an the and for i want with some plant plants that is una un unos las los de el la en y o con del para tengo que quiera quiero busco planta plantas algo necesita sea por a'.split(' '))
 function interpretar(s){
  let frase=' '+normalizar(s).replace(/\besquejar\b/g,'esqueje').replace(/\besquejes\b/g,'esqueje')+' '
  const claves=[]
  function reconocer(k,expresion){
   if(expresion.test(frase)){frase=frase.replace(expresion,' ');claves.push(k)}
  }
+ reconocer('poco',/ (?:low water(?:ing)?|little water|low moisture|drought tolerant) /)
+ reconocer('facil',/ (?:easy(?: care| to grow)?|beginners?|low maintenance) /)
+ reconocer('indirecta',/ (?:indirect|filtered)(?: light)? /)
+ reconocer('sol',/ (?:full sun|direct sunlight) /)
+ reconocer('suave',/ morning sun /)
  reconocer('poco',/ (?:poc[ao] (?:riego|agua)|regar (?:muy )?poco|riego (?:escaso|bajo)|regar de vez en cuando) /)
  reconocer('facil',/ (?:facil(?: de cuidar)?|principiantes?|para empezar) /)
  reconocer('indirecta',/ (?:luz )?(?:indirect[ao]|filtrada) /)

@@ -1,3 +1,4 @@
+import {traducir} from '../idioma/texto.js'
 import {grabado} from './grabados.js'
 import {raton} from './raton.js'
 import {gestosRueda} from './ruedaTactil.js'
@@ -61,9 +62,9 @@ export function crearRueda({canvas,amiga,prefs,sonido,avisar,permitido,opciones,
   const pista=presentando&&items()[indice][0]==='amiga-acariciar'
    ?'Bigotes · Comida y juguetes en Mascotas del notebook'
    :items()[indice][5]()
-  if(el('detalleAmiga').textContent!==pista)el('detalleAmiga').textContent=pista
-  if(el('marca').textContent!==nombre)el('marca').textContent=nombre
-  if(el('raciones').textContent!==plato)el('raciones').textContent=plato
+  if(el('detalleAmiga').textContent!==traducir(pista))el('detalleAmiga').textContent=pista
+  if(el('marca').textContent!==traducir(nombre))el('marca').textContent=nombre
+  if(el('raciones').textContent!==traducir(plato))el('raciones').textContent=plato
  }
  function alternar(){
   if(grupoAmiga<0||panel.hidden)return

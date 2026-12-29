@@ -1,3 +1,4 @@
+import {idiomaInicial} from './src/idioma/arranque.js'
 import {gzipSync} from 'node:zlib'
 import {alfabeto,codificar,decodificar} from './scripts/base85.js'
 import {build} from 'esbuild'
@@ -24,8 +25,10 @@ const html=`<!doctype html><html lang="es-CL"><meta charset=utf-8><title>Inverna
 <style>body{margin:0;background:#163b32;color:#f4efe3;font:18px Arial,sans-serif}canvas{width:100%;height:100%;display:block;outline:none;touch-action:none}${await leer('src/menu/carga.css')}</style>
 <!-- ${license} --><body>${await leer('src/menu/carga.html')}<canvas tabindex="0" aria-label="Invernadero"></canvas>
 <script>
+const en=(${idiomaInicial})()==='en'
+if(en)document.documentElement.lang='en'
 const precarga=(${crearCarga})(document.getElementById('germinando'))
-precarga.abrir('Abriendo la florería','Leyendo los archivos del juego…')
+precarga.abrir(en?'Opening the flower shop':'Abriendo la florería',en?'Reading game files…':'Leyendo los archivos del juego…')
 </script>
 <script type="text/plain" id="bancoHTML">${banco}</script>
 <script>

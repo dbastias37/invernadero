@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {fuenteRotulo} from '../rotulos.js'
 import {anchoSobre,pliego} from './pliegos.js'
 import {lienzoImpreso,texturaImpresa} from '../impresion.js'
@@ -68,7 +69,7 @@ export function imprimir(g,o,w,h,z,yy,atras=false,extra=''){
  ctx.strokeStyle=ink;ctx.lineWidth=4;ctx.strokeRect(14,14,612,H-28)
  ctx.textAlign='center'
  function texto(str,Y,n,font='bold',color=ink){
-  ctx.fillStyle=color;ctx.font=fuenteRotulo(n,font);ctx.fillText(str,320,Y,566)
+  ctx.fillStyle=color;ctx.font=fuenteRotulo(n,font);ctx.fillText(rotular(str),320,Y,566)
  }
  if(e){
   texto(premium?'✧   S E L E C C I Ó N   ✧':'T E M P O R A D A',.11*H,28)
@@ -142,7 +143,7 @@ function imprimirSobre(o,dorso,ancho){
  const c=a.getContext('2d'),tinta=p?'#59234b':'#a72d1f',fondo=p?'#51203f':'#ffd244',blanco='#fffae7',verde='#113e2f'
  function caja(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
  function texto(s,Y,n,col=verde,font='bold',x=400,W=718){
-  c.fillStyle=col;c.textAlign='center';c.font=fuenteRotulo(n,font);c.fillText(s,x,Y,W)
+  c.fillStyle=col;c.textAlign='center';c.font=fuenteRotulo(n,font);c.fillText(rotular(s),x,Y,W)
  }
  function oval(x,y,w,h,a,col){c.beginPath();c.ellipse(x,y,w,h,a,0,tau);c.fillStyle=col;c.fill()}
  function linea(x,y,u,v,w,col){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}

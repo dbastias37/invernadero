@@ -1,3 +1,4 @@
+import {traducir} from '../idioma/texto.js'
 // Tamaño útil del panel, sin título ni barra de tareas. Los controles del
 // catálogo y del libro siguen usando la cuadrícula original de 750 unidades.
 export const ancho=1260,alto=650,escalaY=750/alto
@@ -5,7 +6,8 @@ export const verde='#134635',tinta='#1b332b',gris='#51655b',borde='#d5e1d9',suav
 export const fuente=(n,peso=400,titulo=false)=>peso+' '+n+'px '+(titulo?'JardinHoja,Georgia,serif':'DMInvernadero,Arial,sans-serif')
 
 // No usar fillText con maxWidth: estrecha los glifos sin ajustar el alto.
-export function rotulo(b,s,x,y,n=20,c=tinta,peso=400,w=Infinity,lado='left',titulo=false){
+export function rotulo(b,s,x,y,n=20,c=tinta,peso=400,w=Infinity,lado='left',titulo=false,literal=false){
+ if(!literal)s=traducir(s)
  b.font=fuente(n,peso,titulo)
  if(Number.isFinite(w)){
   const m=b.measureText(s).width
@@ -65,7 +67,7 @@ export function interfaz({b,caja,zona,sobre}){
  function lineas(s,w,n,peso=400){
   b.font=fuente(n,peso)
   const filas=[]
-  for(const p of String(s||'').trim().split(/\s+/)){
+  for(const p of traducir(String(s||'')).trim().split(/\s+/)){
    const l=filas.at(-1)
    if(l&&b.measureText(l+' '+p).width<=w)filas[filas.length-1]+=' '+p
    else if(p)filas.push(p)
@@ -88,7 +90,7 @@ export function interfaz({b,caja,zona,sobre}){
   const tam=n+3,paso=k&&s?tam+10:0
   if(k){
    b.font=fuente(n,700)
-   const ancho=s?Math.min(b.measureText(s).width,w-paso-16):0
+   const ancho=s?Math.min(b.measureText(traducir(s)).width,w-paso-16):0
    icono(k,x+w/2-(s?(ancho+10)/2:0),y+h/2,tam,color)
   }
   if(s)txt(s,x+(w+paso)/2,y+h/2+1,n,color,700,w-paso-16,'center')

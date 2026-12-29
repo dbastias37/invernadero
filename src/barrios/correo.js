@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {group,box,pi,sign,batch,copper,ivory,green,ball} from '../art.js'
 import {disponible} from './carta.js'
 
@@ -10,16 +11,16 @@ function sobre(b,w,h){
  b.beginPath();b.moveTo(0,0);b.lineTo(w/2,h*.54);b.lineTo(w,0);b.stroke()
  b.fillStyle=lacre;b.beginPath();b.arc(w/2,h*.5,h*.089,0,pi*2);b.fill()
  b.fillStyle=tinta;b.textAlign='center';b.font='bold 62px JardinHoja, Georgia'
- b.fillText('De tu antigua oficina',w*.5,h*.827,w*.89)
+ b.fillText(rotular('De tu antigua oficina'),w*.5,h*.827,w*.89)
 }
 function correo(b,w,h){
  b.fillStyle=papel;b.fillRect(0,0,w,h)
  b.strokeStyle='#b98750';b.lineWidth=4;b.strokeRect(22,22,w-44,h-44)
- b.fillStyle=lacre;b.font='bold 65px JardinHoja, Georgia';b.fillText('Re · Fuera de oficina',67,118,w-130)
+ b.fillStyle=lacre;b.font='bold 65px JardinHoja, Georgia';b.fillText(rotular('Re · Fuera de oficina'),67,118,w-130)
  b.fillStyle=tinta;b.font='49px JardinHoja, Georgia'
- mensaje.forEach((linea,i)=>b.fillText(linea,67,208+69*i,w-134))
+ mensaje.forEach((linea,i)=>b.fillText(rotular(linea),67,208+69*i,w-134))
  b.fillStyle=lacre;b.font='italic 49px JardinHoja, Georgia'
- b.fillText('Un abrazo, el equipo',67,677,w-130)
+ b.fillText(rotular('Un abrazo, el equipo'),67,677,w-130)
 }
 function buzon(raiz){
  const g=group(raiz,x,y,z);g.rotation.y=pi

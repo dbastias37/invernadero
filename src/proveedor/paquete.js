@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {T,box,geom,group,pi,texture,standard,contact,batch} from '../art.js'
 import {guiaCata,selloCata,timbreOrigen} from '../prologo/papeleria.js'
 import {medidas} from './vereda.js'
@@ -36,9 +37,9 @@ function etiqueta(q,nombre){
  const map=texture(512,320,b=>{
   b.fillStyle='#fffaf0';b.fillRect(0,0,512,320)
   b.fillStyle='#103b46';b.fillRect(0,0,512,62)
-  b.fillStyle='white';b.font='bold 35px DMInvernadero,Arial,sans-serif';b.fillText('Q-express   /   DÍA '+q.dia,21,45,466)
+  b.fillStyle='white';b.font='bold 35px DMInvernadero,Arial,sans-serif';b.fillText(rotular('Q-express   /   DÍA '+q.dia),21,45,466)
   b.fillStyle='#122b35';b.font='bold 41px DMInvernadero,Arial,sans-serif';b.fillText(nombre,21,117,465)
-  b.font='29px DMInvernadero,Arial,sans-serif';b.fillText(q.items[0].nombre,22,163,462)
+  b.font='29px DMInvernadero,Arial,sans-serif';b.fillText(rotular(q.items[0].nombre),22,163,462)
   let x=23
   for(const c of q.numero)for(let i=0;i<7&&x<476;i++){
    const ancho=c.charCodeAt(0)&(1<<i)?5:2

@@ -1,3 +1,4 @@
+import {traducir,ingles,idioma} from '../idioma/texto.js'
 import {existenciasBonsai} from '../bonsai/catalogo.js'
 import {equipoCompost} from '../obras/compostaje.js'
 import {agenda,cotizar,incluye,sello} from './promociones.js'
@@ -95,7 +96,7 @@ export function tienda(ctx,pc,acciones){
  function parrafo(s,x,y,n,w,alto,max=3,color=tinta){
   b.font=n+'px Arial, "Liberation Sans", sans-serif'
   const lineas=[]
-  for(const palabra of String(s||'').split(' ')){
+  for(const palabra of traducir(String(s||'')).split(' ')){
    const linea=lineas.at(-1)
    if(linea&&b.measureText(linea+' '+palabra).width<=w)lineas[lineas.length-1]+=' '+palabra
    else if(lineas.length===max)lineas[lineas.length-1]+=' '+palabra
@@ -104,6 +105,7 @@ export function tienda(ctx,pc,acciones){
   lineas.forEach((l,i)=>texto(l,x,y+i*alto,n,color,'',w))
  }
  function nombre(t,x,y,n,w){
+  t=traducir(t)
   b.font='bold '+n+'px Georgia, "Liberation Serif", serif'
   const idx=t.lastIndexOf(' ',Math.ceil(t.length*.62))
   if(b.measureText(t).width>w*1.15&&idx>0){
@@ -124,7 +126,7 @@ export function tienda(ctx,pc,acciones){
   }
   b.textAlign=alinear;b.textBaseline='middle'
   b.font=(peso.includes('serif')?peso.replace('serif','')+' '+n+'px Georgia, "Liberation Serif", serif':peso+' '+n+'px Arial, "Liberation Sans", sans-serif')
-  b.fillStyle=color;b.fillText(String(t),x,y,w)
+  b.fillStyle=color;b.fillText(traducir(String(t)),x,y,w)
  }
  function boton(id,label,x,y,w,h,fn,bg=tinta,fg=papel,size=22){
   const sobre=fn&&encima===id
@@ -553,8 +555,8 @@ export function tienda(ctx,pc,acciones){
   }
   if(seccion==='Buscar'){
    const q=filtrar(busqueda.trim())
-   const todo=base.concat(extra,jardineras.map(m=>jardin(m.i,null)),paneles.map(p=>jardin(null,p.i))).filter(a=>filtrar([a.id,a.nombre,a.categoria,a.detalle].join(' ')).includes(q))
-   const a=soportes(false).concat(soportes(true)).map(t=>producto(t.i)).filter(p=>filtrar(p.nombre+' '+p.detalle).includes(q))
+   const todo=base.concat(extra,jardineras.map(m=>jardin(m.i,null)),paneles.map(p=>jardin(null,p.i))).filter(a=>filtrar([a.id,a.nombre,a.categoria,a.detalle,ingles(a.nombre),ingles(a.categoria),ingles(a.detalle)].join(' ')).includes(q))
+   const a=soportes(false).concat(soportes(true)).map(t=>producto(t.i)).filter(p=>filtrar([p.nombre,p.detalle,ingles(p.nombre),ingles(p.detalle)].join(' ')).includes(q))
    return todo.concat(a,semillas(e,q,variedades))
   }
   return base.concat(extra).filter(q=>q.categoria===seccion)
@@ -568,7 +570,7 @@ export function tienda(ctx,pc,acciones){
    const ofertas=promociones(e),precios=new Map(datos.map(q=>[q,cotizar([q],ofertas).total]))
    datos=datos.slice().sort((a,b)=>(precios.get(a)-precios.get(b))*(orden===1?1:-1))
   }
-  if(orden===3)datos=datos.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))
+  if(orden===3)datos=datos.slice().sort((a,b)=>traducir(a.nombre).localeCompare(traducir(b.nombre),idioma()))
   return datos
  }
  function estante(){

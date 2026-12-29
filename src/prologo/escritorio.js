@@ -1,3 +1,4 @@
+import {traducir} from '../idioma/texto.js'
 import {sinLeer} from './administracion.js'
 import {rotulo,simbolo,verde,gris,ancho,alto} from './ventana.js'
 // Todo se dibuja sobre el panel físico del notebook, incluso el inicio de
@@ -71,8 +72,8 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
  let llena=true,left=100,top=51
  const abiertas=new Set()
  const rect=(x,y,w,h,c,r=0)=>{b.fillStyle=c;b.beginPath();b.roundRect(x,y,w,h,r);b.fill()}
- function texto(t,x,y,n=20,c='white',centro=false,w=1200){
-  rotulo(b,t,x,y,n,c, n<32?400:700,w,centro?'center':'left')
+ function texto(t,x,y,n=20,c='white',centro=false,w=1200,literal=false){
+  rotulo(b,t,x,y,n,c, n<32?400:700,w,centro?'center':'left',false,literal)
  }
  function icon(i,x,y,t){
   const [,,color,d]=apps[i]
@@ -146,7 +147,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
    rotulo(b,'casayjardin.cl   /   '+sec.toLowerCase(),x+281,y+23,17,gris,400,w-470)
   }else{
    rect(x+220,y+11,1,22,'#bdcbc4')
-   rotulo(b,nombre,x+243,y+23,18,gris,400,w-427)
+   rotulo(b,nombre,x+243,y+23,18,gris,400,w-427,'left',false,true)
   }
   for(const [j,signo] of ['minimizar',llena?'restaurar':'ampliar','cerrar'].entries()){
    if(inicial&&j!==2)continue
@@ -191,7 +192,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
    }
    rect(550,164,160,160,'#f9f0d9e3',80)
    texto(nombre.trim().slice(0,1).toUpperCase(),630,251,87,'#174b40',true)
-   texto(nombre,630,384,49,'white',true,900)
+   texto(nombre,630,384,49,'white',true,900,true)
    rect(499,441,262,59,'#ffffff52',4);zona('entrar',499,441,262,59,entrar)
    texto('Iniciar sesión   →',630,472,25,'white',true)
    texto('E o Enter para ingresar',630,535,19,'#e7eddf',true)
@@ -200,7 +201,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
    if(!bloqueo)zona('apagar',423,597,414,61,()=>confirmar(true))
    texto(bloqueo||'Apagar y terminar el día',630,628,23,'white',true)
    texto('Regreso a las 08:00',630,687,19,'#e7eddf',true)
-   texto(hora,49,604,73);texto(e.nombre+'   ·   Día '+e.dia,52,670,25,'white',false,349)
+   texto(hora,49,604,73);texto(e.nombre+'   ·   '+traducir('Día')+' '+e.dia,52,670,25,'white',false,349,true)
    zona('salir',1045,646,173,51,cerrar);texto('Esc   Salir',1131,672,22,'white',true)
    pc.actualizar();return
   }
@@ -218,7 +219,7 @@ export function escritorioVirtual(ctx,pc,{cambiar,cerrar,actualizar,invalidar,gu
   }
   if(!app){
    rect(787,32,436,120,'#102e3eb8',13)
-   rotulo(b,e.nombre,812,69,28,'white',700,382)
+   rotulo(b,e.nombre,812,69,28,'white',700,382,'left',false,true)
    texto('Día '+e.dia+'    ·    '+(ctx.clock.clima?.nombre||'Despejado'),812,113,21,'#c7e6da',false,382)
    rect(397,627,370,51,'#112e36c9',25)
    zona('abrirweb',397,627,370,51,()=>abrir('Insumos'))

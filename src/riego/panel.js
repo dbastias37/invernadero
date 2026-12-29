@@ -1,3 +1,4 @@
+import {traducir} from '../idioma/texto.js'
 import {kitDe,redDe,caudales,patrones,horario} from './motor.js'
 const opciones=(lista,v)=>lista.map(([k,n])=>'<option value="'+k+'"'+(String(v)===String(k)?' selected':'')+'>'+n+'</option>').join('')
 const campo=(k,label,lista,val)=>'<label>'+label+'<select name="'+k+'">'+opciones(lista,val)+'</select></label>'
@@ -67,7 +68,7 @@ export function panelRiego(ctx,red,mover){
   if(!el)return
   const a=el.querySelector('[data-info]'),v=leer()
   const texto=red.salidas.length+' de '+Object.keys(v.plantas).length+' cultivos conectados · '+(redDe(v).cercanas?'Incluye plantas nuevas':'Selección manual')
-  if(a.textContent!==texto)a.textContent=texto
+  if(a.textContent!==traducir(texto))a.textContent=texto
  }
  function abrir(){
   if(el)return

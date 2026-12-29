@@ -1,3 +1,4 @@
+import {traducir} from '../idioma/texto.js'
 import bonsais from '../bonsai/miniaturas.json' with {type:'json'}
 import temporadas from './temporadas.webp'
 import paisaje from './jardin.webp'
@@ -67,10 +68,10 @@ export function escaparate({b,caja,zona,sobre,invalidar,ir,ver,buscar,cesta,agre
   const ancho=f.naturalWidth*z,alto=f.naturalHeight*z
   b.drawImage(f,x+(w-ancho)/2,y+(h-alto)*.54,ancho,alto)
  }
- function txt(s,x,y,n=18,c=tinta,w=1000,align='left',peso=700,serif=false){
+ function txt(s,x,y,n=18,c=tinta,w=1000,align='left',peso=700,serif=false,literal=false){
   b.fillStyle=c;b.textAlign=align;b.textBaseline='middle'
   b.font=peso+' '+n+'px '+(serif?'JardinHoja,Georgia,serif':'DMInvernadero,Arial,sans-serif')
-  b.fillText(s,x,y,w)
+  b.fillText(literal?s:traducir(s),x,y,w)
  }
  function icono(k,x,y,n=24,c=tinta,relleno=false){
   b.save();b.translate(x-n/2,y-n/2);b.scale(n/24,n/24)
@@ -97,12 +98,12 @@ export function escaparate({b,caja,zona,sobre,invalidar,ir,ver,buscar,cesta,agre
   b.stroke(new Path2D('M3 22 24 4 48 22 M9 18V39H42V18'))
   b.fillStyle=tinta;b.fill(new Path2D('M25 35Q13 35 13 23 25 23 25 35'))
   b.fillStyle='#d65e2f';b.fill(new Path2D('M26 30Q26 15 38 15 38 30 26 30'));b.restore()
-  txt('Casa',67,63,31,tinta,75,'left',700,true);txt('&',140,63,31,'#d65e2f',26,'left',700,true)
-  txt('Jardín',166,63,31,tinta,102,'left',700,true)
+  txt('Casa',67,63,31,tinta,75,'left',700,true,true);txt('&',140,63,31,'#d65e2f',26,'left',700,true)
+  txt('Jardín',166,63,31,tinta,102,'left',700,true,true)
   zona('portada',12,32,265,62,()=>ir('Destacados'))
   caja(279,39,437,47,buscando||sobre()==='buscar'?tinta:borde,24)
   caja(281,41,433,43,'#fbfcfa',23)
-  txt(buscando?busqueda+' ▏':busqueda||'Buscar semillas, macetas y más',299,63,18,buscando?tinta:gris,353,'left',400)
+  txt(buscando?busqueda+' ▏':busqueda||'Buscar semillas, macetas y más',299,63,18,buscando?tinta:gris,353,'left',400,false,buscando||!!busqueda)
   caja(670,43,39,39,tinta,20);icono('search',690,62,22,blanco)
   zona('buscar',279,39,437,47,buscar)
   ;[['Entregas','box',728,172,'Mis pedidos'],['Bodega','tools',903,126,'Bodega'],['Favoritos','heart',1031,48,''],['Cesta','cart',1080,166,'Cesta ('+n+')']].forEach(([k,ic,x,w,t])=>{

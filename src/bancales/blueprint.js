@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {T,pi,group,geom,box,cyl,ring,batch,texture,standard,ivory,copper,iron} from '../art.js'
 import {mano20} from '../qx/manos.js'
 import {papel20} from '../qx/poses20.js'
@@ -19,7 +20,7 @@ function cota(c,x,y,l,texto){
  for(const i of [0,l])trazo(c,[i-6,7,i+6,-7],blanco,3)
  c.fillStyle='#164577';c.fillRect(l/2-48,-15,96,30)
  c.textAlign='center';c.fillStyle=blanco;c.font='bold 22px monospace'
- c.fillText(texto,l/2,8);c.restore()
+ c.fillText(rotular(texto),l/2,8);c.restore()
 }
 const metros=n=>(n*.4).toFixed(2).replace('.',',')+' m'
 function lamina(c,w,h,b,cajon){
@@ -27,8 +28,8 @@ function lamina(c,w,h,b,cajon){
  reticula(c,w,h,12)
  c.strokeStyle=blanco;c.lineWidth=3;c.strokeRect(17,17,w-34,h-34)
  c.fillStyle=blanco;c.font='bold 35px JardinHoja,Georgia,serif'
- c.fillText(cajon?'Cajón de cultivo':'Bancal de cultivo',40,67)
- c.font='bold 22px monospace';c.fillStyle=oro;c.fillText('Nº 01',w-133,63)
+ c.fillText(rotular(cajon?'Cajón de cultivo':'Bancal de cultivo'),40,67)
+ c.font='bold 22px monospace';c.fillStyle=oro;c.fillText(rotular('Nº 01'),w-133,63)
  trazo(c,[18,87,w-18,87],blanco)
  const n=b?.w||4,m=b?.d||3,escala=Math.min(264/n,204/m),a=n*escala,d=m*escala
  const x=205-a/2,y=255-d/2
@@ -54,7 +55,7 @@ function lamina(c,w,h,b,cajon){
  c.restore()
  trazo(c,[18,395,w-18,395],blanco)
  c.fillStyle=oro;c.font='bold 24px monospace';c.fillText('INVERNADERO',38,438)
- c.fillStyle=blanco;c.fillText(n+' × '+m+'   /   '+n*m+' CELDAS',283,438)
+ c.fillStyle=blanco;c.fillText(rotular(n+' × '+m+'   /   '+n*m+' CELDAS'),283,438)
 }
 function abierto(g){
  const map=texture(672,480,()=>{})
@@ -165,7 +166,7 @@ export function proyeccion(scene,k){
   c.fillRect(a/2-111,h/2-20,222,40)
   c.textAlign='center';c.fillStyle=blanco;c.font='bold 21px monospace'
   const marca=mal?'REUBICAR':estado==='entregado'?'KIT LISTO':estado==='viaje'?'EN CAMINO':k===CAJON?'CAJÓN':'BANCAL'
-  c.fillText(marca+'  /  '+w+' × '+d,a/2,h/2+7,207)
+  c.fillText(rotular(marca+'  /  '+w+' × '+d),a/2,h/2+7,207)
   map.needsUpdate=true
  }
  return {g,mostrar(b,estado){

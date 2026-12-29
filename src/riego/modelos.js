@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {T,group,cyl,box,ring,tube,sign,metal,standard,batch,pi,contact} from '../art.js'
 import {nuevaRed} from './motor.js'
 
@@ -42,7 +43,7 @@ function rotulo(g,x,y,z,w,h,titulo,codigo){
  sign(g,x,y,z,w,h,0,(b,W,H)=>{
   b.fillStyle='#192d2e';b.fillRect(0,0,W,H)
   b.fillStyle='#efd393';b.fillRect(36,30,9,H-60)
-  b.font='bold '+H*.36+'px sans-serif';b.fillText(titulo,88,H*.48,W-185)
+  b.font='bold '+H*.36+'px sans-serif';b.fillText(rotular(titulo),88,H*.48,W-185)
   b.fillStyle='#e6f0dc';b.font=H*.21+'px monospace';b.fillText(codigo,88,H*.81,W-238)
   for(let i=0;i<9;i++)b.fillRect(905+9*i,H*.6,3+i%3,H*.23)
  })
@@ -196,11 +197,11 @@ export function maquina(scene,nivel=1){
   b.fillStyle=abierta?'#9aface':'#acbeb3'
   b.font='bold '+Math.floor(w*.114)+'px monospace'
   const hora=x=>String(x%24).padStart(2,'0')
-  b.fillText(!abierta?'CERRADO':r.automatico?'AUTO  '+regando+'/'+cantidad:hora(r.inicio)+':00 – '+hora(r.inicio+r.horas)+':00',.048*w,.14*w,.92*w)
+  b.fillText(rotular(!abierta?'CERRADO':r.automatico?'AUTO  '+regando+'/'+cantidad:hora(r.inicio)+':00 – '+hora(r.inicio+r.horas)+':00'),.048*w,.14*w,.92*w)
   b.font=w*.076+'px monospace'
-  b.fillText(r.caudal+' mL/s   '+cantidad+' salidas',.048*w,.254*w,.915*w)
+  b.fillText(rotular(r.caudal+' mL/s   '+cantidad+' salidas'),.048*w,.254*w,.915*w)
   if(nivel===3){
-   b.fillStyle='#dfd69b';b.fillText(r.patron.toUpperCase()+'   /   '+regando+' ON',.048*w,.39*w,.9*w)
+   b.fillStyle='#dfd69b';b.fillText(rotular(r.patron.toUpperCase()+'   /   '+regando+' ON'),.048*w,.39*w,.9*w)
    for(let i=0;i<4;i++){
     b.fillStyle=regando>i?'#63d8bb':'#4f726d'
     b.fillRect(w*(.05+.233*i),.47*w,w*.2,w*.059)

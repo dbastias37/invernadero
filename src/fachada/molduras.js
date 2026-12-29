@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {T,pi,texture,group,geom,box,cyl,ball,beam,tube,ring,batch,wood,sign,standard,iron,green,pine} from '../art.js'
 
 const dorado=0xe5bb72,bronce=0x915134
@@ -149,7 +150,7 @@ export function aviso(scene){
    b.fillStyle=i?'#164e40':'#7e3831';b.fillRect(0,0,w,h)
    b.strokeStyle='#f8dba5';b.lineWidth=6;b.strokeRect(15,15,w-30,h-30)
    b.fillStyle='#fff4d6';b.textAlign='center';b.textBaseline='middle'
-   b.font='bold italic 194px JardinHoja, Georgia, serif';b.fillText(texto,w/2,h*.53,w*.86)
+   b.font='bold italic 194px JardinHoja, Georgia, serif';b.fillText(rotular(texto),w/2,h*.53,w*.86)
   })
   const reverso=frente.clone()
   reverso.position.x=.061;reverso.rotation.y=pi/2

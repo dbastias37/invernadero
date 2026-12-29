@@ -1,3 +1,4 @@
+import {alReimprimir} from '../idioma/impresion.js'
 import {texturaImpresa} from '../impresion.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -136,6 +137,7 @@ export function envolver(g,arte,apertura=0){
  const geometria=cortar(apertura)
  const materiales=[false,true].map(rev=>{
   const tex=texturaImpresa(arte(rev))
+  alReimprimir(tex,()=>{tex.image=arte(rev)})
   return new T.MeshStandardMaterial({map:tex,vertexColors:true,roughness:.91,metalness:0,side:T.DoubleSide})
  })
  const nombres=['Frente impreso','Dorso con solapa','Fuelle izquierdo','Fuelle derecho','Sello inferior','Sello superior']

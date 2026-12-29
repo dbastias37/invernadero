@@ -1,3 +1,4 @@
+import {traducir} from '../idioma/texto.js'
 import {tipoMuestra} from './carozo.js'
 import {cargar} from './marbetes.js'
 import {crearRaiz} from './herbario.js'
@@ -193,7 +194,7 @@ export async function iniciarHuerta(){
  function filtra(){
   let total=0,primero=-1
   cultivos.forEach((e,i)=>{
-   const ok=(!$('grupoR').selectedIndex||e.grupo===$('grupoR').value)&&normalize([e.clave,e.latin,e.nombre,e.normal,e.variante,e.clave==="O101"?"flor de la pasión pasionaria passiflora":""].join(' ')).includes(normalize($('filtroR').value.trim()))
+   const ok=(!$('grupoR').selectedIndex||e.grupo===$('grupoR').value)&&normalize([e.clave,e.latin,e.nombre,e.normal,e.variante,traducir(e.nombre),traducir(e.normal),traducir(e.variante),e.clave==="O101"?"flor de la pasión pasionaria passiflora":""].join(' ')).includes(normalize($('filtroR').value.trim()))
    $('menuR').children[i].hidden=!ok
    if(ok){total++;if(primero<0||orden.indexOf(i)<orden.indexOf(primero))primero=i}
   })

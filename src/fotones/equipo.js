@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {fuenteRotulo} from '../rotulos.js'
 import {T,group,box,cyl,ball,wood,sign,writing,green,pine,copper,iron,ivory,batch,texture} from '../art.js'
 import {mano20} from '../qx/manos.js'
@@ -97,7 +98,7 @@ export function enMano(tipo){
    b.fillStyle='#123d37';b.textAlign='center'
    filas.forEach((l,i)=>{
     b.font=fuenteRotulo(i===1?73:43)
-    b.fillText(l,216,[52,140,201,267,332,399][i],411)
+    b.fillText(rotular(l),216,[52,140,201,267,332,399][i],411)
    })
    fondo.needsUpdate=true
   }

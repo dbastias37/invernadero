@@ -1,3 +1,4 @@
+import {traducir,idioma} from '../idioma/texto.js'
 import {grupos,cortesDePelo,normalizar,trabajador,perfil,nombre} from './apariencia.js'
 import {escenaJardinero} from './escena.js'
 import {vestirManos} from '../qx/manos.js'
@@ -41,7 +42,7 @@ export function crearPersonas({renderer,ctrl,sonido=()=>{}}){
   </div>
   <form class="v-ficha">
     <header><h1>Tu personaje</h1>
-      <div class="v-genero">${boton('jardinera','Jardinera')}${boton('jardinero','Jardinero')}</div>
+      <div class="v-genero">${boton('jardinera','')}${boton('jardinero','')}</div>
       <label>Nombre<input name="nombre" placeholder="Tu nombre" maxlength="22" autocomplete="off" spellcheck="false"></label>
       <nav>${grupos.map(g=>boton(g.id,icono(g.id)+g.titulo)).join('')}</nav>
     </header>
@@ -92,6 +93,8 @@ export function crearPersonas({renderer,ctrl,sonido=()=>{}}){
   sugerir=!nombre(per?.nombre)
   input.value=nombre(per?.nombre)||trabajador(datos).nombre
   input.setCustomValidity('')
+  control('jardinera').textContent=idioma()==='en'?'Woman':'Jardinera'
+  control('jardinero').textContent=idioma()==='en'?'Man':'Jardinero'
   grupo=grupos[0]
   nodo.hidden=false
   personalizar()
@@ -147,7 +150,7 @@ export function crearPersonas({renderer,ctrl,sonido=()=>{}}){
   e.preventDefault()
   if(!aceptar)return
   if(!nombre(input.value)){
-   input.setCustomValidity('Elige un nombre de hasta 22 letras o números.');input.reportValidity();return
+   input.setCustomValidity(traducir('Elige un nombre de hasta 22 letras o números.'));input.reportValidity();return
   }
   const resultado=trabajador(datos,input.value),cerrar=aceptar
   aceptar=null;dedo=null;nodo.hidden=true;escena.retirar()

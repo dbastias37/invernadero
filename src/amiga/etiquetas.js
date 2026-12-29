@@ -1,3 +1,4 @@
+import {rotular as traducirRotulo} from '../idioma/impresion.js'
 import * as T from 'three'
 import {fuente} from '../plantipedia/tipo.js'
 
@@ -14,7 +15,7 @@ function etiqueta(id,retrato){
  function texto(s,x,y,n,color,ancho,marca=false){
   b.fillStyle=color;b.textAlign='center';b.textBaseline='middle'
   b.font=marca?'700 '+n+'px FrauncesBigotes,Georgia,serif':fuente(n,850)
-  b.fillText(s,x,y,ancho)
+  b.fillText(traducirRotulo(s),x,y,ancho)
  }
  function figura(d,c){
   b.fillStyle=c;b.fill(new Path2D(d))

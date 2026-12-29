@@ -1,3 +1,4 @@
+import {traducir} from '../idioma/texto.js'
 import {fuente,escalaY} from './tipo.js'
 // Coordenadas del escritorio. El panel conserva la escala 2× de la tapa.
 const trazos={
@@ -23,13 +24,13 @@ export function pincel({b,caja,zona,sobre},lamina){
   try{return dibujar()}finally{arriba=-Infinity;abajo=Infinity}
  }
  // Los párrafos, las selecciones de texto y los títulos usan las mismas métricas.
- function texto(t,x,y,n=21,color=tinta,peso=400,w=1200,alinear='left'){
+ function texto(t,x,y,n=21,color=tinta,peso=400,w=1200,alinear='left',literal=false){
   if(y-n*.62<arriba||y+n*.62>abajo)return
   b.save()
   b.translate(x,y);b.scale(1,escalaY)
   b.textAlign=alinear;b.textBaseline='middle';b.fillStyle=color
   b.font=fuente(n,peso)
-  const s=String(t),ancho=b.measureText(s).width
+  const s=literal?String(t):traducir(String(t)),ancho=b.measureText(s).width
   // En nombres largos reduce el cuerpo manteniendo las proporciones de las letras.
   if(ancho>w)b.font=fuente(n*w/ancho,peso)
   b.fillText(s,0,0)
@@ -58,7 +59,7 @@ export function pincel({b,caja,zona,sobre},lamina){
   const c=activo?tinta:color
   if(icono&&label){
    b.font=fuente(t,peso)
-   const ancho=Math.min(w-51,b.measureText(label).width)
+   const ancho=Math.min(w-51,b.measureText(traducir(label)).width)
    const izquierda=x+(w-ancho-35)/2
    simbolo(icono,izquierda+11,y+h/2,23,c)
    texto(label,izquierda+35,y+h/2+1,t,c,peso,w-51)
@@ -77,7 +78,7 @@ export function pincel({b,caja,zona,sobre},lamina){
  function lineas(s,n,w,peso=''){
   b.font=fuente(n,peso)
   const partes=[]
-  for(const palabra of String(s).split(/\s+/)){
+  for(const palabra of traducir(String(s)).split(/\s+/)){
    const anterior=partes.at(-1)
    if(anterior&&b.measureText(anterior+' '+palabra).width<=w)partes[partes.length-1]+=' '+palabra
    else partes.push(palabra)

@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {lineaRotulo} from '../rotulos.js'
 import {problemas} from '../cultivo/sanidad.js'
 
@@ -5,6 +6,7 @@ function imprimir(b,texto,x,y,ancho,alto,tinta){
  b.fillStyle=tinta
  b.textAlign='center';b.textBaseline='middle'
  b.font='700 '+Math.round(alto)+'px DMInvernadero, Arial, sans-serif'
+ texto=rotular(texto)
  const medida=b.measureText?.(texto)?.width
  if(medida>ancho)b.font='700 '+Math.floor(alto*ancho/medida)+'px DMInvernadero, Arial, sans-serif'
  b.fillText(texto,x,y,ancho)

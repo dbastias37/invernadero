@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {fuenteRotulo} from '../rotulos.js'
 import {anchoSobre,pliego} from './pliegos.js'
 import {lienzoImpreso} from '../impresion.js'
@@ -16,7 +17,7 @@ function imprimirSobre(e,variante,serie,rev,ancho){
  const c=a.getContext('2d'),p=serie===1,bg=p?'#52213f':'#ffcc30',paper='#fff7df',ink='#164435',red='#a22e20'
  const {r,l,c:color}=perfil(e,variante),col='#'+color.toString(16).padStart(6,'0')
  function rect(x,y,w,h,co){c.fillStyle=co;c.fillRect(x,y,w,h)}
- function txt(s,y,n,co=ink,font='bold'){c.font=fuenteRotulo(n,font);c.fillStyle=co;c.textAlign='center';c.fillText(s,320,y,p&&!rev?473:534)}
+ function txt(s,y,n,co=ink,font='bold'){c.font=fuenteRotulo(n,font);c.fillStyle=co;c.textAlign='center';c.fillText(rotular(s),320,y,p&&!rev?473:534)}
  function line(x,y,a,b,w,co){c.beginPath();c.strokeStyle=co;c.lineWidth=w;c.moveTo(x,y);c.lineTo(a,b);c.stroke()}
  function leaf(x,y,w,h,ang,co){c.beginPath();c.ellipse(x,y,w,h,ang,0,tau);c.fillStyle=co;c.fill()}
  rect(0,0,640,880,bg)

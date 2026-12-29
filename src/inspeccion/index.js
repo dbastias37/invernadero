@@ -1,3 +1,4 @@
+import {traducir} from '../idioma/texto.js'
 import {factorRaiz} from '../jardineras/catalogo.js'
 import {raton} from '../menu/raton.js'
 import * as T from 'three'
@@ -264,7 +265,7 @@ export function crearInspeccion(ctx){
   cam.lookAt(centro);cam.updateMatrixWorld()
   if(animada)muestra.plaga.animar(tiempo)
   const texto=zoom().toFixed(zoom()<.1?2:1).replace(/\.0$/,'').replace('.',',')+'×'
-  if(q('output').textContent!==texto)q('output').textContent=texto
+  if(q('output').textContent!==traducir(texto))q('output').textContent=texto
   optica.dibujar(scene,cam,distancia+profundidad,span*(zoom()<1.4?1.5:.86))
   return true
  }

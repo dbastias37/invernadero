@@ -1,3 +1,4 @@
+import {traducir,cambiarIdioma} from '../idioma/texto.js'
 import {esDemo} from '../demo/edicion.js'
 import {atajos} from './ayudas.js'
 import {raton} from './raton.js'
@@ -92,9 +93,9 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
   const nombre=e?e.nombre:ocupado?'Partida ilegible':'Nueva campaña'
   const detalle=e?'Día '+e.dia+' · '+pesos(e.saldo)+(temporal?' · Temporal':''):
    ocupado?'No se puede abrir':temporal?'Solo durante esta sesión':'Espacio libre'
-  const borrar=ocupado?`<button class="borrar" data-id="borrar${n}" aria-label="Borrar partida del espacio ${n} · ${html(nombre)}">${icono('papelera')}Borrar</button>`:''
+  const borrar=ocupado?`<button class="borrar" data-id="borrar${n}" translate="no" aria-label="${traducir('Borrar partida del espacio')} ${n} · ${html(nombre)}">${icono('papelera')}${traducir('Borrar')}</button>`:''
   return `<div class="filaCampana"><button class="espacio" data-id="espacio${n}" ${ocupado&&!e?'disabled':''}>
-   <span class="numero">0${n}</span><span class="datos"><strong>${html(nombre)}</strong><small>${detalle}</small></span>
+   <span class="numero">0${n}</span><span class="datos"><strong ${e?'translate="no"':''}>${html(nombre)}</strong><small>${detalle}</small></span>
    <span aria-hidden="true">${e?'›':ocupado?'!':'+'}</span></button>${borrar}</div>`
  }
  function volverAlEspacio(n,borrada=false){
@@ -128,7 +129,7 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
    const perdida=partida?'Perderás el progreso, las fotos y las portadas de esta tienda.':'Se eliminará el guardado ilegible de este espacio.'
    avisar('')
    contenido(titulo('¿Borrar partida?','Espacio '+n+detalle)+
-    '<p class="tienda" id="tiendaBorrado">'+html(partida?.nombre??'Partida ilegible')+'</p>'+
+    '<p class="tienda" translate="no" id="tiendaBorrado">'+html(partida?.nombre??'Partida ilegible')+'</p>'+
     '<p class="texto" id="avisoBorrado">'+perdida+'</p><p class="fina" id="riesgoBorrado">Esta acción no se puede deshacer.</p>'+
     doble(opcion('volver','Cancelar'),opcion('confirmarBorrado','Sí, borrar')))
    zona.querySelector('.titulo').id='espacioBorrado'
@@ -137,7 +138,7 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
   }else if(p==='pausa'){
    const enCampana=actual&&!juego.ensayo
    contenido(titulo('Pausa',enCampana?'Espacio '+juego.espacio+' · Día '+e.dia:juego.ensayo?e.nombre:'Recorrido libre')+
-    (enCampana?'<p class="tienda">'+html(e.nombre)+'</p>':'')+
+    (enCampana?'<p class="tienda" translate="no">'+html(e.nombre)+'</p>':'')+
     nav(boton('seguir','Volver al juego'),enCampana?boton('guardar','Guardar partida')+boton('amigos','Amigos')+boton('licencia','Licencia de tienda'):'',
     boton('tutorial','Tutorial'),boton('ajustes','Configuración'),boton('inicio',juego.ensayo?'Salir de la práctica':actual?'Salir de la campaña':'Menú principal')))
   }else if(p==='creditos'){
@@ -176,10 +177,15 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
    const [t,k,m]=guia[n]
    const gesto=['clic','lateral','mantener','arriba','lateral','arriba',null,null,'arriba','abajo'][n]
    const dibujo=gesto&&!tactil?raton(prefs.quieto,gesto):icono(k)
-   contenido(titulo(t,'Guía '+(n+1)+' / '+guia.length)+`<div class="hojita">${dibujo}</div><p class="texto">${tactil?m:atajos(m,tecla)}</p>`+
+   contenido(titulo(t,'Guía '+(n+1)+' / '+guia.length)+`<div class="hojita">${dibujo}</div><p class="texto" translate="no">${tactil?traducir(m):atajos(m,tecla)}</p>`+
     doble(opcion(n?'guia'+(n-1):'tutorial','Anterior'),opcion(n===guia.length-1?'tutorial':'guia'+(n+1),n===guia.length-1?'Terminar':'Siguiente')))
   }else if(p==='ajustes'){
-   contenido(titulo('Configuración','Preferencias')+nav(boton('audio','Sonido'),boton('video','Pantalla'),boton('imagen','Imagen e interfaz'),boton('controles','Controles'),volver))
+   const en=prefs.idioma==='en'
+   const idioma=`<div class="idioma" role="group" aria-labelledby="tituloIdioma" translate="no">
+    <span id="tituloIdioma">${en?'Language':'Idioma'}</span>
+    <div><button data-id="idiomaEs" aria-pressed="${!en}">${en?'Spanish':'Español'}</button>
+    <button data-id="idiomaEn" aria-pressed="${en}">${en?'English':'Inglés'}</button></div></div>`
+   contenido(titulo('Configuración','Preferencias')+nav(boton('audio','Sonido'),boton('video','Pantalla'),boton('imagen','Imagen e interfaz'),boton('controles','Controles'),idioma,volver))
   }else if(p==='video'){
    contenido(titulo('Pantalla','Configuración')+
     barras([['calidad','Resolución 3D',50,100,1]])+
@@ -237,7 +243,7 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
    const {nombre,fuente,licencia}=borrador,precio=pesos(LICENCIA)
    verFachada({...borrador,restaurada:true,abierta:false})
    contenido(titulo('¿Confirmas?','Registro de tienda')+
-    `<p class="manuscrita" style="overflow-wrap:anywhere;font-family:${fuentes.find(f=>f.id===fuente).css};font-size:${Math.min(1.12,16/nombre.length)}em">${html(nombre)}</p>
+    `<p class="manuscrita" translate="no" style="overflow-wrap:anywhere;font-family:${fuentes.find(f=>f.id===fuente).css};font-size:${Math.min(1.12,16/nombre.length)}em">${html(nombre)}</p>
     <p class="texto">${licencia?'Se descontarán '+precio+' de la caja.':'Tu primera licencia es gratis.'} Para volver a cambiar el letrero deberás pagar ${precio}.</p>`+
     (licencia?'':'<p class="fina">Nueva campaña · Espacio '+borrador.espacio+'</p>')+
     doble(opcion('registro','Editar'),opcion('confirmar',licencia?'Pagar':'Firmar')))
@@ -266,6 +272,17 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
   sonido(id==='volver'?'volver':'elegir')
   if(id==='amigos'){amigos.abrir();return}
   if(id==='volver'){atras();return}
+  if(id==='idiomaEs'||id==='idiomaEn'){
+   const codigo=id==='idiomaEn'?'en':'es'
+   if(prefs.idioma!==codigo){
+    prefs.idioma=codigo
+    opciones.guardar()
+    cambiarIdioma(codigo)
+    mostrar('ajustes')
+   }
+   zona.querySelector('[data-id="'+id+'"]').focus()
+   return
+  }
   if(id==='pantalla'){
    try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>avisar('Usa F11 para ampliar la pantalla.'))}catch{avisar('Usa F11 para ampliar la pantalla.')}
   }else if(id==='menosPixeles'||id==='masPixeles'){
@@ -348,6 +365,11 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
     const botones=fila.querySelectorAll('button:enabled')
     botones[e.code==='ArrowLeft'?0:botones.length-1].focus()
    }
+   return
+  }
+  if(seleccion?.closest('.idioma')&&['ArrowLeft','ArrowRight'].includes(e.code)){
+   e.preventDefault()
+   if(!e.repeat)accion(e.code==='ArrowLeft'?'idiomaEs':'idiomaEn')
    return
   }
   if(seleccion?.type==='range'&&['ArrowLeft','ArrowRight'].includes(e.code)){

@@ -241,3 +241,19 @@ body:not(.modoTactil) #tablero .guia{display:flex;flex-direction:column;pointer-
 
 /* El realce no debe invadir el botón de la fila contigua. */
 #portada.pausa #letras button[data-puntero-juego]{transform:none}
+
+/* Selector de idioma compartido por la portada y la pausa. */
+#letras[data-pagina=ajustes] nav{font-size:.9em}
+#letras .idioma{font:600 .59em/1.2 var(--iv-texto);display:flex;align-items:center;justify-content:center;gap:.75em;margin:.32em 0;color:var(--crema)}
+#letras .idioma>div{display:flex;gap:.1em;border:1px solid #f6d58d99;background:#12271c8c;border-radius:2em;padding:.15em}
+#letras .idioma button{font:inherit;min-width:4.9em;min-height:2.05em;padding:0 .55em;border-radius:2em;transform:none}
+#portada #letras .idioma button[aria-pressed=true]{background:var(--oro);color:#163b32;text-shadow:none}
+#letras .idioma button:is(.elegida,:focus-visible){outline:2px solid var(--crema);outline-offset:2px}
+@media(max-width:640px) and (orientation:portrait){
+ #letras .idioma{flex-wrap:wrap;justify-content:center;gap:.25em;font-size:.7em}
+}
+@media(pointer:coarse) and (max-height:580px),(pointer:coarse) and (max-width:580px){
+ #portada #letras .idioma,#portada #letras .idioma+button{grid-column:1/-1}
+ #portada #letras .idioma{flex-wrap:wrap;font-size:14px;gap:.35em;margin:.12em 0}
+ #portada #letras .idioma button{min-width:5.35em;min-height:44px;border-radius:2em}
+}

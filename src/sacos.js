@@ -1,3 +1,4 @@
+import {rotular} from './idioma/impresion.js'
 import * as T from 'three'
 
 const {abs,sin,cos,PI,pow,exp}=Math
@@ -17,7 +18,7 @@ function impresion({marca,titulo,detalle,tono,cantidad}){
  }
  const texto=(s,y,t,color,fuente='bold JardinHoja, Georgia',max=490)=>{
   c.fillStyle=color;c.textAlign='center'
-  c.font=fuente.replace(' ',' '+t+'px ')+(fuente.includes('Georgia')?', serif':', sans-serif');c.fillText(s,320,y,max)
+  c.font=fuente.replace(' ',' '+t+'px ')+(fuente.includes('Georgia')?', serif':', sans-serif');c.fillText(rotular(s),320,y,max)
  }
  banda(0,640,'#e0b577')
  banda(15,42,tono);banda(61,5,tono)

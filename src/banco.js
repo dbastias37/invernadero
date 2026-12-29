@@ -1,3 +1,5 @@
+import {idioma} from './idioma/texto.js'
+import {localizarDocumento} from './idioma/documento.js'
 import {instalarTipos} from './menu/tipos.js'
 
 // El catálogo solo crea un segundo contexto WebGL cuando se solicita.
@@ -6,14 +8,16 @@ export function instalarBanco(ctrl,meson,canvas){
  btn.id='abrirBanco';btn.textContent='B · Banco botánico'
  btn.style.cssText='position:absolute;right:18px;top:70px'
  panel.append(btn)
+ let desconectar
  let modal=null,frame=null,texto=null
  const salir=()=>{
   if(!modal)return
-  modal.remove();modal=null;frame=null;texto=null
+  desconectar?.();modal.remove();modal=null;frame=null;texto=null
   ctrl.suspender(false);canvas.focus()
  }
  function ver(iniciales=false){
   const nueva=document.createElement('iframe')
+  nueva.lang=idioma()
   nueva.title='Banco de plantas de Invernadero'
   nueva.style.cssText='width:100%;min-height:0;border:0;flex:1'
   nueva.onload=()=>{
@@ -21,6 +25,7 @@ export function instalarBanco(ctrl,meson,canvas){
    const doc=frame.contentDocument
    if(!doc)return
    instalarTipos(doc)
+   desconectar?.();desconectar=localizarDocumento(doc)
    // OrbitControls intenta capturar el arrastre en su propio documento.
    // Con Pointer Lock ya se lo enviamos al lienzo de origen hasta soltar.
    for(const lienzo of doc.querySelectorAll('canvas')){

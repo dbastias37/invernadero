@@ -16,7 +16,7 @@ export function archivo({ctx,caja,ui,avisar}){
   txt('Día '+e.dia,1214,42,21,verde,700,192,'right')
   tarjeta(40,107,1180,468,14)
   txt('Archivo de la florería',76,152,31,verde,700,524,'left',true)
-  txt(e.nombre,1181,152,23,gris,700,552,'right')
+  txt(e.nombre,1181,152,23,gris,700,552,'right',false,true)
   caja(75,193,1106,1,borde)
   if(pendiente){
    txt('¿Abrir '+pendiente.nombre+' en el día '+pendiente.dia+'?',76,280,34,tinta,700,1090)

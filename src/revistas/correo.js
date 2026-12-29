@@ -1,3 +1,4 @@
+import {traducir,idioma} from '../idioma/texto.js'
 import {cartaAmiga} from '../amiga/encuentro.js'
 import {escalaY,verde,tinta,gris,borde as linea,fondo,papel,suave,teja} from '../prologo/ventana.js'
 import {rotuloFecha} from '../agenda/fechas.js'
@@ -47,6 +48,7 @@ export function correoEditorial({ctx,b,caja,ui,sobre,refrescar,visible,cerrar,au
   if(!tipo)return ui.txt(s,x,y,n,c,peso>=600?700:400,w,a)
   b.textAlign=a;b.textBaseline='middle';b.fillStyle=c
   b.font=tipografia(tipo,n)
+  s=traducir(s)
   const ancho=b.measureText(s).width
   if(ancho>w)b.font=tipografia(tipo,n*w/ancho)
   b.fillText(s,x,y)
@@ -69,7 +71,7 @@ export function correoEditorial({ctx,b,caja,ui,sobre,refrescar,visible,cerrar,au
    if(sel)caja(x,62,168,4,verde)
    const n=[p.ofertas.length,p.publicadas.length,p.total][i]
    icono(['entrar','portada','estrella'][i],x+24,33,22,sel?verde:gris)
-   txt(t+(n?'  '+n:''),x+98,34,19,sel?verde:gris,sel?700:500,122,'center')
+   txt((!i&&idioma()==='en'?'Inbox':t)+(n?'  '+n:''),x+98,34,19,sel?verde:gris,sel?700:500,122,'center')
    zonaReal('tab'+i,x,0,168,65,()=>ir(['bandeja','portadas','resenas'][i],p.activa||p.ofertas[0]?.id))
   }
   caja(756,14,1,37,linea)

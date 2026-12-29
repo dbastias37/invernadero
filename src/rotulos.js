@@ -1,3 +1,4 @@
+import {rotular} from './idioma/impresion.js'
 // Los carteles, precios y fichas comparten la letra del letrero de la tienda.
 export const fuenteRotulo=(px,estilo='bold')=>
  estilo+' '+Math.round(px)+'px JardinHoja, Georgia, "Noto Serif", "Liberation Serif", serif'
@@ -5,6 +6,7 @@ export const fuenteRotulo=(px,estilo='bold')=>
 // Centrar la tinta real mantiene las tildes y las cifras dentro del marco.
 // Reducir primero el cuerpo evita aplastar los nombres anchos con fillText.
 export function lineaRotulo(b,texto,x,y,ancho,tam,tinta){
+ texto=rotular(texto)
  b.textAlign='center';b.textBaseline='alphabetic'
  b.font=fuenteRotulo(tam)
  let medida=b.measureText?.(texto)

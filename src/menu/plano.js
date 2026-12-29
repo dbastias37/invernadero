@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {testero,sedeActiva,fijos,walls,huellaMueble} from '../physics.js'
 import {locales,servicios} from '../barrios/plantas.js'
 // Plano de bolsillo. Los muebles se leen de la escena y los recipientes
@@ -50,7 +51,7 @@ export function plano(guia,ctrl,objects){
   function rotular(texto,x,z,alto,color){
    b.save();b.translate(x,z);b.scale(1/escala,1/escala)
    b.fillStyle=color;b.textAlign='center';b.font='bold '+Math.round(alto*escala)+'px DMInvernadero,Arial,sans-serif'
-   b.fillText(texto,0,0);b.restore()
+   b.fillText(rotular(texto),0,0);b.restore()
   }
   for(const [nombre,x] of [['Vereda',-2.35],['Salón',4.2],['Invernadero',(8.4+testero)/2]]){
    rotular(nombre,x,-.97,.86,'#2d5647')

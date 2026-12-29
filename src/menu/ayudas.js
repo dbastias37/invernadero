@@ -1,14 +1,15 @@
+import {traducir} from '../idioma/texto.js'
 import {html} from './dibujo.js'
 import {raton,indicaciones} from './raton.js'
 import {crearRumbo} from './rumbo.js'
 
 const boton=k=>'<kbd>'+html(k)+'</kbd>'
-const mando=/(?<![\p{L}\p{N}-])(WASD|Shift|Enter|Esc|Tab|Espacio|[A-Z])(?![\p{L}\p{N}-])/gu
+const mando=/(?<![\p{L}\p{N}-])(WASD|Shift|Enter|Esc|Tab|Espacio|Space|[A-Z])(?![\p{L}\p{N}-])/gu
 const teclas='ERCTQXGMHFKBNZV'
 // Algunos editores ya entregan la tecla física. No intercambiarla dos
 // veces si alguien asignó, por ejemplo, la tecla E al giro y la R a usar.
 export function atajos(texto,tecla,fisicas=false){
- return html(texto).replace(mando,k=>{
+ return html(traducir(texto)).replace(mando,k=>{
   if(k==='WASD')return caminar(tecla)
   if(k.length>1)return boton(k)
   if(fisicas&&[tecla('KeyE'),tecla('KeyR')].includes(k))return boton(k)
@@ -78,8 +79,8 @@ export function crearAyudas(panel,opciones,ctrl,objects,vivero){
   guia.hidden=!destino
   if(destino){
    const texto=destino.nombre+' · '+destino.metros+' m'
-   if(lugar.textContent!==texto)lugar.textContent=texto
-   if(orientar.textContent!==destino.pista)orientar.textContent=destino.pista
+   if(lugar.textContent!==traducir(texto))lugar.textContent=texto
+   if(orientar.textContent!==traducir(destino.pista))orientar.textContent=destino.pista
    flecha.style.transform='rotate('+destino.grados+'deg)'
   }
   if(!guiando||girar||examinar||pista.boquilla)return ''

@@ -1,3 +1,4 @@
+import {ingles} from '../idioma/texto.js'
 import {incluyeEspecie} from '../demo/catalogo.js'
 import {catalogo,coste,codigo} from '../vivero/catalogo.js'
 import {fichaMercado,nivelMercado} from '../ventas/fichas.js'
@@ -21,7 +22,7 @@ export const filtrar=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f
 const indice=new WeakMap()
 function coincide(f,texto){
  if(!texto)return true
- if(!indice.has(f))indice.set(f,filtrar([f.nombre,f.latin,f.clave,f.grupo,...f.formas].join(' ')))
+ if(!indice.has(f))indice.set(f,filtrar([f.nombre,f.latin,f.clave,f.grupo,...f.formas,ingles(f.nombre),ingles(f.grupo),...f.formas.map(ingles)].join(' ')))
  return indice.get(f).includes(texto)
 }
 export function semillas(estado,busqueda='',v={},inventario=false){

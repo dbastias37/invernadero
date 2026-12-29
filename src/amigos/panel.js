@@ -15,7 +15,7 @@ const banda=(titulo,accion='')=>`<div class="banda"><h2>${titulo}</h2>${accion}<
 const aviso=t=>`<p class="nota">${t}</p>`
 const vacio=(titulo,bajada,k='O028')=>`<section class="vacio">${sello(k)}<div><h3>${titulo}</h3><p>${bajada}</p></div></section>`
 const tarjeta=p=>`<section class="credencial">${retrato(p.avatar)}<div><small>Perfil de jardinero</small>
- <h3>${html(p.nombre)}</h3><p>${html(p.frase||'')}</p>${p.id?'<code>'+mostrarId(p.id)+'</code>':''}</div></section>`
+ <h3 translate="no">${html(p.nombre)}</h3><p translate="no">${html(p.frase||'')}</p>${p.id?'<code>'+mostrarId(p.id)+'</code>':''}</div></section>`
 const teclas={amigos:'Amigos',cartas:'Cartas',plantas:'Mis plantas',perfil:'Mi perfil'}
 function campo(nombre,titulo,valor,n,extra=''){
  return `<label>${titulo}<input name="${nombre}" maxlength="${n}" value="${html(valor)}" ${extra}></label>`
@@ -38,7 +38,7 @@ export function crearPanel(juego,api,sonido,acciones={}){
  function mostrar(seccion,contenido){
   const yo=jugador()
   panel.innerHTML=`<div class="libreta">
-   <aside><header>${retrato(yo.avatar)}<div><small>Invernadero</small><strong>${html(yo.nombre)}</strong>
+   <aside><header>${retrato(yo.avatar)}<div><small>Invernadero</small><strong translate="no">${html(yo.nombre)}</strong>
    <span>${api.perfil?(api.beta?'Beta · Google':'Cuenta local'):'Sin sesión'}</span></div></header>
    <nav>${Object.entries(teclas).map(([k,v])=>{
     const n=k==='cartas'?estado?.nuevas:k==='amigos'?estado?.recibidas?.length:0
@@ -70,7 +70,7 @@ export function crearPanel(juego,api,sonido,acciones={}){
   estado=api.perfil?await api.pedir('estado'):null
  }
  function fila(p,acciones=''){
-  return `<div class="fila">${boton('ver',retrato(p.avatar)+'<span><strong>'+html(p.nombre)+'</strong><small>'+mostrarId(p.id)+'</small></span>','persona',p.id)}<div class="grupo">${acciones}</div></div>`
+  return `<div class="fila">${boton('ver',retrato(p.avatar)+'<span><strong translate="no">'+html(p.nombre)+'</strong><small>'+mostrarId(p.id)+'</small></span>','persona',p.id)}<div class="grupo">${acciones}</div></div>`
  }
  function amigos(){
   const barra=banda('Amigos',api.perfil?boton('actualizar',icono('actualizar')+'Actualizar','enlace'):'')
@@ -199,7 +199,7 @@ export function crearPanel(juego,api,sonido,acciones={}){
   }
   const correo=await api.pedir('buzon',{enviadas,pagina})
   const filas=correo.cartas.map(c=>boton('leer',retrato(c.contacto.avatar)+'<span><small>'+html((enviadas?'Para ':'')+c.contacto.nombre)+
-   ' · '+fecha(c.fecha)+'</small><strong>'+html(c.asunto)+'</strong></span>'+(c.regalo?icono('plantas'):'')+
+   ' · '+fecha(c.fecha)+'</small><strong translate="no">'+html(c.asunto)+'</strong></span>'+(c.regalo?icono('plantas'):'')+
    (!enviadas&&!c.leida?'<b aria-label="Sin leer">●</b>':''),'ejemplar',c.id)).join('')
   mostrar('cartas',banda('Cartas',boton('escribir',icono('lapiz')+'Escribir','principal'))+
    '<div class="grupo">'+boton('cartas','Recibidas',enviadas?'':'marcado')+boton('enviadas','Enviadas',enviadas?'marcado':'')+'</div>'+
@@ -214,8 +214,8 @@ export function crearPanel(juego,api,sonido,acciones={}){
    !incluyeEspecie(c.regalo.clave)?'Esta especie requiere la edición completa.':
    !juego.leer().vivero.regalo?'Primero recibe el kit de Cata.':'')
   mostrar('cartas',atras('buzon','Volver al buzón')+
-   '<article>'+sello(c.regalo?.clave||'O044')+'<small>'+fecha(c.fecha)+'</small><h3>'+html(c.asunto)+'</h3><p>'+html(c.cuerpo)+
-   '</p><strong>'+html(c.de.nombre)+'</strong><small>Para '+html(c.para.nombre)+'</small></article>'+
+   '<article>'+sello(c.regalo?.clave||'O044')+'<small>'+fecha(c.fecha)+'</small><h3 translate="no">'+html(c.asunto)+'</h3><p translate="no">'+html(c.cuerpo)+
+   '</p><strong translate="no">'+html(c.de.nombre)+'</strong><small>Para '+html(c.para.nombre)+'</small></article>'+
    (c.regalo?'<h4>'+icono('plantas')+' '+html(nombrePlanta(c.regalo))+'</h4>'+aviso(c.retirada?'Retirada por Q-Express':instrucciones||'Regalo pendiente de retiro'):'')+
    '<div class="grupo">'+(puede&&!instrucciones?boton('recibir','Recibir en '+html(juego.leer().nombre),'principal'):'')+
    (recibida&&estado.amigos.some(p=>p.id===c.de.id)?boton('responder','Responder','',c.de.id):'')+'</div>')

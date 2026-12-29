@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {mayuscula,semana,meses,mesDe,eventoEn,nombreEvento} from './fechas.js'
 
 export const tinta={retiro:'#255d92',pedido:'#8a541a',vecinal:'#12664b',nocturna:'#69498e',rebajas:'#a32b4b'}
@@ -31,11 +32,11 @@ function indicarHoy(b,x,y,compacto){
  b.rotate(-.032);b.textAlign='left'
  if(compacto){
   b.font='36px TintaHoja, cursive'
-  b.fillText('Tú estás',60,-1,108)
-  b.fillText('aquí',79,24,80)
+  b.fillText(rotular('Tú estás'),60,-1,108)
+  b.fillText(rotular('aquí'),79,24,80)
  }else{
   b.font='34px TintaHoja, cursive'
-  b.fillText('Tú estás aquí',47,3,122)
+  b.fillText(rotular('Tú estás aquí'),47,3,122)
  }
  b.restore()
 }
@@ -46,7 +47,7 @@ export function pintarMes(lienzo,e,citas,dia,seleccion=null,compacto=false){
  const altoFila=alto/filas
  const trazo=(texto,x,y,letra,color,ancho,alinear='left')=>{
   b.fillStyle=color;b.font=letra;b.textAlign=alinear
-  b.fillText(texto,x,y,ancho)
+  b.fillText(rotular(texto),x,y,ancho)
  }
  const linea=(x,y,dx,dy,c,g=2)=>{
   b.strokeStyle=c;b.lineWidth=g
@@ -56,7 +57,7 @@ export function pintarMes(lienzo,e,citas,dia,seleccion=null,compacto=false){
  rama(b,65,80)
  const titulo=mayuscula(meses[mes])
  trazo(titulo,185,119,'105px JardinHoja, Georgia, serif',hoja,666)
- const fin=185+Math.min(666,b.measureText(titulo).width)
+ const fin=185+Math.min(666,b.measureText(rotular(titulo)).width)
  trazo(ano,fin+32,114,'60px TintaHoja, cursive',vino,165)
  if(!seleccion)trazo('Agenda de la florería',1610,108,'56px TintaHoja, cursive',hoja,600,'right')
  for(let j=0;j<7;j++){

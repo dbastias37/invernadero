@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {group,box,pi,batch,ball,wood,iron,ivory,copper,sign} from '../art.js'
 import {litros,resumen} from './parte.js'
 import {direcciones} from './llaves.js'
@@ -10,7 +11,7 @@ function papel(map,titulo,barrio,lineas,pie){
  b.fillStyle='#fff0cf';b.fillRect(0,0,w,h)
  function texto(t,x,y,size,ancho,color=tinta,centrar=false){
   b.fillStyle=color;b.font='bold '+size+'px '+(size<65?'DMInvernadero,Arial,sans-serif':'JardinHoja,Georgia,serif')
-  b.textBaseline='middle';b.textAlign=centrar?'center':'left';b.fillText(t,x,y,ancho)
+  b.textBaseline='middle';b.textAlign=centrar?'center':'left';b.fillText(rotular(t),x,y,ancho)
  }
  texto(titulo,w/2,h*.115,87,w*.92,tinta,true)
  texto(barrio,w/2,h*.184,50,w*.91,lacrado,true)

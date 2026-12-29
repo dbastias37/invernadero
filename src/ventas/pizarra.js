@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {rotuloFecha} from '../agenda/fechas.js'
 import {lienzoImpreso,texturaImpresa} from '../impresion.js'
 import {fuenteRotulo} from '../rotulos.js'
@@ -28,7 +29,7 @@ export function pizarra(ctx){
  function tinta(texto,x,y,tam,ancho,color='#214739',derecha=false){
   c.fillStyle=color;c.textAlign=derecha?'right':'left'
   c.font=fuenteRotulo(tam)
-  c.fillText(texto,x,y,ancho)
+  c.fillText(rotular(texto),x,y,ancho)
  }
  function pintar(e){
   if(ultima===e&&hoja===pagina)return

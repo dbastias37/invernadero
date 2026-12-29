@@ -1,3 +1,4 @@
+import {imprimir} from './idioma/impresion.js'
 import {madera,proyectarCaja} from './materiales/carpinteria.js'
 export {lacado} from './materiales/carpinteria.js'
 export {metal,esmaltado,loza} from './materiales/herrajes.js'
@@ -14,8 +15,14 @@ export function rand(){ seed=(Math.imul(1664525,seed)+1013904223)>>>0;return see
 export function group(g,x=0,y=0,z=0){let a=new T.Group;g.add(a);a.position.set(x,y,z);return a}
 export function texture(w,h,paint){
  let canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
- paint(canvas.getContext('2d'),w,h)
  let m=new T.CanvasTexture(canvas);m.colorSpace=T.SRGBColorSpace;m.anisotropy=4
+ imprimir(m,()=>{
+  const b=canvas.getContext('2d')
+  b.save?.()
+  b.clearRect?.(0,0,w,h)
+  paint(b,w,h)
+  b.restore?.()
+ })
  m.wrapS=m.wrapT=T.RepeatWrapping;return m
 }
 export function standard(c,options){return new T.MeshStandardMaterial({color:c,roughness:.84,...options})}
@@ -173,10 +180,14 @@ export function sign(g,x,y,z,w,h,rot,draw){
  const alto=Math.max(96,Math.round(1024*h/w))
  const ancho=Math.min(w>=.7?2048:w>=.3?1536:1280,Math.floor(2048*1024/alto))
  const papel=lienzoImpreso(1024,alto,ancho),b=papel.getContext('2d')
- draw(b,1024,alto)
- // Los rótulos que se actualizan después usan las medidas reales del lienzo.
- b.resetTransform?.()
  const map=texturaImpresa(papel)
+ imprimir(map,()=>{
+  b.setTransform?.(papel.width/1024,0,0,papel.height/alto,0,0)
+  b.clearRect?.(0,0,1024,alto)
+  draw(b,1024,alto)
+  // Los rótulos que se actualizan después usan las medidas reales del lienzo.
+  b.resetTransform?.()
+ })
  // Conservar la cobertura parcial de los bordes incluso sin MSAA.
  const m=standard(0xffffff,{map,transparent:true,depthWrite:false,forceSinglePass:true,side:T.DoubleSide})
  let o=geom(g,new T.PlaneGeometry(w,h),m,x,y,z);o.rotation.y=rot;o.castShadow=false;return o

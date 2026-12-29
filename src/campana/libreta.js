@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {group,box,sign,contact,batch,copper,ivory} from '../art.js'
 import {encuadernar} from '../libro/lectura.js'
 
@@ -25,16 +26,16 @@ function ejemplar(escritorio,guia){
   b.strokeRect(24,24,w-48,h-48)
   b.lineWidth=2;b.strokeRect(40,40,w-80,h-80)
   b.textAlign='center';b.font='bold 56px JardinHoja,Georgia,serif'
-  b.fillText(guia?'G U Í A   D E   B O L S I L L O':'H E R B A R I O',w/2,h*.14,w*.77)
+  b.fillText(rotular(guia?'G U Í A   D E   B O L S I L L O':'H E R B A R I O'),w/2,h*.14,w*.77)
   b.font='italic bold 167px JardinHoja,Georgia,serif'
-  b.fillText(guia?'La primera':'Lo que creció',w/2,h*.334,w*.83)
-  b.fillText(guia?'hoja':'aquí',w/2,h*.445,w*.77)
+  b.fillText(rotular(guia?'La primera':'Lo que creció'),w/2,h*.334,w*.83)
+  b.fillText(rotular(guia?'hoja':'aquí'),w/2,h*.445,w*.77)
   b.lineWidth=10
   b.beginPath();b.moveTo(w*.44,h*.811);b.quadraticCurveTo(w*.431,h*.647,w*.647,h*.529);b.stroke()
   for(const [x,y,r] of [[.47,.743,-.65],[.447,.786,.53],[.506,.676,.67],[.538,.626,-.42],[.64,.542,.93]]){
    b.beginPath();b.ellipse(x*w,y*h,w*.055,h*.078,r,0,Math.PI*2);b.fill()
   }
-  b.font='italic 73px JardinHoja,Georgia,serif';b.fillText(guia?'de Cata':'Invernadero',w/2,h*.919)
+  b.font='italic 73px JardinHoja,Georgia,serif';b.fillText(rotular(guia?'de Cata':'Invernadero'),w/2,h*.919)
  })
  titulo.rotation.x=-Math.PI/2
  titulo.material.map.anisotropy=8

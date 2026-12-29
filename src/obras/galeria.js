@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {fuenteRotulo} from '../rotulos.js'
 import {T,group,box,sign,wood,pi,batch} from '../art.js'
 import {footprint,huellaMueble,rect,validGround,connected,touches,overlap} from '../physics.js'
@@ -17,7 +18,7 @@ function impresion(id){
    b.beginPath();b.moveTo(x,y);b.lineTo(u,v);b.strokeStyle=c;b.lineWidth=k;b.stroke()
   }
   const letra=(t,x,y,f,c,l=510)=>{
-   b.fillStyle=c;b.font=f;b.fillText(t,x,y,l)
+   b.fillStyle=c;b.font=f;b.fillText(rotular(t),x,y,l)
   }
   const hoja=(x,y,tam,a,c)=>{
    b.save();b.translate(x,y);b.rotate(a)

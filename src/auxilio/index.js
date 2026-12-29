@@ -1,3 +1,4 @@
+import {rotular} from '../idioma/impresion.js'
 import {group,box,ball,cyl,sign,green,copper,pine,ivory,pi,batch} from '../art.js'
 import {reposicion} from './motor.js'
 
@@ -19,7 +20,7 @@ function buzon(scene){
  batch(g)
  sign(g,0,.19,.070,.337,.119,0,(b,w,h)=>{
   b.fillStyle='#ffdda0';b.textAlign='center';b.textBaseline='middle'
-  b.font='bold 104px DMInvernadero,Arial,sans-serif';b.fillText('CORREO',w/2,h*.226)
+  b.font='bold 104px DMInvernadero,Arial,sans-serif';b.fillText(rotular('CORREO'),w/2,h*.226)
   b.fillStyle='#fff3cd';b.font='italic bold 204px JardinHoja,Georgia,serif';b.fillText('Cata',w/2,h*.642)
  })
  const carta=group(g,0,.076,.083)

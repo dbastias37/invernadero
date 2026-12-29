@@ -1,3 +1,4 @@
+import {traducir} from '../idioma/texto.js'
 import css from './panel.css'
 import {html,icono} from '../menu/dibujo.js'
 import {rotuloFecha} from '../agenda/fechas.js'
@@ -77,7 +78,9 @@ export function crearDiario(ctx,leer){
   const e=ctx.juego.leer(),grupos=leer(true)
   if(!grupos.length)return
   const sede={placita:'La Placita',pasaje:'Pasaje Claro'}[e.sede]
-  d.querySelector('header small').textContent=[e.nombre,sede,'Día '+e.dia,rotuloFecha(e.dia)].filter(Boolean).join(' · ')
+  const cabecera=d.querySelector('header small')
+  cabecera.setAttribute('translate','no')
+  cabecera.textContent=[e.nombre,sede,traducir('Día '+e.dia),traducir(rotuloFecha(e.dia))].filter(Boolean).join(' · ')
   lista.innerHTML=grupos.map((g,i)=>seccion(g,i===0)).join('')
   ctx.modal(true)
   ctx.sonido('hoja')

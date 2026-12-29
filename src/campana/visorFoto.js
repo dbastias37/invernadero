@@ -1,3 +1,4 @@
+import {traducir} from '../idioma/texto.js'
 import {formato,recorte} from './encuadre.js'
 import {efectos} from '../revistas/editoriales.js'
 import css from './visorFoto.css'
@@ -53,7 +54,7 @@ export function visorFoto(tecla,rueda,ctx){
  }
  function pintar(datos,nombre,modo,nivel,recorrido){
   if(!panel.hidden){
-   const poner=(el,t)=>{if(el.textContent!==t)el.textContent=t}
+   const poner=(el,t)=>{if(el.textContent!==traducir(t))el.textContent=t}
    poner(form,datos.vertical?'Vertical':'Horizontal')
    poner(rollo,efectos[datos.efecto])
    poner(guia,datos.guia||'')
@@ -62,7 +63,7 @@ export function visorFoto(tecla,rueda,ctx){
   const {tipo,apertura,exposicion}=datos
   const valores={postura:ctx.ctrl.player?.agachado?'Levantarse':'Agacharse',af:({auto:'Enfoque auto',planta:'Una planta',conjunto:'Grupo',escena:'Escena'})[modo],
    sujeto:nombre,aumento:nivel+'×',apertura:'f/'+apertura,luz:(exposicion>0?'+':'')+exposicion+' EV'}
-  for(const k in parte)if(parte[k].textContent!==valores[k])parte[k].textContent=valores[k]
+  for(const k in parte)if(parte[k].textContent!==traducir(valores[k]))parte[k].textContent=valores[k]
   if(!cuadro.classList.contains(tipo))cuadro.className='cuadro '+tipo
   barra.hidden=recorrido<=0
   if(recorrido)barra.value=recorrido

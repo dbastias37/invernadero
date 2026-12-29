@@ -1,3 +1,4 @@
+import {alCambiar} from '../idioma/texto.js'
 import {robotoLista} from '../plantipedia/tipo.js'
 import {montarPizarra} from './soporte.js'
 import {crearEditor} from './editor.js'
@@ -32,6 +33,7 @@ export function crearAgenda(ctx){
   grupo.visible=!ctx.juego.ensayo
   paso()
  }
+ alCambiar(()=>{anterior=null;firma='';paso()})
  Promise.all([document.fonts?.ready,robotoLista]).then(()=>{anterior=null;firma='';paso()})
  function foco(rayo,h){
   if(ctx.enModal||ctx.ctrl.moving||ctx.util||!apunta(ctx.camera,undefined,rayo?.ray.direction)||!apunta(ctx.camera,(h||ctx.hit())?.hit?.distance,rayo?.ray.direction))return

@@ -1,3 +1,4 @@
+import {rotular} from '../../idioma/impresion.js'
 import {metal,esmaltado} from '../../materiales/herrajes.js'
 import {proyectarCaja} from '../../materiales/carpinteria.js'
 import {lienzoImpreso,texturaImpresa} from '../../impresion.js'
@@ -61,7 +62,7 @@ function rotulo(g,x,y,z,w,h,fondo,letra,s,fuente='bold',tam=.72){
   b.fillStyle=fondo;b.fillRect(0,0,W,A)
   b.textAlign='center';b.textBaseline='middle';b.fillStyle=letra
   b.font=fuenteRotulo(A*tam,fuente)
-  b.fillText(s,W/2,A*.535,W*.94)
+  b.fillText(rotular(s),W/2,A*.535,W*.94)
  })
  return malla(g,new T.MeshStandardMaterial({map:tex,roughness:.48}),new T.PlaneGeometry(w,h),x,y,z)
 }
@@ -187,7 +188,7 @@ function registro(g){
   b.textAlign='center';b.textBaseline='middle';b.font=fuenteRotulo(138)
   filas.forEach((fila,j)=>fila.forEach((v,i)=>{
    b.fillStyle=i===0?'#d36541':i===5?'#447768':'#fff0cc';b.fillRect(i*256,j*192,256,192)
-   b.fillStyle=(i===0||i===5)?'#fff5dd':'#09241d';b.fillText(v,i*256+128,j*192+103)
+   b.fillStyle=(i===0||i===5)?'#fff5dd':'#09241d';b.fillText(rotular(v),i*256+128,j*192+103)
   }))
  })
  const tapas=new T.MeshStandardMaterial({map:atlas})
@@ -222,10 +223,10 @@ function registro(g){
   const b=tex.image.getContext('2d')
   b.fillStyle='#f8ebd0';b.fillRect(0,0,512,440);b.fillStyle='#183b32';b.textAlign='center'
   b.font=fuenteRotulo(48);b.fillText(nombre,256,75,444)
-  b.font=fuenteRotulo(23,'normal');b.fillText('F L O R E R Í A',256,117)
+  b.font=fuenteRotulo(23,'normal');b.fillText(rotular('F L O R E R Í A'),256,117)
   b.fillRect(44,141,424,3);b.font=fuenteRotulo(29);b.fillText('TOTAL',256,194)
   b.font=fuenteRotulo(54);b.fillText(precio,256,255,420)
-  b.fillRect(44,275,424,3);b.font=fuenteRotulo(26,'normal');b.fillText('¡Gracias por tu visita!',256,326,426)
+  b.fillRect(44,275,424,3);b.font=fuenteRotulo(26,'normal');b.fillText(rotular('¡Gracias por tu visita!'),256,326,426)
   for(let i=0;i<80;i++)b.fillRect(96+4*i,353,1+(i*i%3),44)
   tex.needsUpdate=true
  }
@@ -388,8 +389,8 @@ function aspersor(g){
   b.fillStyle='#24594d';b.fillRect(0,0,w,h)
   b.fillStyle='#f0bd71';b.fillRect(0,15,w,6);b.fillRect(0,h-21,w,6)
   b.textAlign='center';b.font=fuenteRotulo(40);b.fillText('INVERNADERO',512,91)
-  b.fillStyle='#fff2cf';b.font=fuenteRotulo(146,'italic');b.fillText('Agua',512,232)
-  b.font=fuenteRotulo(34,'normal');b.fillText('ROCÍO  ·  1 L',512,320)
+  b.fillStyle='#fff2cf';b.font=fuenteRotulo(146,'italic');b.fillText(rotular('Agua'),512,232)
+  b.font=fuenteRotulo(34,'normal');b.fillText(rotular('ROCÍO  ·  1 L'),512,320)
   for(const s of [-1,1]){
    b.save();b.translate(512+s*334,194);b.scale(s,1)
    b.strokeStyle='#f6cd8c';b.lineWidth=4;b.beginPath();b.moveTo(-58,119);b.quadraticCurveTo(37,0,24,-93);b.stroke()

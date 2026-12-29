@@ -1,3 +1,4 @@
+import {traducir} from '../idioma/texto.js'
 import {datosFicha,nombres,nutrientes} from './cultivo.js'
 import {grabado,ojal} from './grabados.js'
 import {porClave} from '../vivero/catalogo.js'
@@ -40,7 +41,7 @@ function crearFicha(el,zona){
  const titulo=$('.titulo strong'),actual=$('.etapas span'),proxima=$('.etapas em'),tiempo=$('.cuenta b'),leyenda=$('.cuenta span')
  const tip=$('.consejo'),explicacion=$('.consejo span'),problema=$('.consejo strong')
  const filas=[...el.querySelectorAll('[data-k]')].map(row=>({k:row.dataset.k,b:row.querySelector('b'),barra:row.querySelector('.barra'),row}))
- const texto=(n,t)=>{if(n.textContent!==t)n.textContent=t}
+ const texto=(n,t)=>{if(n.textContent!==traducir(t))n.textContent=t}
  const estampa=$('.estampa')
  let especie
  function pintar(d,clave){

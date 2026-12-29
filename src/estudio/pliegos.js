@@ -1,3 +1,4 @@
+import {idioma} from '../idioma/texto.js'
 // Dos caras en mano y varias portadas en la repisa. Acotar por píxeles,
 // no por especies, para no guardar el catálogo entero en alta resolución.
 export const anchoSobre=1440,anchoRepisa=640
@@ -5,6 +6,7 @@ const pliegos=new Map(),limite=9_000_000
 let pixeles=0
 
 export function pliego(clave,imprimir){
+ clave=idioma()+':'+clave
  if(pliegos.has(clave)){
   const papel=pliegos.get(clave)
   pliegos.delete(clave);pliegos.set(clave,papel)
