@@ -58,9 +58,9 @@ export function crearCarga(panel){
   console.error(e)
   panel.classList.remove('sale')
   panel.hidden=false
-  const ingles=document.documentElement.lang==='en'
-  titulo.textContent=ingles?'Could not open Invernadero':'No se pudo abrir Invernadero'
-  mensaje.textContent=ingles?'Reopen the game in Chrome or Edge with hardware acceleration turned on.':'Vuelve a abrir el juego en Chrome o Edge con la aceleración gráfica activa.'
+  const ingles=document.documentElement.lang==='en',chino=document.documentElement.lang==='zh-CN'
+  titulo.textContent=chino?'无法打开 Invernadero':ingles?'Could not open Invernadero':'No se pudo abrir Invernadero'
+  mensaje.textContent=chino?'请在 Chrome 或 Edge 中开启硬件加速，然后重新打开游戏。':ingles?'Reopen the game in Chrome or Edge with hardware acceleration turned on.':'Vuelve a abrir el juego en Chrome o Edge con la aceleración gráfica activa.'
   barra.hidden=true
  }
  return {abrir,etapa,avance,pintar,terminar,error,ocultar(){panel.hidden=true},get activa(){return !panel.hidden}}

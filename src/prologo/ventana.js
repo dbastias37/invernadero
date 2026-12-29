@@ -1,3 +1,4 @@
+import {ajustarLineas} from '../idioma/lineas.js'
 import {traducir} from '../idioma/texto.js'
 // Tamaño útil del panel, sin título ni barra de tareas. Los controles del
 // catálogo y del libro siguen usando la cuadrícula original de 750 unidades.
@@ -66,13 +67,7 @@ export function interfaz({b,caja,zona,sobre}){
  }
  function lineas(s,w,n,peso=400){
   b.font=fuente(n,peso)
-  const filas=[]
-  for(const p of traducir(String(s||'')).trim().split(/\s+/)){
-   const l=filas.at(-1)
-   if(l&&b.measureText(l+' '+p).width<=w)filas[filas.length-1]+=' '+p
-   else if(p)filas.push(p)
-  }
-  return filas
+  return ajustarLineas(b,traducir(String(s||'')),w)
  }
  function parrafo(s,x,y,w,h,n=21,c=tinta,peso=400){
   let filas=lineas(s,w,n,peso)

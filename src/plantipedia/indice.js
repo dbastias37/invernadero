@@ -1,4 +1,4 @@
-import {traducir,ingles,idioma} from '../idioma/texto.js'
+import {traducir,ingles,chino,idioma} from '../idioma/texto.js'
 import {apta} from '../campana/caja.js'
 import {catalogo,comercial} from '../vivero/catalogo.js'
 import {rasgos} from '../barrio/catalogo.js'
@@ -17,7 +17,7 @@ const nombres={
  X020:'sedum cola de burrito',X043:'sansevieria trifasciata',F096:'aguacate palto',F003:'remolacha',
  F024:'batata boniato',F019:'patata',F061:'fresa',F057:'rosmarinus officinalis',O001:'clavel chino'
 }
-export const normalizar=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+export const normalizar=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\p{Script=Han}]+/gu,' ').trim()
 const vocabulario=Object.entries(rasgos).map(([k,r])=>[k,normalizar(r.nombre),normalizar(r.frase)])
 
 export function crearIndice(){
@@ -25,12 +25,12 @@ export function crearIndice(){
  return catalogo.map(f=>{
   const venta=comercial(f),taxon=taxonomia(f),guia=propagacion(f),ciclo=cuidados(f)
   const nombre=normalizar(traducir(f.nombre))
-  const identidad=normalizar([f.nombre,ingles(f.nombre),f.clave,f.latin,...f.formas,...f.formas.map(ingles),nombres[f.clave],taxon.familia,taxon.orden].join(' '))
+  const identidad=normalizar([f.nombre,ingles(f.nombre),chino(f.nombre),f.clave,f.latin,...f.formas,...f.formas.map(ingles),...f.formas.map(chino),nombres[f.clave],taxon.familia,taxon.orden].join(' '))
   const rasgosVenta=vocabulario.filter(([k])=>venta.rasgos.includes(k)).flat().join(' ')
   const campos=[venta.grupo,f.inicio,f.rasgo,f.tipo,f.semilla,f.flor,f.producto,
    f.origen==='Sin marca de origen'?'':f.origen,f.suelo,f.riesgo,guia.uso,guia.propiedades,guia.metodo,...guia.etiquetas,
    colgantes.includes(f.clave)?'maceta aérea':'',...venta.rasgos.map(k=>rasgos[k]?.nombre)]
-  const texto=normalizar([identidad,rasgosVenta,...campos,...campos.map(ingles)].join(' '))
+  const texto=normalizar([identidad,rasgosVenta,...campos,...campos.map(ingles),...campos.map(chino)].join(' '))
   return {f,venta,taxon,guia,ciclo,nombre,identidad,texto,nivel:venta.nivel}
  }).sort((a,b)=>collator.compare(a.nombre,b.nombre))
 }
@@ -65,6 +65,11 @@ function interpretar(s){
  function reconocer(k,expresion){
   if(expresion.test(frase)){frase=frase.replace(expresion,' ');claves.push(k)}
  }
+ reconocer('poco',/耐旱|少浇水|需水少/)
+ reconocer('facil',/好养活?|容易养护|适合新手/)
+ reconocer('indirecta',/散射光|间接光/)
+ reconocer('sol',/全日照|直射光/)
+ reconocer('suave',/晨光|柔和阳光/)
  reconocer('poco',/ (?:low water(?:ing)?|little water|low moisture|drought tolerant) /)
  reconocer('facil',/ (?:easy(?: care| to grow)?|beginners?|low maintenance) /)
  reconocer('indirecta',/ (?:indirect|filtered)(?: light)? /)

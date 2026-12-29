@@ -21,6 +21,7 @@
 import {TTFLoader} from 'three/addons/loaders/TTFLoader.js'
 import {Font} from 'three/addons/loaders/FontLoader.js'
 import {T,group,geom,standard,pi,box,batch,ball} from '../art.js'
+import {patronNombre} from '../campana/nombre.js'
 import tipos from './letras.json' with {type:'json'}
 
 export const fuentes=[
@@ -28,7 +29,7 @@ export const fuentes=[
  {id:'romance',nombre:'Romance',css:'RomanceHoja'},
  {id:'tinta',nombre:'Tinta',css:'TintaHoja'}
 ]
-export const patronNombre=/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ0-9 .&'\-]{1,26}$/
+export {patronNombre}
 const modelos=new Map(),datos=new Map()
 for(const {id,css} of fuentes){
  const bytes=Uint8Array.from(atob(tipos[id]),c=>c.charCodeAt(0)).buffer
@@ -68,6 +69,24 @@ function letras(nombre,tipo){
  geo.addGroup(caras.length,costados.length,1)
  return geo
 }
+// Los contornos de los tres alfabetos decorativos sólo cubren caracteres
+// latinos. Para nombres en chino, imprimir la cara y el relieve en alta resolución.
+function letrasChinas(nombre,tipo){
+ const lienzo=document.createElement('canvas'),b=lienzo.getContext('2d')
+ const familia=fuentes.find(f=>f.id===tipo)?.css||fuentes[0].css
+ const estilo='180px '+familia+', FlorSC, sans-serif'
+ b.font=estilo
+ lienzo.width=Math.min(3072,Math.ceil(b.measureText(nombre).width)+36)
+ lienzo.height=224
+ b.font=estilo;b.textBaseline='middle';b.textAlign='center';b.fillStyle='white'
+ b.fillText(nombre,lienzo.width/2,112,lienzo.width-24)
+ const mapa=new T.CanvasTexture(lienzo)
+ mapa.anisotropy=4
+ const w=Math.min(7.15,lienzo.width/354)
+ const geo=new T.PlaneGeometry(w,w*lienzo.height/lienzo.width)
+ geo.computeBoundingBox()
+ return {mapa,geo}
+}
 export function crearRotulo(scene){
  const cartel=group(scene,-.24,2.847,4.8)
  cartel.rotation.y=-pi/2
@@ -103,7 +122,7 @@ export function crearRotulo(scene){
     const {width:w,height:h}=placa.image,b=placa.image.getContext('2d')
     const familia=fuentes.find(f=>f.id===tipo)?.css||fuentes[0].css
     b.clearRect(0,0,w,h)
-    b.font=(h*.83)+'px '+familia+', Georgia, serif'
+    b.font=(h*.83)+'px '+familia+', FlorSC, Georgia, serif'
     b.textBaseline='middle';b.textAlign='center';b.fillStyle='#f8d598'
     b.fillText(nombre,w/2,h*.5,w*.96)
     placa.needsUpdate=true
@@ -112,15 +131,22 @@ export function crearRotulo(scene){
    if(document.fonts?.status==='loading')document.fonts.ready.then(pintar)
   }
   if(malla){
+   if(malla.material.map?.isTexture){
+    malla.material.map.dispose()
+    malla.material.dispose();relieve.material.dispose()
+   }
    malla.geometry.dispose()
    cartel.remove(malla,relieve)
   }
-  const geo=letras(nombre,tipo)
-  malla=new T.Mesh(geo,[antiguo?viejo:cara,canto])
+  const impreso=/\p{Script=Han}/u.test(nombre)?letrasChinas(nombre,tipo):null
+  const geo=impreso?.geo||letras(nombre,tipo)
+  const imprimir=m=>Object.assign(m.clone(),{map:impreso.mapa,alphaTest:.4})
+  malla=new T.Mesh(geo,impreso?imprimir(cara):[antiguo?viejo:cara,canto])
+  if(impreso)malla.position.z=.045
   malla.name='Letras de canal · '+nombre
   malla.castShadow=malla.receiveShadow=true
   cartel.add(malla)
-  relieve=geom(cartel,geo,sombra,.008,-.016,-.033)
+  relieve=geom(cartel,geo,impreso?imprimir(sombra):sombra,.008,-.016,impreso ? .02 : -.033)
   relieve.castShadow=false
   // La moldura se abre hacia los extremos en los nombres largos.
   const ancho=geo.boundingBox.max.x*2

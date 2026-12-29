@@ -1,3 +1,4 @@
+import {patronNombre} from './nombre.js'
 import {registrarCultivo,migrar} from '../amigos/pasaporte.js'
 import {intercambio} from '../amigos/envios.js'
 import {actualizarPrensa,colaborar} from '../revistas/motor.js'
@@ -35,7 +36,7 @@ const mismaFase=(p,f)=>exigir(p?.fase===f,'ETAPA','Ese paso ya se completó o to
 
 function identidad({nombre,fuente}){
  const limpio=typeof nombre==='string'?nombre.normalize('NFC').trim().replace(/ +/g,' '):''
- exigir(/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ0-9 .&'\-]{1,26}$/.test(limpio)&&/[\p{L}\d]/u.test(limpio),'NOMBRE','Escribe un nombre de hasta 26 caracteres.')
+ exigir(patronNombre.test(limpio)&&/[\p{L}\d]/u.test(limpio),'NOMBRE','Escribe un nombre de hasta 26 caracteres.')
  exigir(['jardin','romance','tinta'].includes(fuente),'FUENTE','Elige una de las tres tipografías.')
  return {nombre:limpio,fuente}
 }

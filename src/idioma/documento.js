@@ -39,11 +39,11 @@ export function localizarDocumento(doc){
  })
  function aplicar(){
   cambios.disconnect()
-  doc.documentElement.lang=idioma()==='en'?'en':'es-CL'
+  doc.documentElement.lang=idioma()==='es'?'es-CL':idioma()
   recorrer(doc.body)
-  if(idioma()==='en')cambios.observe(doc.body,{subtree:true,childList:true,characterData:true,attributeFilter:atributos})
+  if(idioma()!=='es')cambios.observe(doc.body,{subtree:true,childList:true,characterData:true,attributeFilter:atributos})
  }
- if(idioma()==='en')aplicar()
+ if(idioma()!=='es')aplicar()
  const quitar=alCambiar(aplicar)
  return ()=>{quitar();cambios.disconnect()}
 }

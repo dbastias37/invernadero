@@ -1,4 +1,5 @@
-import {traducir,ingles,idioma} from '../idioma/texto.js'
+import {ajustarLineas} from '../idioma/lineas.js'
+import {traducir,ingles,chino,idioma} from '../idioma/texto.js'
 import {existenciasBonsai} from '../bonsai/catalogo.js'
 import {equipoCompost} from '../obras/compostaje.js'
 import {agenda,cotizar,incluye,sello} from './promociones.js'
@@ -94,19 +95,13 @@ export function tienda(ctx,pc,acciones){
  function avisar(s){mensaje=s;dibujar()}
  function zona(id,x,y,w,h,fn){zonas.push({id,x,y,w,h,fn})}
  function parrafo(s,x,y,n,w,alto,max=3,color=tinta){
-  b.font=n+'px Arial, "Liberation Sans", sans-serif'
-  const lineas=[]
-  for(const palabra of traducir(String(s||'')).split(' ')){
-   const linea=lineas.at(-1)
-   if(linea&&b.measureText(linea+' '+palabra).width<=w)lineas[lineas.length-1]+=' '+palabra
-   else if(lineas.length===max)lineas[lineas.length-1]+=' '+palabra
-   else lineas.push(palabra)
-  }
+  b.font=n+'px Arial, FlorSC, "Liberation Sans", sans-serif'
+  const lineas=ajustarLineas(b,traducir(String(s||'')),w,max)
   lineas.forEach((l,i)=>texto(l,x,y+i*alto,n,color,'',w))
  }
  function nombre(t,x,y,n,w){
   t=traducir(t)
-  b.font='bold '+n+'px Georgia, "Liberation Serif", serif'
+  b.font='bold '+n+'px Georgia, FlorSC, "Liberation Serif", serif'
   const idx=t.lastIndexOf(' ',Math.ceil(t.length*.62))
   if(b.measureText(t).width>w*1.15&&idx>0){
    texto(t.slice(0,idx),x,y,n-2,tinta,'bold serif',w)
@@ -125,7 +120,7 @@ export function tienda(ctx,pc,acciones){
    return
   }
   b.textAlign=alinear;b.textBaseline='middle'
-  b.font=(peso.includes('serif')?peso.replace('serif','')+' '+n+'px Georgia, "Liberation Serif", serif':peso+' '+n+'px Arial, "Liberation Sans", sans-serif')
+  b.font=(peso.includes('serif')?peso.replace('serif','')+' '+n+'px Georgia, FlorSC, "Liberation Serif", serif':peso+' '+n+'px Arial, FlorSC, "Liberation Sans", sans-serif')
   b.fillStyle=color;b.fillText(traducir(String(t)),x,y,w)
  }
  function boton(id,label,x,y,w,h,fn,bg=tinta,fg=papel,size=22){
@@ -153,6 +148,7 @@ export function tienda(ctx,pc,acciones){
   ctx.guardar();escritorio.abrir('')
  }
  function ocultar(){
+  campoTienda?.blur()
   guia.hidden=true;wiki.salir();buzon.salir();escritorio.ocultar()
   bolsa=visible=buscando=sucia=comparando=false;arrastre=ancla=null
   surtido=null;ruedaPendiente=cambioFoco=false;ultimoFoco=''
@@ -262,9 +258,27 @@ export function tienda(ctx,pc,acciones){
   cantidad=1
   dibujar()
  }
+ let campoTienda
  function buscar(){
   if(seccion!=='Buscar')cambiar('Buscar')
   buscando=true;desde=elegido=0;mensaje='';dibujar()
+  // El IME necesita un campo nativo para componer y confirmar el pinyin.
+  if(idioma()!=='zh-CN'||typeof document==='undefined')return
+  if(!campoTienda){
+   campoTienda=document.createElement('input')
+   campoTienda.type='search';campoTienda.maxLength=36
+   campoTienda.setAttribute('aria-label','搜索商品')
+   campoTienda.style.cssText='position:fixed;top:20%;left:35%;width:1px;opacity:0;pointer-events:none'
+   campoTienda.tabIndex=-1
+   campoTienda.oninput=()=>{
+    if(!buscando)return
+    busqueda=campoTienda.value;desde=elegido=0;prueba=-1;cantidad=1;dibujar()
+   }
+   campoTienda.onblur=()=>{buscando=false;sucia=true}
+   document.body.append(campoTienda)
+  }
+  campoTienda.value=busqueda
+  campoTienda.focus({preventScroll:true})
  }
  function mover(dir,e){
   if(correo||!dir||!escritorio.app||escritorio.app==='Entrar')return
@@ -555,8 +569,8 @@ export function tienda(ctx,pc,acciones){
   }
   if(seccion==='Buscar'){
    const q=filtrar(busqueda.trim())
-   const todo=base.concat(extra,jardineras.map(m=>jardin(m.i,null)),paneles.map(p=>jardin(null,p.i))).filter(a=>filtrar([a.id,a.nombre,a.categoria,a.detalle,ingles(a.nombre),ingles(a.categoria),ingles(a.detalle)].join(' ')).includes(q))
-   const a=soportes(false).concat(soportes(true)).map(t=>producto(t.i)).filter(p=>filtrar([p.nombre,p.detalle,ingles(p.nombre),ingles(p.detalle)].join(' ')).includes(q))
+   const todo=base.concat(extra,jardineras.map(m=>jardin(m.i,null)),paneles.map(p=>jardin(null,p.i))).filter(a=>filtrar([a.id,a.nombre,a.categoria,a.detalle,ingles(a.nombre),ingles(a.categoria),ingles(a.detalle),chino(a.nombre),chino(a.categoria),chino(a.detalle)].join(' ')).includes(q))
+   const a=soportes(false).concat(soportes(true)).map(t=>producto(t.i)).filter(p=>filtrar([p.nombre,p.detalle,ingles(p.nombre),ingles(p.detalle),chino(p.nombre),chino(p.detalle)].join(' ')).includes(q))
    return todo.concat(a,semillas(e,q,variedades))
   }
   return base.concat(extra).filter(q=>q.categoria===seccion)
@@ -888,6 +902,7 @@ export function tienda(ctx,pc,acciones){
   if(!regiones)escritorio.pintar(seccion)
  }
  function apuntar(e,clic=false){
+  if(clic)campoTienda?.blur()
   if(clic&&ruedaPendiente)dibujar()
   const pos=pc.cursor(e,ctx.camera,ctx.canvas)
   if(!(e.buttons&1))arrastre=null
@@ -958,7 +973,7 @@ export function tienda(ctx,pc,acciones){
   }
   if(buscando){
    if(k==='Backspace')busqueda=busqueda.slice(0,-1)
-   else if(k==='Escape'||k==='Enter')buscando=false
+   else if(k==='Escape'||k==='Enter'||k==='Tab'){buscando=false;campoTienda?.blur()}
    else if(e.key?.length===1)busqueda=(busqueda+e.key).slice(0,36)
    desde=elegido=0;prueba=-1;cantidad=1;dibujar();return
   }
@@ -1014,5 +1029,5 @@ export function tienda(ctx,pc,acciones){
    dibujar()
   }
  }
- return {escritorio,abrir,tecla,apuntar,mover,paso,ocultar,campoWiki:e=>wikiActiva()&&wiki.esCampo(e),reiniciar(){ocultar();wiki.reiniciar();escritorio.reiniciar();navegacion=ultimoCatalogo=null;carro=[];omitidos.clear();variedades={};chat.reiniciar()},get correo(){return correo},get buscando(){return buscando||wikiActiva()&&wiki.buscando}}
+ return {escritorio,abrir,tecla,apuntar,mover,paso,ocultar,campoWiki:e=>!!campoTienda&&e.target===campoTienda&&buscando||wikiActiva()&&wiki.esCampo(e),reiniciar(){ocultar();wiki.reiniciar();escritorio.reiniciar();navegacion=ultimoCatalogo=null;carro=[];omitidos.clear();variedades={};chat.reiniciar()},get correo(){return correo},get buscando(){return buscando||wikiActiva()&&wiki.buscando}}
 }

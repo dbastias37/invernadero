@@ -11,7 +11,7 @@ import vueltas from '../../assets/estudio/vueltas.json' with {type:'json'}
 import sanidad from '../../assets/estudio/sanidad.json' with {type:'json'}
 
 import {iniciarHuerta} from "./mesa.js"
-if(window.frameElement?.lang==='en')cambiarIdioma('en')
+if(window.frameElement?.lang)cambiarIdioma(window.frameElement.lang)
 if(!document.documentElement.hasAttribute("data-iniciales")&&(location.hash==="#raices"||(!location.hash&&(!__PRUEBAS__||window.parent!==window))))iniciarHuerta();else{document.getElementById("huerta").hidden=true;document.getElementById("original").hidden=false
 const $=id=>document.getElementById(id),click=(id,fn)=>$(id).onclick=fn
 const on=(id,b)=>$(id).classList.toggle('on',b),txt=(id,s)=>$(id).textContent=s

@@ -1,5 +1,8 @@
 // Se ejecuta en el HTML antes de descomprimir el programa.
 export function idiomaInicial(){
- try{return JSON.parse(localStorage.getItem('invernadero.preferencias.v2'))?.idioma==='en'?'en':'es'}
+ try{
+  const codigo=JSON.parse(localStorage.getItem('invernadero.preferencias.v2'))?.idioma
+  return codigo==='en'||codigo==='zh-CN'?codigo:'es'
+ }
  catch{return 'es'}
 }

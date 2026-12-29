@@ -10,7 +10,7 @@ import {prepararTipos,tipografia} from './tipos.js'
 
 const cortas=['Bandeja','Portadas','Reseñas']
 const fecha=d=>rotuloFecha(d,true)
-const motivo=o=>tema(o)+'   ·   Vertical 3:4'
+const motivo=o=>tema(o)+'   ·   '+(idioma()==='zh-CN'?'竖版 3:4':'Vertical 3:4')
 const prensa=e=>e.prensa||{ofertas:[],publicadas:[],resenas:[],total:0}
 export function correoEditorial({ctx,b,caja,ui,sobre,refrescar,visible,cerrar,automatico,volver}){
  const {icono,tarjeta}=ui
@@ -71,7 +71,7 @@ export function correoEditorial({ctx,b,caja,ui,sobre,refrescar,visible,cerrar,au
    if(sel)caja(x,62,168,4,verde)
    const n=[p.ofertas.length,p.publicadas.length,p.total][i]
    icono(['entrar','portada','estrella'][i],x+24,33,22,sel?verde:gris)
-   txt((!i&&idioma()==='en'?'Inbox':t)+(n?'  '+n:''),x+98,34,19,sel?verde:gris,sel?700:500,122,'center')
+   txt((!i&&idioma()==='zh-CN'?'收件箱':!i&&idioma()==='en'?'Inbox':t)+(n?'  '+n:''),x+98,34,19,sel?verde:gris,sel?700:500,122,'center')
    zonaReal('tab'+i,x,0,168,65,()=>ir(['bandeja','portadas','resenas'][i],p.activa||p.ofertas[0]?.id))
   }
   caja(756,14,1,37,linea)
@@ -179,7 +179,7 @@ export function correoEditorial({ctx,b,caja,ui,sobre,refrescar,visible,cerrar,au
   txt('Nº '+o.numero+'    /    '+fecha(o.dia),1216,140,18,gris,480,310,'right')
   caja(429,173,786,1,linea)
   txt(r.asunto,428,209,30,tinta,700,787)
-  txt(r.firma+'   ·   '+r.cargo+'     →     '+e.nombre,429,250,19,gris,470,780)
+  ui.txt(r.firma+'   ·   '+traducir(r.cargo)+'     →     '+e.nombre,429,250,19,gris,400,780,'left',false,true)
   ui.parrafo(r.carta,429,278,782,111,21)
   caja(428,399,789,98,r.papel,11)
   icono('foto',463,447,30,r.tinta)

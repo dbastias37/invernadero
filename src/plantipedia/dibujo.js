@@ -1,3 +1,4 @@
+import {ajustarLineas} from '../idioma/lineas.js'
 import {traducir} from '../idioma/texto.js'
 import {fuente,escalaY} from './tipo.js'
 // Coordenadas del escritorio. El panel conserva la escala 2× de la tapa.
@@ -77,13 +78,7 @@ export function pincel({b,caja,zona,sobre},lamina){
  }
  function lineas(s,n,w,peso=''){
   b.font=fuente(n,peso)
-  const partes=[]
-  for(const palabra of traducir(String(s)).split(/\s+/)){
-   const anterior=partes.at(-1)
-   if(anterior&&b.measureText(anterior+' '+palabra).width<=w)partes[partes.length-1]+=' '+palabra
-   else partes.push(palabra)
-  }
-  return partes
+  return ajustarLineas(b,traducir(String(s||'')),w)
  }
  function parrafo(s,x,y,w,n=23,c=tinta,peso=''){
   const paso=Math.round(n*1.51)

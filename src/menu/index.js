@@ -23,6 +23,7 @@ const doble=(a,b)=>`<div class="acciones">${a}${b}</div>`
 const nav=(...lista)=>'<nav>'+lista.join('')+'</nav>'
 const titulo=(t,sub)=>`<p class="titulo">${sub}</p><h2>${t}</h2>${filo}`
 const volver=boton('volver','Volver')
+const idiomas={idiomaEs:'es',idiomaEn:'en',idiomaZh:'zh-CN'}
 export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantalla,verFachada,ir,avisar}){
  const {prefs,tecla}=opciones
  const css=document.createElement('style');css.textContent=estilo+gestos+tablero+mirada;document.head.append(css)
@@ -180,11 +181,12 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
    contenido(titulo(t,'Guía '+(n+1)+' / '+guia.length)+`<div class="hojita">${dibujo}</div><p class="texto" translate="no">${tactil?traducir(m):atajos(m,tecla)}</p>`+
     doble(opcion(n?'guia'+(n-1):'tutorial','Anterior'),opcion(n===guia.length-1?'tutorial':'guia'+(n+1),n===guia.length-1?'Terminar':'Siguiente')))
   }else if(p==='ajustes'){
-   const en=prefs.idioma==='en'
+   const en=prefs.idioma==='en',zh=prefs.idioma==='zh-CN'
    const idioma=`<div class="idioma" role="group" aria-labelledby="tituloIdioma" translate="no">
-    <span id="tituloIdioma">${en?'Language':'Idioma'}</span>
-    <div><button data-id="idiomaEs" aria-pressed="${!en}">${en?'Spanish':'Español'}</button>
-    <button data-id="idiomaEn" aria-pressed="${en}">${en?'English':'Inglés'}</button></div></div>`
+    <span id="tituloIdioma">${zh?'语言':en?'Language':'Idioma'}</span>
+    <div><button data-id="idiomaEs" aria-pressed="${!en&&!zh}">${en?'Spanish':'Español'}</button>
+    <button data-id="idiomaEn" aria-pressed="${en}">${en||zh?'English':'Inglés'}</button>
+    <button data-id="idiomaZh" lang="zh-CN" aria-pressed="${zh}">简体中文</button></div></div>`
    contenido(titulo('Configuración','Preferencias')+nav(boton('audio','Sonido'),boton('video','Pantalla'),boton('imagen','Imagen e interfaz'),boton('controles','Controles'),idioma,volver))
   }else if(p==='video'){
    contenido(titulo('Pantalla','Configuración')+
@@ -272,8 +274,8 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
   sonido(id==='volver'?'volver':'elegir')
   if(id==='amigos'){amigos.abrir();return}
   if(id==='volver'){atras();return}
-  if(id==='idiomaEs'||id==='idiomaEn'){
-   const codigo=id==='idiomaEn'?'en':'es'
+  if(Object.hasOwn(idiomas,id)){
+   const codigo=idiomas[id]
    if(prefs.idioma!==codigo){
     prefs.idioma=codigo
     opciones.guardar()
@@ -351,6 +353,7 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
   else mostrar(id)
  }
  function teclado(e){
+  if(e.isComposing||e.keyCode===229)return
   if(e.code==='Escape'){e.preventDefault();if(!e.repeat)atras();return}
   if(captura){
    e.preventDefault()
@@ -367,9 +370,12 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
    }
    return
   }
-  if(seleccion?.closest('.idioma')&&['ArrowLeft','ArrowRight'].includes(e.code)){
+  if((e.target.closest?.('.idioma')||seleccion?.closest('.idioma'))&&['ArrowLeft','ArrowRight'].includes(e.code)){
    e.preventDefault()
-   if(!e.repeat)accion(e.code==='ArrowLeft'?'idiomaEs':'idiomaEn')
+   if(e.repeat)return
+   // Al redibujar, el puntero puede quedar sobre otra opción sin que se haya elegido.
+   const ids=Object.keys(idiomas),i=ids.findIndex(id=>idiomas[id]===prefs.idioma)
+   accion(ids[(i+(e.code==='ArrowLeft'?-1:1)+ids.length)%ids.length])
    return
   }
   if(seleccion?.type==='range'&&['ArrowLeft','ArrowRight'].includes(e.code)){

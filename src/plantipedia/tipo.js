@@ -10,5 +10,5 @@ async function instalar(){
  return true
 }
 export const robotoLista=instalar().catch(()=>false)
-export const fuente=(n,peso=400)=>(peso||400)+' '+n+'px RobotoPlantipedia, Roboto, "Segoe UI", Arial, sans-serif'
+export const fuente=(n,peso=400)=>(peso||400)+' '+n+'px RobotoPlantipedia, FlorSC, Roboto, "Segoe UI", Arial, sans-serif'
 export {escalaY} from '../prologo/ventana.js'

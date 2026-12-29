@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 import {chromium} from 'playwright'
 
+const zh=process.env.IDIOMA==='zh-CN'
+const tienda=zh?'向日葵':'Girasol'
 const navegador=await chromium.launch({executablePath:process.env.BROWSER||undefined,
  args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--disable-accelerated-2d-canvas']})
 try{
@@ -36,33 +38,46 @@ try{
  await boton('idiomaEn').click()
  assert.match(await ver('settings'),/Settings/)
  assert.equal(await boton('idiomaEn').getAttribute('aria-pressed'),'true')
- await p.keyboard.press('ArrowLeft')
- assert.equal(await boton('idiomaEs').innerText(),'Español')
- await p.keyboard.press('ArrowRight')
- assert.equal(await boton('idiomaEn').innerText(),'English')
+ for(const id of ['idiomaEn','idiomaZh','idiomaEs']){
+  // El paso se calcula desde la opción activa aunque otra reciba el puntero.
+  await boton(id).hover()
+  await p.keyboard.press('ArrowLeft')
+  assert.equal(await boton('idiomaEs').getAttribute('aria-pressed'),'true')
+  assert.equal(await boton('idiomaEs').innerText(),'Español')
+  await boton(id).hover()
+  await p.keyboard.press('ArrowRight')
+  assert.equal(await boton('idiomaEn').getAttribute('aria-pressed'),'true')
+  assert.equal(await boton('idiomaEn').innerText(),'English')
+ }
+ if(zh){
+  await p.keyboard.press('ArrowRight')
+  assert.equal(await boton('idiomaZh').getAttribute('aria-pressed'),'true')
+  assert.match(await ver('chino'),/设置/)
+  assert.ok(await p.evaluate(()=>document.fonts.check('16px FlorSC','简体中文')))
+ }
  await boton('volver').click()
  await ver('main')
  await boton('tutorial').click()
  await ver('tutorial')
  await boton('guia0').click()
- assert.match(await ver('guide'),/laptop/)
+ assert.match(await ver('guide'),zh?/电脑/:/laptop/)
  await boton('guia1').click()
  assert.ok((await p.locator('#letras kbd').allTextContents()).includes('U'))
  await p.reload({waitUntil:'commit'})
  await listo()
- assert.equal(await p.locator('html').getAttribute('lang'),'en')
- assert.equal(await boton('ajustes').innerText(),'Settings')
+ assert.equal(await p.locator('html').getAttribute('lang'),zh?'zh-CN':'en')
+ assert.equal(await boton('ajustes').innerText(),zh?'设置':'Settings')
  await boton('campanas').click()
  await ver('slots')
  await boton('espacio1').click()
- await p.locator('#nombreLocal').fill('Girasol')
+ await p.locator('#nombreLocal').fill(tienda)
  await ver('name')
  await boton('firma').click()
- assert.match(await ver('license'),/Girasol/)
+ assert.match(await ver('license'),new RegExp(tienda))
  await boton('confirmar').click()
  await p.locator('[data-persona=confirmar]').waitFor()
  console.log('character',await p.locator('[data-persona=confirmar]').evaluate(e=>e.closest('form').innerText))
- await p.fill('#vestidor input[name=nombre]','Ana')
+ await p.fill('#vestidor input[name=nombre]',zh?'小雨':'Ana')
  await p.locator('[data-persona=confirmar]').press('Enter')
  await p.locator('#vestidor').waitFor({state:'hidden'})
  await listo()
@@ -72,7 +87,7 @@ try{
  console.log('hud',await p.locator('#tablero').innerText())
  await p.keyboard.press('Escape')
  await p.locator('#letras[data-pagina=pausa]').waitFor({state:'visible'})
- assert.match(await ver('pause'),/Girasol/)
+ assert.match(await ver('pause'),new RegExp(tienda))
  await boton('ajustes').press('Enter')
  const partida=()=>p.evaluate(()=>JSON.stringify(lab.juego.leer()))
  const antes=await partida()

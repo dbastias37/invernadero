@@ -143,7 +143,7 @@ export function crearPrologo(ctx){
  const capturar=e=>{e.preventDefault();e.stopImmediatePropagation()}
  window.addEventListener('keydown',e=>{
   if(!activo||!modal||e.target.closest?.('#pruebaPortada'))return
-  if(modal==='pc'&&catalogo.campoWiki(e)&&!['Escape','Enter','Tab'].includes(e.code)){
+  if(modal==='pc'&&catalogo.campoWiki(e)&&(e.isComposing||e.keyCode===229||!['Escape','Enter','Tab'].includes(e.code))){
    e.stopImmediatePropagation()
    return
   }
