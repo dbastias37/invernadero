@@ -4,7 +4,8 @@ import {raton,indicaciones} from './raton.js'
 import {crearRumbo} from './rumbo.js'
 
 const boton=k=>'<kbd>'+html(k)+'</kbd>'
-const mando=/(?<![\p{L}\p{N}-])(WASD|Shift|Enter|Esc|Tab|Espacio|Space|[A-Z])(?![\p{L}\p{N}-])/gu
+// Los atajos en japonés pueden ir seguidos de una partícula sin espacio (Eで).
+const mando=/(?<![\p{Script=Latin}\p{N}-])(WASD|Shift|Enter|Esc|Tab|Espacio|Space|Espace|スペース|[A-Z])(?![\p{Script=Latin}\p{N}-])/gu
 const teclas='ERCTQXGMHFKBNZV'
 // Algunos editores ya entregan la tecla física. No intercambiarla dos
 // veces si alguien asignó, por ejemplo, la tecla E al giro y la R a usar.

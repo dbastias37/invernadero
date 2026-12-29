@@ -1,1 +1,1 @@
-export const patronNombre=/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\u3400-\u9fff0-9 .&'\-]{1,26}$/
+export const patronNombre=/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜçÇâÂäÄàÀèÈëËêÊîÎïÏôÔöÖûÛùÙÿŸœŒæÆ’\u3041-\u3096\u30a1-\u30faー々・\u3400-\u9fff0-9 .&'\-]{1,26}$/

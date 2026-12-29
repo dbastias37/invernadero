@@ -2,6 +2,7 @@ import {repartir,abrirCaja} from '../proveedor/repartir.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {crearCampana} from '../../src/campana/index.js'
+import {agenda,cotizar} from '../../src/prologo/promociones.js'
 import {pagar,presupuesto,productos,semillas,listo} from '../../src/prologo/pedido.js'
 
 function abrir(ctx){
@@ -77,7 +78,11 @@ test('Casa&Jardín · se puede corregir una cesta y encargar de nuevo antes del 
 test('Los sobres respetan la progresión del barrio y la entrega de Cata no se duplica',()=>{
  const ctx=local()
  assert.equal(semillas(ctx.juego.leer()).length,303)
- const sobre=semillas(ctx.juego.leer(),'lechuga').find(q=>q.clave==='F001')
+ const estado=ctx.juego.leer()
+ const sobre=semillas(estado,'lechuga').find(q=>q.clave==='F001')
+ for(const texto of ['Laitue à couper','リーフレタス','りーふれたす']){
+  assert.deepEqual(semillas(estado,texto).find(q=>q.clave==='F001'),sobre)
+ }
  assert.equal(sobre.bloqueada,false)
  const bloqueada=semillas(ctx.juego.leer()).find(q=>q.bloqueada)
  assert.notEqual(pagar(ctx,[bloqueada]),'')
@@ -87,11 +92,14 @@ test('Los sobres respetan la progresión del barrio y la entrega de Cata no se d
  assert.equal(Object.keys(recibido).length,6)
  assert.equal(ctx.viveroAccion({tipo:'regalo'}).ok,false)
  assert.deepEqual(ctx.abrir().vivero.lotes,recibido)
- assert.equal(pagar(ctx,[sobre]),'')
+ // La oferta del día depende del identificador de campaña. El precio mostrado
+ // en la tienda puede incluir un descuento incluso para un único sobre.
+ const precio=cotizar([sobre],agenda(ctx.juego.leer())).total
+ assert.equal(pagar(ctx,[sobre],precio),'')
  assert.equal(ctx.abrir().vivero.lotes[sobre.id],recibido[sobre.id])
  abrir(ctx)
  assert.equal(ctx.abrir().vivero.lotes[sobre.id],recibido[sobre.id]*2)
- assert.equal(ctx.abrir().saldo,12000000-sobre.precio)
+ assert.equal(ctx.abrir().saldo,12000000-precio)
 })
 
 test('El pedido de cajón y decoración conserva cada comprobante, sin volver a cobrar el kit',()=>{

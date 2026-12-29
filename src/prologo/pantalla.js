@@ -1,5 +1,5 @@
 import {ajustarLineas} from '../idioma/lineas.js'
-import {traducir,ingles,chino,idioma} from '../idioma/texto.js'
+import {traducir,variantes,idioma} from '../idioma/texto.js'
 import {existenciasBonsai} from '../bonsai/catalogo.js'
 import {equipoCompost} from '../obras/compostaje.js'
 import {agenda,cotizar,incluye,sello} from './promociones.js'
@@ -262,12 +262,11 @@ export function tienda(ctx,pc,acciones){
  function buscar(){
   if(seccion!=='Buscar')cambiar('Buscar')
   buscando=true;desde=elegido=0;mensaje='';dibujar()
-  // El IME necesita un campo nativo para componer y confirmar el pinyin.
-  if(idioma()!=='zh-CN'||typeof document==='undefined')return
+  // El campo nativo gestiona las teclas muertas y la composición del IME.
+  if(!['zh-CN','ja','fr'].includes(idioma())||typeof document==='undefined')return
   if(!campoTienda){
    campoTienda=document.createElement('input')
    campoTienda.type='search';campoTienda.maxLength=36
-   campoTienda.setAttribute('aria-label','搜索商品')
    campoTienda.style.cssText='position:fixed;top:20%;left:35%;width:1px;opacity:0;pointer-events:none'
    campoTienda.tabIndex=-1
    campoTienda.oninput=()=>{
@@ -277,6 +276,7 @@ export function tienda(ctx,pc,acciones){
    campoTienda.onblur=()=>{buscando=false;sucia=true}
    document.body.append(campoTienda)
   }
+  campoTienda.setAttribute('aria-label',{'zh-CN':'搜索商品',ja:'商品を検索',fr:'Rechercher un produit'}[idioma()])
   campoTienda.value=busqueda
   campoTienda.focus({preventScroll:true})
  }
@@ -569,8 +569,8 @@ export function tienda(ctx,pc,acciones){
   }
   if(seccion==='Buscar'){
    const q=filtrar(busqueda.trim())
-   const todo=base.concat(extra,jardineras.map(m=>jardin(m.i,null)),paneles.map(p=>jardin(null,p.i))).filter(a=>filtrar([a.id,a.nombre,a.categoria,a.detalle,ingles(a.nombre),ingles(a.categoria),ingles(a.detalle),chino(a.nombre),chino(a.categoria),chino(a.detalle)].join(' ')).includes(q))
-   const a=soportes(false).concat(soportes(true)).map(t=>producto(t.i)).filter(p=>filtrar([p.nombre,p.detalle,ingles(p.nombre),ingles(p.detalle),chino(p.nombre),chino(p.detalle)].join(' ')).includes(q))
+   const todo=base.concat(extra,jardineras.map(m=>jardin(m.i,null)),paneles.map(p=>jardin(null,p.i))).filter(a=>filtrar([a.id,...variantes([a.nombre,a.categoria,a.detalle])].join(' ')).includes(q))
+   const a=soportes(false).concat(soportes(true)).map(t=>producto(t.i)).filter(p=>filtrar(variantes([p.nombre,p.detalle]).join(' ')).includes(q))
    return todo.concat(a,semillas(e,q,variedades))
   }
   return base.concat(extra).filter(q=>q.categoria===seccion)

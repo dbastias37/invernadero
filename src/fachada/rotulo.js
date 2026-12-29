@@ -70,8 +70,8 @@ function letras(nombre,tipo){
  return geo
 }
 // Los contornos de los tres alfabetos decorativos sólo cubren caracteres
-// latinos. Para nombres en chino, imprimir la cara y el relieve en alta resolución.
-function letrasChinas(nombre,tipo){
+// latinos. Para los demás caracteres, imprimir la cara y el relieve en alta resolución.
+function letrasImpresas(nombre,tipo){
  const lienzo=document.createElement('canvas'),b=lienzo.getContext('2d')
  const familia=fuentes.find(f=>f.id===tipo)?.css||fuentes[0].css
  const estilo='180px '+familia+', FlorSC, sans-serif'
@@ -138,7 +138,7 @@ export function crearRotulo(scene){
    malla.geometry.dispose()
    cartel.remove(malla,relieve)
   }
-  const impreso=/\p{Script=Han}/u.test(nombre)?letrasChinas(nombre,tipo):null
+  const impreso=/[\p{Script=Han}çÇâÂäÄàÀèÈëËêÊîÎïÏôÔöÖûÛùÙÿŸœŒæÆ’\u3041-\u3096\u30a1-\u30faー々・]/u.test(nombre)?letrasImpresas(nombre,tipo):null
   const geo=impreso?.geo||letras(nombre,tipo)
   const imprimir=m=>Object.assign(m.clone(),{map:impreso.mapa,alphaTest:.4})
   malla=new T.Mesh(geo,impreso?imprimir(cara):[antiguo?viejo:cara,canto])

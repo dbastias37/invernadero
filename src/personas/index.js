@@ -93,8 +93,8 @@ export function crearPersonas({renderer,ctrl,sonido=()=>{}}){
   sugerir=!nombre(per?.nombre)
   input.value=nombre(per?.nombre)||trabajador(datos).nombre
   input.setCustomValidity('')
-  control('jardinera').textContent=idioma()==='zh-CN'?'女':idioma()==='en'?'Woman':'Jardinera'
-  control('jardinero').textContent=idioma()==='zh-CN'?'男':idioma()==='en'?'Man':'Jardinero'
+  control('jardinera').textContent={ja:'女性',fr:'Femme','zh-CN':'女',en:'Woman'}[idioma()]||'Jardinera'
+  control('jardinero').textContent={ja:'男性',fr:'Homme','zh-CN':'男',en:'Man'}[idioma()]||'Jardinero'
   grupo=grupos[0]
   nodo.hidden=false
   personalizar()

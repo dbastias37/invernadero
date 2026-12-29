@@ -23,7 +23,7 @@ const doble=(a,b)=>`<div class="acciones">${a}${b}</div>`
 const nav=(...lista)=>'<nav>'+lista.join('')+'</nav>'
 const titulo=(t,sub)=>`<p class="titulo">${sub}</p><h2>${t}</h2>${filo}`
 const volver=boton('volver','Volver')
-const idiomas={idiomaEs:'es',idiomaEn:'en',idiomaZh:'zh-CN'}
+const idiomas={idiomaEs:'es',idiomaEn:'en',idiomaZh:'zh-CN',idiomaJa:'ja',idiomaFr:'fr'}
 export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantalla,verFachada,ir,avisar}){
  const {prefs,tecla}=opciones
  const css=document.createElement('style');css.textContent=estilo+gestos+tablero+mirada;document.head.append(css)
@@ -181,12 +181,15 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
    contenido(titulo(t,'Guía '+(n+1)+' / '+guia.length)+`<div class="hojita">${dibujo}</div><p class="texto" translate="no">${tactil?traducir(m):atajos(m,tecla)}</p>`+
     doble(opcion(n?'guia'+(n-1):'tutorial','Anterior'),opcion(n===guia.length-1?'tutorial':'guia'+(n+1),n===guia.length-1?'Terminar':'Siguiente')))
   }else if(p==='ajustes'){
-   const en=prefs.idioma==='en',zh=prefs.idioma==='zh-CN'
+   const activo=prefs.idioma
+   const tituloIdioma={es:'Idioma',en:'Language','zh-CN':'语言',ja:'言語',fr:'Langue'}
+   const nombres={es:activo==='en'?'Spanish':'Español',en:activo==='es'?'Inglés':'English','zh-CN':'简体中文',ja:'日本語',fr:'Français'}
+   const botones=Object.entries(idiomas).map(([id,codigo])=>{
+    const lang=codigo==='es'&&activo==='en'||codigo==='en'&&activo==='es'?activo:codigo
+    return `<button data-id="${id}" lang="${lang}" aria-pressed="${activo===codigo}">${nombres[codigo]}</button>`
+   })
    const idioma=`<div class="idioma" role="group" aria-labelledby="tituloIdioma" translate="no">
-    <span id="tituloIdioma">${zh?'语言':en?'Language':'Idioma'}</span>
-    <div><button data-id="idiomaEs" aria-pressed="${!en&&!zh}">${en?'Spanish':'Español'}</button>
-    <button data-id="idiomaEn" aria-pressed="${en}">${en||zh?'English':'Inglés'}</button>
-    <button data-id="idiomaZh" lang="zh-CN" aria-pressed="${zh}">简体中文</button></div></div>`
+    <span id="tituloIdioma">${tituloIdioma[activo]}</span><div>${botones.join('')}</div></div>`
    contenido(titulo('Configuración','Preferencias')+nav(boton('audio','Sonido'),boton('video','Pantalla'),boton('imagen','Imagen e interfaz'),boton('controles','Controles'),idioma,volver))
   }else if(p==='video'){
    contenido(titulo('Pantalla','Configuración')+

@@ -3,8 +3,13 @@ import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 import {chromium} from 'playwright'
 
-const zh=process.env.IDIOMA==='zh-CN'
-const tienda=zh?'向日葵':'Girasol'
+const codigo=process.env.IDIOMA||'en'
+const {tienda,ajustes,guia,nombre}={
+ en:{tienda:'Girasol',ajustes:'Settings',guia:/laptop/,nombre:'Ana'},
+ 'zh-CN':{tienda:'向日葵',ajustes:'设置',guia:/电脑/,nombre:'小雨'},
+ ja:{tienda:'ひまわり堂',ajustes:'設定',guia:/ノートPC/,nombre:'あや'},
+ fr:{tienda:'L’Échappée',ajustes:'Paramètres',guia:/ordinateur/,nombre:'Anaïs'}
+}[codigo]
 const navegador=await chromium.launch({executablePath:process.env.BROWSER||undefined,
  args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--disable-accelerated-2d-canvas']})
 try{
@@ -23,7 +28,7 @@ try{
  const ver=async id=>{
   const texto=await p.locator('#letras').innerText()
   console.log(id,texto.replace(/\n/g,' | '))
-  if(process.env.CAPTURAS)await p.screenshot({path:'dist/idioma-'+id+'.png'})
+  if(process.env.CAPTURAS)await p.screenshot({path:'dist/idioma-'+codigo+'-'+id+'.png'})
   return texto
  }
  const listo=async()=>{
@@ -49,24 +54,35 @@ try{
   assert.equal(await boton('idiomaEn').getAttribute('aria-pressed'),'true')
   assert.equal(await boton('idiomaEn').innerText(),'English')
  }
- if(zh){
+ if(codigo!=='en'){
   await p.keyboard.press('ArrowRight')
   assert.equal(await boton('idiomaZh').getAttribute('aria-pressed'),'true')
   assert.match(await ver('chino'),/设置/)
   assert.ok(await p.evaluate(()=>document.fonts.check('16px FlorSC','简体中文')))
+ }
+ if(codigo==='ja'||codigo==='fr'){
+  await p.keyboard.press('ArrowRight')
+  assert.equal(await boton('idiomaJa').getAttribute('aria-pressed'),'true')
+  assert.ok(await p.evaluate(()=>document.fonts.check('16px FlorJP','日本語あ')))
+  if(codigo==='fr')await p.keyboard.press('ArrowRight')
+  assert.equal(await p.locator('.idioma [aria-pressed=true]').getAttribute('lang'),codigo)
+  await ver('ajustes')
  }
  await boton('volver').click()
  await ver('main')
  await boton('tutorial').click()
  await ver('tutorial')
  await boton('guia0').click()
- assert.match(await ver('guide'),zh?/电脑/:/laptop/)
+ assert.match(await ver('guide'),guia)
  await boton('guia1').click()
  assert.ok((await p.locator('#letras kbd').allTextContents()).includes('U'))
- await p.reload({waitUntil:'commit'})
+ const preferencia=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('invernadero.preferencias.v2')).idioma)
+ assert.equal(await preferencia(),codigo)
+ await p.reload({waitUntil:'domcontentloaded'})
+ assert.equal(await preferencia(),codigo)
  await listo()
- assert.equal(await p.locator('html').getAttribute('lang'),zh?'zh-CN':'en')
- assert.equal(await boton('ajustes').innerText(),zh?'设置':'Settings')
+ assert.equal(await p.locator('html').getAttribute('lang'),codigo)
+ assert.equal(await boton('ajustes').innerText(),ajustes)
  await boton('campanas').click()
  await ver('slots')
  await boton('espacio1').click()
@@ -77,7 +93,7 @@ try{
  await boton('confirmar').click()
  await p.locator('[data-persona=confirmar]').waitFor()
  console.log('character',await p.locator('[data-persona=confirmar]').evaluate(e=>e.closest('form').innerText))
- await p.fill('#vestidor input[name=nombre]',zh?'小雨':'Ana')
+ await p.fill('#vestidor input[name=nombre]',nombre)
  await p.locator('[data-persona=confirmar]').press('Enter')
  await p.locator('#vestidor').waitFor({state:'hidden'})
  await listo()

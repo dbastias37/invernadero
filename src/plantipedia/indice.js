@@ -1,4 +1,5 @@
-import {traducir,ingles,chino,idioma} from '../idioma/texto.js'
+import {traducir,variantes,idioma} from '../idioma/texto.js'
+import {filtrar} from '../idioma/busqueda.js'
 import {apta} from '../campana/caja.js'
 import {catalogo,comercial} from '../vivero/catalogo.js'
 import {rasgos} from '../barrio/catalogo.js'
@@ -17,7 +18,7 @@ const nombres={
  X020:'sedum cola de burrito',X043:'sansevieria trifasciata',F096:'aguacate palto',F003:'remolacha',
  F024:'batata boniato',F019:'patata',F061:'fresa',F057:'rosmarinus officinalis',O001:'clavel chino'
 }
-export const normalizar=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\p{Script=Han}]+/gu,' ').trim()
+export const normalizar=s=>filtrar(s).replace(/[^a-z0-9\p{Script=Han}\p{Script=Hiragana}ー]+/gu,' ').trim()
 const vocabulario=Object.entries(rasgos).map(([k,r])=>[k,normalizar(r.nombre),normalizar(r.frase)])
 
 export function crearIndice(){
@@ -25,12 +26,12 @@ export function crearIndice(){
  return catalogo.map(f=>{
   const venta=comercial(f),taxon=taxonomia(f),guia=propagacion(f),ciclo=cuidados(f)
   const nombre=normalizar(traducir(f.nombre))
-  const identidad=normalizar([f.nombre,ingles(f.nombre),chino(f.nombre),f.clave,f.latin,...f.formas,...f.formas.map(ingles),...f.formas.map(chino),nombres[f.clave],taxon.familia,taxon.orden].join(' '))
+  const identidad=normalizar([...variantes([f.nombre,...f.formas]),f.clave,f.latin,nombres[f.clave],taxon.familia,taxon.orden].join(' '))
   const rasgosVenta=vocabulario.filter(([k])=>venta.rasgos.includes(k)).flat().join(' ')
   const campos=[venta.grupo,f.inicio,f.rasgo,f.tipo,f.semilla,f.flor,f.producto,
    f.origen==='Sin marca de origen'?'':f.origen,f.suelo,f.riesgo,guia.uso,guia.propiedades,guia.metodo,...guia.etiquetas,
    colgantes.includes(f.clave)?'maceta aérea':'',...venta.rasgos.map(k=>rasgos[k]?.nombre)]
-  const texto=normalizar([identidad,rasgosVenta,...campos,...campos.map(ingles),...campos.map(chino)].join(' '))
+  const texto=normalizar([identidad,rasgosVenta,...variantes(campos)].join(' '))
   return {f,venta,taxon,guia,ciclo,nombre,identidad,texto,nivel:venta.nivel}
  }).sort((a,b)=>collator.compare(a.nombre,b.nombre))
 }
@@ -58,13 +59,18 @@ export function listasParaVender(e){
  return conteo
 }
 
-const palabrasVacias=new Set('an the and for i want with some plant plants that is una un unos las los de el la en y o con del para tengo que quiera quiero busco planta plantas algo necesita sea por a'.split(' '))
+const palabrasVacias=new Set('une des le les du plante plantes je cherche pour an the and for i want with some plant plants that is una un unos las los de el la en y o con del para tengo que quiera quiero busco planta plantas algo necesita sea por a'.split(' '))
 function interpretar(s){
  let frase=' '+normalizar(s).replace(/\besquejar\b/g,'esqueje').replace(/\besquejes\b/g,'esqueje')+' '
  const claves=[]
  function reconocer(k,expresion){
   if(expresion.test(frase)){frase=frase.replace(expresion,' ');claves.push(k)}
  }
+ reconocer('poco',/乾燥に強い|水やり少なめ|耐乾性| peu d eau | resiste a la secheresse /)
+ reconocer('facil',/育てやすい|初心者向け| facile (?:a cultiver |d entretien )?| debutant /)
+ reconocer('indirecta',/間接光|明るい日陰| lumiere indirecte /)
+ reconocer('sol',/日なた|日向|直射日光| plein soleil /)
+ reconocer('suave',/朝日| soleil du matin /)
  reconocer('poco',/耐旱|少浇水|需水少/)
  reconocer('facil',/好养活?|容易养护|适合新手/)
  reconocer('indirecta',/散射光|间接光/)
