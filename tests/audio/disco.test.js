@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {temas} from '../../src/audio/partituras.js'
 import {canciones} from '../../src/audio/canciones.js'
 import {interpretar,ppq} from '../../src/audio/arreglos.js'
-import {seleccion,siguiente,sugerir} from '../../src/audio/disco.js'
+import {anticipacion,prepararTema,seleccion,siguiente,sugerir} from '../../src/audio/disco.js'
 import {midi} from '../../scripts/midi.js'
 
 test('Entre dos hojas · catorce interpretaciones de cuatro minutos y tres partes de sintetizador editables',()=>{
@@ -100,4 +100,31 @@ test('Cada franja completa su rotación aunque en medio cambie la hora',()=>{
  for(const [cola,n] of [[dia,11],[noche,3]]){
   for(let j=0;j<cola.length;j+=n)assert.equal(new Set(cola.slice(j,j+n)).size,n)
  }
+})
+
+test('El reloj de audio mantiene las notas con cuadros lentos y descarta las frases vencidas',()=>{
+ const nodo=()=>({pan:{},gain:{},connect(n){return n},delayTime:{setValueCurveAtTime(){}}})
+ const ctx={createGain:nodo,createDelay:nodo,createStereoPanner:nodo}
+ for(const id of [0,4,6,11,13,'lunes']){
+  const obra=interpretar(id),eventos=[]
+  const tema=prepararTema(ctx,id,.1,nodo(),(_,p,t,n,d)=>eventos.push([p.canal,t,n,d]))
+  for(let t=0;t<tema.fin;t+=2.7)tema.programar(t,Math.min(tema.fin,t+anticipacion))
+  const paso=60/(ppq*obra.c.bpm)
+  for(const p of obra.pistas){
+   const tocadas=eventos.filter(e=>e[0]===p.canal)
+   assert.equal(tocadas.length,p.notas.length)
+   for(const [i,[tick,n,d]] of p.notas.entries()){
+    const [,inicio,tono,dur]=tocadas[i]
+    assert.equal(tono,n)
+    assert.ok(Math.abs(inicio-(.1+tick*paso))<1e-7&&Math.abs(dur-d*paso)<1e-7)
+   }
+  }
+ }
+ const salida=[]
+ const tema=prepararTema(ctx,0,0,nodo(),(_,p,t,n,d)=>salida.push([p.rol,t,d]))
+ tema.programar(0,anticipacion,false)
+ assert.equal(salida.length,0)
+ tema.programar(1.1,1.4)
+ assert.ok(salida.some(([rol])=>rol==='Fondo')&&salida.some(([rol])=>rol==='Bajo'))
+ assert.ok(salida.every(([rol,t,d])=>rol!=='Melodía'&&t>=1.1&&d>0&&t+d<2.86))
 })

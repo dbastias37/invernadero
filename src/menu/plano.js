@@ -48,13 +48,13 @@ export function plano(guia,ctrl,objects){
   for(let x=10.8;x<testero-.1;x+=2.4)linea(x,0,x,9.6,'#b8c8a9',.044)
   // Rotular a escala de píxeles para que el navegador no redondee las
   // letras y los números de dos dígitos a tamaños menores de un píxel.
-  function rotular(texto,x,z,alto,color){
+  function dibujarRotulo(texto,x,z,alto,color){
    b.save();b.translate(x,z);b.scale(1/escala,1/escala)
    b.fillStyle=color;b.textAlign='center';b.font='bold '+Math.round(alto*escala)+'px DMInvernadero,Arial,sans-serif'
    b.fillText(rotular(texto),0,0);b.restore()
   }
   for(const [nombre,x] of [['Vereda',-2.35],['Salón',4.2],['Invernadero',(8.4+testero)/2]]){
-   rotular(nombre,x,-.97,.86,'#2d5647')
+   dibujarRotulo(nombre,x,-.97,.86,'#2d5647')
   }
   for(const y of [0,9.6])linea(0,y,testero,y)
   linea(testero,0,testero,9.6)
@@ -115,7 +115,7 @@ export function plano(guia,ctrl,objects){
    marcas.push({x,z})
    linea(destino.x,destino.z,x,z,'#477765',.063)
    b.beginPath();b.arc(x,z,radio,0,Math.PI*2);b.fillStyle=maquinaria.includes(sitios[i])&&!equipo?'#63676b':'#215143';b.fill()
-   rotular(String(i+1),x,z+.39*radio,i>=9?1.02*radio:1.21*radio,'#fffae4')
+   dibujarRotulo(String(i+1),x,z+.39*radio,i>=9?1.02*radio:1.21*radio,'#fffae4')
   })
   const {x,z,yaw}=ctrl.player
   b.save();b.translate(x,z);b.rotate(-yaw)

@@ -1,6 +1,9 @@
 import {canciones} from './canciones.js'
 import {interpretar,ppq} from './arreglos.js'
 
+// Cubrir un compás completo incluso a 52 bpm cuando el dibujo 3D tarda.
+// Cada pista tiene su propia salida para poder silenciar las notas ya en cola.
+export const anticipacion=4.8
 export const primerNocturno=canciones.findIndex(c=>c.nocturno)
 export const esNocturno=i=>!!canciones[i]?.nocturno
 
@@ -58,14 +61,17 @@ export function prepararTema(ctx,id,inicio,salida,tocar){
  }
  const cursores=pistas.map(()=>0)
  function programar(ahora,hasta,audible=true){
+  if(!audible)return
   for(const [j,p] of pistas.entries()){
    let pos=cursores[j]
    while(pos<p.notas.length){
     const [tick,n,d,v]=p.notas[pos],t=inicio+tick*paso
     if(t>=hasta)break
-    if(audible&&t>=ahora-.035){
-     const entrada=Math.max(t,ahora+.002)
-     tocar(canales[j],p,entrada,n,d*paso-(entrada-t),v)
+    // Al recuperar el sonido, sostener solo lo que queda del acorde
+    // actual. Nunca disparar en bloque las notas perdidas de la melodía.
+    const entrada=Math.max(t,ahora+.002),restante=t+d*paso-entrada
+    if(t>=ahora-.035||p!==pistas[0]&&restante>.4){
+     tocar(canales[j],p,entrada,n,restante,v)
     }
     pos++
    }

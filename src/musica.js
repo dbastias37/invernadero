@@ -2,7 +2,7 @@ import {temas,temaDelMomento,material} from './audio/partituras.js'
 import {trabajar,intervalo} from './audio/taller.js'
 import {canciones} from './audio/canciones.js'
 import {crearBanco} from './audio/instrumentos.js'
-import {prepararTema,seleccion,siguiente,sugerir,esNocturno} from './audio/disco.js'
+import {prepararTema,anticipacion,seleccion,siguiente,sugerir,esNocturno} from './audio/disco.js'
 const frecuencia = nota => 440 * 2 ** ((nota - 69) / 12)
 const azar = (min,max) => min + Math.random() * (max - min)
 const volumen = n => Math.max(0,Math.min(1,n))
@@ -224,6 +224,9 @@ export function crearMusica(audioAmiga,taller=[]){
   tono(salida,t,f*4.006,v*.046,d*.26,a)
   roce(salida,t,nylon?1580:560,v*.32,.093,.004,1.2)
  }
+ function anticipar(ahora,fin=pista.fin){
+  pista.programar(ahora,Math.min(fin,ahora+anticipacion),niveles.musica>0)
+ }
  function comenzar(inicio){
   const ahora=ctx.currentTime
   const entrada=inicio??ahora+(pista ? .18 : .095)
@@ -237,7 +240,7 @@ export function crearMusica(audioAmiga,taller=[]){
   tocar??=crearBanco(ctx)
   pista=prepararTema(ctx,id,entrada,salida,tocar)
   cambiar(salida,1,.24)
-  pista.programar(ctx.currentTime,ctx.currentTime+.68,niveles.musica>0)
+  anticipar(ctx.currentTime)
  }
  function modo(m){
   if(!['menu','pausa','juego'].includes(m))return
@@ -263,7 +266,7 @@ export function crearMusica(audioAmiga,taller=[]){
   }else pista.cambio=null
   const fin=pista.cambio??pista.fin
   if(fin<=ahora+.24)comenzar(Math.max(fin,ahora+.055))
-  else pista.programar(ahora,Math.min(fin,ahora+.68),niveles.musica>0)
+  else anticipar(ahora,fin)
   if(modoActual==='pausa'||!niveles.ambiente)return
   if(modoActual==='juego'&&aguaExterior>.01){
    if(lluvia<ahora+.15){

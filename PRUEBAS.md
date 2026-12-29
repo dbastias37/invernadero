@@ -18,7 +18,7 @@ El HTML portátil se genera con `npm run build`. Para la compilación de diagnó
 
 | Comprobación | Alcance observado |
 | --- | --- |
-| `npm test` | Pasaron 675 pruebas. Cubren las reglas de campaña, la banda sonora, los módulos de simulación y las dos entradas para el Taller. El catálogo recorre 605 presentaciones y ancla los modelos de 303 especies |
+| `npm test` | La suite cubre las reglas de campaña, la banda sonora, los módulos de simulación y las dos entradas para el Taller. El catálogo recorre 605 presentaciones y ancla los modelos de 303 especies |
 | `node tests/campana/publicada.js` | Registro, personaje, correo, compra inicial por $181.480, llamada, marcha, plano con H y reanudación tras recargar. Se comprueba que persisten la licencia, el saldo y la compra |
 | `npm run taller` | ZIP de producción con una sola entrada. Se comprobaron la descompresión, el CRC y la igualdad byte por byte con el juego publicado |
 | `node tests/campana/navegador.js` | Eventos de teclado y mouse en el prólogo. Comprueba que Shift corre por ambos lados, E confirma el ángulo sin soltar y el paquete recupera el gesto tras recargar. El pedido y los seis sobres se registran una vez |
@@ -33,7 +33,7 @@ El HTML portátil se genera con `npm run build`. Para la compilación de diagnó
 | `node --test tests/revistas/motor.test.js` | Reseñas, rotación y elección de encargos, seis editoriales, encuadre del salón, negativos verticales, cambio de foto, pago único, respaldo y recarga |
 | `node tests/revistas/navegador.js` | Tras `node build.js --test`, aceptar en Correo, fotografiar, cambiar el adjunto, verificar que prueba y JPG sean idénticos, leer la respuesta y recuperar la portada tras recargar |
 | `node tests/campana/fotos.js` | Dos tomas de la misma lechuga, cambio de aumento, comparación en el libro, búsqueda de tomate, copia y recarga. Descarga del JPG original tras recargar, seis cultivos en foco en el bancal y toma general del salón con cambios de apertura y exposición. Retiro de un sobre de la repisa y devolución por el precio de compra en el buzón |
-| `node --test tests/audio/*.test.js` | Una sola línea melódica, acordes sostenidos y bajo, sin canal de percusión. Duraciones, cambios de compás y exportación MIDI |
+| `node --test tests/audio/*.test.js` | Una sola línea melódica, acordes sostenidos y bajo, sin canal de percusión. Duraciones, cambios de compás, exportación MIDI y continuidad durante demoras del renderizado |
 | `node tests/audio/entre-dos-hojas.js` | Reproducción del disco sin red, selección manual, cambio de día a noche y de noche a día, pausa y silencio |
 | `node tests/audio/navegador.js` | Cinco temas anteriores con síntesis sin red, sin bucles de percusión, efectos por superficie, límite de repeticiones y silencio |
 | `node tests/barrios/viajes.js` | Entornos propios de cada local y lectura de la carta de la oficina en el muelle de entregas |
