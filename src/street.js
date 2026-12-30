@@ -1,3 +1,4 @@
+import {ampolletas,campana} from './fotones/ampolletas.js'
 import {crearJardin} from './patio/jardin.js'
 import {T,pi,geom,group,box,cyl,ring,tube,ball,beam,contact,batch,wood,lime,green,pine,ivory,copper,iron,clay,rand,sign,writing,standard} from './art.js'
 const grassy=[0x95ae60,0x527846,0x6a8a4c,0x8aa752,0xacc371]
@@ -50,6 +51,7 @@ export function street(scene,lights){
   tree(copas,-12.21,z+2,4.4+rand())
  }
  for(let j of [-2,-1,1,2])neighbor(g,.06,4.8+j*9.76,9.65,3.6+rand()*2,j===1?0xe9ba7c:0xd59b86,-pi/2)
+ const postes=[]
  for(let z of [-2,11.6]){
   tree(copas,-3.26,z,5.7)
   box(g,0x716651,-3.26,.031,z,1.35,.063,1.38,.023)
@@ -60,8 +62,8 @@ export function street(scene,lights){
   cyl(g,iron,-4.54,3.7,z,.051,7.4,.096)
   box(g,iron,-4.54,6.86,z,1.7,.08,.08)
   tube(g,iron,[[-4.54,4,z],[-4.54,5.1,z],[-4.37,5.47,z],[-3.74,5.49,z]],.047)
-  cyl(g,green,-3.74,5.37,z,.061,.22,.34)
-  ball(g,lights,-3.74,5.255,z,.22,.082,.22)
+  postes.push([-3.74,5.205,z])
+  campana(g,-3.74,5.205,z,.091,false)
   for(let j=-1;j<=1;j++)box(g,iron,-4.78,.008,z+2+j*.069,.294,.017,.037)
  }
  for(let s of [-1,0,1])for(let z of [-15.6,-2,11.6]){
@@ -96,6 +98,7 @@ export function street(scene,lights){
   if(h>16)cyl(g,0xeaf0ed,x,h*.87-1,z,.02,h*.26,4.02,7)
  }
  batch(g);batch(copas);g.add(patio,copas)
+ ampolletas(g,lights,postes,.091,'campana')
  const jardin=crearJardin(g,patio)
  copas.traverse(m=>{if(m.isMesh)jardin.animar(m)})
  return jardin

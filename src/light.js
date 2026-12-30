@@ -43,13 +43,13 @@ export function lighting(scene,renderer,lamps){
  }`})
  const sky=geom(scene,new T.SphereGeometry(90,40,24),skyMat);sky.castShadow=false;sky.renderOrder=-2
  let lights=[]
- for(const [x,y,z,k] of [[3.8,2.17,4.7,15],[11,2.85,4.5,13],[17.5,3,5,11.5],[-1,2.85,4.8,12]]){
+ for(const [x,y,z,k] of [[3.8,2.17,4.7,15],[11,2.85,4.5,13],[17.5,3,5,11.5],[-1.34,2.18,4.8,12]]){
   let l=new T.PointLight(0xffcd8c,0,9,1.7);l.position.set(x,y,z);scene.add(l);lights.push([l,k])
  }
  const filas=circuitosTecho(lamps)
  function regular(fila,dia,inicio,fin){
   const izq=fila[0].nivel,der=fila[1].nivel,suma=izq+der
-  for(const f of fila)f.difusor.emissiveIntensity=f.nivel*(1.45-dia*1.25)
+  for(const f of fila)f.regular(dia)
   // Mantener los mismos tres emisores interiores. Al apagar una fila
   // desplazar su centro ponderado sobre la otra y reducir el alcance.
   for(let i=inicio;i<fin;i++){
@@ -64,8 +64,10 @@ export function lighting(scene,renderer,lamps){
  return (h,camera,c)=>{
   sky.position.copy(camera.position)
   const day=smooth(h,5.6,7.2)*(1-smooth(h,20,21.6))
-  regular(filas.tienda,day,0,1)
-  regular(filas.invernadero,day,1,3)
+  const claridad=day*(1-.52*(c?.cubierto||0))
+  regular(filas.tienda,claridad,0,1)
+  regular(filas.invernadero,claridad,1,3)
+  lamps.regular(claridad)
   if(fondo!==testero){
    fondo=testero
    const extra=(fondo-20.4)/2
@@ -95,7 +97,6 @@ export function lighting(scene,renderer,lamps){
   fog.color.lerp(color(0xbacbd1),gris*day)
   skyMat.uniforms.zenith.value.lerp(color(0x728996),gris*day)
   glass.uniforms.day.value=day
-  lamps.emissiveIntensity=1.45-day*1.25
-  lights[3][0].intensity=lights[3][1]*(1-day*.91)
+  lights[3][0].intensity=lights[3][1]*(1-claridad*.91)
  }
 }

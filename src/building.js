@@ -1,12 +1,12 @@
+import {ampolletas,campana,circuito,radioTecho} from './fotones/ampolletas.js'
 import {circuitosTecho} from './fotones/filas.js'
 import {prepararSalones} from './barrios/arquitectura.js'
-import {T,pi,geom,group,box,cyl,ring,tube,ball,beam,contact,batch,glass,pane,wood,lime,lacado,metal,esmaltado,green,pine,ivory,rand,sign,writing,standard} from './art.js'
+import {T,pi,group,box,cyl,tube,batch,glass,pane,wood,lime,lacado,metal,green,pine,ivory,rand,sign,writing} from './art.js'
 import {pintura,tabla} from './fachada/molduras.js'
 import {shop,panes,doors} from './level.js'
 import {invernadero} from './expansion/estructura.js'
 const verde=lacado(green),pino=lacado(pine),paneles=[lacado(0x789787),lacado(0x7a9a8a)]
-const cobre=metal(0xc88044),laton=metal(0xeab565),hierro=metal(0x414945,.44,.43)
-const campana=esmaltado(pine),casquillo=esmaltado(green)
+const cobre=metal(0xc88044),laton=metal(0xeab565)
 
 // La bisagra mueve el paño más allá del tabique. Comparte la luz con
 // la cubierta, pero la lluvia nunca alcanza los cristales interiores.
@@ -40,7 +40,7 @@ function entry(g,x,z0,z1,front){
  }
 }
 function salon(g){
- const white=lime(0xf3e4cd),base=wood(0xab805d)
+ const white=lime(0xf3e4cd)
  box(g,0x533a29,4.2,-.065,4.8,8.4,.112,9.6)
  for(let j=0;j<48;j++){
   let x=0
@@ -51,8 +51,6 @@ function salon(g){
    x+=len
   }
  }
- box(g,white,4.2,3.18,4.8,8.53,.16,9.72)
- for(let x of [1.55,4.2,6.85])box(g,base,x,3.046,4.8,.144,.13,9.6,.009)
  for(let s of [-1,1]){
   let z=4.8+s*4.8
   box(g,white,4.2,1.55,z+s*.06,8.4,3.1,.12)
@@ -85,26 +83,46 @@ function salon(g){
  for(let y of [2.46,3.25,3.34])box(g,pino,-.119,y,4.8,.38,.088,9.75,.012)
  sign(g,-.221,1.339,3.68,.216,.137,-pi/2,writing('147','#efd299'))
 }
+// Las luces de ambiente están en el centro de cada sala. En el cielo raso
+// sustituir su punto caliente por el rebote tenue de las seis campanas.
+function cieloRaso(g,filas,centros){
+ const cielo=group(g),base=wood(0xab805d)
+ box(cielo,lime(0xf3e4cd),4.2,3.18,4.8,8.53,.16,9.72)
+ for(const x of [1.55,4.2,6.85])box(cielo,base,x,3.046,4.8,.144,.13,9.6,.009)
+ batch(cielo)
+ const focos=centros.flat().map(([x,,z])=>new T.Vector2(x,z))
+ const reflejar=shader=>{
+  shader.uniforms.focos={value:focos}
+  shader.uniforms.izquierda=filas[0].encendido
+  shader.uniforms.derecha=filas[1].encendido
+  shader.uniforms.dia=filas[0].claridad
+  shader.vertexShader='varying vec3 techo;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   techo=(modelMatrix*vec4(position,1.)).xyz;`)
+  shader.fragmentShader='varying vec3 techo;uniform vec2 focos[6];uniform float izquierda,derecha,dia;\n'+
+   shader.fragmentShader.replace('#include <lights_fragment_end>',`
+    #include <lights_fragment_end>
+    if(techo.y<3.11){
+     float rebote=0.;
+     for(int i=0;i<6;i++){
+      vec2 d=techo.xz-focos[i];
+      rebote+=(i<3?izquierda:derecha)/(1.+dot(d,d)*1.6);
+     }
+     reflectedLight.directDiffuse=diffuseColor.rgb*vec3(1.,.60,.29)*rebote*(.275-.195*dia);
+     reflectedLight.directSpecular=vec3(0.);
+    }`)
+ }
+ for(const m of cielo.children)m.material.onBeforeCompile=reflejar
+}
 export function makeBuilding(scene){
- let g=group(scene),lamps=standard(0xffeed4,{emissive:0xffda93})
+ const g=group(scene),lamps=circuito()
  salon(g)
- for(let x of [1.8,4.48,7.1])for(let z of [2.26,7.34]){
-  let h=x<8.4?3.09:3.0
-  cyl(g,hierro,x,h-.19,z,.011,.38)
-  cyl(g,casquillo,x,h-.38,z,.055,.108)
-  cyl(g,campana,x,h-.49,z,.067,.153,.247,32)
-  ring(g,cobre,x,h-.567,z,.245,.011)
-
- }
+ const filas=circuitosTecho(lamps).tienda
+ const centros=[2.26,7.34].map(z=>[1.8,4.48,7.1].map(x=>[x,2.522,z]))
+ for(const fila of centros)for(const p of fila)campana(g,...p)
  batch(g)
- // Dos lotes independientes para los difusores. El agrupador del edificio
- // fusionaría las filas porque comparten el acabado inicial.
- for(const [i,fila] of circuitosTecho(lamps).tienda.entries()){
-  const grupo=group(g)
-  for(const x of [1.8,4.48,7.1])ball(grupo,fila.difusor,x,2.512,i?7.34:2.26,.19,.058,.19)
-  batch(grupo)
-  fila.difusor=grupo.children[0].material
- }
+ cieloRaso(g,filas,centros)
+ centros.forEach((p,i)=>ampolletas(g,filas[i],p,radioTecho,'campana'))
  let leaves=[]
  for(let d of doors)for(let [j,z] of d.bisagrasZ.entries()){
   let pivot=group(scene,d.x,0,z),s=j?-1:1,w=(d.zFin-d.zInicio)/d.hojas

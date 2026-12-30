@@ -1,12 +1,12 @@
+import {circuito} from './ampolletas.js'
 import {T,group,box,cyl,batch,ivory,iron,pi} from '../art.js'
 
-// Los faroles de calle conservan su material original. Los cuatro circuitos
+// Los faroles de calle tienen alimentación independiente. Los cuatro circuitos
 // pertenecen al edificio y se reutilizan al ampliar o cambiar de local.
 const edificios=new WeakMap()
 export function circuitosTecho(lamps){
  if(!edificios.has(lamps)){
-  const fila=()=>({difusor:lamps.clone(),nivel:1})
-  edificios.set(lamps,{tienda:[fila(),fila()],invernadero:[fila(),fila()]})
+  edificios.set(lamps,{tienda:[circuito(),circuito()],invernadero:[circuito(),circuito()]})
  }
  return edificios.get(lamps)
 }

@@ -1,5 +1,7 @@
+import {ampolletas} from '../fotones/ampolletas.js'
+import {circuitosTecho} from '../fotones/filas.js'
 import {rotular} from '../idioma/impresion.js'
-import {T,group,geom,box,cyl,ball,tube,texture,sign,standard,writing,pi,batch,wood,pine,green,copper,iron} from '../art.js'
+import {T,group,geom,box,cyl,texture,sign,standard,writing,pi,batch,wood,pine,green,copper,iron} from '../art.js'
 
 function lamina(indice){
  const paleta=[
@@ -64,7 +66,7 @@ function alfombra(){
  })
  return standard(0xffffff,{map,bumpMap:map,bumpScale:.005})
 }
-export function salonRestaurado(scene){
+export function salonRestaurado(scene,lamps){
  const g=group(scene),cuadros=group(scene)
  const mat=geom(g,new T.PlaneGeometry(1.67,.835),alfombra(),1.602,.0048,4.8)
  mat.rotation.set(-pi/2,-pi/2,0,'YXZ')
@@ -93,18 +95,21 @@ export function salonRestaurado(scene){
   }
  }
  // Una guirnalda de bombillas entre las vigas acompaña el recorrido.
- const bulbo=standard(0xffeac1,{emissive:0xffc16e,emissiveIntensity:1.22})
- for(const z of [1.7,7.9])for(const x of [1.55,4.2]){
-  tube(g,iron,[[x,3.025,z],[x+1.325,2.79,z],[x+2.65,3.025,z]],.009,12)
+ const filas=circuitosTecho(lamps).tienda
+ const centros=[[],[]]
+ for(const [i,z] of [1.7,7.9].entries())for(const x of [1.55,4.2]){
+  const cable=new T.QuadraticBezierCurve3(new T.Vector3(x,3.025,z),
+   new T.Vector3(x+1.325,2.555,z),new T.Vector3(x+2.65,3.025,z))
+  geom(g,new T.TubeGeometry(cable,24,.008,6),iron)
   for(let k=1;k<6;k++){
-   const t=k/6
-   const y=3.025-.94*t*(1-t),u=x+2.65*t
-   cyl(g,copper,u,y-.024,z,.019,.069,.026,7)
-   ball(g,bulbo,u,y-.09,z,.037,.048,.037,8)
+   const p=cable.getPoint(k/6)
+   cyl(g,copper,p.x,p.y-.009,z,.014,.025,.018,12)
+   centros[i].push([p.x,p.y-.104,z])
   }
  }
  // En campaña se cuelgan piezas individuales con su propia ubicación.
  batch(g)
+ centros.forEach((p,i)=>ampolletas(g,filas[i],p,.036,'guirnalda'))
  g.cuadros=batch(cuadros)
  g.add(cuadros)
  return g

@@ -1,5 +1,6 @@
+import {ampolletas,campana,radioTecho} from '../fotones/ampolletas.js'
 import {circuitosTecho} from '../fotones/filas.js'
-import {T,pi,geom,group,box,cyl,ring,tube,ball,beam,batch,glass,pane,lime,green,pine,copper,iron,texture,standard} from '../art.js'
+import {T,pi,geom,group,box,cyl,tube,ball,beam,batch,glass,pane,lime,iron,texture,standard} from '../art.js'
 import {house,end} from '../level.js'
 import {ajustarTestero} from '../physics.js'
 
@@ -103,16 +104,11 @@ function crearModulo(i,lamps){
  cercha(g,paso/2)
  // Los puntos de luz se suspenden de la viga, fuera de la carrera del estor.
  const punto=i===0||i===2||i===3||i>=5
- if(punto)for(const z of [2.26,7.34]){
-  const x=i>=5?-paso/2:paso/2
-  cyl(g,iron,x,e-.19,z,.011,.38)
-  cyl(g,green,x,e-.38,z,.055,.108)
-  cyl(g,pine,x,e-.49,z,.067,.153,.247,32)
-  ring(g,copper,x,e-.567,z,.245,.011)
- }
+ const centros=punto?[2.26,7.34].map(z=>[i>=5?-paso/2:paso/2,e-.568,z]):[]
+ for(const p of centros)campana(g,...p)
  batch(g)
- if(punto)for(const z of [2.26,7.34])
-  ball(g,circuitosTecho(lamps).invernadero[z<mitad?0:1].difusor,i>=5?-paso/2:paso/2,e-.578,z,.19,.058,.19)
+ const filas=circuitosTecho(lamps).invernadero
+ centros.forEach((p,i)=>ampolletas(g,filas[i],[p],radioTecho,'campana'))
  const tensar=cortina(g)
  return {g,techo,tensar,actualizar(t,sombra){
   for(const paño of techo)paño.material=acabados.get(t)||acabados.get(.62)

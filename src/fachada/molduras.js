@@ -1,5 +1,5 @@
 import {rotular} from '../idioma/impresion.js'
-import {T,pi,texture,group,geom,box,cyl,ball,beam,tube,ring,batch,wood,sign,standard,iron,green,pine} from '../art.js'
+import {T,pi,texture,group,geom,box,cyl,ball,beam,tube,ring,batch,wood,sign,standard,iron,green,pine,metal} from '../art.js'
 
 const dorado=0xe5bb72,bronce=0x915134
 function ruido(semilla){
@@ -30,16 +30,35 @@ export function pintura(base,envejecida){
  })
  return standard(base,{map,bumpMap:map,bumpScale:.007,roughness:envejecida?.95:.69})
 }
-export function farol(g,z){
+const patina=metal(0x4b4136,.46,.4),cobre=metal(0xb66f40),laton=metal(0xf1bb6a)
+export function farol(g,z,vidrio){
  const brazo=group(g,-.22,2.253,z)
- box(brazo,bronce,0,0,0,.054,.31,.106,.015)
- tube(brazo,iron,[[0,0,0],[-.1,.19,0],[-.32,.21,0],[-.365,.12,0]],.024,10)
- tube(brazo,bronce,[[0,-.09,0],[-.12,-.004,0],[-.2,.088,0],[-.153,.135,0],[-.13,.095,0]],.011,10)
- for(let y of [-.35,.013])cyl(brazo,bronce,-.368,y,0,.146,.039,.14,6)
- cyl(brazo,iron,-.368,.086,0,.028,.125,.18,6)
- cyl(brazo,iron,-.368,-.413,0,.125,.093,.028,6)
- ball(brazo,dorado,-.368,-.47,0,.038,.057,.038,8)
- for(let i=0;i<6;i++)cyl(brazo,iron,-.368+.134*Math.cos(i*pi/3),-.168,.134*Math.sin(i*pi/3),.012,.35,.012,6)
+ box(brazo,cobre,0,0,0,.054,.31,.106,.015)
+ tube(brazo,patina,[[0,0,0],[-.1,.19,0],[-.32,.21,0],[-.368,.12,0]],.019,14)
+ tube(brazo,cobre,[[0,-.09,0],[-.12,-.004,0],[-.2,.088,0],[-.153,.135,0],[-.13,.095,0]],.009,14)
+ const f=group(brazo,-.368,0,0)
+ cyl(f,patina,0,.082,0,.038,.11,.172,6)
+ cyl(f,laton,0,.132,0,.041,.023,.046,12)
+ cyl(f,patina,0,-.4,0,.134,.072,.04,6)
+ cyl(f,laton,0,-.44,0,.047,.016,.038,12)
+ ball(f,cobre,0,-.474,0,.028,.041,.028,12)
+ // Una cara del hexágono mira a la vereda. Las seis varillas unen
+ // los vértices de las tapas, dejando libre la vista del filamento.
+ for(const y of [-.35,.013]){
+  cyl(f,cobre,0,y,0,.152,.032,.152,6)
+  cyl(f,laton,0,y+.003,0,.155,.005,.155,6)
+  cyl(f,patina,0,y,0,.14,.046,.14,6)
+ }
+ for(const y of [-.326,-.011]){
+  cyl(f,cobre,0,y,0,.118,.005,.118,6)
+  ring(f,laton,0,y,0,.085,.004,24)
+ }
+ for(let i=0;i<6;i++){
+  const x=.134*Math.sin(i*pi/3),z=.134*Math.cos(i*pi/3)
+  cyl(f,patina,x,-.168,z,.0085,.35,.0085,8)
+  for(const y of [-.313,-.024])cyl(f,laton,x,y,z,.011,.025,.011,8)
+ }
+ geom(f,new T.CylinderGeometry(.133,.133,.328,6,1,true),vidrio,0,-.168,0).renderOrder=2
 }
 function fronton(g){
  const h=group(g,-.26,3.58,4.8)

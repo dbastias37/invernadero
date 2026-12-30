@@ -1,5 +1,7 @@
+import {ampolletas,campana} from '../fotones/ampolletas.js'
+import {cristal} from '../fotones/cristal.js'
 import {crearEsmalte,nombres} from './esmalte.js'
-import {T,pi,group,box,cyl,ball,beam,tube,ring,batch,standard,iron} from '../art.js'
+import {T,pi,group,box,cyl,ball,beam,tube,ring,batch,standard,iron,metal} from '../art.js'
 import {lona,farol} from './molduras.js'
 
 const oro=0xe5ba70
@@ -37,38 +39,46 @@ function toldos(g,i,estrecha){
   for(const s of [-1,1])beam(g,iron,[-.78,2.24,z+s*(n*.115-.06)],[-.14,1.95,z+s*(n*.115-.06)],.023)
  }
 }
-function par(g,i){
- const luz=standard(0xfff0cc,{emissive:[0xffbc59,0xffebc4,0xffd992,0xffac55][i],emissiveIntensity:1})
+function par(g,i,lamps){
+ const {claridad,encendido}=lamps
+ const vidrio=cristal(claridad,encendido)
+ if(i===1)vidrio.defines.OPALINA=1
+ const acabado=metal([iron,0x283a37,0x266851,0xad5c37][i]),dorado=metal(oro)
+ const centros=[]
  for(const z of [3.68,5.92]){
   if(!i){
-   farol(g,z);cyl(g,luz,-.588,2.085,z,.127,.339,.127,6)
+   farol(g,z,vidrio)
+   centros.push([-.588,2.059,z])
    continue
   }
-  const p=group(g,-.588,2.088,z),metal=[iron,0x283a37,0x266851,0xad5c37][i]
-  cyl(p,metal,.352,.13,0,.105,.067,.105,20).rotation.z=pi/2
-  tube(p,metal,[[.35,.13,0],[.23,.14,0],[.07,.27,0],[0,.25,0],[0,.175,0]],.024)
-  cyl(p,oro,0,.19,0,.054,.062,.063)
+  const p=group(g,-.588,2.088,z)
+  cyl(p,acabado,.352,.13,0,.105,.067,.105,20).rotation.z=pi/2
+  tube(p,acabado,[[.35,.13,0],[.23,.14,0],[.07,.27,0],[0,.25,0],[0,.175,0]],.019)
+  cyl(p,dorado,0,.19,0,.054,.062,.063)
   if(i===1){
-   ball(p,luz,0,-.012,0,.19,.197,.19,24)
-   cyl(p,metal,0,.166,0,.06,.046,.106)
-   ring(p,oro,0,-.013,0,.19,.008)
+   ball(p,vidrio,0,-.012,0,.19,.197,.19,32).renderOrder=2
+   cyl(p,acabado,0,.166,0,.06,.046,.106)
+   ring(p,dorado,0,.083,0,.168,.006)
+   centros.push([-.588,2.049,z])
   }else if(i===2){
-   cyl(p,metal,0,.084,0,.075,.158,.238,32)
-   ring(p,oro,0,.004,0,.238,.012)
-   ball(p,luz,0,-.038,0,.112,.12,.112,24)
-   cyl(p,metal,0,-.154,0,.041,.021)
+   campana(p,0,-.049,0,.074,false)
+   centros.push([-.588,2.039,z])
   }else{
    for(const s of [-1,1]){
-    box(p,metal,0,-.046+s*.216,0,.29,.045,.29,.01)
+    box(p,acabado,0,-.046+s*.216,0,.29,.045,.29,.01)
+    box(p,dorado,0,-.046+s*.198,0,.277,.012,.277,.004)
     for(const t of [-1,1])box(p,iron,s*.125,-.046,t*.125,.017,.403,.017)
    }
-   box(p,luz,0,-.046,0,.21,.403,.21,.02)
-   ball(p,oro,0,-.31,0,.042)
+   box(p,vidrio,0,-.046,0,.25,.39,.25).renderOrder=2
+   ball(p,dorado,0,-.31,0,.042)
+   centros.push([-.588,2.018,z])
   }
  }
+ batch(g)
+ ampolletas(g,lamps,centros,[.078,.079,.074,.089][i],i===2?'campana':'farol')
 }
 // Cada estilo se compila una vez y se alterna como una pareja indivisible.
-export function crearEstilos(scene){
+export function crearEstilos(scene,lamps){
  const esmalte=crearEsmalte(scene),cache=new Map(),actual={vidrio:esmalte.planos}
  let angosto=false
  function aplicar(tipo,i,trazos){
@@ -78,9 +88,9 @@ export function crearEstilos(scene){
   if(!cache.has(clave)){
    const g=group(scene)
    g.name=opciones[tipo][i]
-   if(tipo==='toldo')toldos(g,i,angosto)
-   else par(g,i)
-   batch(g);cache.set(clave,g)
+   if(tipo==='toldo'){toldos(g,i,angosto);batch(g)}
+   else par(g,i,lamps)
+   cache.set(clave,g)
   }
   if(actual[tipo])actual[tipo].visible=false
   const g=actual[tipo]=cache.get(clave)

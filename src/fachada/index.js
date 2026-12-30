@@ -10,8 +10,8 @@ export {fuentes,patronNombre} from './rotulo.js'
 export function crearFachada(scene,building,patio){
  const rotular=crearRotulo(scene)
  carpinteria(scene)
- const estilos=crearEstilos(scene),{g:vieja,cristales}=antigua(scene,building),horario=aviso(scene)
- const jardin=vegetacion(scene,false),salon=salonRestaurado(scene)
+ const estilos=crearEstilos(scene,building.lamps),{g:vieja,cristales}=antigua(scene,building),horario=aviso(scene)
+ const jardin=vegetacion(scene,false),salon=salonRestaurado(scene,building.lamps)
  patio?.animar(jardin)
  vegetacion(vieja,true)
  let t=0,enObra=false,terminada=false
