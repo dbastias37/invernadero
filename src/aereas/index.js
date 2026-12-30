@@ -142,10 +142,17 @@ export function crearAereas(ctx){
  function depositar(){
   const k=enMano,h=hueco(s(),k)
   if(!h||!acuerdo().some(a=>a.lugar===k))return
+  const mesa=objects.get('mostrador').node
+  const sitio=new T.Vector3(.09,1.05,-.27+entregas.size*.23)
+  if(ctx.amiga?.reservado(mesa.localToWorld(sitio.clone()),.16)){
+   ctx.amiga.orden('bajar')
+   avisar('Espera a que Amiga deje espacio para la planta.')
+   return
+  }
   const g=prepararEntrega({sku:h.f.sku,i:h.i,p:s().plantas[k]})
   g.userData.plantaEntregada=k
-  objects.get('mostrador').node.add(g)
-  g.position.set(.09,1.05,-.27+entregas.size*.23);g.rotation.y=-Math.PI/2;g.scale.setScalar(.78)
+  mesa.add(g)
+  g.position.copy(sitio);g.rotation.y=-Math.PI/2;g.scale.setScalar(.78)
   g.children[1].position.y=.244
   entregas.set(k,g);ctx.equipar(null);soltar();sonido('hoja')
  }

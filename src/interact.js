@@ -38,6 +38,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
  const size=o=>Math.max(o.h,o.alturaCarga||0,o.alturaCultivo||0,o.cultivo?.altura||0,...kids(o).map(p=>p.node.position.y+size(p)))
  const root=o=>o?.parent?root(o.parent):o
  const blocks=except=>all.filter(o=>!o.parent&&activo(o)&&o!==except).map(huellaMueble)
+ const sinAmiga=b=>!ajustes.amiga?.ocupaMueble?.(b)
  const solidForMove=o=>[...blocks(o),...leaves.map(l=>l.rect)]
  const arch=[g,...leaves.map(l=>l.pivot)]
  let moving=null,inspect=false,rx=0,ry=0,dist=0,rotation=0,pressed=null,hot=null,approved=null
@@ -136,7 +137,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
   const o=moving.o
   if(travel){
    const b=huellaMueble(o),water=o.once?b:footprint(sink)
-   if(!validGround(b,blocks(o),player,water)||!connected(blocks(),player,water)){
+   if(!sinAmiga(b)||!validGround(b,blocks(o),player,water)||!connected(blocks(),player,water)){
     blocked=true;return
    }
    if(o.once)o.fixed=true
@@ -234,8 +235,11 @@ export function controls(canvas,scene,camera,building,objects,clock){
   const o=moving.o,others=solidForMove(o),pos=o.node.position
   const delta=-T.MathUtils.clamp(dx,-1440,1440)*pi/360
   const alcance=o.d/2+(o.moduloLavado?.visible ? .58 : 0)
-  const next=sweep(rotation,delta,Math.hypot(o.w/2,alcance),a=>travel?
-   validGround(conAnexo(o,rect(pos.x,pos.z,o.w,o.d,a)),others,player,null,true):canTurnAt(o,a))
+  const next=sweep(rotation,delta,Math.hypot(o.w/2,alcance),a=>{
+   if(!travel)return canTurnAt(o,a)
+   const b=conAnexo(o,rect(pos.x,pos.z,o.w,o.d,a))
+   return sinAmiga(b)&&validGround(b,others,player,null,true)
+  })
   blocked=Math.abs(rotation+delta-next)>1e-7
   rotation=next
   if(travel){o.node.rotation.y=rotation;o.node.updateMatrixWorld(true)}
@@ -247,13 +251,16 @@ export function controls(canvas,scene,camera,building,objects,clock){
   const x=player.x+Math.cos(t)*travel.reach,z=player.z+Math.sin(t)*travel.reach
   const a=footprint(o),others=solidForMove(o)
   if(Math.hypot(a.x-x,a.z-z)<1e-7)return
-  const result=slide(a,x,z,b=>validGround(conAnexo(o,b),others,player,null,true))
+  const result=slide(a,x,z,b=>{
+   const huella=conAnexo(o,b)
+   return sinAmiga(huella)&&validGround(huella,others,player,null,true)
+  })
   o.node.position.set(result.x,0,result.z);o.node.updateMatrixWorld(true)
   blocked=false
  }
  function drawPlacement(o){
   const b=huellaMueble(o)
-  const valid=validGround(b,blocks(o),player,o.once?b:footprint(sink))
+  const valid=sinAmiga(b)&&validGround(b,blocks(o),player,o.once?b:footprint(sink))
   preview.visible=true;preview.position.set(b.x,.006,b.z)
   preview.scale.set(b.w,.009,b.d);preview.rotation.set(0,b.a,0)
   tint(blocked||!valid)

@@ -520,19 +520,20 @@ export async function start(carga){
   if(!cerrando&&!mundo.enModal)ctrl.update()
   if(!ocupado)mundo.paso(delta)
   if(!mundo.activo)mundo.huerto.aguaLibre(delta,mundo.techo.aguaLibre)
+  const vista=mundo.llegada.camara||mundo.fotones.vista||camera
   if(modo!=='inicio'&&!ocupado&&!mundo.enModal){
    amiga.grupo.visible=pasoLibre()||(!juego.ensayo&&enCasa(estado))
    const inicio=rendimiento.activo?performance.now():0
    amiga.paso(delta)
+   amiga.prepararVista(vista,renderer.domElement.height)
    if(inicio)rendimiento.registrar(performance.now()-inicio)
-  }
+  }else amiga.prepararVista(vista,renderer.domElement.height)
   const frente=lluvia.paso(pasoLibre()?null:estado,delta)
   if(!ocupado)mundo.techo.paso(delta)
   // La cámara del notebook es fija. Conservar el último fondo hasta que
   // cambie el encuadre (llamada o resolución). El mundo sigue simulándose.
   if(!ocupado&&mundo.prologo.fondoPC())return
   jardin.paso(delta,clock.hour,frente,prefs.quieto)
-  const vista=mundo.llegada.camara||mundo.fotones.vista||camera
   light(clock.hour,vista,frente)
   const modal=mundo.prologo.modal
   const reponer=mundo.fotones.aislar()

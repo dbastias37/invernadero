@@ -12,6 +12,8 @@ try{
  p.setDefaultTimeout(180000)
  p.on('pageerror',e=>{fallos.push(e.message);console.error(e.message)})
  await p.addInitScript(({estado,planos})=>{
+  // Los clics de esta prueba usan coordenadas del DOM. tests/acceso/puntero.js cubre la captura nativa.
+  HTMLCanvasElement.prototype.requestPointerLock=undefined
   localStorage.setItem('invernadero.campana.v1',JSON.stringify(estado))
   localStorage.setItem('invernadero.segunda-hoja.local.'+estado.campana.id,JSON.stringify(planos.hoja))
   localStorage.setItem('invernadero.preferencias.v2',JSON.stringify({teclas:{},quieto:true,calidad:50}))

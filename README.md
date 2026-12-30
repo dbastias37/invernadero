@@ -539,6 +539,12 @@ Con **Ir a descansar**, Amiga prefiere su cama. Si no tiene una y el mesón est�
 
 Con la rueda cerrada, **K** sirve para llamarla o acariciarla de cerca. **F6** muestra FPS y coste de CPU de la mascota. **F7** repone ambos platos.
 
+El salón utiliza **Amiga Equilibrio**. La malla continua se deforma una vez por imagen y el pelaje ajusta su densidad al tamaño en pantalla. Para saltar al mesón, Amiga busca espacio para girar entre las macetas, la caja y los paquetes. Comprueba el pasillo antes de impulsarse y vuelve a comprobarlo antes de bajar.
+
+Para probar el movimiento, ejecuta `node --test tests/amiga/*.test.js`. Para medir el juego completo con Playwright, ejecuta `node build.js --test` y luego `node tests/amiga/rendimiento.js dist/test.html 30 --meson`. La prueba sincroniza cada cuadro con WebGL a 640 × 360 y muestra el procesador gráfico utilizado. El contador F6 mide la sesión normal en el equipo del jugador.
+
+Los archivos del estudio 3.0 se conservan como referencia histórica.
+
 - [Estudio de Amiga 3.0](jugar/Amiga_3.0.html). Descarga el HTML y ábrelo en el navegador con WebGL. En **Subida al mesón** puedes pausar seis fases del salto. Pulsa **Ver impulso de cerca** para ver la pata trasera a 0,1× con las articulaciones marcadas. La subida se muestrea a 240 Hz y la vista general se abre a 0,25×. Mueve el puntero en **Rostro y bigotes** o elige **Siesta en el mesón** para ver un ciclo abreviado. En **Bajada del mesón**, elige uno de los cuatro momentos para pausar el salto. Las flechas izquierda y derecha avanzan o retroceden un cuadro. Los círculos llenos indican qué patas están apoyadas.
 - [Modelo GLB de Amiga 3.0](assets/amiga/Amiga_3.0.glb) con 53 animaciones. El juego y el estudio añaden el pelaje fino y los reflejos dinámicos de los ojos. El controlador adapta las poses a los muebles y a quienes se acercan.
 - [Referencias del modelo y de la bajada](assets/amiga/CREDITOS.md).

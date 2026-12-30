@@ -1,10 +1,12 @@
+import {touches} from '../physics.js'
 import {ascenso} from './ascenso.js'
 import {descenso,distanciaBorde} from './descenso.js'
 import {modelo} from './modelos.js'
 import {claveAmiga} from '../campana/espacios.js'
 import {articulos} from './catalogo.js'
 import * as T from 'three'
-import {animadora,clamp,acciones} from './animar.js'
+import {clamp,acciones} from './movimiento.js'
+import {equilibrio} from './equilibrio.js'
 import {fuente,caricia} from './accesorios.js'
 import {pelota} from './pelota.js'
 import {comportamiento} from './animo.js'
@@ -24,7 +26,7 @@ const comiendo=new Set(['olerPlato','comer','beber','tragar','bigotes'])
 const despertar=()=>[pausa('despertar',2.15),pausa('bostezo',3.27),pausa('estirar',2.52),pausa('arquear',1.45),pausa('sacudir',1.94)]
 const Y=new T.Vector3(0,1,0)
 export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avisar=()=>{},sonido=()=>{},random=Math.random}){
- const rig=animadora(),{gato}=rig,grupo=new T.Group(),plato=fuente(),p=gato.position
+ const rig=equilibrio(),{gato}=rig,grupo=new T.Group(),plato=fuente(),p=gato.position
  const mano=caricia(),ovillo=pelota(),cuenco=new T.Vector3(),centro=new T.Vector3()
  const soporte=new T.Group(),cama=new T.Group()
  soporte.add(gato)
@@ -179,7 +181,6 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   if(soporte.parent!==scene)scene.add(soporte)
   grupo.visible=false
   p.set(x,.002,z);gato.rotation.y=angulo
-  rig.cara.visible=rig.pelo.visible=rig.m.castShadow=true
   const pose=rig.paso(dt,accion,{suelo:{x,z,rumbo:angulo},vel,emocion:'curiosa',...mirada})
   contacto(pose.pies)
   retrato.copy(pose.cabeza).multiplyScalar(.01).applyAxisAngle(Y,angulo).add(p)
@@ -229,7 +230,9 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   for(const o of objects.values()){
    if(!o.node.visible||o.prologoInactivo||(o.parent||o).node.position.x>8.6)continue
    const pos=o.node.position
-   version+=o.id+'|'+(o.parent?.id||'-')+'|'+pos.x+','+pos.z+','+o.node.rotation.y+','+o.h+';'
+   if(o.id==='mostrador')for(const n of o.node.children)if(n.visible&&n.userData.plantaEntregada)
+    version+='entrega|'+n.position.x+','+n.position.z+';'
+   version+=o.id+'|'+(o.parent?.id||'-')+'|'+pos.x+','+pos.z+','+o.node.rotation.y+','+o.h+','+o.w+','+o.d+','+!!o.moduloLavado?.visible+';'
   }
   if(mapa&&firma===version)return false
   firma=version;mapa=plano(objects);pares=null;colocarCama()
@@ -244,7 +247,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
  }
  function baseSegura(){
   const o=objects.get(apoyo?.id)
-  const valido=q=>q&&mapa.libre(q,.27)&&libreDeGente(q,.54)&&distancia(q,cuenco)>.36&&
+  const valido=q=>q&&mapa.espacio(q,.4)&&libreDeGente(q,.56)&&distancia(q,cuenco)>.36&&
    (o&&p.y>.5?mapa.bajadaLibre(o,p,q,personas):mapa.saltoLibre(p,{...q,y:0}))
   if(valido(apoyo?.base))return apoyo.base
   for(const d of [1.2,1.47,.95,1.75])for(let i=0;i<16;i++){
@@ -309,7 +312,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
  function lugarMeson(){
   const opciones=mapa.sitios.filter(s=>s.derecha&&destinoValido(s)&&libreDeGente(s.base,.54))
   opciones.sort((a,b)=>Number(b.central)-Number(a.central))
-  return opciones.find(s=>mapa.ruta(p,s.base,personas).length)
+  return opciones.find(s=>pasilloSubidaLibre(s.base,s,personas)&&mapa.ruta(p,s.base,personas).length)
  }
  function dormitar(rumbo){
   return [pausa('pan',2.85,{rumbo}),pausa('siesta',112+random()*84,{meson:true,rumbo}),
@@ -334,7 +337,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
  }
  function aseo(){
   const lado=azar(['pecho','costado'])
-  const plan=[pausa('sentada',.82),pausa('pata',2.73),pausa('cara',2.42)]
+  const plan=[pausa('sentada',.82),pausa('pata',5.94)]
   if(random()<.68)plan.push(pausa('pata',1.65),pausa('cara',1.43))
   return [...plan,pausa(lado,2.85),pausa('bigotes',1.47),pausa('sacudir',1.97)]
  }
@@ -477,7 +480,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
    actualizarMapa()
    const origen=!b.id&&apoyo&&objects.get(apoyo.id)
    const baja=origen&&p.y>.5
-   if(!destinoValido(b)||(baja?!mapa.bajadaLibre(origen,p,b,personas):!mapa.saltoLibre(p,b))){cancelar();return}
+   if(!destinoValido(b)||(baja?!mapa.bajadaLibre(origen,p,b,personas):!mapa.saltoLibre(apoyo||p,b))){cancelar();return}
    const inicio=p.clone(),fin={...b,y:b.y+.002}
    const caida=baja&&descenso(inicio,fin,distanciaBorde(origen,inicio,fin))
    const subida=!apoyo&&b.id&&!b.accesorio&&ascenso(inicio,fin,distanciaBorde(objects.get(b.id),fin,inicio))
@@ -701,7 +704,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
  function avanzar(dt){
   // Pasar al siguiente tramo tan pronto como esté a la vista. Volver al
   // vértice exacto después de redondear una esquina la haría girar en bucle.
-  while(ruta.length>1&&distancia(p,ruta[0])<.32&&mapa.tramo(p,ruta[1],.208,personas))ruta.shift()
+  while(ruta.length>1&&distancia(p,ruta[0])<.32&&mapa.tramo(p,ruta[1],.345,personas))ruta.shift()
   const a=ruta[0],d=distancia(a,p),fin=ruta.length===1
   if(d<(fin?.013:.066)){
    ruta.shift()
@@ -712,11 +715,12 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   if(!fin&&d<.37){
    // Apuntar un poco más allá del vértice. Nunca recortar una esquina ocupada.
    const t=clamp(1-d/.37),otro=ruta[1],adelanto=cercaDe(a,angulo(a,otro),Math.min(.205,d*.73,distancia(a,otro))*t)
-   if(mapa.tramo(p,adelanto,.194,personas))rumbo=angulo(p,adelanto)
+   if(mapa.tramo(p,adelanto,.34,personas))rumbo=angulo(p,adelanto)
   }
   const giro=Math.abs(diferencia(gato.rotation.y,rumbo))
-  const limite=acciones[id]?.[1].vel||.59
-  const despejado=b=>personas.every(q=>distancia(b,q)>.421||distancia(q,b)>=distancia(q,p))
+  const librePaso=actividad==='paseo'&&(id==='paso'||id==='rastro'||id==='sigilo')
+  const limite=librePaso?acciones[id][1].vel*rig.ritmo():id==='paso'?.55:id==='prisa'?1.04:acciones[id]?.[1].vel||.59
+  const despejado=b=>personas.every(q=>distancia(b,q)>.50||distancia(q,b)>=distancia(q,p))
   const libre=despejado(cercaDe(p,rumbo,Math.min(d,.078)))
   const aceleracion=id==='carrera'?6.18:2.31
   const deseada=libre?Math.min(limite,Math.sqrt(2*aceleracion*d+(fin?0:.15)))*clamp(1-giro/1.39):0
@@ -725,13 +729,14 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   let b=cercaDe(p,dir,alcance)
   // El giro puede ensanchar el arco unos centímetros al pasar una esquina.
   // Deslizarse por la tangente hasta recuperar la línea de avance.
-  if(libre&&!mapa.libre(b,.184)&&mapa.libre(p,.184)){
+  const radio=fin&&d<.32&&!mapa.espacio(a,.33)?.205:.325
+  if(libre&&!mapa.espacio(b,radio)&&mapa.espacio(p,radio)){
    for(const lado of [0,.53,-.53,1.05,-1.05]){
     const v=cercaDe(p,rumbo+lado,alcance)
-    if(mapa.libre(v,.184)&&despejado(v)){b=v;break}
+    if(mapa.espacio(v,radio)&&despejado(v)){b=v;break}
    }
   }
-  if(libre&&despejado(b)&&(mapa.libre(b,.184)||!mapa.libre(p,.184))){
+  if(libre&&despejado(b)&&(mapa.espacio(b,radio)||!mapa.espacio(p,radio))){
    p.x=b.x;p.z=b.z;espera=0
   }else{
    vel=0;espera+=dt
@@ -744,7 +749,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   const dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz
   return gente.every(v=>{
    const t=clamp(((v.x-a.x)*dx+(v.z-a.z)*dz)/l2)
-   return Math.hypot(v.x-a.x-t*dx,v.z-a.z-t*dz)>.385
+   return Math.hypot(v.x-a.x-t*dx,v.z-a.z-t*dz)>.52
   })
  }
  function volar(dt){
@@ -794,6 +799,11 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   const f=clamp(j.tiempo/j.duracion),rec=j.tiempo-j.duracion
   const carga=clamp((j.tiempo+.36)/.21)*clamp(-j.tiempo/.15)
   if(j.tiempo<0&&!destinoValido(j.fin)){cancelar();return}
+  if(j.tiempo>=0&&j.tiempo-dt<0){
+   actualizarMapa();personas=visitas()
+   if(!destinoValido(j.fin)||!mapa.saltoLibre(apoyo||j.inicio,j.fin)||
+     !pasilloSubidaLibre(j.inicio,j.fin,personas)){cancelar();return}
+  }
   if(j.tiempo>=0){const pos=j.pos(j.tiempo);p.set(pos.x,pos.y,pos.z)}
   datosSalto={carga,recepcion:rec,altura:Math.max(0,j.inicio.y-j.fin.y),aire:clamp(f*8)*clamp((1-f)*9),fase:f,golpe:rec>0?Math.sin(Math.PI*clamp(rec/.26)):0}
   if(j.tiempo<0)id='preparar'
@@ -843,6 +853,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   if(!grupo.visible||!delta)return
   sincronizar()
   vestir()
+  if(ctrl.moving&&ruta.length)actualizarMapa()
   const disponible=Math.min(.25,delta+pendienteTiempo)
   delta=Math.min(disponible,Math.max(1/30,disponible*.5),delta*1.25)
   pendienteTiempo=disponible-delta
@@ -862,6 +873,7 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   const yaw=mirar?diferencia(gato.rotation.y,angulo(p,q)):0
   const altura=foco?foco.y-p.y-.32:jugando?-.18:1.28-p.y
   const ctx={suelo:{x:p.x,z:p.z,rumbo:gato.rotation.y},salto:datosSalto,ascenso:datosSalto?.ascenso,descenso:datosSalto?.descenso,canto:datosSalto?.canto,vel,giro:rotacion,emocion:mente.emocion,
+   recogerCola:!trayecto&&!apoyo&&!mapa.espacio(cercaDe(p,gato.rotation.y,-.415),.215),
    yaw:clamp(yaw,ruta.length?-.46:-1.06,ruta.length?.46:1.06),
    alto:mirar?Math.atan2(altura,d)*(ruta.length?.23:.69):0}
   const {cabeza,pecho,pies}=rig.paso(delta,id,ctx)
@@ -884,12 +896,9 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   }
   if(jugando&&id==='toque'&&temporizador>=.35&&temporizador-delta<.35)golpear(pies[0])
   const lejos=distancia(p,ctrl.player)
-  rig.m.castShadow=lejos<7
-  rig.pelo.visible=lejos<2.2
   if((id==='pedir'||id==='maullar')&&lejos<4.8){
    for(const inicio of [.59,2.81])if(temporizador>=inicio&&temporizador-delta<inicio)sonido('amiga')
   }
-  rig.cara.visible=lejos<5.4
   mano.visible=(id==='caricia'||id==='mimo')&&lejos<1.28&&!ctrl.moving
   if(mano.visible){
    const s=clamp(temporizador/.47)*clamp((3.15-temporizador)/.45)
@@ -920,13 +929,35 @@ export function crearAmiga({juego,scene,ctrl,objects,barrio,plantas=()=>null,avi
   if(!trayecto&&actividad!=='bajar')orden('bajar')
   return true
  }
+ // Usar el rectángulo orientado del mueble también mientras se arrastra.
+ function ocupaMueble(b){
+  if(!grupo.visible)return false
+  if(touches(b,p.x,p.z,.34))return true
+  if(!trayecto)return false
+  const {inicio,fin}=trayecto
+  const n=Math.ceil(distancia(inicio,fin)/.08)||1
+  for(let i=0;i<=n;i++){
+   if(touches(b,inicio.x+(fin.x-inicio.x)*i/n,inicio.z+(fin.z-inicio.z)*i/n,.34))return true
+  }
+  return false
+ }
  function reservado(punto,radio){
   if(!grupo.visible)return false
 
-  const a=trayecto?.fin||p
-  return Math.abs(punto.y-a.y)<.15&&distancia(punto,a)<radio+.21
+  const ocupa=q=>Math.abs(punto.y-q.y)<.15&&distancia(punto,q)<radio+.36
+  if(ocupa(p))return true
+  if(!trayecto)return false
+  const {inicio,fin}=trayecto
+  if(ocupa(inicio)||ocupa(fin))return true
+  if(punto.y>Math.max(inicio.y,fin.y)+.38)return false
+  const dx=fin.x-inicio.x,dz=fin.z-inicio.z
+  const t=clamp(((punto.x-inicio.x)*dx+(punto.z-inicio.z)*dz)/Math.max(.0001,dx*dx+dz*dz))
+  return Math.hypot(punto.x-inicio.x-t*dx,punto.z-inicio.z-t*dz)<radio+.265
  }
- return {grupo,gato,cama,actuar,recibir,retirar,retrato,alimento,despejar,reservado,paso,iniciar,llamar,servir,guardar,estado,excursion,encadenar,orden,ovillo,
+ function prepararVista(cam,alto){
+  if(grupo.visible||soporte.parent===scene)rig.actualizar(cam,alto)
+ }
+ return {grupo,gato,cama,prepararVista,actuar,recibir,retirar,retrato,alimento,despejar,reservado,ocupaMueble,paso,iniciar,llamar,servir,guardar,estado,excursion,encadenar,orden,ovillo,
   cerrar(){guardar();clave=null;retirar();grupo.visible=false},
   get id(){return id},get animo(){return mente.nombre},get emocion(){return mente.emocion},
   get actividad(){return actividad},get mapa(){return mapa},get plato(){return cuenco},get apoyo(){return apoyo},get mirando(){return (id==='vistazo'||id==='mimo')&&focoSiesta||actual?.observar&&planta||objetivo}}

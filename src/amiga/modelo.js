@@ -141,10 +141,11 @@ function cara(geo){
   tongue.morphTargetInfluences[1]=labio
  }}
 }
-export function modelo(){
+export function modelo(conPelaje=true){
  const gato=new T.Group(),m=piel(),cara3d=cara(m.geometry),b=m.skeleton.bones
- const pelo=pelaje(m)
- gato.name='Amiga';gato.add(m,cara3d.grupo,pelo);gato.scale.setScalar(.01)
+ const pelo=conPelaje?pelaje(m):null
+ gato.name='Amiga';gato.add(m,cara3d.grupo);if(pelo)gato.add(pelo)
+ gato.scale.setScalar(.01)
  const uno=V(1,1,1),q=new T.Quaternion(),aux=V(),v1=V(),v2=V(),euler=new T.Euler()
  function alinear(i,origen,destino,rot){
   const bone=b[i];bone.matrixAutoUpdate=false
