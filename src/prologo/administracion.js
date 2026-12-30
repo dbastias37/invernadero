@@ -139,7 +139,7 @@ function investigar(e,p,carro,plantas){
  const promos=agenda(e),saldo=e.saldo-cotizar(carro,promos).total
  const precioUnitario=q=>cotizar([q],promos).total
  const opciones=semillas(e).filter(q=>!q.bloqueada)
- const nuevas=opciones.filter(q=>q.nivel===nivel)
+ const nuevas=opciones.filter(q=>comercial(porClave.get(q.clave)).nivel===nivel)
  const demanda=tendencias(e)
  const pendiente=nuevas.find(q=>mismos&&q.clave===anterior.clave)
  const candidatas=nuevas.filter(q=>!stock.has(q.clave)&&precioUnitario(q)<=saldo)
@@ -153,7 +153,7 @@ function investigar(e,p,carro,plantas){
  // encargo, también si la partida se abre por primera vez en un nivel alto.
  const encargo=nivel>1&&(pendiente?(cumplido&&!stock.has(pendiente.clave)?null:pendiente):paraCita||pedida||candidatas.find(q=>porClave.get(q.clave).sobre)||candidatas[0])
  const conocidas=opciones.filter(q=>stock.has(q.clave))
- const muestras=conocidas.length?conocidas:nuevas
+ const muestras=conocidas.length?conocidas:nuevas.length?nuevas:opciones
  const lista=nivel===1&&e.ventas&&conocidas.find(q=>referido(e,e.vivero,q.clave))
  const muestra=lista||muestras[e.dia%muestras.length]
  const articulo=encargo||muestra

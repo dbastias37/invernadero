@@ -604,7 +604,7 @@ export function tienda(ctx,pc,acciones){
    if(activa||encima==='lista'+i)caja(28,y,280,68,activa?'#dcebe1':'#eff4ef',3)
    if(activa)caja(28,y,5,68,tinta,2)
    texto(q.nombre,45,y+21,21,tinta,'bold',250)
-   const info=marcada?'En cesta × '+marcada:q.nivel?'Nivel '+q.nivel:seccion==='Bodega'?q.categoria:q.categoria==='Aéreas'?(aereas[q.i].n===3?'Triple':'Individual'):''
+   const info=marcada?'En cesta × '+marcada:q.nivel?'Álbum · '+q.nivel:seccion==='Bodega'?q.categoria:q.categoria==='Aéreas'?(aereas[q.i].n===3?'Triple':'Individual'):''
    texto(peso(resumen([q]).total),45,y+48,20,tinta,'',124)
    texto(info,294,y+48,18,marcada?teja:oliva,'',124,'right')
    zona('lista'+i,28,y,280,68,()=>escoger(desde+i))
@@ -677,7 +677,7 @@ export function tienda(ctx,pc,acciones){
  function detalle(q,e){
   const f=porClave.get(q.clave),stock=existencias(q,e)
   caja(870,160,368,435,blanco,5)
-  texto(f?f.clave+'   /   NIVEL '+q.nivel:(q.categoria||'Equipo').toUpperCase(),897,191,17,oliva,'bold',190)
+  texto(f?f.clave+'   /   Álbum · '+q.nivel:(q.categoria||'Equipo').toUpperCase(),897,191,17,oliva,'bold',190)
   texto((elegido+1)+' / '+lista.length,1216,191,18,oliva,'bold',96,'right')
   nombre(q.nombre,896,231,32,321)
   texto(peso(resumen([q]).total),895,307,35,tinta,'bold',157)

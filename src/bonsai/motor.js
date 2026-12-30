@@ -1,3 +1,4 @@
+import {ciclosBonsai} from '../album/progreso.js'
 import {porId} from './catalogo.js'
 import {specimen,available,train,release,prune,maxAngle,pass,note} from './model.js'
 import {fecha} from '../agenda/fechas.js'
@@ -24,6 +25,8 @@ export function avanzarBonsais(s,segundos,protegida=false){
    const S=f.S,agua=S.water
    const r=pass(S,1)
    if(protegida)S.water=Math.max(S.water,agua)
+   // Tanto un plantón como un preformado deben prosperar en la tienda.
+   if(S.vigor>=60&&S.water>=20)f.ciclosSanos=Math.min(ciclosBonsai,(f.ciclosSanos||0)+1)
    if(r.msg)note(S,r.msg)
    f.version++
   }

@@ -76,6 +76,7 @@ export function abrirRegalo(e,q,lugares){
  const libre=k=>maceta(k)&&!s.plantas[k]&&!s.medio?.suelos[k]&&(!porId.has(k)||e.campana.mundo?.compras?.['maceta.'+k])
  const lugar=lugares?.find(libre)
  verificar(lugar,'Deja una maceta individual vacía, sin tierra y sin apilar. Tu planta sigue en la caja.')
+ if(p.edad>=7)p.recibidaMadura=true
  p.id=++s.serie;p.lugar=lugar
  anotar(p,e.campana.dia,'regalo','Recibida por Q-Express · '+recipiente(lugar))
  s.plantas[lugar]=p

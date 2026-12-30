@@ -1,0 +1,239 @@
+/* Encuadernación, papel y tintas del álbum de la campaña */
+#albumBotanico,#avisoPegatina{
+ --pino:#164d40;--tinta:#193f34;--menta:#37765a;--canela:#98471e;--oro:#f7d48a;--borde:#d6c5a0;
+ --papel:radial-gradient(#83611f0a .7px,transparent .95px) 0 0 / 4px 4px,linear-gradient(115deg,#fff8de,#faf2db 60%,#f8edd1);
+ font:15px/1.3 var(--iv-texto);color:var(--tinta);user-select:none;-webkit-user-select:none
+}
+#albumBotanico{width:min(96vw,1480px);height:min(93dvh,940px);max-width:none;max-height:none;margin:auto;
+ padding:0;border:5px solid #174937;outline:1px solid #cdac69;outline-offset:-4px;border-radius:17px;background:#164637;
+ box-shadow:0 4px 0 #957846,0 8px 0 #11372c,0 24px 58px #07191299;overflow:hidden}
+#albumBotanico::backdrop{background:#0b241fc4;backdrop-filter:blur(8px)}
+#albumBotanico[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#albumBotanico *{box-sizing:border-box}
+#albumBotanico button,#albumBotanico input,#albumBotanico select{font:inherit;color:inherit}
+#albumBotanico button{border:0;background:none;cursor:default;touch-action:manipulation;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#albumBotanico button:disabled{opacity:.54;cursor:default}
+#albumBotanico :is(button,input,select):focus-visible{outline:3px solid #cf7a27;outline-offset:2px}
+#albumBotanico :is(img,svg){pointer-events:none}
+#albumBotanico .ab-icono{width:1.27em;height:1.27em;flex:none}
+#albumBotanico .cab{background:linear-gradient(102deg,#103f35,#215742 64%,#123c33);color:#fff6da;
+ display:flex;align-items:center;gap:clamp(10px,1.8vw,32px);padding:13px 22px 15px;border-bottom:2px solid #d9b572}
+#albumBotanico .titular{display:flex;align-items:center;gap:10px;margin-right:auto}
+#albumBotanico .ab-tallo{width:clamp(50px,5.6vw,90px);color:#d9c28a;transform:rotate(-12deg)}
+#albumBotanico .titular small,#albumBotanico .hojaFicha small{font-weight:bold;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--oro)}
+#albumBotanico h2{font:clamp(24px,2.3vw,36px)/1.05 var(--iv-titulo);margin:2px 0 0}
+#albumBotanico nav{display:flex;gap:4px;border:1px solid #f6d38766;border-radius:30px;padding:4px;background:#05251c55}
+#albumBotanico .cab button{min-height:38px;padding:0 15px;border-radius:24px;font-weight:bold;font-size:14px}
+#albumBotanico .cab button:is(:hover,:focus-visible){background:#fff7dd22}
+#albumBotanico .cab nav [aria-pressed=true]{background:#fff3cd;color:#214d3c;box-shadow:0 2px 3px #0003}
+#albumBotanico .marcador{font-size:13px;color:#f9e6b7;min-width:116px}
+#albumBotanico .marcador strong{font-size:17px;color:#fff6de}
+#albumBotanico progress{display:block;appearance:none;width:100%;height:6px;margin-top:6px;border:0;border-radius:8px;overflow:hidden;background:#0b3029;accent-color:var(--oro)}
+#albumBotanico progress::-webkit-progress-bar{background:#0b3029}
+#albumBotanico progress::-webkit-progress-value{background:var(--oro)}
+#albumBotanico .cab [data-accion=pendiente]{border:1px solid #f0ca84;background:#f6ce85;color:#3b3117;padding-right:8px;min-height:42px}
+#albumBotanico .cab [data-accion=pendiente]:enabled:hover{background:#ffe7ad}
+#albumBotanico [data-accion=pendiente] b{border-radius:16px;background:#8e401c;min-width:25px;line-height:25px;padding:0 4px;color:white}
+#albumBotanico .cab [data-accion=cerrar]{width:40px;padding:0;border:1px solid #ffedbc77;color:#fff6d9;font-size:18px}
+#albumBotanico .pliego{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,24vw,370px);margin:0 5px 6px;min-height:0;background:var(--papel);border-radius:3px 3px 10px 10px;box-shadow:0 2px #c4ab78,0 4px #efe2bb}
+#albumBotanico .mapa{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0;
+ background:radial-gradient(ellipse at 48% 55%,transparent 55%,#c09e5817),linear-gradient(90deg,transparent 96%,#7b5b2722);padding:0 clamp(12px,1.8vw,30px)}
+#albumBotanico .herramientas,#albumBotanico footer{min-height:48px;display:flex;gap:10px;align-items:center;justify-content:center}
+#albumBotanico .guia{display:flex;gap:8px;align-items:center;font-size:15px;color:#45654f}
+#albumBotanico .guia:before,#albumBotanico .guia:after{content:'';width:min(7vw,90px);border-top:1px solid #cdb883}
+#albumBotanico .guia .ab-icono{color:var(--menta)}
+#albumBotanico .cuadro,#albumBotanico .paginaFicha{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ac9564 transparent}
+#albumBotanico .cuadro{border-block:1px solid var(--borde);min-height:0;min-width:0}
+#albumBotanico .arbol{min-width:610px;height:100%;min-height:424px;display:grid;grid-template-rows:auto 1fr;--columnas:repeat(7,minmax(0,1fr))}
+#albumBotanico .niveles,#albumBotanico .senderos{display:grid;grid-template-columns:var(--columnas)}
+#albumBotanico .niveles{position:sticky;top:0;z-index:2;background:var(--papel);border-bottom:1px solid #cfbe993f}
+#albumBotanico .niveles button{position:relative;font-weight:700;font-size:clamp(13px,1.1vw,17px);color:#4a5f4e;gap:1px;flex-direction:column;padding:6px 0;min-height:44px}
+#albumBotanico .niveles small{font-size:12px;font-weight:400;line-height:1.2}
+#albumBotanico .niveles button:is(:hover,[aria-pressed=true]){color:var(--pino);background:#e1e8cb;box-shadow:inset 0 3px #558267}
+#albumBotanico .niveles button:last-child{background:#f2dba1;box-shadow:inset 0 3px #ae7540;color:#79451f}
+#albumBotanico .senderos{position:relative;min-height:0;background:radial-gradient(#82602214 .9px,transparent 1px) 0 0 / 18px 18px}
+#albumBotanico .conexiones{width:100%;height:100%;position:absolute;inset:0;overflow:visible;fill:none;stroke:#b1b391;stroke-width:1.8}
+#albumBotanico .conexiones path.ruta{stroke:#7a9772;stroke-width:2.5}
+#albumBotanico .conexiones path.vivo{stroke:#39785a;stroke-width:3}
+#albumBotanico .conexiones path.final{stroke:#bd9553;stroke-dasharray:4 3}
+#albumBotanico .columna{display:flex;flex-direction:column;min-height:0;align-items:center;justify-content:center;gap:2.6%;padding-block:6px;position:relative;border-right:1px dashed #b6996328}
+#albumBotanico .columna:last-child{border:none;background:linear-gradient(90deg,#e7c57516,#dbbb6744);gap:1.4%}
+#albumBotanico .especie{position:relative;flex:none;min-width:0;--color:#7f7d69}
+#albumBotanico .columna .especie{height:14%;aspect-ratio:1;max-height:min(6.3vw,86px);width:auto}
+#albumBotanico .columna:last-child .especie{height:10.9%;max-height:72px}
+#albumBotanico .mini,#albumBotanico .casilla,#albumBotanico .suelta,#avisoPegatina img{
+ display:grid;place-items:center;position:relative;aspect-ratio:1;border-radius:10%;background:#f1ead3;border:1.5px dashed #a69874}
+#albumBotanico .mini{width:100%;height:100%;box-shadow:0 1px 3px #6b4c1814;transition:transform .14s ease-out}
+#albumBotanico .mini img,#albumBotanico .casilla img,#albumBotanico .suelta img{display:block;width:89%;height:89%;object-fit:contain;position:absolute;user-select:none;-webkit-user-drag:none}
+#albumBotanico :is(.mini,.casilla,.suelta) .arbolito{width:125%;max-height:96%;filter:drop-shadow(0 2px 2px #3c271025)}
+#albumBotanico .especie:is([aria-pressed=true],:hover,:focus-visible,[data-puntero-juego]) .mini{transform:scale(1.07);outline:2px solid #215d47;outline-offset:3px}
+#albumBotanico .cerrada{--color:#625f50}
+#albumBotanico .completa{--color:#885c36}
+#albumBotanico .abierta{--color:#437455}
+#albumBotanico .pegada{--color:#16593e}
+#albumBotanico .pendiente{--color:#a44316}
+#albumBotanico :is(.cerrada,.completa) .mini img{filter:sepia(.48) grayscale(.53);opacity:.58;mix-blend-mode:multiply}
+#albumBotanico .columna:last-child .cerrada .mini{background:#f6e2ae;border-color:#b89357}
+#albumBotanico .columna:last-child .cerrada .mini img{opacity:.83;filter:saturate(.8)}
+#albumBotanico .abierta .mini{background:#ecf0d5;border:2px solid #76996a}
+#albumBotanico .pendiente .mini,#albumBotanico .casilla.pendiente{background:#fff1ca;border:2px dashed #bd7433}
+#albumBotanico .pendiente .mini img,#albumBotanico .casilla.pendiente img{opacity:.23;filter:sepia(1) contrast(.9)}
+#albumBotanico .especie.pegada .mini,#albumBotanico .casilla.pegada,#albumBotanico .suelta{
+ background:repeating-conic-gradient(from 20deg at 48% 55%,#ffffff19 0deg 10deg,transparent 10deg 20deg),linear-gradient(140deg,#e7f1bf,#b4d7a6);
+ border:3px solid #fffef8;box-shadow:0 0 0 1px #959464,1px 3px 5px #573c1740}
+#albumBotanico .pegada img,#albumBotanico .suelta img{filter:drop-shadow(1px 1px 0 white) drop-shadow(-1px -1px 0 white) drop-shadow(1px 2px 1px #65431239)}
+#albumBotanico .mini b,#albumBotanico .casilla b,#albumBotanico footer b{
+ position:absolute;right:-6%;bottom:-5%;display:grid;place-items:center;background:var(--color);color:white;border:1.5px solid #fff9e5;border-radius:50%;width:clamp(17px,1.48vw,23px);aspect-ratio:1}
+#albumBotanico :is(.mini,.casilla,footer) b .ab-icono{width:74%;height:74%;stroke-width:2.3}
+#albumBotanico footer{gap:clamp(9px,1.5vw,24px);font-size:13px;color:#525743;flex-wrap:wrap;padding:6px 0}
+#albumBotanico footer span{display:flex;gap:5px;align-items:center}
+#albumBotanico footer b{position:static;width:19px;border:0}
+#albumBotanico .ab-tip{position:fixed;pointer-events:none;z-index:4;font-size:14px;color:#fff8df;background:#153d34;padding:6px 12px;border-radius:7px;box-shadow:0 4px 10px #28392025}
+#albumBotanico .paginaFicha{border-left:1px solid #bca577;background:linear-gradient(90deg,#8e61291a,transparent 8%),#fffbeb5e;position:relative;container-type:inline-size}
+#albumBotanico .hojaFicha{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:16px 7% 20px;overflow-wrap:anywhere;font-size:14px;min-height:100%;justify-content:safe center}
+#albumBotanico .firma{font-size:13px;font-weight:bold;color:#76745c;border-bottom:1px solid #d7c9ac;margin-bottom:8px;padding-bottom:9px;width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#albumBotanico .casilla{width:min(54cqw,22dvh,200px);min-width:115px;margin:0 0 8px;border-radius:10px;background:radial-gradient(#fff7dd,#f0e3bc);border:1px solid #b6965d;box-shadow:inset 0 0 0 4px #fff9ec,0 2px 6px #6c4c231f}
+#albumBotanico .casilla b{width:25px;right:5px;bottom:5px}
+#albumBotanico .num,#albumBotanico .suelta span{position:absolute;left:6px;top:6px;background:#154737;color:#fff8db;border-radius:4px;font-weight:bold;font-size:11px;letter-spacing:.04em;padding:2px 5px;z-index:1}
+#albumBotanico .hojaFicha small{color:var(--canela);letter-spacing:.13em}
+#albumBotanico h3{font:clamp(22px,8cqw,33px)/1.06 var(--iv-titulo);margin:0;text-wrap:balance}
+#albumBotanico .hojaFicha i{font:italic 15px/1.1 var(--iv-texto);color:#6c684f}
+#albumBotanico .hojaFicha p{margin:2px 0;text-wrap:pretty}
+#albumBotanico .estado,#albumBotanico .avance{color:var(--color);font-weight:bold;display:flex;align-items:center;gap:6px}
+#albumBotanico .estado{margin-top:5px}
+#albumBotanico .avance,#albumBotanico .afinidad{font-size:13px;color:#66654c}
+#albumBotanico .cuidados{display:flex;justify-content:center;gap:12px;align-items:center;font-size:13px;color:#4c674f}
+#albumBotanico .cuidados span{display:flex;align-items:center;gap:4px}
+#albumBotanico .cuidados span:first-child .ab-icono{color:#b67527}
+#albumBotanico .cuidados span+span .ab-icono{color:#27738b}
+#albumBotanico h4{margin:6px 0 0;border-top:1px solid var(--borde);padding-top:11px;font:bold 11px var(--iv-texto);text-transform:uppercase;letter-spacing:.14em;width:100%;color:#755332}
+#albumBotanico .hojaFicha button:not(.suelta),#albumBotanico footer button,#albumBotanico .vacia button{
+ min-height:37px;padding:3px 11px;font-weight:700;font-size:14px;border:1px solid #ccbc97;background:#fff9e7;border-radius:9px}
+#albumBotanico .hojaFicha [data-ir]{width:100%;text-align:left;justify-content:flex-start}
+#albumBotanico .hojaFicha [data-ir] img{height:34px;width:34px;object-fit:contain}
+#albumBotanico .hojaFicha [data-ir] svg{margin-left:auto;width:14px}
+#albumBotanico .hojaFicha button:not(.suelta):hover,#albumBotanico footer button:enabled:hover{background:#f8e6b8}
+#albumBotanico .instruccion{display:flex;align-items:center;justify-content:center;gap:3px;color:#8c4017;max-width:230px;margin:7px auto 3px}
+#albumBotanico .suelta{cursor:move;touch-action:none;width:clamp(85px,14dvh,138px);transform:rotate(-7deg);margin:6px auto 4px;border-width:4px;box-shadow:0 1px 2px #824f24,3px 5px 9px #5c411c55}
+#albumBotanico .suelta span{font-size:10px;top:auto;bottom:1px;left:1px}
+#albumBotanico .suelta.tomada{opacity:.12}
+#albumBotanico .suelta.flotante{margin:0;position:fixed;z-index:10;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg) scale(1.04)}
+#albumBotanico .casilla.acierto,#albumBotanico .especie.acierto .mini{outline:3px solid #428660;outline-offset:4px;background:#cde8ac}
+#albumBotanico .ab-error{position:absolute;bottom:12px;left:10%;width:80%;background:#7c3f26;color:white;border-radius:6px;text-align:center;padding:8px}
+@keyframes pegarHoja{0%{transform:rotate(-7deg) scale(1.18)}65%{transform:rotate(1deg) scale(.97)}100%{transform:none}}
+@media(prefers-reduced-motion:no-preference){#albumBotanico .recien{animation:pegarHoja .35s ease-out}}
+#albumBotanico[data-modo=libro] .herramientas{padding:10px 0}
+#albumBotanico .herramientas label{position:relative;display:flex;align-items:center;flex:1;min-width:0}
+#albumBotanico .herramientas label svg{position:absolute;left:10px}
+#albumBotanico .herramientas input,#albumBotanico .herramientas select{border-radius:10px;border:1px solid #ccbc97;background:#fffbef;height:40px;padding:0 10px;min-width:0}
+#albumBotanico .herramientas input{width:100%;padding-left:37px;user-select:text;font-size:16px}
+#albumBotanico .grilla{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,minmax(135px,1fr));min-height:100%;gap:13px;padding:14px 6px}
+#albumBotanico .lamina{display:flex;flex-direction:column;border:1px dashed #afa583;border-radius:8px;gap:4px;padding:5px;color:#365743;min-height:135px}
+#albumBotanico .lamina.pegada{background:#fffcf1;box-shadow:2px 3px 6px #52350c24;border:1px solid #d6c8a9}
+#albumBotanico .lamina .mini{height:clamp(70px,11.7dvh,130px);width:auto}
+#albumBotanico .lamina .cifra{position:absolute;left:5px;top:4px;font-size:11px;padding:1px 4px;background:#fff7de;border-radius:5px;color:#744e25}
+#albumBotanico .lamina .leyenda{font:bold 13px/1.15 var(--iv-texto);min-height:2.3em;display:grid;place-items:center;overflow-wrap:anywhere}
+#albumBotanico .vacia{height:100%;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center}
+#avisoPegatina:not([hidden]){position:fixed;z-index:150;box-sizing:border-box;display:flex;align-items:center;gap:13px;top:14%;right:2vw;max-width:min(400px,95vw);pointer-events:none;border:2px solid #bf9955;border-radius:12px;background:var(--papel);padding:12px 17px;box-shadow:0 4px 15px #15281352}
+#avisoPegatina img{height:60px;width:60px;object-fit:contain;border:2px solid white;background:#d2e5b9;transform:rotate(-6deg)}
+#avisoPegatina strong{display:block;font:bold 16px var(--iv-texto);margin-bottom:3px}
+#avisoPegatina span{font-size:14px}
+#avisoPegatina b{background:#893b19;color:white;border-radius:24px;min-width:24px;line-height:24px;text-align:center;padding-inline:2px}
+#letras[data-pagina=pausa] nav:has([data-id=misPlantas]){font-size:.75em}
+#letras .pendientesAlbum:not(:empty){font:700 .68em var(--iv-texto);background:#f3d592;color:#233d30;border-radius:1em;margin-left:.55em;min-width:1.45em;padding:.1em .26em;text-shadow:none}
+#amistades .accesoAlbum{margin:0 0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-block:1px solid var(--linea)}
+#amistades .accesoAlbum button{min-width:120px}
+@media(max-width:1100px),(max-height:650px){
+ #albumBotanico{width:98vw;height:96dvh}
+ #albumBotanico .cab{padding:8px 12px;gap:10px}
+ #albumBotanico .titular .ab-tallo{display:none}
+ #albumBotanico .cab button{font-size:13px;padding:0 10px}
+ #albumBotanico .mapa{padding:0 10px}
+ #albumBotanico .herramientas,#albumBotanico footer{min-height:36px;font-size:12px}
+ #albumBotanico .guia{font-size:13px}
+ #albumBotanico .guia:before,#albumBotanico .guia:after{display:none}
+ #albumBotanico .grilla{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #albumBotanico .hojaFicha{font-size:13px;gap:6px;padding:12px}
+ #albumBotanico .hojaFicha h3{font-size:22px}
+ #albumBotanico .hojaFicha .firma{margin-bottom:3px}
+ #albumBotanico .herramientas select{max-width:28%;font-size:13px;padding:0 6px}
+ #albumBotanico .columna .especie{max-height:66px}
+}
+@media(max-width:920px){
+ #albumBotanico .pliego{grid-template-columns:minmax(0,1fr) 242px}
+ #albumBotanico .cab [data-accion=pendiente] span{display:none}
+ #albumBotanico .marcador{font-size:11px;min-width:70px}
+ #albumBotanico .marcador strong{font-size:14px}
+ #albumBotanico .grilla{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ #albumBotanico .arbol{min-width:536px}
+ #albumBotanico footer{gap:7px}
+}
+@media(max-height:550px),(max-width:700px){
+ #albumBotanico{width:100vw;height:100dvh;border-radius:0;border:0;outline:0}
+ #albumBotanico .cab{gap:6px;padding:5px 9px;flex-wrap:wrap}
+ #albumBotanico .titular small,#albumBotanico .hojaFicha .firma{display:none}
+ #albumBotanico h2{font-size:21px}
+ #albumBotanico .cab button{min-height:35px;font-size:12px}
+ #albumBotanico .cab nav{padding:2px;gap:1px}
+ #albumBotanico .cab [data-accion=pendiente]{min-height:36px}
+ #albumBotanico .pliego{margin:0}
+ #albumBotanico .hojaFicha{padding:9px;gap:5px}
+ #albumBotanico .hojaFicha.paraPegar{padding:6px 8px;gap:4px}
+ #albumBotanico .hojaFicha.paraPegar .casilla{min-width:86px;margin-bottom:3px;width:min(26dvh,110px)}
+ #albumBotanico .paraPegar h3{font-size:19px}
+ #albumBotanico .paraPegar i{display:none}
+ #albumBotanico .paraPegar .instruccion{margin:2px auto;max-width:180px}
+ #albumBotanico .suelta{width:clamp(65px,20dvh,100px);margin:4px 0}
+ #albumBotanico .suelta span{font-size:8px}
+ #albumBotanico .herramientas,#albumBotanico footer{min-height:31px;padding-block:4px}
+ #albumBotanico .mapa{padding:0 5px}
+ #albumBotanico .arbol{min-width:502px;min-height:255px}
+ #albumBotanico footer b{width:15px}
+ #albumBotanico footer{font-size:11px}
+ #albumBotanico .grilla{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #albumBotanico .grilla .mini{height:72px}
+ #albumBotanico .niveles button{font-size:12px;min-height:38px;padding:1px}
+ #albumBotanico .niveles small{font-size:11px}
+ #albumBotanico .cab [data-accion=cerrar]{width:35px;font-size:16px}
+}
+@media(max-width:700px) and (orientation:portrait){
+ #albumBotanico .cab{display:grid;grid-template-columns:1fr auto auto;row-gap:3px;padding:5px 10px}
+ #albumBotanico .titular{grid-row:1;grid-column:1}
+ #albumBotanico .cab nav{grid-row:2;grid-column:1/3;margin-right:auto}
+ #albumBotanico .cab [data-accion=pendiente]{grid-column:2/4;grid-row:2;justify-self:end}
+ #albumBotanico .cab [data-accion=cerrar]{grid-row:1;grid-column:3}
+ #albumBotanico .marcador{grid-row:1;grid-column:2}
+ #albumBotanico .cab nav button{padding-inline:7px}
+ #albumBotanico .pliego{grid-template-rows:minmax(0,1fr) min(33dvh,256px);grid-template-columns:100%}
+ #albumBotanico .paginaFicha{border-top:1px solid #bda873;border-left:0;background:linear-gradient(#82633112,transparent 10%)}
+ #albumBotanico .hojaFicha{display:block;min-height:0;padding:11px 12px 14px}
+ #albumBotanico .hojaFicha> :not(.casilla){margin-block:4px}
+ #albumBotanico .hojaFicha .casilla{min-width:0;width:27%;float:left;margin-right:15px}
+ #albumBotanico .hojaFicha .estado{justify-content:center}
+ #albumBotanico .hojaFicha button[data-ir]{width:94%;min-height:40px;margin-top:3px}
+ #albumBotanico .hojaFicha.paraPegar{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;min-height:100%;align-content:center;justify-items:center}
+ #albumBotanico .hojaFicha.paraPegar .casilla{margin:0;grid-row:1/4;grid-column:1;width:min(34vw,19dvh)}
+ #albumBotanico .paraPegar small,#albumBotanico .paraPegar [data-accion=ramas]{display:none}
+ #albumBotanico .paraPegar .suelta{width:min(24vw,12dvh)}
+ #albumBotanico .paraPegar .instruccion .ab-icono{transform:rotate(-90deg)}
+ #albumBotanico .paraPegar h3{font-size:17px}
+ #albumBotanico .herramientas{gap:5px}
+ #albumBotanico .arbol{min-width:560px}
+ #albumBotanico .grilla{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #albumBotanico .guia{font-size:12px}
+ #albumBotanico .lamina .leyenda{font-size:11px}
+ #albumBotanico .grilla .mini{max-width:94%}
+ #albumBotanico .lamina{min-height:118px}
+ #albumBotanico footer{font-size:10px}
+}
+@media(max-height:360px) and (orientation:landscape){
+ #albumBotanico .paraPegar small{display:none}
+ #albumBotanico .hojaFicha.paraPegar .casilla{min-width:72px}
+}
+
+@media(max-width:700px),(max-height:490px){
+ #avisoPegatina:not([hidden]){top:6px;right:2.5vw;gap:8px;padding:8px 10px}
+ #avisoPegatina img{width:43px;height:43px}
+ #avisoPegatina strong{font-size:14px}
+ #avisoPegatina span{font-size:13px}
+}

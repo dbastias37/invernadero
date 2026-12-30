@@ -27,7 +27,7 @@ export function hayRetiros(a){
  return s.jornada==null?s.encargos.some(q=>tipoCita(q)==='retiro'&&fecha(a,q)===a.dia):
    !!(s.actual?.retiro&&!s.fin)
 }
-export const especiesAgenda=a=>disponibles(a?.mercado||{xp:0}).map(({id,nombre})=>({id,nombre}))
+export const especiesAgenda=a=>disponibles(a?.mercado||{xp:0},a?.pegatinas).map(({id,nombre})=>({id,nombre}))
 const buscar=(a,id)=>{
  const q=a.mercado?.encargos.find(q=>idCita(q)===id)
  exigir(q,'ETAPA','Esa cita ya no está pendiente.')
@@ -39,7 +39,7 @@ export function cancelarCita(a,id){
  a.mercado.encargos.splice(a.mercado.encargos.indexOf(q),1)
  return 'Cita cancelada.'
 }
-export function agendarCita(a,{id,dia,tipo,especie,n=1}){
+export function agendarCita(a,{id,dia,tipo,especie,n=1},pegatinas=a.pegatinas){
  const s=a.mercado
  exigir(s&&Number.isSafeInteger(dia)&&dia>=a.dia,'ETAPA','Elige hoy o una fecha futura.')
  exigir(dia>a.dia||(!a.abierta&&s.jornada!==a.dia),'ETAPA','La atención de hoy ya comenzó. Elige otra fecha.')
@@ -48,7 +48,7 @@ export function agendarCita(a,{id,dia,tipo,especie,n=1}){
   q=buscar(a,id)
  }else{
   exigir(['retiro','pedido'].includes(tipo)&&Number.isInteger(n)&&n>=1&&n<=6,'ETAPA','Elige un pedido o retiro de 1 a 6 macetas.')
-  const f=disponibles(s).find(p=>p.id===especie)
+  const f=disponibles(s,pegatinas).find(p=>p.id===especie)
   exigir(f,'ETAPA','Elige una especie disponible en tu nivel.')
   const ocupados=new Set([s.actual?.npc,...s.recientes,...s.retiros.map(q=>q.npc),...s.encargos.map(q=>q.npc)])
   const serie=(s.serieCitas||0)+1

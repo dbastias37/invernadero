@@ -192,7 +192,7 @@ export async function start(carga){
   if(mundo.salir()===false)return
   guardarPosicion();suspender()
   modo='inicio';pausa=false;practica.hidden=true;puntero.salir()
-  juego.cerrar();estado=null;avisar('')
+  amigos.album.ocultarAviso();juego.cerrar();estado=null;avisar('')
   rendimiento.ocultar();amiga.cerrar()
   distribuir(null);musica.modo('menu');menu.abrir(seleccion?'campanas':'inicio')
  }
@@ -457,7 +457,7 @@ export async function start(carga){
   if(modo==='inicio'&&['inicio','campanas'].includes(menu.pagina))menu.abrir(menu.pagina)
  }
  function teclado(e){
-  if(amigos.abierto){e.stopImmediatePropagation();return}
+  if(amigos.abierto){amigos.album.teclado(e);e.stopImmediatePropagation();return}
   if(e.target?.closest?.('#pasePrivadoMovil'))return
   if(teclaEdicion(e,guardarParaCambiarEdicion,actualizarMenuEdicion,avisar))return
   despertar(e)

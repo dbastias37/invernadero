@@ -2,7 +2,7 @@ import {filtrar} from '../idioma/busqueda.js'
 import {variantes} from '../idioma/texto.js'
 import {incluyeEspecie} from '../demo/catalogo.js'
 import {catalogo,coste,codigo} from '../vivero/catalogo.js'
-import {fichaMercado,nivelMercado} from '../ventas/fichas.js'
+import {desbloqueada,fichas,requisito} from '../album/progreso.js'
 
 import {insumos} from '../huerto/insumos.js'
 export const limitePedido=8
@@ -27,13 +27,15 @@ function coincide(f,texto){
  return indice.get(f).includes(texto)
 }
 export function semillas(estado,busqueda='',v={},inventario=false){
- const texto=filtrar(busqueda),nivel=nivelMercado(estado)
+ const texto=filtrar(busqueda)
  return catalogo.filter(f=>(inventario||incluyeEspecie(f.clave))&&coincide(f,texto))
  .map(f=>{
-  const variante=v[f.clave]||0,n=fichaMercado(f.clave).nivel
+  const variante=v[f.clave]||0,n=fichas.get(f.clave).nivel
+  const razon=!incluyeEspecie(f.clave)?'Disponible en el juego completo.':
+   desbloqueada(f.clave,estado.pegatinas)?'':'Madurar · '+requisito(f.clave)
   return {id:codigo(f.clave,variante),nombre:f.nombre,clave:f.clave,precio:coste(f,variante),
    variante,formas:f.formas,detalle:f.formas[variante]+' · '+(f.sobre?f.unidades+' semillas':f.inicio),donde:f.zona||f.grupo,
-   nivel:n,bloqueada:n>nivel||!incluyeEspecie(f.clave),razon:!incluyeEspecie(f.clave)?'Disponible en el juego completo.':''}
+   nivel:n,bloqueada:!!razon,razon}
  }).sort((a,b)=>a.nivel-b.nivel)
 }
 export function presupuesto(c,seleccion){

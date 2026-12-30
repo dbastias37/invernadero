@@ -145,7 +145,7 @@ export function escaparate({b,caja,zona,sobre,invalidar,ir,ver,buscar,cesta,agre
    const l=Math.min(90,b.measureText(peso(precio)).width);caja(x+w-16-l,y+h-67,l,1.6,gris)
   }
   const multi=q.formas?.length>1||['Jardineras','Aéreas','Maceteros'].includes(q.categoria)
-  const texto=falta(q)?(q.bloqueada&&q.clave&&q.nivel?'Nivel '+q.nivel:'Ver ficha'):multi?'Ver opciones':'＋  Agregar'
+  const texto=falta(q)?(q.bloqueada&&q.nivel?'Ver requisito':'Ver ficha'):multi?'Ver opciones':'＋  Agregar'
   accion('sumar'+i,texto,x+12,y+h-46,w-24,36,()=>multi||falta(q)?ver(q):agregar(q))
  }
  function banner(qs,p){

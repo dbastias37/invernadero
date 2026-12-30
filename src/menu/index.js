@@ -140,7 +140,8 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
    const enCampana=actual&&!juego.ensayo
    contenido(titulo('Pausa',enCampana?'Espacio '+juego.espacio+' · Día '+e.dia:juego.ensayo?e.nombre:'Recorrido libre')+
     (enCampana?'<p class="tienda" translate="no">'+html(e.nombre)+'</p>':'')+
-    nav(boton('seguir','Volver al juego'),enCampana?boton('guardar','Guardar partida')+boton('amigos','Amigos')+boton('licencia','Licencia de tienda'):'',
+    nav(boton('seguir','Volver al juego'),enCampana?boton('guardar','Guardar partida')+
+     boton('misPlantas','Mis plantas<b class="pendientesAlbum">'+(amigos.album.contar()||'')+'</b>')+boton('amigos','Amigos')+boton('licencia','Licencia de tienda'):'',
     boton('tutorial','Tutorial'),boton('ajustes','Configuración'),boton('inicio',juego.ensayo?'Salir de la práctica':actual?'Salir de la campaña':'Menú principal')))
   }else if(p==='creditos'){
    contenido(titulo('Invernadero','Créditos')+`<p class="texto">Una florería de barrio creada por</p><p class="manuscrita">María Paz &amp; Diego</p>
@@ -275,6 +276,7 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
  }
  function accion(id){
   sonido(id==='volver'?'volver':'elegir')
+  if(id==='misPlantas'){amigos.album.abrir();return}
   if(id==='amigos'){amigos.abrir();return}
   if(id==='volver'){atras();return}
   if(Object.hasOwn(idiomas,id)){

@@ -4,7 +4,7 @@ import {agendarCita,cancelarCita} from './comercio.js'
 import {iniciarLlamado,tieneCarro,faltaCarro} from './vecinos.js'
 import {diaValido,eventoEn,llamadosDelMes,maxLlamados,nombreEvento,rotuloFecha} from './fechas.js'
 
-export function agendar({campana:a,vivero:v},orden){
+export function agendar({campana:a,vivero:v,pegatinas},orden){
  const {accion,dia,tipo,id}=orden
  if(accion==='cancelarCita'){
   exigir(a.mercado,'ETAPA','Entra en la tienda antes de cambiar los pedidos.')
@@ -14,14 +14,14 @@ export function agendar({campana:a,vivero:v},orden){
  if(accion==='referido'){
   const cita=referido(a,v,orden.clave)
   exigir(cita&&dia===cita.dia&&orden.nivel===cita.nivel,'ETAPA','La disponibilidad cambió. Revisa la agenda.')
-  const mensaje=agendarCita(a,cita)
+  const mensaje=agendarCita(a,cita,pegatinas)
   const s=a.mercado
   ;(s.referidosCata??={})[cita.nivel]='agenda-'+s.serieCitas
   return mensaje
  }
  if(accion==='cita'){
   exigir(a.mercado,'ETAPA','Entra en la tienda antes de agendar pedidos.')
-  return agendarCita(a,orden)
+  return agendarCita(a,orden,pegatinas)
  }
  const actual=eventoEn(a,dia)
  if(accion==='borrar'){

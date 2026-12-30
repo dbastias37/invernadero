@@ -13,7 +13,11 @@ const acto=(j,accion,op={})=>j.accion('vivero',{orden:{tipo:'bonsai',unidad:1,ac
 const tiempo=(j,segundos)=>j.accion('vivero',{orden:{tipo:'tiempo',segundos}})
 const ok=r=>assert.equal(r.ok,true,r.mensaje)
 test('Bonsáis · Casa&Jardín, Q-Express, maceta reutilizable, poda y guardado por ejemplar',()=>{
- const {j,almacen}=semillero()
+ const {almacen}=semillero()
+ const partida=JSON.parse(almacen.dato)
+ partida.pegatinas.O060=1
+ almacen.dato=JSON.stringify(partida)
+ const j=crearCampana({almacen})
  const inicial=j.leer()
  assert.equal(inicial.vivero.bonsai,undefined)
  assert.equal(catalogoBonsai.filter(q=>q.clase==='maceta').length,20)

@@ -1,3 +1,4 @@
+import {abreBonsais,nivelFinal} from '../album/progreso.js'
 import {catalogoBonsai} from '../bonsai/catalogo.js'
 import {equiposCompost} from '../obras/compostaje.js'
 import {incluyeMaceta} from '../demo/catalogo.js'
@@ -48,13 +49,15 @@ export function listado(e,inventario=false){
    unico:true,bloqueada:!kit.amplia&&m?.bancales?.length>=maxBancales,razon:'No quedan espacios para bancales nuevos.',
    detalle:kit.n+' celdas · '+kit.sacos+' sacos de mezcla · Fijaciones',donde:'Trazado del invernadero',modelo:'kit.cajon.'+Math.min(b.w,b.d)+'x'+Math.max(b.w,b.d)})
  }
+ const abierto=abreBonsais(e.pegatinas)
  const resultado=[...opciones,...instalaciones(e),...cosecha(e),...ofertasFeria(e)]
  return resultado.map(p=>{
   const otroTecho=p.id.startsWith('techo.')&&e.envios?.some(q=>!q.recibido&&q.items.some(t=>t.id.startsWith('techo.')&&t.id.split('.').at(-1)===p.id.split('.').at(-1)))
   const viaja=otroTecho||pendiente(e,p.id),tiene=p.unico&&!!c[p.id]
   const razon=viaja?'Pedido en camino':tiene?'Instalado en esta sucursal':p.bloqueada?p.motivo||p.razon||'Pendiente de requisitos':''
   return {...p,maximo:p.maximo||1,categoria:p.categoria||'Equipos',bloqueada:!!razon,razon,plazo:plazo(p)/60+' min',extra:true}
- }).concat(catalogoBonsai)
+ }).concat(catalogoBonsai.map(q=>q.joven===undefined?q:{...q,nivel:nivelFinal,
+  bloqueada:!abierto,razon:abierto?'':'Madura una planta de nivel 6.'}))
 }
 export const ofertas=(ctx,inventario=false)=>listado(ctx.juego.leer(),inventario)
 export function historial(ctx){

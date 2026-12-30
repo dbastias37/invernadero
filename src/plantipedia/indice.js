@@ -1,3 +1,4 @@
+import {fichas} from '../album/progreso.js'
 import {traducir,variantes,idioma} from '../idioma/texto.js'
 import {filtrar} from '../idioma/busqueda.js'
 import {apta} from '../campana/caja.js'
@@ -32,7 +33,7 @@ export function crearIndice(){
    f.origen==='Sin marca de origen'?'':f.origen,f.suelo,f.riesgo,guia.uso,guia.propiedades,guia.metodo,...guia.etiquetas,
    colgantes.includes(f.clave)?'maceta aérea':'',...venta.rasgos.map(k=>rasgos[k]?.nombre)]
   const texto=normalizar([identidad,rasgosVenta,...variantes(campos)].join(' '))
-  return {f,venta,taxon,guia,ciclo,nombre,identidad,texto,nivel:venta.nivel}
+  return {f,venta,taxon,guia,ciclo,nombre,identidad,texto,nivel:fichas.get(f.clave).nivel}
  }).sort((a,b)=>collator.compare(a.nombre,b.nombre))
 }
 

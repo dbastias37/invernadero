@@ -1,3 +1,4 @@
+import {crearAlbum} from '../album/panel.js'
 import {abrirFloreria,dePrueba} from './floreria.js'
 import estilo from './estilo.css'
 import {html} from '../menu/dibujo.js'
@@ -31,6 +32,8 @@ export function crearPanel(juego,api,sonido,acciones={}){
  const $=s=>panel.querySelector(s)
  let estado,ocupado=false,visitante,carta,op,avatar,pagina=0,enviadas=false,desdeEnlace,seguro=false
  const jugador=()=>api.firma()||{nombre:juego.leer()?.mundo?.perfil?.nombre||'Jardinero',avatar:0,frase:''}
+ const album=crearAlbum(juego,jugador,sonido)
+ const accesoAlbum=()=>juego.espacio?'<section class="accesoAlbum"><div><strong>Álbum botánico</strong><small>Por pegar <b class="pendientesAlbum">'+(album.contar()||'')+'</b></small></div>'+boton('album',icono('plantas')+'Mis plantas','principal')+'</section>':''
  const plantas=()=>ejemplares(juego.leer()?.vivero)
  const conPartida=()=>juego.espacio&&juego.leer()?.fisica&&(!api.beta||dePrueba(juego.leer(),api.perfil))
  const duracion=()=>api.conexion?.cierre?'Beta hasta el '+new Date(api.conexion.cierre).toLocaleString('es-CL',{timeZone:'America/Santiago',dateStyle:'long',timeStyle:'short'})+' (Chile continental) · ':''
@@ -122,7 +125,7 @@ export function crearPanel(juego,api,sonido,acciones={}){
  function formulario(registro=false){
   const p=jugador()
   avatar=p.avatar
-  mostrar('perfil',banda(registro?'Crear cuenta':'Mi perfil')+
+  mostrar('perfil',banda(registro?'Crear cuenta':'Mi perfil')+(registro?'':accesoAlbum())+
    '<form data-envio="'+(registro?'registro':'editar')+'"><div class="avatares">'+
    Array.from({length:12},(_,i)=>boton('avatar',retrato(i)+'<span class="lector">Retrato '+(i+1)+'</span>',i===avatar?'elegido':'',i)).join('')+'</div>'+
    campo('nombre','Nombre de jardinero',p.nombre,22,'required autocomplete="nickname"')+
@@ -188,7 +191,7 @@ export function crearPanel(juego,api,sonido,acciones={}){
  function coleccion(){
   const filas=plantas().map(p=>boton('pasaporte',sello(p.clave,p.variante)+
    '<span><strong>'+html(nombrePlanta(p))+'</strong><small>'+html(recipiente(p.lugar))+' · '+html(etapa(porClave.get(p.clave),p))+'</small></span><b>›</b>','ejemplar',p.id)).join('')
-  mostrar('plantas',banda('Mis plantas')+aviso('Cada brote tiene un pasaporte propio. Elige uno para ver su historia.')+
+  mostrar('plantas',banda('Mis plantas')+accesoAlbum()+aviso('Cada brote tiene un pasaporte propio. Elige uno para ver su historia.')+
    (filas||vacio('Falta la primera siembra',conPartida()?'Planta en tu vivero para comenzar el registro.':'Abre una campaña y entra en Pausa → Amigos.','O044')))
  }
  async function buzon(){
@@ -332,6 +335,7 @@ export function crearPanel(juego,api,sonido,acciones={}){
    }
    case 'invitar':case 'aceptar':case 'rechazar':case 'cancelar':case 'eliminar':case 'bloquear':case 'desbloquear':
     await api.pedir(k,{otro:v});await inicio();break
+   case 'album':album.abrir();break
    case 'plantas':coleccion();break
    case 'pasaporte':mostrar('plantas',atras('plantas','Mis plantas')+historia(plantas().find(p=>String(p.id)===v)));break
    case 'cartas':case 'enviadas':enviadas=k==='enviadas';pagina=0;return buzon()
@@ -355,5 +359,5 @@ export function crearPanel(juego,api,sonido,acciones={}){
    await inicio()
   })
  }
- return {abrir,get abierto(){return panel.open}}
+ return {abrir,album,get abierto(){return panel.open||album.abierto}}
 }

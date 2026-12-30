@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {semillero} from '../campana/avanzada.js'
+import {niveles,desbloqueada} from '../../src/album/progreso.js'
 import {etapas} from '../../src/barrio/jornada.js'
 import {fichaMercado} from '../../src/ventas/fichas.js'
 import {grupo,paso} from '../../src/misiones/lista.js'
@@ -11,6 +12,7 @@ import {sinLeer,prepararNota,leerNota} from '../../src/prologo/administracion.js
 function local(nivel=1){
  const {j}=semillero(),e=structuredClone(j.leer())
  e.mercado.xp=etapas[nivel-1].xp
+ for(const n of niveles.slice(0,nivel-1).flat())e.pegatinas[n.clave]=1
  e.mundo.prologo.correo=true
  const datos=e.mundo,p=datos.prologo
  const nota=(cesta=[],grupos=[])=>prepararNota(e,datos,grupos,cesta)
@@ -44,7 +46,8 @@ test('Seis niveles, 303 fichas, sin adelantar compras por compatibilidad con el 
  for(const {nivel} of etapas){
   const {e,nota}=local(nivel)
   const lista=semillas(e)
-  for(const q of lista)assert.equal(q.bloqueada,fichaMercado(q.clave).nivel>nivel,q.nombre)
+  assert.equal(lista.length,303)
+  for(const q of lista)assert.equal(q.bloqueada,!desbloqueada(q.clave,e.pegatinas),q.nombre)
   const {ficha}=nota()
   assert.equal(fichaMercado(ficha.clave).nivel,nivel)
   assert.equal(ficha.compra,nivel>1)

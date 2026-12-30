@@ -72,10 +72,11 @@ test('Casa&Jardín · se puede corregir una cesta y encargar de nuevo antes del 
  assert.equal(pagar(ctx,carro),'')
  const final=ctx.abrir()
  assert.deepEqual(final.envios.map(q=>q.items.length),[3,8,1])
- assert.equal(final.saldo,primero.saldo-9*sobre.precio)
+ const ofertas=agenda(primero)
+ assert.equal(final.saldo,primero.saldo-cotizar(Array(8).fill(sobre),ofertas).total-cotizar([sobre],ofertas).total)
 })
 
-test('Los sobres respetan la progresión del barrio y la entrega de Cata no se duplica',()=>{
+test('Los sobres respetan la progresión del álbum y la entrega de Cata no se duplica',()=>{
  const ctx=local()
  assert.equal(semillas(ctx.juego.leer()).length,303)
  const estado=ctx.juego.leer()

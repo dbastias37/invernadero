@@ -21,7 +21,13 @@ test('Casa&Jardín conserva todos los tipos de cosecha, el cuenco doble y cuatro
  const surtido=semillas({...e,mercado:{xp:1000}})
  assert.equal(surtido.length,20)
  assert.equal(new Set(surtido.map(tipoDe)).size,10)
- assert.ok(surtido.every(f=>!f.bloqueada))
+ assert.equal(surtido.filter(f=>!f.bloqueada).length,6)
+ const pegatinas={}
+ for(let i=1;i<=6;i++)for(const q of semillas({...e,pegatinas})){
+  if(!q.bloqueada)pegatinas[q.clave]=i
+ }
+ assert.equal(Object.keys(pegatinas).length,20)
+ assert.equal(pegatinas.O060,6)
  const maceteros=listado(e).filter(q=>q.categoria==='Maceteros'&&q.id!=='maceta.cacao.9u')
  assert.equal(maceteros.length,7)
  assert.ok(maceteros.some(q=>q.id.startsWith('maceta.pliegue-extra-1500')))

@@ -103,7 +103,7 @@ function instalar(e,k){
   cliente:null,visita:null,turno:0,apertura:0,stock:[],pedidos:[],mercado:iniciar(e.semilla+dia+(k==='placita'?900:1800),true),
   mundo:{perfil:mundo.perfil,compras:{meson:1,bandeja:1,tierra:1},prologo:{historial:[],correo:true,instalado:true,llamada:3,paso:7,foto:4},obras:{},huerto:{},ventas:{}}}
  campana.mercado.xp=mercado?.xp||0
- campana.mercado.sede=k;campana.mercado.foco=tendencias(campana.mercado)
+ campana.mercado.sede=k;campana.mercado.foco=tendencias(campana.mercado,e.pegatinas)
  const sede=claves[k],l=e.logistica.sedes[sede]=nuevaSede(sede)
  for(const t of labores)l.restauracion[t]=1000
  fundar({...e,sede})

@@ -8,7 +8,7 @@ import {unidad,jardin} from '../jardineras/catalogo.js'
 import {podarHoja,podarRama} from '../poda/motor.js'
 import {accionAerea} from '../aereas/motor.js'
 import {ayudar} from '../auxilio/motor.js'
-import {fichaMercado,nivelMercado} from '../ventas/fichas.js'
+import {disponible as sePuedeComprar} from '../album/progreso.js'
 import {asiento,exigir,idNuevo,local} from '../logistica/base.js'
 import {porClave} from '../vivero/catalogo.js'
 import {transcurrir} from './tiempo.js'
@@ -121,9 +121,8 @@ export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null,enCaja
   s.revision++
   return r.mensaje
  }
- if(e.campana.mercado&&orden.tipo==='comprar'){
-  const ficha=fichaMercado(orden.clave)
-  exigir(ficha&&ficha.nivel<=nivelMercado(e.campana),'NIVEL','Esta especie aún no está disponible.')
+ if(e.campana.fisica&&orden.tipo==='comprar'){
+  exigir(sePuedeComprar(orden.clave,e.pegatinas),'NIVEL','Esta especie aún no está disponible.')
  }
  if(orden.tipo==='muestra'){
   exigir(e.campana.ventas>0&&!s.muestra,'ETAPA','La muestra de Miga de Monte se entrega una vez tras la primera venta.')

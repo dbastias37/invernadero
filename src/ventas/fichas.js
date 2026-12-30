@@ -1,4 +1,4 @@
-import {incluyeEspecieBarrio} from '../demo/catalogo.js'
+import {enBarrio} from '../album/progreso.js'
 import {porId} from '../barrio/catalogo.js'
 import {etapa} from '../barrio/jornada.js'
 import {catalogo} from '../vivero/catalogo.js'
@@ -13,4 +13,4 @@ for(const f of catalogo){
 }
 export const fichaMercado=clave=>fichas.get(clave)
 export const nivelMercado=estado=>etapa(estado?.mercado||{xp:0}).nivel
-export const tendencias=estado=>(estado?.mercado?.foco||[]).filter(incluyeEspecieBarrio).map(fichaMercado).filter(Boolean)
+export const tendencias=estado=>(estado?.mercado?.foco||[]).filter(id=>enBarrio(id,estado.pegatinas)).map(fichaMercado).filter(Boolean)

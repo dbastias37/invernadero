@@ -1,3 +1,4 @@
+import {enBarrio} from '../album/progreso.js'
 import {incluyeEspecieBarrio} from '../demo/catalogo.js'
 import casos from '../../prompts/casos.json' with {type:'json'}
 import {catalogo,porId,rasgos} from './catalogo.js'
@@ -15,7 +16,11 @@ export const etapas=[
   ['Coleccionistas',880,8,6,3]
 ].map(([nombre,xp,visitas,cantidad,criterios],i)=>({nombre,xp,visitas,cantidad,criterios,nivel:i+1}))
 export const etapa=s=>etapas.filter(e=>s.xp>=e.xp).at(-1)
-export const disponibles=s=>catalogo.filter(p=>p.nivel<=etapa(s).nivel&&incluyeEspecieBarrio(p.id))
+// Las visitas respetan tanto el nivel comercial como las ramas de la campaña.
+export function disponibles(s,pegatinas){
+  const nivel=etapa(s).nivel
+  return catalogo.filter(p=>p.nivel<=nivel&&(pegatinas?enBarrio(p.id,pegatinas):incluyeEspecieBarrio(p.id)))
+}
 export const clp=v=>'$'+v.toLocaleString('es-CL')
 const unir=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1)
 export const requisitos=q=>q.id?porId[q.id].nombre:unir(q.rasgos.map(k=>rasgos[k].nombre))
@@ -62,8 +67,8 @@ const afinidad=(s,p)=>{
   if(claves.slice(0,2).some(k=>p.rasgos.includes(k)))return 6
   return claves.some(k=>p.rasgos.includes(k))?3:1
 }
-export function tendencias(s){
-  const lista=disponibles(s)
+export function tendencias(s,pegatinas){
+  const lista=disponibles(s,pegatinas)
   const antes=s.foco||[]
   const foco=[]
   for(let i=0;i<5;i++){
@@ -77,7 +82,7 @@ export function tendencias(s){
 }
 function referencia(s,lista){
   // La previsión de la libreta y las peticiones comparten estos pesos.
-  const popular=s.foco.filter(incluyeEspecieBarrio).map(id=>porId[id])
+  const popular=s.foco.map(id=>porId[id]).filter(p=>lista.includes(p))
   const escaparate=lista.filter(p=>listos(s,p.id,75)>0)
   const u=azar(s)
   if(u<.52&&popular.length)return sortear(s,popular,p=>(6-s.foco.indexOf(p.id))*Math.sqrt(p.demanda*afinidad(s,p)))
@@ -97,8 +102,8 @@ function buscarRasgos(s,p,cantidad,lista){
   }
   return elegidos
 }
-function visita(s){
-  const nivel=etapa(s),lista=disponibles(s),npc=vecinoLibre(s)
+function visita(s,pegatinas){
+  const nivel=etapa(s),lista=disponibles(s,pegatinas),npc=vecinoLibre(s)
   const i=s.numero-s.citas
   const expuestas=s.fisica?catalogo.filter(p=>incluyeEspecieBarrio(p.id)&&listos(s,p.id,75)>0):[]
   const feria=s.sede==='placita',pasaje=s.sede==='pasaje'
@@ -134,7 +139,7 @@ function visita(s){
   s.registro.push({dia:s.dia,id:q.id,rasgos:claves,n})
   return q
 }
-function recibir(s){
+function recibir(s,pegatinas){
   s.numero++
   s.fin=null
   s.respuesta=null
@@ -144,13 +149,13 @@ function recibir(s){
     q.inicio=q.oficina||!q.retiro?q.resumen:decir(s,'retiro',q)+' '+q.resumen
     s.recientes=[...s.recientes,q.npc].slice(-12)
   }
-  s.actual=q||visita(s)
+  s.actual=q||visita(s,pegatinas)
   s.actual.intentos=0
 }
-export function abrir(s,dia){
+export function abrir(s,dia,pegatinas){
   s.dia++
   s.registro=s.registro.filter(a=>a.dia>s.dia-7)
-  if(!s.fisica||!s.foco||s.foco.some(id=>!incluyeEspecieBarrio(id)))s.foco=tendencias(s)
+  if(!s.fisica||!s.foco||s.foco.some(id=>!incluyeEspecieBarrio(id)))s.foco=tendencias(s,pegatinas)
   const hoy=q=>dia==null||q.diaCita==null||q.diaCita<=dia
   s.retiros=s.encargos.filter(hoy).sort((u,v)=>Number(u.tipoCita==='pedido')-Number(v.tipoCita==='pedido'))
   s.encargos=s.encargos.filter(q=>!hoy(q))
@@ -161,7 +166,7 @@ export function abrir(s,dia){
     s.cupoRetiros=s.retiros.filter(q=>q.tipoCita!=='pedido').length
   }
   s.numero=0
-  recibir(s)
+  recibir(s,pegatinas)
 }
 export function iniciar(semilla=Date.now(),fisica=false){
   const s={version:1,semilla:semilla>>>0,dia:0,xp:0,saldo:casos.saldoInicialCLP,ventas:0,unidades:0,ingresos:0,
@@ -179,10 +184,10 @@ export function iniciar(semilla=Date.now(),fisica=false){
   abrir(s)
   return s
 }
-export function continuar(s){
+export function continuar(s,pegatinas){
   if(!s.fin)return false
-  if(siguienteDia(s))abrir(s)
-  else recibir(s)
+  if(siguienteDia(s))abrir(s,undefined,pegatinas)
+  else recibir(s,pegatinas)
   return true
 }
 export const espacioParaCita=(s,dia,excepto)=>s.encargos.filter(q=>q!==excepto&&(dia==null||q.diaCita==null||q.diaCita===dia)).length<3

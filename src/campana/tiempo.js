@@ -1,3 +1,4 @@
+import {registrarVivero} from '../album/progreso.js'
 import {avanzarBonsais} from '../bonsai/motor.js'
 import {envejecer} from '../feria/producto.js'
 import {clima} from '../meteorologia.js'
@@ -68,6 +69,8 @@ export function transcurrir(ctx,{segundos,hora,posiciones,transporte},ausente=fa
    cuidarLocal(sucursal)
    const r=simular(sucursal,dt,h,true,false,null,true)
    costo+=r.costo;cambios+=r.cambios
+   // Sellar antes de que la encargada retire una planta recién madura.
+   if(r.cambios)registrarVivero(e,sucursal.vivero)
    turnoDelegado(ctx,k,sucursal,dt,h,e.reloj.cultivoSeg+n)
    n+=dt
   }

@@ -7,7 +7,7 @@ import ejemplo from '../../src/campana/ejemplo.json' with {type:'json'}
 import {crearCampana} from '../../src/campana/index.js'
 import {repartir,abrirCaja} from './repartir.js'
 import {porId} from '../../src/bonsai/catalogo.js'
-const almacen={dato:JSON.stringify(ejemplo.estado),setItem(k,d){this.dato=d},getItem(){return this.dato}}
+const almacen={dato:JSON.stringify({...ejemplo.estado,pegatinas:{O060:1}}),setItem(k,d){this.dato=d},getItem(){return this.dato}}
 const j=crearCampana({almacen}),lineas=['arbol-0','kit-0','maceta-12','mezcla-0','alambre-2','piedra-2','abono-0'].map(q=>porId.get('bonsai.'+q))
 assert.ok(j.accion('encargarInsumos',{lineas,revision:j.leer().revision}).ok)
 assert.ok(j.accion('vivero',{orden:{tipo:'tiempo',segundos:180}}).ok)

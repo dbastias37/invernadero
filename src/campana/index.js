@@ -81,7 +81,7 @@ function publicar(e){
  const {id,nombre,fuente,cliente,dia,abierta,restaurada,ventas,pedidos}=e.campana
  return congelar(structuredClone({id,nombre,fuente,cliente,dia,abierta,restaurada,stock:existencias(e),ventas,vivero:e.vivero,
   correspondencia:e.correspondencia,agenda:e.campana.agenda,mascotas:e.campana.mascotas,mundo:e.campana.mundo,mercado:e.campana.mercado,fisica:e.campana.fisica,ausente:e.campana.ausente,
-  tiempo:e.reloj.cultivoSeg,reparto:e.campana.reparto,envios:e.campana.envios||[],balance:balanceCampana(e),sede:sedeActual(e),hitos:hitos(e),herbario:e.herbario,album:e.album,prensa:e.prensa,saldo:e.logistica.disponibleCLP,revision:e.revision,
+  tiempo:e.reloj.cultivoSeg,reparto:e.campana.reparto,envios:e.campana.envios||[],balance:balanceCampana(e),sede:sedeActual(e),hitos:hitos(e),herbario:e.herbario,pegatinas:e.pegatinas,pegadas:e.pegadas,album:e.album,prensa:e.prensa,saldo:e.logistica.disponibleCLP,revision:e.revision,
   pedidos:pedidos.map(({ciclo,...resto})=>({...resto,etapa:ciclo?.cultivo.plantas[ciclo.id]?.fase??null}))}))
 }
 function actuar(ctx,tipo,datos){
@@ -94,6 +94,12 @@ function actuar(ctx,tipo,datos){
  const terminar=()=>{a.ultimaVisita=cliente.nombre;a.turno++;a.visita=null}
  const retirar=()=>{a.pedidos=a.pedidos.filter(p=>p!==pedido)}
  if(tipo==='nueva')return 'Bienvenido a '+a.nombre+'.'
+ if(tipo==='pegar'){
+  const k=datos.clave
+  exigir(a.fisica&&typeof k==='string'&&Object.hasOwn(e.pegatinas,k)&&!e.pegadas?.[k],'ETAPA','Revisa las pegatinas pendientes.')
+  ;(e.pegadas??={})[k]=true
+  return 'Pegatina colocada'
+ }
  if(tipo==='correspondencia')return intercambio(e,datos)
  if(tipo==='revista')return colaborar(ctx,datos)
  if(tipo==='agenda')return agendar(e,datos)

@@ -53,6 +53,14 @@ En **Pantalla → Filtros de imagen**, prueba **Cine suave** o ajusta por separa
 
 **Mantén H** para leer la guía y ver el plano con tu ubicación. El mesón, el lavadero y las herramientas cambian de posición al moverlos. Las indicaciones de la mira dependen de lo que lleves en la mano y del objeto al que apuntes.
 
+## Mis plantas · Álbum botánico
+
+Entra en **Pausa → Mis plantas** o en **Amigos → Mi perfil → Mis plantas**. Cada campaña tiene su propio álbum, compartido entre sus sucursales. Al madurar una especie por primera vez, se abre su rama en Casa&Jardín y aparece un aviso. Puedes seguir jugando y colocar las pegatinas después.
+
+En **Árbol**, elige una planta para seguir sus conexiones de izquierda a derecha. El recorrido agrupa parientes botánicos y especies que comparten luz o riego. Las seis columnas tienen 6, 15, 32, 61, 88 y 101 especies. Los ocho bonsáis ocupan el nivel 7. La demo conserva 20 plantas de las seis primeras columnas y una ruta hasta los bonsáis.
+
+En **Colección**, busca por nombre, familia o número. El botón **Por pegar** recorre las pegatinas pendientes. Arrastra la ilustración suelta hasta su recuadro o la silueta de la misma planta. Si la sueltas fuera, puedes volver a intentarlo. Con el teclado, selecciona la pegatina con Tab y pulsa Enter para tomarla y otra vez para colocarla. Al cargar una campaña antigua se recuperan las maduraciones registradas en el herbario.
+
 ## Amigos, cartas y pasaportes
 
 En una campaña, abre **Pausa → Amigos**. En **Mi perfil** elige tu retrato y tu nombre de jardinero. En **Mis plantas** consulta el origen, los cuidados y la historia de cada ejemplar, incluso al jugar sin conexión. Cada siembra tiene su propio identificador. Un esqueje o un hijuelo mantiene un vínculo con su madre.
@@ -85,7 +93,7 @@ Los pedidos y retiros muestran el nombre, la especie o las características, la 
 
 Después del correo inicial, el globo con **1** sobre el notebook indica que Cata te escribió. Al iniciar sesión, abre la notificación de la esquina inferior derecha o pulsa **I**. Las flechas recorren las mismas misiones del diario. El aviso se borra al leerlo y vuelve al cambiar de día o subir de nivel. El historial conserva las últimas 14 notas, las llamadas y la foto de la primera venta.
 
-Cata revisa el inventario y la demanda. Puede sugerirte una especie recién disponible, localizar una herramienta o avisarte de una oferta de Casa&Jardín. Los enlaces abren la ficha de Plantipedia o el artículo en la tienda. Tú confirmas cada compra. Las seis especies del regalo se venden desde el primer nivel. Las demás se habilitan según el nivel indicado en su ficha.
+Cata revisa el inventario y la demanda. Puede sugerirte una especie recién disponible, localizar una herramienta o avisarte de una oferta de Casa&Jardín. Los enlaces abren la ficha de Plantipedia o el artículo en la tienda. Tú confirmas cada compra. Las seis especies del regalo se venden desde el primer nivel. Para cada una de las demás, la ficha indica qué planta debes llevar a madurez.
 
 Después de la primera venta, Cata puede recomendar tu florería a un vecino si tienes una planta apta del nivel actual. **Agendar mañana** crea un pedido normal en la pizarra, como máximo uno por nivel y sucursal. Puedes moverlo o cancelarlo desde el ventanal.
 
@@ -159,7 +167,7 @@ En la rueda elige **Cuidados → Tijeras de poda**, apunta a una planta o a la b
 
 ## Taller de bonsáis
 
-En **Casa&Jardín → Bonsáis** puedes elegir entre ocho especies, cada una como plantón o árbol preformado. Todos vienen con maceta. En **Materiales** encontrarás alambre, mezclas, piedras, musgo, abono y un kit reutilizable para trasplantar.
+La primera planta que madure en el nivel 6 abre la última rama del álbum. En **Casa&Jardín → Bonsáis** puedes elegir entre ocho especies, cada una como plantón o árbol preformado. Todos vienen con maceta. Coloca el árbol y completa tres ciclos de cultivo con al menos 60 % de vigor y 20 % de humedad al final de cada uno para ganar su pegatina. En **Materiales** encontrarás alambre, mezclas, piedras, musgo, abono y un kit reutilizable para trasplantar.
 
 1. Recibe el pedido de Q-Express y abre la caja. Elige el ejemplar en **Rueda → Bonsáis** y colócalo en una superficie libre.
 2. Apunta al árbol y pulsa **E** con las manos libres o con las tijeras. En **Poda** selecciona una rama, una ramilla o el punto de corte. Una rama de sacrificio acelera el engrosamiento del tronco.
@@ -305,7 +313,7 @@ Puedes responder en cuanto el vecino entre y se acerque. **1** pregunta por sus 
 
 Tras el acuerdo, lleva las macetas al mostrador y espera a que llegue la persona. Mira la registradora y arrastra la boleta hacia arriba. El cobro y la salida de los ejemplares quedan registrados juntos. Cata vuelve a escribir después de la primera venta. Usa **M** para responderle y para fotografiar el espacio que quedó libre cuando te lo pida.
 
-Atiende a una persona a la vez. El barrio tiene seis niveles, de tres a ocho visitas por jornada más los retiros. Los pedidos llegan a seis unidades. Las 303 especies se habilitan por experiencia. Para cerrar, vuelve a girar el letrero. Con la tienda cerrada y sin clientes, elige **Inicio → Cerrar sesión → Apagar y terminar el día** en el notebook.
+Atiende a una persona a la vez. El barrio tiene seis niveles, de tres a ocho visitas por jornada más los retiros. Los pedidos llegan a seis unidades. La XP determina el nivel de la tienda y las visitas. Las solicitudes nuevas respetan las ramas abiertas del álbum. Para cerrar, vuelve a girar el letrero. Con la tienda cerrada y sin clientes, elige **Inicio → Cerrar sesión → Apagar y terminar el día** en el notebook.
 
 Si reservas una especie concreta, se aparta un anticipo del 25 % sobre la referencia limitada al presupuesto del cliente. El importe queda pendiente hasta entregar. Puedes reprogramar y conservarlo o cancelar y devolverlo. Con una cita vigente arrastra el letrero **hacia arriba** para atender solo retiros. La libreta del mostrador indica los abonos. El margen de cada jornada usa costos de referencia por especie. Las compras se descuentan una vez.
 

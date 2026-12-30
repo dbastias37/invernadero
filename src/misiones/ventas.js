@@ -42,7 +42,7 @@ function inventario(e,c){
    if(puntos>mejor){mejor=puntos;elegida=f;lote=candidatas}
   }
   if(apartar)for(const x of lote)tomadas.add(x.p.id)
-  const especie=(elegida||fichaMercado(q.id)||disponibles(e.mercado).find(f=>compatible(f,q)))?.nombre
+  const especie=(elegida||fichaMercado(q.id)||disponibles(e.mercado,e.pegatinas).find(f=>compatible(f,q)))?.nombre
   const listas=lote.filter(x=>x.nivel===3).length
   const siguiente=lote[listas],p=siguiente?.p
   let ayuda=''

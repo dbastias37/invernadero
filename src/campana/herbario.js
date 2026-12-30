@@ -1,3 +1,4 @@
+import {iniciarAlbum,registrarVivero} from '../album/progreso.js'
 // Las fichas usan la semilla visual. Solo se archivan fotos a pedido del jugador.
 import {efectos} from '../revistas/editoriales.js'
 import {exigir} from '../logistica/base.js'
@@ -5,6 +6,9 @@ import {porClave,etapa} from '../vivero/catalogo.js'
 export function observar(e){
  const {vivero:s,campana:a}=e
  if(!a.fisica||!s)return
+ iniciarAlbum(e)
+ registrarVivero(e,s)
+ for(const sucursal of Object.values(e.red?.reposo||{}))registrarVivero(e,sucursal.vivero)
  const notas=e.herbario??={}
  const anotar=k=>notas[k]??={dia:a.dia,variantes:[]}
  for(const k of Object.keys(s.lotes)){

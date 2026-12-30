@@ -58,7 +58,7 @@ export function clientesLocal(e){
  const a=e.campana,s=a.mercado
  if(s.jornada!==a.dia&&s.jornada!=null){
   reprogramar(s)
-  s.foco=tendencias(s)
+  s.foco=tendencias(s,e.pegatinas)
   delete s.cobrosHoy
   s.jornada=null
   s.actual=null
@@ -72,7 +72,7 @@ export function clientesLocal(e){
  if(!a.abierta)return null
  if(!s.actual){
   stockFisico(s,e.vivero,s.expuestas)
-  abrir(s,a.dia)
+  abrir(s,a.dia,e.pegatinas)
   s.jornada=a.dia
   s.stock=[]
  }
@@ -81,7 +81,7 @@ export function clientesLocal(e){
  // nocturna pueden quedar más visitas en la misma jornada, sin abrir otra.
  if(s.fin&&s.numero<s.cupo){
   stockFisico(s,e.vivero,s.expuestas)
-  continuar(s)
+  continuar(s,e.pegatinas)
   s.stock=[]
  }
  // Una cita de rescate ocupa el mesón, sin consumir un turno de ventas
@@ -104,7 +104,7 @@ function siguiente(s,e,ids){
  s.anterior=fin
  if(!siguienteDia(s)){
   stockFisico(s,e.vivero,ids)
-  continuar(s)
+  continuar(s,e.pegatinas)
  }
  s.stock=[]
  return fin.mensaje

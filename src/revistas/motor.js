@@ -1,7 +1,7 @@
 import {asiento,exigir,natural,positivo} from '../logistica/base.js'
 import {catalogo,comercial,porClave,peso} from '../vivero/catalogo.js'
 import {incluyeEspecie} from '../demo/catalogo.js'
-import {nivelMercado} from '../ventas/fichas.js'
+import {desbloqueada} from '../album/progreso.js'
 import {diaValido} from '../agenda/fechas.js'
 import {jpegValido} from '../campana/herbario.js'
 import {cabeceras,revistas,candidatas,activa} from './editoriales.js'
@@ -16,11 +16,10 @@ export function resenar(e,npc,clave,estrellas,comentario){
  p.total++
 }
 function sujeto(e,r,vuelta){
- const nivel=nivelMercado(e.campana)
  const disponibles=new Set(Object.values(e.vivero.plantas).flatMap(p=>[p,p.acompanante])
   .filter(p=>p&&!p.muerta&&p.edad>=2).map(p=>p.clave))
  const candidatas=catalogo.filter(f=>f.clave[0]===r.familia&&incluyeEspecie(f.clave)&&
-  (disponibles.has(f.clave)||comercial(f).nivel<=nivel)&&
+  (disponibles.has(f.clave)||desbloqueada(f.clave,e.pegatinas))&&
   (r.familia!=='O'||comercial(f).rasgos.includes('flores')||r.preferidas.includes(f.clave)))
  const previa=e.prensa.ofertas.find(o=>o.revista===r.id)||e.prensa.publicadas.find(o=>o.revista===r.id)
  const orden=[...new Set([...r.preferidas,...candidatas.map(f=>f.clave)])].filter(k=>candidatas.some(f=>f.clave===k))

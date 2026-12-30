@@ -3,7 +3,7 @@ import {incluyeEspecie} from '../demo/catalogo.js'
 import {fuente,robotoLista} from './tipo.js'
 import {crearIndice,buscar,consulta,listasParaVender} from './indice.js'
 import {rasgos} from '../barrio/catalogo.js'
-import {nivelMercado} from '../ventas/fichas.js'
+import {desbloqueada} from '../album/progreso.js'
 import {album,creditos} from './laminas.js'
 import {lector,apartados} from './lector.js'
 import {pincel,tinta,papel,musgo,hoja,borde,teja,suave} from './dibujo.js'
@@ -23,7 +23,7 @@ const limitar=(v,min,max)=>Math.max(min,Math.min(v,max))
 export function plantipedia(panel){
  const {b,caja,zona,sobre,refrescar,activa,ctx}=panel
  const estado=inicio(),historia=[]
- let listaVenta,lengua,indice,resultados=[],elegida,modo='',edicion=false,pendientes=[],nivel,cliente
+ let listaVenta,lengua,indice,resultados=[],elegida,modo='',edicion=false,pendientes=[],pegatinas,cliente
  const p=pincel(panel,album(()=>{if(activa())refrescar()}))
  const {texto,accion,simbolo,marca,foto,parrafo,lineas}=p
  robotoLista.then(lista=>{if(lista&&indice&&activa())refrescar()})
@@ -63,7 +63,7 @@ export function plantipedia(panel){
     if(cantidad>=estado.pedido.cantidad)return 0
     if(cantidad)return 1
     if(!incluyeEspecie(r.f.clave))return 4
-    return r.nivel>nivel?3:2
+    return desbloqueada(r.f.clave,pegatinas)?2:3
    }
    resultados.sort((a,b)=>prioridad(a)-prioridad(b)||a.venta.precio-b.venta.precio)
   }
@@ -78,7 +78,7 @@ export function plantipedia(panel){
  function iniciar(clave){
   if(!indice||lengua!==idioma()){indice=crearIndice();lengua=idioma()}
   const e=ctx.juego.leer()
-  nivel=nivelMercado(e);cliente=consulta(e);listaVenta=listasParaVender(e)
+  pegatinas=e.pegatinas;cliente=consulta(e);listaVenta=listasParaVender(e)
   if(clave){
    recordar();salir();Object.assign(estado,limpiar());actualizar(clave);return
   }
@@ -176,7 +176,7 @@ export function plantipedia(panel){
     texto(partes.slice(1).join(' '),92,y+41,18,tinta,550,239)
    }else texto(f.nombre,92,y+28,20,tinta,550,239)
    const listas=listaVenta.get(f.clave)
-   const venta=listas?listas+(listas===1?' lista':' listas'):!incluyeEspecie(f.clave)?'Juego completo':r.nivel>nivel?'Nivel '+r.nivel:'En tienda'
+   const venta=listas?listas+(listas===1?' lista':' listas'):!incluyeEspecie(f.clave)?'Juego completo':desbloqueada(f.clave,pegatinas)?'En tienda':'Álbum · '+r.nivel
    texto(q?venta+' · Ref. $'+r.venta.precio.toLocaleString('es-CL'):r.taxon.familia,92,y+(partes.length>1?66:57),17,musgo,400,239)
    zona(id,0,y,349,84,()=>ir(r))
   }
