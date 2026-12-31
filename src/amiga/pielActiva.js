@@ -48,6 +48,45 @@ export function pielActiva(rig){
  for(let i=0;i<inds.length;i+=3){
   for(let k=0;k<3;k++)vecinos[inds[i+k]].push(inds[i+(k+1)%3]*3)
  }
+ // La base de las orejas se redondea una sola vez en la pose de enlace,
+ // antes de calcular los pliegues y de sembrar las fibras del pelaje.
+ function redondearOrejas(){
+  const raices=[],pesos=new Float32Array(n)
+  for(let i=0;i<n;i++){
+   const x=abs(p[3*i]),y=p[3*i+1],z=p[3*i+2]
+   if(y<28.8||y>35||x<4.9)continue
+   // Desvanecer el ajuste hacia la sien, la frente y la punta.
+   const peso=suave(4.9,6.9,x)*suave(3.1,1.2,abs(y-31.9))*suave(4,1.6,abs(z-18.55))
+   if(peso>.001){raices.push(i);pesos[i]=peso}
+  }
+  const orejas=plan(raices,pesos)
+  b.set(p)
+  for(let k=0;k<9;k++){suaviza(p,b,.64,orejas);suaviza(b,p,.64,orejas)}
+  // Algunos vértices de la sien ahora alcanzan el cartílago. Repartir
+  // el giro según su nueva altura sin restar peso al cuello.
+  for(const i of raices){
+   const hueso=p[3*i]<0?5:6
+   let cabeza=-1,oreja=-1,libre=-1
+   for(let k=4*i;k<4*i+4;k++){
+    if(f[k]===4)cabeza=k
+    if(f[k]===hueso)oreja=k
+    if(!w[k])libre=k
+   }
+   if(cabeza<0)continue
+   const giro=suave(31.8,36.55,p[3*i+1])
+   if(oreja<0){
+    if(!giro||libre<0)continue
+    oreja=libre
+    f[oreja]=hueso
+   }
+   const total=w[cabeza]+w[oreja]
+   w[oreja]=total*giro
+   w[cabeza]=total-w[oreja]
+  }
+  skinIndex.needsUpdate=skinWeight.needsUpdate=position.needsUpdate=true
+  g.computeVertexNormals()
+ }
+ redondearOrejas()
  const relaja=new Float32Array(n),porcion=new Float32Array(n),pliegue=new Float32Array(p.length),torax=new Float32Array(n)
  const muslo=new Float32Array(n),planta=new Float32Array(n)
  for(let i=0;i<n;i++){

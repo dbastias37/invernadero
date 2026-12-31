@@ -8,6 +8,36 @@ import {ascenso} from '../../src/amiga/ascenso.js'
 import {descenso} from '../../src/amiga/descenso.js'
 import {plano} from '../../src/amiga/rutas.js'
 
+test('Equilibrio · las orejas se unen a las sienes sin esquinas al girar',()=>{
+ const r=equilibrio(0),g=r.cuerpo.geometry,caras=g.index.array
+ for(const giro of [0,-.27,.577]){
+  r.paso(1/60,'sentada',{inmediato:true,emocion:'alegre'})
+  r.rostro([giro,giro],0,0,0,.45,0,0,0)
+  r.actualizar()
+  const p=g.attributes.position.clone().applyMatrix4(r.huesos[4].matrix.clone().invert())
+  // Silueta posterior en cortes de 2,5 mm. Interpolar cada arista para
+  // que la medición no dependa de la densidad de vértices de cada lado.
+  const lados=[new Float32Array(13),new Float32Array(13)]
+  for(let k=0;k<caras.length;k++){
+   const i=caras[k],j=caras[k%3===2?k-2:k+1]
+   const a=p.getY(i),b=p.getY(j)
+   if(a>=b||b<30||a>33||p.getZ(i)<12)continue
+   for(let h=Math.max(0,Math.ceil(4*(a-30)));h<=12&&30+h/4<=b;h++){
+    const x=p.getX(i)+(p.getX(j)-p.getX(i))*(30+h/4-a)/(b-a)
+    const perfil=lados[x<0?0:1]
+    perfil[h]=Math.max(perfil[h],Math.abs(x))
+   }
+  }
+  for(const perfil of lados){
+   assert.ok(perfil.every(x=>x>7&&x<8.5))
+   for(let h=1;h<perfil.length-1;h++){
+    const cambio=perfil[h-1]-2*perfil[h]+perfil[h+1]
+    assert.ok(Math.abs(cambio)<.12,`Esquina a ${30+h/4} cm con giro ${giro}`)
+   }
+  }
+ }
+})
+
 test('Equilibrio · la piel deformada salva el canto y el suelo al subir y al bajar',()=>{
  const r=equilibrio(0),g=r.cuerpo.geometry.attributes.position.array
  for(const h of [1.04,.79,.85,.67])for(const margen of h===1.04?[.203,.34]:[.203]){
