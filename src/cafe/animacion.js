@@ -1,6 +1,7 @@
 import {T,group} from '../art.js'
 import {mano20} from '../qx/manos.js'
-import {hilo,modeloJarra} from './modelos.js'
+import {cascada,vertido,alturaPico,desfase} from './vertido.js'
+import {modeloJarra} from './modelos.js'
 import {tazon} from './loza.js'
 import {vaso,jarra,lleno,marca} from './liquido.js'
 import {capacidad,sorbos} from './motor.js'
@@ -36,24 +37,24 @@ function agarrar(g,izquierda){
 
 export function primeraPersona(){
  const g=new T.Group(),taza=tazon(g),jarrita=group(g)
- const botella=modeloJarra(jarrita)
- botella.base.scale.x=-1
+ const botella=modeloJarra(jarrita,true)
  const derecha=agarrar(taza.base,false),izquierda=agarrar(jarrita,true)
- const chorro=hilo(g)
+ const chorro=cascada(g)
+ let agitacion=0
  const eje=new T.Vector3(),centro=new T.Vector3(),labio=new T.Vector3(),pico=new T.Vector3()
- function mostrar(c,accion,t,pitch,aspecto,bob){
+ function mostrar(c,accion,t,pitch,aspecto,bob,reloj=t,dt=1/60){
   const vertiendo=accion==='servir',bebiendo=accion==='beber'
   const subir=bebiendo?suave(t,0,.38)*(1-suave(t,.68,1)):0
   const sorbo=bebiendo?suave(t,.38,.67):0
-  const acercar=vertiendo?suave(t,0,.22)*(1-suave(t,.76,1)):0
-  const servido=vertiendo?suave(t,.24,.75):0
-  const cantidad=lleno*(vertiendo?servido:(c.quedan-sorbo)/sorbos)
+  const acercar=vertiendo?suave(t,0,.22)*(1-suave(t,.80,1)):0
+  const seg=t*duracion.servir,flujo=vertiendo?vertido(seg):null
+  const cantidad=lleno*(vertiendo?flujo.entra:(c.quedan-sorbo)/sorbos)
   const angulo=bebiendo?subir*(vaso.inclinacion(cantidad)+(c.quedan===1?.17*suave(t,.63,.68):0)):0
   // En la capa de manos la cámara mira a -Z. Se deshace su cabeceo
   // para que +Y sea la vertical del mundo durante todo el movimiento.
   g.rotation.x=-pitch
   const vertical=Math.max(0,1-aspecto)
-  centro.set((.109-vertical*.136)*(1-acercar)+.012*acercar,-.12+bob*.22+.049*acercar,-.338-.065*acercar-vertical*.2)
+  centro.set((.109-vertical*.136)*(1-acercar)+.012*acercar,-.12+bob*.22+.014*acercar,-.338-.044*acercar-vertical*.2)
   centro.applyAxisAngle(girar,pitch)
   centro.y-=.056
   if(bebiendo){
@@ -65,26 +66,30 @@ export function primeraPersona(){
   taza.base.position.copy(centro)
   taza.base.rotation.x=angulo
   taza.vestir(c.tazon)
-  taza.llenar(cantidad,eje.set(0,Math.cos(angulo),-Math.sin(angulo)))
+  // El impulso al levantar o bajar la taza se amortigua al detenerla.
+  const balanceo=bebiendo?.32*subir+.61*Math.sin(Math.PI*subir):0
+  const fuerza=Math.min(1,Math.abs(bob)*51+balanceo+(vertiendo?.46*flujo.fuerza:0))
+  agitacion=T.MathUtils.lerp(agitacion,fuerza,1-Math.exp(-dt*(fuerza>agitacion?18:3.9)))
+  const onda=(.092+agitacion)*suave(cantidad,0,.09)
+  taza.llenar(cantidad,eje.set(0,Math.cos(angulo),-Math.sin(angulo)),reloj,onda,flujo?.fuerza,flujo?.x)
   derecha()
   jarrita.visible=vertiendo
   if(vertiendo){
-   const nivel=marca*(c.jarra-servido)/capacidad
-   const a=jarra.inclinacion(nivel)*suave(t,.06,.24)*(1-suave(t,.75,.91))
+   const nivel=marca*(c.jarra-flujo.sale)/capacidad
+   const a=jarra.inclinacion(nivel)*suave(t,.06,.223)*(1-suave(t,.71,.935))
    jarrita.rotation.z=-a
    // Se mueve la jarra por el pico, conservando el chorro dentro de la boca.
    pico.copy(centro)
-   pico.x-=.31*(1-acercar)+.008
-   pico.y+=.215-.085*(1-acercar)
+   pico.x-=.31*(1-acercar)+desfase
+   pico.y+=alturaPico-.085*(1-acercar)
    const cos=Math.cos(a),sen=Math.sin(a)
    jarrita.position.copy(pico)
    jarrita.position.x-=.082*cos+.146*sen
    jarrita.position.y-=.146*cos-.082*sen
-   botella.llenar(nivel,eje.set(sen,cos,0))
-   const r=suave(t,.23,.27)*(1-suave(t,.72,.76))
-   chorro(pico.x,pico.y,pico.z,r?.215-vaso.altura(cantidad,1,0):0,.0042*r)
+   botella.llenar(nivel,eje.set(sen,cos,0),reloj,.35*acercar)
+   chorro.actualizar(pico,seg,flujo.viaje,a)
    izquierda()
-  }else chorro(0,0,0,0,0)
+  }else chorro.ocultar()
  }
  return {g,mostrar}
 }

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {superficie} from './superficie.js'
 
 // Secciones interiores [radio, altura] en metros. Las mismas cotas modelan
 // la cerámica y el cristal. Los recipientes se llenan por debajo del borde.
@@ -59,7 +60,7 @@ export function recipiente(perfil){
 export const vaso=recipiente(taza),jarra=recipiente(vidrio)
 
 // Intersecar un plano de gravedad con todas las aristas, incluidas las
-// del fondo. La tapa es un abanico plano y la pared se recorta en el
+// del fondo. La tapa y la pared se recortan en el
 // mismo contorno. No hay un disco que atraviese la loza al levantarla.
 export function liquido(g,perfil,espuma){
  const cristal=perfil===vidrio,medida=cristal?jarra:vaso,n=72
@@ -75,18 +76,44 @@ export function liquido(g,perfil,espuma){
   g.add(objeto)
   return {objeto,geo,pos}
  }
- const piel=malla(max+2,new T.MeshStandardMaterial({map:espuma,roughness:.18,side:T.DoubleSide}))
- const uv=new T.BufferAttribute(new Float32Array((max+2)*2),2)
- piel.geo.setAttribute('uv',uv)
- const indices=[]
- for(let i=1;i<=max;i++)indices.push(0,i,i+1)
- piel.geo.setIndex(indices)
- const pared=cristal?malla(max*5,new T.MeshStandardMaterial({color:0x301108,roughness:.29,side:T.DoubleSide})):null
+ // Cada radio comparte vértices con su vecino, incluido el de cierre.
+ // Las subdivisiones permiten ondular el interior sin mover el menisco.
  const centro=new T.Vector3(),u=new T.Vector3(),v=new T.Vector3()
+ const agua=superficie(espuma,u,v),pasos=cristal?8:18
+ const tamano=1+max*pasos
+ const piel=malla(tamano,agua.material)
+ const uv=new T.BufferAttribute(new Float32Array(tamano*2),2)
+ const normales=new T.BufferAttribute(new Float32Array(tamano*3),3)
+ const indices=new T.BufferAttribute(new Uint16Array(max*(2*pasos-1)*3),1)
+ piel.geo.setAttribute('uv',uv);piel.geo.setAttribute('normal',normales)
+ piel.geo.setIndex(indices)
+ let radios=0
+ function unir(n){
+  if(radios===n)return
+  radios=n
+  let k=0
+  for(let i=0;i<n;i++){
+   let a=1+i*pasos,b=1+(i+1)%n*pasos
+   indices.setXYZ(k,0,a,b);k+=3
+   for(let j=1;j<pasos;j++,a++,b++){
+    indices.setXYZ(k,a,a+1,b+1);k+=3
+    indices.setXYZ(k,a,b+1,b);k+=3
+   }
+  }
+  piel.geo.setDrawRange(0,k)
+  escribir(indices,k)
+ }
+ function escribir(atributo,cantidad){
+  atributo.clearUpdateRanges()
+  atributo.addUpdateRange(0,cantidad*atributo.itemSize)
+  atributo.needsUpdate=true
+ }
+ const pared=cristal?malla(max*5,new T.MeshStandardMaterial({color:0x301108,roughness:.29,side:T.DoubleSide})):null
  const puntos=Array.from({length:max},()=>new T.Vector3())
  const auxiliar=[new T.Vector3(),new T.Vector3()],poligono=[],borde=[],previa=new T.Vector3()
  let anterior=-1
- function actualizar(fraccion,normal){
+ function actualizar(fraccion,normal,t=0,fuerza=0,flujo=0,x=0,z=0){
+  agua.mover(t,fuerza,flujo,x,z)
   if(anterior===fraccion&&previa.distanceToSquared(normal)<1e-10)return
   anterior=fraccion;previa.copy(normal)
   piel.objeto.visible=fraccion>0
@@ -126,23 +153,30 @@ export function liquido(g,perfil,espuma){
    pared.geo.computeVertexNormals()
   }
   const l=borde.length
-  piel.geo.setDrawRange(0,l*3)
+  unir(l)
   if(!l)return
   centro.divideScalar(l)
   u.set(1,0,0)
-  if(Math.abs(normal.x)>.95)u.set(0,0,1)
+  if(cristal)u.set(0,0,1)
   v.crossVectors(normal,u).normalize()
   u.crossVectors(v,normal)
   for(const p of borde)p.angulo=Math.atan2(p.dot(v)-centro.dot(v),p.dot(u)-centro.dot(u))
   borde.sort((a,b)=>a.angulo-b.angulo)
+  // computeVertexNormals recorrería también los índices que sobraron del
+  // cuadro anterior. Todo el plano parte de la misma normal de gravedad.
   piel.pos.setXYZ(0,centro.x,centro.y,centro.z);uv.setXY(0,.5,.5)
-  for(let i=0;i<=l;i++){
-   const p=borde[i%l]
-   piel.pos.setXYZ(i+1,p.x,p.y,p.z)
-   uv.setXY(i+1,.5+.5*Math.cos(p.angulo),.5+.5*Math.sin(p.angulo))
+  normales.setXYZ(0,normal.x,normal.y,normal.z)
+  let k=1
+  for(const p of borde){
+   const x=.5*Math.cos(p.angulo),y=.5*Math.sin(p.angulo)
+   for(let j=1;j<=pasos;j++,k++){
+    const s=j/pasos
+    piel.pos.setXYZ(k,centro.x+(p.x-centro.x)*s,centro.y+(p.y-centro.y)*s,centro.z+(p.z-centro.z)*s)
+    uv.setXY(k,.5+s*x,.5+s*y)
+    normales.setXYZ(k,normal.x,normal.y,normal.z)
+   }
   }
-  piel.pos.needsUpdate=uv.needsUpdate=true
-  piel.geo.computeVertexNormals()
+  escribir(piel.pos,k);escribir(uv,k);escribir(normales,k)
  }
  return actualizar
 }

@@ -1,4 +1,5 @@
 import {T,group,box,cyl,ball,ring,tube,geom,standard,texture,batch,pi} from '../art.js'
+import {cascada,tiempoCaida} from './vertido.js'
 import {liquido,vidrio,jarra,marca} from './liquido.js'
 
 export function torno(g,mat,perfil){
@@ -9,7 +10,7 @@ const grafito=()=>standard(0x393d45,{roughness:.39})
 const acero=()=>standard(0xb8c2c4,{metalness:.6,roughness:.24})
 const arriba=new T.Vector3(0,1,0)
 export function cafe(){
- // Pequeñas burbujas irregulares en el menisco y luz de la ventana.
+ // Burbujas del menisco. El brillo se calcula en la superficie.
  return texture(512,512,b=>{
   const grad=b.createRadialGradient(236,214,30,256,256,256)
   for(const [p,c] of [[0,'#482617'],[.64,'#32150d'],[.94,'#2a1108'],[1,'#b2763a']])grad.addColorStop(p,c)
@@ -21,29 +22,14 @@ export function cafe(){
    b.fillStyle=i%7?'#713c16':'#d38b45';b.fill()
    b.strokeStyle='#f9cc8cba';b.lineWidth=.85;b.stroke()
   }
-  b.rotate(.38)
-  for(let j=0;j<3;j++){
-   b.fillStyle='#e4ebff24';b.fillRect(25+j*52,-166,46,82)
-   b.fillStyle='#f4ffff14';b.fillRect(25+j*52,-78,46,67)
-  }
   b.restore()
  })
 }
-export function hilo(g){
- const m=cyl(g,standard(0x78330f,{roughness:.14}),0,0,0,1,1,.78,10)
- m.visible=false
- return (x,y,z,h,r)=>{
-  m.visible=h>0
-  if(!m.visible)return
-  m.position.set(x,y-h/2,z)
-  m.scale.set(r,h,r)
- }
-}
-
 // Asa a la derecha, vertedor a la izquierda. El grupo se puede reflejar
 // para sujetarlo con la izquierda al servir en primera persona.
-export function modeloJarra(g){
+export function modeloJarra(g,izquierda=false){
  const base=group(g),fijo=group(base),metal=acero(),plastico=grafito(),tapa=standard(0x26272b,{roughness:.36})
+ if(izquierda)base.scale.x=-1
  const cristal=standard(0xc2e0ec,{roughness:.13,transparent:true,opacity:.17,depthWrite:false,side:T.DoubleSide})
  torno(fijo,cristal,vidrio.map(([r,y])=>[r+.002,y]))
  torno(fijo,tapa,[[.001,.001],[.069,.001],[.076,.005],[.078,.013],[.077,.016]])
@@ -61,6 +47,7 @@ export function modeloJarra(g){
   tube(fijo,metal,[[-.054,.142,s*.024],[-.072,.144,s*.016],[-.082,.146,s*.009]],.0011,7)
  }
  const escala=texture(128,320,b=>{
+  if(izquierda){b.translate(128,0);b.scale(-1,1)}
   b.fillStyle='#fff9e7';b.font='bold 29px DMInvernadero,Arial,sans-serif';b.textAlign='center'
   b.shadowColor='#211809';b.shadowBlur=4
   for(let j=1;j<=4;j++){
@@ -125,8 +112,7 @@ export function maquina(g){
  const panel=geom(g,new T.PlaneGeometry(.056,.021),new T.MeshBasicMaterial({map:reloj}),x,.026,z+.099)
  const botella=modeloJarra(g)
  botella.base.position.set(x,.054,z)
- const gota=hilo(g)
- const onda=ring(g,new T.MeshBasicMaterial({color:0xf7be7b,transparent:true,opacity:.45,depthWrite:false}),x,.1,z,.015,.0007)
+ const gota=cascada(g,true),salida=new T.Vector3(x,.229,z)
  let ultimo
  function actualizar(nivel,restante,t=0,servir=false,encendida=true){
   const activo=restante>0,listo=encendida&&nivel>0&&!activo
@@ -141,15 +127,12 @@ export function maquina(g){
   }
   led.color.setHex(servir?0x435454:activo?0xffa03a:listo&&t%1<.58?0x47ff9f:0x31524a)
   botella.base.visible=!servir
-  botella.llenar(nivel*marca,arriba)
-  const y=activo?.054+jarra.altura(nivel*marca,1,0):0
-  gota(x,.229,z,activo?.229-y:0,.00235+.00016*Math.sin(t*35))
-  onda.visible=activo&&nivel>.018
-  if(onda.visible){
-   const fase=t*2%1
-   onda.position.y=y+.0006;onda.scale.setScalar(.2+fase*2)
-   onda.material.opacity=(1-fase)*.47
-  }
+  const flujo=activo?T.MathUtils.smoothstep(nivel,0,.025):0
+  botella.llenar(nivel*marca,arriba,t,.09*flujo,.54*flujo)
+  if(activo){
+   const y=.054+jarra.altura(nivel*marca,1,0)
+   gota.actualizar(salida,t,tiempoCaida(salida.y-y))
+  }else gota.ocultar()
  }
  actualizar(0,0)
  return {actualizar}

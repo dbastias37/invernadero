@@ -66,7 +66,7 @@ export function crearCafetera(ctx){
   accion=tipo;tiempo=0
   if(tipo&&!ctx.prefs.quieto){
    const inicio=ctrl.player.pitch
-   const meta=tipo==='servir'?-.36:.16-.064*estado().quedan
+   const meta=tipo==='servir'?-.49:.16-.064*estado().quedan
    cabeza={inicio,actual:inicio,meta}
   }
  }
@@ -144,7 +144,7 @@ export function crearCafetera(ctx){
     accion=null;ctx.guardar()
     if(!c.quedan)ctx.equipar(null)
    }
-   if(ctx.util==='cafe')manos.mostrar(c,accion,accion?tiempo/duracion[accion]:0,ctx.camera.rotation.x,ctx.camera.aspect,ctrl.player.bob)
+   if(ctx.util==='cafe')manos.mostrar(c,accion,accion?tiempo/duracion[accion]:0,ctx.camera.rotation.x,ctx.camera.aspect,ctrl.player.bob,reloj,dt)
   }
   equipo.actualizar(nivelJarra(c),apoyo&&preparando(c)?segundos-c.tiempo:0,reloj,accion==='servir',apoyo)
  }
