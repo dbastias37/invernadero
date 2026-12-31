@@ -25,6 +25,7 @@ export function equipos(e={}){
   const motivo=unico&&c[id]?'Ya instalado en esta sucursal':razon
   lista.push({id,nombre,precio,detalle,donde,modelo,categoria,unico,razon:motivo,motivo,bloqueada:!!motivo})
  }
+ alta('Equipos','cafetera','Cafetera de filtro',39990,'Café ilimitado · Cuatro tazones por jarra · Incluye un tazón a elección','Rueda · Equipos · Coloca la cafetera sobre un mesón','cafetera')
  alta('Cuidados','salud.carro','Carro de cuidados',64990,'Sonda, horquilla, aro, pileta y siete frascos de 12 usos. Incluye mesa de aislamiento y habilita los rescates vecinales en la agenda.','Mesa de observación, al fondo','mueble.aislamiento')
  const nivel=s.riego?kitDe(s).nivel:0
  for(const kit of kits){

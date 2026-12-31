@@ -1,3 +1,4 @@
+import {crearCafetera} from './cafe/index.js'
 import {crearBonsais} from './bonsai/index.js'
 import {crearJardineras} from './jardineras/index.js'
 import {crearMisiones} from './misiones/index.js'
@@ -75,10 +76,11 @@ export async function crearTurno(base,progreso){
  const llegada=ctx.llegada=crearLlegada(ctx)
  const misiones=crearMisiones(ctx,accesoMostrador)
  ctx.misiones=misiones
- const modulos=[agenda,filas,selector,galeria,bonsai,jardineras,aereas,feria,inspeccion,camara,reparto,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
+ const cafe=ctx.cafe=crearCafetera(ctx)
+ const modulos=[cafe,agenda,filas,selector,galeria,bonsai,jardineras,aereas,feria,inspeccion,camara,reparto,auxilio,libreta,prologo,obras,bancales,cuidados,fotones,expansion,barrios,huerto,cosechas,ventas,acceso]
  const fisicos={pala:'Pala',regadera:'Regadera',spray:'Pulverizador',balde:'Balde',saco:'Saco de sustrato',martillo:'Martillo'}
- const disponible=()=>!prologo.ubicando&&!prologo.llevando&&!reparto.dialogo&&!techo.subida&&!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
-  (!ctrl.moving||Object.hasOwn(fisicos,ctrl.moving.id))&&!huerto.llevaCepellon&&
+ const disponible=()=>!cafe.ocupada&&!prologo.ubicando&&!prologo.llevando&&!reparto.dialogo&&!techo.subida&&!suspendido&&!enModal&&!ctrl.turning&&!pulsado&&base.puedeElegir()&&
+  (!ctrl.moving||ctrl.moving.id==='cafetera'||Object.hasOwn(fisicos,ctrl.moving.id))&&!huerto.llevaCepellon&&
   !util?.startsWith('bolsa')&&!['cuidados-traslado','cuidados-rescate','cuidados-vecinal','cuidados-carro','cuidados-bomba'].includes(util)
  function grupos(){
   const tomar=id=>{
@@ -100,7 +102,7 @@ export async function crearTurno(base,progreso){
    ['album','Álbum de fotos','libro',()=>libreta.abrir('album')],
    ['diario','Diario de la florería','libro',()=>libreta.abrir('diario')]]:llegada.fase==='foto'?[objetivo]:[]
   return [['Herramientas',[mano,...bancales.implementos(),...herramientas,...ventas.implementos(),...techo.implementos()]],
-    ['Taller',obras.implementos()],['Decoración',galeria.opciones()],
+    ['Equipos',cafe.herramientas()],['Taller',obras.implementos()],['Decoración',galeria.opciones()],
     ['Siembra',huerto.implementos()],['Cuidados',[aereas.herramientas()[0],...cuidados.implementos()]],
     ['Iluminación',fotones.implementos()],['Aéreas',aereas.herramientas()],['Jardineras',jardineras.herramientas()],['Bonsáis',bonsai.herramientas()],['Biblioteca',biblioteca],...mascota]
  }
@@ -176,7 +178,7 @@ export async function crearTurno(base,progreso){
    const {x,z,yaw,pitch}=v;Object.assign(ctrl.player,{x,z,yaw,pitch});clock.natural=v.hora
   }
   ctrl.look()
-  for(const m of [expansion,aereas,jardineras,ventas,agenda,obras,selector,galeria,prologo,bancales,huerto,cuidados,filas,fotones,cosechas,feria,barrios,auxilio,libreta,reparto,acceso,bonsai])m.iniciar?.()
+  for(const m of [expansion,aereas,jardineras,ventas,agenda,obras,selector,galeria,prologo,bancales,huerto,cuidados,filas,fotones,cosechas,feria,barrios,auxilio,libreta,reparto,acceso,bonsai,cafe])m.iniciar?.()
   techo.iniciar(false)
   llegada.iniciar()
   guardar()
@@ -364,7 +366,7 @@ export async function crearTurno(base,progreso){
  }
  const puede=()=>!prologo.ubicando&&!prologo.llevando&&!techo.subida&&activo&&!suspendido&&!enModal&&!ctrl.turning
  const rayoClick=new T.Raycaster()
- const accionDirecta=f=>f?.abrirLuz||f?.abrirAgenda
+ const accionDirecta=f=>f?.directa||f?.abrirLuz||f?.abrirAgenda
  const seleccionable=()=>puede()&&!rueda.abierta&&!ctrl.moving&&!util&&!focos[0]?.id?.startsWith('nudo-')
  function seleccionar(x,y){
   if(!seleccionable()||accionDirecta(focos[0]))return
@@ -388,6 +390,10 @@ export async function crearTurno(base,progreso){
   rayoClick.setFromCamera(new T.Vector2(2*(x-r.left)/r.width-1,1-2*(y-r.top)/r.height),camera)
   rayoClick.far=ray.far
   const h=ctrl.pick(rayoClick)
+  if(activo){
+   const accionCafe=cafe.foco(h)
+   if(accionCafe?.directa){accionCafe.usar();return true}
+  }
   if(activo&&huerto.tocar(rayoClick,h))return true
   if(ctrl.moving||util)return false
   if(activo){
@@ -445,7 +451,7 @@ export async function crearTurno(base,progreso){
  window.addEventListener('mouseup',e=>{
   if(e.button!==0)return
   if(puede()&&pulsado&&camara.activa&&recorrido<4)camara.disparar()
-  if(pulsado&&pendiente&&seleccionable()){
+  if(pulsado&&pendiente&&(seleccionable()||pendiente.directa&&puede()&&pendiente.id===focos[0]?.id)){
    const vista=pendiente
    soltar()
    if(accionDirecta(vista))vista.usar()

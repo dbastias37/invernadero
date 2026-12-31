@@ -79,6 +79,7 @@ const barGrip=()=>palanca20(0,.15*1.91/.41)
 const ejeMartillo=tilt(pi/2).multiply(turn(xAxis,pi))
 const punoMartillo=ejeMartillo.clone().invert().multiply(yaw(-.745))
 const handling={
+ cafetera:{reach:.461,up:-.204,angle:0},
  balde:{right:.196,reach:.562,up:-.329,angle:.09},
  regadera:{right:.223,reach:.576,up:-.292,angle:pi-.4},
  pala:{right:.098,reach:.493,up:-.187,angle:2.22},
@@ -240,6 +241,8 @@ export function handsLayer(){
   }else for(const side of [-1,1]){
    if(o.mascota){
     attach(side,under(.023,.2),side*(o.w/2-.012),.003,.01)
+   }else if(type==='cafetera'){
+    attach(side,under(.044),-.016+side*.092,.001,.032)
    }else if(type==='cosechera'){
     const asa=under(.022,.24)
     // Con otra bandeja encima, el pulgar sujeta el canto por fuera.

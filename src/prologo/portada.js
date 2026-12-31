@@ -1,4 +1,5 @@
 import {traducir} from '../idioma/texto.js'
+import vajilla from '../cafe/miniaturas.json' with {type:'json'}
 import bonsais from '../bonsai/miniaturas.json' with {type:'json'}
 import temporadas from './temporadas.webp'
 import paisaje from './jardin.webp'
@@ -9,7 +10,7 @@ import {peso} from '../vivero/catalogo.js'
 import {nivelMercado} from '../ventas/fichas.js'
 import {escena,condiciones,incluye,sello} from './promociones.js'
 
-const fotos={...vitrina,...miniaturas,...bonsais}
+const fotos={...vitrina,...miniaturas,...bonsais,cafetera:vajilla.cafetera}
 const ink={
  bonsai:'M3 17h18l-2 4H5zM11 17c7-6-5-5 2-11M12 12l6-3M11 12 6 9M7 10c-7 2-6-6 1-5 1-5 10-4 10 0 7 1 5 7-1 5M6 22v-1m12 1v-1',
  truck:'M2 18h2m4 0h8m4 0h2v-6l-4-5h-4M2 13V5h12v13M1 9h7M1 12h4 M8 18a2 2 0 1 0-4 0 2 2 0 1 0 4 0m12 0a2 2 0 1 0-4 0 2 2 0 1 0 4 0M15 12h6',

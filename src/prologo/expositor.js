@@ -1,3 +1,4 @@
+import {maquina} from '../cafe/modelos.js'
 import {muestraBonsai} from '../bonsai/modelos.js'
 import {muestra} from '../jardineras/muestra.js'
 import {insumos} from '../huerto/insumos.js'
@@ -33,6 +34,7 @@ export function skuModelo(q){
  return q.modelo||modelos[q.id]||q.id
 }
 export function medidas(q){
+ if(q.id==='cafetera')return '24 × 27 × 40 cm · 30 s'
  if(q.id==='salud.goteo')return '68 × 74 cm · 5 m de alcance'
  if(q.id==='salud.presion')return '129 × 76 cm · 9 m de alcance'
  if(q.id==='salud.cortina')return '72 × 57 cm · Rieles de techo'
@@ -88,7 +90,9 @@ async function modelo(q,usoReal,prueba){
  if(q.categoria==='Aéreas')return conjunto(q,usoReal).g
  const sku=skuModelo(q),o=porSku.get(sku)
  const g=new Group(),equipo=/^(salud|foco)\./.test(q.id)&&modeloEquipo(q.id)
- if(Object.hasOwn(insumos,q.id)||q.id==='tierra'){
+ if(q.id==='cafetera'){
+  maquina(g).actualizar(usoReal?1:.68,0)
+ }else if(Object.hasOwn(insumos,q.id)||q.id==='tierra'){
   sacoFlexible(g,{...(insumos[q.id]||{ancho:.36,alto:.34,fondo:.18}),abertura:+!!usoReal})
  }else if(q.clave){
   const e=porClave.get(q.clave),v=q.variante||0

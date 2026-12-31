@@ -1,3 +1,4 @@
+import {mesaValida} from './cafe/motor.js'
 import {SuperficieReflectante} from './materiales/mapas.js'
 import {tejer,remates} from './materiales/yute.js'
 import {modelo as objetoDetallado} from './estudio/objetos/modelos.js'
@@ -241,6 +242,10 @@ export function objects(scene){
   const o=make(id,null,w,0,d,12,4,'large','repisa')
   o.ampliable=true;o.node.visible=false
  }
+ const maquina=group(scene,12,0,4)
+ maquina.visible=false;maquina.name='cafetera'
+ all.set('cafetera',{id:'cafetera',node:maquina,parent:null,level:0,w:.24,d:.27,h:.4,
+  kind:'small',type:'cafetera',shelves:[],ampliable:true,admiteApoyo:mesaValida})
  const add=(id,type,parent,x,z,w,h,d=w,level=0)=>make(id,all.get(parent),w,h,d,x,z,'small',type,level)
  add('pc','notebook','escritorio',0,.24,.26,.033,.37)
  add('caja','registro','mostrador',0,.42,.39,.39,.41)

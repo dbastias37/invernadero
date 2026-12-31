@@ -158,6 +158,7 @@ export function controls(canvas,scene,camera,building,objects,clock){
  }
  function destination(o){
   const h=pick()
+  if(h.o&&o.admiteApoyo&&!o.admiteApoyo(h.o))return null
   const especial=o.mascota?undefined:ajustes.feria?.especial(o,h,ray.ray)
   if(especial!==undefined)return especial
   if(h.door||!h.hit)return null
