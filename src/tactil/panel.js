@@ -69,7 +69,7 @@ export function panelMovil(){
   const siembra=util==='discos-turba'||util==='huerto-sobre'
   const soloUso=!!(siembra||directo&&!ctrl.moving)
   mostrar('KeyE',!soloUso)
-  nombre('arrastre',giro?'Girar':util==='discos-turba'?'Colocar':util==='huerto-sobre'?'Sembrar':directo?'Aplanar':'Usar')
+  nombre('arrastre',giro?'Girar':util==='discos-turba'?'Colocar':util==='huerto-sobre'?'Sembrar':util==='abrir-turba'?'Abrir':directo?'Aplanar':'Usar')
   nombre('KeyQ',reparto?.dialogo?'Rechazar':ctrl.moving?'Devolver':'Guardar')
   mostrar('KeyQ',!cargando&&!boquilla&&(lleva||!!reparto?.dialogo))
   mostrar('arrastre',!cargando&&!boquilla&&!ubicando)

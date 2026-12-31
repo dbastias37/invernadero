@@ -1,7 +1,7 @@
 import {envioCata} from '../prologo/envio.js'
 import {listo as equipado} from '../prologo/pedido.js'
 import {envio,BANCAL,CAJON} from '../bancales/planos.js'
-import {alveolo,sector,listo,lleno,nuevoMedio,pasosMarco} from '../huerto/medio.js'
+import {alveolo,sector,listo,lleno,nuevoMedio,porCaja,pasosMarco} from '../huerto/medio.js'
 import {porClave} from '../vivero/catalogo.js'
 import {apta} from '../campana/caja.js'
 import {estadoEnvio} from '../proveedor/reparto.js'
@@ -59,19 +59,19 @@ export function paquetes(e,{datos,reparto,accion,tactil}){
 const maceta=k=>!sector(k)&&!alveolo(k)&&k!=='patio'
 const sembrada=p=>!p.muerta
 const nombre=p=>porClave.get(p.clave).nombre
-function preparar(m,suelos,discos,{util,accion,tactil},sinTierra,haySemillas){
+function preparar(m,suelos,discos,{util,accion,tactil,turba:destino},sinTierra,haySemillas){
  const disco=suelos.find(k=>m.suelos[k].disco)
  const lista=suelos.some(k=>listo(m,k))
  const turba=!!disco&&!suelos.some(k=>!m.suelos[k].disco&&listo(m,k))||!lista&&!m.apertura&&discos
  const conDiscos=util==='discos-turba',conSobre=util==='huerto-sobre'
  const colocar=tactil
-  ?conDiscos?'Toca una celda vacía de la bandeja.':'Toca la caja de turba de la repisa superior o elige Turba en Útiles → Siembra.'
-  :conDiscos?'Arrastra hacia abajo sobre una celda vacía.':accion+' en la caja de turba de la repisa superior.'
+  ?conDiscos?'Toca una celda vacía de la bandeja.':'Toca la caja de turba o elige Turba en Útiles → Siembra.'
+  :conDiscos?'Arrastra hacia abajo sobre una celda vacía.':'Abre la caja de turba y toma los discos.'
  const sembrar=tactil
   ?conSobre?'Toca una celda lista para sembrar.':'Elige un sobre en Útiles → Siembra y toca una celda lista.'
   :conSobre?'Mantén clic sobre la celda lista.':'Clic central, grupo Siembra. Elige un sobre y mantén clic en la celda.'
  const pasos=turba?[
-  hacia(conDiscos?'almaciguero':'repisa-fondo',paso('Coloca un disco en la bandeja',disco,colocar)),
+  hacia(conDiscos?'almaciguero':destino||'repisa-fondo',paso('Coloca un disco en la bandeja',disco,colocar)),
   hacia(['regadera','spray','balde'].includes(util)?disco:'spray',paso('Hidrata el disco',suelos.some(k=>m.suelos[k].disco&&listo(m,k)),tactil?'Con el pulverizador, apunta al disco y mantén Usar hasta que se hinche.':'Guarda los discos con Q. Usa el pulverizador hasta que se hinche.'))
  ]:[
   hacia(sinTierra?'pc':'saco',paso(sinTierra?'Consigue sustrato':'Abre el saco de sustrato',m.apertura||lista,sinTierra?'Pide sustrato o turba en el notebook.':'Tira del hilo del saco en la repisa del fondo.')),
@@ -144,7 +144,7 @@ export function cultivo(e,c){
  if(armar||sugerir)grupos.push(estructura(e,c,m,proyecto,plantula&&!conVenta))
  if(conVenta)return grupos
  if(!plantas.length){
-  const discos=(compras.discos||0)*12>(m.discosUsados||0)
+  const discos=(compras.discos||0)*porCaja>(m.discosUsados||0)
   grupos.push(preparar(m,suelos,discos,c,!compras.tierra&&!m.mezcla,Object.values(v.lotes).some(n=>n>0)))
   return grupos
  }

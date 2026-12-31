@@ -1,4 +1,11 @@
 {
+  "Mover caja": "箱を移動",
+  "Dejar caja": "箱を置く",
+  "Revisa la caja de turba.": "ピートペレットの箱を確認してください。",
+  "Abre la caja de turba.": "ピートペレットの箱を開けてください。",
+  "Abre la caja de turba y toma los discos.": "箱を開けてピートペレットを取り出してください。",
+  "Coloca un disco de turba y añade agua": "ピートペレットを置いて水を注ぎます",
+  "Toca la caja de turba o elige Turba en Útiles → Siembra.": "箱をタップするか、ツール → 種まきでピートを選びます。",
   "! Adjunta la foto en Correo.": "！メールで写真を添付してください。",
   "% al": "%から",
   "% de agua": "%の水分",

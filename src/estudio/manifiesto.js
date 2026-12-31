@@ -58,7 +58,7 @@ lista('Regalo','02',[
 lista('Semillero','06',[
  ['bandeja.12','Almaciguero 3 × 4',.36,.095,.27,'plástico mate'],['bandeja.inserto','Alvéolo extraíble',.088,.09,.088,'plástico mate'],
  ['bandeja.apoyo','Bandeja de traslado',.42,.065,.28,'plástico mate'],['pellet.42mm','Disco de 42 mm',.042,.008,.042,'fibra',{estados:['seco','hidratado']}],
- ['pellet.12u','Doce discos',.18,.01,.135,'fibra',{presupuesto:50000}],['cepellon.50ml','Cepellón',.047,.045,.047,'humus y raíces',{animaciones:['palanca','abrazar','enmacetar']}],
+ ['pellet.12u','Asanac · 12 discos',.141,.048,.186,'cartón kraft y turba',{presupuesto:50000,estados:['sellada','abierta'],animaciones:['cinta','caja']}],['cepellon.50ml','Cepellón',.047,.045,.047,'humus y raíces',{animaciones:['palanca','abrazar','enmacetar']}],
  ['etiqueta.planta','Marcador',.048,.113,.003,'madera'],['tutor.tomate','Tutor y amarra',.013,.54,.013,'bambú'],['tuberculo.siembra','Papa de siembra',.078,.052,.06,'piel con ojos']
 ])
 for(let [tipo,nombre,l] of [['almacigo','Almácigo',10],['base','Huerto',40],['mineral','Mineral',40],['muestra','Miga de Monte',10]]){

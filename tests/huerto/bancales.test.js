@@ -79,9 +79,12 @@ test('Primer pedido alternativo con discos de turba, hidratación parcial y siem
  for(const accion of ['tomar','apoyar'])assert.ok(juego.accion('paqueteCata',{numero,accion}).ok)
  datos.prologo.paso=6;ctx.guardar()
  acc('regalo',{manual:false})
- acc('ponerDisco',{paquetes:0},false)
- acc('ponerDisco',{paquetes:1})
- acc('ponerDisco',{paquetes:1},false)
+ const pack={paquetes:1,caja:0}
+ acc('ponerDisco',{paquetes:0,caja:0},false)
+ acc('ponerDisco',pack,false)
+ for(let paso=0;paso<3;paso++)acc('abrirTurba',{...pack,paso})
+ acc('ponerDisco',pack)
+ acc('ponerDisco',pack,false)
  acc('plantar',{clave:'F001'},false)
  acc('verterAgua',{herramienta:'spray',ml:12})
  const leer=()=>juego.leer().vivero

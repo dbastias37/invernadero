@@ -31,6 +31,25 @@ export const reserva=k=>sector(k)?1100:alveolo(k)?50:Math.round(Math.min(1100,28
 export const litros=ml=>ml>=1000?(ml/1000).toLocaleString('es-CL',{maximumFractionDigits:2})+' L':ml+' ml'
 const entero=n=>Number.isSafeInteger(n)&&n>0
 
+// Antes se guardaba sólo el total retirado. Las docenas intactas llegan
+// selladas y una docena empezada se conserva abierta, incluso en partidas viejas.
+export const porCaja=12
+export function estadoTurba(m,i){
+ const caja=m.cajasTurba?.[i]
+ if(caja)return caja
+ const usados=Math.min(porCaja,Math.max(0,(m.discosPrevios??m.discosUsados??0)-i*porCaja))
+ return {paso:usados?3:0,quedan:porCaja-usados}
+}
+function registrarCaja(m,orden){
+ const i=orden.caja
+ if(!Number.isSafeInteger(i)||i<0||!entero(orden.paquetes)||i>=orden.paquetes)return
+ const caja=estadoTurba(m,i)
+ if(!caja.quedan)return
+ m.discosPrevios??=m.discosUsados||0
+ ;(m.cajasTurba??={})[i]=caja
+ return caja
+}
+
 // Adapta los gestos continuos a transacciones cortas del mismo guardado que
 // usa la campaña. Nunca se modifica el original en una operación inválida.
 export function trabajar(s,orden,lugares,especie){
@@ -38,6 +57,12 @@ export function trabajar(s,orden,lugares,especie){
  const p=s.plantas[k],m=s.medio??=nuevoMedio()
  const suelo=m.suelos[k],vol=capacidad(k)
  const error=mensaje=>({error:mensaje})
+ if(tipo==='abrirTurba'){
+  const caja=registrarCaja(m,orden)
+  if(!caja||caja.paso!==orden.paso||caja.paso>=3)return error('Revisa la caja de turba.')
+  caja.paso++
+  return {mensaje:['','Abre la solapa izquierda.','Abre la solapa derecha.','Tomar discos de turba'][caja.paso]}
+ }
  if(tipo==='abrirSaco'){
   if(m.apertura)return error('La costura ya está abierta.')
   m.apertura=true
@@ -72,7 +97,10 @@ export function trabajar(s,orden,lugares,especie){
  if(!lugares.includes(k)||!apto(m,k))return error('No se puede cultivar aquí.')
  if(tipo==='ponerDisco'){
   if(!alveolo(k)||p||suelo)return error('Busca una celda vacía en el almácigo.')
-  if(!entero(orden.paquetes)||(m.discosUsados||0)>=orden.paquetes*12)return error('No quedan discos. Pide otra docena.')
+  const caja=registrarCaja(m,orden)
+  if(!caja)return error('No quedan discos. Pide otra docena.')
+  if(caja.paso!==3)return error('Abre la caja de turba.')
+  caja.quedan--
   m.discosUsados=(m.discosUsados||0)+1
   m.suelos[k]={disco:true,ml:10,llano:false,agua:0}
   return {mensaje:'Disco seco · Usa el aspersor hasta que se hinche.'}

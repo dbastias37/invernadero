@@ -146,8 +146,15 @@ try{
   celda('celda-1',false)
   if(leer().medio.suelos['celda-6'].llano)throw Error('Toque repetido alcanzó la mira')
   ctx.comprar('discos',3000)
-  apuntar(repisa,'repisa-fondo',[0,1.317,.188])
+  apuntar(repisa,'repisa-fondo',[0,1.266,.133])
   tocar(centro())
+  if(ctx.util!=='abrir-turba')throw Error('El pack no llegó sellado')
+  for(let i=0;i<3;i++){
+   tocar(centro())
+   for(let n=0;n<10;n++)frame()
+  }
+  tocar(centro())
+  if(ctx.util!=='discos-turba')throw Error('No se retiraron los discos')
   apuntar(mesa,'celda-6')
   const mirada=()=>[ctrl.player.yaw,ctrl.player.pitch].join()
   const previa=mirada()
@@ -167,7 +174,7 @@ try{
   tomar()
   const caja=ctx.objects.get('repisa-fondo').node.getObjectByName('Semillero · dos niveles')
   const sobre=caja.children.find(o=>o.visible&&o.userData.clave==='F001-0')
-  apuntar(repisa,'repisa-fondo',[0,1.317,.188])
+  apuntar(repisa,'repisa-fondo',[0,1.266,.133])
   tocar(sobre.localToWorld(sobre.position.clone().set(0,.065,0)))
   apuntar(mesa,'celda-1')
   const antes=leer().lotes['F001-0']
@@ -319,8 +326,35 @@ try{
   ctx.comprar('discos',3000)
   ctx.objects.get('saco').node.visible=false
   const mesa=[10.08,5.76],repisa=[11.6,2.14]
-  apuntar(repisa,'repisa-fondo',[0,1.317,.188])
-  sobre()
+  apuntar(repisa,'repisa-fondo',[0,1.266,.133])
+  const {ctrl,sistema}=window.t
+  const caja=ctrl.pick().o
+  if(caja.type!=='cajaTurba')throw Error('No se encontró el pack')
+  frame().usar()
+  if(ctrl.moving!==caja)throw Error('No se puede tomar el pack sellado')
+  frame();ctrl.cancel()
+  frame().clic()
+  const arrastrar=(dx,dy)=>{
+   const f=frame()
+   f.gesto({dt:.05,dx,dy,inicio:true});f.soltar();frame()
+  }
+  arrastrar(0,38)
+  if(leer().medio?.cajasTurba)throw Error('Se despegó la cinta sin completar el arrastre')
+  arrastrar(0,96)
+  sistema.salir();sistema.iniciar()
+  apuntar(repisa,'repisa-fondo',[0,1.266,.133])
+  frame().clic()
+  if(frame().movimiento!=='izquierda')throw Error('El precinto reapareció')
+  arrastrar(-96,0);arrastrar(96,0)
+  tomar()
+  apuntar(repisa,'repisa-fondo',[0,1.266,.133])
+  frame().usar()
+  apuntar(repisa,'repisa-fondo',[.32,1.235,.117])
+  ctrl.commit()
+  if(ctrl.moving||ctx.datos.huerto.turba[0].x<.28)throw Error('No se pudo mover la caja abierta')
+  sistema.salir();sistema.iniciar()
+  apuntar(repisa,'repisa-fondo',[.32,1.266,.117])
+  frame().clic()
   if(ctx.util!=='discos-turba')throw Error('No se encontró la caja de discos')
   apuntar(mesa,'celda-6')
   const f=frame()

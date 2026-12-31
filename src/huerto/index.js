@@ -12,7 +12,7 @@ import {clave,porId} from '../bancales/catalogo.js'
 import * as T from 'three'
 import {porClave,etapa} from '../vivero/catalogo.js'
 import {limpiar} from '../estudio/malla.js'
-import {apto,alveolo,sector,capacidad,depositos,presion,nuevoMedio,lleno,listo,litros,pasosMarco} from './medio.js'
+import {apto,alveolo,sector,capacidad,depositos,presion,nuevoMedio,porCaja,lleno,listo,litros,pasosMarco} from './medio.js'
 import {tierraVacia} from './terreno.js'
 import {construirCajon,prepararSaco,tarjetero,semillaEnMano} from './equipo.js'
 import {crearGestos} from './gestos.js'
@@ -54,8 +54,8 @@ export function crearHuerto(ctx){
  const perfil=nuevoMedio(),piezas=construirCajon(cajon),saco=prepararSaco(bolsa)
  const sobres=tarjetero(objects.get('repisa-fondo'),ctx),efecto=crearGestos(ctx),agua=crearAgua(ctx)
  const mezcla=new Map(),s=()=>ctx.juego.leer().vivero,medio=()=>s().medio??perfil
- const turba=prepararTurba(objects.get('repisa-fondo'))
- const quedanDiscos=()=>Math.max(0,(ctx.datos.compras.discos||0)*12-(medio().discosUsados||0))
+ const turba=prepararTurba(ctx,medio)
+ const quedanDiscos=()=>Math.max(0,(ctx.datos.compras.discos||0)*porCaja-(medio().discosUsados||0))
  const soloKit=()=>!!ctx.datos.compras.discos&&!ctx.datos.compras.tierra
  const suelto=()=>Math.max(0,s().sustrato-(soloKit()?10000:0))
  const listoRegalo=()=>s().regalo
@@ -87,9 +87,9 @@ export function crearHuerto(ctx){
   if(g)g.visible=true
   pan.salir();pan=null
  }
- function refrescar(){
+ function refrescar(dt=0){
   const m=medio()
-  turba.ver(quedanDiscos())
+  turba.paso(dt)
   if(soloKit()&&m.mezcla)bolsa.node.visible=true
   cajon.node.visible=!!ctx.datos.compras.kit&&!ctx.datos.planoCajon
   if(cajon.node.visible){
@@ -119,7 +119,7 @@ export function crearHuerto(ctx){
  }
  function salir(){
   activo=false;gesto=null;soltarPan()
-  turba.ver(0)
+  turba.salir()
   if(ctx.util===claveSobre||ctx.util===claveTurba||Object.hasOwn(insumos,ctx.util))ctx.equipar(null)
   sobres.salir();agua.parar();efecto.parar()
   saco.reponer();piezas.salir()
@@ -141,7 +141,7 @@ export function crearHuerto(ctx){
   if(!activo)return
   señal+=dt
   if(gesto&&!gesto.terminado&&señal-gestoT>.45)gesto=null
-  refrescar()
+  refrescar(dt)
   const bolsaMano=bolsas.get(ctx.util)
   if(bolsaMano){
    const u=gesto?.id.startsWith('enmendar-')?Math.sin(Math.PI*gesto.fraccion):0
@@ -390,7 +390,7 @@ export function crearHuerto(ctx){
  }
  function tocar(rayo,h){
   if(!activo||ctx.enModal||ctrl.turning||pan||gesto||!rayo||!h||h.door)return false
-  if(ctrl.moving&&ctrl.moving.id!=='pala'||ctx.util&&ctx.util!==claveTurba&&ctx.util!==claveSobre)return false
+  if(ctrl.moving&&ctrl.moving.id!=='pala'||ctx.util&&ctx.util!==claveTurba&&ctx.util!==claveSobre&&ctx.util!=='abrir-turba')return false
   const f=foco(rayo,h)
   if(!f?.tocar)return false
   f.tocar()
@@ -401,6 +401,8 @@ export function crearHuerto(ctx){
   if(!activo||ctrl.turning||ctrl.moving?.kind==='large'||ctx.enModal)return null
   // Nunca usar la mira como sustituto de un toque que cayó en el vacío.
   const h=rayo?impacto:ctx.hit(),o=h.o,mano=ctrl.moving?.id,m=medio()
+  const caja=turba.foco(h)
+  if(caja)return caja
   if(ctx.util==='semillero')return sobres.foco()
   if(Object.hasOwn(insumos,ctx.util)){
    const material=ctx.util,k=zona(h),p=s().plantas[k],f=insumos[material]
@@ -410,19 +412,15 @@ export function crearHuerto(ctx){
   }
   if(ctx.util===claveTurba){
    const k=zona(h,rayo)
-   if(!alveolo(k)||m.suelos[k]||s().plantas[k])return texto(ctx.tactil?'Toca una celda vacía de la bandeja · Quedan '+quedanDiscos():'Busca una celda vacía de la bandeja · Q para dejar los discos',65)
+   if(!alveolo(k)||m.suelos[k]||s().plantas[k])return texto(ctx.tactil?'Toca una celda vacía de la bandeja · Quedan '+turba.quedan:'Busca una celda vacía de la bandeja · Q para dejar los discos',65)
    const pto=punto(k)
    if(!rayo)efecto.apuntar(pto,.036)
-   return herramienta('ponerDisco',k,(ctx.tactil?'Toca una celda':'Arrastra hacia abajo')+' · Coloca un disco · Quedan '+quedanDiscos(),0,pto,()=>{
-    if(ejecutar({tipo:'ponerDisco',lugar:k,paquetes:ctx.datos.compras.discos})&&!quedanDiscos())ctx.equipar(null)
+   return herramienta('ponerDisco',k,(ctx.tactil?'Toca una celda':'Arrastra hacia abajo')+' · Coloca un disco · Quedan '+turba.quedan,0,pto,()=>{
+    ejecutar({tipo:'ponerDisco',lugar:k,paquetes:ctx.datos.compras.discos,caja:turba.seleccion})
    },{arrastre:21,eje:'golpe'})
   }
   if(ctx.util&&ctx.util!==claveSobre)return null
   if(!mano&&!ctx.util){
-   if(turba.apunta(h)){
-    const usar=()=>{ctx.equipar(claveTurba,turba.mano);avisar('Lleva los discos a la bandeja de almácigos.')}
-    return {...texto('E · Tomar discos de turba · Quedan '+quedanDiscos(),67),usar,tocar:usar}
-   }
    const c=sobres.detectar(rayo||ctx.ray,h.hit)
    if(c){
     const f=tomarSobre(c)
@@ -513,7 +511,7 @@ export function crearHuerto(ctx){
   if(t&&jardin)return texto(etiqueta+' · Tierra lista · '+Math.round(t.agua)+' % · Usa un sobre o la pala')
   if(t)return texto(etiqueta+' · Lista · '+Math.round(t.agua)+' % · Usa un sobre o la pala')
   if(!mano&&ctrl.player.x>8.4){
-   if(alveolo(k)&&quedanDiscos())return texto(etiqueta+' · Coloca un disco de la repisa superior y añade agua',42)
+   if(alveolo(k)&&quedanDiscos())return texto(etiqueta+' · Coloca un disco de turba y añade agua',42)
    return texto(etiqueta+' · Llena con el saco de la repisa'+(sector(k)?'':' · E para mover'),39)
   }
   return null
@@ -528,7 +526,7 @@ export function crearHuerto(ctx){
    if(discos.some(t=>t.llano))return ctx.util===claveSobre?(ctx.tactil?'Toca el disco húmedo para sembrar.':'Mantén clic para sembrar en el disco húmedo.'):'Toma un sobre y siembra en el disco hidratado.'
    if(discos.length)return ctx.tactil?'Guarda los discos. Usa el pulverizador hasta que se hinchen.':'Q para dejar los discos. Riega cada uno con el aspersor hasta que se hinche.'
    if(ctx.util===claveTurba)return ctx.tactil?'Toca una celda vacía para colocar el disco.':'Arrastra hacia abajo en una celda del almácigo para colocar el disco.'
-   if(quedanDiscos()&&!m.apertura)return ctx.tactil?'Toca la caja de turba de la repisa superior.':'E sobre la caja de turba en el centro de la repisa superior.'
+   if(quedanDiscos()&&!m.apertura)return 'Abre la caja de turba y toma los discos.'
    if(!m.apertura&&soloKit()&&!m.mezcla)return 'Pide más discos o un saco en el notebook para volver a sembrar.'
    if(!m.apertura)return 'En la repisa del fondo, arrastra el hilo del saco y tómalo con E.'
    if(!Object.values(m.suelos).some(a=>a.llano)){
@@ -566,12 +564,12 @@ export function crearHuerto(ctx){
    const nombre=e.nombre.toLowerCase().endsWith(forma.toLowerCase())?e.nombre:e.nombre+' · '+forma
    return [c,nombre+' × '+n,'sobre',()=>{sobres.actualizar(s());tomarSobre(c).usar()},null,()=>miniatura(e,+v)]
   })
-  if(quedanDiscos())sobresDisponibles.unshift([claveTurba,'Turba × '+quedanDiscos(),'turba',()=>ctx.equipar(claveTurba,turba.mano)])
+  sobresDisponibles.unshift(...turba.opciones())
   for(const [id,f] of Object.entries(insumos))if(ctx.datos.compras[id])
    sobresDisponibles.unshift([id,f.titulo,'saco',()=>tomarInsumo(id)])
   return [...sobresDisponibles,...sobres.opciones()]
  }
- return {implementos,tocar,get sobreEnMano(){return sobres.elegido},get llevaCepellon(){return !!pan},
+ return {implementos,tocar,destinoTurba:turba.destino,get sobreEnMano(){return sobres.elegido},get llevaCepellon(){return !!pan},
   aguaLibre(dt,balde=0){perfil.agua.balde=balde;agua.paso(perfil,dt)},iniciar,salir,paso,foco,zona,ejemplar,efecto,animar:efecto.animar,objetivo,pausa(on){if(on){gesto=null;efecto.parar();agua.parar()}},
   rueda(dy){return activo&&!ctrl.moving&&!ctx.util&&sobres.detectar(ctx.ray,ctx.hit().hit)&&sobres.rueda(dy)}}
 }

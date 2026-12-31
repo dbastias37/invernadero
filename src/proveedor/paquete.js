@@ -2,6 +2,8 @@ import {rotular} from '../idioma/impresion.js'
 import {T,box,geom,group,pi,texture,standard,contact,batch} from '../art.js'
 import {guiaCata,selloCata,timbreOrigen} from '../prologo/papeleria.js'
 import {medidas} from './vereda.js'
+import {cajaAsanac,medidaTurba} from '../huerto/asanac.js'
+import {limpiar} from '../estudio/malla.js'
 import {kraft} from './kraft.js'
 import logo from '../../assets/reparto/logo.webp'
 import simbolo from '../../assets/reparto/simbolo.webp'
@@ -83,10 +85,24 @@ export function paquete(padre,q,nombre){
  const tira=impresion(precinto,'cinta',0,.001,0,w,.048)
  tira.name='Cinta Q-Express'
  tira.rotation.x=-pi/2
- const interior=group(modelo)
+ const interior=group(modelo),turba=group(interior)
  if(!q.cata){
-  box(interior,0xefe6cd,0,h*.45,0,w-.04,h*.72,d-.04,.016)
-  box(interior,0x39655d,0,h*.816,0,w-.038,.004,.038)
+  // También en pedidos mixtos se ve el pack real, con su precinto intacto.
+  const n=q.items.filter(p=>p.id==='discos').length
+  const columnas=Math.min(n,Math.floor((w-.016)/.142))
+  const filas=Math.ceil(n/(columnas||1)),tope=h-.024-filas*medidaTurba.h
+  if(!n){
+   box(interior,0xefe6cd,0,h*.45,0,w-.04,h*.72,d-.04,.016)
+   box(interior,0x39655d,0,h*.816,0,w-.038,.004,.038)
+  }else if(n<q.items.length){
+   const b=tope
+   box(interior,0xefe6cd,0,b*.55,0,w-.04,b*.88,d-.04,.016)
+   box(interior,0x39655d,0,b-.002,0,w-.038,.004,.038)
+  }else box(interior,0xb88e62,0,tope/2,0,w-.02,tope,d-.02)
+  for(let i=0;i<n;i++){
+   const x=(i%columnas-(columnas-1)/2)*.142
+   cajaAsanac(group(turba,x,tope+Math.floor(i/columnas)*medidaTurba.h,0))
+  }
  }
  batch(base)
  const sombra=contact(modelo,0,.002,0,w*1.62,d*1.77,.75)
@@ -148,6 +164,7 @@ export function paquete(padre,q,nombre){
  abrir(q.paso)
  function quitar(){
   raiz.removeFromParent()
+  limpiar(turba)
   raiz.traverse(o=>{o.geometry?.dispose()})
   for(const m of [sello,timbre])if(m){m.map.dispose();m.dispose()}
   guia.map.dispose();guia.dispose();sombra.material.dispose()

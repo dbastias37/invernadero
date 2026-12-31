@@ -18,7 +18,10 @@ const preparar=()=>{
 test('El pasaporte conserva la siembra en turba, el riego, las etapas y el trasplante al recargar',()=>{
  const {j,hacer,almacen}=preparar()
  const lugar='celda-0',manual=true
- hacer('ponerDisco',{lugar,manual,paquetes:1})
+ const {id,mundo}=j.leer()
+ assert.ok(j.accion('equipo',{id,mundo,sku:'discos',precio:3000,cantidad:1}).ok)
+ for(let paso=0;paso<3;paso++)hacer('abrirTurba',{manual,paquetes:1,caja:0,paso})
+ hacer('ponerDisco',{lugar,manual,paquetes:1,caja:0})
  hacer('verterAgua',{lugar,manual,herramienta:'spray',ml:40})
  const p=hacer('plantar',{manual,lugar,clave:'O001'}).plantas[lugar]
  assert.equal(p.pasaporte.origen.nombre,'Alba')

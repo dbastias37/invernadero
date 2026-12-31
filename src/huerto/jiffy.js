@@ -35,7 +35,7 @@ function fibras(){
 // Perfil en radio y altura relativos. El borde de la funda se recoge
 // sobre la cara superior y deja libre el hoyuelo de siembra.
 export function jiffy(padre,alto=.008,humedad=0,indice=0){
- const perfil=[[0,0],[.88,0],[.97,.05],[.99,.18],[1,.38],[.99,.58],[1,.79],[.98,.91],[.92,.99],[.82,.98],[.77,.94],[.77,.94],[.63,.97],[.5,.99],[.38,.97],[.27,.94],[.19,.86],[.13,.74],[0,.72]]
+ const perfil=[[0,0],[.88,0],[.97,.05],[.99,.18],[1,.38],[.99,.58],[1,.79],[.98,.91],[.92,.99],[.82,.98],[.70,.91],[.70,.91],[.64,.92],[.54,.98],[.38,.96],[.24,.94],[.16,.89],[.112,.61],[0,.59]]
  const pos=[],uv=[],col=[],caras=[],n=40,map=fibras()
  for(let j=0;j<perfil.length;j++)for(let i=0;i<=n;i++){
   const [r,h]=perfil[j],u=i/n,a=u*Math.PI*2,s=Math.sin(a),c=Math.cos(a)
@@ -46,7 +46,7 @@ export function jiffy(padre,alto=.008,humedad=0,indice=0){
   pos.push(radio*c,altura,radio*s)
   if(j<=10)uv.push(u*2,.01+.39*h+Math.max(0,j-7)*.028)
   else uv.push(.5+.29*r*c,.75+.29*r*s)
-  const luz=j<=10?(borde?1.27+.18*pliegue:1):(.48+.52*Math.min(1,r*4))*(.88+.14*Math.sin(i%n*91+j*32))
+  const luz=j<=10?(borde?1.27+.18*pliegue:1):(j===11?.34:j===12?.58:j>=17?.18:j===16?.62:1.15)*(.88+.14*Math.sin(i%n*91+j*32))
   const tono=new T.Color(map?0xffffff:j<=10?0xc5aa84:0x855032).multiplyScalar(luz)
   col.push(tono.r,tono.g,tono.b)
   if(i&&j&&j!==11){

@@ -4,7 +4,7 @@ Una antigua florería de barrio, dos puertas y una mesa bajo un techo de vidrio.
 
 La demo de navegador y Windows recorre el primer capítulo con 20 especies. Después de la primera venta y la foto para Cata, puedes seguir cultivando, podando y atendiendo en tu florería sin límite de días. La Placita, Pasaje Claro y el resto del catálogo forman parte del juego completo.
 
-**[Descargar Invernadero para Windows x64 · ZIP de 14,0 MB](https://raw.githubusercontent.com/dbastias37/invernadero/main/descargas/Invernadero-Windows-x64.zip)**
+**[Descargar Invernadero para Windows x64 · ZIP de 25,2 MB](https://raw.githubusercontent.com/dbastias37/invernadero/main/descargas/Invernadero-Windows-x64.zip)**
 
 1. Extrae el ZIP y abre **Invernadero.exe**.
 2. Pulsa **Actualizar y jugar** para abrir la última versión de `main`. Si estás sin conexión, pulsa **Jugar** para usar la copia incluida o la última que descargaste.
@@ -227,6 +227,8 @@ El ensayo usa su propia licencia. En **Archivo** puedes **Volver a la anterior**
 4. Abre el pedido de **Q-Express** en la vereda. Entra al invernadero para desplegar el plano del mesón y apunta al piso. **R** lo gira en cuartos de vuelta. El rojo indica que necesitas otra ubicación. Deja libre el frente del lavadero, las puertas y los pasillos. Cuando el plano esté azul, pulsa **E** para instalarlo y seguir con las demás tareas.
 5. Con el equipo inicial reunido y la llamada resuelta, busca el paquete de Cata en la vereda. Reconocerás la guía de Concepción. Llévalo al invernadero y déjalo en el mesón negro con **E**. Arrastra para cortar la cinta, abrir las cuatro solapas, levantar el papel y sacar el regalo. Puedes volver a la caja si te interrumpen.
 
+Si pediste discos, busca la caja **Asanac** en la repisa superior del fondo o elige **Turba** en **Siembra**. Haz clic en la caja, tira de la cinta hacia abajo y abre las solapas hacia la izquierda y la derecha. Haz clic para tomar discos o pulsa **Q** para guardar la caja abierta. Para moverla, apunta a la caja y pulsa **E**. Usa **R** para girarla y **E** para dejarla. Cada caja conserva su ubicación y la cantidad de discos que quedan.
+
 ## Comprar y recibir pedidos
 
 La **pizarra de pedidos** cuelga del riel en la pared de vidrio del fondo del invernadero. En campaña, mírala con las manos libres y pulsa **E** para ampliar la lista. Usa las flechas o los botones para cambiar de página. **Esc** cierra la lectura. Con la vista normal, mantén el clic y arrastra la pizarra hacia los lados o en altura. El juego guarda la posición en cada sucursal. El riel acompaña al edificio cuando lo amplías.
@@ -407,7 +409,7 @@ En el launcher Android 1.0 elige **Actualizar y jugar** para descargar la versi�
 | Toca **Útiles** en el borde inferior o desliza hacia arriba desde ahí | Abres la rueda. Desliza en vertical para cambiar de sección y en horizontal para recorrer los objetos. |
 | Toca un objeto visible | Lo eliges. Para salir sin elegir, mantén el dedo quieto un instante y desliza hacia abajo, toca la cruz o toca fuera. |
 | Apunta y toca el botón dorado | Tomas, abres, dejas o confirmas. Mantén pulsado sobre un mueble para trasladarlo. En **Más** (•••) puedes girarlo. Arrastra, toca **Fijar** y luego **Dejar**. |
-| Toca los discos de turba o elígelos en **Siembra** | Toca una celda vacía por disco. Si usas sustrato, toca la tierra llena para aplanarla. Elige un sobre y toca la tierra preparada o el disco hidratado para sembrar. |
+| Toca la caja Asanac o elige **Turba** en **Siembra** | Retira la cinta, abre las solapas y toma los discos con toques sucesivos. Toca una celda vacía por disco. Si usas sustrato, toca la tierra llena para aplanarla. Elige un sobre y toca la tierra preparada o el disco hidratado para sembrar. |
 | Mantén **Usar** o desliza desde el botón | Controlas el flujo del riego o del sustrato. Desliza para barrer, pintar o sacar la boleta. Los controles − y + aparecen al poder ajustar la tarea. |
 | Toca la misión, una respuesta o una planta | Abres la lista del día, respondes al cliente o inspeccionas la planta con las manos libres. |
 

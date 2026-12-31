@@ -1,4 +1,5 @@
 import {cabezal,fondoRoseta} from '../agua/regadera.js'
+import {cajaAsanac} from '../huerto/asanac.js'
 import {jiffy} from '../huerto/jiffy.js'
 import {liquido} from '../agua/volumen.js'
 import {modelo as objetoDetallado} from './objetos/modelos.js'
@@ -288,12 +289,10 @@ function semillero(g,o,f){
  if(s==='tuberculo.siembra'){
   let m=new Malla();tuberculo(m,v(0,.026,0),.03,13,true);m.montar(g);return
  }
- if(s.startsWith('pellet')){
-  let n=s.includes('12u')?12:1,h=.008+.035*(f.humedad01??0)
-  for(let j=0;j<n;j++){
-   let p=n===1?g:grupo(g,(j%4-1.5)*.045,0,(Math.floor(j/4)-1)*.045)
-   jiffy(p,h,f.humedad01??0,j)
-  }
+ if(s==='pellet.12u'){
+  cajaAsanac(g).mostrar(3*(f.abertura??0))
+ }else if(s==='pellet.42mm'){
+  jiffy(g,.008+.035*(f.humedad01??0),f.humedad01??0)
  }else if(s==='cepellon.50ml'){
   cil(g,0x624330,0,.0225,0,.0235,.045,.017)
   for(let i=0;i<32;i++)arco(g,0xcda777,Array.from({length:9},(_,j)=>{

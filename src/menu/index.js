@@ -168,7 +168,7 @@ export function crearMenu({juego,amigos,sonido,musica,opciones,actualizar,pantal
    if(tactil){
     guia[0][2]='Firma la licencia, elige tu personaje y cierra el correo. Apunta al notebook y toca Abrir. En Casa&Jardín pide mesón, bandeja y tierra o discos. Responde a Cata. Abre el pedido en la vereda y lleva su caja al mesón negro.'
     guia[1][2]='Camina con la palanca y arrastra la imagen para mirar. Mantén el botón dorado para mover muebles. En Más elige Girar. Arrastra y toca Fijar. Luego toca Dejar.'
-    guia[2][2]='Toca Útiles. Desliza arriba o abajo hasta Siembra y de lado para recorrer los sobres. Elige la turba y toca una celda por disco. Humedécela antes de sembrar. Si usas tierra, toca cada celda llena para aplanarla.'
+    guia[2][2]='En Útiles → Siembra, elige Turba. Toca la cinta, abre las solapas y toma los discos. Toca una celda por disco y humedécelo antes de sembrar. Si usas tierra, toca cada celda llena para aplanarla.'
     guia[3][2]='Arma el cajón y prepara la tierra. Apunta la pala al brote y desliza hacia arriba desde Usar. Apunta al lugar preparado y mantén Usar para plantar el cepellón.'
     guia[5][2]='Apunta a una maceta sana y elige Más → Precio. Ajusta con − y +. Desliza desde Usar para atar la etiqueta. Toca la respuesta al cliente y tira de la boleta hacia arriba desde Usar.'
     guia[6][2]='En Casa&Jardín, abre Cosecha. Pide bandejas y un puesto. Abre las cajas en la vereda. Elige el sitio con el botón dorado, gira desde Más y confirma. Arma con el martillo.'

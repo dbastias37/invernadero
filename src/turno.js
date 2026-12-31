@@ -454,7 +454,7 @@ export async function crearTurno(base,progreso){
   if(pulsado&&pendiente&&(seleccionable()||pendiente.directa&&puede()&&pendiente.id===focos[0]?.id)){
    const vista=pendiente
    soltar()
-   if(accionDirecta(vista))vista.usar()
+   if(accionDirecta(vista))(vista.clic??vista.usar)()
    else inspeccion.abrir(vista)
    return
   }

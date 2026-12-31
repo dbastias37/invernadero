@@ -15,7 +15,7 @@ export const productos=[
  ['adorno','Jarrón de sobremesa',5490,'Cerámica de taller · base de madera','Soporte de útiles junto a la puerta de servicio'],
  ...Object.entries(insumos).map(([id,f])=>[id,f.titulo,f.precio,f.detalle+' · Saco reutilizable','Rueda · Siembra'])
 ].map(([id,nombre,precio,detalle,donde])=>({id,nombre,precio,detalle,donde}))
-export const discos={id:'discos',nombre:'Discos de turba',precio:3000,detalle:'12 unidades · Solo añade agua',donde:'Repisa del fondo, arriba al centro'}
+export const discos={id:'discos',nombre:'Discos de turba',precio:3000,detalle:'Asanac · 12 × Ø 42 mm',donde:'Repisa del fondo, arriba al centro'}
 const iniciales=productos.slice(0,2)
 export const listo=c=>iniciales.every(p=>c[p.id])&&!!(c.tierra||c.discos)
 export const disponible=(p,c)=>p.id==='tierra'||p.id==='discos'||p.extra&&!p.unico||!c[p.id]||!!p.clave

@@ -79,6 +79,7 @@ const barGrip=()=>palanca20(0,.15*1.91/.41)
 const ejeMartillo=tilt(pi/2).multiply(turn(xAxis,pi))
 const punoMartillo=ejeMartillo.clone().invert().multiply(yaw(-.745))
 const handling={
+ cajaTurba:{reach:.383,up:-.15,angle:-.24},
  cafetera:{reach:.461,up:-.204,angle:0},
  balde:{right:.196,reach:.562,up:-.329,angle:.09},
  regadera:{right:.223,reach:.576,up:-.292,angle:pi-.4},
@@ -241,6 +242,8 @@ export function handsLayer(){
   }else for(const side of [-1,1]){
    if(o.mascota){
     attach(side,under(.023,.2),side*(o.w/2-.012),.003,.01)
+   }else if(type==='cajaTurba'){
+    attach(side,under(o.h),side*(o.w/2-.003),0,.009)
    }else if(type==='cafetera'){
     attach(side,under(.044),-.016+side*.092,.001,.032)
    }else if(type==='cosechera'){

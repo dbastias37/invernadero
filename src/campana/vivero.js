@@ -60,6 +60,9 @@ function registrarVenta(ctx,tipo,recibo,cliente){
 export function gestionar(ctx,{orden,lugares=[]},cliente=null,precio=null,enCaja=false){
  const {e}=ctx,s=e.vivero
  exigir(orden&&typeof orden.tipo==='string'&&Array.isArray(lugares),'INCOMPATIBLE','Revisa la acción del cuaderno.')
+ if(orden.tipo==='abrirTurba'||orden.tipo==='ponerDisco'){
+  exigir(orden.manual&&orden.paquetes===e.campana.mundo?.compras?.discos,'VIVERO','Revisa la caja de turba.')
+ }
  if(orden.lugar==='vecinal'){
   const a=e.campana
   exigir(tieneCarro(a),'CARRO',faltaCarro)

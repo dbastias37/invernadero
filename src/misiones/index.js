@@ -27,7 +27,7 @@ export function crearMisiones(ctx,pasoLibre){
   grupos=jornada(e,{
    gata:{...ctx.amiga.gato.position,y:.24,nombre:'Amiga'},
    ...puesto,datos,salon,util,carro:cuidados.destino(),juntoCompost:Math.hypot(ctrl.player.x-19.76,ctrl.player.z-6.6)<2.5,cliente:ctx.barrio?.posicion,tactil:ctx.tactil,enObras,obras:tareas,pistaObra:enObras?obras.objetivo():'',
-   accion:letra(ctx.prefs.teclas.KeyE||'KeyE'),hora:ctx.clock.natural,cepellon:huerto.llevaCepellon,
+   accion:letra(ctx.prefs.teclas.KeyE||'KeyE'),hora:ctx.clock.natural,cepellon:huerto.llevaCepellon,turba:huerto.destinoTurba(),
    caja:ctx.objects.get('caja').parent?.id==='mostrador',acceso:pasoLibre(),
    reparto:reparto.objetivo(),feria:e.cliente?.feria&&feria.objetivo(),otras:extras
   })
