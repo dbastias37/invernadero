@@ -44,4 +44,24 @@ export const formas={
  O007:forma(20,22,17,27), // Pensamiento
  O008:forma(26,21,27,12), // Boca de dragón
  O009:forma(42,39,26,17), // Capuchina
+ O010:forma(35,21,18,18), // Alhelí
+ O011:forma(29,29,37,6), // Clavel
+ O012:forma(33,25,41,7), // Clavel chino
+ O013:forma(36,17,37,38), // Amapola común
+ O014:forma(0,0,0,0,64), // Dedal de oro
+ O015:forma(23,17,21,10), // Alyssum
+ O016:forma(24,22,34,16), // Aciano
+ O017:forma(28,20,25,14), // Guisante de olor
+ O018:forma(35,23,28,21), // Celosía
+ O019:forma(27,22,26,31), // Estátice
+ O020:forma(31,27,25,17), // Siempreviva de papel
+ O022:forma(40,36,32,26), // Geranio zonal
+ O023:forma(32,25,26,21), // Geranio hiedra
+ X002:forma(0,0,0,0,34), // Echeveria negra
+ X003:forma(0,0,0,0,26), // Echeveria pintada
+ X004:forma(0,0,0,0,29), // Echeveria peluda
+ X005:forma(0,0,0,0,32), // Echeveria agavoide
+ X006:forma(0,0,0,0,43), // Rosa fantasma
+ X007:forma(0,0,0,0,27), // Piedra lunar
+ X008:forma(0,0,0,0,20), // Siempreviva mayor
 }
