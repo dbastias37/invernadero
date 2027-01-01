@@ -41,4 +41,24 @@ export const petalos={
  O007:2, // Pensamiento
  O008:2, // Boca de dragón
  O009:0, // Capuchina
+ O010:1, // Alhelí
+ O011:2, // Clavel
+ O012:2, // Clavel chino
+ O013:4, // Amapola común
+ O014:4, // Dedal de oro
+ O015:1, // Alyssum
+ O016:1, // Aciano
+ O017:2, // Guisante de olor
+ O018:4, // Celosía
+ O019:4, // Estátice
+ O020:4, // Siempreviva de papel
+ O022:2, // Geranio zonal
+ O023:2, // Geranio hiedra
+ X002:3, // Echeveria negra
+ X003:3, // Echeveria pintada
+ X004:3, // Echeveria peluda
+ X005:3, // Echeveria agavoide
+ X006:3, // Rosa fantasma
+ X007:3, // Piedra lunar
+ X008:3, // Siempreviva mayor
 }
