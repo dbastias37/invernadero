@@ -84,4 +84,24 @@ export const formas={
  X065:forma(0,0,0,0,13), // Cactus de Pascua boliviano
  X066:forma(0,0,0,0,10), // Mammillaria alargada
  X067:forma(0,0,0,0,11), // Mammillaria plumosa
+ X068:forma(0,0,0,0,13), // Mammillaria anciana
+ X069:forma(0,0,0,0,19), // Cactus mentón
+ X070:forma(0,0,0,0,16), // Ferocactus
+ X071:forma(0,0,0,0,14), // Parodia dorada
+ X072:forma(0,0,0,0,17), // Rebutia
+ X073:forma(0,0,0,0,11), // Copiapoa ceniza
+ X074:forma(0,0,0,0,12), // Copiapoa humilde
+ X075:forma(0,0,0,0,9), // Copiapoa de Coquimbo
+ X076:forma(0,0,0,0,13), // Copiapoa de Paposo
+ X077:forma(0,0,0,0,15), // Quisquito rosado
+ X078:forma(0,0,0,0,16), // Quisquito curvo
+ X079:forma(0,0,0,0,10), // Quisco chileno
+ X080:forma(0,0,0,0,11), // Quisco costero
+ F035:forma(32,27,24,27), // Tomatillo
+ F036:forma(36,28,27,25), // Uchuva
+ F037:forma(48,32,27,28), // Okra
+ F039:forma(56,43,61,12), // Maíz dulce
+ F040:forma(33,22,31,20), // Quínoa
+ F041:forma(37,24,41,18), // Amaranto
+ F042:forma(41,28,31,34), // Pepino
 }
