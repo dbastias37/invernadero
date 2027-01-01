@@ -13,13 +13,13 @@ export const formas={
  O002:forma(38,32,30,33), // Girasol
  F013:forma(23,16,31,15), // Zanahoria
  F014:forma(27,26,24,36), // Rabanito
- F015:forma(27,23,28,29), // Chirivía
- F016:forma(32,32,48,10), // Salsifí
+ F015:forma(9,8,10,10), // Chirivía
+ F016:forma(26,26,38,8), // Salsifí
  F003:forma(36,37,33,47), // Betarraga
  F005:forma(33,27,24,43), // Nabo
  F002:forma(38,31,21,27), // Espinaca
  F004:forma(26,42,14,25), // Repollo
- F006:forma(33,17,35,24), // Rúcula
+ F006:forma(21,11,23,16), // Rúcula
  F011:forma(26,37,22,26), // Radicchio
  F012:forma(29,28,27,51), // Escarola
  F007:forma(27,18,24,31), // Cilantro
@@ -28,7 +28,7 @@ export const formas={
  F038:forma(39,34,25,30), // Albahaca
  F010:forma(0,0,0,0,45), // Cebollín
  F017:forma(0,0,0,0,27), // Cebolla
- F018:forma(44,41,49,13), // Puerro
+ F018:forma(4,10,27,9), // Puerro
  F031:forma(38,18,42,14), // Ají cristal
  F032:forma(32,22,39,15), // Ají amarillo
  F033:forma(31,26,28,22), // Rocoto
@@ -276,8 +276,8 @@ export const formas={
  X049:forma(0,0,0,0,26), // Zamioculca
  X050:forma(0,0,0,0,47), // Collar de perlas
  X051:forma(0,0,0,0,41), // Collar de bananas
- X052:forma(0,0,0,0,45), // Collar de corazones
- X053:forma(0,0,0,0,28), // Flor de cera
+ X052:forma(23,17,24,14,45), // Collar de corazones
+ X053:forma(26,23,19,10,28), // Flor de cera
  X054:forma(0,0,0,0,23), // Hoya corazón
  X055:forma(0,0,0,0,13), // Piedra viva
  X056:forma(0,0,0,0,12), // Lithops mármol

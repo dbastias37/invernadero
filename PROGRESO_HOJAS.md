@@ -695,3 +695,27 @@ Prueba de bloque con Node 24 y scripts/validar-formas.js, indicando el primer n�
 **281–300** · Validado. Quedan 3 especies. X060 Dientes de tigre, X094 Bromelia escarlata, X095 Bromelia plateada, X096 Clavel del aire, X097 Venus atrapamoscas, X098 Rocío del Cabo, X099 Sarracenia púrpura, X100 Nepenthes alada, X081 Copao, X082 Cactus candelabro chileno, X083 Cactus San Pedro, X084 Viejito, X085 Antorcha plateada, X086 Cactus azul, X087 Tuna, X088 Orejas de conejo, X089 Cactus de Navidad, X090 Cactus de Pascua, X091 Cactus muérdago, X092 Reina de la noche.
 
 **301–303** · Validado. Quedan 0 especies. X093 Pitahaya, F101 Acelga, F102 Mizuna.
+
+### Ajustes tras revisar los 16 bloques
+
+Los 303 perfiles se publicaron en la rama desde c7d1fc1 hasta 9d9328b. Al repetir una validación se usa el orden del catálogo de f66ed6d. Para las pruebas de geometría de los bloques retocados se repitió `node scripts/validar-formas.js N /ruta/a/f66ed6d` con N igual a 1, 21 y 261. La copia de referencia necesita las dependencias del proyecto.
+
+- En modeladoFoliar.js la semilla visual y el identificador estable del limbo fijan el giro y la asimetría. Las curvas se calculan por fila al construir la geometría. La frecuencia se limita según las filas disponibles. El LOD 2 conserva la representación económica. No se añade un paso por fotograma ni cambia el guardado.
+- En cactus100.js las espinas, areolas y piel usan el mismo radio. En piedras300.js la trampa conserva su bisagra y la posición de los dientes. En las hojas carnosas y tubulares la deformación ocurre antes de montar la malla. La flor de cera y el collar de corazones también tienen parámetros de lámina abierta para sus versiones suspendidas.
+- El espatifilo y la calatea combinan tres ondas amplias con 13 y 9 pliegues finos respectivamente. El sombreado atenúa los pliegues cuando faltan píxeles para resolverlos. Así se evita intentar representar 13 ciclos en 18 segmentos de recorrido. Se reutilizan los mapas y materiales de Hojas 2.0.
+- La revisión en Chromium con SwiftShader incluyó las 303 especies a edad 7, semilla 742, y una comparación en la lupa de F001, F038, F031, O080, O084, X061, O009, X001 y X097 con f66ed6d. Se volvió a renderizar F018, F015, F016 y F006 tras ajustar su curvatura y se revisaron cinco ejemplares colgantes. Sin errores de WebGL en estas vistas. Las pruebas de hojas3.test.js también abarcan las nueve especies colgantes en ambos niveles de detalle.
+
+### Separación y limitaciones
+
+El barrido de F001 con 256 combinaciones de edad, semilla y estado, vistas de cerca y a distancia, pasó las 512 comprobaciones con un margen de 0,04 mm. La prueba independiente comprueba los triángulos de hojas distintas. Las pruebas de lechuga.test.js incluyen crecimiento, brisa y macetas próximas.
+
+Tras ajustar chirivía, puerro, salsifí y rúcula, `node scripts/medir-contactos.js` dio los siguientes resultados con el contacto aplicado a 12 parejas de plantas. Se cuentan pares de triángulos y pares de limbos, no la superficie visible.
+
+| Medida | f66ed6d | Hojas 3.0 |
+| --- | ---: | ---: |
+| Cruces de triángulos entre plantas | 990 | 942 |
+| Cruces de triángulos totales, incluidos los internos | 63 655 | 63 621 |
+| Pares de limbos con cruce | 1 009 | 1 003 |
+| Cruces de lechuga | 0 | 0 |
+
+El contacto general sigue siendo aproximado. De los 942 cruces entre plantas, X001 Echeveria elegans aporta 924. La mejora agregada no garantiza separación para todas las posturas ni para todas las especies. Se mantiene como caso de trabajo futuro.
