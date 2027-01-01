@@ -206,3 +206,24 @@ Los ocho mapas compartidos añaden hasta unos 10,8 MiB de textura RGBA8 con mipm
 En Chromium WebGL2 con SwiftShader, se alternaron 11 cuadros por versión tras precalentar. Se dibujaron las primeras 16 especies a edad 7, LOD 1, semilla 742 y brisa preparada, con 16 vistas de 200 × 200 y readPixels para sincronizar. El cálculo de relieve empieza a 42 píxeles de largo y se integra gradualmente hasta 78. En la comparación final las medianas fueron 749 y 791 ms por cuadro (+5,6 %). La prueba por software fue variable y no predice los FPS en hardware físico. Se conservó el filtrado del estudio, ya que reducirlo no mejoró de forma consistente el tiempo.
 
 La primera tanda termina en F043, melón. La segunda empieza en catalogo[101]. No iniciarla sin autorización.
+
+## Segunda tanda autorizada · 102–202
+
+Base b271727, rama desarrollo/hojas-102-202. Orden de src/vivero/catalogo.js. Mantener las 101 especies anteriores y no activar la tercera tanda. Actualizar el launcher con npm run build y subir dist/index.html y jugar/Invernadero.html a GitHub. No generar ZIP.
+
+Se reutilizan los ocho mapas y el shader del HTML compartido, con valores relativos por especie en perfilesHojas.js. Se revisaron las fotos de Plantipedia, las descripciones de los ejemplares adultos y la geometría local. Los enlaces de cada ficha identifican las fuentes originales del catálogo. No implican consulta en línea o mediciones ópticas. En cada bloque se valida con node --test el grupo correspondiente de tests/vivero/hojas2.test.js antes del commit y del push.
+
+### 102–111 · 91 pendientes en la tanda
+
+Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
+
+- 102 · F044 Sandía (Citrullus lanatus). Tallos rastreros con zarcillos y hojas de lóbulos hendidos. [Ficha](https://plants.ces.ncsu.edu/plants/citrullus-lanatus/) · [Foto](https://commons.wikimedia.org/wiki/File:Taiwan_2009_Tainan_City_Organic_Farm_Watermelon_FRD_7962.jpg)
+- 103 · F045 Zapallo italiano (Cucurbita pepo). Mata compacta de entrenudos cortos y hojas grandes profundamente recortadas. [Ficha](https://gardeningsolutions.ifas.ufl.edu/mastergardener/resources/plantid/vegetables/squash-zucchini/) · [Foto](https://commons.wikimedia.org/wiki/File:Courgette_J1.JPG)
+- 104 · F046 Zapallo camote (Cucurbita maxima). Guía vigorosa y hojas redondeadas con pecíolos robustos. [Ficha](https://climbers.lsa.umich.edu/cucurbita-maxima/) · [Foto](https://commons.wikimedia.org/wiki/File:Cucurbita_maxima_%27Nagydobosi%27,_grey_pumpkin_on_the_vine_(SaatPilot).jpg)
+- 105 · F047 Zapallo butternut (Cucurbita moschata). Guía de hojas de cinco lóbulos enlazada por zarcillos. [Ficha](https://plants.ces.ncsu.edu/plants/cucurbita-moschata/common-name/butternut-squash/) · [Foto](https://www.inaturalist.org/photos/224381765)
+- 106 · F048 Calabaza de peregrino (Lagenaria siceraria). Guía larga de hojas anchas y base acorazonada. [Ficha](https://www.rhs.org.uk/plants/159502/lagenaria-siceraria/details) · [Foto](https://commons.wikimedia.org/wiki/File:Calabash_hanging.jpg)
+- 107 · F052 Garbanzo (Cicer arietinum). Mata ramificada con hojas de numerosos folíolos y uno terminal. [Ficha](https://www.rhs.org.uk/plants/157692/cicer-arietinum/details/) · [Foto](https://www.inaturalist.org/photos/576946352)
+- 108 · F053 Lenteja (Lens culinaris). Tallos delgados con pares de folíolos y zarcillos terminales. [Ficha](https://www.rhs.org.uk/plants/105588/lens-culinaris/details) · [Foto](https://commons.wikimedia.org/wiki/File:Llenties_maig.JPG)
+- 109 · F055 Orégano (Origanum vulgare). Planta de brotes inclinados y hojas opuestas pequeñas y ovaladas. [Ficha](https://www.rhs.org.uk/plants/11923/origanum-vulgare/details) · [Foto](https://commons.wikimedia.org/wiki/File:Origanum_vulgare_-_harilik_pune.jpg)
+- 110 · F056 Tomillo (Thymus vulgaris). Tallos delgados y bajos con hojas pequeñas de borde enrollado. [Ficha](https://www.rhs.org.uk/plants/18213/thymus-vulgaris/details) · [Foto](https://commons.wikimedia.org/wiki/File:Flowering_thyme.JPG)
+- 111 · F057 Romero (Salvia rosmarinus). Ramificación leñosa con pares de hojas estrechas de envés blanquecino. [Ficha](https://www.rhs.org.uk/plants/384211/salvia-rosmarinus-ro/details) · [Foto](https://commons.wikimedia.org/wiki/File:Rosemary_in_bloom.JPG)

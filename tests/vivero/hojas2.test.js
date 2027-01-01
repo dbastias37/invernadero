@@ -21,19 +21,25 @@ function muestra(e,semillaVisual,lod=1){
  limpiar(g)
  return huella
 }
-test('Las superficies se reconstruyen con la semilla de la partida',()=>{
+test('La activación sigue el catálogo sin saltar especies ni invadir otra tanda',()=>{
  const ids=Object.keys(perfiles)
- assert.equal(ids.length,101)
+ assert.equal(ids.length,111)
  assert.deepEqual(ids,catalogo.slice(0,ids.length).map(e=>e.clave))
- for(const e of catalogo.slice(0,ids.length)){
+ assert.deepEqual(muestra(catalogo[0],742,2),[])
+ assert.deepEqual(muestra(catalogo[ids.length],742),[])
+})
+const total=Object.keys(perfiles).length
+for(const comienzo of [0,101])for(let i=comienzo;i<Math.min(comienzo+101,total);i+=10){
+ const fin=Math.min(i+10,comienzo+101,total)
+ test(`Bloque ${i+1}–${fin} · se reconstruye con la semilla de la partida`,()=>{
+  for(const e of catalogo.slice(i,fin)){
   const a=muestra(e,742)
   assert.ok(a.length,e.clave)
   assert.deepEqual(muestra(e,742),a,e.clave)
   assert.notDeepEqual(muestra(e,743),a,e.clave)
- }
- assert.deepEqual(muestra(catalogo[0],742,2),[])
- assert.deepEqual(muestra(catalogo[101],742),[])
-})
+  }
+ })
+}
 
 test('Guardar y volver a montar una lechuga conserva el relieve, el color y el movimiento',()=>{
  const lugar='tiesto',clave='F001'

@@ -247,7 +247,7 @@ function aromatica(b,key){
     m.tallo([p,offset(p,y,h)],.002,0x699842,.001)
     for(let j=0;j<3;j++)for(let e=0;e<2;e++){
      const inicio=m.pos.length/3
-     lamina(b,m,offset(p,y,h*(1-.25*j)),1+j*1.57+PI*e,h*.45,h*.143,.57,-.66,color,'fino')
+     lamina({...b,idHoja:'m'+s+'.'+n+'.'+j+'.'+e},m,offset(p,y,h*(1-.25*j)),1+j*1.57+PI*e,h*.45,h*.143,.57,-.66,color,'fino')
      m.foliar(inicio,'m'+s+'.'+n+'.'+j+'.'+e)
     }
    }
@@ -283,6 +283,7 @@ function aromatica(b,key){
    let R=mesh.lod?5:i>=3?19:7
    const inicioHoja=mesh.pos.length/3
    mesh.banda(R,5,(s,A,j)=>mesh.punto(pt(s,(j-2)*.5),j===2?tinta(color,0xaab880,.35):rom&&(j===0||j===4)?0xbac3a8:color,.81+.18*s),false)
+   mesh.limbo('h'+k+'.'+n+'.'+par,'plana',u)
    mesh.foliar(inicioHoja,'h'+k+'.'+n+'.'+par)
   }
   let w=curva(t,4.83+r(k)*.55,6.23)*(1-.83*curva(t,7.22,8))
