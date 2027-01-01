@@ -113,8 +113,9 @@ function hoja(b,k,p,a,L,W,E,B,C,clave=a){
   const col=k===62?mix(c,0xb7d5be,z<0?.23:.08):c
   m.punto(Q(u,z),j===K?vein:mix(col,0xc6dd74,.076+.11*u),.82+.13*u+.057*cos(z*11))
  },false)
- m.tallo(tira(n,u=>Q(u,0)),G,vein,G*.065,5)
- if(!m.lod){
+ const mapa=m.limbo(clave)
+ if(!mapa)m.tallo(tira(n,u=>Q(u,0)),G,vein,G*.065,5)
+ if(!mapa&&!m.lod){
   if(k===60||!ancha){
    for(let j of [-1,1])m.tallo(tira(n,u=>Q(u,j*.6)),G*.26,vein,G*.08,3)
   }else{

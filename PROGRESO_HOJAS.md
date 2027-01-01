@@ -319,3 +319,18 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 - 169 · O039 Chilco (Fuchsia magellanica). Hojas opuestas o de a tres en nudos de ramas delgadas y arqueadas. [Ficha](https://plants.ces.ncsu.edu/plants/fuchsia-magellanica/) · [Foto](https://commons.wikimedia.org/wiki/File:Fuchsia_magellanica.jpg)
 - 170 · O040 Camelia (Camellia japonica). Hojas coriáceas, alternas, finamente aserradas y de verde intenso. [Ficha](https://plants.ces.ncsu.edu/plants/camellia-japonica/) · [Foto](https://commons.wikimedia.org/wiki/File:Camellia_japonica_%27Pink_Perfection%27.jpg)
 - 171 · O041 Azalea (Rhododendron simsii). Hojas pequeñas dispuestas muy juntas cerca de los ápices. [Ficha](https://www.rhs.org.uk/plants/15682/rhododendron-simsii-ea/details) · [Foto](https://commons.wikimedia.org/wiki/File:Rhododendron_simsii-bunga_2-Lany_pirna.jpg)
+
+### 172–181 · 21 pendientes en la tanda
+
+Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
+
+- 172 · O042 Gardenia (Gardenia jasminoides). Pares de hojas verde oscuro, enteras, con nervadura marcada. [Ficha](https://plants.ces.ncsu.edu/plants/gardenia-jasminoides/) · [Foto](https://commons.wikimedia.org/wiki/File:Gardenia_jasminoides_flower_Argentina.jpg)
+- 173 · O043 Rododendro (Rhododendron ponticum). Láminas alargadas y enteras que se agrupan en los extremos de las ramas. [Ficha](https://plants.ces.ncsu.edu/plants/rhododendron-ponticum/) · [Foto](https://commons.wikimedia.org/wiki/File:Rhododendron_ponticum_ssp._baeticum_in_Cambarinho_Botanical_Reserve,_Portugal.JPG)
+- 174 · O044 Tulipán (Tulipa gesneriana). Hojas anchas lanceoladas y glaucas que abrazan el tallo en nudos sucesivos. [Ficha](https://www.rhs.org.uk/plants/18512/tulipa-gesneriana/details) · [Foto](https://commons.wikimedia.org/wiki/File:%D7%A6%D7%91%D7%A2%D7%95%D7%A0%D7%99%D7%9D.JPG)
+- 175 · O045 Narciso (Narcissus pseudonarcissus). Las hojas lineales forman un haz basal independiente del escapo sin hojas. [Ficha](https://www.rhs.org.uk/plants/11388/narcissus-pseudonarcissus-13/details) · [Foto](https://commons.wikimedia.org/wiki/File:Narcissus_pseudonarcissus_flower_300303.jpg)
+- 176 · O046 Jacinto (Hyacinthus orientalis). Hojas basales acanaladas rodean la vara gruesa y recta. [Ficha](https://www.rhs.org.uk/plants/53644/hyacinthus-orientalis/details) · [Foto](https://commons.wikimedia.org/wiki/File:Hyacinth_flower.jpg)
+- 177 · O047 Azucena (Lilium candidum). De la base surgen hojas más grandes. Las superiores se disponen en espiral. [Ficha](https://www.rhs.org.uk/plants/10162/lilium-candidum-ixb-a/details) · [Foto](https://commons.wikimedia.org/wiki/File:ShoshanTzachor-2-wiki-Zachi-Evenor.jpg)
+- 178 · O048 Gladiolo (Gladiolus × hortulanus). Las hojas en espada se distribuyen en abanico alrededor de la vara. [Ficha](https://www.rhs.org.uk/plants/gladioli) · [Foto](https://www.inaturalist.org/photos/315936645)
+- 179 · O049 Fresia (Freesia refracta). Dos filas de hojas estrechas flanquean el eje que se curva en la punta. [Ficha](https://www.rhs.org.uk/plants/167652/freesia-refracta/details) · [Foto](https://commons.wikimedia.org/wiki/File:FreesiaRefracta1.JPG)
+- 180 · O050 Crocus (Crocus vernus). Hojas finas con una franja central clara nacen junto a la base floral. [Ficha](https://www.rhs.org.uk/plants/29659/crocus-vernus/details) · [Foto](https://commons.wikimedia.org/wiki/File:Crocus_vernus_with_bee.jpg)
+- 181 · O051 Agapanto (Agapanthus praecox). Las hojas acintadas basales se arquean a los lados de una vara desnuda. [Ficha](https://www.rhs.org.uk/plants/625/agapanthus-praecox/details) · [Foto](https://www.inaturalist.org/photos/242756989)
