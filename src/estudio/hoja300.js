@@ -35,7 +35,7 @@ export function modelar(b){
    return offset(arco(cuello+u*(1-cuello)),S,ancho*lobulo*q,y,alto)
   }
   src.banda(Nl,2*K+1,(u,_,j)=>{const q=j/K-1;src.punto(punto(u,q),tinta(pigmento,vena,.045+.16*(1-Math.abs(q))),.88+.09*sin(29*u+j))},false)
-  if(m.lod<2)for(let j=0;j<6;j++)for(let s of [-1,1]){
+  if(!src.limbo('h'+i,'plana',esc)&&m.lod<2)for(let j=0;j<6;j++)for(let s of [-1,1]){
    const n=.042+j*.142
    src.tallo(tira(7,q=>punto(n+.102*q,q*.87*s)),radio*.142,tinta(pigmento,vena,.7),.000034*esc,4)
   }
