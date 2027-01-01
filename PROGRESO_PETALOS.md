@@ -22,3 +22,5 @@ Se reutiliza el atributo foliar con tercer byte 255. La primera coordenada disti
 `node scripts/validar-petalos.js 1 303` recorre el catálogo completo. Comprueba índices, atributos finitos, semilla, brisa, cambio de detalle y presencia o ausencia esperada de tejido floral. Usa la fase 5.92, 5.32 para berenjena y 7.82 para las tardías y las seis raíces de semillero.
 
 **1–20** · Validado. Quedan 283. F001 Lechuga de hoja, O001 Tagete francés, F019 Papa TPS, F030 Tomate cherry compacto, X001 Echeveria elegans, O021 Lavanda inglesa, O002 Girasol, F013 Zanahoria, F014 Rabanito, F015 Chirivía, F016 Salsifí, F003 Betarraga, F005 Nabo, F002 Espinaca, F004 Repollo, F006 Rúcula, F011 Radicchio, F012 Escarola, F007 Cilantro, F008 Perejil.
+
+**21–40** · Validado. Quedan 263. F009 Apio, F038 Albahaca, F010 Cebollín, F017 Cebolla, F018 Puerro, F031 Ají cristal, F032 Ají amarillo, F033 Rocoto, F034 Berenjena, F049 Poroto, F050 Arveja, F051 Haba, F054 Soya, O003 Caléndula, O004 Zinnia, O005 Cosmos, O006 Petunia, O007 Pensamiento, O008 Boca de dragón, O009 Capuchina.

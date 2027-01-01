@@ -21,4 +21,24 @@ export const petalos={
  F012:0, // Escarola
  F007:1, // Cilantro
  F008:1, // Perejil
+ F009:1, // Apio
+ F038:1, // Albahaca
+ F010:1, // Cebollín
+ F017:1, // Cebolla
+ F018:1, // Puerro
+ F031:1, // Ají cristal
+ F032:1, // Ají amarillo
+ F033:0, // Rocoto
+ F034:0, // Berenjena
+ F049:2, // Poroto
+ F050:2, // Arveja
+ F051:2, // Haba
+ F054:2, // Soya
+ O003:0, // Caléndula
+ O004:0, // Zinnia
+ O005:0, // Cosmos
+ O006:2, // Petunia
+ O007:2, // Pensamiento
+ O008:2, // Boca de dragón
+ O009:0, // Capuchina
 }
