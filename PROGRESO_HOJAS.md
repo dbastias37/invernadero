@@ -727,3 +727,25 @@ La primera ejecución completa detectó que un borde de hoja entraba en el marge
 ### Espacio para el tomate cherry
 
 El perfil nuevo de F030 redujo el espacio libre en la hoja compuesta h3. En un barrido inicial de 128 semillas, un vértice entraba 0,006 mm en la esfera del segundo fruto de la primera tanda de tomates, con semilla 9. Se ajustó el azimut de nacimiento de h3 de 2,56 a 2,62 radianes desde el brote, sin desplazar el racimo ni cambiar el tamaño del fruto. Con la prueba de distancia de tests/vivero/racimos.test.js extendida localmente a las semillas 1–256, pose 7 y LOD 1, ningún vértice de las zonas de poda quedó a menos de 2 mm de las esferas de los frutos. Se repitió la comprobación del bloque 1–20.
+
+### Verificación de entrega
+
+Las 765 pruebas de `npm test` pasaron, sin omisiones. Se recompilaron producción y pruebas con `npm run build` y `node build.js --test`. Se ejecutaron las comprobaciones de tests/browser.js en Chromium con SwiftShader sobre una ruta HTTP local simulada, sin red. Se comprobó el recorrido, la manipulación de macetas, la instalación de agua, la recuperación de la partida al reabrir y la apertura de producción. Las lecturas de píxeles en software emitieron avisos de rendimiento. Queda pendiente comprobar FPS y consumo en equipos físicos Windows y Android.
+
+Los archivos dist/index.html y jugar/Invernadero.html son idénticos, de 33 923 238 bytes cada uno, 8 430 bytes más que en f66ed6d. El launcher toma la versión de GitHub. No se genera ZIP.
+
+### Coste de generación
+
+Node 24.22.3, pose 7, semilla 742, LOD 1, variante 0. Una ronda de calentamiento y mediana de cinco rondas. Se genera, mide y libera cada ejemplar. Los dos códigos acumularon 4 607 473 triángulos, 148 821 480 bytes de geometría y 591 llamadas de dibujo para todo el catálogo. Estos totales se calculan sumando los 303 modelos por separado.
+
+La primera medición sin otras suites alternó catálogos enteros con `node scripts/medir-hojas.js todas /ruta/a/f66ed6d`. El tiempo de CPU del proceso subió de 6 944 a 7 985 ms (+15,0 %) y el del hilo principal de 6 146 a 7 387 ms. Las rondas individuales del hilo variaron entre 4,46 y 8,39 segundos. Para reducir el efecto de las oscilaciones de la máquina se repitió con la opción `--pares`, alternando la revisión inicial cada cinco especies.
+
+| Medianas por catálogo al alternar cada cinco especies | f66ed6d | Hojas 3.0 |
+| --- | ---: | ---: |
+| Tiempo transcurrido | 5 081 ms | 5 605 ms |
+| CPU del proceso | 6 949 ms | 7 561 ms |
+| CPU del hilo principal | 5 042 ms | 5 538 ms |
+
+El aumento de la mediana de CPU del proceso fue del 8,8 % en esta segunda medición. La variabilidad entre rondas impide asignar un porcentaje exacto al cambio en un dispositivo concreto. El coste de las curvas se paga al crear o reconstruir la planta. Estas pruebas de generación no miden FPS. El sombreado adicional de los pliegues depende de la resolución de la hoja en pantalla.
+
+Estado de cierre del catálogo a partir de 213e15a. Se verificaron las 303 especies, las correcciones de las macetas colgantes, la celosía y el tomate. Los archivos de distribución se publican con este registro.
