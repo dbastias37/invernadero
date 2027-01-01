@@ -23,13 +23,13 @@ function muestra(e,semillaVisual,lod=1){
 }
 test('La activación sigue el catálogo sin saltar especies ni invadir otra tanda',()=>{
  const ids=Object.keys(perfiles)
- assert.equal(ids.length,202)
+ assert.equal(ids.length,212)
  assert.deepEqual(ids,catalogo.slice(0,ids.length).map(e=>e.clave))
  assert.deepEqual(muestra(catalogo[0],742,2),[])
- assert.deepEqual(muestra(catalogo[ids.length],742),[])
+ if(ids.length<catalogo.length)assert.deepEqual(muestra(catalogo[ids.length],742),[])
 })
 const total=Object.keys(perfiles).length
-for(const comienzo of [0,101])for(let i=comienzo;i<Math.min(comienzo+101,total);i+=10){
+for(const comienzo of [0,101,202])for(let i=comienzo;i<Math.min(comienzo+101,total);i+=10){
  const fin=Math.min(i+10,comienzo+101,total)
  test(`Bloque ${i+1}–${fin} · se reconstruye con la semilla de la partida`,()=>{
   for(const e of catalogo.slice(i,fin)){
@@ -43,7 +43,7 @@ for(const comienzo of [0,101])for(let i=comienzo;i<Math.min(comienzo+101,total);
 
 test('Un mismo ángulo en varias ramas no repite la identidad de las láminas',t=>{
  const limbo=t.mock.method(Malla.prototype,'limbo')
- for(const e of catalogo.slice(101,202)){
+ for(const e of catalogo.slice(101,total)){
   muestra(e,742)
   const ids=limbo.mock.calls.filter(c=>c.result).map(c=>c.arguments[0])
   assert.ok(ids.length,e.clave)
@@ -52,7 +52,7 @@ test('Un mismo ángulo en varias ramas no repite la identidad de las láminas',t
  }
 })
 
-for(const clave of ['F001','F061','O033','O084']){
+for(const clave of ['F001','F061','O033','O084','O085']){
  test(`Guardar y recargar ${clave} conserva relieve, color y movimiento`,()=>{
   const lugar='tiesto',e=catalogo.find(e=>e.clave===clave)
   const inicio={...nueva(),saldo:1000000}

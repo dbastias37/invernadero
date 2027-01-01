@@ -11,7 +11,7 @@ function eje(m,fn,l,w,C,end=.59,sides=7){
   return line[k].clone().lerp(line[k+1],t-k)
  }
 }
-function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0){
+function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0,id=a){
  if(L<.00003)return
  const {n,color,variante:V,estres:sed}=b, sp=especial!==0
  const cinta=[87,88,90,91].includes(n)&&!sp, mini=[77,89,90,91].includes(n)&&!sp
@@ -59,10 +59,10 @@ function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0){
  }
  const base=m.pos.length/3,M=K*2+1
  // Registrar sólo el limbo. Las espatas conservan su superficie original.
- const mapa=!sp&&m.limbo(a,'plana',mad,{b:base,n:N,c:M})
+ const mapa=!sp&&m.limbo(id,'plana',mad,{b:base,n:N,c:M})
  for(let j=0;j<=N;j++)for(let i=0;i<M;i++){
   const u=j/N,s=i/K-1
-  m.punto(pos(u,s),mapa&&n===79&&i===K?nerv:col(u,s),.87+.116*u-.083*s+.035*cos(u*21))
+  m.punto(pos(u,s),mapa&&(n===79||n===85&&!V)&&i===K?nerv:col(u,s),.87+.116*u-.083*s+.035*cos(u*21))
   if(!j||!i)continue
   if(rota){
    const x=u-.5/N,k=abs(s-.5/K),p=x-.136*k+(s>0?.015:-.015)
@@ -88,7 +88,7 @@ function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0){
  }
  if(!sp)m.foliar(base,a)
 }
-function nueva(b,m,p,a,L,W,E,B,pet,gr,ap=.7){
+function nueva(b,m,p,a,L,W,E,B,pet,gr,ap=.7,id=a){
  const {n}=b, R=min(.007,max(.00002,W*.058)),sed=b.estres
  const inicioHoja=m.pos.length/3
  const C=[92,95,94].includes(n)?0x934465:0x679347
@@ -96,7 +96,7 @@ function nueva(b,m,p,a,L,W,E,B,pet,gr,ap=.7){
  const tip=pc(1)
  if(m===b.parte)b.ancla=pc(.39)
  if(n===84||n===85)m.huevo(tip,R*1.32,R*1.65,R*1.32,0x7b874e,7)
- hoja(b,m,tip,a,L,W,E,B,gr)
+ hoja(b,m,tip,a,L,W,E,B,gr,0,id)
  m.foliar(inicioHoja,a)
 }
 function roseta(b){
@@ -144,7 +144,7 @@ function roseta(b){
     if(!j)b.ancla=tip
     M.huevo(tip,.006*u,.005*u,.006*u,0x81a446)
     const desde=M.pos.length/3
-    for(let h=0;h<10;h++)hoja(b,M,tip,h*oro,u*(.062+.046*r(h)),.0042*u,.64+.115*h,-1.23)
+    for(let h=0;h<10;h++)hoja(b,M,tip,h*oro,u*(.062+.046*r(h)),.0042*u,.64+.115*h,-1.23,u,0,`r${j}.${h}`)
     M.foliar(desde,'r'+j)
    }
    m.rama(antes,j,P(0),P(1),.00177*g,.028*u)
@@ -184,7 +184,7 @@ function tronco(b){
     if(!h)continue
     const X=j===0&&k===4?parte:m,l=L*h*(.73+.36*r(11*j+k))
     const desde=X.pos.length/3
-    nueva(b,X,rama(dr?.76+k*.24/(M-1):.09+k*.91/(M-1)),dr?k*oro+a:a+(k%2?1:-1)*(1.28-k*.07),l,W*l,dr?.49+.096*k:.35-.064*k,dr?-2.51+.13*k:-.84,h*P,min(1,.3+h))
+    nueva(b,X,rama(dr?.76+k*.24/(M-1):.09+k*.91/(M-1)),dr?k*oro+a:a+(k%2?1:-1)*(1.28-k*.07),l,W*l,dr?.49+.096*k:.35-.064*k,dr?-2.51+.13*k:-.84,h*P,min(1,.3+h),.7,`t${j}.${k}`)
     X.foliar(desde,'t'+j+'.'+k)
    }
    m.rama(ini,j,o,rama(1),g*(dr?.56:.36)*u)
@@ -216,7 +216,7 @@ function tronco(b){
    A.foliar(desde,'h'+i)
    if(n===94){
     const opuesta=m.pos.length/3
-    nueva(b,m,q,a+PI,l,l*W,.24+.65*k,-1.06+.38*k,P*u,u,.46+k*.35)
+    nueva(b,m,q,a+PI,l,l*W,.24+.65*k,-1.06+.38*k,P*u,u,.46+k*.35,'o'+i)
     m.foliar(opuesta,'o'+i)
    }
    if(aro&&i%2===1){
@@ -285,7 +285,7 @@ function palmas(b){
    const pares=are?13:9
    for(let k=0;k<pares;k++)for(let s of [-1,1]){
     let f=.22+.77*(k+(s===1?.23:0))/pares,l=R*(are?.41:.343)*(.44+.56*sin(f*PI))*(V&&!are?1.21:1)
-    hoja(b,X,fr(f),az+s*(1.35-.43*f),l,l*(are?.071:.115),.57-.46*f,-.74,u)
+    hoja(b,X,fr(f),az+s*(1.35-.43*f),l,l*(are?.071:.115),.57-.46*f,-.74,u,0,`f${i}.${j}.${k}.${s}`)
    }
    X.foliar(inicioHoja,'f'+i+'.'+j)
   }

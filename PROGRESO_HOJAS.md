@@ -419,3 +419,24 @@ El renderizado por software costó un 49,5 % más por cuadro en esta muestra pes
 Tras la corrección de fotografía, npm test pasó 738 de 738 pruebas sin omisiones. Se recompiló con npm run build y node build.js --test. El recorrido de tests/browser.js pasó con Playwright en Chromium sin conexión, sirviendo los archivos compilados por rutas HTTP locales interceptadas debido al bloqueo de file://. Se conservaron las aserciones del recorrido, interacción, guardado, recarga y arranque de producción. Se compararon byte por byte dist/index.html, jugar/Invernadero.html y la copia local dist/Invernadero.html. Los dos HTML versionados están en 74d9341. No se creó ningún ZIP en esta tanda.
 
 Para continuar, verificar origin/main y el orden del catálogo. Quedan 101 especies desde catalogo[202] (203, O085, maranta) hasta catalogo[302] (303, F102, mizuna). Esperar autorización antes de iniciar la tercera tanda. Extender el inicio de los bloques de prueba y del script de medición a 202 y contemplar el final del catálogo en la prueba de cobertura.
+
+## Tercera tanda autorizada · 203–303
+
+Base 8232434, rama desarrollo/hojas-203-303. Se mantiene el procedimiento de publicación por bloques y los dos HTML del launcher en GitHub. Sin ZIP. Se consultaron las 101 fotos de Plantipedia almacenadas en assets/plantipedia/fotos.json y las fichas del catálogo. Los enlaces indican la procedencia de los datos locales. Los ajustes visuales se adaptan a partir del HTML entregado y no representan mediciones de laboratorio.
+
+Cada bloque se comprueba antes de subirlo. La medición de las 101 especies con node scripts/medir-hojas.js 3 incorpora el tiempo de CPU del proceso junto al tiempo transcurrido y los recuentos de geometría.
+
+### 203–212 · 91 por completar en la tanda
+
+Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
+
+- 203 · O085 Maranta (Maranta leuconeura). El limbo oval lleva manchas simétricas y nervios que divergen de un eje claro o rojo. [Ficha](https://plants.ces.ncsu.edu/plants/maranta-leuconeura/) · [Foto](https://commons.wikimedia.org/wiki/File:Maranta_leuconeura3.jpg)
+- 204 · O086 Peperomia (Peperomia obtusifolia). Hojas carnosas de punta redondeada y pecíolo corto rodean tallos suculentos. [Ficha](https://plants.ces.ncsu.edu/plants/peperomia-obtusifolia/) · [Foto](https://commons.wikimedia.org/wiki/File:Peperomia_obtusifolia_3-OB9.jpg)
+- 205 · O087 Cinta o mala madre (Chlorophytum comosum). Hojas lineares en arco con franjas longitudinales. Las rosetas hijas cuelgan de estolones finos. [Ficha](https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/) · [Foto](https://commons.wikimedia.org/wiki/File:Hierbabuena_0611_Revised.jpg)
+- 206 · O088 Drácena (Dracaena fragrans). Las cicatrices rodean la caña. Cada copa abre cintas anchas que se curvan por su peso. [Ficha](https://plants.ces.ncsu.edu/plants/dracaena-fragrans/) · [Foto](https://commons.wikimedia.org/wiki/File:Dracaena_fragrans_(2).jpg)
+- 207 · O089 Cheflera (Heptapleurum arboricola). El pecíolo termina en una rueda de folíolos ovales con peciólulos cortos. [Ficha](https://plants.ces.ncsu.edu/plants/heptapleurum-arboricola/) · [Foto](https://www.inaturalist.org/photos/581097121)
+- 208 · O090 Palma de salón (Chamaedorea elegans). Una caña delgada y anillada termina en frondas pinnadas de folíolos espaciados. [Ficha](https://plants.ces.ncsu.edu/plants/chamaedorea-elegans/) · [Foto](https://commons.wikimedia.org/wiki/File:Chamaedorea_elegans_Mart.JPG)
+- 209 · O091 Areca (Chrysalidocarpus lutescens). Cañas agrupadas sostienen frondas arqueadas con numerosos folíolos estrechos y plegados. [Ficha](https://plants.ces.ncsu.edu/plants/chrysalidocarpus-lutescens/) · [Foto](https://commons.wikimedia.org/wiki/File:%E6%95%A3%E5%B0%BE%E8%91%B5Dypsis_lutescens_20210511145013_05.jpg)
+- 210 · O092 Begonia rex (Begonia rex). La lámina tiene dos mitades desiguales, borde dentado y zonas de plata, verde y borgoña. [Ficha](https://plants.ces.ncsu.edu/plants/begonia-rex-types/) · [Foto](https://www.inaturalist.org/photos/719396818)
+- 211 · O093 Violeta africana (Streptocarpus ionanthus). Las hojas redondeadas, onduladas y aterciopeladas emergen del centro. [Ficha](https://plants.ces.ncsu.edu/plants/streptocarpus-ionanthus/) · [Foto](https://www.inaturalist.org/photos/28359660)
+- 212 · O094 Coleo (Coleus scutellarioides). Las hojas dentadas se orientan en pares cruzados. Una banda lima bordea el centro coloreado. [Ficha](https://plants.ces.ncsu.edu/plants/coleus-scutellarioides/) · [Foto](https://commons.wikimedia.org/wiki/File:Plectranthus_scutellarioides_-_El_Yunque_nat_park_PR_IMG_2120.JPG)
