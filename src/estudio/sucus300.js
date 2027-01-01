@@ -11,7 +11,7 @@ function tallo(M,fn,R,C,fin=.56,N=9,K=8){
 }
 // La sección transversal gira junto con la tangente longitudinal, incluso
 // al doblarse la hoja. La base permanece en el punto de inserción original.
-function espada(b,M,p,a,A,B,tam,retoño,sem){
+function espada(b,M,p,a,A,B,tam,retoño,sem,id){
  if(tam<1e-5)return
  const {n,variante:V,color,estres:sed}=b
  const [l,w,h]=medidas[n-42],L=l*tam*.001,W=w*tam*.001,H=h*tam*.001*(1-.21*sed)
@@ -66,6 +66,7 @@ function espada(b,M,p,a,A,B,tam,retoño,sem){
   const pos=at(p,d,L*along-ht*sin(E),y,L*up+ht*cos(E),z,W*r*x)
   M.punto(pos,col,.72+.23*u+.11*q+.045*cos(f*4))
  })
+ M.limbo(id,'carnosa',min(1,tam))
 }
 function vara(b,P,tam){
  const {m,n,t}=b,fl=S(t,4.51,5.94),esc=fl*tam
@@ -122,7 +123,7 @@ function coronas(b){
    const inicio=A(pos),p=at(inicio,D(ang),R*(1-u)*(n===47?2.41+(hija?1:4.11*S(t,2,5.46)):fan?1.89:1))
    const desde=M.pos.length/3
    if(p.distanceToSquared(inicio)>1e-18)M.tallo([inicio,p],R*(n===47?.86:.56)*edad,0x778547,R*(n===47?.74:.47)*edad,6)
-   espada(b,M,p,ang,C,B,size,hija,i+3)
+   espada(b,M,p,ang,C,B,size,hija,i+3,'r'+rama+'.'+i)
    M.foliar(desde,'r'+rama+'.'+i)
   }
   if(!hija)vara(b,A(yu?1:.4),g)
@@ -154,7 +155,7 @@ function coronas(b){
 }
 // Láminas ovadas, cordadas y obcordadas. La hendidura de H. kerrii
 // queda en el extremo opuesto a la de Ceropegia.
-function lamina(b,M,p,a,ang,L,W,edad){
+function lamina(b,M,p,a,ang,L,W,edad,id){
  if(L<.00001)return
  const {n,variante:V,color,estres:sed}=b
  const cor=n===52,inv=n===54,yy=n===49,dir=D(a),z=D(a+PI/2)
@@ -176,6 +177,7 @@ function lamina(b,M,p,a,ang,L,W,edad){
   if(!cor&&q>.97)c=mix(c,0xa4c776,yy?.14:.24)
   M.punto(at(p,dir,dist-notch*(1-cos(ang))-fold*sin(e),z,W*w*x,y,up+notch*sin(ang)+fold*cos(e)),c,.94+.13*q+.11*sin(PI*u))
  })
+ if(id!=null)M.limbo(id,'carnosa',edad)
  M.foliar(inicioHoja,a)
 }
 function zamioculca(b){
@@ -193,7 +195,7 @@ function zamioculca(b){
    const tip=at(q,D(A),l*.075,y,l*.066)
    const desde=M.pos.length/3
    M.tallo([q,tip],l*.028,0x698342,l*.019,5)
-   lamina(b,M,tip,A,.51+.135*j+.51*(1-g),l,l*.249,g)
+   lamina(b,M,tip,A,.51+.135*j+.51*(1-g),l,l*.249,g,'h'+i+'.'+j+'.'+s)
    M.foliar(desde,'h'+i+'.'+j+'.'+s)
   }
  }
@@ -204,7 +206,7 @@ function zamioculca(b){
  lamina(b,m,q,1.07,1.52,.084*u,.023*u,1)
  m.huevo(at(q,y,.033*u,D(1.54),.008*u),.008*u,.037*u,.008*u,mix(0xeadaaa,0x89633e,S(t,6.8,8)),14)
 }
-function perla(b,M,p,a,L){
+function perla(b,M,p,a,L,id,edad){
  const red=b.n===50,d=D(a),z=D(a+PI/2),N=[10,7,5][M.lod],K=[10,8,6][M.lod]
  const inicioHoja=M.pos.length/3
  M.banda(N,K,(u,f)=>{
@@ -216,6 +218,7 @@ function perla(b,M,p,a,L){
   const c=mix(tono,0x335333,S(x,.88,.98))
   M.punto(at(p,d,h-W*q*sin(angle),y,alt+W*q*cos(angle),z,W*x),c,.86+.14*q)
  })
+ M.limbo(id,'carnosa',edad)
  M.foliar(inicioHoja,a)
 }
 function umbel(b,M,p,w,h){
@@ -288,13 +291,14 @@ function cadenas(b){
     const A=a+(cur?oro*i:(k===0?1:-1)*(1.37+.24*sin(i*2)))+.18*sin(i*4)
     const l=L*edad*(.83+.25*r(j*N+i))*(1-.22*u**4)
     const desde=M.pos.length/3
-    if(cur)perla(b,M,o,A,l)
+    const id='h'+j+'.'+i+'.'+k
+    if(cur)perla(b,M,o,A,l,id,edad)
     else{
      const p=at(o,D(A),l*.137,y,l*(hoya?.074:-.04))
      M.tallo([o,p],l*.033,0x718046,l*.022,6)
-     lamina(b,M,p,A,hoya?.72+.16*sin(i+j):-.66,l,l*(jade?.54:hoya?.271:.55),edad)
+     lamina(b,M,p,A,hoya?.72+.16*sin(i+j):-.66,l,l*(jade?.54:hoya?.271:.55),edad,id)
     }
-    M.foliar(desde,'h'+j+'.'+i+'.'+k)
+    M.foliar(desde,id)
    }
    if((cur?j%2===0&&i===4:hoya?j<2&&i===3:i===4||i===6)&&t>4.56){
     const h=S(t,4.56+.14*j,6.04+.1*j),R=h*edad*(hoya?.038:cur?.014:.022)

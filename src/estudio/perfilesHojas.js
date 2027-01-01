@@ -267,4 +267,14 @@ export const perfiles={
  O099:perfil(1,85,63,46,91,46,42,62,66,32,10,47,76,64,2), // Orquídea bailarina
  O100:perfil(1,69,57,41,101,38,59,54,39,17,9,53,73,79,2), // Orquídea de caña
  O101:perfil(1,106,68,37,112,52,32,75,54,41,32,61,86,82,3), // Pasiflora azul
+ X042:perfil(1,72,78,55,82,34,61,40,48,18,17,47,64,55,2), // Yuca gigante
+ X043:perfil(1,33,62,48,92,15,85,26,29,12,7,68,51,64,2), // Sansevieria o lengua de suegra
+ X044:perfil(1,29,69,52,81,13,97,18,11,4,3,55,23,54,2), // Sansevieria cilíndrica
+ X045:perfil(2,0,134,73,55,0,89,22,18,7,23,69,69,60,0), // Haworthia cebra
+ X046:perfil(1,0,44,32,113,0,94,64,16,5,3,71,37,69,0), // Haworthia ventana
+ X047:perfil(1,0,67,49,88,0,98,51,11,6,6,69,27,62,0), // Haworthia truncada
+ X048:perfil(1,0,91,58,73,0,95,19,27,11,16,64,45,61,0), // Gasteria
+ X049:perfil(1,76,31,21,137,32,74,39,37,15,8,51,72,97,1), // Zamioculca
+ X050:perfil(1,0,43,39,106,0,99,49,9,4,2,52,21,63,0), // Collar de perlas
+ X051:perfil(1,0,61,51,85,0,91,38,36,7,3,64,32,57,0), // Collar de bananas
 }
