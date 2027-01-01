@@ -16,3 +16,5 @@ Se usaron las 20 fotos aportadas en cuatro grupos como referencias visuales. Las
 Cada bloque pasa `node scripts/validar-tallos.js N` donde N es la primera posición. Se generan dos adultas idénticas por especie, un ejemplar joven y una vista de detalle. Se comprueban UV de tallo en ambos niveles adultos, posiciones y normales finitas, índices válidos, preparación de brisa y cambio de distancia.
 
 **1–20** · Validado. Quedan 283. F001 Lechuga de hoja, O001 Tagete francés, F019 Papa TPS, F030 Tomate cherry compacto, X001 Echeveria elegans, O021 Lavanda inglesa, O002 Girasol, F013 Zanahoria, F014 Rabanito, F015 Chirivía, F016 Salsifí, F003 Betarraga, F005 Nabo, F002 Espinaca, F004 Repollo, F006 Rúcula, F011 Radicchio, F012 Escarola, F007 Cilantro, F008 Perejil.
+
+**21–40** · Validado. Quedan 263. F009 Apio, F038 Albahaca, F010 Cebollín, F017 Cebolla, F018 Puerro, F031 Ají cristal, F032 Ají amarillo, F033 Rocoto, F034 Berenjena, F049 Poroto, F050 Arveja, F051 Haba, F054 Soya, O003 Caléndula, O004 Zinnia, O005 Cosmos, O006 Petunia, O007 Pensamiento, O008 Boca de dragón, O009 Capuchina.

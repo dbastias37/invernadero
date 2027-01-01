@@ -22,4 +22,24 @@ export const tallos={
  F012:6, // Escarola
  F007:6, // Cilantro
  F008:6, // Perejil
+ F009:6, // Apio
+ F038:0, // Albahaca
+ F010:6, // Cebollín
+ F017:6, // Cebolla
+ F018:6, // Puerro
+ F031:0, // Ají cristal
+ F032:0, // Ají amarillo
+ F033:0, // Rocoto
+ F034:1, // Berenjena
+ F049:0, // Poroto
+ F050:0, // Arveja
+ F051:0, // Haba
+ F054:1, // Soya
+ O003:1, // Caléndula
+ O004:1, // Zinnia
+ O005:0, // Cosmos
+ O006:1, // Petunia
+ O007:0, // Pensamiento
+ O008:1, // Boca de dragón
+ O009:6, // Capuchina
 }
