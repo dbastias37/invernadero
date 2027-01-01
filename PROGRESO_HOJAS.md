@@ -575,3 +575,9 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 - 300 · X092 Reina de la noche (Epiphyllum oxypetalum). Las ramas nuevas se ensanchan en láminas flexibles de bordes ondulados. Son tallos fotosintéticos. [Ficha](https://plants.ces.ncsu.edu/plants/epiphyllum-oxypetalum/common-name/dutchmans-pipe-cactus/) · [Foto](https://commons.wikimedia.org/wiki/File:Epiphyllum_oxypetalum_flower.JPG)
 - 301 · X093 Pitahaya (Selenicereus undatus). El tallo trepador emite raíces aéreas junto al soporte. Las ramas largas se arquean al rebasarlo. [Ficha](https://plants.ces.ncsu.edu/plants/selenicereus-undatus/common-name/dragon-fruit/) · [Foto](https://www.inaturalist.org/photos/532392355)
 - 302 · F101 Acelga (Beta vulgaris · Cicla Group). Roseta de hojas abullonadas. La penca se prolonga en una nervadura que se estrecha hacia la punta. [Ficha](https://hort.extension.wisc.edu/articles/swiss-chard/) · [Foto](https://commons.wikimedia.org/wiki/File:Chard_(Beta_vulgaris_var_cicla).jpg)
+
+### 303–303 · 0 por completar en la tanda
+
+Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
+
+- 303 · F102 Mizuna (Brassica rapa var. nipposinica). Hojas de pecíolos delgados y claros. Los lóbulos laterales se recortan a ambos lados del nervio central. [Ficha](https://extension.psu.edu/mizuna-an-asian-green) · [Foto](https://commons.wikimedia.org/wiki/File:Mizuna_001.jpg)
