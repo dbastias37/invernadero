@@ -62,4 +62,24 @@ export const tallos={
  X006:0, // Rosa fantasma
  X007:0, // Piedra lunar
  X008:0, // Siempreviva mayor
+ X009:0, // Siempreviva telaraña
+ X010:5, // Aeonium arbóreo
+ X011:5, // Aeonium de Haworth
+ X012:5, // Rosa de montaña
+ X013:5, // Orostachys
+ X014:5, // Árbol de jade
+ X015:5, // Jade plateado
+ X016:0, // Collar de botones
+ X017:0, // Cordón de San José
+ X018:5, // Planta hélice
+ X019:5, // Monedita
+ X020:0, // Cola de burro
+ X021:0, // Dedos rojos
+ X061:7, // Asiento de suegra
+ X062:7, // Bonete de obispo
+ X063:7, // Cactus estrella
+ X064:7, // Cactus erizo
+ X065:7, // Cactus de Pascua boliviano
+ X066:7, // Mammillaria alargada
+ X067:7, // Mammillaria plumosa
 }
