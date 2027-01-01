@@ -51,6 +51,7 @@ function piedras(b){
     }
     m.punto(p,tin,.65+.39*u+.03*cos(f*9))
    })
+   m.limbo((antiguo?'a':'h')+lado,'carnosa')
    m.foliar(inicioHoja,(antiguo?'a':'h')+lado)
   }
  }
@@ -71,6 +72,7 @@ function piedras(b){
     m.banda(N,[16,12,8][lod],(u,f,j,k)=>{
      m.punto(punto(u,f),mix(C,0xecf1c3,S(r(i*1000+j+k*27),.83,1)*.78),.64+.35*u+.15*sin(f))
     })
+    m.limbo('h'+i+'.'+s,'carnosa')
     for(let side of [-1,1])for(let j=0;j<7;j++){
      const u=Math.round(N*(.25+.097*j))/N,q=punto(u,side<0?PI:0)
      const l=W*(.22+.24*perfil(u)),p=at(q,z,l*.28*side,y,l*.65,d,-l*.23)
@@ -109,7 +111,7 @@ function piedras(b){
 
 // Sección en canal. Los márgenes, nervaduras y glándulas reutilizan vértices
 // concretos de la malla. La punta continúa en el zarcillo o en la bisagra.
-function cinta(m,p,a,L,W,E,B,color,tipo,mini=false){
+function cinta(m,p,a,L,W,E,B,color,tipo,mini=false,id=a){
  const d=D(a),z=D(a+PI/2),K=mini?8:[16,12,8][m.lod]
  const N=mini?9:tipo===95?[38,24,12][m.lod]:[22,14,9][m.lod]
  const punto=(u,f)=>{
@@ -135,6 +137,7 @@ function cinta(m,p,a,L,W,E,B,color,tipo,mini=false){
   if(tipo===0)c=mix(c,0xffe3bf,.24*abs(k)**5)
   m.punto(p,c,.72+.25*u+.06*sin(f)+.09*cos(9*k))
  })
+ if(tipo)m.limbo(id,'carnosa')
  const lado=(i,s)=>punto(i/N,s<0?PI:0)
  if(tipo===95&&!mini&&m.lod===0)for(let i=6;i<N;i+=2)for(let s of [-1,1]){
   const q=lado(i,s)
@@ -149,7 +152,7 @@ function bromelia(b){
  const [L,W,H]=air?[.065,.005,.019]:silver?[.426,.038,.095]:[.293,.024,.064]
  const ciclo=S(t,.25,5.28),f=S(t,4.03,5.74),pasa=S(t,7,8)
  const bractea=air?V?0xbe1737:0xf54838:silver?V?0xef4d98:0xfb9abb:V?0xff6532:0xd51926
- function copa(M,o,esc,mini){
+ function copa(M,o,esc,mini,hijo=-1){
   const pie=tallo(M,o,v(0,H*esc,0),W*.61*esc,0x97a968,.63)
   const total=mini?8:air?39:silver?16:22
   for(let i=0;i<total;i++){
@@ -159,7 +162,7 @@ function bromelia(b){
    const angle=(air?1.14:1.22)+.29*k-.21*estres,B=(air?-1.72:-1.94)*(1-.83*k)-.46*estres
    const tin=air?mix(C,bractea,mini?0:S(k,.16,.63)*f*(1-.72*pasa)):mix(C,0x97aa48,.14*r(i+722))
    const inicioHoja=M.pos.length/3
-   cinta(M,pie(k),a,L*s,W*s,angle,B,tin,n,mini)
+   cinta(M,pie(k),a,L*s,W*s,angle,B,tin,n,mini,`c${hijo}.${i}`)
    if(!mini)M.foliar(inicioHoja,'h'+i)
   }
   return pie
@@ -201,7 +204,7 @@ function bromelia(b){
   const M=i?m:parte,d=D(i?2.62:.39),q=pie(.08),dist=esc*L*.49
   const ejeH=tallo(M,q,at(v(),d,dist,y,-H*.047*esc),W*.41*esc,0x8ba763)
   if(!i)corte(b,ejeH,.79)
-  copa(M,ejeH(1),esc,true)
+  copa(M,ejeH(1),esc,true,i)
  }
 }
 function trampa(b,o,a,s,ang,i){
@@ -219,6 +222,7 @@ function trampa(b,o,a,s,ang,i){
    const k=j/6
    m.punto(P(u,k),mix(V?0xbfd943:0xcf3544,C,S(k,.65,.99)+S(abs(u-.5),.34,.47)),.81+.18*k)
   },false)
+  m.limbo('trampa'+i+'.'+side,'valva',s)
   m.tallo(tira(N,u=>P(u,1)),.00054*s,C,.00031*s,5)
   for(let j=1;j<N;j+=N===28?2:1){
    const u=(j+(side>0&&N===28?1:0))/N
@@ -263,6 +267,7 @@ function jarra(b,o,a,s,abre){
   let c=mix(color,borde,nep?S(cos(7*f+cos(35*u))*sin(33*u+sin(17*f)),.31,.53):.33*S(u,.3,.8))
   m.punto(punto(u,f),c,.68+.33*u)
  })
+ m.limbo('jarra'+a,'carnosa',s)
  const anillo=tira(K,u=>punto(1,tau*u))
  m.tallo(anillo,W*.102,borde,W*.102,7)
  if(!m.lod)for(let j=0;j<K;j++){
@@ -287,6 +292,7 @@ function jarra(b,o,a,s,abre){
   const p=at(origen,d,-W*2*u*cos(ang),y,W*(2*u*sin(ang)+h*h*(nep?.19:.33)*sin(12*u+k)),z,W*h*(nep?.81:1.13))
   m.punto(p,mix(color,borde,nep?.21:.64*S(cos(14*k+cos(9*u)),.08,.56)))
  },false)
+ m.limbo('tapa'+a,'plana',abre)
 }
 function vara(b,o,s){
  if(s<.001)return
