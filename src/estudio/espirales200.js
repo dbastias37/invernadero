@@ -39,7 +39,7 @@ export function modelar(b){
  const tono=n===33?0x9e5141:n===30?0x989356:0x73904c
  const mort=ag?fin:.12*fin
  const lod=m.lod
- function hoja(M,p,a,ang,size,curva,toma=false,mini=false){
+ function hoja(M,p,a,ang,size,curva,toma,mini,id){
   if(size<.00005)return
   const L=size*len*.001*(V?1.05:1),W=size*width*.001*(V?.92:1),T=size*depth*.001*(1-.27*estres)
   const A=D(a),B=D(a+PI*.5),b0=ang-.19*estres-.48*mort,b1=curva-.19*estres
@@ -77,6 +77,7 @@ export function modelar(b){
    return point
   }
   M.banda(U,K,(u,f)=>geom(u,f,true))
+  M.limbo(id,'carnosa',min(1,size))
   // Las espinas, propágulos y marcas nacen en la sección real de la malla.
   const borde=(i,s)=>geom(i/U,s>0?0:2*PI*Math.floor(K/2)/K)
   if(mini)return
@@ -110,7 +111,7 @@ export function modelar(b){
     const o=borde(Math.round(U*(.23+.11*i)),s),q=pt(o,y,prop*.003),f=toma&&s===1&&i===2?parte:M
     if(f===parte)b.ancla=q
     f.tallo([o,q],prop*.00073,0x729064,.00054*prop,4)
-    for(let z=0;z<3;z++)hoja(f,q,a+z*oro,.84,.036*prop,.18,false,true)
+    for(let z=0;z<3;z++)hoja(f,q,a+z*oro,.84,.036*prop,.18,false,true,`${id}.${s}.${i}.${z}`)
    }
   }
  }
@@ -201,7 +202,8 @@ export function modelar(b){
  }
  if(ro){
   const ini=e.mm[0]/(1.73*len),esc=ini+(1-ini)*nuevo
-  function corona(M,o,scale,mini=false){
+  function corona(M,o,scale,hijo=-1){
+   const mini=hijo>=0
    const count=mini?min(N,10):N
    const h=scale*len*.000105
    const eje=u=>pt(o,y,h*u)
@@ -214,7 +216,7 @@ export function modelar(b){
     const angle=(n===38?.51:n===36?.61:n===41?.19:n===35?.49:.36)+prog*(n===36?.88:n===41?1.29:1.17)
     const curva=(n===39?-1:n===35?-1.19:n===40?-.64:n===38?-.36:n===34?-.55:-.13)*(1-prog)
     const inicioHoja=M.pos.length/3
-    hoja(M,eje(u),a,angle,scale*base*(.9+.15*r(j))*(1-.47*prog**4),curva,false,mini)
+    hoja(M,eje(u),a,angle,scale*base*(.9+.15*r(j))*(1-.47*prog**4),curva,false,mini,`r${hijo}.${j}`)
     if(!mini)M.foliar(inicioHoja,'r'+j)
    }
    if(!mini)espiga(M,eje(1),scale)
@@ -230,7 +232,7 @@ export function modelar(b){
     const q=pt(o,D(a),off*len*(n===35?.00084:.00063),y,off*(n===35?.109:.000084*len))
     const p=pt(o,D(a),off*len*.00041,y,off*(n===35?.047:.000017*len))
     M.tallo([o,p,q],width*.00054*off,0x8e9063,width*.00032*off)
-    corona(M,q,off*(n===35?.65:.34),true)
+    corona(M,q,off*(n===35?.65:.34),j)
     if(!j)b.ancla=p
    }
   }
@@ -265,7 +267,7 @@ export function modelar(b){
      M.tallo([P,p0],min(w*.69,width*tam*.00019),0x7e9954,w*.42,5)
     }
     const inicioHoja=M.pos.length/3,inicioParte=b.parte.pos.length/3
-    hoja(M,p0,a,angle,tam,n===30?.21:n===27?-.61:.12,!j&&i===3&&!side)
+    hoja(M,p0,a,angle,tam,n===30?.21:n===27?-.61:.12,!j&&i===3&&!side,false,`h${j}.${i}.${side}`)
     M.foliar(inicioHoja,'h'+j+'.'+i+'.'+side)
     if(M!==b.parte)b.parte.foliar(inicioParte,'h'+j+'.'+i+'.'+side)
     if(n===32&&i===N-2&&side===1)grupo(M,P,a,G)
