@@ -364,3 +364,9 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 - 199 · O081 Anturio (Anthurium andraeanum). Hojas acorazonadas y brillantes en pecíolos largos. El seno basal marca su inserción. [Ficha](https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/) · [Foto](https://commons.wikimedia.org/wiki/File:AnthuriumAndraenum.jpg)
 - 200 · O082 Potus (Epipremnum aureum). Láminas asimétricas con jaspeado sectorial y una vaina corta en la base de cada pecíolo. [Ficha](https://plants.ces.ncsu.edu/plants/epipremnum-aureum/) · [Foto](https://commons.wikimedia.org/wiki/File:Money_Plant_(Epipremnum_aureum)_4.jpg)
 - 201 · O083 Filodendro corazón (Philodendron hederaceum). Las hojas con seno profundo alternan sobre guías flexibles. Los catáfilos viejos toman tono pardo. [Ficha](https://plants.ces.ncsu.edu/plants/philodendron-hederaceum/) · [Foto](https://commons.wikimedia.org/wiki/File:Philodendron_scandens_subsp_oxycardium2.jpg)
+
+### 202–202 · 0 pendientes en la tanda
+
+Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
+
+- 202 · O084 Calatea orbifolia (Goeppertia orbifolia). Pecíolos largos sostienen hojas anchas, casi circulares, cruzadas por bandas plateadas. [Ficha](https://plants.ces.ncsu.edu/plants/goeppertia-orbifolia/) · [Foto](https://www.inaturalist.org/photos/205975491)
