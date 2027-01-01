@@ -5,6 +5,7 @@ import {tejido} from '../../src/vivero/tejido.js'
 import {perfiles} from '../../src/estudio/perfilesHojas.js'
 import {limpiar,Malla} from '../../src/estudio/malla.js'
 import {nueva,operar} from '../../src/vivero/motor.js'
+import {follaje} from '../../src/aereas/follaje.js'
 import {prepararBrisa} from '../../src/vivero/brisa.js'
 
 function muestra(e,semillaVisual,lod=1){
@@ -52,7 +53,7 @@ test('Un mismo ángulo en varias ramas no repite la identidad de las láminas',t
  }
 })
 
-for(const clave of ['F001','F061','O033','O084','O085']){
+for(const clave of ['F001','F061','O033','O084','O085','F102']){
  test(`Guardar y recargar ${clave} conserva relieve, color y movimiento`,()=>{
   const lugar='tiesto',e=catalogo.find(e=>e.clave===clave)
   const inicio={...nueva(),saldo:1000000}
@@ -88,8 +89,24 @@ test('El material usa los cuatro ajustes del HTML y mantiene los cactus sin vena
   const {surco,grano,aspereza,brillo,palidez}=perfiles[id]
   assert.deepEqual([surco,grano,aspereza,brillo,palidez],esperado)
  }
- for(const {clave} of catalogo.slice(73,93)){
+ for(const {clave} of [...catalogo.slice(73,93),...catalogo.slice(288,301)]){
   const {patron,palidez,surco,paso}=perfiles[clave]
   assert.deepEqual([patron,palidez,surco,paso],[0,0,0,0],clave)
+ }
+})
+
+test('Los collares y el cactus muérdago conservan la piel al colgar y al inspeccionar',()=>{
+ for(const clave of ['X050','X051','X091']){
+  const p={clave,edad:6,semillaVisual:72,variante:0}
+  for(const detalle of [false,true]){
+   const {g,mesh,tramos}=follaje(p,.1,1.25,false,detalle)
+   const {position,foliar}=mesh.geometry.attributes
+   assert.equal(position.count,foliar.count,clave)
+   assert.ok(tramos.length)
+   for(const {ini,fin} of tramos){
+    assert.ok(foliar.array.subarray(3*ini,3*fin).some(x=>x!==0),clave)
+   }
+   limpiar(g)
+  }
  }
 })

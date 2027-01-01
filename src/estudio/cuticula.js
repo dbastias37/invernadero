@@ -31,6 +31,16 @@ export function preparar(m,clave,semilla,edad){
 // El tercer byte codifica el margen firmado. Cero se reserva para los
 // demás órganos del lote. No hay texturas ni llamadas por hoja.
 export const superficies=new WeakMap()
+// El perímetro normalizado sólo depende de las columnas de cada anillo.
+const anillos=new Map()
+function anillo(c){
+ let x=anillos.get(c)
+ if(!x){
+  x=Float64Array.from({length:c},(_,j)=>Math.cos(Math.PI*2*j/c))
+  if(c<=128)anillos.set(c,x)
+ }
+ return x
+}
 export function revestir(m,obj){
  const {perfil:p,clave,zonas,edad}=m.piel
  if(!zonas.length)return
@@ -41,6 +51,7 @@ export function revestir(m,obj){
   const doble=tipo==='doble',plana=doble||tipo==='plana',sector=tipo==='abanico',radial=tipo==='radial'||sector
   const fin=doble?c/2-1:c-1
   const joven=1-adulto*expansion
+  const perimetro=plana?null:anillo(c),abanico=p.patron===4
   // Los polos únicos de Sedum comparten la epidermis de los anillos.
   if(tipo==='sedum'){
    datos.set([128,0,128],(b-1)*3)
@@ -58,16 +69,17 @@ export function revestir(m,obj){
    // Parametrización del estudio. El nervio central sigue el eje de la malla.
    const factor=clave==='F038'?1.18-.45*u:clave==='F011'?.64+.74*u:
     clave==='F002'?.97-.2*u+.31*Math.exp(-(((u-.19)/.09)**2)):1
-   const radio=.295/.65*Math.sin(Math.PI*u)**(clave==='F011'?.54:.69)*factor
-   const pliegue=(.00024*p.curva*(.65+r)+.00034*p.onda*Math.sin(u*19+fase))*(1+joven*.36)
+   const seno=Math.sin(Math.PI*u)
+   const radio=abanico||p.patron===1?.295/.65*seno**(clave==='F011'?.54:.69)*factor:0
+   const sesgo=.009*Math.sin(u*8+fase)
+   const pliegue=plana?(.00024*p.curva*(.65+r)+.00034*p.onda*Math.sin(u*19+fase))*(1+joven*.36):0
    for(let j=0;j<c;j++){
     const k=3*(inicio+j),dorso=doble&&j>fin
-    const x=plana?2*(dorso?c-1-j:j)/fin-1:Math.cos(Math.PI*2*j/c)
+    const x=plana?2*(dorso?c-1-j:j)/fin-1:perimetro[j]
     const angulo=radial?(sector?(2*j/fin-1)*2.52:Math.PI*2*j/c)+.074*(r-.5):0
     // Los limbos palmeados de rejilla abierta irradian desde el pecíolo.
-    const abanico=p.patron===4
     const s=abanico ? .5+x*radio : radial ? .5+.46*u*Math.cos(angulo):p.patron===1?.5+signo*x*radio:.5+(.41+.08*r)*x
-    const t=radial ? .5+.46*u*Math.sin(angulo):u+.009*Math.sin(u*8+fase)*Math.abs(x)*Math.sin(Math.PI*u)
+    const t=radial ? .5+.46*u*Math.sin(angulo):u+sesgo*Math.abs(x)*seno
     datos[k]=Math.round(255*s)
     datos[k+1]=Math.round(255*t)
     datos[k+2]=128+Math.round(126*(radial?u:x))
@@ -162,16 +174,16 @@ if(esHoja){
  float faja=patron==1.?exp(-abs(st.x-.5)*17.):0.;
  if(textureSize(piel,0).x>1 && textureSize(vasos,0).x>1){
   vec2 gx=dx,gy=dy;
-  vec4 nervio=vec4(0.);
+  vec4 nervio=vec4(128./255.,128./255.,0.,0.);
   if(patron==1.)nervio=textureGrad(vasos,st,gx,gy);
   fibra=nervio.b;
-  if(patron!=1.){
+  if(patron>1.){
    // Las hojas de cinta y los escudos conservan la dirección de sus venas.
    // Para las epidermis carnosas sólo se usa el mapa de tejido.
    float f=patron==2.?st.x*11.:atan(st.y-.5,st.x-.5)*1.2732395;
    if(patron==4.)f=atan(st.x-.5,max(st.y,.015))*2.72;
    float w=length(vec2(gx.x,gy.x))*(patron==2.?11.:3./max(.03,patron==4.?l:margen));
-   fibra=patron==0.?0.:(1.-smoothstep(.015,.051+w,abs(fract(f+.5)-.5)))*(1.-smoothstep(.1,.42,w));
+   fibra=(1.-smoothstep(.015,.051+w,abs(fract(f+.5)-.5)))*(1.-smoothstep(.1,.42,w));
    nervio.rg=vec2(128./255.)+vec2(.10*sin(f*6.283)*fibra,0.);
   }
   vec4 poro=vec4(.502,.502,.5,.52);

@@ -57,18 +57,12 @@ export function articulaciones(mallas,semilla){
     if(d>largo2){largo2=d;punta=j}
    }
    if(largo2<.000016)return
-   const dx=a.getX(punta)-x,dy=a.getY(punta)-y,dz=a.getZ(punta)-z
-   let ancho2=0
-   for(let j=ini;j<fin;j++){
-    const u=a.getX(j)-x,v=a.getY(j)-y,w=a.getZ(j)-z
-    const f=(u*dx+v*dy+w*dz)/largo2
-    ancho2=max(ancho2,(u-f*dx)**2+(v-f*dy)**2+(w-f*dz)**2)
-   }
-   const largo=sqrt(largo2),ancho=min(.65*largo,sqrt(ancho2))
-   lista.push({datos,ini,fin,clave:k+'/'+id,x,y,z,largo,ancho})
+   lista.push({datos,a,ini,fin,clave:k+'/'+id,x,y,z,largo:sqrt(largo2),largo2,punta})
   }
   const zonas=zonasPoda.get(geo)||[]
+  if(piezas.length===capacidad-1)continue
   for(const h of zonas)if(h.tipo==='Hoja')medir(h.ini,h.fin,h.id,hojas)
+  if(hojas.length+piezas.length>=capacidad-1)continue
   let j=0
   for(const {b,n,m,cerrar,ocupada} of cuadriculas.get(geo)||[]){
    if(cerrar||ocupada||n<3||m<3)continue
@@ -78,8 +72,20 @@ export function articulaciones(mallas,semilla){
   }
  }
  for(const lista of [hojas,petalos]){
+  if(piezas.length===capacidad-1)break
   if(lista.length+piezas.length>=capacidad)lista.sort((a,b)=>b.largo-a.largo)
-  for(const {datos,ini,fin,clave,x,y,z,largo,ancho} of lista){
+  // Sólo las láminas con articulación necesitan un segundo recorrido para
+  // calcular el ancho. Se conserva la prioridad por longitud y orden de nudo.
+  for(const {datos,a,ini,fin,clave,x,y,z,largo,largo2,punta} of lista){
+   if(piezas.length===capacidad-1)break
+   const dx=a.getX(punta)-x,dy=a.getY(punta)-y,dz=a.getZ(punta)-z
+   let ancho2=0
+   for(let j=ini;j<fin;j++){
+    const u=a.getX(j)-x,v=a.getY(j)-y,w=a.getZ(j)-z
+    const f=(u*dx+v*dy+w*dz)/largo2
+    ancho2=max(ancho2,(u-f*dx)**2+(v-f*dy)**2+(w-f*dz)**2)
+   }
+   const ancho=min(.65*largo,sqrt(ancho2))
    const indice=insertar(clave,x,y,z,largo,ancho,0,0,false)
    if(!indice)break
    marcar(datos,ini,fin,0,indice)
@@ -107,6 +113,7 @@ export function detener(b){
 // Integración implícita del resorte. El freno depende de la carga.
 export function responder(b,fx,fz,tiempo,dt,perfil,aumento,peso=1,libertad=1){
  const nivel=Math.sqrt(fx*fx+fz*fz)
+ const pasos=Math.ceil(dt*60),h=dt/pasos,amplitud=6*aumento*aumento
  let residual=0
  for(const p of b.piezas){
   const t=tiempo*p.velocidad*perfil.ritmo*.57+p.fase
@@ -118,14 +125,14 @@ export function responder(b,fx,fz,tiempo,dt,perfil,aumento,peso=1,libertad=1){
   const tx=(comun*fx-lateral*fz)*ganancia
   const tz=(comun*fz+lateral*fx)*ganancia
   const k=p.frecuencia/Math.sqrt(1+(peso-1)*p.masa)
-  const pasos=Math.ceil(dt*60),h=dt/pasos
+  const impulso=h*k*k
   const den=1/(1+h*k*(2*perfil.rebote*(.74+.4*p.masa)+h*k))
   for(let j=0;j<pasos;j++){
-   p.vx=(p.vx+h*k*k*(tx-p.x))*den
-   p.vz=(p.vz+h*k*k*(tz-p.z))*den
+   p.vx=(p.vx+impulso*(tx-p.x))*den
+   p.vz=(p.vz+impulso*(tz-p.z))*den
    p.x+=h*p.vx;p.z+=h*p.vz
   }
-  const i=p.indice*4,limite=aumento/Math.sqrt(1+6*aumento*aumento*(p.x*p.x+p.z*p.z))
+  const i=p.indice*4,limite=aumento/Math.sqrt(1+amplitud*(p.x*p.x+p.z*p.z))
   b.giros[i]=p.z*limite
   b.giros[i+1]=(p.x*p.direccion+.42*p.z)*limite*(p.rama?.21:.68)
   b.giros[i+2]=-p.x*limite

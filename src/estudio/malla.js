@@ -2,6 +2,7 @@ import {preparar,revestir} from './cuticula.js'
 import * as T from 'three'
 export const {cos,sin,PI,pow,sqrt,abs,max,min}=Math, tau=2*PI
 export const v=(...xyz)=>new T.Vector3(...xyz), y=v(0,1,0)
+const ejeZ=v(0,0,1)
 export const offset=(a,...pairs)=>{
  const b=a.clone()
  for(let j=0;j<pairs.length;j+=2)b.addScaledVector(pairs[j],pairs[j+1])
@@ -10,7 +11,19 @@ export const offset=(a,...pairs)=>{
 export const polar=a=>v(cos(a),0,sin(a))
 export const clamp=x=>min(1,max(0,x))
 export function curva(x,a=0,b=1){let u=clamp((x-a)/(b-a));return u*u*(3-2*u)}
-export const tinta=(c,d,k)=>new T.Color(c).lerp(new T.Color(d),clamp(k))
+// La paleta es pequeña y se repite en miles de vértices. Sólo se leen los
+// colores de la caché. El resultado de una mezcla siempre pertenece al llamador.
+const paleta=new Map()
+function colorLineal(c){
+ if(typeof c!=='number')return c.isColor?c:new T.Color(c)
+ let color=paleta.get(c)
+ if(!color){
+  color=new T.Color(c)
+  if(paleta.size<512)paleta.set(c,color)
+ }
+ return color
+}
+export const tinta=(c,d,k)=>colorLineal(c).clone().lerp(colorLineal(d),clamp(k))
 export function azar(semilla,clave){
  let h=2166136261
  for(let c of String(semilla)+'/'+clave) h=Math.imul(h^c.charCodeAt(0),16777619)
@@ -35,7 +48,7 @@ export class Malla {
   return true
  }
  punto(p,c,k=1){
-  const color=c.isColor?c:new T.Color(c)
+  const color=colorLineal(c)
   this.col.push(color.r*k,color.g*k,color.b*k)
   return this.pos.push(p.x,p.y,p.z)/3-1
  }
@@ -50,12 +63,13 @@ export class Malla {
   // Las secciones del fruto avanzan desde el cáliz hacia abajo. Invertir
   // el azimut mantiene las normales hacia fuera y evita franjas de sombra.
   const vuelta=perfil==='fruto'?-tau:tau
-  for(let i=0;i<=n;i++)for(let j=0;j<m;j++){
-   fn(i/n,j/m*vuelta,j,i)
-   if(i&&(cerrar||j<m-1)){
-    let a=b+i*m+j,d=b+i*m+(j+1)%m
-    this.ind.push(a-m,a,d,d,d-m,a-m)
-   }
+  for(let i=0;i<=n;i++){
+   const u=i/n
+   for(let j=0;j<m;j++)fn(u,j/m*vuelta,j,i)
+   if(!i)continue
+   const fila=b+i*m,fin=fila+m-1
+   for(let a=fila;a<fin;a++)this.ind.push(a-m,a,a+1,a+1,a+1-m,a-m)
+   if(cerrar)this.ind.push(fin-m,fin,fila,fila,fila-m,fin-m)
   }
  }
  huevo(p,rx,ry,rz,c,m=8,editar,base){
@@ -80,15 +94,18 @@ export class Malla {
    path=[offset(inicio,y,-.006),...path]
   }
   m=max(3,m-this.lod*2)
-  let normal,axis,bin,radio
+  const normal=v(),axis=v(),bin=v(),punto=v(),color=colorLineal(c)
+  let radio
   this.banda(path.length-1,m,(u,a,j,i)=>{
    if(!j){
-    axis=path[min(i+1,path.length-1)].clone().sub(path[max(0,i-1)]).normalize()
-    normal=axis.clone().cross(bin??(abs(axis.y)>.95?v(0,0,1):y)).normalize()
-    bin=normal.clone().cross(axis)
+    axis.subVectors(path[min(i+1,path.length-1)],path[max(0,i-1)]).normalize()
+    normal.crossVectors(axis,i?bin:abs(axis.y)>.95?ejeZ:y).normalize()
+    bin.crossVectors(normal,axis)
     radio=r+(end-r)*u
    }
-   this.punto(offset(path[i],normal,radio*cos(a),bin,radio*sin(a)),c,.74+.24*u+.04*cos(a))
+   const ca=cos(a)
+   punto.copy(path[i]).addScaledVector(normal,radio*ca).addScaledVector(bin,radio*sin(a))
+   this.punto(punto,color,.74+.24*u+.04*ca)
   },true,perfil)
  }
  // Una rama puede continuar en otra malla tras la zona de cosecha.

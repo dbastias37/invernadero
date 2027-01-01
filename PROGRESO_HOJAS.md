@@ -1,6 +1,6 @@
 # Hojas 2.0 · registro de desarrollo
 
-El sistema está activo para 202 de 303 especies. La segunda tanda llega a O084, calatea orbifolia. El siguiente bloque autorizado en el futuro empezaría en O085, maranta. Queda pendiente toda la tercera tanda, 203–303, hasta nueva autorización. El launcher se actualiza desde GitHub.
+El sistema está activo para las 303 especies de src/vivero/catalogo.js. La tercera tanda abarca de O085, maranta, a F102, mizuna. El launcher se actualiza desde GitHub con dist/index.html y jugar/Invernadero.html. No quedan especies pendientes de asignación.
 
 ## Primera tanda · 1–101
 
@@ -418,7 +418,7 @@ El renderizado por software costó un 49,5 % más por cuadro en esta muestra pes
 
 Tras la corrección de fotografía, npm test pasó 738 de 738 pruebas sin omisiones. Se recompiló con npm run build y node build.js --test. El recorrido de tests/browser.js pasó con Playwright en Chromium sin conexión, sirviendo los archivos compilados por rutas HTTP locales interceptadas debido al bloqueo de file://. Se conservaron las aserciones del recorrido, interacción, guardado, recarga y arranque de producción. Se compararon byte por byte dist/index.html, jugar/Invernadero.html y la copia local dist/Invernadero.html. Los dos HTML versionados están en 74d9341. No se creó ningún ZIP en esta tanda.
 
-Para continuar, verificar origin/main y el orden del catálogo. Quedan 101 especies desde catalogo[202] (203, O085, maranta) hasta catalogo[302] (303, F102, mizuna). Esperar autorización antes de iniciar la tercera tanda. Extender el inicio de los bloques de prueba y del script de medición a 202 y contemplar el final del catálogo en la prueba de cobertura.
+Al cerrar la segunda tanda quedaron pendientes las especies 203–303. Su adaptación se registra a continuación.
 
 ## Tercera tanda autorizada · 203–303
 
@@ -576,8 +576,22 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 - 301 · X093 Pitahaya (Selenicereus undatus). El tallo trepador emite raíces aéreas junto al soporte. Las ramas largas se arquean al rebasarlo. [Ficha](https://plants.ces.ncsu.edu/plants/selenicereus-undatus/common-name/dragon-fruit/) · [Foto](https://www.inaturalist.org/photos/532392355)
 - 302 · F101 Acelga (Beta vulgaris · Cicla Group). Roseta de hojas abullonadas. La penca se prolonga en una nervadura que se estrecha hacia la punta. [Ficha](https://hort.extension.wisc.edu/articles/swiss-chard/) · [Foto](https://commons.wikimedia.org/wiki/File:Chard_(Beta_vulgaris_var_cicla).jpg)
 
-### 303–303 · 0 por completar en la tanda
+### 303 · 0 por completar en la tanda
 
 Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
 
 - 303 · F102 Mizuna (Brassica rapa var. nipposinica). Hojas de pecíolos delgados y claros. Los lóbulos laterales se recortan a ambos lados del nervio central. [Ficha](https://extension.psu.edu/mizuna-an-asian-green) · [Foto](https://commons.wikimedia.org/wiki/File:Mizuna_001.jpg)
+
+### Implementación y comprobaciones de la tercera tanda
+
+Se publicaron los once bloques en a32d000, f3cf857, c8eb53c, a18aa61, 5744c09, 80b56f7, d5eede6, 182a083, f6f1af3, 3ef0820 y 7f076c8. Las 101 combinaciones de parámetros son distintas. Hay 40 superficies sin red de nervios, 36 pinnadas, 19 paralelas, tres radiales y tres palmeadas desde el pecíolo. Se reutilizan las cuatro parejas de mapas del HTML del usuario.
+
+- En las palmas, rosetas hijas y hojas compuestas se distingue cada folíolo mediante la rama o el nudo. En higuera, vid y pasiflora se parametriza la porción de círculo que ocupa la lámina. Las orquídeas conservan sus flores y los helechos sus soros.
+- Las hojas carnosas mantienen sus secciones, dientes y ventanas. Los cactus reciben el acabado en los tallos fotosintéticos. No se dibujan nervaduras en sus espinas. En macetas aéreas se registraron también el collar de perlas, el de bananas y el cactus muérdago.
+- Tras el último bloque se comprobaron las 101 especies con la semilla 742. Hubo 11 268 superficies a edad 7 con LOD 1, 13 428 a edad 5 con LOD 0 y variante 1, y 8 273 a edad 3 con LOD 1, sin identidades repetidas en un mismo ejemplar. Las posiciones y colores eran finitos. No se asignó el atributo foliar a ninguna de las 101 plantas lejanas en LOD 2.
+
+### Procesador y memoria
+
+El perfil de CPU de Node mostró trabajo repetido en Malla.punto, Malla.banda, conversiones de color y recolección de basura. Se limitó la paleta a 512 colores numéricos, se reutilizaron vectores al construir tallos y se calcularon índices por fila. Las mezclas de color siguen devolviendo objetos independientes. La cutícula reutiliza cosenos de los anillos y calcula los factores comunes una vez por fila.
+
+Se compararon byte por byte índices, posiciones, normales, color y coordenadas foliares contra 7f076c8 en las 303 plantas adultas, semilla 742, variante 0. Los cambios de Malla y el cálculo por filas dieron el mismo resultado en LOD 0, 1 y 2. Por separado, se acotó la expansión del espino al máximo adulto. La brisa calcula el ancho de las piezas seleccionadas después de aplicar el límite existente de articulaciones y reutiliza los factores de integración en cada paso.

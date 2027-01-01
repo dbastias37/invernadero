@@ -6,7 +6,7 @@ import {aplicarPoda} from '../poda/follaje.js'
 
 const {sin,cos,PI,abs}=Math
 
-function limbo(m,clave,variante,base,ang,tam,col,tallo,seco,detalle){
+function limbo(m,clave,variante,base,ang,tam,col,tallo,seco,detalle,id){
  const lanza=clave==='O095',cera=clave==='X053',collar=clave==='X052'
  const corazon=!lanza&&!cera
  const dir=polar(ang),lat=polar(ang+PI/2)
@@ -43,7 +43,7 @@ function limbo(m,clave,variante,base,ang,tam,col,tallo,seco,detalle){
   }
   m.punto(q,mezcla?tinta(col,luz,mezcla):col,.73+.24*u+.07*cos(18*u-3*borde)+.05*t)
  },false)
- m.limbo(ang)
+ m.limbo(id)
 }
 
 function collar(m,a,base,lado,tam,col,perla,detalle,id){
@@ -67,6 +67,7 @@ function collar(m,a,base,lado,tam,col,perla,detalle,id){
      y,tam*1.47*(cos(angulo)-cos(.41))+r*cos(phi)*cos(angulo),lat,r*sin(phi)),col,.69+.31*u+.09*cos(phi))
    })
   }
+  m.limbo(id+j,'carnosa')
   m.foliar(ini,id+j)
  }
 }
@@ -90,9 +91,11 @@ export function follaje(p,r,altura=1.65,pared,detalle=false,seco=false){
    m.tallo([v().copy(a),base],grosor,junco?col:verde,grosor*.94,forma==='grano'?7:6)
    const clave='g'+id+'.'+n+'.',desde=m.pos.length/3
    if(junco){
+    m.limbo(clave+'t','epidermis')
     if(n%2===0){
      const dir=polar(lado)
      m.tallo([base,offset(base,dir,5*tam,y,-3*tam),offset(base,dir,7*tam,y,-13*tam)],tam*.72,col,tam*.38,6)
+     m.limbo(clave+0,'epidermis')
      m.foliar(desde,clave+0,'Brote')
     }
    }else if(forma==='grano'){
@@ -106,7 +109,7 @@ export function follaje(p,r,altura=1.65,pared,detalle=false,seco=false){
     const ang=cuenta===2?az+PI/2+.88*sin(lado):az+1.39*sin(lado)
     for(let j=0;j<cuenta;j++){
      const inicio=m.pos.length/3
-     limbo(m,p.clave,p.variante,base,ang+j*PI,tam,col,verde,seco,detalle)
+     limbo(m,p.clave,p.variante,base,ang+j*PI,tam,col,verde,seco,detalle,clave+j)
      m.foliar(inicio,clave+j)
     }
    }

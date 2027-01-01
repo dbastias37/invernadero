@@ -76,7 +76,7 @@ function follaje(b,p,a,g,h,i){
    for(let f=0;f<B;f++)for(const side of [-1,1]){
     const w=pinna((f+1)/B)
     m.banda(m.lod?2:3,2,(x,_,z0)=>m.punto(add(w,Z,L*.121*x*side,D,L*(.077*x+(z0-.5)*.573/B*sin(x*PI)**.41),y,L*.043*x),C,.79+x*.22),false)
-    m.limbo(`${clave}.${j}.${z}.${f}.${side}`,'plana',g)
+    m.limbo(`${clave}.${j}.${z}.${f}.${side}`,'plana',min(1,g))
    }
   }
  }else hoja(b,p,a,g,h,C,i,clave)
