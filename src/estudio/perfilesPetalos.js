@@ -281,4 +281,24 @@ export const petalos={
  X057:0, // Lithops amarillo
  X058:0, // Conofito
  X059:0, // Piedra partida
+ X060:0, // Dientes de tigre
+ X094:3, // Bromelia escarlata
+ X095:3, // Bromelia plateada
+ X096:1, // Clavel del aire
+ X097:1, // Venus atrapamoscas
+ X098:1, // Rocío del Cabo
+ X099:1, // Sarracenia púrpura
+ X100:1, // Nepenthes alada
+ X081:0, // Copao
+ X082:0, // Cactus candelabro chileno
+ X083:0, // Cactus San Pedro
+ X084:0, // Viejito
+ X085:0, // Antorcha plateada
+ X086:0, // Cactus azul
+ X087:0, // Tuna
+ X088:0, // Orejas de conejo
+ X089:0, // Cactus de Navidad
+ X090:0, // Cactus de Pascua
+ X091:0, // Cactus muérdago
+ X092:0, // Reina de la noche
 }
