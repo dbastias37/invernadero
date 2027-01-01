@@ -1,3 +1,4 @@
+import {volumen} from './modeladoFoliar.js'
 import {preparar,revestir} from './cuticula.js'
 import * as T from 'three'
 export const {cos,sin,PI,pow,sqrt,abs,max,min}=Math, tau=2*PI
@@ -44,6 +45,10 @@ export class Malla {
   if(!this.piel)return false
   const {b,n,c}=rejilla
   const r=azar(this.piel.semilla,id)
+  const forma=this.piel.forma
+  if(forma?.volumen&&['carnosa','sedum','tubo','epidermis'].includes(tipo)){
+   volumen(this.pos,b,n,c,r,forma.volumen*(.75+.25*expansion),tipo==='sedum')
+  }
   this.piel.zonas.push({b,n,c,tipo,r,expansion})
   return true
  }

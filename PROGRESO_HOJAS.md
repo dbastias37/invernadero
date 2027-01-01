@@ -653,3 +653,15 @@ Base c22b47d. Rama desarrollo/contacto-hojas. El commit 887f67b añade contacto 
 - `node scripts/medir-contactos.js --cpu` en Node 24, mediana de cinco rondas con pasos de 1/60 s. CPU del hilo principal en ms por fotograma, sin renderizado ni generación inicial. Con 12 lechugas pasó de 0,0008 a 0,0040 en reposo y de 0,0356 a 0,0477 con brisa. Con las 12 primeras especies juntas pasó de 0,0008 a 0,0044 en reposo y de 0,0886 a 2,9407 con brisa. El coste cambia según la densidad y el equipo.
 - Comparación visual en Chromium y WebGL con renderizado por software, misma semilla a edades 3,8, 5,85 y 7, además de parejas de lechugas, suculentas y hortalizas. No se ejecutaron clientes nativos Windows o Android.
 - Validación final de la rama con `npm test`, 761 pruebas superadas, cero fallos. Compilaciones de producción y de prueba correctas. Prueba de navegador equivalente a tests/browser.js con las páginas servidas desde archivos locales en Chromium, recorrido, colocación, recarga de la partida y arranque de producción superados. dist/index.html, jugar/Invernadero.html y la copia local dist/Invernadero.html coinciden byte a byte.
+
+## Hojas 3.0 · geometría por especie
+
+Base f66ed6d. Rama desarrollo/hojas-3-geometria. Orden de src/vivero/catalogo.js, 15 bloques de 20 y cierre de 3. Continuar desde el último bloque publicado, contrastando el registro con formasHojas.js y origin/main.
+
+Referencia común de los bloques. Archivo MHT de Textures.com entregado por el usuario, Creating Realistic 3D Plant 3, Shaping The Leaves, pasos 7–24 y 28–30. Se adaptan las curvas principal y laterales, torsión parcial y distribución de influencias según zona, sin incorporar las fotografías ni los recursos de Blender. La anatomía, superficies y semillas proceden del catálogo y los perfiles existentes.
+
+Los controles de formasHojas.js se expresan en milésimas de ancho o radio. Los limbos abiertos reciben deformaciones locales durante la generación, antes de calcular las normales. Las caras de una hoja de espesor real comparten el desplazamiento. Los órganos cerrados varían por sección. Se conservan índices, atributos, poda y transición de crecimiento. La lechuga conserva su disposición en capas y usa amplitudes reducidas. Las cuatro pruebas específicas de separación pasaron en el primer bloque.
+
+Prueba de bloque con Node 24 y scripts/validar-formas.js, indicando el primer número y la ruta de una copia de f66ed6d. Se comprueba que cambia la geometría adulta de cada especie, que se reproduce con la misma semilla, que los atributos de recorrido y lupa son finitos y que las referencias de los índices son válidas. También se construye una fase juvenil y se prepara la brisa. Cada fila registra el bloque aprobado y lo que falta.
+
+**1–20** · Validado. Quedan 283 especies. F001 Lechuga de hoja, O001 Tagete francés, F019 Papa TPS, F030 Tomate cherry compacto, X001 Echeveria elegans, O021 Lavanda inglesa, O002 Girasol, F013 Zanahoria, F014 Rabanito, F015 Chirivía, F016 Salsifí, F003 Betarraga, F005 Nabo, F002 Espinaca, F004 Repollo, F006 Rúcula, F011 Radicchio, F012 Escarola, F007 Cilantro, F008 Perejil.

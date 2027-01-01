@@ -1,5 +1,7 @@
 import {BufferAttribute,Texture,Vector3,Vector4} from 'three'
 import mapas from './mapasHojas.json' with {type:'json'}
+import {formas} from './formasHojas.js'
+import {controles,curvar,desplazar} from './modeladoFoliar.js'
 import {perfiles} from './perfilesHojas.js'
 
 // Una pareja compartida por familia de superficie. Los canales de WebP
@@ -25,7 +27,7 @@ function textura(i){
 
 export function preparar(m,clave,semilla,edad){
  const perfil=perfiles[clave]
- if(perfil&&m.lod<2)m.piel={perfil,clave,semilla,edad,zonas:[]}
+ if(perfil&&m.lod<2)m.piel={perfil,clave,forma:formas[clave],semilla,edad,zonas:[]}
 }
 
 // El tercer byte codifica el margen firmado. Cero se reserva para los
@@ -42,7 +44,7 @@ function anillo(c){
  return x
 }
 export function revestir(m,obj){
- const {perfil:p,clave,zonas,edad}=m.piel
+ const {perfil:p,clave,forma,zonas,edad}=m.piel
  if(!zonas.length)return
  const geo=obj.geometry,datos=new Uint8Array(m.pos.length)
  const ancho=new Vector3(),eje=new Vector3(),tmp=new Vector3(),normal=new Vector3()
@@ -51,6 +53,7 @@ export function revestir(m,obj){
   const doble=tipo==='doble',plana=doble||tipo==='plana',sector=tipo==='abanico',radial=tipo==='radial'||sector
   const fin=doble?c/2-1:c-1
   const joven=1-adulto*expansion
+  const control=forma&&plana?controles(forma,r,joven,n):null
   const perimetro=plana?null:anillo(c),abanico=p.patron===4
   // Los polos únicos de Sedum comparten la epidermis de los anillos.
   if(tipo==='sedum'){
@@ -70,6 +73,7 @@ export function revestir(m,obj){
    const factor=clave==='F038'?1.18-.45*u:clave==='F011'?.64+.74*u:
     clave==='F002'?.97-.2*u+.31*Math.exp(-(((u-.19)/.09)**2)):1
    const seno=Math.sin(Math.PI*u)
+   if(control&&interior)curvar(control,u,seno)
    const radio=abanico||p.patron===1?.295/.65*seno**(clave==='F011'?.54:.69)*factor:0
    const sesgo=.009*Math.sin(u*8+fase)
    const pliegue=plana?(.00024*p.curva*(.65+r)+.00034*p.onda*Math.sin(u*19+fase))*(1+joven*.36):0
@@ -88,16 +92,23 @@ export function revestir(m,obj){
     m.col[k+2]*=tono-joven*p.madurez*.0005
     if(i>0&&radial){
      const arco=.008*p.onda*Math.sin(fase+j*6.283*4/c)+.01*p.curva
-     const delta=.00022*p.borde*u*u*Math.sin(fase+j*6.283*9/c)
+     const onda=Math.sin(fase+j*6.283*9/c)
+     const delta=.00022*p.borde*u*u*onda+(forma?forma.rizo*u*u*onda:0)
      const base=3*(b+j)
      m.pos[k]+=(m.pos[k]-m.pos[base])*delta
      m.pos[k+2]+=(m.pos[k+2]-m.pos[base+2])*delta
      m.pos[k+1]+=.002*arco*u*u
+     if(forma){
+      // Distancia a la inserción para no dar a un brote la altura de un adulto.
+      const dx=m.pos[k]-m.pos[base],dz=m.pos[k+2]-m.pos[base+2]
+      const lado=Math.sin(angulo+fase)
+      m.pos[k+1]+=Math.sqrt(dx*dx+dz*dz)*(forma.arco*(1-u)+u*(forma.giro*lado+forma.copa*lado*lado))
+     }
     }
     if(interior&&plana){
      // No mover la inserción ni el eje de poda. Las dos caras comparten borde.
      const dentado=.00016*p.borde*x*x*x*Math.sin(i*2.48+fase+x)
-     const altura=pliegue*x*x+(doble?(dorso?-1:1)*p.grosor*.00008*(1-x*x):0)
+     const altura=pliegue*x*x+(control?desplazar(control,x):0)+(doble?(dorso?-1:1)*p.grosor*.00008*(1-x*x):0)
      m.pos[k]+=ancho.x*dentado+normal.x*altura
      m.pos[k+1]+=ancho.y*dentado+normal.y*altura
      m.pos[k+2]+=ancho.z*dentado+normal.z*altura
