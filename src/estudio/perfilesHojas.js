@@ -287,4 +287,14 @@ export const perfiles={
  X059:perfil(2,0,93,72,53,0,98,24,11,5,6,67,26,94,0), // Piedra partida
  X060:perfil(2,0,109,68,62,0,91,28,25,18,87,64,43,70,0), // Dientes de tigre
  X094:perfil(1,47,54,38,109,29,56,57,66,27,13,65,66,83,2), // Bromelia escarlata
+ X095:perfil(1,51,113,78,56,34,67,36,59,26,64,62,85,78,2), // Bromelia plateada
+ X096:perfil(2,27,138,89,35,15,47,45,72,41,13,63,83,80,2), // Clavel del aire
+ X097:perfil(0,0,71,49,96,0,43,58,31,16,22,78,72,87,0), // Venus atrapamoscas
+ X098:perfil(1,0,59,37,111,0,32,71,74,26,12,73,66,82,0), // Rocío del Cabo
+ X099:perfil(3,91,85,55,84,49,51,53,55,74,32,89,76,91,1), // Sarracenia púrpura
+ X100:perfil(1,77,57,33,119,41,43,59,58,38,19,84,79,93,1), // Nepenthes alada
+ X081:perfil(2,0,93,72,54,0,100,0,7,3,5,48,0,66,0), // Copao
+ X082:perfil(0,0,83,65,64,0,100,0,6,4,6,57,0,73,0), // Cactus candelabro chileno
+ X083:perfil(1,0,54,46,95,0,100,0,8,5,4,64,0,74,0), // Cactus San Pedro
+ X084:perfil(2,0,141,91,29,0,100,0,5,4,7,46,0,67,0), // Viejito
 }

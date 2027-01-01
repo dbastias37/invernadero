@@ -164,6 +164,7 @@ function columnar(b){
    w*=1+.024*cos(q*filas*tau)*g
    return at(A.path[i],polar(x+giro(q)),radio*rel(q)*w)
   },(q,a)=>mix(C,0xcce076,.05+.047*cos(cost*a)+.035*q))
+  m.limbo(j,'epidermis')
   if(!j)raiz=p
   for(let i=0;i<cost;i++)for(let f=0;f<filas;f++){
    const k=i*filas+f
@@ -218,6 +219,7 @@ function opuntia(b){
    const R=sin(PI*u)**.52*(.76+.44*u)
    return at(A.path[i],lado,w*R*cos(x),normal,E*R*sin(x))
   },(u,x)=>mix(base,0xb4d96b,(.04+.11*u+.1*(1-k)+.033*sin(23*u+8*x))))
+  m.limbo(id,'epidermis')
   const rows=mini?9:8
   for(let i=0;i<rows;i++){
    const u=(i+.77)/(rows+.59)
@@ -263,7 +265,7 @@ function opuntia(b){
 function planos(b){
  const {m,n,t,r,estres}=b,nav=n===89,grande=n===92
  const verde=mix(nav?0x397d3b:grande?0x437e47:0x568c40,0xab763a,.45*estres)
- function trozo(o,a,z,k,idx){
+ function trozo(o,a,z,k,idx,id='base'){
   if(k<.0001)return null
   const L=(grande?.168:.048)*k,W=(grande?.024:.012)*k,E=(grande?.003:.0025)*k
   const d=polar(a),lado=polar(a+PI/2),N=grande?34:nav?20:18
@@ -274,6 +276,7 @@ function planos(b){
    const nor=at(v(),d,-sin(z),y,cos(z))
    return at(A.path[i],lado,W*w*cos(x),nor,E*sin(x)*(1-.61*abs(cos(x))))
   },(u,x)=>mix(color,0xdfd76b,.055+.044*cos(2*x)+.045*u))
+  m.limbo(id,'epidermis')
   m.tallo(A.path,E*1.07,mix(color,0xaac271,.23),E*.65,5)
   const fin=A(1)
   m.huevo(fin,E*1.1,E*1.1,E*1.1,color,6)
@@ -295,7 +298,7 @@ function planos(b){
   for(let j=0;j<cuenta;j++){
    const g=S(t,1.49+.09*i+j*.67,2.83+.074*i+j*.67)
    const z=(grande?.79:.91)-j*.52+(r(i*29+j)-.5)*.64-.25*estres
-   const pieza=trozo(P,a+.15*sin(j+i),z,g*(grande?1.52:.95),j===cuenta-1?i+1:0)
+   const pieza=trozo(P,a+.15*sin(j+i),z,g*(grande?1.52:.95),j===cuenta-1?i+1:0,i+'.'+j)
    if(!pieza)break
    P=pieza.fin
   }
@@ -308,6 +311,7 @@ function muerdago(b){
  const C=mix(0x67a944,0xc29b45,estres*.42)
  const inicial=eje(10,u=>v(.016*u*u,.085*u,0))
  m.tallo(inicial.path,.0025,C,.0023,7)
+ m.limbo('base','epidermis')
  m.huevo(inicial(1),.0023,.0023,.0023,C,6)
  for(let i=0;i<16;i++){
   const k=S(t,1.38+i*.085,3.59+i*.078)
@@ -316,12 +320,14 @@ function muerdago(b){
   const o=inicial(.25+.75*r(i+510)),a=i*oro,d=polar(a),l=polar(a+PI/2),L=k*(.1+.082*r(i))
   const A=eje(17,u=>at(o,d,L*(1.3*u-.55*u*u),l,.02*k*sin(PI*u),y,L*(1.21*u-1.74*u*u-.32*u*estres)))
   m.tallo(A.path,.00213*k,C,.00165*k,7)
+  m.limbo(i,'epidermis')
   for(let j=0;j<3;j++){
    const q=S(t,2.84+j*.39+i*.035,4.53+j*.42)
    if(!q)continue
    const base=A(.62+j*.19),h=q*(.065+.103*r(120+i*3+j))
    const B=eje(10,u=>at(base,l,(j-1)*.43*h*sin(u*1.72),y,-h*u,d,.019*q*sin(PI*u)+u*h*.18))
    m.tallo(B.path,.0018*q,C,.00134*q,7)
+   m.limbo(i+'.'+j,'epidermis')
    m.huevo(B(1),.00143*q,.00143*q,.00143*q,C,5)
    if(j===1||!j&&i%2===1)reproducir(b,B(.52+.26*r(701+i)),d,j===1?i:16+i)
   }
@@ -341,6 +347,7 @@ function pitahaya(b){
    const R=W*(.48+.54*max(0,cos(x*3))**.82)*(.94+.06*cos(u*8*tau))*min(1,sin(PI*u)**.51*2.3)
    return at(A.path[j],aro(D,lado,x),R)
   },(u,x)=>mix(c,0xaed558,.089+.073*cos(x*3)))
+  m.limbo(iter,'epidermis')
   for(let j=0;j<3;j++)for(let i=1;i<8;i++){
    const x=tau*j/3,o=p((i+.5)/8,x)
    m.huevo(o,W*.07,W*.07,W*.07,0xd5c893,5)
