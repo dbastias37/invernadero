@@ -241,4 +241,24 @@ export const petalos={
  F094:1, // Olivo
  F095:1, // Vid
  F096:1, // Palto
+ F097:3, // Chirimoyo
+ F098:0, // Níspero
+ F099:1, // Mango
+ F100:0, // Kiwi
+ O064:1, // Avellano chileno
+ O065:1, // Maqui
+ O066:1, // Coigüe
+ O067:1, // Quillay
+ O068:1, // Boldo
+ O069:1, // Peumo
+ O070:1, // Palma chilena
+ O071:1, // Belloto del norte
+ O072:1, // Litre
+ O073:1, // Espino
+ O074:4, // Pata de guanaco
+ O075:0, // Chagual
+ O096:-1, // Helecho espada
+ O097:-1, // Culantrillo
+ O098:3, // Orquídea Phalaenopsis
+ O099:3, // Orquídea bailarina
 }
