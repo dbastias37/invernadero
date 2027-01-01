@@ -403,3 +403,19 @@ Para repetir la medición de generación, ejecutar node scripts/medir-hojas.js 2
 | HTML en bytes | 33 891 956 | 33 897 666 |
 
 Las mediciones de generación oscilaron entre 1 301 y 2 552 ms en la base y entre 1 039 y 1 716 ms en la segunda tanda. La geometría baja un 1,3 % y los triángulos un 7,9 %. El recuento de bytes excluye el coste del programa, las texturas y la memoria temporal de decodificación.
+
+### Coste de renderizado y cierre 102–202
+
+Chromium con WebGL2 y SwiftShader en Linux. Se dibujaron simultáneamente las especies 102, 109, 115, 122, 129, 135, 142, 149, 155, 162, 169, 175, 182, 189, 195 y 202. Vistas de 200 × 200 en una cuadrícula de 800 × 800 con antialias, brisa preparada y readPixels para sincronizar. Dos cuadros de calentamiento, 11 cuadros medidos por versión alternando el orden, y repetición con el orden de carga invertido.
+
+| Mediana de ms por cuadro | b271727 | Segunda tanda |
+|---|---:|---:|
+| Primera ejecución | 982 | 1 471 |
+| Orden inverso | 921 | 1 136 |
+| Conjunto de 22 cuadros por versión | 923 | 1 380 |
+
+El renderizado por software costó un 49,5 % más por cuadro en esta muestra pese al ahorro de geometría. Hubo mucha dispersión en ambas ejecuciones. El resultado corresponde a estas 16 vistas sincronizadas y no permite calcular los FPS del juego en una GPU física. Queda pendiente medir el coste del shader en dispositivos Windows y Android.
+
+Tras la corrección de fotografía, npm test pasó 738 de 738 pruebas sin omisiones. Se recompiló con npm run build y node build.js --test. El recorrido de tests/browser.js pasó con Playwright en Chromium sin conexión, sirviendo los archivos compilados por rutas HTTP locales interceptadas debido al bloqueo de file://. Se conservaron las aserciones del recorrido, interacción, guardado, recarga y arranque de producción. Se compararon byte por byte dist/index.html, jugar/Invernadero.html y la copia local dist/Invernadero.html. Los dos HTML versionados están en 74d9341. No se creó ningún ZIP en esta tanda.
+
+Para continuar, verificar origin/main y el orden del catálogo. Quedan 101 especies desde catalogo[202] (203, O085, maranta) hasta catalogo[302] (303, F102, mizuna). Esperar autorización antes de iniciar la tercera tanda. Extender el inicio de los bloques de prueba y del script de medición a 202 y contemplar el final del catálogo en la prueba de cobertura.
