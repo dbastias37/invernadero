@@ -719,3 +719,7 @@ Tras ajustar chirivía, puerro, salsifí y rúcula, `node scripts/medir-contacto
 | Cruces de lechuga | 0 | 0 |
 
 El contacto general sigue siendo aproximado. De los 942 cruces entre plantas, X001 Echeveria elegans aporta 924. La mejora agregada no garantiza separación para todas las posturas ni para todas las especies. Se mantiene como caso de trabajo futuro.
+
+### Trepadoras en celosía
+
+La primera ejecución completa detectó que un borde de hoja entraba en el margen del panel Viña. En las jardineras el nervio es un tallo independiente, de modo que ahora se conserva la curva central original y se limita sólo el desplazamiento hacia el plano del marco, reservando 1,7 mm sobre su espesor cuando hay espacio. La orientación se calcula respecto del cepellón. La restricción se aplica una vez al construir la guía y conserva el movimiento hacia fuera. Pasaron las nueve pruebas de `node --test tests/jardineras/camino.test.js tests/vivero/hojas3.test.js`, sin modificar la prueba original del panel.

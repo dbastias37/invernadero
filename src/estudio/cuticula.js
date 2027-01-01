@@ -44,7 +44,7 @@ function anillo(c){
  return x
 }
 export function revestir(m,obj){
- const {perfil:p,clave,forma,zonas,edad}=m.piel
+ const {perfil:p,clave,forma,zonas,edad,marco}=m.piel
  if(!zonas.length)return
  const geo=obj.geometry,datos=new Uint8Array(m.pos.length)
  const ancho=new Vector3(),eje=new Vector3(),tmp=new Vector3(),normal=new Vector3()
@@ -73,7 +73,11 @@ export function revestir(m,obj){
    const factor=clave==='F038'?1.18-.45*u:clave==='F011'?.64+.74*u:
     clave==='F002'?.97-.2*u+.31*Math.exp(-(((u-.19)/.09)**2)):1
    const seno=Math.sin(Math.PI*u)
-   if(control&&interior)curvar(control,u,seno)
+   if(control&&interior){
+    curvar(control,u,seno)
+    // Las trepadoras ya llevan un nervio físico sobre su curva central.
+    if(marco)control.centro=0
+   }
    const radio=abanico||p.patron===1?.295/.65*seno**(clave==='F011'?.54:.69)*factor:0
    const sesgo=.009*Math.sin(u*8+fase)
    const pliegue=plana?(.00024*p.curva*(.65+r)+.00034*p.onda*Math.sin(u*19+fase))*(1+joven*.36):0
@@ -111,7 +115,14 @@ export function revestir(m,obj){
      const altura=pliegue*x*x+(control?desplazar(control,x):0)+(doble?(dorso?-1:1)*p.grosor*.00008*(1-x*x):0)
      m.pos[k]+=ancho.x*dentado+normal.x*altura
      m.pos[k+1]+=ancho.y*dentado+normal.y*altura
-     m.pos[k+2]+=ancho.z*dentado+normal.z*altura
+     let dz=ancho.z*dentado+normal.z*altura
+     if(marco){
+      // Limitar sólo el movimiento hacia el soporte. Se conserva el perfil
+      // original en el hueco de la celosía y se permite abrirse hacia fuera.
+      const z=m.pos[k+2]-marco.z,libre=Math.max(0,Math.abs(z)-marco.radio)
+      dz=z<0?Math.min(dz,libre):Math.max(dz,-libre)
+     }
+     m.pos[k+2]+=dz
     }
    }
   }

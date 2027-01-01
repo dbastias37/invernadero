@@ -90,6 +90,8 @@ function fruto(m,p,tipo,signo,variante){
 export function enredadera(p,a,detalle=false){
  const g=new Group(),m=new Malla(1,detalle),ramas=rutas(p,a),partes=[]
  m.epidermis(p.clave,p.semillaVisual,p.edad)
+ // La guía usa el espacio del cepellón, con hojas a ambos lados del panel.
+ if(m.piel)m.piel.marco={z:-a.origen.z,radio:espesor(true)/2+.0017}
  const red=trama(paneles[a.panel])
  const [forma,largo,verde,c,d,tipo]=perfiles[p.clave],nivel=nivelFoliar(p)
  const semilla=p.semillaVisual,tono=p.variante?tinta(verde,0xb0c35b,.13):verde
