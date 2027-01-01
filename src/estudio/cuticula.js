@@ -149,6 +149,7 @@ export function conectar(s,p){
  u.piel={value:textura(2*p.mapa+1)}
  for(const k of ['grano','aspereza','brillo','palidez'])u[k]={value:p[k]/100}
  u.ajustesHoja={value:new Vector4(p.patron,p.paso/100,p.grosor/100,p.enves/100)}
+ u.canalesHoja={value:p===perfiles.O080&&formas.O080?13:p===perfiles.O084&&formas.O084?9:0}
  u.rojo={value:+(p===perfiles.F011)}
  s.vertexShader='attribute vec3 foliar; varying vec3 hojaUV;\n'+s.vertexShader
  s.fragmentShader=glsl+s.fragmentShader
@@ -158,7 +159,7 @@ export function conectar(s,p){
 const glsl=`
 varying vec3 hojaUV;
 uniform sampler2D vasos, piel;
-uniform float surcoHoja, grano, aspereza, brillo, palidez, rojo;
+uniform float surcoHoja, grano, aspereza, brillo, palidez, rojo, canalesHoja;
 uniform vec4 ajustesHoja;
 vec3 relieveHoja(inout vec3 normal,inout vec3 color,inout float rugosa,vec3 vista,vec3 luzVista,float cara){
 vec2 st=hojaUV.xy;
@@ -210,6 +211,14 @@ if(esHoja){
   float hV=surcoHoja*mix(-.65,1.23,reves);
   float hT=grano*mix(1.,-.62,reves);
   vec2 pendiente=vasc*hV*detalle+tejido*hT*mix(.48*detalle,1.,fino);
+  // Pliegues oblicuos que pierden contraste al acercarse a la resolución
+  // de la pantalla. Las dos caras comparten la fase y cambian el relieve.
+  if(canalesHoja>0. && detalle>.001){
+   float fase=(l-.15*margen)*canalesHoja*6.2831853;
+   float contraste=smoothstep(3.,8.,largo/canalesHoja)*detalle;
+   float onda=.19*contraste*sin(fase)*smoothstep(.04,.27,margen)*mix(1.,-.72,reves);
+   pendiente+=vec2(-.15*sign(lado),1.)*onda;
+  }
   normal=normalize(plano-mezcla*(X*pendiente.x+Y*pendiente.y));
   float ndl=dot(plano,luzVista);
   if(patron==1. && fino>.015 && ndl>.0 && ndl<.84 ){

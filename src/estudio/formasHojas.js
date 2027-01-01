@@ -184,4 +184,24 @@ export const formas={
  O048:forma(34,35,36,6), // Gladiolo
  O049:forma(42,37,43,9), // Fresia
  O050:forma(31,39,38,6), // Crocus
+ O051:forma(54,38,57,9), // Agapanto
+ O052:forma(38,43,36,6), // Lirio barbado
+ O053:forma(32,26,27,31), // Dalia
+ O054:forma(51,39,54,14), // Hemerocallis
+ O055:forma(34,24,30,25), // Peonía
+ O056:forma(46,44,37,29), // Achira
+ O057:forma(44,42,29,23), // Ave del paraíso
+ O058:forma(37,21,41,14), // Alstroemeria o lirio del campo
+ O059:forma(43,36,49,12), // Añañuca roja
+ O060:forma(27,21,33,18), // Copihue
+ O061:forma(20,16,19,8), // Arrayán
+ O062:forma(36,27,28,12), // Canelo
+ O063:forma(31,21,30,18), // Notro
+ O076:forma(27,22,26,20), // Monstera o costilla de Adán
+ O077:forma(24,22,26,12), // Ficus benjamina
+ O078:forma(39,28,35,41), // Ficus lyrata
+ O079:forma(25,23,19,9), // Gomero
+ O080:forma(54,46,56,36), // Espatifilo o cuna de Moisés
+ O081:forma(32,28,22,16), // Anturio
+ O082:forma(39,30,33,23), // Potus
 }

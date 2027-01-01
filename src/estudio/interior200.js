@@ -22,6 +22,9 @@ function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0,id=a){
  const N=(n===95?[20,14,9]:n===91?[8,7,5]:step)[m.lod],K=(n===95?[6,4,3]:n===91?[2,1,1]:(rota?[16,10,7]:mini?[2,2,1]:cinta?[5,3,2]:[9,6,4]))[m.lod]
  const verde=sp?especial:mix(color,0x9ece55,.035+.34*(1-mad)+.05*cos(7*a))
  const nerv=n===85&&!V?0xe66964:n===79?0xe39378:n===92?0x532442:mix(verde,0xe8eeac,n===78?.55:.24)
+ // La malla de recorrido tiene 18 tramos. Reservar la ondulación fina
+ // para el fragmento y dejar en la silueta sólo las curvas amplias.
+ const estriada=(n===80||n===84)&&!sp&&m.piel?.forma
  const espac=n===80?13:n===84?9:n===85?6:n===78?7:5
  const pos=(u,s)=>{
   const t=A+bend*u
@@ -39,7 +42,8 @@ function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0,id=a){
   const dx=(abs(bend)<.001?u*cos(A):(sin(t)-sin(A))/bend)*L-back*cos(A)
   const dy=(abs(bend)<.001?u*sin(A):(cos(A)-cos(t))/bend)*L-back*sin(A)
   const pliegue=(cinta?.39:(n===78||sp)?.16*sin(u*19+a):-.18)*s*s
-  const flauta=n===80||n===84?.034*cos(tau*espac*(u-.15*abs(s))):.02*sin(s*5+a)
+  const flauta=estriada?.019*cos(tau*(3*u-.17*abs(s))+a)*s*s:
+   n===80||n===84?.034*cos(tau*espac*(u-.15*abs(s))):.02*sin(s*5+a)
   const up=W*l*(pliegue+flauta+.6*(1-mad)*s*s+.06*s*sin(a+7*u))
   return at(o,d,dx-up*sin(t),y,dy+up*cos(t),z,lat+(forma?.38*sin(u*PI)*W:0))
  }
