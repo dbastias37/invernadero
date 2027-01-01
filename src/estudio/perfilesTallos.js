@@ -302,4 +302,7 @@ export const tallos={
  X090:7, // Cactus de Pascua
  X091:7, // Cactus muérdago
  X092:7, // Reina de la noche
+ X093:7, // Pitahaya
+ F101:6, // Acelga
+ F102:6, // Mizuna
 }
