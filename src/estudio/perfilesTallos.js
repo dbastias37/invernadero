@@ -102,4 +102,24 @@ export const tallos={
  F040:0, // Quínoa
  F041:0, // Amaranto
  F042:1, // Pepino
+ F043:1, // Melón
+ F044:1, // Sandía
+ F045:1, // Zapallo italiano
+ F046:1, // Zapallo camote
+ F047:1, // Zapallo butternut
+ F048:1, // Calabaza de peregrino
+ F052:0, // Garbanzo
+ F053:0, // Lenteja
+ F055:0, // Orégano
+ F056:3, // Tomillo
+ F057:3, // Romero
+ F058:1, // Salvia culinaria
+ F059:1, // Menta verde
+ F020:0, // Oca
+ F021:0, // Olluco
+ F022:6, // Mashua
+ F023:1, // Topinambur
+ F024:6, // Camote
+ F025:1, // Yacón
+ F026:6, // Ajo
 }
