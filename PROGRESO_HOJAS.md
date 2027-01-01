@@ -334,3 +334,18 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 - 179 · O049 Fresia (Freesia refracta). Dos filas de hojas estrechas flanquean el eje que se curva en la punta. [Ficha](https://www.rhs.org.uk/plants/167652/freesia-refracta/details) · [Foto](https://commons.wikimedia.org/wiki/File:FreesiaRefracta1.JPG)
 - 180 · O050 Crocus (Crocus vernus). Hojas finas con una franja central clara nacen junto a la base floral. [Ficha](https://www.rhs.org.uk/plants/29659/crocus-vernus/details) · [Foto](https://commons.wikimedia.org/wiki/File:Crocus_vernus_with_bee.jpg)
 - 181 · O051 Agapanto (Agapanthus praecox). Las hojas acintadas basales se arquean a los lados de una vara desnuda. [Ficha](https://www.rhs.org.uk/plants/625/agapanthus-praecox/details) · [Foto](https://www.inaturalist.org/photos/242756989)
+
+### 182–191 · 11 pendientes en la tanda
+
+Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
+
+- 182 · O052 Lirio barbado (Iris germanica). Las hojas planas en espada se solapan desde la base en dos filas. [Ficha](https://www.rhs.org.uk/plants/9256/iris-germanica/details) · [Foto](https://commons.wikimedia.org/wiki/File:Iris_Germanica_2012-2.jpg)
+- 183 · O053 Dalia (Dahlia pinnata). Los nudos opuestos sostienen hojas divididas en folíolos aserrados. [Ficha](https://www.rhs.org.uk/plants/183726/dahlia-pinnata/details) · [Foto](https://commons.wikimedia.org/wiki/File:Borboletas_em_Mini-D%C3%A1lias.JPG)
+- 184 · O054 Hemerocallis (Hemerocallis fulva). Hojas largas de base estrecha se curvan en arcos desde la corona. [Ficha](https://www.rhs.org.uk/plants/8622/hemerocallis-fulva/details) · [Foto](https://commons.wikimedia.org/wiki/File:H%C3%A9m%C3%A9rocalle_fauve_(Hemerocallis_fulva)_en_juin.jpg)
+- 185 · O055 Peonía (Paeonia lactiflora). Pecíolos alternos sostienen hojas divididas con folíolos recortados. [Ficha](https://www.rhs.org.uk/plants/12123/paeonia-lactiflora/details) · [Foto](https://commons.wikimedia.org/wiki/File:Lactiflora1b.UME.jpg)
+- 186 · O056 Achira (Canna indica). La hoja ancha emerge enrollada de una vaina y revela venas laterales paralelas. [Ficha](https://www.rhs.org.uk/plants/3001/canna-indica/details) · [Foto](https://www.inaturalist.org/photos/463932124)
+- 187 · O057 Ave del paraíso (Strelitzia reginae). Pecíolos largos en abanico sostienen limbos ovales firmes de nervio central grueso. [Ficha](https://www.rhs.org.uk/plants/17807/strelitzia-reginae/details) · [Foto](https://commons.wikimedia.org/wiki/File:Ave-do-para%C3%ADso,_Strelitzia_reginae,_em_Bag%C3%A9,_Rio_Grande_do_Sul,_Brasil_-_55211233712.jpg)
+- 188 · O058 Alstroemeria o lirio del campo (Alstroemeria ligtu). Las hojas alternas giran sobre la base hasta invertir el limbo. [Ficha](https://fundacionphilippi.cl/catalogo/alstroemeria-ligtu-ssp-ligtu/) · [Foto](https://commons.wikimedia.org/wiki/File:Alstoemeria_ligtu_splendens_(8383790249).jpg)
+- 189 · O059 Añañuca roja (Phycella cyrtanthoides). Hojas acintadas de origen basal enmarcan la vara sin hojas. [Ficha](https://fundacionphilippi.cl/catalogo/phycella-cyrtanthoides/) · [Foto](https://commons.wikimedia.org/wiki/File:Cyrtanthus-like_phycella_imported_from_iNaturalist_photo_234172933_on_27_October_2023.jpg)
+- 190 · O060 Copihue (Lapageria rosea). Guía voluble de hojas alternas y coriáceas, con nervaduras nacidas en la base. [Ficha](https://fundacionphilippi.cl/catalogo/lapageria-rosea/) · [Foto](https://www.inaturalist.org/photos/31403989)
+- 191 · O061 Arrayán (Luma apiculata). Ramillas de corteza canela con pares de hojas ovaladas de ápice fino. [Ficha](https://fundacionphilippi.cl/catalogo/luma-apiculata/) · [Foto](https://commons.wikimedia.org/wiki/File:Parque_Nacional_Los_Arrayanes.jpg)
