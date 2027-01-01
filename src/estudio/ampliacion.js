@@ -16,6 +16,8 @@ export function nuevaPlanta(e,f){
  const alza=curva(t,.86,2.13),arco=sin(alza*PI),h=alza*(all?0:leg?.051:j>=12?.034:.012)
  const base=v(all?0:arco*.006,h,0)
  const b={poda:f.poda,m,parte,t,e,j,recorrido:f.recorrido,r,variante,base,estres,color:variante?e.otro:e.color,ancla:base}
+ m.epidermis(e.clave,key,t)
+ parte.epidermis(e.clave,key,t)
  let avanzar=null
  if(modo==='sobre')papelRaiz(g,e,f)
  else{

@@ -46,7 +46,8 @@ export function lamina(b,m,p,a,L,W,E,B,c,tipo,vein){
   return offset(p,d,L*dx-sin(A+F*u)*lift,side,W*w*k,y,L*dy+cos(A+F*u)*lift)
  }
  m.banda(N,2*K+1,(u,_,k)=>{let r=k/K-1;m.punto(point(u,r),tinta(c,mini?0xffe8ba:0xe7e69d,.04+.096*u+.05*r*r),.78+.18*u+.04*cos(k+a))},false)
- if(!mini&&!compuesta){
+ const mapa=(!mini||tipo==='fino'||b.esHoja)&&m.limbo(b.idHoja??a)
+ if(!mapa&&!mini&&!compuesta){
   const grosor=min(.0025,W*(plegado?.063:.043))
   const nervio=eje(N,u=>point(u,0))
   m.tallo(nervio.path,grosor,V,grosor*.06,5)
