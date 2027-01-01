@@ -38,7 +38,7 @@ export function revestir(m,obj){
  const ancho=new Vector3(),eje=new Vector3(),tmp=new Vector3(),normal=new Vector3()
  const adulto=Math.max(0,Math.min(1,(edad-2)/5))
  for(const {b,n,c,tipo,r,expansion} of zonas){
-  const doble=tipo==='doble',plana=doble||tipo==='plana',radial=tipo==='radial'
+  const doble=tipo==='doble',plana=doble||tipo==='plana',sector=tipo==='abanico',radial=tipo==='radial'||sector
   const fin=doble?c/2-1:c-1
   const joven=1-adulto*expansion
   // Los polos únicos de Sedum comparten la epidermis de los anillos.
@@ -63,7 +63,7 @@ export function revestir(m,obj){
    for(let j=0;j<c;j++){
     const k=3*(inicio+j),dorso=doble&&j>fin
     const x=plana?2*(dorso?c-1-j:j)/fin-1:Math.cos(Math.PI*2*j/c)
-    const angulo=radial?Math.PI*2*j/c+.074*(r-.5):0
+    const angulo=radial?(sector?(2*j/fin-1)*2.52:Math.PI*2*j/c)+.074*(r-.5):0
     // Los limbos palmeados de rejilla abierta irradian desde el pecíolo.
     const abanico=p.patron===4
     const s=abanico ? .5+x*radio : radial ? .5+.46*u*Math.cos(angulo):p.patron===1?.5+signo*x*radio:.5+(.41+.08*r)*x

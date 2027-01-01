@@ -13,7 +13,7 @@ const corteza=0x715039, tallo=0x6a863a
 function hoja(b,m,p,a,h,g,id){
  if(g<.003)return
  const {k,estres,t,variante:alt}=b
- const inicioHoja=m.pos.length/3
+ const inicioHoja=m.pos.length/3,clave='h'+id+'.'+Math.round(a*1e5)
  const [,,,l,w,,,verde]=b.e.perfil
  const mel=k===60,vid=k===95,higo=k===92,palma=vid||higo
  const uva=vid||k===100,plegada=mel||k===98
@@ -40,8 +40,8 @@ function hoja(b,m,p,a,h,g,id){
    return offset(o,d,r*cos(ang)*cos(alza),n,r*sin(ang)*1.07,y,r*(sin(alza)+.10*abs(sin(ang))+.035*sin(8*ang)))
   }
   m.banda(K,N+1,(u,_,j)=>m.punto(pt(u,2*j/N-1),C,.78+.19*u+.06*sin(j*PI*10/N)),false)
-  if(m.lod<2)for(let j=-2;j<=2;j++)m.tallo(tira(K,u=>pt(u,j*(j===-2||j===2?.86:1)*.5)),w0*.57,vena,w0*.06,4)
-  m.foliar(inicioHoja,'h'+id+'.'+Math.round(a*1e5))
+  if(!m.limbo(clave,'abanico',min(1,g))&&m.lod<2)for(let j=-2;j<=2;j++)m.tallo(tira(K,u=>pt(u,j*(j===-2||j===2?.86:1)*.5)),w0*.57,vena,w0*.06,4)
+  m.foliar(inicioHoja,clave)
   return
  }
  const N=nivel(m,k===98?18:plegada?24:k===100?20:10,8,5),K=nivel(m,plegada?3:2,1,1)
@@ -58,14 +58,14 @@ function hoja(b,m,p,a,h,g,id){
   const base=mel&&alt&&abs(z)>.82?0xe1cf57:k===94&&abs(z)>.91?0x9ba58e:z===0?tinta(C,vena,.58):C
   m.punto(pt(u,z),base,.76+.20*u+.04*z)
  },false)
- if(!m.lod&&(plegada||k===100||id%4===0)){
+ if(!m.limbo(clave,'plana',min(1,g))&&!m.lod&&(plegada||k===100||id%4===0)){
   const nervio=rama(m,N,u=>pt(u,0),w0*.53,vena,.07,4)
   if(plegada||id%3===0)for(let i=1;i<=(mel?5:plegada?7:4);i++)for(let sg of [-1,1]){
    const x=i*(mel?.14:plegada?.11:.17)
    m.tallo([nervio(x),pt(x+.066,sg*.54),pt(x+.14,sg*.94)],w0*.21,vena,w0*.02,3)
   }
  }
- m.foliar(inicioHoja,'h'+id+'.'+Math.round(a*1e5))
+ m.foliar(inicioHoja,clave)
 }
 function flor(b,m,p,a,s){
  const {k}=b
