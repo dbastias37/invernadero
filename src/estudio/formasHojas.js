@@ -244,4 +244,24 @@ export const formas={
  F094:forma(29,17,32,9), // Olivo
  F095:forma(44,30,36,37), // Vid
  F096:forma(38,24,39,12), // Palto
+ F097:forma(38,30,33,15), // Chirimoyo
+ F098:forma(36,35,26,31), // Níspero
+ F099:forma(48,27,47,23), // Mango
+ F100:forma(39,28,29,33), // Kiwi
+ O064:forma(26,22,21,19), // Avellano chileno
+ O065:forma(30,23,22,26), // Maqui
+ O066:forma(27,17,24,16), // Coigüe
+ O067:forma(24,21,22,18), // Quillay
+ O068:forma(19,22,18,21), // Boldo
+ O069:forma(27,24,21,13), // Peumo
+ O070:forma(42,32,50,9), // Palma chilena
+ O071:forma(28,23,22,15), // Belloto del norte
+ O072:forma(25,24,23,17), // Litre
+ O073:forma(22,17,20,8), // Espino
+ O074:forma(23,21,25,12), // Pata de guanaco
+ O075:forma(36,43,31,11), // Chagual
+ O096:forma(39,24,37,21), // Helecho espada
+ O097:forma(32,18,33,25), // Culantrillo
+ O098:forma(24,24,22,13), // Orquídea Phalaenopsis
+ O099:forma(28,26,23,15), // Orquídea bailarina
 }
