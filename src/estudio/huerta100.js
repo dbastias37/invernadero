@@ -19,15 +19,39 @@ function palmeada(b,o,a,L,n,hue,prof,ratio=.62){
  m.foliar(inicioHoja,a)
 }
 // Corola acampanada con garganta contrastada, pétalos unidos en la base.
-function campana(m,p,a,w,c,garganta,caida){
+function campana(m,p,a,w,c,garganta,caida,fructifera=false){
  if(w<.0001)return
  const D=polar(a),E=polar(a+PI/2),N=offset(v(),y,cos(caida),D,sin(caida)),R=offset(v(),D,cos(caida),y,-sin(caida))
  m.tubo(8,m.lod?20:40,(u,A)=>{
   let k=w*(.066+u**1.31)*(.91+.12*cos(5*A))
   m.punto(offset(p,N,w*(u+.11*cos(A*5)*u*u),E,k*cos(A),R,k*sin(A)),tinta(garganta,c,curva(u,.32,.61)),.9+.11*cos(5*A))
  })
- m.filamento([p,offset(p,N,w*.91)],w*.06,0xecab21,w*.11)
- for(let i=0;i<5;i++)m.antera(offset(p,N,w*.94,R,w*.095*sin(i*tau/5),E,w*.095*cos(i*tau/5)),w*.07,w*.1,w*.07,0xf6c84a)
+ if(fructifera){
+  // Flor pistilada sobre el ovario ínfero. Tres lóbulos hendidos,
+  // con anillos suficientes para el refinamiento del modo foto.
+  const punta=offset(p,N,w*.64)
+  m.filamento([p,punta],w*.071,0xdd9c19,w*.095)
+  m.disco(punta,w*.19,w*.138,w*.19,0xffc238,12,(q,u,az)=>{
+   const h=sin(PI*u),r=1+h*(.27*cos(3*az)-.073*cos(6*az))
+   q.x*=r
+   q.z*=r
+   q.y+=.15*h*cos(3*az)
+  },[R,N,E])
+  return
+ }
+ if(m.lod===2){
+  m.filamento([p,offset(p,N,.86*w)],w*.07,0xecab21,w*.13)
+  return
+ }
+ const okra=m.piel?.clave==='F037'
+ m.pistilo(p,N,w*(okra?1.12:.93),w*(okra?.061:.035),okra?5:1,okra?0x842b36:0xc6af35)
+ const n=okra?16:5
+ for(let i=0;i<n;i++){
+  const a=okra?i*oro:tau*i/n,h=okra?.46+.49*i/n:.72
+  const fin=offset(p,N,w*h,R,w*.143*sin(a),E,w*.143*cos(a))
+  m.filamento([offset(p,N,w*(h-.17)),fin],w*.021,0xecab21,w*.014)
+  m.antera(fin,w*.043,w*(okra?.05:.11),w*.04,0xf6c84a,8,null,[R,N,E])
+ }
 }
 function farol(b,key){
  const {t,m,parte,base,r,variante:V,color}=b,okra=key===37,uva=key===36
@@ -192,7 +216,7 @@ function guias(b,key){
     })
     if(key===43&&!V&&m.lod<2)for(let n=0;n<21;n++)for(let h of [-1,1])M.tallo(tira(30,s=>piel(s,tau*n/21+h*3*s+.067*sin(s*15+n))),.00065*z,0xddc395,.00063*z,3)
    }
-   campana(M,C(1),a,ped*(1-curva(age,5.56,6.2))*(ix<3?.022:.064),key===48?0xfff9e8:0xffc41a,key===48?0xc3cf83:0xdf7d11,1.17)
+   campana(M,C(1),a,ped*(1-curva(age,5.56,6.2))*(ix<3?.022:.064),key===48?0xfff9e8:0xffc41a,key===48?0xc3cf83:0xdf7d11,1.17,true)
   }
  }
 }

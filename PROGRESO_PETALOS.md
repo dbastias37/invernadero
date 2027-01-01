@@ -79,3 +79,7 @@ Se usaron las descripciones de floración del catálogo y las imágenes locales 
 [Comparación de cuatro flores en el visor](capturas/petalos-2.webp). Arriba se muestra la versión base y debajo Pétalos 2.0. Cada pareja comparte cámara, semilla 742, fase e iluminación. Se revisaron además el cerezo, la azucena, el hibisco, la orquídea y la pitahaya en Chromium con WebGL 2 por software. Es una muestra visual. El control de las 303 entradas es programático.
 
 Después de los bloques se revisaron los órganos del chilco, hibisco, petunia, madreselva, geranios y crasas. En las panículas densas se modeló un anillo de puntas en lugar de miles de anteras separadas. Se repitieron las pruebas de las especies afectadas.
+
+### Corrección del modo foto
+
+La primera ejecución completa detectó que F042 no ganaba detalle al fotografiarse. Se reprodujo el mismo resultado en F043–F048. Al simplificar la pieza central, ninguna de sus cuadrículas quedaba dentro del intervalo que el modo foto puede subdividir. Las flores sobre el ovario de estos cultivos ahora tienen un estigma trilobulado con una cuadrícula compatible. Se mantuvieron las reglas de la cámara y se ajustaron por separado los estambres de Physalis y la columna de la okra. Pasaron las cuatro pruebas de fotografía, incluida la que recorre las 303 especies, y la revalidación de las entradas 94–106.
