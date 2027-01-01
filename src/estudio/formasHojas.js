@@ -64,4 +64,24 @@ export const formas={
  X006:forma(0,0,0,0,43), // Rosa fantasma
  X007:forma(0,0,0,0,27), // Piedra lunar
  X008:forma(0,0,0,0,20), // Siempreviva mayor
+ X009:forma(0,0,0,0,24), // Siempreviva telaraña
+ X010:forma(0,0,0,0,33), // Aeonium arbóreo
+ X011:forma(0,0,0,0,36), // Aeonium de Haworth
+ X012:forma(0,0,0,0,28), // Rosa de montaña
+ X013:forma(0,0,0,0,23), // Orostachys
+ X014:forma(0,0,0,0,42), // Árbol de jade
+ X015:forma(0,0,0,0,46), // Jade plateado
+ X016:forma(0,0,0,0,26), // Collar de botones
+ X017:forma(0,0,0,0,15), // Cordón de San José
+ X018:forma(0,0,0,0,29), // Planta hélice
+ X019:forma(0,0,0,0,33), // Monedita
+ X020:forma(0,0,0,0,54), // Cola de burro
+ X021:forma(0,0,0,0,47), // Dedos rojos
+ X061:forma(0,0,0,0,14), // Asiento de suegra
+ X062:forma(0,0,0,0,9), // Bonete de obispo
+ X063:forma(0,0,0,0,12), // Cactus estrella
+ X064:forma(0,0,0,0,17), // Cactus erizo
+ X065:forma(0,0,0,0,13), // Cactus de Pascua boliviano
+ X066:forma(0,0,0,0,10), // Mammillaria alargada
+ X067:forma(0,0,0,0,11), // Mammillaria plumosa
 }

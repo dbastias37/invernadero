@@ -46,7 +46,7 @@ export class Malla {
   const {b,n,c}=rejilla
   const r=azar(this.piel.semilla,id)
   const forma=this.piel.forma
-  if(forma?.volumen&&['carnosa','sedum','tubo','epidermis'].includes(tipo)){
+  if(forma?.volumen&&!rejilla.modelada&&['carnosa','sedum','tubo','epidermis'].includes(tipo)){
    volumen(this.pos,b,n,c,r,forma.volumen*(.75+.25*expansion),tipo==='sedum')
   }
   this.piel.zonas.push({b,n,c,tipo,r,expansion})

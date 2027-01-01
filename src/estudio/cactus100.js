@@ -143,10 +143,14 @@ export function modelar(b){
    return max(0,1-(x-1)**2)**(globe?.61:k===1?.43:.47)
   }
   const fuerza=(mam?.033:k===1?.42:k===2?.065:k===8?.19:k===11?.044:k===12?.064:k===9?.195:.118)*juvenil
+  // Espinas, areolas y epidermis consultan el mismo radio. Deformar
+  // sólo el anillo después de generarlo dejaría las púas fuera del tallo.
+  const asimetria=m.piel?.forma?.volumen||0,fase=r('costilla'+idx)*tau
   const dist=(q,theta)=>{
    const cost=cos(N*theta),crest=max(0,(cost+1)*.5)**(k===1?1.66:k===2?.37:1)
    const nudo=k===8||k===14||k===17||k===11
-   return R*rel(q)*(1-fuerza*(1-crest)+(nudo?.055*crest*cos((q-.094)/.819*rows*tau):0)*juvenil)
+   const sesgo=1+asimetria*juvenil*4*q*(1-q)*sin(theta+fase+1.4*q)
+   return R*sesgo*rel(q)*(1-fuerza*(1-crest)+(nudo?.055*crest*cos((q-.094)/.819*rows*tau):0)*juvenil)
   }
   const punto=(q,theta)=>offset(perfil(q),polar(theta+angulo(q)),dist(q,theta))
   const divs=lod===2?3:lod===1?4:astro?12:6
@@ -155,7 +159,7 @@ export function modelar(b){
    const sombra=.89+.1*cos(a*N)*juvenil+.053*sin(3*q*PI+a*5)
    m.punto(punto(q,a),C,sombra*(.72+.28*curva(q,0,.28)))
   })
-  m.limbo(idx,'epidermis',u)
+  m.limbo(idx,'epidermis',u,{...m.ultima,modelada:true})
   if(astro&&lod<2){
    const motas=(k===1?795:V?905:249)*(1-.78*lod)
    for(let j=0;j<motas;j++){
