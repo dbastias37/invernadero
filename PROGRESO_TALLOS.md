@@ -61,3 +61,29 @@ Correcciones de perfil tras la revisión de los 16 bloques.
 La primera fila muestra de5376e y la segunda Tallos 2.0, con la misma luz, cámara y semilla 742. De izquierda a derecha se ven gomero, drácena, árbol de jade y tomate cherry con tutor.
 
 ![Comparación de los tallos antes y después](capturas/tallos-2.webp)
+
+## Verificación de entrega
+
+- Tras los cambios de la revisión 1232547 se repitió `node scripts/validar-tallos.js 1 303`. Las 303 especies pasaron las comprobaciones. `npm test` terminó con 769 pruebas correctas, 0 fallos y 0 omitidas. Las cuatro nuevas pruebas en `tests/vivero/tallos2.test.js` cubren el atlas, la semilla, el tutor, la inserción en cuatro especies y el contacto de cactus.
+- Chromium con SwiftShader en Linux dibujó las 303 adultas en vista de recorrido por grupos de 25 y nueve acercamientos con material de lupa, sin errores de WebGL. Se revisó el conjunto de miniaturas y el detalle de O079, O088, X014, O076, F030, F073, F038, X010 y X061. Queda sin comprobar visualmente cada combinación posible de edad, poda, estrés y viento.
+- `npm run build` y `node build.js --test` completados. Prueba de navegador basada en `tests/browser.js` con Chromium del sistema y los HTML servidos por una ruta local interceptada en Playwright sin red. Pasaron interacción, recorrido, instalación de agua, reapertura de la partida y arranque de producción.
+- `dist/index.html` y `jugar/Invernadero.html` coinciden byte por byte con `dist/Invernadero.html`. El HTML pasó de 33 923 238 a 34 992 144 bytes. SHA-256 de producción `15215d4a26082ba13ecdcf4b1d63e6441cb61f352b36fd5b36bad04bdcf41105`. El launcher recibe el archivo desde main. Sin ZIP.
+
+## Rendimiento frente a de5376e
+
+`node scripts/medir-hojas.js todas /ruta/a/de5376e --pares` en Node 24, 303 adultas a edad 7, semilla 742, nivel de recorrido. Se alterna el orden de las versiones cada cinco plantas. Una ronda de calentamiento y mediana de cinco rondas. Las cifras de generación incluyen medir y liberar las mallas. El primer pase coincidió con otras pruebas y se repitió sin la suite de pruebas.
+
+| Medida | Hojas 3.0 | Con Tallos 2.0 |
+| --- | ---: | ---: |
+| Triángulos | 4 607 473 | 4 633 044 |
+| Bytes de geometría | 148 821 480 | 149 660 736 |
+| Llamadas de dibujo | 591 | 591 |
+| Tiempo transcurrido en ms | 4 672 | 5 012 |
+| CPU del proceso en ms | 6 172 | 5 959 |
+| CPU del hilo principal en ms | 4 642 | 4 999 |
+
+En el segundo pase, la mediana del hilo principal aumentó un 7,7 % al construir los 303 ejemplares, unos 1,18 ms adicionales por planta en promedio. La CPU del proceso bajó un 3,5 % en esta medición. Con otras pruebas en curso, las medianas de CPU del proceso fueron 8 406 y 8 730 ms. Hay variación entre ejecuciones. El atlas suma 491 520 bytes de datos antes de mipmaps. Se comparte entre especies y el juego no calcula los mapas por fotograma.
+
+Medición WebGL con SwiftShader, dos cuadros de calentamiento y 12 por versión, alternando el orden. Cada cuadro incluyó 16 vistas de 200 × 200, antialias y lectura sincronizada de un píxel. Se usaron O079, O088, X014, O076, F030, F073, F038, X010, X061, F001, F019, F003, F009, O002, O021 y X001. La mediana pasó de 1 451 a 1 346,5 ms por cuadro, con rangos de 780–1 821 y 785–1 999 ms. La dispersión y el renderizado por software impiden extrapolar la diferencia a una GPU física. Queda pendiente medir en Windows y Android reales.
+
+Estado final del catálogo en main con los 16 bloques y la revisión de tejidos. Para continuar, partir del commit de publicación del launcher que incluye este registro.
