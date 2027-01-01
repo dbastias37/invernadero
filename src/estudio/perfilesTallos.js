@@ -222,4 +222,24 @@ export const tallos={
  X026:1, // Planta panda
  X027:5, // Madre de miles
  X028:5, // Oreja de cerdo
+ X029:5, // Garra de oso
+ X030:5, // Doca
+ X031:5, // Rayito de sol
+ X032:0, // Rocío
+ X033:0, // Verdolaga de flor
+ X034:6, // Aloe vera
+ X035:6, // Aloe candelabro
+ X036:6, // Aloe tigre
+ X037:6, // Aloe encaje
+ X038:6, // Agave azul
+ X039:6, // Agave americano
+ X040:6, // Agave cuello de cisne
+ X041:6, // Agave reina Victoria
+ F060:0, // Melisa
+ F091:3, // Caqui
+ F092:3, // Higuera
+ F093:3, // Granado
+ F094:3, // Olivo
+ F095:3, // Vid
+ F096:2, // Palto
 }
