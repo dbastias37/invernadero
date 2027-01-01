@@ -142,4 +142,24 @@ export const tallos={
  F075:2, // Naranjo dulce
  F076:2, // Mandarino
  F077:2, // Pomelo
+ F078:2, // Kumquat
+ F079:3, // Manzano
+ F080:3, // Peral
+ F081:3, // Membrillero
+ F082:3, // Duraznero
+ F083:3, // Damasco
+ F084:3, // Cerezo
+ F085:3, // Guindo
+ F086:3, // Ciruelo europeo
+ F087:2, // Almendro
+ F088:3, // Nogal
+ F089:3, // Avellano europeo
+ F090:3, // Castaño
+ O024:1, // Verbena de jardín
+ O025:3, // Lantana
+ O026:3, // Hibisco o rosa china
+ O027:3, // Bugambilia
+ O028:1, // Margarita del Cabo
+ O029:1, // Gazania
+ O030:3, // Margarita arbustiva
 }
