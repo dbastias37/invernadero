@@ -121,4 +121,24 @@ export const petalos={
  F024:3, // Camote
  F025:0, // Yacón
  F026:1, // Ajo
+ F027:1, // Jengibre
+ F028:1, // Cúrcuma
+ F029:3, // Malanga
+ F061:0, // Frutilla
+ F062:0, // Frutilla chilena
+ F063:1, // Espárrago
+ F064:1, // Alcachofa
+ F065:1, // Ruibarbo
+ F066:0, // Frambuesa
+ F067:0, // Zarzamora
+ F068:1, // Grosellero rojo
+ F069:1, // Cassis
+ F070:1, // Grosella espinosa
+ F071:3, // Arándano
+ F072:3, // Murta o murtilla
+ F073:3, // Limonero
+ F074:3, // Limón sutil
+ F075:3, // Naranjo dulce
+ F076:3, // Mandarino
+ F077:3, // Pomelo
 }
