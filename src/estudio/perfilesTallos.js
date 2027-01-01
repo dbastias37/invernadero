@@ -282,4 +282,24 @@ export const tallos={
  X057:0, // Lithops amarillo
  X058:0, // Conofito
  X059:0, // Piedra partida
+ X060:0, // Dientes de tigre
+ X094:4, // Bromelia escarlata
+ X095:4, // Bromelia plateada
+ X096:6, // Clavel del aire
+ X097:6, // Venus atrapamoscas
+ X098:6, // Rocío del Cabo
+ X099:6, // Sarracenia púrpura
+ X100:1, // Nepenthes alada
+ X081:7, // Copao
+ X082:7, // Cactus candelabro chileno
+ X083:7, // Cactus San Pedro
+ X084:7, // Viejito
+ X085:7, // Antorcha plateada
+ X086:7, // Cactus azul
+ X087:7, // Tuna
+ X088:7, // Orejas de conejo
+ X089:7, // Cactus de Navidad
+ X090:7, // Cactus de Pascua
+ X091:7, // Cactus muérdago
+ X092:7, // Reina de la noche
 }
