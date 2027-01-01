@@ -304,3 +304,18 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 - 159 · O029 Gazania (Gazania rigens). Hojas largas que nacen en la corona y abren una roseta baja. [Ficha](https://plants.ces.ncsu.edu/plants/gazania-rigens/) · [Foto](https://commons.wikimedia.org/wiki/File:Gazania_rigens-2.jpg)
 - 160 · O030 Margarita arbustiva (Argyranthemum frutescens). Láminas recortadas en segmentos finos sobre ramas abiertas. [Ficha](https://www.rhs.org.uk/plants/1531/argyranthemum-frutescens/details) · [Foto](https://commons.wikimedia.org/wiki/File:Argyranthemum_frutescens_subsp._canariae.JPG)
 - 161 · O031 Crisantemo (Chrysanthemum × morifolium). Hojas alternas con lóbulos y márgenes dentados. [Ficha](https://plants.ces.ncsu.edu/plants/chrysanthemum-x-morifolium/common-name/chrysanthemum/) · [Foto](https://commons.wikimedia.org/wiki/File:Chrysanthemum.JPG)
+
+### 162–171 · 31 pendientes en la tanda
+
+Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
+
+- 162 · O032 Rosal de China (Rosa chinensis). Folíolos dentados en un raquis impar y aguijones curvos en la rama. [Ficha](https://plants.ces.ncsu.edu/plants/rosa-chinensis/common-name/china-rose/) · [Foto](https://commons.wikimedia.org/wiki/File:Rosa_chinensis.jpg)
+- 163 · O033 Jazmín común (Jasminum officinale). Hojas opuestas compuestas con un folíolo terminal más grande. [Ficha](https://plants.ces.ncsu.edu/plants/jasminum-officinale/) · [Foto](https://www.inaturalist.org/photos/266563724)
+- 164 · O034 Jazmín estrella (Trachelospermum jasminoides). Los pares de hojas coriáceas nacen en ángulo recto respecto del par anterior. [Ficha](https://plants.ces.ncsu.edu/plants/trachelospermum-jasminoides/) · [Foto](https://commons.wikimedia.org/wiki/File:Trachelospermum_jasminoides1215878198.jpg)
+- 165 · O035 Glicina (Wisteria sinensis). Tallos volubles con hojas compuestas de folíolos opuestos y uno terminal. [Ficha](https://plants.ces.ncsu.edu/plants/wisteria-sinensis/) · [Foto](https://commons.wikimedia.org/wiki/File:Chinesischer_Blauregen_Detail_Bl%C3%BCtentraube.JPG)
+- 166 · O036 Madreselva (Lonicera periclymenum). Dos hojas ovales por nudo en una guía arqueada. [Ficha](https://plants.ces.ncsu.edu/plants/lonicera-periclymenum/common-name/honeysuckle/) · [Foto](https://www.inaturalist.org/photos/202759401)
+- 167 · O037 Alegría del hogar (Impatiens walleriana). Tallos carnosos con hojas puntiagudas de borde crenado. [Ficha](https://plants.ces.ncsu.edu/plants/impatiens-walleriana/) · [Foto](https://commons.wikimedia.org/wiki/File:Impatienswalleriana.jpg)
+- 168 · O038 Hortensia (Hydrangea macrophylla). Pares de láminas muy anchas con nervios destacados que llegan a los dientes. [Ficha](https://plants.ces.ncsu.edu/plants/hydrangea-macrophylla/) · [Foto](https://commons.wikimedia.org/wiki/File:(Natural)_Hydrangea_macrophylla,_Iwafune,_Isumi,_Chiba,_Japan_2.jpg)
+- 169 · O039 Chilco (Fuchsia magellanica). Hojas opuestas o de a tres en nudos de ramas delgadas y arqueadas. [Ficha](https://plants.ces.ncsu.edu/plants/fuchsia-magellanica/) · [Foto](https://commons.wikimedia.org/wiki/File:Fuchsia_magellanica.jpg)
+- 170 · O040 Camelia (Camellia japonica). Hojas coriáceas, alternas, finamente aserradas y de verde intenso. [Ficha](https://plants.ces.ncsu.edu/plants/camellia-japonica/) · [Foto](https://commons.wikimedia.org/wiki/File:Camellia_japonica_%27Pink_Perfection%27.jpg)
+- 171 · O041 Azalea (Rhododendron simsii). Hojas pequeñas dispuestas muy juntas cerca de los ápices. [Ficha](https://www.rhs.org.uk/plants/15682/rhododendron-simsii-ea/details) · [Foto](https://commons.wikimedia.org/wiki/File:Rhododendron_simsii-bunga_2-Lany_pirna.jpg)
