@@ -122,4 +122,24 @@ export const tallos={
  F024:6, // Camote
  F025:1, // Yacón
  F026:6, // Ajo
+ F027:6, // Jengibre
+ F028:6, // Cúrcuma
+ F029:6, // Malanga
+ F061:1, // Frutilla
+ F062:1, // Frutilla chilena
+ F063:6, // Espárrago
+ F064:1, // Alcachofa
+ F065:6, // Ruibarbo
+ F066:2, // Frambuesa
+ F067:2, // Zarzamora
+ F068:3, // Grosellero rojo
+ F069:3, // Cassis
+ F070:3, // Grosella espinosa
+ F071:2, // Arándano
+ F072:3, // Murta o murtilla
+ F073:2, // Limonero
+ F074:2, // Limón sutil
+ F075:2, // Naranjo dulce
+ F076:2, // Mandarino
+ F077:2, // Pomelo
 }
