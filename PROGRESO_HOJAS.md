@@ -693,3 +693,5 @@ Prueba de bloque con Node 24 y scripts/validar-formas.js, indicando el primer n�
 **261–280** · Validado. Quedan 23 especies. O100 Orquídea de caña, O101 Pasiflora azul, X042 Yuca gigante, X043 Sansevieria o lengua de suegra, X044 Sansevieria cilíndrica, X045 Haworthia cebra, X046 Haworthia ventana, X047 Haworthia truncada, X048 Gasteria, X049 Zamioculca, X050 Collar de perlas, X051 Collar de bananas, X052 Collar de corazones, X053 Flor de cera, X054 Hoya corazón, X055 Piedra viva, X056 Lithops mármol, X057 Lithops amarillo, X058 Conofito, X059 Piedra partida.
 
 **281–300** · Validado. Quedan 3 especies. X060 Dientes de tigre, X094 Bromelia escarlata, X095 Bromelia plateada, X096 Clavel del aire, X097 Venus atrapamoscas, X098 Rocío del Cabo, X099 Sarracenia púrpura, X100 Nepenthes alada, X081 Copao, X082 Cactus candelabro chileno, X083 Cactus San Pedro, X084 Viejito, X085 Antorcha plateada, X086 Cactus azul, X087 Tuna, X088 Orejas de conejo, X089 Cactus de Navidad, X090 Cactus de Pascua, X091 Cactus muérdago, X092 Reina de la noche.
+
+**301–303** · Validado. Quedan 0 especies. X093 Pitahaya, F101 Acelga, F102 Mizuna.

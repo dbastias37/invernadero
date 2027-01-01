@@ -304,4 +304,7 @@ export const formas={
  X090:forma(0,0,0,0,29), // Cactus de Pascua
  X091:forma(0,0,0,0,32), // Cactus muérdago
  X092:forma(0,0,0,0,39), // Reina de la noche
+ X093:forma(0,0,0,0,24), // Pitahaya
+ F101:forma(45,38,39,52), // Acelga
+ F102:forma(35,21,36,34), // Mizuna
 }
