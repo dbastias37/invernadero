@@ -124,4 +124,24 @@ export const formas={
  F024:forma(39,25,32,24), // Camote
  F025:forma(43,26,28,29), // Yacón
  F026:forma(47,39,53,10), // Ajo
+ F027:forma(40,28,41,15), // Jengibre
+ F028:forma(45,31,34,23), // Cúrcuma
+ F029:forma(48,43,27,24), // Malanga
+ F061:forma(27,21,22,30), // Frutilla
+ F062:forma(31,25,25,33), // Frutilla chilena
+ F063:forma(0,0,0,0,41), // Espárrago
+ F064:forma(26,32,22,43), // Alcachofa
+ F065:forma(42,37,28,48), // Ruibarbo
+ F066:forma(27,18,26,32), // Frambuesa
+ F067:forma(31,19,29,36), // Zarzamora
+ F068:forma(29,27,23,28), // Grosellero rojo
+ F069:forma(32,28,24,30), // Cassis
+ F070:forma(30,22,26,28), // Grosella espinosa
+ F071:forma(25,19,23,10), // Arándano
+ F072:forma(20,17,22,7), // Murta o murtilla
+ F073:forma(25,20,31,15), // Limonero
+ F074:forma(28,22,32,13), // Limón sutil
+ F075:forma(31,24,28,14), // Naranjo dulce
+ F076:forma(23,20,34,12), // Mandarino
+ F077:forma(34,27,33,18), // Pomelo
 }
