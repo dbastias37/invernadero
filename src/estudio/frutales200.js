@@ -49,7 +49,8 @@ function hoja(b,p,a,L,W,h,C,orden){
   const q=j/A-1
   m.punto(f(u,q),q===0?nervio:C,.81+.17*u+.06*q)
  },false)
- if(m.lod===0){
+ const mapa=m.limbo('h'+orden+'.'+Math.round(a*1e5))
+ if(!mapa&&m.lod===0){
   m.tallo(tira(7,u=>f(u,0)),w*.73,nervio,w*.06,4)
   if(orden%4===0||k===90){
    const n=k===90?9:5

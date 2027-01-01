@@ -259,3 +259,18 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 - 131 · F068 Grosellero rojo (Ribes rubrum). Racimos largos y colgantes. Cada baya conserva una pequeña cicatriz floral. [Ficha](https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-currants-and-gooseberries-in-the-home-garden) · [Foto](https://commons.wikimedia.org/wiki/File:Ribes_rubrum_1.jpg)
 
 Las láminas palmeadas de rejilla abierta usan el patrón 4 desde el pecíolo. Las radiales cerradas mantienen el patrón 3. El espárrago sólo recibe textura fina en escamas y cladodios, sin nervios anchos en los tallos.
+
+### 132–141 · 61 pendientes en la tanda
+
+Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
+
+- 132 · F069 Cassis (Ribes nigrum). Los racimos son cortos y las bayas oscuras conservan un cáliz seco en el extremo. [Ficha](https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-currants-and-gooseberries-in-the-home-garden) · [Foto](https://commons.wikimedia.org/wiki/File:Ribes_nigrum_a1.JPG)
+- 133 · F070 Grosella espinosa (Ribes uva-crispa). Hojas lobuladas y bayas solitarias con líneas longitudinales más claras. [Ficha](https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-currants-and-gooseberries-in-the-home-garden) · [Foto](https://commons.wikimedia.org/wiki/File:Gooseberry_closeup.jpg)
+- 134 · F071 Arándano (Vaccinium corymbosum). Hojas alternas ovaladas, con venas arqueadas y tonos rojizos en otoño. [Ficha](https://plants.ces.ncsu.edu/plants/vaccinium-corymbosum/) · [Foto](https://commons.wikimedia.org/wiki/File:Vaccinium_corymbosum(01).jpg)
+- 135 · F072 Murta o murtilla (Ugni molinae). Las ramillas llevan pares opuestos de hojas pequeñas y brillantes. [Ficha](https://www.rhs.org.uk/plants/18573/ugni-molinae/details) · [Foto](https://commons.wikimedia.org/wiki/File:Ugni_molinae.jpg)
+- 136 · F073 Limonero (Citrus × limon). Láminas ovaladas de ápice agudo y pecíolo estrecho. El limón se alarga hacia el extremo. [Ficha](https://plants.ces.ncsu.edu/plants/citrus-x-limon/) · [Foto](https://commons.wikimedia.org/wiki/File:P1030323.JPG)
+- 137 · F074 Limón sutil (Citrus × aurantiifolia). Ramificación espinosa y hojas elípticas pequeñas, de pecíolo algo alado. [Ficha](https://plants.ces.ncsu.edu/plants/citrus-x-aurantiifolia/) · [Foto](https://www.inaturalist.org/photos/304455026)
+- 138 · F075 Naranjo dulce (Citrus × sinensis). Los pecíolos de alas angostas sostienen hojas firmes en una copa redondeada. [Ficha](https://plants.ces.ncsu.edu/plants/citrus-x-sinensis/) · [Foto](https://commons.wikimedia.org/wiki/File:Orange_on_the_tree.jpg)
+- 139 · F076 Mandarino (Citrus reticulata). Hojas angostas alternas sobre ramas flexibles. La piel del fruto tiene surcos suaves. [Ficha](https://www.rhs.org.uk/plants/136064/citrus-reticulata-f/details) · [Foto](https://commons.wikimedia.org/wiki/File:Citrus_reticulata_April_2013_Nordbaden.JPG)
+- 140 · F077 Pomelo (Citrus × paradisi). El pecíolo tiene alas anchas y la lámina es grande. Los racimos arquean las ramas. [Ficha](https://plants.ces.ncsu.edu/plants/citrus-x-paradisi/) · [Foto](https://commons.wikimedia.org/wiki/File:Grapefruits_-_whole-halved-segments.jpg)
+- 141 · F078 Kumquat (Citrus japonica). Hojas lanceoladas pequeñas, copa tupida y frutos de tamaño reducido. [Ficha](https://www.rhs.org.uk/plants/83394/citrus-japonica-f/details) · [Foto](https://commons.wikimedia.org/wiki/File:Citrus_japonica.jpg)
