@@ -9,7 +9,7 @@ function rama(m,n,fn,w,c,W=.25*w,lados=6){
  m.tallo(r.path,w,c,W,lados)
  return r
 }
-function hoja(b,o,a,g,h,C,i){
+function hoja(b,o,a,g,h,C,i,clave){
  const {k,m,estres,e:{perfil:P}}=b
  const L=g*P[4]*.001,W=g*P[5]*.001
  const D=polar(a),Z=polar(a+PI/2)
@@ -33,7 +33,7 @@ function hoja(b,o,a,g,h,C,i){
   return add(f,D,L*cos(H)*u+W*t*d,y,L*sin(H)*u+lift,Z,z*W*w*(1-d))
  }
  m.banda(N,2*M+1,(u,_,j)=>m.punto(p(u,j/M-1),j===M?vein:C,.76+.22*u+.04*cos(a+j)),false)
- if(!m.lod){
+ if(!m.limbo(clave,'plana',min(1,g))&&!m.lod){
   const A=rama(m,(k===65||k===66)?Math.ceil(N/3):N,u=>p(u,0),R*.55,vein,R*.08,4)
   if(k===71||k===72||!(i%5)){
    const n=k===72?7:4
@@ -53,7 +53,7 @@ function hoja(b,o,a,g,h,C,i){
 function follaje(b,p,a,g,h,i){
  const {k,m,r,variante,t,e:{perfil:P}}=b
  if(g<.002)return
- const inicioHoja=m.pos.length/3
+ const inicioHoja=m.pos.length/3,clave='h'+i+'.'+Math.round(a*1e5)
  const brote=k===64||k===71?0xb66a39:0xb2ca61
  const C=mix(mix(P[7],k===66?0x49787b:0x839037,variante*.23+.16*r(i)),brote,.57*max(0,1-g))
  const d=polar(a)
@@ -61,8 +61,8 @@ function follaje(b,p,a,g,h,i){
   // Hoja imparipinnada con folíolo terminal y dientes a ambos lados.
   const L=.136*g,A=rama(m,8,u=>add(p,d,L*u*cos(h),y,L*u*(sin(h)-.26*u)),.0016*g,0x99573b,.00059*g)
   for(let j=0;j<3;j++)for(let z of [-1,1])
-   hoja(b,A(.22+j*.259),a+z*(1.35-.15*j),g*(.88+.084*j),h*.66,C,i+j)
-  hoja(b,A(1),a,g*1.18,h-.28,C,i)
+   hoja(b,A(.22+j*.259),a+z*(1.35-.15*j),g*(.88+.084*j),h*.66,C,i+j,`${clave}.${j}.${z}`)
+  hoja(b,A(1),a,g*1.18,h-.28,C,i,clave)
  }else if(k===73){
   // Espino: espinas estipulares, raquis, pinnas opuestas y folíolos pareados.
   for(const z of [-1,1])m.tallo([p,add(p,polar(a+z*.95),.024*g,y,.010*g)],.00155*g,0xc8ad77,.00003*g,5)
@@ -76,10 +76,11 @@ function follaje(b,p,a,g,h,i){
    for(let f=0;f<B;f++)for(const side of [-1,1]){
     const w=pinna((f+1)/B)
     m.banda(m.lod?2:3,2,(x,_,z0)=>m.punto(add(w,Z,L*.121*x*side,D,L*(.077*x+(z0-.5)*.573/B*sin(x*PI)**.41),y,L*.043*x),C,.79+x*.22),false)
+    m.limbo(`${clave}.${j}.${z}.${f}.${side}`,'plana',g)
    }
   }
- }else hoja(b,p,a,g,h,C,i)
- m.foliar(inicioHoja,'h'+i+'.'+Math.round(a*1e5))
+ }else hoja(b,p,a,g,h,C,i,clave)
+ m.foliar(inicioHoja,clave)
 }
 // Corola de pétalos superpuestos. El borde se repliega hacia dentro al envejecer.
 function corola(M,o,a,r,n,col,abre,edad=0,grande=false){
@@ -295,6 +296,7 @@ function palma(b){
     const lift=size*x*(.68+.35*z-x*(1.05+.19*estres))
     m.punto(add(p,U,size*x,V,w,Z,-sg*w*.47,y,lift+abs(w)*.43),c,.78+.16*x+.04*q)
    },false)
+   m.limbo(`f${j}.${f}.${sg}`,'plana',g)
   }
   m.foliar(inicioHoja,'f'+j)
  }
@@ -322,6 +324,7 @@ function roseta(b){
   const N=m.lod?10:22,M=m.lod?1:2
   const inicioHoja=m.pos.length/3
   m.banda(N,M*2+1,(x,_,j)=>m.punto(shape(x,j/M-1),C,.72+x*.18+.054*j),false)
+  m.limbo('h'+i,'plana',f)
   if(pu&&m.lod<2)for(let j=2;j<N-1;j+=2)for(let side of [-1,1]){
    const p=shape(j/N,side)
    m.tallo([p,add(p,Z,side*W*.24,y,W*.125),add(p,Z,side*W*.27,d,-.34*W,y,W*.2)],W*.082,0xa18347,.00001,3)
