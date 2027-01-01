@@ -202,4 +202,24 @@ export const tallos={
  O080:6, // Espatifilo o cuna de Moisés
  O081:6, // Anturio
  O082:2, // Potus
+ O083:2, // Filodendro corazón
+ O084:6, // Calatea orbifolia
+ O085:6, // Maranta
+ O086:2, // Peperomia
+ O087:6, // Cinta o mala madre
+ O088:4, // Drácena
+ O089:2, // Cheflera
+ O090:4, // Palma de salón
+ O091:4, // Areca
+ O092:1, // Begonia rex
+ O093:1, // Violeta africana
+ O094:1, // Coleo
+ O095:2, // Tradescantia
+ X022:0, // Sedum dorado
+ X023:0, // Sedum acre
+ X024:0, // Sedum vistoso
+ X025:5, // Kalanchoe florido
+ X026:1, // Planta panda
+ X027:5, // Madre de miles
+ X028:5, // Oreja de cerdo
 }
