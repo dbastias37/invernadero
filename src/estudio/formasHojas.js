@@ -164,4 +164,24 @@ export const formas={
  O028:forma(25,18,32,28), // Margarita del Cabo
  O029:forma(30,24,39,16), // Gazania
  O030:forma(34,23,31,22), // Margarita arbustiva
+ O031:forma(29,22,32,34), // Crisantemo
+ O032:forma(29,21,27,22), // Rosal de China
+ O033:forma(26,20,29,13), // Jazmín común
+ O034:forma(28,22,31,14), // Jazmín estrella
+ O035:forma(32,21,33,15), // Glicina
+ O036:forma(26,24,25,19), // Madreselva
+ O037:forma(33,25,33,28), // Alegría del hogar
+ O038:forma(38,31,25,31), // Hortensia
+ O039:forma(33,16,32,16), // Chilco
+ O040:forma(21,22,19,7), // Camelia
+ O041:forma(25,22,26,14), // Azalea
+ O042:forma(28,27,23,12), // Gardenia
+ O043:forma(32,27,30,14), // Rododendro
+ O044:forma(36,48,35,19), // Tulipán
+ O045:forma(49,46,51,7), // Narciso
+ O046:forma(38,42,41,8), // Jacinto
+ O047:forma(39,29,32,16), // Azucena
+ O048:forma(34,35,36,6), // Gladiolo
+ O049:forma(42,37,43,9), // Fresia
+ O050:forma(31,39,38,6), // Crocus
 }
