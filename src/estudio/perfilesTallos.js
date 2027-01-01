@@ -242,4 +242,24 @@ export const tallos={
  F094:3, // Olivo
  F095:3, // Vid
  F096:2, // Palto
+ F097:3, // Chirimoyo
+ F098:3, // Níspero
+ F099:3, // Mango
+ F100:3, // Kiwi
+ O064:3, // Avellano chileno
+ O065:3, // Maqui
+ O066:3, // Coigüe
+ O067:3, // Quillay
+ O068:3, // Boldo
+ O069:3, // Peumo
+ O070:4, // Palma chilena
+ O071:3, // Belloto del norte
+ O072:3, // Litre
+ O073:3, // Espino
+ O074:4, // Pata de guanaco
+ O075:4, // Chagual
+ O096:6, // Helecho espada
+ O097:6, // Culantrillo
+ O098:6, // Orquídea Phalaenopsis
+ O099:6, // Orquídea bailarina
 }
