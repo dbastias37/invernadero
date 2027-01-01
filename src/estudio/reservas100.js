@@ -229,14 +229,17 @@ function perenne(b,k){
    for(let n=0;n<15;n++){
     let z=1-(n/15)**1.67,w=.004+.004*u
     const q=punto(P(z),n*G,.0045)
-    lamina(b,B,q,n*G,w*2.8,w*.69,1.46,.28,mix(c,0x684459,.43),'petalo')
+    lamina({...b,esHoja:true,idHoja:'escama'+i+'.'+n},B,q,n*G,w*2.8,w*.69,1.46,.28,mix(c,0x684459,.43),'petalo')
    }
    if(f)for(let n=0;n<9;n++){
     const p=P(.39+n*.063),a2=n*G,q=punto(p,a2,.116*f*(1-n*.06),.056*f)
     arco(B,p,q,.001*f,0x59803c)
     for(let z=0;z<7;z++){
      let Q=p.clone().lerp(q,z/8)
-     for(let v=0;v<3;v++)B.tallo([Q,punto(Q,a2+.95*(v-1),.018*f,.012*f),punto(Q,a2+.95*(v-1),.031*f,.017*f)],.00049*f,0x568535,.00007*f,3)
+     for(let v=0;v<3;v++){
+      B.tallo([Q,punto(Q,a2+.95*(v-1),.018*f,.012*f),punto(Q,a2+.95*(v-1),.031*f,.017*f)],.00049*f,0x568535,.00007*f,3)
+      B.limbo('cladodio'+i+'.'+n+'.'+z+'.'+v,'tubo',f)
+     }
      if(z===6&&t>=5.7){let R=.003*s(t,5.7,6.1);B.huevo(Q,R,R*1.86,R,0xe8e7b6)}
     }
    }
