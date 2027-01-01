@@ -61,4 +61,24 @@ export const petalos={
  X006:3, // Rosa fantasma
  X007:3, // Piedra lunar
  X008:3, // Siempreviva mayor
+ X009:3, // Siempreviva telaraña
+ X010:3, // Aeonium arbóreo
+ X011:3, // Aeonium de Haworth
+ X012:3, // Rosa de montaña
+ X013:3, // Orostachys
+ X014:3, // Árbol de jade
+ X015:3, // Jade plateado
+ X016:1, // Collar de botones
+ X017:1, // Cordón de San José
+ X018:1, // Planta hélice
+ X019:1, // Monedita
+ X020:1, // Cola de burro
+ X021:1, // Dedos rojos
+ X061:0, // Asiento de suegra
+ X062:0, // Bonete de obispo
+ X063:0, // Cactus estrella
+ X064:0, // Cactus erizo
+ X065:0, // Cactus de Pascua boliviano
+ X066:0, // Mammillaria alargada
+ X067:0, // Mammillaria plumosa
 }
