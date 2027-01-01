@@ -514,6 +514,7 @@ export async function start(carga){
   jardin.portada(modo==='portada')
   viento.paso(delta,ctrl,prefs.quieto||modo==='portada')
   vivero.mundo.detalle(cam,viento);vitrina.detalle(cam,viento)
+  viento.resolver(cam)
   const fijas=modo==='portada'||modo==='notebook'
   sombras(instante,modo,hora,ctrl.actuators.calle.t,ctrl.moving||barrio.posicion||modo==='caja')
   if(cam===camera&&mundo.camara.activa)mundo.camara.dibujar()

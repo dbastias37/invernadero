@@ -1,0 +1,72 @@
+import * as T from 'three'
+import {catalogo} from '../src/vivero/catalogo.js'
+import {tejido} from '../src/vivero/tejido.js'
+import {prepararBrisa,brisaVivero} from '../src/vivero/brisa.js'
+// Ensayo fuera del juego. Comparar triángulos de los limbos seleccionados
+// antes y después de aplicar en CPU el mismo peso del programa de vértices.
+// Se cuentan parejas de caras, no píxeles visibles ni penetración en mm.
+const cam=new T.Group(),ray=new T.Ray(),inter=new T.Vector3(),tmp=new T.Vector3()
+function corta(a,b){
+ for(let k=0;k<3;k++){
+  ray.origin.copy(a[k]);ray.direction.subVectors(a[(k+1)%3],a[k])
+  const d=ray.direction.lengthSq()
+  if(ray.intersectTriangle(...b,false,inter)&&inter.distanceToSquared(ray.origin)<d)return true
+ }
+ return false
+}
+function contar(lista){
+ const t=[]
+ for(const [j,b] of lista.entries())for(const m of new Set(b.piel.hojas.map(h=>h.grupo.m))){
+  const g=m.geometry,{position:a,foliar:u,flexibilidad:f}=g.attributes
+  const pts=Array.from({length:a.count},(_,i)=>{
+   const p=new T.Vector3().fromBufferAttribute(a,i)
+   const id=f.array[i*3+2]
+   if(id)p.addScaledVector(tmp.fromArray(b.piel.roces,Math.abs(id)*3),Math.max(0,((id<0?(u.getZ(i)*255-128)/126:u.getY(i))-.012)/.988))
+   return p.applyMatrix4(m.matrixWorld)
+  })
+  const ix=g.index.array
+  for(let i=0;i<ix.length;i+=3){
+   const id=Math.abs(f.array[ix[i]*3+2])
+   if(!id||!u.getZ(ix[i]))continue
+   const p=[pts[ix[i]],pts[ix[i+1]],pts[ix[i+2]]]
+   const box=new T.Box3().setFromPoints(p)
+   t.push({p,box,x:box.min.x,id:id+100*j,j})
+  }
+ }
+ t.sort((a,b)=>a.x-b.x)
+ let n=0,inter=0,pares=new Set()
+ for(let i=0;i<t.length;i++){
+  const a=t[i]
+  for(let j=i+1;j<t.length;j++){
+   const b=t[j]
+   if(b.x>a.box.max.x)break
+   if(a.id===b.id||!a.box.intersectsBox(b.box))continue
+   if(corta(a.p,b.p)||corta(b.p,a.p)){
+    n++
+    pares.add(Math.min(a.id,b.id)*1000+Math.max(a.id,b.id))
+    if(a.j!==b.j)inter++
+   }
+  }
+ }
+ return [n,inter,pares.size]
+}
+console.log('Especie · antes y después [cruces totales, entre plantas, pares de limbos afectados]')
+const total=[0,0,0,0,0,0]
+for(const j of [0,4,9,12,1,5,6,8,10,15,18,24]){
+ const e=catalogo[j],lista=[]
+ for(const i of [-1,1]){
+  const g=tejido(e,{pose:7,lod:1,recorrido:true,semillaVisual:742+i,variante:0},true)
+  const b=prepararBrisa(g,742+i,e.clave.startsWith('X'))
+  lista.push(b)
+  const caja=new T.Box3().setFromObject(g),ancho=caja.getSize(new T.Vector3()).x
+  g.position.x=ancho*.30*i;g.updateMatrixWorld()
+ }
+ const motor=brisaVivero(),antes=contar(lista)
+ motor.paso(1/60,{player:{x:0,z:0,gait:0,yaw:0},actuators:{calle:{t:0},servicio:{t:0}}},true)
+ lista.forEach(b=>motor.aplicar(b,{}))
+ motor.resolver(cam)
+ const despues=contar(lista)
+ console.log(e.clave,antes,despues)
+ ;[...antes,...despues].forEach((x,i)=>total[i]+=x)
+}
+console.log('Total',total.slice(0,3),total.slice(3))

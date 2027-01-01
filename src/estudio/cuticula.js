@@ -30,7 +30,7 @@ export function preparar(m,clave,semilla,edad){
 
 // El tercer byte codifica el margen firmado. Cero se reserva para los
 // demás órganos del lote. No hay texturas ni llamadas por hoja.
-export const superficies=new WeakMap()
+export const superficies=new WeakMap(),limbos=new WeakMap()
 // El perímetro normalizado sólo depende de las columnas de cada anillo.
 const anillos=new Map()
 function anillo(c){
@@ -107,6 +107,7 @@ export function revestir(m,obj){
  }
  geo.setAttribute('foliar',new BufferAttribute(datos,3,true))
  superficies.set(geo,m.piel.perfil)
+ if(m.lod===1)limbos.set(geo,zonas)
  const mat=obj.material
  mat.defines.HOJAS_DOS=1
  mat.onBeforeCompile=s=>{

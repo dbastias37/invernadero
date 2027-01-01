@@ -1,6 +1,7 @@
 import {MathUtils,MeshDepthMaterial,RGBADepthPacking,Vector3,Vector4} from 'three'
 import {azar} from '../estudio/malla.js'
 import {articulaciones,cabecera,desplazar,responder,detener} from './ramales.js'
+import {envolventes,contactos} from './contacto.js'
 import {doors} from '../level.js'
 
 const puerta=doors.find(d=>d.id==='servicio'),centro=(puerta.zInicio+puerta.zFin)/2
@@ -37,11 +38,15 @@ export function prepararBrisa(raiz,semilla,rigida=false,colgante=false){
   if(m.isMesh&&!m.isInstancedMesh&&m.geometry.userData.bandas&&m.material.isMeshStandardMaterial&&!m.userData.compartido)mallas.push(m)
  })
  const sistema=articulaciones(mallas,semilla)
+ const piel=envolventes(mallas)
  function programa(shader){
   shader.uniforms.aireVivero={value:aire}
   shader.uniforms.formaBrisa={value:forma}
   shader.uniforms.pivotesBrisa={value:sistema.pivotes}
   shader.uniforms.girosBrisa={value:sistema.giros}
+  shader.uniforms.roces={value:piel.roces}
+  // El pase de profundidad no incluye el programa de la cutícula.
+  if(!shader.uniforms.vasos)shader.vertexShader='attribute vec3 foliar;\n'+shader.vertexShader
   shader.vertexShader=cabecera+shader.vertexShader.replace('#include <project_vertex>',desplazar)
  }
  for(const m of mallas){
@@ -55,12 +60,14 @@ export function prepararBrisa(raiz,semilla,rigida=false,colgante=false){
   m.customDepthMaterial=sombra
   m.material.addEventListener('dispose',()=>sombra.dispose())
  }
- return {...sistema,raiz,aire,forma,fase,flex:rigida?.14:1,x:0,z:0,vx:0,vz:0}
+ return {...sistema,piel,raiz,aire,forma,fase,flex:rigida?.14:1,x:0,z:0,vx:0,vz:0}
 }
 
 export function brisaVivero(perfil=perfiles[ajusteBrisa.perfil]){
+ const contacto=contactos()
  let tiempo=0,x,z,yaw,dx=0,dz=0,giro=0,dt=0,apertura=0,principal=0,quieto=false,ctrl
  function paso(delta,mando,reducir=false){
+  contacto.iniciar()
   ctrl=mando;quieto=reducir;dt=min(.1,delta)
   const p=ctrl.player
   if(!quieto&&dt>0)tiempo+=dt
@@ -76,6 +83,7 @@ export function brisaVivero(perfil=perfiles[ajusteBrisa.perfil]){
  }
  function aplicar(b,o,aumento=ajusteBrisa.aumento,peso=ajusteBrisa.peso,libertad=ajusteBrisa.libertad){
   const {raiz,aire,forma,fase,flex}=b
+  contacto.incluir(b,o,ctrl)
   if(quieto){
    if(aire.w||b.residuo||b.x||b.z)detener(b)
    return
@@ -124,5 +132,5 @@ export function brisaVivero(perfil=perfiles[ajusteBrisa.perfil]){
   forma.x=perfil.vaiven;forma.y=perfil.hoja;forma.w=1
   aire.set((b.x*c-b.z*s)*aumento,(b.z*c+b.x*s)*aumento,ciclo,hypot(b.x,b.z)*aumento)
  }
- return {paso,aplicar}
+ return {paso,aplicar,resolver:cam=>contacto.resolver(cam,dt,ctrl.moving)}
 }

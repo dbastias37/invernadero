@@ -96,6 +96,13 @@ export function articulaciones(mallas,semilla){
 
 export function restaurarBrisa(b,anterior){
  for(const k of ['x','z','vx','vz','residuo'])b[k]=anterior[k]
+ if(b.piel?.hojas.length&&anterior.piel){
+  const limbos=new Map(anterior.piel.hojas.map(h=>[h.clave,h.id]))
+  for(const h of b.piel.hojas){
+   const id=limbos.get(h.clave)
+   if(id)for(let i=0;i<3;i++)b.piel.roces[3*h.id+i]=anterior.piel.roces[3*id+i]
+  }
+ }
  const previas=new Map(anterior.piezas.map(p=>[p.clave,p]))
  for(const p of b.piezas){
   const viejo=previas.get(p.clave)
@@ -147,6 +154,7 @@ export function responder(b,fx,fz,tiempo,dt,perfil,aumento,peso=1,libertad=1){
 export const cabecera=`
  uniform vec4 aireVivero, formaBrisa;
  uniform vec4 pivotesBrisa[${capacidad}], girosBrisa[${capacidad}];
+ uniform vec3 roces[${capacidad}];
  attribute vec3 flexibilidad;
  vec3 doblar(vec3 punto,int i){
   if(i==0)return punto;
@@ -171,6 +179,12 @@ export const desplazar=`
   float faseRama=sin(lateral+aireVivero.z);
   transformed.xz+=apoyo*formaBrisa.x*(aireVivero.xy*(.0036+.0021*faseRama)
     +vec2(-aireVivero.y,aireVivero.x)*(.003*faseRama));
+ }
+ // El signo distingue limbos radiales. El pecíolo conserva su anclaje.
+ if(abs(flexibilidad.z)>.003){
+  int idRoce=int(abs(flexibilidad.z)*127.+.5);
+  float uRoce=flexibilidad.z<0.?(foliar.z*255.-128.)/126.:foliar.y;
+  transformed+=roces[idRoce]*max(0.,(uRoce-.012)/.988);
  }
  #include <project_vertex>
 `
