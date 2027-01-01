@@ -36,6 +36,10 @@ export function hojasSedum(m,a,b,inicio,id,color,escala,detalle,cantidad=10){
   const fin=m.punto(offset(origen,dir,l,alto,l*.08),tinta(tono,0xdbdfad,.23))
   for(let i=0;i<caras;i++)m.ind.push(ultimo+i,fin,ultimo+(i+1)%caras)
   m.bandas.push(ini,fin-ini+1)
+  if(m.piel){
+   m.ultima={b:ini+1,n:(fin-ini-1)/caras-1,c:caras}
+   m.limbo(id+"."+k,"sedum")
+  }
   m.foliar(ini,cantidad===1?'s'+id+'.'+k:'g'+id+'.'+(1+Math.floor(k/cantidad))+'.'+j)
  }
  if(!detalle&&cantidad>1&&m.rejillas){

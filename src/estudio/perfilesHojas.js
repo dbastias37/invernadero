@@ -75,4 +75,14 @@ export const perfiles={
  X016:perfil(1,0,68,63,67,0,83,27,31,9,6,61,28,63,0), // Collar de botones
  X017:perfil(0,0,61,57,76,0,73,39,24,4,5,55,25,54,0), // Cordón de San José
  X018:perfil(2,0,95,78,47,0,75,24,52,12,4,34,30,63,0), // Planta hélice
+ X019:perfil(1,0,35,32,118,0,79,33,24,4,2,53,18,61,0), // Monedita
+ X020:perfil(1,0,54,73,62,0,89,26,12,2,0,58,16,72,0), // Cola de burro
+ X021:perfil(1,0,41,37,109,0,95,31,19,2,0,81,13,75,0), // Dedos rojos
+ X061:perfil(1,0,74,54,85,0,100,0,0,0,0,36,0,55,0), // Asiento de suegra
+ X062:perfil(2,0,105,83,42,0,100,0,0,0,0,49,0,58,0), // Bonete de obispo
+ X063:perfil(0,0,86,68,62,0,100,0,0,0,0,42,0,48,0), // Cactus estrella
+ X064:perfil(1,0,62,47,88,0,100,0,0,0,0,45,0,65,0), // Cactus erizo
+ X065:perfil(1,0,58,44,93,0,100,0,0,0,0,38,0,61,0), // Cactus de Pascua boliviano
+ X066:perfil(0,0,81,58,74,0,100,0,0,0,0,52,0,54,0), // Mammillaria alargada
+ X067:perfil(2,0,91,73,47,0,100,0,0,0,0,31,0,52,0), // Mammillaria plumosa
 }

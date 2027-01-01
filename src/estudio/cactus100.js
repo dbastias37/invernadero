@@ -155,6 +155,7 @@ export function modelar(b){
    const sombra=.89+.1*cos(a*N)*juvenil+.053*sin(3*q*PI+a*5)
    m.punto(punto(q,a),C,sombra*(.72+.28*curva(q,0,.28)))
   })
+  m.limbo(idx,"epidermis",u)
   if(astro&&lod<2){
    const motas=(k===1?795:V?905:249)*(1-.78*lod)
    for(let j=0;j<motas;j++){
