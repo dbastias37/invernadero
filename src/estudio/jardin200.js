@@ -102,7 +102,7 @@ function flor(b,m,p,id,a,U,R,V,C){
  }
  const axis=add(p,y,R*.087)
  tallo(p,axis,R*.091,0x659243)
- centro(axis,R*.132,0x7ba246)
+ m.huevo(axis,R*.132,R*.075,R*.132,0x7ba246,8)
  if(peque){
   let hyd=id===38,N=hyd?35:id===25?22:16
   for(let j=0;j<N;j++){
@@ -111,23 +111,24 @@ function flor(b,m,p,id,a,U,R,V,C){
    tallo(axis,q,R*.017,0x91aa55)
    const co=id===25?mix(0xffea40,pet,s(U+dist*.84,6.16,6.89)):mix(pet,0xfff9cf,r(94+j)*.28)
    const z=add(q,y,R*.106)
-   tallo(q,z,R*.026,co,R*.04)
+   m.filamento([q,z],R*.026,co,R*.04)
    for(let k=0;k<(hyd?4:5);k++)paleta(z,az+k*tau/(hyd?4:5),R*(hyd?.207:.26),R*(hyd?.134:.115),1.48-1.05*abre,-.47*abre,co,0,2)
    if(!L)centro(z,R*.048,hyd?pet:0xfff0b5)
   }
  }else if(id===26){
   for(let j=0;j<5;j++)paleta(axis,a+tau*j/5,R*1.09,R*.64,1.48-.87*abre,-.79*abre,pet,.54,3)
   const tip=add(axis,d(a),R*.74,y,R*.84)
-  tallo(axis,tip,R*.038,0xd83a36)
+  m.filamento([axis,tip],R*.038,0xd83a36)
   for(let i=0;i<28;i++){
    const q=axis.clone().lerp(tip,.56+.33*i/28)
    const z=add(q,d(i*oro),R*.116,y,.009*u)
-   tallo(q,z,.00048*u,0xffc154)
-   centro(z,.0024*u,0xffcb36)
+   m.filamento([q,z],.00048*u,0xffc154)
+   m.antera(z,.0024*u,.0017*u,.0018*u,0xffcb36,6)
   }
   for(let i=0;i<5;i++){
    const q=add(tip,d(i*tau/5),R*.078,y,.005*u)
-   tallo(tip,q,R*.015,0xdd4754);centro(q,R*.046,0xc92537)
+   m.filamento([tip,q],R*.015,0xdd4754)
+   centro(q,R*.046,0xc92537)
   }
  }else if(id===27){
   for(let j=0;j<3;j++){
@@ -179,14 +180,15 @@ function flor(b,m,p,id,a,U,R,V,C){
   for(let i=0;i<7;i++){
    const az=i*tau/7
    const path=tira(8,k=>add(axis,d(az),R*k*.65,y,R*(.64*k-.27*k*k)))
-   m.tallo(path,R*.071,mix(pet,0xd07049,.17),R*.122)
+   m.filamento(path,R*.071,mix(pet,0xd07049,.17),R*.122)
    const q=path.at(-1)
    paleta(q,az,R*.53,R*.21,.62,.55,pet)
    paleta(q,az,R*.47,R*.11,-.63,-.41,pet)
+   m.pistilo(q,add(v(),d(az),.94,y,.34).normalize(),.71*R,.013*R)
    for(let j=-2;j<=2;j++){
     const z=add(q,d(az+j*.074),R*.49,y,R*(.18+.09*j))
-    tallo(q,z,R*.011,0xfbe499)
-    centro(z,R*.038,0xb96724)
+    m.filamento([q,z],R*.011,0xfbe499)
+    m.antera(z,R*.038,R*.052,R*.028,0xb96724,6)
    }
   }
  }else if(id===37){
@@ -196,16 +198,17 @@ function flor(b,m,p,id,a,U,R,V,C){
   centro(axis,R*.18,0xfffce6)
  }else if(id===39){
   const q=add(axis,y,-R*.55)
-  tallo(axis,q,R*.153,pet,R*.193)
+  m.filamento([axis,q],R*.153,pet,R*.193)
   const purp=V?0xfff8fa:0x6323b6
   for(let i=0;i<4;i++){
    paleta(q,i*PI*.5,R*.83,R*.163,-1.54+abre*.98,1.3*abre,pet)
    paleta(q,i*PI*.5+.68,R*.68,R*.318,-1.51+.32*abre,.22,purp)
   }
-  for(let i=0;i<9;i++){
-   const z=add(q,d(i*tau/8),i===8?0:R*.224,y,-R*(i===8?1.22:1))
-   tallo(q,z,R*.018,pet)
-   centro(z,R*.043,i===8?0xffe7c8:0xc73256)
+  m.pistilo(q,v(0,-1,0),R*1.22,R*.029,1,0xffe7c8)
+  for(let i=0;i<8;i++){
+   const z=add(q,d(i*tau/8),R*.224,y,-R*(i%2?.87:1))
+   m.filamento([q,z],R*.018,pet)
+   m.antera(z,R*.043,R*.061,R*.035,0xc73256,6)
   }
  }else{
   const n=id===43?8:3
@@ -215,7 +218,8 @@ function flor(b,m,p,id,a,U,R,V,C){
    const h=embudo(q,R*.76,R*.55,pet)
    centro(h,R*.548,pet)
    for(let j=0;j<5;j++)paleta(h,az+j*tau/5,R*.93,R*.49,1.35-.56*abre,-.71*abre,pet,.12)
-   polen(h,5,R*.31,R*.62)
+   polen(h,id===43?10:5,R*.31,R*.62)
+   m.pistilo(h,y,R*.78,R*.024)
    if(!L)for(let j=0;j<9;j++){
     const k=.16+r(41+j)*.24,z=add(h,d(az),R*k,d(az+PI/2),R*(r(j)-.5)*.26,y,R*.28*Math.sqrt(1-k*k/.3))
     centro(z,R*.038,0x9c294f)

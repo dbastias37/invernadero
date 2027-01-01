@@ -52,3 +52,30 @@ Se reutiliza el atributo foliar con tercer byte 255. La primera coordenada disti
 **281–300** · Validado. Quedan 3. X060 Dientes de tigre, X094 Bromelia escarlata, X095 Bromelia plateada, X096 Clavel del aire, X097 Venus atrapamoscas, X098 Rocío del Cabo, X099 Sarracenia púrpura, X100 Nepenthes alada, X081 Copao, X082 Cactus candelabro chileno, X083 Cactus San Pedro, X084 Viejito, X085 Antorcha plateada, X086 Cactus azul, X087 Tuna, X088 Orejas de conejo, X089 Cactus de Navidad, X090 Cactus de Pascua, X091 Cactus muérdago, X092 Reina de la noche.
 
 **301–303** · Validado. Quedan 0. X093 Pitahaya, F101 Acelga, F102 Mizuna.
+
+## Alcance verificado
+
+De las 303 entradas, 281 muestran tejido floral en el ciclo normal en alguna de las fases muestreadas. En semillero se suman zanahoria, rabanito, chirivía, salsifí, betarraga y nabo. Esto incluye estructuras que no son pétalos verdaderos, como las espatas y los glomérulos de la betarraga.
+
+Las 16 excepciones conservan el ciclo existente. F001 es la roseta de lechuga cosechada para rebrote. O076, O082–O085 y O088–O091 corresponden a plantas cultivadas por el follaje sin floración expuesta en este modelo. O077–O079 y F092 son Ficus con flores internas. O096 y O097 son helechos. La prueba exige que estos modelos no tengan tejido floral externo.
+
+### Contraste con las referencias
+
+Se usaron las descripciones de floración del catálogo y las imágenes locales de [Plantipedia](assets/plantipedia/creditos.json). No todas muestran flores. La foto de F084 muestra el fruto, por ejemplo. Los enlaces a literatura externa no se pudieron verificar desde el entorno. Las asignaciones de acabado son interpretaciones del aspecto y de la forma, sin una medición óptica individual. Se conserva la paleta por cultivar, que puede diferir del ejemplar fotografiado.
+
+| Muestra | Rasgo observado o descrito | Tratamiento |
+|---|---|---|
+| O013 · Papaver rhoeas | Pétalos finos arrugados con mancha basal | Pliegues de malla, estrías, mayor paso de luz |
+| O026 · Hibiscus rosa-sinensis | Columna prominente con anteras laterales | Columna, filamentos, anteras y cinco terminaciones del estilo diferenciadas |
+| O029 · Gazania rigens | Base de las lígulas pigmentada | Mancha gradual sobre la superficie, flósculos centrales con relieve |
+| O032 · Rosa chinensis | Pétalos interiores recogidos | Anchura y apertura según el orden de inserción, reflejo difuso |
+| O039 · Fuchsia magellanica | Flor colgante | Dos alturas para los ocho estambres y estilo sobresaliente |
+| X064 · Echinopsis oxygona y X093 · Selenicereus undatus | Flores tubulares con varias series de tépalos | Apertura por capa y estigma separado de las anteras |
+| O101 · Passiflora caerulea | Corona filamentosa y columna central | Anteras y estigmas orientados en la base local de la flor |
+| O098 · Phalaenopsis amabilis | Segmentos anchos y labelo | Acabado ceroso y centro especializado sin corona de estambres libres |
+
+### Revisión en pantalla
+
+[Comparación de cuatro flores en el visor](capturas/petalos-2.webp). Arriba se muestra la versión base y debajo Pétalos 2.0. Cada pareja comparte cámara, semilla 742, fase e iluminación. Se revisaron además el cerezo, la azucena, el hibisco, la orquídea y la pitahaya en Chromium con WebGL 2 por software. Es una muestra visual. El control de las 303 entradas es programático.
+
+Después de los bloques se revisaron los órganos del chilco, hibisco, petunia, madreselva, geranios y crasas. En las panículas densas se modeló un anillo de puntas en lugar de miles de anteras separadas. Se repitieron las pruebas de las especies afectadas.

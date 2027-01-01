@@ -5,6 +5,9 @@ import {pathToFileURL} from 'node:url'
 import {catalogo} from '../src/vivero/catalogo.js'
 import {tejido} from '../src/vivero/tejido.js'
 import {medir,limpiar} from '../src/estudio/malla.js'
+// Para medir las corolas durante la floración usar POSE=5.92.
+const pose=Number(process.env.POSE??7)
+if(!Number.isFinite(pose)||pose<0||pose>8)throw Error('Fase inválida')
 const tanda=process.argv[2]??'1'
 if(!['1','2','3','todas'].includes(tanda))throw Error("Tanda inválida")
 const especies=tanda==='todas'?catalogo:catalogo.slice(101*(tanda-1),101*tanda)
@@ -18,7 +21,7 @@ function generar(crear,especies){
  const inicio=performance.now(),consumo=process.cpuUsage(),hilo=process.threadCpuUsage()
  let bytes=0,caras=0,llamadas=0
  for(const e of especies){
-  const g=crear(e,{pose:7,lod:1,recorrido:true,semillaVisual:742,variante:0},true)
+  const g=crear(e,{pose,lod:1,recorrido:true,semillaVisual:742,variante:0},true)
   const m=medir(g)
   bytes+=m.memoria;caras+=m.triangulos;llamadas+=m.llamadas
   limpiar(g)

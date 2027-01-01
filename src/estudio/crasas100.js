@@ -115,6 +115,23 @@ export function modelar(b){
   const c=offset(o,eje,lim*L)
   if(campana)m.huevo(o,.32*L,.36*L,.32*L,n===7?0xc2bfbd:0x78a15c,8)
   m.disco(c,radio*L,radio*L,radio*L,0xf8c243,6)
+  // En las rosetas abiertas, una corona doble de anteras rodea los carpelos.
+  if(!lod&&B>.28&&n>=10&&n<=13){
+   // Las panículas tienen hasta 124 flores. Un solo anillo por flor
+   // conserva los picos sin construir miles de anteras independientes.
+   m.banda(2,4*np,(u,a,j)=>{
+    const h=L*(.37-.14*(j%2))*sin(PI*u)
+    m.punto(offset(o,polar(a),L*B*(.145+.09*u),y,h),u===.5?0xeb9d24:0xffdd8b)
+   })
+   m.floral(3)
+  }else if(!lod&&!campana&&B>.28&&n<=9){
+   for(let j=0;j<2*np;j++){
+    const az=j*PI/np,dist=j%2?.19:.28
+    const q=offset(o,polar(az),L*B*dist,y,L*(j%2?.31:.37))
+    m.filamento([o,q],L*.014,0xffdd8b,L*.009,4)
+    m.antera(q,L*.028,L*.041,L*.029,0xdb8529,5)
+   }
+  }
   for(let j=0;j<np;j++){
    let th=tau*j/np,vec=offset(v(),horizontal,sin(th),vert,cos(th))
    let side=eje.clone().cross(vec)

@@ -63,7 +63,14 @@ function corola(m,id,p,a,inclinacion,R,c,abre,seca,ang){
   })
   if(boca)for(const s of [-1,1])petalo(s*PI/2,.54,.55,1.27,s===1?.63:-.04,c,'ancho')
   if(id===19)disco(1,.31,.13,0xffefe2,5)
-  if(id===6)m.pistilo(p,axis,.65*R,.036*R,2)
+  if(id===6){
+   m.pistilo(p,axis,.65*R,.036*R,2)
+   if(!m.lod)for(let j=0;j<5;j++){
+    const q=P(.117,.56+.073*cos(2*j),ang+tau*j/5)
+    m.filamento([eje(.23),q],R*.012,0xffeda8)
+    m.antera(q,R*.022,R*.052,R*.021,0xd7b262,6,null,[x,axis,z])
+   }
+  }
  }else if(id===17){
   petalo(PI/2,1.25,.89,.08,.25,c,'ancho',0xffead3)
   for(const s of [-1,1])petalo(-PI/2+s*.92,.94,.48,.17,.77,tinta(c,0x662c77,.37),'ancho')
@@ -95,6 +102,15 @@ function corola(m,id,p,a,inclinacion,R,c,abre,seca,ang){
   }
   disco(.186,.129,.088,oroFlor)
   if(id===9||id===10||id===15||id===22||id===23)m.pistilo(p,axis,.38*R,.034*R,id===9?3:1)
+  if(!m.lod&&(id===9||id===10||id===22||id===23)){
+   const N=id===9?8:id===10?6:7
+   for(let j=0;j<N;j++){
+    const h=id===10&&j%3===0?.21:.3
+    const q=P(.184,h+.024*cos(j),ang+tau*j/N)
+    m.filamento([p,q],.014*R,0xffeda8)
+    m.antera(q,R*.026,R*.047,R*.023,oroFlor,5,null,[x,axis,z])
+   }
+  }
   if(id===9)m.tallo([p,P(.09,-.46,-PI/2),P(.45,-1,-PI/2)],R*.165,c,R*.012)
  }
 }
