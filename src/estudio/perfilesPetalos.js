@@ -301,4 +301,7 @@ export const petalos={
  X090:0, // Cactus de Pascua
  X091:0, // Cactus muérdago
  X092:0, // Reina de la noche
+ X093:0, // Pitahaya
+ F101:1, // Acelga
+ F102:1, // Mizuna
 }
