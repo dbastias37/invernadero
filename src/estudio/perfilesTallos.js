@@ -162,4 +162,24 @@ export const tallos={
  O028:1, // Margarita del Cabo
  O029:1, // Gazania
  O030:3, // Margarita arbustiva
+ O031:1, // Crisantemo
+ O032:3, // Rosal de China
+ O033:2, // Jazmín común
+ O034:2, // Jazmín estrella
+ O035:3, // Glicina
+ O036:3, // Madreselva
+ O037:0, // Alegría del hogar
+ O038:2, // Hortensia
+ O039:3, // Chilco
+ O040:3, // Camelia
+ O041:3, // Azalea
+ O042:3, // Gardenia
+ O043:3, // Rododendro
+ O044:6, // Tulipán
+ O045:6, // Narciso
+ O046:6, // Jacinto
+ O047:6, // Azucena
+ O048:6, // Gladiolo
+ O049:6, // Fresia
+ O050:6, // Crocus
 }
