@@ -46,3 +46,18 @@ Cada bloque pasa `node scripts/validar-tallos.js N` donde N es la primera posici
 **281–300** · Validado. Quedan 3. X060 Dientes de tigre, X094 Bromelia escarlata, X095 Bromelia plateada, X096 Clavel del aire, X097 Venus atrapamoscas, X098 Rocío del Cabo, X099 Sarracenia púrpura, X100 Nepenthes alada, X081 Copao, X082 Cactus candelabro chileno, X083 Cactus San Pedro, X084 Viejito, X085 Antorcha plateada, X086 Cactus azul, X087 Tuna, X088 Orejas de conejo, X089 Cactus de Navidad, X090 Cactus de Pascua, X091 Cactus muérdago, X092 Reina de la noche.
 
 **301–303** · Validado. Quedan 0. X093 Pitahaya, F101 Acelga, F102 Mizuna.
+
+## Revisión botánica y de uniones
+
+La revisión se hizo con las cuatro series aportadas, las fichas locales del catálogo y las láminas de las 303 fotografías de `assets/plantipedia/fotos.json`. Los autores y enlaces están en [creditos.json](assets/plantipedia/creditos.json). Se contrastaron el porte y el órgano visible con las fichas de `src/estudio`. La consulta externa a NC State devolvió HTTP 403. Muchas fotos muestran flor o fruto sin detalle del eje. Los acabados en esos casos son estimaciones por tipo de tejido y no constituyen una verificación anatómica individual.
+
+Correcciones de perfil tras la revisión de los 16 bloques.
+
+- Tejido liso para el dedal de oro, las varas de pata de guanaco y las guías de tradescantia. En X012, X013, X018, X025, X027, X030, X031 y X052 se evita dibujar súber agrietado o vello en ejes tiernos.
+- Acabado pubescente en rocoto, garbanzo, orégano, melisa y garra de oso. Lenticelas en cerezo, guindo y las guías maduras de Hoya kerrii.
+- Anillos para la orquídea de caña. Estrías para el escapo de chagual y los ejes de Guzmania y Aechmea. En el apio se respeta el canal de la penca y se siguen sus 16 tramos.
+- El cierre del pecíolo se prolonga por el primer segmento de la nervadura cuando ambos nacen en el mismo punto y avanzan en el mismo sentido. Se toma la posición después de la curvatura de Hojas 3.0. En limbos radiales o de orientación opuesta se conserva el cierre en la base. Se mantienen los índices separados para la poda.
+
+La primera fila muestra de5376e y la segunda Tallos 2.0, con la misma luz, cámara y semilla 742. De izquierda a derecha se ven gomero, drácena, árbol de jade y tomate cherry con tutor.
+
+![Comparación de los tallos antes y después](capturas/tallos-2.webp)

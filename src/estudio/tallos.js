@@ -23,7 +23,7 @@ export function registrarEje(piel,path,b,c,r,end,color,perfil){
  if(perfil==='peciolo')tipo=tipo===1?1:6
  else if(tipo>=2&&tipo<=5){
   // Una rama verde fina todavía no tiene la corteza del eje adulto.
-  if(r<.0026||piel.edad<2.2||color.g>color.r*1.27&&tipo===3)tipo=tipo===5?0:2
+  if(r<.0026||piel.edad<2.2||color.g>color.r*1.27&&tipo===3)tipo=tipo===5?0:tipo===4?6:2
  }
  const eje={b,c,n,path,r,tipo}
  piel.ejes.push(eje)
@@ -45,10 +45,27 @@ function fila(datos,k,c,a,tipo,giro,v){
   datos[k+2]=0
  }
 }
-export function pintarEjes(piel,datos){
+// Las zonas y los ejes están ordenados por vértice. Prolongar sólo
+// cierres con una lámina que nazca aquí y avance en la misma dirección.
+// Se usa el limbo ya curvado, sin retocar la base de contacto o de poda.
+function prolongar(zona,pos,col,centro,path,n,radio){
+ if(!zona||zona.tipo!=='plana'||!zona.n)return
+ const k=3*centro,i=3*(zona.b+(zona.c>>1)),j=i+3*zona.c
+ if((pos[i]-pos[k])**2+(pos[i+1]-pos[k+1])**2+(pos[i+2]-pos[k+2])**2>1.e-12)return
+ const dx=pos[j]-pos[k],dy=pos[j+1]-pos[k+1],dz=pos[j+2]-pos[k+2]
+ const anterior=path[n-1]
+ if(dx*(pos[k]-anterior.x)+dy*(pos[k+1]-anterior.y)+dz*(pos[k+2]-anterior.z)<=0)return
+ const t=Math.min(.92,2.1*radio/Math.sqrt(dx*dx+dy*dy+dz*dz))
+ for(let l=0;l<3;l++){
+  pos[k+l]+=(pos[j+l]-pos[k+l])*t
+  col[k+l]+=(col[j+l]-col[k+l])*.55
+ }
+}
+export function pintarEjes(piel,datos,pos,col){
  if(!piel.ejes)return
  const fase=piel.faseTallo
- for(const {b,c,n,path,r,tipo,centro} of piel.ejes){
+ let zona=0
+ for(const {b,c,n,path,r,tipo,centro,radioFinal} of piel.ejes){
   const a=vuelta(c),giro=fase%30
   // Muestreo por longitud de arco en metros. El mismo mapa en una
   // rama fina se repite más a menudo que en el tronco.
@@ -61,7 +78,11 @@ export function pintarEjes(piel,datos){
    if(i)v+=path[i].distanceTo(path[i-1])*escala
    fila(datos,3*(b+i*c),c,a,tipo,giro,Math.round(v))
   }
-  if(centro)datos.copyWithin(3*centro,3*(centro-c),3*(centro-c+1))
+  if(centro){
+   datos.copyWithin(3*centro,3*(centro-c),3*(centro-c+1))
+   while(zona<piel.zonas.length&&piel.zonas[zona].b<centro)zona++
+   prolongar(piel.zonas[zona],pos,col,centro,path,n,radioFinal)
+  }
  }
 }
 // Cactus con tallo fotosintético construido por anillos en vez de tubos.

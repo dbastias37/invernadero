@@ -29,7 +29,7 @@ export const tallos={
  F018:6, // Puerro
  F031:0, // Ají cristal
  F032:0, // Ají amarillo
- F033:0, // Rocoto
+ F033:1, // Rocoto
  F034:1, // Berenjena
  F049:0, // Poroto
  F050:0, // Arveja
@@ -46,7 +46,7 @@ export const tallos={
  O011:0, // Clavel
  O012:0, // Clavel chino
  O013:1, // Amapola común
- O014:1, // Dedal de oro
+ O014:0, // Dedal de oro
  O015:0, // Alyssum
  O016:1, // Aciano
  O017:0, // Guisante de olor
@@ -65,13 +65,13 @@ export const tallos={
  X009:0, // Siempreviva telaraña
  X010:5, // Aeonium arbóreo
  X011:5, // Aeonium de Haworth
- X012:5, // Rosa de montaña
- X013:5, // Orostachys
+ X012:0, // Rosa de montaña
+ X013:0, // Orostachys
  X014:5, // Árbol de jade
  X015:5, // Jade plateado
  X016:0, // Collar de botones
  X017:0, // Cordón de San José
- X018:5, // Planta hélice
+ X018:0, // Planta hélice
  X019:5, // Monedita
  X020:0, // Cola de burro
  X021:0, // Dedos rojos
@@ -108,9 +108,9 @@ export const tallos={
  F046:1, // Zapallo camote
  F047:1, // Zapallo butternut
  F048:1, // Calabaza de peregrino
- F052:0, // Garbanzo
+ F052:1, // Garbanzo
  F053:0, // Lenteja
- F055:0, // Orégano
+ F055:1, // Orégano
  F056:3, // Tomillo
  F057:3, // Romero
  F058:1, // Salvia culinaria
@@ -148,8 +148,8 @@ export const tallos={
  F081:3, // Membrillero
  F082:3, // Duraznero
  F083:3, // Damasco
- F084:3, // Cerezo
- F085:3, // Guindo
+ F084:2, // Cerezo
+ F085:2, // Guindo
  F086:3, // Ciruelo europeo
  F087:2, // Almendro
  F088:3, // Nogal
@@ -214,17 +214,17 @@ export const tallos={
  O092:1, // Begonia rex
  O093:1, // Violeta africana
  O094:1, // Coleo
- O095:2, // Tradescantia
+ O095:0, // Tradescantia
  X022:0, // Sedum dorado
  X023:0, // Sedum acre
  X024:0, // Sedum vistoso
- X025:5, // Kalanchoe florido
+ X025:0, // Kalanchoe florido
  X026:1, // Planta panda
- X027:5, // Madre de miles
+ X027:0, // Madre de miles
  X028:5, // Oreja de cerdo
- X029:5, // Garra de oso
- X030:5, // Doca
- X031:5, // Rayito de sol
+ X029:1, // Garra de oso
+ X030:0, // Doca
+ X031:0, // Rayito de sol
  X032:0, // Rocío
  X033:0, // Verdolaga de flor
  X034:6, // Aloe vera
@@ -235,7 +235,7 @@ export const tallos={
  X039:6, // Agave americano
  X040:6, // Agave cuello de cisne
  X041:6, // Agave reina Victoria
- F060:0, // Melisa
+ F060:1, // Melisa
  F091:3, // Caqui
  F092:3, // Higuera
  F093:3, // Granado
@@ -256,13 +256,13 @@ export const tallos={
  O071:3, // Belloto del norte
  O072:3, // Litre
  O073:3, // Espino
- O074:4, // Pata de guanaco
- O075:4, // Chagual
+ O074:0, // Pata de guanaco
+ O075:6, // Chagual
  O096:6, // Helecho espada
  O097:6, // Culantrillo
  O098:6, // Orquídea Phalaenopsis
  O099:6, // Orquídea bailarina
- O100:6, // Orquídea de caña
+ O100:4, // Orquídea de caña
  O101:2, // Pasiflora azul
  X042:4, // Yuca gigante
  X043:6, // Sansevieria o lengua de suegra
@@ -274,17 +274,17 @@ export const tallos={
  X049:6, // Zamioculca
  X050:0, // Collar de perlas
  X051:0, // Collar de bananas
- X052:1, // Collar de corazones
+ X052:0, // Collar de corazones
  X053:2, // Flor de cera
- X054:5, // Hoya corazón
+ X054:2, // Hoya corazón
  X055:0, // Piedra viva
  X056:0, // Lithops mármol
  X057:0, // Lithops amarillo
  X058:0, // Conofito
  X059:0, // Piedra partida
  X060:0, // Dientes de tigre
- X094:4, // Bromelia escarlata
- X095:4, // Bromelia plateada
+ X094:6, // Bromelia escarlata
+ X095:6, // Bromelia plateada
  X096:6, // Clavel del aire
  X097:6, // Venus atrapamoscas
  X098:6, // Rocío del Cabo

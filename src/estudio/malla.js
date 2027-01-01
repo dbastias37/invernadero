@@ -93,8 +93,12 @@ export class Malla {
    this.punto(base?offset(p,base[0],rx*q.x,base[1],ry*q.y,base[2],rz*q.z):v(p.x+q.x*rx,p.y+q.y*ry,p.z+q.z*rz),col,.86+.14*h)
   })
  }
- // El último vértice pertenece al pecíolo. Comparte la posición exacta
- // de inserción del limbo, sin unir dos índices que se podan por separado.
+ vaina(path,r,color){
+  const {b,c}=this.ultima
+  registrarEje(this.piel,path,b,c,r,r*.21,colorLineal(color),'peciolo')
+ }
+ // El cierre pertenece al pecíolo. Se prolonga por la nervadura al
+ // revestir, sin unir dos índices que se podan por separado.
  peciolo(path,r,c,end=r*.68,m=7){
   this.tallo(path,r,c,end,m,'peciolo')
  }
@@ -109,7 +113,7 @@ export class Malla {
   const n=path.length-1,b=this.pos.length/3
   const eje=registrarEje(this.piel,path,b,m,r,end,color,perfil)
   const punta=perfil==='peciolo'&&eje?path[n]:null
-  const cierre=punta?min(end*1.12,punta.distanceTo(path[n-1])*.42):0
+  const cierre=punta?min(end*.18,punta.distanceTo(path[n-1])*.42):0
   // Engrosamiento del arranque en las ramas laterales. Conservar la
   // sección de los tramos basales, el raquis del fruto y los tallos finos.
   const cuello=eje&&inicio.y>.001&&n>=3&&r>.00065&&!['F001','F030','O002'].includes(this.piel.clave)
@@ -132,6 +136,7 @@ export class Malla {
    const centro=this.punto(punta,color),ultimo=centro-m
    for(let j=0;j<m;j++)this.ind.push(centro,ultimo+(j+1)%m,ultimo+j)
    eje.centro=centro
+   eje.radioFinal=end
   }
  }
  // Una rama puede continuar en otra malla tras la zona de cosecha.

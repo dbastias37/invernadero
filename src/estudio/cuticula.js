@@ -51,7 +51,6 @@ export function revestir(m,obj){
  const {perfil:p,clave,forma,zonas,edad,marco}=m.piel
  if(!zonas.length&&!m.piel.ejes?.length)return
  const geo=obj.geometry,datos=new Uint8Array(m.pos.length)
- pintarEjes(m.piel,datos)
  const ancho=new Vector3(),eje=new Vector3(),tmp=new Vector3(),normal=new Vector3()
  const adulto=Math.max(0,Math.min(1,(edad-2)/5))
  for(const {b,n,c,tipo,r,expansion} of zonas){
@@ -136,6 +135,7 @@ export function revestir(m,obj){
    }
   }
  }
+ pintarEjes(m.piel,datos,m.pos,m.col)
  geo.setAttribute('foliar',new BufferAttribute(datos,3,true))
  superficies.set(geo,m.piel.perfil)
  if(m.lod===1)limbos.set(geo,zonas)

@@ -19,7 +19,7 @@ export function roseta(b){
   let l=L*[.34,.13,.27,.17,.14][j],q=offset(p,dir,l*cos(ang),y,l*sin(ang))
   const vein=j===3?0xf6debc:tinta(c,0xe3ed94,.62)
   const inicioHoja=mat.pos.length/3
-  mat.tallo([p,q],L*.024,vein,L*.012)
+  mat.peciolo([p,q],L*.024,vein,L*.012)
   lamina({...b,expansionHoja:u},mat,q,a,L-l,an*(j===2&&V?.66:1),ang-.16,head?-.31+2.01*h-.58*ap*h:-(.27+.23*r(i+23)),c,['espinaca','col','rucula','radicchio','escarola'][j],vein)
   mat.foliar(inicioHoja,'h'+i)
   if(i===(head?5:0))b.ancla=q
@@ -37,6 +37,7 @@ export function pencas(b){
   const w=L*(apio?.045:.0083),vein=tinta(color,0xe2ed83,apio?.66:.38)
   if(apio){
    mat.banda(16,14,(x,az)=>mat.punto(offset(q(x),side,w*(1-.79*x)*cos(az),d,w*(.43*sin(az)+.45*sin(az)**2)*(1-.77*x)),vein,.82+.16*cos(5*az)))
+   mat.vaina(q.path,w,vein)
   }else mat.tallo(q.path,w,vein,w*.27)
   if(!i)b.ancla=q(.19)
   for(let k=0;k<7;k++){
@@ -75,7 +76,7 @@ export function albahaca(b){
    const mat=!branch&&k>.775?parte:m
    const sitio=p(k),peciolo=offset(sitio,polar(A),L*.146,y,L*(.061+.063*k))
    const desde=mat.pos.length/3
-   mat.tallo([sitio,peciolo],.017*L,color,.011*L,5)
+   mat.peciolo([sitio,peciolo],.017*L,color,.011*L,5)
    lamina(b,mat,peciolo,A,L*.91,L*.34,.43+.55*k,-1.2,tinta(color,0xc3c853,r(i+branch)*.13),'basil')
    mat.foliar(desde,'b'+branch+'.'+i+'.'+s)
   }
