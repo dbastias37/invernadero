@@ -82,4 +82,24 @@ export const tallos={
  X065:7, // Cactus de Pascua boliviano
  X066:7, // Mammillaria alargada
  X067:7, // Mammillaria plumosa
+ X068:7, // Mammillaria anciana
+ X069:7, // Cactus mentón
+ X070:7, // Ferocactus
+ X071:7, // Parodia dorada
+ X072:7, // Rebutia
+ X073:7, // Copiapoa ceniza
+ X074:7, // Copiapoa humilde
+ X075:7, // Copiapoa de Coquimbo
+ X076:7, // Copiapoa de Paposo
+ X077:7, // Quisquito rosado
+ X078:7, // Quisquito curvo
+ X079:7, // Quisco chileno
+ X080:7, // Quisco costero
+ F035:1, // Tomatillo
+ F036:1, // Uchuva
+ F037:1, // Okra
+ F039:6, // Maíz dulce
+ F040:0, // Quínoa
+ F041:0, // Amaranto
+ F042:1, // Pepino
 }
