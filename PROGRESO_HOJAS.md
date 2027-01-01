@@ -274,3 +274,18 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 - 139 · F076 Mandarino (Citrus reticulata). Hojas angostas alternas sobre ramas flexibles. La piel del fruto tiene surcos suaves. [Ficha](https://www.rhs.org.uk/plants/136064/citrus-reticulata-f/details) · [Foto](https://commons.wikimedia.org/wiki/File:Citrus_reticulata_April_2013_Nordbaden.JPG)
 - 140 · F077 Pomelo (Citrus × paradisi). El pecíolo tiene alas anchas y la lámina es grande. Los racimos arquean las ramas. [Ficha](https://plants.ces.ncsu.edu/plants/citrus-x-paradisi/) · [Foto](https://commons.wikimedia.org/wiki/File:Grapefruits_-_whole-halved-segments.jpg)
 - 141 · F078 Kumquat (Citrus japonica). Hojas lanceoladas pequeñas, copa tupida y frutos de tamaño reducido. [Ficha](https://www.rhs.org.uk/plants/83394/citrus-japonica-f/details) · [Foto](https://commons.wikimedia.org/wiki/File:Citrus_japonica.jpg)
+
+### 142–151 · 51 pendientes en la tanda
+
+Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
+
+- 142 · F079 Manzano (Malus domestica). Brotes cortos con hojas ovales de borde aserrado. En el fruto se hunden ambos polos. [Ficha](https://plants.ces.ncsu.edu/plants/malus-domestica/) · [Foto](https://commons.wikimedia.org/wiki/File:Malus_domestica_a1.jpg)
+- 143 · F080 Peral (Pyrus communis). Ramas ascendentes. Las hojas brillantes tienen pecíolos largos y ápices finos. [Ficha](https://plants.ces.ncsu.edu/plants/pyrus-communis/) · [Foto](https://commons.wikimedia.org/wiki/File:Pears.jpg)
+- 144 · F081 Membrillero (Cydonia oblonga). Láminas anchas de borde entero. El fruto anguloso es más ancho hacia la base. [Ficha](https://www.rhs.org.uk/plants/5160/cydonia-oblonga-f/details) · [Foto](https://commons.wikimedia.org/wiki/File:Cydonia_oblonga_%27Portugal%27_5Dsr_2392.jpg)
+- 145 · F082 Duraznero (Prunus persica). Hojas largas y angostas de borde fino. La drupa tiene un surco longitudinal. [Ficha](https://plants.ces.ncsu.edu/plants/prunus-persica/) · [Foto](https://commons.wikimedia.org/wiki/File:Prunus_persica_-_Peach_Hungary.jpg)
+- 146 · F083 Damasco (Prunus armeniaca). Hojas redondeadas con punta corta sobre pecíolos rojizos, drupas de surco suave. [Ficha](https://plants.ces.ncsu.edu/plants/prunus-armeniaca/) · [Foto](https://commons.wikimedia.org/wiki/File:Apricots.jpg)
+- 147 · F084 Cerezo (Prunus avium). Hojas colgantes de margen doblemente dentado y glándulas en el pecíolo. [Ficha](https://plants.ces.ncsu.edu/plants/prunus-avium/) · [Foto](https://commons.wikimedia.org/wiki/File:Prunus_avium_fruit.jpg)
+- 148 · F085 Guindo (Prunus cerasus). Ramas arqueadas, hojas pequeñas aserradas y drupas rojas agrupadas. [Ficha](https://plants.ces.ncsu.edu/plants/prunus-cerasus/) · [Foto](https://commons.wikimedia.org/wiki/File:Sauerkirschen.jpg)
+- 149 · F086 Ciruelo europeo (Prunus domestica). Hojas alternas algo obovadas y dentadas. Las ciruelas ovales llevan una sutura lateral. [Ficha](https://plants.ces.ncsu.edu/plants/prunus-domestica/) · [Foto](https://commons.wikimedia.org/wiki/File:Fruits_Prunus_domestica.jpg)
+- 150 · F087 Almendro (Prunus dulcis). Hojas lanceoladas finamente aserradas. La cubierta se abre al madurar. [Ficha](https://www.rhs.org.uk/plants/13964/prunus-dulcis/details) · [Foto](https://commons.wikimedia.org/wiki/File:Kulturmandel_unreife_Fr%C3%BCchte.JPG)
+- 151 · F088 Nogal (Juglans regia). Hojas compuestas con folíolo terminal mayor. Los frutos están envueltos por el ruezno verde. [Ficha](https://plants.ces.ncsu.edu/plants/juglans-regia/) · [Foto](https://commons.wikimedia.org/wiki/File:Juglans_regia_Echte_Walnussfrucht_3.jpg)
