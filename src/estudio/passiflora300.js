@@ -38,6 +38,7 @@ function palma(b,p,a,L,grado,edad,juvenil){
   const j=s*h/2
   m.punto(coloc(u,j),mix(C,0xa7cd61,.065*u+.084*abs(s)+.025*sin(47*j+u*7)),.86+.12*cos(6.28*j))
  })
+ if(m.limbo(a,'abanico',edad))return
  for(let j=-k;j<=k;j++){
   const linea=rama(m,u=>coloc(u,j),U,L*.0082,0x96b55b,.05,5)
   if(!m.lod)for(let l=1;l<=3;l++)for(let s of [-1,1]){
@@ -220,6 +221,7 @@ function helechos(b,abanico){
       return at(q,d,len*cos(l*.73),H,len*sin(l*.73),N,len*(.34-.34*h+.12*l*l))
      }
      superficie(M,K?2:3,[7,4,2][K],(h,l)=>M.punto(loc(h,l),C,.72+.18*h+.081*cos(4*PI*l)))
+     M.limbo(`f${i}.${j}.${x}`,'plana',k)
      if(!K&&soros>.03&&i<5){
       for(let z of [-.71,-.22,.22,.71])M.tallo([at(loc(.92,z-.09),N,-.00016),at(loc(.92,z+.09),N,-.00016)],.00048*soros,0x8a6132,.00038*soros,4)
      }
@@ -228,8 +230,9 @@ function helechos(b,abanico){
     const L=.037*long,W=.0059*k*(.85+.36*sin(j*7))
     const loc=(h,z)=>at(base,lateral,L*h,T,L*(.24*h+.087*h*h)+z*W*sin(PI*h)**.56*(1.45-.89*h+.072*cos(7*PI*h)),N,L*(.093*h+.123*sin(PI*h)+.069*z*h))
     superficie(M,[8,5,4][K],K?1:2,(h,z)=>M.punto(loc(h,z),C,.79+.07*h+.12*abs(z)))
+    const mapa=M.limbo(`f${i}.${j}`,'plana',k)
     if(!K){
-     rama(M,h=>loc(h,0),6,.00025*k,0x9aab52,.22,3)
+     if(!mapa)rama(M,h=>loc(h,0),6,.00025*k,0x9aab52,.22,3)
      if(soros>.02&&i<3)for(let z of [-.56,.56])for(let l of [.26,.43,.6]){
       const w=.00064*soros
       M.huevo(at(loc(l,z),N,-.00036),w,w*.67,w,0x94602e,4,undefined,[T,N,lateral])
@@ -293,7 +296,7 @@ function orquidea(b,n){
   }
   const inicioHoja=m.pos.length/3
   superficie(m,[24,14,8][K],[7,4,2][K],(u,k)=>m.punto(loc(u,k),col,.82+.125*u+.069*abs(k)+.02*cos(k*19)))
-  rama(m,u=>loc(u,0),[24,14,8][K],g*.00117,0x80a354,.09,6)
+  if(!m.limbo(a,'plana',g))rama(m,u=>loc(u,0),[24,14,8][K],g*.00117,0x80a354,.09,6)
   m.foliar(inicioHoja,a)
  }
  const base=rama(m,u=>v(.005*sin(2*u),(.014+.021*adulto)*u,.007*u),8,.008,0x7e9b47,.83)
