@@ -1,3 +1,4 @@
+import {iniciarTallo,pintarEjes,pintarEpidermis,conectarTallo} from './tallos.js'
 import {BufferAttribute,Texture,Vector3,Vector4} from 'three'
 import mapas from './mapasHojas.json' with {type:'json'}
 import {formas} from './formasHojas.js'
@@ -27,7 +28,10 @@ function textura(i){
 
 export function preparar(m,clave,semilla,edad){
  const perfil=perfiles[clave]
- if(perfil&&m.lod<2)m.piel={perfil,clave,forma:formas[clave],semilla,edad,zonas:[]}
+ if(perfil&&m.lod<2){
+  m.piel={perfil,clave,forma:formas[clave],semilla,edad,zonas:[]}
+  iniciarTallo(m.piel)
+ }
 }
 
 // El tercer byte codifica el margen firmado. Cero se reserva para los
@@ -45,11 +49,16 @@ function anillo(c){
 }
 export function revestir(m,obj){
  const {perfil:p,clave,forma,zonas,edad,marco}=m.piel
- if(!zonas.length)return
+ if(!zonas.length&&!m.piel.ejes?.length)return
  const geo=obj.geometry,datos=new Uint8Array(m.pos.length)
+ pintarEjes(m.piel,datos)
  const ancho=new Vector3(),eje=new Vector3(),tmp=new Vector3(),normal=new Vector3()
  const adulto=Math.max(0,Math.min(1,(edad-2)/5))
  for(const {b,n,c,tipo,r,expansion} of zonas){
+  if(tipo==='epidermis'&&m.piel.tipoTallo===7){
+   pintarEpidermis(datos,b,n,c,r)
+   continue
+  }
   const doble=tipo==='doble',plana=doble||tipo==='plana',sector=tipo==='abanico',radial=tipo==='radial'||sector
   const fin=doble?c/2-1:c-1
   const joven=1-adulto*expansion
@@ -164,6 +173,7 @@ export function conectar(s,p){
  u.rojo={value:+(p===perfiles.F011)}
  s.vertexShader='attribute vec3 foliar; varying vec3 hojaUV;\n'+s.vertexShader
  s.fragmentShader=glsl+s.fragmentShader
+ conectarTallo(s)
 }
 
 // Adaptación del fragmento de Invernadero_Hojas (2). Los umbrales están en píxeles.
@@ -176,6 +186,7 @@ vec3 relieveHoja(inout vec3 normal,inout vec3 color,inout float rugosa,vec3 vist
 vec2 st=hojaUV.xy;
 vec2 dx=dFdx(st),dy=dFdy(st);
 vec3 q0=dFdx(vista),q1=dFdy(vista);
+if(ejeUV.w>.5)return superficieTallo(normal,color,rugosa,q0,q1,luzVista);
 bool esHoja=hojaUV.z>.001;
 float destello=1.,oclu=1.,velo=0.;
 vec3 plano=normal;

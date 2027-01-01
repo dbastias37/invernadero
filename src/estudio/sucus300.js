@@ -194,7 +194,7 @@ function zamioculca(b){
    const q=P(.31+.107*j+s*.019),A=a+s*(1.48-.125*j),l=g*(.081+.027*r(10*i+j))*(1-.19*(j/6)**3)
    const tip=at(q,D(A),l*.075,y,l*.066)
    const desde=M.pos.length/3
-   M.tallo([q,tip],l*.028,0x698342,l*.019,5)
+   M.peciolo([q,tip],l*.028,0x698342,l*.019,5)
    lamina(b,M,tip,A,.51+.135*j+.51*(1-g),l,l*.249,g,'h'+i+'.'+j+'.'+s)
    M.foliar(desde,'h'+i+'.'+j+'.'+s)
   }

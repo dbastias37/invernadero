@@ -1,0 +1,18 @@
+# Tallos 2.0
+
+Base de Hojas 3.0 en de5376e. Rama desarrollo/tallos-2. Publicación por bloques de veinte en el orden de src/vivero/catalogo.js. Actualizar los dos HTML del launcher al cierre de las pruebas.
+
+## Referencias y decisiones
+
+Se usaron las 20 fotos aportadas en cuatro grupos como referencias visuales. Las imágenes 1–5 muestran la transición del pecíolo al eje, los anillos del ficus y las cicatrices de las cañas. Las 6–10 muestran lenticelas claras, marcas ovaladas y bases carnosas. Las 11–15 muestran vello fino, estrías, corteza longitudinal y el cuello de las bifurcaciones. Las 16–20 muestran haces longitudinales que continúan hacia la nervadura, fisuras del súber y tejido joven. Las texturas son procedurales. No se incluyen las fotos.
+
+- perfilesTallos.js clasifica el tejido de cada especie. Los perfiles son adaptaciones visuales según porte y órgano. No todas las plantas tienen un tronco expuesto. Se aplica el acabado al eje, la vaina, el raquis, la vara floral o la epidermis de cactus que exista en el modelo.
+- Ejecutar `node scripts/mapas-tallos.js` para regenerar mapasTallos.json. Ocho capas periódicas de 96 × 160 con pendientes normales RG, pigmentación y sombra local en B, y rugosidad en A. El juego comparte una textura de matriz con mipmaps. La iluminación se calcula con las luces del material y de la lupa.
+- El atributo foliar ya existente guarda la parametrización cilíndrica. Para tallos comunes el tercer byte queda a cero. Los cactus usan 1 para disponer de toda la resolución angular. El limbo ocupa los valores desde 2. El sombreado interpola un vector circular y calcula las derivadas del ángulo para no abrir una costura. La distancia limita el muestreo.
+- Los pecíolos marcados cierran en el punto de arranque de la lámina. El ensanchamiento en ramas usa las primeras secciones. En los ficus y otras plantas de interior los nudos comparten eje y malla con el tronco. En crasas100 se interpolan las inserciones en la misma poligonal que se dibuja. Se mantienen los límites de poda y la semilla visual.
+
+## Tandas
+
+Cada bloque pasa `node scripts/validar-tallos.js N` donde N es la primera posición. Se generan dos adultas idénticas por especie, un ejemplar joven y una vista de detalle. Se comprueban UV de tallo en ambos niveles adultos, posiciones y normales finitas, índices válidos, preparación de brisa y cambio de distancia.
+
+**1–20** · Validado. Quedan 283. F001 Lechuga de hoja, O001 Tagete francés, F019 Papa TPS, F030 Tomate cherry compacto, X001 Echeveria elegans, O021 Lavanda inglesa, O002 Girasol, F013 Zanahoria, F014 Rabanito, F015 Chirivía, F016 Salsifí, F003 Betarraga, F005 Nabo, F002 Espinaca, F004 Repollo, F006 Rúcula, F011 Radicchio, F012 Escarola, F007 Cilantro, F008 Perejil.

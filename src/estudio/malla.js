@@ -1,3 +1,4 @@
+import {registrarEje} from './tallos.js'
 import {volumen} from './modeladoFoliar.js'
 import {preparar,revestir} from './cuticula.js'
 import * as T from 'three'
@@ -92,6 +93,11 @@ export class Malla {
    this.punto(base?offset(p,base[0],rx*q.x,base[1],ry*q.y,base[2],rz*q.z):v(p.x+q.x*rx,p.y+q.y*ry,p.z+q.z*rz),col,.86+.14*h)
   })
  }
+ // El último vértice pertenece al pecíolo. Comparte la posición exacta
+ // de inserción del limbo, sin unir dos índices que se podan por separado.
+ peciolo(path,r,c,end=r*.68,m=7){
+  this.tallo(path,r,c,end,m,'peciolo')
+ }
  tallo(path,r,c,end=r*.68,m=7,perfil){
   // Prolongar el cuello bajo la superficie sin mover los nudos ni las hojas.
   const inicio=path[0]
@@ -100,18 +106,33 @@ export class Malla {
   }
   m=max(3,m-this.lod*2)
   const normal=v(),axis=v(),bin=v(),punto=v(),color=colorLineal(c)
+  const n=path.length-1,b=this.pos.length/3
+  const eje=registrarEje(this.piel,path,b,m,r,end,color,perfil)
+  const punta=perfil==='peciolo'&&eje?path[n]:null
+  const cierre=punta?min(end*1.12,punta.distanceTo(path[n-1])*.42):0
+  // Engrosamiento del arranque en las ramas laterales. Conservar la
+  // sección de los tramos basales, el raquis del fruto y los tallos finos.
+  const cuello=eje&&inicio.y>.001&&n>=3&&r>.00065&&!['F001','F030','O002'].includes(this.piel.clave)
   let radio
-  this.banda(path.length-1,m,(u,a,j,i)=>{
+  this.banda(n,m,(u,a,j,i)=>{
    if(!j){
     axis.subVectors(path[min(i+1,path.length-1)],path[max(0,i-1)]).normalize()
     normal.crossVectors(axis,i?bin:abs(axis.y)>.95?ejeZ:y).normalize()
     bin.crossVectors(normal,axis)
     radio=r+(end-r)*u
+    if(cuello&&i<3)radio*=1+(punta?.34:.22)*(1-i/3)**2
+    if(punta&&!i&&!cuello)radio*=1.23
    }
    const ca=cos(a)
    punto.copy(path[i]).addScaledVector(normal,radio*ca).addScaledVector(bin,radio*sin(a))
+   if(cierre&&i===n)punto.addScaledVector(axis,-cierre)
    this.punto(punto,color,.74+.24*u+.04*ca)
   },true,perfil)
+  if(cierre){
+   const centro=this.punto(punta,color),ultimo=centro-m
+   for(let j=0;j<m;j++)this.ind.push(centro,ultimo+(j+1)%m,ultimo+j)
+   eje.centro=centro
+  }
  }
  // Una rama puede continuar en otra malla tras la zona de cosecha.
  // La clave y el nudo son comunes a los dos tramos.

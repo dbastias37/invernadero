@@ -25,7 +25,7 @@ export function modelar(b){
   const arco=eje(m.lod?14:32,u=>offset(base,D,longitud*(u*cos(inclin)+.18*u*u),y,longitud*(u*sin(inclin)-u**3*(.26+.27*estres)),S,longitud*.026*sin(PI*u)))
   const inicioHoja=src.pos.length/3
   let radio=longitud*(ac?.021:.008)
-  src.tallo(arco.path,radio,vena,radio*.057,8)
+  src.tallo(arco.path,radio,vena,radio*.057,8,'raquis')
   if(activo)b.ancla=arco(.19)
   const Nl=[52,35,23][m.lod],K=[7,5,3][m.lod]
   function punto(u,q){

@@ -1,7 +1,7 @@
 // Rosetas, hojas carnosas y tallos de esqueje. Dimensiones de referencia en metros.
 import {v,y,offset,polar,curva,tinta,cos,sin,PI,tau,max,min} from './malla.js'
 import {hojasSedum} from './sedum.js'
-import {oro,tira} from './organos.js'
+import {oro,tira,eje} from './organos.js'
 
 // Radio de roseta, ancho y grosor relativos, ápice, número de hojas, altura del eje.
 const formas=[
@@ -173,8 +173,8 @@ export function modelar(b){
   const arbol=n===10||n===11,cuelga=n===6
   const color=arbol?0x946843:0x728454
   const ec=h*(.16+.84*u)
-  const tronco=x=>offset(v(),y,ec*x*(cuelga?1-.59*u*x:1),polar(-1.09),ec*x*x*(cuelga?.94:.09)*u)
-  m.tallo(tira(12,tronco),esc*R*.121,color,esc*R*.076,12)
+  const tronco=eje(12,x=>offset(v(),y,ec*x*(cuelga?1-.59*u*x:1),polar(-1.09),ec*x*x*(cuelga?.94:.09)*u))
+  m.tallo(tronco.path,esc*R*.121,color,esc*R*.076,12)
   let centro=roseta(m,tronco(1),esc,-1)
   if(arbol||cuelga||n===3){
    for(let j=1;j<15;j++){
@@ -216,9 +216,9 @@ export function modelar(b){
  }
  function rama(p,a,L,j,k,esCorte){
   const M=esCorte?parte:m
-  const axis=x=>pos(p,a,L,x,j)
+  const axis=eje(17,x=>pos(p,a,L,x,j))
   const wide=rad*k*(j===0?1:jade?.43:.79)
-  M.tallo(tira(17,axis),wide,col,wide*(jade?.27:.72),9)
+  M.tallo(axis.path,wide,col,wide*(jade?.27:.72),9)
   if(esCorte)b.ancla=axis(.23)
   if(n===20){
    const cantidad=Math.max(1,Math.ceil(L/.004))

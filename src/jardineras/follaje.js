@@ -24,7 +24,7 @@ function hoja(m,b,clave,semilla,i,signo,color,largo,forma){
  // La cara interior del limbo queda por fuera de los travesaños.
  const raiz=offset(b,ex,.014+.004*r,normal,.009+.002*r)
  const peciolo=[0,.33,.67,1].map(u=>b.clone().lerp(raiz,u).addScaledVector(ez,.0023*Math.sin(u*Math.PI)*Math.cos(a)))
- m.tallo(peciolo,.0016,0x86a04c,.001,5)
+ m.peciolo(peciolo,.0016,0x86a04c,.001,5)
  const ancho=largo*({corazon:.46,ovalo:.33,lanza:.234,lobulo:.49,redonda:.52}[forma])
  const nervio=tinta(color,0xeafa94,.22),limbo=tinta(color,0x88b836,.16*r)
  const perfil=u=>offset(raiz,ex,u*largo,normal,(.102+.034*r)*largo*Math.sin(Math.PI*u),v(0,-1,0),u*u*largo*.24)

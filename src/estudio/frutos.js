@@ -11,7 +11,7 @@ export function solanaceas(b){
   let L=z*(beren?.196:j===14?.135:.126)*(.68+.4*r(k))
   if(!L)return
   const q=offset(o,polar(A),L*.23,y,L*.091)
-  m.tallo([o,q],L*.015,beren?0x775340:0x659036,L*.009)
+  m.peciolo([o,q],L*.015,beren?0x775340:0x659036,L*.009)
   lamina({...b,idHoja:k},m,q,A,L,L*(beren?.39:j===14?.34:.267),.55+.43*r(k+52),-1.28,tinta(beren?0x557734:0x2e702a,0x98b337,.37*r(k+11)),beren?'berenjena':'picante')
  }
  for(let k=0;k<7;k++)hoja(stem(.076+k*.091),k*oro,g*curva(t,2+.19*k,3.64+.22*k),k)
@@ -71,7 +71,7 @@ export function legumbre(b){
  const {m,parte,j,r,t,color,base,variante:V}=b,pea=j===17,haba=j===18,soy=j===19
  const g=curva(t,1.89,6.03),H=[.41,.689,.56,.46][j-16]*g*(V?.91:1)
  if(!g)return
- if(pea)m.tallo([v(-.04,0,-.027),v(-.04,H*1.15,-.027)],.005,0x996338,.004,10)
+ if(pea)m.tallo([v(-.04,0,-.027),v(-.04,H*1.15,-.027)],.005,0x996338,.004,10,'tutor')
  const p=eje(24,k=>offset(base,y,H*k,polar(pea?2.92:1),g*(.014*sin(17*k)+(pea?.029:0))*k))
  m.tallo(p.path,g*(haba?.008:.0046),0x709235,.0021*g,haba?4:8)
  for(let i=0;i<9;i++){

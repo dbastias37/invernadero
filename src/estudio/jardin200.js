@@ -49,7 +49,7 @@ function peciolo(b,id,p,a,L,W,E,C,clave){
  const axis=tira(compound?2*n+1:3,u=>add(p,D,k*u*L*cos(E),y,L*k*u*(sin(E)+.11*(1-u))))
  const w=L*(id===38?.021:compound?.011:.016)
  const inicioHoja=m.pos.length/3
- m.tallo(axis,w,mix(C,0xaac96d,.27),w*.49,5)
+ m.peciolo(axis,w,mix(C,0xaac96d,.27),w*.49,5)
  if(compound)for(let j=0;j<n;j++)for(let side of [-1,1]){
   const q=axis[2*j+2],ang=a+side*(1.32-j*.072)
   hoja(b,id,q,ang,L*(.24+.052*j/n),W*(.84+.14*j/n),E*.61,C,true,`${clave}.${j}.${side}`)

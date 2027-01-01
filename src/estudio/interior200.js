@@ -1,11 +1,11 @@
 import {v,y,polar as D,offset as at,curva as S,tinta as mix,cos,sin,PI,tau,max,min,abs} from './malla.js'
-import {oro,tira,flor} from './organos.js'
+import {oro,tira,flor,sobreEje} from './organos.js'
 
 // Los internudos se discretizan primero. Las inserciones se interpolan sobre
 // la polilínea dibujada, sin recalcular una curva independiente para los órganos.
-function eje(m,fn,l,w,C,end=.59,sides=7){
+function eje(m,fn,l,w,C,end=.59,sides=7,perfil){
  const line=tira(l,fn)
- m.tallo(line,w,C,w*end,sides)
+ m.tallo(line,w,C,w*end,sides,perfil)
  return u=>{
   const t=max(0,min(1,u))*l,k=min(l-1,t|0)
   return line[k].clone().lerp(line[k+1],t-k)
@@ -96,7 +96,7 @@ function nueva(b,m,p,a,L,W,E,B,pet,gr,ap=.7,id=a){
  const {n}=b, R=min(.007,max(.00002,W*.058)),sed=b.estres
  const inicioHoja=m.pos.length/3
  const C=[92,95,94].includes(n)?0x934465:0x679347
- const pc=eje(m,k=>at(p,D(a),pet*k*(cos(ap)-.07*sin(PI*k)),y,pet*(k*sin(ap)+.061*sin(k*PI)-sed*.21*k*k)),6,R,C,.74)
+ const pc=eje(m,k=>at(p,D(a),pet*k*(cos(ap)-.07*sin(PI*k)),y,pet*(k*sin(ap)+.061*sin(k*PI)-sed*.21*k*k)),6,R,C,.74,7,'peciolo')
  const tip=pc(1)
  if(m===b.parte)b.ancla=pc(.39)
  if(n===84||n===85)m.huevo(tip,R*1.32,R*1.65,R*1.32,0x7b874e,7)
@@ -165,15 +165,54 @@ function roseta(b){
   }
  }
 }
+// El nudo es un ensanchamiento continuo de la propia corteza.
+// Conservar el eje del nivel anterior para no desplazar los pecíolos.
+function ejeNudos(m,fn,N,R,H,color,ficus){
+ const linea=tira(18,fn),punto=u=>sobreEje(linea,u)
+ const filas=[{u:0,ancho:1},{u:.08,ancho:1}]
+ for(let j=0;j<N;j++){
+  const k=j===N-1?1:.168+.832*j/(N-1)
+  const h=min(.28/N,R*(1-.54*k)/H)
+  if(j)filas.push({u:k-.416/(N-1),ancho:1})
+  for(const [desfase,ancho] of [[-1,1],[-.46,1.095],[-.32,1.16],[0,1.18],[1,1]]){
+   const u=k+desfase*h
+   if(u<=1)filas.push({u,ancho,anillo:ficus&&desfase===-.46})
+  }
+ }
+ filas.sort((a,b)=>a.u-b.u)
+ const muestras=filas.filter((f,i)=>!i||f.u-filas[i-1].u>1.e-6)
+ const path=muestras.map(f=>punto(f.u))
+ m.tallo(path,R,color,R*.46,12)
+ const {b,c,n}=m.ultima,extra=n+1-muestras.length
+ const cicatriz=mix(color,0xab6242,.76)
+ for(const [i,{u,ancho,anillo}] of muestras.entries()){
+  const p=path[i],factor=ancho*(1-.54*u)/(1-.54*(i+extra)/n)
+  for(let j=0;j<c;j++){
+   const k=3*(b+(i+extra)*c+j)
+   m.pos[k]=p.x+(m.pos[k]-p.x)*factor
+   m.pos[k+1]=p.y+(m.pos[k+1]-p.y)*factor
+   m.pos[k+2]=p.z+(m.pos[k+2]-p.z)*factor
+   if(anillo)cicatriz.toArray(m.col,k)
+  }
+ }
+ return u=>{
+  const i=max(1,muestras.findIndex(f=>f.u>=u))
+  return path[i-1].clone().lerp(path[i],(u-muestras[i-1].u)/(muestras[i].u-muestras[i-1].u))
+ }
+}
 function tronco(b){
  const {n,t,m,parte,r,variante:V}=b
  const [N,H,R,L,W,P]=({
   76:[9,.38,.016,.318,.413,.267],77:[10,.57,.011,.087,.217,.014],78:[10,.71,.013,.276,.325,.043],79:[11,.626,.012,.241,.245,.031],86:[8,.169,.0056,.079,.344,.016],88:[9,.62,.034,.506,.076,.028],89:[10,.495,.009,.117,.205,.16],94:[7,.31,.004,.127,.333,.034]
  })[n]
  const alto=.228+.772*S(t,1.31,6.21),g=R*(.52+.48*S(t,1.57,5.6)),B=H*alto
- const aro=n===76,col=aro||n===86?0x607a38:n===94?0x7e3743:0x89613e
- const p=eje(m,k=>v(B*(aro?.31:.033)*k+.017*B*sin(k*6),B*k,.024*B*sin(k*9)),18,g,col,n===88?.94:.46,10)
- if(n===88)for(let a=1;a<21;a++)m.huevo(p(a/22),g*1.05,g*.15,g*1.05,0x69482e,9)
+ const aro=n===76,col=aro||n===86?0x607a38:n===94?0x7e3743:n===79||n===78?mix(0x719340,0x596836,alto):0x89613e
+ const perfil=k=>v(B*(aro?.31:.033)*k+.017*B*sin(k*6),B*k,.024*B*sin(k*9))
+ const nudos=m.piel?.ejes&&n!==88&&n!==77
+ const p=nudos?ejeNudos(m,perfil,N,g,B,col,n===78||n===79):eje(m,perfil,18,g,col,n===88?.94:.46,10)
+ // La corteza anillada sigue la superficie del tronco. Evitar los
+ // discos independientes que se separaban en la parte estrecha.
+ if(n===88&&m.lod===2)for(let a=1;a<21;a++)m.huevo(p(a/22),g*1.05,g*.15,g*1.05,0x69482e,9)
  if(n===88||n===77){
   const dr=n===88
   for(let j=0;j<(dr?3:10);j++){
@@ -204,14 +243,14 @@ function tronco(b){
   const q=p(.168+.832*k),A=i===4?parte:m
   const l=L*(.76+.26*r(i))*(1-.18*(1-k))*u
   const R0=g*(1-.54*(.168+.832*k))
-  m.huevo(q,1.17*R0,.82*R0,1.17*R0,col,8)
+  if(!nudos)m.huevo(q,1.17*R0,.82*R0,1.17*R0,col,8)
   if(n===89){
    const tip=eje(A,k=>at(q,D(a),P*u*.93*k,y,P*u*(.46*k+.12*sin(PI*k))),7,.003*u,0x699136,.62)
    const num=5+2*(i%2)
    if(i===4)b.ancla=tip(.48)
    for(let j=0;j<num;j++){
     const az=a+tau*j/num,w=l*(.88+.18*cos(tau*j/num))
-    const pt=eje(A,k=>at(tip(1),D(az),k*w*.176,y,k*w*.084),3,.0015*u,0x789348)
+    const pt=eje(A,k=>at(tip(1),D(az),k*w*.176,y,k*w*.084),3,.0015*u,0x789348,.59,7,'peciolo')
     hoja(b,A,pt(1),az,w,w*W,.31+.21*k,-.92,u)
    }
   }else{

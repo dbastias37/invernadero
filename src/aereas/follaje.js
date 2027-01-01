@@ -12,7 +12,7 @@ function limbo(m,clave,variante,base,ang,tam,col,tallo,seco,detalle,id){
  const dir=polar(ang),lat=polar(ang+PI/2)
  const corona=T.MathUtils.smoothstep(base.y,-.022,.073)
  const cuello=offset(base,dir,tam*(lanza?.17:.49),y,tam*(.34+corona*.36))
- m.tallo([base,cuello],tam*.045,tallo,tam*.028,5)
+ m.peciolo([base,cuello],tam*.045,tallo,tam*.028,5)
  const largo=lanza?4.48:collar?1.94:cera?2.78:2.29
  const inclinacion=.84+.3*sin(ang*2.3)-.92*corona+Number(seco)*.36
  const vuelo=largo*cos(inclinacion),caida=largo*sin(inclinacion)

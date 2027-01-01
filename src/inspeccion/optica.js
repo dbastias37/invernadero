@@ -110,7 +110,7 @@ export function acabado(tipo,estado,ancho){
     }else{
      c*=1.+grano*.074+fino*.13+poro*.068+micro*.095;
      #ifdef HOJAS_DOS
-      bool lamina=hojaUV.z>.001;
+      bool lamina=hojaUV.z>.006;
      #else
       bool lamina=hoja.y>0.;
      #endif
@@ -153,7 +153,7 @@ export function acabado(tipo,estado,ancho){
      float rugosa=.8;
      vec3 efecto=relieveHoja(n,c,rugosa,-V,L,gl_FrontFacing?1.:-1.);
      brillo*=efecto.x;
-     if(hojaUV.z>.001)exponente=mix(80.,9.,rugosa);
+     if(hojaUV.z>.001||ejeUV.w>.5)exponente=mix(80.,9.,rugosa);
     #endif
     float key=max(0.,dot(n,L));
     float rebote=max(0.,dot(n,R));

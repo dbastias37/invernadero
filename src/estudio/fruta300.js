@@ -25,7 +25,7 @@ function hoja(b,m,p,a,h,g,id){
  const C=tinta(tinta(verde,nuevo,.057+.88*curva(1-g,0,.6)),k===91?0xd95524:0xc9a447,caduco?curva(t,6.93+.28*b.r(id),7.6):0)
  const vena=tinta(C,0xdac377,.38)
  const o=offset(p,d,pec*cos(h),y,pec*sin(h))
- m.tallo([p,o],w0,k===100||vid?0xa35b3c:vena,w0*.77,5)
+ m.peciolo([p,o],w0,k===100||vid?0xa35b3c:vena,w0*.77,5)
  const E=h-.22-estres*.46,F=(k===99||k===98?.62:mel?.32:.35)+estres*.32
  if(palma){
   // Los lóbulos y sus nervios comparten un solo limbo de base hendida.

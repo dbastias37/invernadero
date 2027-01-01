@@ -148,8 +148,8 @@ function tomate(b){
   raquis(b,'h'+i,P(i*.097),azimut,u,'tomate',(.034+.093*curva(t,2.43,5.4))*(1-i*.042),.22+.19*r(i),3)
  }
  if(t>=3.85&&b.f.tutor!==false){
-  m.tallo([v(-.029,0,-.021),v(-.018,.534,-.016)],.0046,0xb78b53,.0046,12)
-  for(let k of [.33,.74])m.tallo(Array.from({length:17},(_,i)=>offset(P(k),polar(i*tau/16),.027,v(-.014,0,-.011),1)),.0018,0x658476,.0018,5)
+  m.tallo([v(-.029,0,-.021),v(-.018,.534,-.016)],.0046,0xb78b53,.0046,12,'tutor')
+  for(let k of [.33,.74])m.tallo(Array.from({length:17},(_,i)=>offset(P(k),polar(i*tau/16),.027,v(-.014,0,-.011),1)),.0018,0x658476,.0018,5,'amarra')
  }
  for(let i=0;i<3;i++){
   const a=.88+i*2.15+(r(340+i)-.5)*.14,dir=polar(a)

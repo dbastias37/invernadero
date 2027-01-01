@@ -50,7 +50,11 @@ export function copa(b){
   const color=tinta(tinta([0x3d702c,0x5a8734,0x477931,0x47816b,0x336336,0x4a8239][i],0x9eb638,.24*r(j)+.24*j/hojas),0xccab45,estres*.39)
   const vein=i===4?(variante?0xe6ae37:0xb52f51):tinta(color,0xe3ed8a,.45)
   const ini=m.pos.length/3
-  if(i===3)limbo(m,o,ang,l,.007*g,elev,i,color,vein,curv)
+  if(i===3){
+   // Vaina basal del salsifí. La hoja nace directamente en la corona.
+   if(m.piel?.ejes)m.tallo([o,p(.032),p(.067)],.0018*g,vein,.0011*g,5)
+   limbo(m,o,ang,l,.007*g,elev,i,color,vein,curv)
+  }
   else if(i===0||i===2){
    m.tallo(p.path,l*.009,vein,l*.0013)
    let n=i===0?7:4
@@ -70,7 +74,7 @@ export function copa(b){
    limbo(m,p(.87),ang,l*.18,l*(i===0?.013:.063),.35,i,color,vein,.14)
   }else{
    const s=i===4?.44:.23
-   m.tallo([o,p(s*.5),p(s)],l*(i===4?.017:.013),vein,l*.009)
+   m.peciolo([o,p(s*.5),p(s)],l*(i===4?.017:.013),vein,l*.009)
    limbo(m,p(s),ang,l*(1-s),l*(i===4?.184:.202),elev-.24,i,color,vein,curv*.72)
   }
   m.organo('hoja'+j,o,ini)

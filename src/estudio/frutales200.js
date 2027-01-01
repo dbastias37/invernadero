@@ -25,7 +25,7 @@ function hoja(b,p,a,L,W,h,C,orden){
  const vaina=u=>offset(p,d,L*pec*u*cos(h),y,L*pec*u*sin(h))
  const o=vaina(1),nervio=tinta(C,0xe1d580,.42)
  const w=min(.00165,W*.06)
- m.tallo([p,o],w,k===83||k===84?0x9c5a34:nervio,w*.78,5)
+ m.peciolo([p,o],w,k===83||k===84?0x9c5a34:nervio,w*.78,5)
  if(ala)m.banda(6,3,(u,A,j)=>m.punto(offset(vaina(u),lateral,(j-1)*W*ala*sin(u*PI)**.75),C),false)
  if((k===84||k===82)&&m.lod===0)for(let z of [-1,1])m.huevo(offset(vaina(.91),lateral,z*w),w,w,w,0x88351c,5)
  let dientes=k===90?11:k===89||k===84?15:17

@@ -16,7 +16,7 @@ function hoja(b,o,a,g,h,C,i,clave){
  const tall=k===65?.27:k===68||k===66?.046:k===64?.087:.145
  const R=W*(k===66?.071:.056),f=add(o,D,L*tall*cos(h),y,L*tall*sin(h))
  const vein=k===72?0xd6bc61:mix(C,0xc2c365,k===71?.47:.31)
- m.tallo([o,f],R,k===64||k===65?0x95503a:vein,R*.72,5)
+ m.peciolo([o,f],R,k===64||k===65?0x95503a:vein,R*.72,5)
  const dientes=k===66?9:k===67?6:k===65?13:k===64?8:0
  const N=m.lod===2?5:m.lod?8:dientes?dientes*2:12
  const M=m.lod||k===66||k===65?1:2

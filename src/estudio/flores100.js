@@ -129,7 +129,7 @@ function escudo(m,id,p,a,L,W,c,stress){
   let z=id===9?1+.025*cos(w*9):id===22?.95+.077*cos(w*7)+.035*cos(w*28):.82+.176*cos(w*5)
   return offset(q,polar(a+w),W*t*z,y,W*(.17*t*sin(4*w)-t*t*(.24+stress*.55)-.15*t*cos(w)))
  }
- m.tallo([p,offset(p,y,L*.58,polar(a),L*.23),q],L*.022,0x7da24c,L*.014,5)
+ m.peciolo([p,offset(p,y,L*.58,polar(a),L*.23),q],L*.022,0x7da24c,L*.014,5)
  m.banda(m.lod?6:12,m.lod?20:48,(t,w)=>{
   let banda=id===22?.65*Math.exp(-(((t-.69+.045*cos(w*7))/.083)**2)):0
   m.punto(P(t,w),tinta(c,0x611f20,banda),.8+.18*t)

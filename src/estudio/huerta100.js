@@ -7,7 +7,7 @@ function palmeada(b,o,a,L,n,hue,prof,ratio=.62){
  if(L<1e-5)return
  const {m,estres}=b,d=polar(a),e=polar(a+PI/2),q=offset(o,d,.42*L,y,.52*L)
  const inicioHoja=m.pos.length/3
- m.tallo([o,offset(o,d,L*.18,y,.31*L),q],.021*L,0x73923d,.012*L)
+ m.peciolo([o,offset(o,d,L*.18,y,.31*L),q],.021*L,0x73923d,.012*L)
  function plano(u,A){
   const amp=(1-prof*(1-cos(n*A))*.5+.036*cos(33*A))*(.69+.31*cos(A))
   return offset(q,d,amp*u*L*cos(A),e,amp*u*L*ratio*sin(A),y,L*(.23*u-(.36+estres*.55)*u*u+.04*sin(n*A+1)*u))
@@ -44,7 +44,7 @@ function farol(b,key){
    m.tallo(tira(7,B),.004*U,0x618439,.0018*U)
    for(let j=0;j<5;j++){
     let A=a+(j%2?1:-1)*(1.36-.22*j),p=B(.13+j*.214),L=(uva?.148:.129)*U*(1-.08*j),q=offset(p,polar(A),L*.27,y,L*.14)
-    m.tallo([p,q],L*.013,0x628038,L*.006)
+    m.peciolo([p,q],L*.013,0x628038,L*.006)
     lamina(b,m,q,A,L,L*(uva?.43:.34),.64,-1.27,tinta(uva?0x436932:0x4d832a,0x9bb240,r(j+k)*.25),uva?'basil':'berenjena')
    }
   }
