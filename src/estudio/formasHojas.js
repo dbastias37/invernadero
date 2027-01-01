@@ -144,4 +144,24 @@ export const formas={
  F075:forma(31,24,28,14), // Naranjo dulce
  F076:forma(23,20,34,12), // Mandarino
  F077:forma(34,27,33,18), // Pomelo
+ F078:forma(26,16,24,9), // Kumquat
+ F079:forma(31,24,28,22), // Manzano
+ F080:forma(29,25,23,17), // Peral
+ F081:forma(35,19,25,17), // Membrillero
+ F082:forma(41,15,46,21), // Duraznero
+ F083:forma(35,25,23,24), // Damasco
+ F084:forma(34,20,32,27), // Cerezo
+ F085:forma(32,21,30,24), // Guindo
+ F086:forma(28,23,26,19), // Ciruelo europeo
+ F087:forma(39,19,41,17), // Almendro
+ F088:forma(38,24,34,18), // Nogal
+ F089:forma(34,30,25,30), // Avellano europeo
+ F090:forma(42,26,39,28), // Castaño
+ O024:forma(27,18,31,26), // Verbena de jardín
+ O025:forma(31,26,23,37), // Lantana
+ O026:forma(37,26,33,25), // Hibisco o rosa china
+ O027:forma(30,22,25,12), // Bugambilia
+ O028:forma(25,18,32,28), // Margarita del Cabo
+ O029:forma(30,24,39,16), // Gazania
+ O030:forma(34,23,31,22), // Margarita arbustiva
 }
