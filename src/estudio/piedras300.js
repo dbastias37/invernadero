@@ -214,9 +214,12 @@ function trampa(b,o,a,s,ang,i){
  const spread=1.16-.96*activa-.23*sin(3*a),N=[28,18,12][m.lod]
  const bisagra=tallo(m,o,ejeHoja.clone().multiplyScalar(largo),.0008*s,0x89b43c,.4)
  for(let side of [-1,1]){
+  const forma=m.piel?.forma
   const P=(u,k)=>{
    const w=ancho*perfil(u)**.69
-   return at(bisagra(u),z,w*k*side*sin(spread),normal,w*(k*cos(spread)+.15*k*k-.08*k))
+   // Dejar fijos la bisagra (k=0) y el borde dentado (k=1).
+   const relieve=forma?4*k*(1-k)*sin(PI*u)*(forma.copa+forma.rizo*sin(9*u+side*a)):0
+   return at(bisagra(u),z,w*k*side*sin(spread),normal,w*(k*cos(spread)+.15*k*k-.08*k+relieve))
   }
   m.banda(N,7,(u,_,j)=>{
    const k=j/6

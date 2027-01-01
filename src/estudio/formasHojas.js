@@ -284,4 +284,24 @@ export const formas={
  X057:forma(0,0,0,0,14), // Lithops amarillo
  X058:forma(0,0,0,0,18), // Conofito
  X059:forma(0,0,0,0,13), // Piedra partida
+ X060:forma(0,0,0,0,14), // Dientes de tigre
+ X094:forma(0,0,0,0,26), // Bromelia escarlata
+ X095:forma(0,0,0,0,25), // Bromelia plateada
+ X096:forma(0,0,0,0,34), // Clavel del aire
+ X097:forma(12,22,13,16,19), // Venus atrapamoscas
+ X098:forma(0,0,0,0,28), // Rocío del Cabo
+ X099:forma(0,0,0,0,16), // Sarracenia púrpura
+ X100:forma(0,0,0,0,21), // Nepenthes alada
+ X081:forma(0,0,0,0,13), // Copao
+ X082:forma(0,0,0,0,12), // Cactus candelabro chileno
+ X083:forma(0,0,0,0,19), // Cactus San Pedro
+ X084:forma(0,0,0,0,17), // Viejito
+ X085:forma(0,0,0,0,15), // Antorcha plateada
+ X086:forma(0,0,0,0,14), // Cactus azul
+ X087:forma(0,0,0,0,26), // Tuna
+ X088:forma(0,0,0,0,22), // Orejas de conejo
+ X089:forma(0,0,0,0,34), // Cactus de Navidad
+ X090:forma(0,0,0,0,29), // Cactus de Pascua
+ X091:forma(0,0,0,0,32), // Cactus muérdago
+ X092:forma(0,0,0,0,39), // Reina de la noche
 }
