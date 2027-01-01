@@ -29,7 +29,8 @@ function hoja(b,id,p,a,L,W,ang,C,comp=false){
   row[i].push(q)
   m.punto(q,k===K?mix(C,V,.46):C,.84+.17*u+.054*f+.061*cos(9*PI*u+2*f))
  },false)
- if(!m.lod&&!comp){
+ const mapa=m.limbo(a)
+ if(!mapa&&!m.lod&&!comp){
   const w=W*.024
   m.tallo(row.map(z=>z[K]),w,V,w*.05,4)
   if(id===30||id===29)return
