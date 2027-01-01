@@ -76,3 +76,18 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 - 40 · O009 Capuchina (Tropaeolum majus). Los pecíolos sostienen hojas redondas de nervios radiados. [Ficha](https://plants.ces.ncsu.edu/plants/tropaeolum-majus/) · [Foto](https://commons.wikimedia.org/wiki/File:Tropaeolum_majus_2005_G1.jpg)
 
 Cosmos tenía segmentos de sólo dos anillos. Se varía el ancho de muestreo transversal para diferenciar sus semillas incluso sin filas interiores. Se verificó en Chromium el bloque 15–31 en lupa y con brisa tras resolver el conflicto de surco.
+
+### 41–50 · 51 pendientes en la tanda
+
+Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
+
+- 41 · O010 Alhelí (Matthiola incana). Hojas estrechas verde grisáceas en tallos verticales. [Ficha](https://plants.ces.ncsu.edu/plants/matthiola-incana/) · [Foto](https://commons.wikimedia.org/wiki/File:Matthiola_incana6.jpg)
+- 42 · O011 Clavel (Dianthus caryophyllus). Hojas lineales glaucas y nudos visibles. [Ficha](https://plants.ces.ncsu.edu/plants/dianthus-caryophyllus/) · [Foto](https://commons.wikimedia.org/wiki/File:W_carnation4051.jpg)
+- 43 · O012 Clavel chino (Dianthus chinensis). Hojas finas opuestas en tallos bajos. [Ficha](https://plants.ces.ncsu.edu/plants/dianthus-chinensis/) · [Foto](https://commons.wikimedia.org/wiki/File:Dianthus_chinensis_korea_2010.JPG)
+- 44 · O013 Amapola común (Papaver rhoeas). Hojas divididas y botones inclinados. [Ficha](https://plants.ces.ncsu.edu/plants/papaver-rhoeas/) · [Foto](https://commons.wikimedia.org/wiki/File:Papaver_rhoeas_Lincolnshire_2026.jpg)
+- 45 · O014 Dedal de oro (Eschscholzia californica). Follaje verde azulado en segmentos finos. [Ficha](https://plants.ces.ncsu.edu/plants/eschscholzia-californica/) · [Foto](https://commons.wikimedia.org/wiki/File:Kaldari_Eschscholzia_californica_01.jpg)
+- 46 · O015 Alyssum (Lobularia maritima). Tallos bajos, extendidos y de hojas finas. [Ficha](https://plants.ces.ncsu.edu/plants/lobularia-maritima/) · [Foto](https://commons.wikimedia.org/wiki/File:Smagliczka_nadmorska_1.jpg)
+- 47 · O016 Aciano (Centaurea cyanus). Tallos esbeltos con hojas angostas de tono gris verdoso. [Ficha](https://plants.ces.ncsu.edu/plants/centaurea-cyanus/) · [Foto](https://commons.wikimedia.org/wiki/File:Centaurea_cyanus_flower_001.jpg)
+- 48 · O017 Guisante de olor (Lathyrus odoratus). Tallo trepador con pares de folíolos y zarcillos terminales. [Ficha](https://plants.ces.ncsu.edu/plants/lathyrus-odoratus/) · [Foto](https://commons.wikimedia.org/wiki/File:Sweet_Pea-7.jpg)
+- 49 · O018 Celosía (Celosia argentea). Hojas puntiagudas sobre tallos ascendentes. [Ficha](https://plants.ces.ncsu.edu/plants/celosia-argentea/) · [Foto](https://commons.wikimedia.org/wiki/File:Celosia_argentea_flowering_q1.jpg)
+- 50 · O019 Estátice (Limonium sinuatum). Hojas lobuladas en roseta y tallos florales alados. [Ficha](https://plants.ces.ncsu.edu/plants/limonium-sinuatum/) · [Foto](https://commons.wikimedia.org/wiki/File:Tema_Nezahat_Gokyigit_Park_1060783_20080513133708.JPG)
