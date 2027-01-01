@@ -227,3 +227,18 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 - 109 · F055 Orégano (Origanum vulgare). Planta de brotes inclinados y hojas opuestas pequeñas y ovaladas. [Ficha](https://www.rhs.org.uk/plants/11923/origanum-vulgare/details) · [Foto](https://commons.wikimedia.org/wiki/File:Origanum_vulgare_-_harilik_pune.jpg)
 - 110 · F056 Tomillo (Thymus vulgaris). Tallos delgados y bajos con hojas pequeñas de borde enrollado. [Ficha](https://www.rhs.org.uk/plants/18213/thymus-vulgaris/details) · [Foto](https://commons.wikimedia.org/wiki/File:Flowering_thyme.JPG)
 - 111 · F057 Romero (Salvia rosmarinus). Ramificación leñosa con pares de hojas estrechas de envés blanquecino. [Ficha](https://www.rhs.org.uk/plants/384211/salvia-rosmarinus-ro/details) · [Foto](https://commons.wikimedia.org/wiki/File:Rosemary_in_bloom.JPG)
+
+### 112–121 · 81 pendientes en la tanda
+
+Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
+
+- 112 · F058 Salvia culinaria (Salvia officinalis). Hojas alargadas y rugosas con nervios hundidos y superficie afelpada. [Ficha](https://www.rhs.org.uk/plants/16356/salvia-officinalis/details) · [Foto](https://commons.wikimedia.org/wiki/File:(MHNT)_Salvia_officinalis_flowers.jpg)
+- 113 · F059 Menta verde (Mentha spicata). Follaje verde de margen aserrado y nuevos brotes a ras del suelo. [Ficha](https://www.rhs.org.uk/plants/11055/mentha-spicata/details) · [Foto](https://commons.wikimedia.org/wiki/File:Minze.jpg)
+- 114 · F020 Oca (Oxalis tuberosa). Tres folíolos acorazonados por hoja. Los nuevos tubérculos anillados crecen al final de estolones. [Ficha](https://cipotato.org/es/raices-y-tuberculos/oca-ulluco-y-mashua/) · [Foto](https://commons.wikimedia.org/wiki/File:Oxalis_tuberosa_above_ground.jpg)
+- 115 · F021 Olluco (Ullucus tuberosus). Tallos carnosos y rastreros con láminas enteras. Los estolones terminan en reservas redondeadas. [Ficha](https://cipotato.org/es/raices-y-tuberculos/oca-ulluco-y-mashua/) · [Foto](https://www.inaturalist.org/photos/345131920)
+- 116 · F022 Mashua (Tropaeolum tuberosum). Guías trepadoras con hojas peltadas y lobuladas. Los nuevos tubérculos se ensanchan en el extremo distal. [Ficha](https://cipotato.org/es/raices-y-tuberculos/oca-ulluco-y-mashua/) · [Foto](https://www.inaturalist.org/photos/123796724)
+- 117 · F023 Topinambur (Helianthus tuberosus). Tallo erguido y hojas ásperas. Los tallos subterráneos engrosan en los extremos. [Ficha](https://plants.ces.ncsu.edu/plants/helianthus-tuberosus/) · [Foto](https://commons.wikimedia.org/wiki/File:Sunroot_top.jpg)
+- 118 · F024 Camote (Ipomoea batatas). Guías tendidas y hojas acorazonadas o lobuladas. Las raíces se engrosan gradualmente hacia el centro. [Ficha](https://plants.ces.ncsu.edu/plants/ipomoea-batatas/) · [Foto](https://www.inaturalist.org/photos/46541834)
+- 119 · F025 Yacón (Smallanthus sonchifolius). Pares de hojas anchas sobre tallos altos. Un haz de raíces carnosas cuelga de la corona. [Ficha](https://cipotato.org/es/raices-y-tuberculos/yacon/) · [Foto](https://commons.wikimedia.org/wiki/File:Plant-Yacon-2007.JPG)
+- 120 · F026 Ajo (Allium sativum). Las hojas planas se arquean en abanico. Los dientes se agrupan alrededor del eje bajo túnicas claras. [Ficha](https://plants.ces.ncsu.edu/plants/allium-sativum/) · [Foto](https://www.inaturalist.org/photos/387357317)
+- 121 · F027 Jengibre (Zingiber officinale). Rizoma ramificado bajo pseudotallos con hojas estrechas en dos hileras. [Ficha](https://plants.ces.ncsu.edu/plants/zingiber-officinale/) · [Foto](https://commons.wikimedia.org/wiki/File:Fresh_ginger.jpg)

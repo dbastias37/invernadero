@@ -64,7 +64,9 @@ export function revestir(m,obj){
     const k=3*(inicio+j),dorso=doble&&j>fin
     const x=plana?2*(dorso?c-1-j:j)/fin-1:Math.cos(Math.PI*2*j/c)
     const angulo=radial?Math.PI*2*j/c+.074*(r-.5):0
-    const s=radial ? .5+.46*u*Math.cos(angulo):p.patron===1?.5+signo*x*radio:.5+(.41+.08*r)*x
+    // Los limbos palmeados de rejilla abierta irradian desde el pecíolo.
+    const abanico=p.patron===4
+    const s=abanico ? .5+x*radio : radial ? .5+.46*u*Math.cos(angulo):p.patron===1?.5+signo*x*radio:.5+(.41+.08*r)*x
     const t=radial ? .5+.46*u*Math.sin(angulo):u+.009*Math.sin(u*8+fase)*Math.abs(x)*Math.sin(Math.PI*u)
     datos[k]=Math.round(255*s)
     datos[k+1]=Math.round(255*t)
@@ -167,7 +169,8 @@ if(esHoja){
    // Las hojas de cinta y los escudos conservan la dirección de sus venas.
    // Para las epidermis carnosas sólo se usa el mapa de tejido.
    float f=patron==2.?st.x*11.:atan(st.y-.5,st.x-.5)*1.2732395;
-   float w=length(vec2(gx.x,gy.x))*(patron==2.?11.:3./max(.03,margen));
+   if(patron==4.)f=atan(st.x-.5,max(st.y,.015))*2.72;
+   float w=length(vec2(gx.x,gy.x))*(patron==2.?11.:3./max(.03,patron==4.?l:margen));
    fibra=patron==0.?0.:(1.-smoothstep(.015,.051+w,abs(fract(f+.5)-.5)))*(1.-smoothstep(.1,.42,w));
    nervio.rg=vec2(128./255.)+vec2(.10*sin(f*6.283)*fibra,0.);
   }

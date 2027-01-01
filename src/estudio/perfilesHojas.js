@@ -1,6 +1,6 @@
 // Orden del catálogo del vivero. Porcentajes relativos al visor entregado.
 // Mapas 0 albahaca, 1 ají cristal, 2 espinaca, 3 radicchio.
-// Patrón 0 sin red visible, 1 pinnada, 2 paralela, 3 radial.
+// Patrón 0 sin red visible, 1 pinnada, 2 paralela, 3 radial, 4 palmeada desde el pecíolo.
 function perfil(mapa,surco,grano,aspereza,brillo,palidez,grosor,paso,curva,onda,borde,pigmento,enves,madurez,patron=1){
  return {mapa,surco,grano,aspereza,brillo,palidez,grosor,paso,curva,onda,borde,pigmento,enves,madurez,patron}
 }
@@ -116,4 +116,14 @@ export const perfiles={
  F055:perfil(0,89,112,68,62,39,32,67,47,36,23,54,81,65,1), // Orégano
  F056:perfil(1,49,91,73,51,27,43,46,68,22,11,39,83,57,1), // Tomillo
  F057:perfil(1,53,69,45,94,32,51,38,73,15,6,43,100,59,1), // Romero
+ F058:perfil(2,146,148,86,39,61,39,56,54,56,54,62,98,76,1), // Salvia culinaria
+ F059:perfil(0,121,117,55,81,46,23,83,57,54,91,58,84,64,1), // Menta verde
+ F020:perfil(0,65,65,48,79,32,17,88,56,24,16,46,69,51,1), // Oca
+ F021:perfil(1,75,41,33,111,37,57,54,35,22,13,45,65,54,1), // Olluco
+ F022:perfil(1,100,65,48,94,58,26,78,55,44,56,52,77,61,4), // Mashua
+ F023:perfil(2,126,140,83,45,55,31,64,48,59,73,55,88,70,1), // Topinambur
+ F024:perfil(0,108,79,46,87,57,26,80,61,44,31,66,84,62,4), // Camote
+ F025:perfil(2,139,142,80,50,66,36,63,63,64,71,52,92,72,1), // Yacón
+ F026:perfil(1,47,61,62,78,26,45,57,42,25,9,39,54,60,2), // Ajo
+ F027:perfil(1,76,51,41,95,36,30,74,51,24,11,43,66,60,2), // Jengibre
 }

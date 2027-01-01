@@ -25,9 +25,10 @@ function hoja(b,m,p,a,L,K,C,e=.25){
  }
  const inicioHoja=m.pos.length/3
  m.banda(A,n*2+1,(t,_,k)=>m.punto(P(t,k/n-1),mix(C,0xbae263,.16*t),.89+.11*cos(k/n-1)),false)
+ const mapa=m.limbo(a)
  let g=L*.013
- m.tallo(tira(10,t=>P(t,0)),g,mix(C,0xd6ee9c,.55),g*.1,4)
- if(!m.lod)for(let i=1;i<=4;i++)for(let z of [-1,1])m.tallo(tira(3,t=>P(.16*i+t*.22,z*t*.9)),g*.39,mix(C,0xe6efb8,.34),g*.08,3)
+ if(!mapa)m.tallo(tira(10,t=>P(t,0)),g,mix(C,0xd6ee9c,.55),g*.1,4)
+ if(!mapa&&!m.lod)for(let i=1;i<=4;i++)for(let z of [-1,1])m.tallo(tira(3,t=>P(.16*i+t*.22,z*t*.9)),g*.39,mix(C,0xe6efb8,.34),g*.08,3)
  m.foliar(inicioHoja,a)
 }
 // Cuerpo axial de la reserva con costillas, ojos o ramificaciones.
