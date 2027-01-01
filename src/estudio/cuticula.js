@@ -144,9 +144,13 @@ vec3 plano=normal;
 if(esHoja){
  float reves=step(0.,cara)*ajustesHoja.w;
  float largo=inversesqrt(max(1e-10,dx.y*dx.y+dy.y*dy.y));
- float detalle=smoothstep(38.,235.,largo);
+ // Bajo 42 píxeles basta el color del vértice y la geometría ya animada.
+ // Acercarse incorpora gradualmente los dos mapas sin saltos de brillo.
+ float mezcla=smoothstep(42.,78.,largo);
+ if(mezcla<=.001)return vec3(1.,1.,0.);
+ float detalle=smoothstep(42.,235.,largo);
  float fino=smoothstep(115.,475.,largo);
- float mezcla=smoothstep(13.,78.,largo);
+
  float fibra=0.,tinte=.5;
  float l=clamp(hojaUV.y,0.,1.);
  float lado=(255.*hojaUV.z-128.)/126.;
@@ -154,7 +158,7 @@ if(esHoja){
  float borde=smoothstep(.92,1.,margen);
  float patron=ajustesHoja.x;
  float faja=patron==1.?exp(-abs(st.x-.5)*17.):0.;
- if(mezcla>.001 && textureSize(piel,0).x>1 && textureSize(vasos,0).x>1){
+ if(textureSize(piel,0).x>1 && textureSize(vasos,0).x>1){
   vec2 gx=dx,gy=dy;
   vec4 nervio=vec4(0.);
   if(patron==1.)nervio=textureGrad(vasos,st,gx,gy);
@@ -179,7 +183,7 @@ if(esHoja){
   float hV=surcoHoja*mix(-.65,1.23,reves);
   float hT=grano*mix(1.,-.62,reves);
   vec2 pendiente=vasc*hV*detalle+tejido*hT*mix(.48*detalle,1.,fino);
-  normal=normalize(plano-X*pendiente.x-Y*pendiente.y);
+  normal=normalize(plano-mezcla*(X*pendiente.x+Y*pendiente.y));
   float ndl=dot(plano,luzVista);
   if(patron==1. && fino>.015 && ndl>.0 && ndl<.84 ){
    vec2 tang=vec2(dot(X,luzVista),dot(Y,luzVista));
@@ -204,10 +208,10 @@ if(esHoja){
  col=mix(col,vec3(.52,.65,.19),.18*step(.5,patron)*borde*mezcla*(1.-rojo));
  float pigmento=pow(max(fibra,.0),1.33)*mezcla;
  vec3 claro=mix(vec3(.55,.71,.235),vec3(.91,.82,.62),rojo);
- color=mix(col,claro,clamp(pigmento*(palidez+reves*.19),0.,1.));
- rugosa=clamp(aspereza+.145*reves+.21*(tinte-.5)*detalle+.078*fibra*mezcla+.16*(1.-detalle),.16,.98);
- destello=brillo*(1.-.47*reves)*(.53+.47*detalle);
- velo=ajustesHoja.y*(1.-.75*ajustesHoja.z)*max(0.,-dot(plano,luzVista))*(1.-.73*pigmento);
+ color=mix(color,mix(col,claro,clamp(pigmento*(palidez+reves*.19),0.,1.)),mezcla);
+ rugosa=mix(rugosa,clamp(aspereza+.145*reves+.21*(tinte-.5)*detalle+.078*fibra*mezcla+.16*(1.-detalle),.16,.98),mezcla);
+ destello=mix(1.,brillo*(1.-.47*reves)*(.53+.47*detalle),mezcla);
+ velo=mezcla*ajustesHoja.y*(1.-.75*ajustesHoja.z)*max(0.,-dot(plano,luzVista))*(1.-.73*pigmento);
 }
 return vec3(destello,oclu,velo);
 }

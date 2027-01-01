@@ -184,3 +184,25 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 ### Empaquetado y modo foto
 
 El primer recorrido de npm test detectó una regresión en el modo foto (711/712). Al reemplazar un material, la geometría aún podía tener coordenadas foliares sin el shader del estudio. La fotografía ahora comprueba el uniforme activo antes de omitir su acabado clásico. Pasó la prueba específica de dos ejemplares. Se regeneraron ambos HTML y se verificó el ZIP de Taller con un solo index.html, CRC correcto y contenido idéntico a las entradas del juego. El ZIP se regenera con npm run taller y queda en exportar/ (ignorado por Git).
+
+## Resultado 1–101
+
+La suite completa pasó 712/712 sin omisiones tras corregir el modo foto. El recorrido de tests/browser.js se ejecutó sin cambiar sus aserciones en una copia temporal con Playwright offline, interceptando las rutas HTTP locales de ambos HTML porque Chromium bloquea file://. Pasaron recorrido, interacción, recarga y arranque de producción. La optimización posterior sólo cambia el shader de distancia y los HTML generados. Tras ella se comprobaron de nuevo la vista normal y la lupa de las cuatro referencias, el ZIP y las 22 pruebas de hojas2, brisa, fotografia y taller. No se probaron dispositivos Android ni el ejecutable nativo Windows.
+
+### Comparación con 307dff3
+
+Se repitió node scripts/medir-hojas.js sobre una copia de los archivos originales y la versión nueva sin otras suites en marcha. Los tiempos incluyen medición y liberación de recursos y presentan variabilidad entre ejecuciones.
+
+| Medición para 101 plantas | Base | Hojas 2.0 |
+|---|---:|---:|
+| Mediana de generación en ms | 1914 | 1416 |
+| Bytes de geometría | 55 789 674 | 50 499 477 |
+| Triángulos | 1 840 141 | 1 528 219 |
+| Llamadas | 187 | 187 |
+| HTML en bytes | 30 540 313 | 33 891 956 |
+
+Los ocho mapas compartidos añaden hasta unos 10,8 MiB de textura RGBA8 con mipmaps por contexto si se usan todas las parejas. La reducción de geometría no implica un ahorro neto de memoria. La copia comprimida del launcher pesa 27 168 266 bytes.
+
+En Chromium WebGL2 con SwiftShader, se alternaron 11 cuadros por versión tras precalentar. Se dibujaron las primeras 16 especies a edad 7, LOD 1, semilla 742 y brisa preparada, con 16 vistas de 200 × 200 y readPixels para sincronizar. El cálculo de relieve empieza a 42 píxeles de largo y se integra gradualmente hasta 78. En la comparación final las medianas fueron 749 y 791 ms por cuadro (+5,6 %). La prueba por software fue variable y no predice los FPS en hardware físico. Se conservó el filtrado del estudio, ya que reducirlo no mejoró de forma consistente el tiempo.
+
+La primera tanda termina en F043, melón. La segunda empieza en catalogo[101]. No iniciarla sin autorización.
