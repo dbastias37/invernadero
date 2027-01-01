@@ -52,6 +52,11 @@ function contar(lista){
  }
  return [n,inter,pares.size]
 }
+if(process.argv.includes('--cpu')){
+ rendimiento(Array(12).fill(catalogo[0]),'12 lechugas')
+ rendimiento(catalogo.slice(0,12),'12 especies')
+ process.exit(0)
+}
 console.log('Especie · antes y después [cruces totales, entre plantas, pares de limbos afectados]')
 const total=[0,0,0,0,0,0]
 for(const j of [0,4,9,12,1,5,6,8,10,15,18,24]){
@@ -72,3 +77,37 @@ for(const j of [0,4,9,12,1,5,6,8,10,15,18,24]){
  ;[...antes,...despues].forEach((x,i)=>total[i]+=x)
 }
 console.log('Total',total.slice(0,3),total.slice(3))
+
+// Coste incremental del paso, sin incluir renderizado ni generación inicial.
+// Usar tiempo de CPU del hilo principal para excluir la espera del planificador.
+function rendimiento(especies,nombre){
+ const motor=brisaVivero()
+ const ctrl={player:{x:1,z:4.8,yaw:0,gait:0,phase:0},actuators:{calle:{t:1},servicio:{t:0}}}
+ cam.position.set(1,.6,4.8)
+ const plantas=especies.map((e,i)=>{
+  const g=tejido(e,{pose:7,lod:1,recorrido:true,semillaVisual:742+i,variante:0},true)
+  g.position.set(1+(i%4)*.24,.2,4.8+Math.floor(i/4)*.24)
+  return prepararBrisa(g,742+i,e.clave.startsWith('X'))
+ })
+ function muestra(quieto,contacto){
+  const vueltas=quieto||plantas.every(b=>b.piel.roseta)?4800:360
+  const inicio=process.threadCpuUsage()
+  for(let i=0;i<vueltas;i++){
+   motor.paso(1/60,ctrl,quieto)
+   for(const b of plantas)motor.aplicar(b,b.raiz)
+   if(contacto)motor.resolver(cam)
+  }
+  const {user,system}=process.threadCpuUsage(inicio)
+  return (user+system)/1000/vueltas
+ }
+ for(const quieto of [true,false]){
+  muestra(quieto,true);muestra(quieto,false)
+  const sin=[],con=[]
+  for(let i=0;i<5;i++){
+   sin.push(muestra(quieto,false))
+   con.push(muestra(quieto,true))
+  }
+  const mediana=x=>x.sort((a,b)=>a-b)[2].toFixed(4)
+  console.log(nombre,quieto?'reposo':'brisa','ms/frame sin resolver',mediana(sin),'con contacto',mediana(con))
+ }
+}
