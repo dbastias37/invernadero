@@ -14,6 +14,7 @@ function palmeada(b,o,a,L,n,hue,prof,ratio=.62){
  }
  const K=n*[12,7,4][m.lod]
  m.banda([11,8,4][m.lod],K,(u,A)=>m.punto(plano(u,A),hue,.8+.1*u+.1*cos(n*A)))
+ m.limbo(b.idHoja??a,'radial')
  for(let k=0;k<n;k++)m.tallo(tira(6,u=>plano(.91*u,tau*k/n)),.009*L,tinta(hue,0xe7e497,.5),.001*L,4)
  m.foliar(inicioHoja,a)
 }
@@ -157,7 +158,7 @@ function guias(b,key){
    if(!u)continue
    const p=P((k+.43)/(compacto?5:8))
    const desde=m.pos.length/3
-   palmeada(b,p,a,[.141,.171,.166,.231,.211,.188,.191][ix]*u,[5,5,7,5,7,5,5][ix],tinta(0x356b2c,0xa0bc44,r(k+lado)*.31),[.26,.065,.59,.42,.125,.23,.09][ix],.99)
+   palmeada({...b,idHoja:lado+'.'+k},p,a,[.141,.171,.166,.231,.211,.188,.191][ix]*u,[5,5,7,5,7,5,5][ix],tinta(0x356b2c,0xa0bc44,r(k+lado)*.31),[.26,.065,.59,.42,.125,.23,.09][ix],.99)
    m.foliar(desde,'g'+lado+'.'+k)
    if(!compacto)m.tallo(tira(27,s=>offset(p,D,u*(.059*s+.013*sin(18*s)),E,.016*u*s,y,u*(.056*s+.011*(1-cos(s*18))))),.0012*u,0x88b34b,.0004*u,4)
   }

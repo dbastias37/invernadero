@@ -39,6 +39,7 @@ function hoja(m,b,clave,semilla,i,signo,color,largo,forma){
   const moteada=clave==='O082'&&Math.sin(8*u+t+i)*Math.cos(9*t+i)>.42
   m.punto(q,moteada?tinta(limbo,0xf6e589,.68):j===secciones?nervio:limbo,.67+.39*u+.1*t)
  },false)
+ m.limbo(semilla+"."+i)
  m.tallo([0,.24,.5,.72,.93].map(perfil),.0009,nervio,.0002,5)
 }
 function flor(m,p,c,clave,signo,sem){
@@ -88,6 +89,7 @@ function fruto(m,p,tipo,signo,variante){
 // para animar solo la punta y los brotes activos, sin reconstruir el tallo.
 export function enredadera(p,a,detalle=false){
  const g=new Group(),m=new Malla(1,detalle),ramas=rutas(p,a),partes=[]
+ m.epidermis(p.clave,p.semillaVisual,p.edad)
  const red=trama(paneles[a.panel])
  const [forma,largo,verde,c,d,tipo]=perfiles[p.clave],nivel=nivelFoliar(p)
  const semilla=p.semillaVisual,tono=p.variante?tinta(verde,0xb0c35b,.13):verde
