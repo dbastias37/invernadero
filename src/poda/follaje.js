@@ -28,7 +28,12 @@ function marchitar(geo,{ini,fin},grado){
   else c.lerp(seco,.95).lerp(borde,t*t*.8)
   color.setXYZ(i,c.r*luz,c.g*luz,c.b*luz)
   if(grado>1){
+   // En la lechuga cada hoja marchita sigue en su estrato de la roseta.
    const caida=u*u*(grado===3?.21:.07)
+   if(geo.userData.lechuga){
+    a.setY(i,y+dy-Math.min(radio*caida,.045*Math.hypot(dx,dz)))
+    continue
+   }
    a.setXYZ(i,x+dx*(1-caida*.62),y+dy-radio*caida,z+dz*(1-caida*.62))
   }
  }

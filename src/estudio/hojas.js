@@ -26,6 +26,13 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
  const Nfilas=[lechuga?70:sol?24:carnosa?16:forma==='girasol'?38:16,14,5][m.lod],mitad=[lechuga?9:['petalo','bractea','tagete'].includes(forma)?3:5,anchoMedio,2][m.lod], M=2*mitad
  const detalle=m.laminas&&!['bractea','petalo'].includes(forma)
  if(detalle&&m.lod<2)m.laminas.push({b:ini,n:Nfilas,m:M+2,doble:true,carnosa})
+ // En Lactuca la apertura cambia el radio, manteniendo el orden de las capas.
+ // La separación angular del nudo y el límite del abanico impiden que las
+ // dos hojas siguientes se alcancen. A partir de la tercera separa la altura.
+ const roseta=lechuga&&b.radioRoseta
+ const angulo=roseta?.06+.061*Number(id.slice(1)):0
+ const radio=roseta?l*cos(angulo):0
+ const pendiente=roseta?Math.tan(angulo)-.26*b.hipoxia:0
  const arco=(carnosa?.21:lechuga?.33:.13)+curvaExtra
  const base=tinta(tinta(c,0xe1cb64,N*.84),0xf4d74d,Fe)
  function punto(u,k=0,z=1){
@@ -41,6 +48,19 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
   const ondeo=sin(frecuencia*tau*u+k*1.6+fase)
   an*=1+ondeo*(lechuga?.047:sol||forma==='tagete'?.13:.018)
   if(detalle&&!carnosa)an*=1+(lechuga?.013:.022)*k*k*sin((borde[forma]||3)*2*tau*u+k)
+  if(roseta){
+   if(!u)return p.clone()
+   const borde=k*k,frente=cos(giro)
+   const R=radio*u*(1-borde*(.075-.033*ondeo)*sin(PI*u))
+   const abanico=.79*Math.tanh(w*an/(.79*R))
+   const azimut=k*abanico*frente+torsion*.14*u
+   // A igual distancia del tallo la curvatura es común. El rizado y
+   // el espesor quedan dentro de una franja proporcional a ese radio.
+   const rizo=borde*(.034+.031*ondeo+.017*pulgon)+.054*torsion*k
+   const cara=frente*(rizo+z*.009*(1-.5*borde))*sin(PI*u)**.48
+   const altura=R*(pendiente+.61-.54*R/roseta+cara)
+   return offset(p,dir,R*cos(azimut),lat,R*sin(azimut),y,altura)
+  }
   let doblez=arco*sin(PI*u)*.52+.11*u*u+(carnosa?.18*u**6:0)
   let altura=w*an*((.13+pulgon*.36+(1-g)*.5)*k*k+(lechuga?.085:.024)*ondeo*k*k)
   if(detalle&&!carnosa)altura+=w*an*(.024*cos((u-.15*abs(k))*14*PI)*abs(k)+.035*Math.exp(-22*k*k))

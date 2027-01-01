@@ -1,6 +1,7 @@
 import {Matrix3,Matrix4,Vector3} from 'three'
 import {limbos,superficies} from '../estudio/cuticula.js'
 import {zonasPoda} from '../estudio/malla.js'
+import {acomodarRosetas,medirRoseta,puntoRoseta} from './roseta.js'
 import {capacidad} from './ramales.js'
 
 const {abs,max,min,round,sqrt}=Math
@@ -13,13 +14,15 @@ const vacio=new Float32Array(3*capacidad)
 // foliolos comparten la misma bisagra de la brisa. No tocar tallos de cactus.
 export function envolventes(mallas){
  const hojas=[]
+ let roseta
  for(const m of mallas){
   const g=m.geometry,zonas=limbos.get(g)
-  if(!zonas?.some(z=>z.tipo!=='epidermis'))continue
+  if(!g.userData.lechuga&&!zonas?.some(z=>z.tipo!=='epidermis'))continue
   const a=g.attributes.position,uso=new Uint8Array(a.count)
   for(const i of g.index.array)uso[i]=1
   const grupo={m,origen:v(),matriz:new Matrix4(),inversa:new Matrix3(),morfosis:-1}
-  for(const {b,n,c,tipo,r:clave} of zonas){
+  if(g.userData.lechuga)roseta=Object.assign(grupo,medirRoseta(g))
+  for(const {b,n,c,tipo,r:clave} of zonas||[]){
    if(!n||tipo==='epidermis'||b+(n+1)*c>a.count)continue
    const medio=b+round(n/2)*c
    if(!uso[medio]&&!uso[medio+(c>>1)])continue // retiradas por poda
@@ -46,7 +49,10 @@ export function envolventes(mallas){
   for(let j=b-polo;j<b+(n+1)*c+polo;j++)datos[3*j+2]=radial?-h.id:h.id
   if(tipo==='carnosa')adornos(h)
  }
- return {hojas,roces:hojas.length?new Float32Array(vacio.length):vacio}
+ const roces=roseta||hojas.length?new Float32Array(vacio.length):vacio
+ if(roseta)roces[0]=roces[2]=1
+ const grupos=roseta?[roseta]:[...new Set(hojas.map(h=>h.grupo))]
+ return {hojas,roces,roseta,grupos}
 }
 
 // Los dientes de las suculentas siguen la fila donde nacen. Conservan la
@@ -114,6 +120,7 @@ function punto(h,b,i,p){
  const {m,matriz}=h.grupo
  if(h.grupo.morfosis)m.getVertexPosition(i,p)
  else p.fromBufferAttribute(m.geometry.attributes.position,i)
+ if(b.piel.roseta)return puntoRoseta(b,p).applyMatrix4(matriz)
  if(b.forma.w){
   const {x,y,z}=p,f=m.geometry.attributes.flexibilidad.array
   doblar(b,p,f[i*3]);doblar(b,p,f[i*3+1])
@@ -177,6 +184,7 @@ function radio(s,n){
 const separacion=v(),antes=v(),direccion=v(),lateral=v()
 function resolverPar(a,b){
  const A=a.h,B=b.h
+ if(!A.flex&&!B.flex)return
  separacion.subVectors(a.p,b.p)
  antes.subVectors(a.prev,b.prev)
  let profundidad=Infinity
@@ -229,12 +237,9 @@ function barrer(lista){
  }
 }
 
-function actualizar(b,turno){
+function actualizar(b){
  let cambio=false
- for(const h of b.piel.hojas){
-  const g=h.grupo
-  if(g.turno===turno)continue
-  g.turno=turno
+ for(const g of b.piel.grupos){
   const m=g.m
   m.updateWorldMatrix(true,false)
   let visible=true
@@ -256,11 +261,11 @@ function actualizar(b,turno){
 }
 
 export function contactos(){
- const registrados=[],cerca=[],lista=[],mano=[]
- let acumulado=0,turno=0,anteriores=0,reloj=0
- function iniciar(){registrados.length=0}
+ const registrados=[],cerca=[],lista=[],mano=[],rosetas=[]
+ let acumulado=0,turno=0,anteriores=0,reloj=0,cantidad=0
+ function iniciar(){registrados.length=rosetas.length=0}
  function incluir(b,o,ctrl){
-  if(!b.piel?.hojas.length)return
+  if(!b.piel?.hojas.length&&!b.piel?.roseta)return
   b.piel.mano=false;b.piel.soporte=null
   // Las manos se renderizan en otra escena. Una bandeja sigue teniendo
   // contactos internos, pero no choca con cultivos en el origen del mundo.
@@ -268,8 +273,26 @@ export function contactos(){
    b.piel.mano=true;b.piel.soporte=q.node;break
   }
   registrados.push(b)
+  if(b.piel.roseta)rosetas.push(b)
  }
  function resolver(cam,dt,moviendo){
+  if(moviendo?.node){
+   moviendo.node.updateWorldMatrix(true,false)
+   aMano.copy(moviendo.node.matrixWorld).invert()
+  }
+  // Los límites de las lechugas se aplican también al LOD distante y
+  // al primer fotograma tras colocar una maceta, antes del paso de brisa.
+  let ajustar=cantidad!==rosetas.length
+  cantidad=rosetas.length
+  for(const b of rosetas){
+   if(actualizar(b)||b.piel.enMano!==b.piel.mano)ajustar=true
+   b.piel.enMano=b.piel.mano
+  }
+  if(ajustar)acomodarRosetas(rosetas)
+  if(cantidad===registrados.length){
+   cerca.length=lista.length=mano.length=anteriores=0
+   return
+  }
   acumulado+=dt;reloj+=dt
   for(const b of cerca){
    const {roces,objetivo}=b.piel
@@ -282,16 +305,12 @@ export function contactos(){
     else{roces[i]+=d*t;b.piel.volviendo=true}
    }
   }
-  if(turno&&dt&&(!moviendo||registrados.length>4)&&acumulado<1/30)return
+  if(!ajustar&&turno&&dt&&(!moviendo||registrados.length>4)&&acumulado<1/30)return
 
   acumulado=0;turno++
   cam.getWorldPosition(camara)
-  let cambio=false,brisa=false,nueva=false
+  let cambio=ajustar,brisa=false,nueva=false
   cerca.length=0
-  if(moviendo?.node){
-   moviendo.node.updateWorldMatrix(true,false)
-   aMano.copy(moviendo.node.matrixWorld).invert()
-  }
   for(const b of registrados){
    const piel=b.piel
    if(!piel.mano&&b.raiz.getWorldPosition(pos).distanceToSquared(camara)>(piel.cerca?3.6:3.2)**2){
@@ -299,7 +318,7 @@ export function contactos(){
     continue
    }
    if(!piel.cerca||piel.antes!==piel.mano)nueva=true
-   if(actualizar(b,turno))cambio=true
+   if(!piel.roseta&&actualizar(b))cambio=true
    piel.alViento=piel.mano||pos.distanceToSquared(camara)<2.15**2
    if(b.forma.w&&piel.alViento)brisa=true
    piel.cerca=true;piel.antes=piel.mano
@@ -310,13 +329,14 @@ export function contactos(){
   const rafaga=!nueva&&!cambio&&anteriores===cerca.length
   if(rafaga&&(!brisa||reloj<1/15))return
   anteriores=cerca.length;reloj=0
+  if(cerca.every(b=>b.piel.roseta))return
   lista.length=mano.length=0
   for(const b of cerca)for(const h of b.piel.hojas){
    if(rafaga&&!b.piel.alViento)continue
    const g=h.grupo
    if(!g.visible||!g.escala)continue
    h.partes??=secciones(h)
-   h.flex=(1-.52*h.grosor)*(.66+.34*b.flex)
+   h.flex=b.piel.roseta?0:(1-.52*h.grosor)*(.66+.34*b.flex)
    h.tope=h.largo*g.escala*.285*(.76+h.flex)
    if(g.morfosis){
     // Un brote que aún está plegado no puede ceder como una hoja adulta.

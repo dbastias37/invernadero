@@ -9,17 +9,22 @@ function lechuga(b){
  const {m,t,r,base,palido}=b
  // El eje corto sostiene todos los niveles de la roseta.
  const tallo=curva(t,1.85,5.36)
- if(tallo)b.talloPrincipal([base,offset(base,y,.029*tallo)],.005*tallo,0x9ab854,.0026*tallo)
+ b.radioRoseta=.042+.12*curva(t,2.5,5.94)
+ // Reservar el nudo antes de que salga cada brote, también en el cepellón.
+ const paso=.00068+.00062*tallo
+ const nudos=min(17,max(0,1+(t-1.85)/.27))+5*curva(t,6.4,7.04)
+ const altura=max(.029*tallo,paso*nudos)
+ if(t>1.85)b.talloPrincipal([base,offset(base,y,altura)],max(.00065,.005*tallo),0x9ab854,max(.00048,.0026*tallo))
  for(let i=0;i<22;i++){
   const germ=i<17?1.85+i*.27:7.04+(i-17)*.1
   let u=curva(t,germ,germ+1.26),a=i*oro+.39
-  const p=offset(base,y,i*.0013*tallo)
+  const p=offset(base,y,(i+1)*paso)
   if((t>7||b.cortes.has('h'+i))&&i<5){
    let corte=b.cortes.has('h'+i)?1:curva(t,7+i*.08,7.27+i*.08)
    if(corte>0)m.tallo([p,offset(p,polar(a),.019,y,.004)],u*.005,0xc7d676)
    u*=1-corte
   }
-  const l=(.042+.12*curva(t,2.5,5.94))*(1-.4*curva(i,10,17))
+  const l=b.radioRoseta*(1-.4*curva(i,10,17))
   hoja(b,'h'+i,p,a,l,.37*l,.09+.9*curva(i,1,16),tinta(0x44822c,0xa9c63a,.19+.6*i/22+.15*r(i)),'lechuga',u,.15)
  }
 }

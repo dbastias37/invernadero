@@ -1,3 +1,4 @@
+import {puntoRoseta} from '../src/vivero/roseta.js'
 import * as T from 'three'
 import {catalogo} from '../src/vivero/catalogo.js'
 import {tejido} from '../src/vivero/tejido.js'
@@ -21,7 +22,8 @@ function contar(lista){
   const pts=Array.from({length:a.count},(_,i)=>{
    const p=new T.Vector3().fromBufferAttribute(a,i)
    const id=f.array[i*3+2]
-   if(id)p.addScaledVector(tmp.fromArray(b.piel.roces,Math.abs(id)*3),Math.max(0,((id<0?(u.getZ(i)*255-128)/126:u.getY(i))-.012)/.988))
+   if(b.piel.roseta)puntoRoseta(b,p)
+   else if(id)p.addScaledVector(tmp.fromArray(b.piel.roces,Math.abs(id)*3),Math.max(0,((id<0?(u.getZ(i)*255-128)/126:u.getY(i))-.012)/.988))
    return p.applyMatrix4(m.matrixWorld)
   })
   const ix=g.index.array

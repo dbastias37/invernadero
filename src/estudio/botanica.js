@@ -93,7 +93,10 @@ export function planta(g,e,f){
  if(u>0){
   for(let s=0;s<2;s++){
    const l=[.012,.018,.015,.023,.003,.008,.025][e.i],an=[.46,.28,.41,.21,.58,.54,.43][e.i]
-   hoja(b,'cotiledon'+s,base,s*PI+.21,l,l*an,.04+s*.14,0x91bb49,e.i===4?'crasa':'cotiledon',curva(t,1.26+s*.1,2.09)*(1-curva(t,2.68,3.45)))
+   const a=s*PI+.21,apertura=curva(t,1.26+s*.1,2.09)*(1-curva(t,2.68,3.45))
+   const origen=e.i===0?offset(base,polar(a),.00052):base
+   const angulo=e.i===0?-.28+s*.08-.73*(1-apertura):.04+s*.14
+   hoja(b,'cotiledon'+s,origen,a,l,l*an,angulo,0x91bb49,e.i===4?'crasa':'cotiledon',apertura)
   }
  }
  let tieneTallo=false
@@ -116,6 +119,7 @@ export function planta(g,e,f){
   m.pos=m.pos.slice(ini*3,fin*3);m.col=m.col.slice(ini*3,fin*3)
  }
  const tejido=m.montar(g)
+ if(tejido&&e.i===0)tejido.geometry.userData.lechuga=true
  const activos=tejido?focos.map(s=>coloniaEnPlanta(tejido,f,s.tipo,s.severidad01*100,s.organo)).filter(Boolean):[]
  return {organos:m.organos,activos}
 }

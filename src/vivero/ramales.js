@@ -1,3 +1,4 @@
+import {moverRoseta} from './roseta.js'
 import {BufferAttribute,MathUtils} from 'three'
 import {azar,brotes,cuadriculas,ramasBrisa,zonasPoda} from '../estudio/malla.js'
 
@@ -168,7 +169,9 @@ export const cabecera=`
  }
 `
 export const desplazar=`
- if(formaBrisa.w>0.){
+ if(roces[0].x>0.){
+  ${moverRoseta}
+ }else if(formaBrisa.w>0.){
   int hoja=int(flexibilidad.x*127.+.5);
   int rama=int(flexibilidad.y*127.+.5);
   vec3 origenBrisa=transformed;
