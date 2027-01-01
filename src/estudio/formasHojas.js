@@ -224,4 +224,24 @@ export const formas={
  X026:forma(0,0,0,0,24), // Planta panda
  X027:forma(0,0,0,0,19), // Madre de miles
  X028:forma(0,0,0,0,34), // Oreja de cerdo
+ X029:forma(0,0,0,0,38), // Garra de oso
+ X030:forma(0,0,0,0,21), // Doca
+ X031:forma(0,0,0,0,23), // Rayito de sol
+ X032:forma(0,0,0,0,33), // Rocío
+ X033:forma(0,0,0,0,42), // Verdolaga de flor
+ X034:forma(0,0,0,0,20), // Aloe vera
+ X035:forma(0,0,0,0,22), // Aloe candelabro
+ X036:forma(0,0,0,0,17), // Aloe tigre
+ X037:forma(0,0,0,0,18), // Aloe encaje
+ X038:forma(0,0,0,0,13), // Agave azul
+ X039:forma(0,0,0,0,16), // Agave americano
+ X040:forma(0,0,0,0,14), // Agave cuello de cisne
+ X041:forma(0,0,0,0,15), // Agave reina Victoria
+ F060:forma(32,27,25,36), // Melisa
+ F091:forma(31,23,23,15), // Caqui
+ F092:forma(44,34,33,28), // Higuera
+ F093:forma(25,17,28,12), // Granado
+ F094:forma(29,17,32,9), // Olivo
+ F095:forma(44,30,36,37), // Vid
+ F096:forma(38,24,39,12), // Palto
 }
