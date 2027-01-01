@@ -595,3 +595,41 @@ Se publicaron los once bloques en a32d000, f3cf857, c8eb53c, a18aa61, 5744c09, 8
 El perfil de CPU de Node mostró trabajo repetido en Malla.punto, Malla.banda, conversiones de color y recolección de basura. Se limitó la paleta a 512 colores numéricos, se reutilizaron vectores al construir tallos y se calcularon índices por fila. Las mezclas de color siguen devolviendo objetos independientes. La cutícula reutiliza cosenos de los anillos y calcula los factores comunes una vez por fila.
 
 Se compararon byte por byte índices, posiciones, normales, color y coordenadas foliares contra 7f076c8 en las 303 plantas adultas, semilla 742, variante 0. Los cambios de Malla y el cálculo por filas dieron el mismo resultado en LOD 0, 1 y 2. Por separado, se acotó la expansión del espino al máximo adulto. La brisa calcula el ancho de las piezas seleccionadas después de aplicar el límite existente de articulaciones y reutiliza los factores de integración en cada paso.
+
+### Pruebas finales del catálogo
+
+Pasaron las 752 pruebas de npm test, sin fallos ni omisiones. Las pruebas de hojas cubren las tres tandas, variantes de semilla, reconstrucción de partidas con brisa, cactus y colgantes. El modo foto comprobó las 303 plantas. Se compilaron producción y pruebas, y se ejecutó el recorrido de tests/browser.js mediante Playwright y Chromium sin conexión, interceptando los dos HTML mediante rutas HTTP locales. Pasaron interacción, recarga y arranque de producción. Las tres copias locales del HTML de producción coinciden byte por byte.
+
+Se revisaron las 101 especies de esta tanda en Chromium con brisa y una selección de 16 en primer plano con el material de lupa. No se detectaron errores WebGL. En algunas vistas cercanas las flores ocultan parte del limbo. Se utilizó el visor del juego y se omitió la generación de ZIP. El launcher consulta main y obtiene dist/index.html por la revisión de GitHub.
+
+### Rendimiento de las especies 203–303
+
+Prueba en Node 24 con node scripts/medir-hojas.js 3. Para la base 8232434 se empleó el script actualizado sobre el código de esa revisión. Cada versión generó, midió y liberó 101 ejemplares a edad 7, LOD 1, semilla 742 y variante 0. Medianas de cinco rondas después de una ronda de calentamiento. El tiempo de CPU suma usuario y sistema con process.cpuUsage y puede superar al tiempo transcurrido.
+
+| Mediciones del grupo completo | 8232434 | 7f076c8 con perfiles | 00aeb85 optimizado |
+|---|---:|---:|---:|
+| CPU en ms | 2 087 | 1 878 | 1 868 |
+| Tiempo transcurrido en ms | 1 947 | 1 655 | 1 612 |
+| Geometría en bytes | 50 477 664 | 50 405 388 | 50 405 388 |
+| Triángulos | 1 695 026 | 1 580 484 | 1 580 484 |
+| Llamadas de dibujo | 202 | 202 | 202 |
+
+En la primera medición la CPU bajó un 10,5 % frente a 8232434 y la geometría perdió un 6,8 % de triángulos. El recuento de bytes no incluye texturas ni memoria temporal. Hay dispersión entre ejecuciones.
+
+Se repitió la comparación en un único proceso, rotando la versión que empezaba cada ronda. En ocho rondas después de una de calentamiento, las medianas de CPU fueron 1 767,5 ms, 1 760 ms y 1 530,5 ms respectivamente. El ahorro de CPU en generación fue del 13,4 % frente a la base y del 13,0 % frente a los perfiles antes de optimizar. Los tiempos transcurridos fueron 1 464,5 ms, 1 433 ms y 1 365 ms. Estos resultados corresponden a generar una vez cada planta, no al uso continuo del equipo.
+
+La prueba de brisa comparó 7f076c8 y 00aeb85. Las articulaciones, pivotes, giros y residuos de las 101 plantas coincidieron tras 45 pasos. Con viento activo, 11 rondas alternas de 240 pasos a 60 Hz dieron medianas de 0,51 y 0,55 ms de CPU por paso para el conjunto. No se observó ahorro en el paso de movimiento activo.
+
+### WebGL por software
+
+Medición en Linux con Chromium y SwiftShader, antialias y readPixels, 16 vistas de 200 × 200. Se eligieron los números 203, 210, 216, 223, 230, 236, 243, 250, 256, 263, 270, 276, 283, 290, 296 y 303. Dos cuadros de calentamiento y 11 cuadros alternos por versión, con una segunda ejecución que invirtió el orden de carga.
+
+| Mediana de ms por cuadro | 8232434 | 00aeb85 |
+|---|---:|---:|
+| Primera ejecución | 925 | 1 924 |
+| Orden inverso | 786 | 1 045 |
+| Conjunto de 22 cuadros por versión | 923,5 | 1 507,5 |
+
+En esta muestra el renderizado por software sigue siendo más costoso (+63,2 %). La mediana incluye el bloqueo de lectura de píxeles de 16 escenas sincronizadas. No se midió una GPU física de Windows o Android. Reducir la anisotropía de 4 a 1 dio 1 181 frente a 990 ms en otra comparación. Eliminar también las microsombras dio 919 frente a 1 001 ms, una diferencia pequeña frente a la dispersión observada. Se conservó el acabado del HTML para la lupa y el recorrido.
+
+El HTML final mide 33 905 358 bytes y está por debajo del máximo de 80 MiB del launcher. Para otra revisión, tomar como base el HEAD publicado en main. El catálogo se completó hasta F102. Los puntos pendientes de medición son el renderizado en GPU física y el coste de escenas densas en dispositivos de gama baja.
