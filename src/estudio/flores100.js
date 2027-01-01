@@ -9,19 +9,19 @@ function corola(m,id,p,a,inclinacion,R,c,abre,seca,ang){
  const radial=(w)=>offset(v(),x,cos(w),z,sin(w))
  const P=(r,h,w=0)=>offset(p,radial(w),r*R,axis,h*R)
  const eje=(h)=>P(0,h)
- const disco=(h,w,H,color,N=10)=>m.huevo(eje(h),R*w,R*H,R*w,color,N,undefined,[x,axis,z])
+ const disco=(h,w,H,color,N=10)=>m.disco(eje(h),R*w,R*H,R*w,color,N,undefined,[x,axis,z])
  const oroFlor=0xffbf25
  const simple=id===15||id===19||id>=22
  const base=tinta(0x699448,0x977246,seca)
  c=tinta(c,0xcbaa87,seca*.54)
- disco(0,.18,.19,base,simple?5:8)
+ m.huevo(p,R*.18,R*.19,R*.18,base,simple?5:8,null,[x,axis,z])
  if(abre<.97)disco(.23,.19*(1-abre),.31*(1-abre),tinta(base,c,abre))
  if(abre<.01)return
  const u=abre*(1-.23*seca)
  function petalo(w,l,b,h,angulo,color,tipo='',bicolor=0){
   const D=radial(w),S=radial(w+PI/2),k=1.44*(1-u)+angulo*u,esp=tipo==='serrado'||tipo==='fleco'
-  const M=simple?4:m.lod?4:7,N=simple?4:m.lod?4:esp?12:7
-  m.banda(M,N+1,(t,_,j)=>{
+  const M=simple?4:m.lod?6:10,N=simple?4:m.lod?4:esp?12:8
+  m.petalo(M,N+1,(t,_,j)=>{
    const s=j*2/N-1
    let radio=max(0,sin(t*PI))**.53,onda=.027*sin(8*t+10*s+w)
    if(tipo==='rayos'||esp)radio=(.17+1.1*t)*(1-.15*s*s)
@@ -48,12 +48,12 @@ function corola(m,id,p,a,inclinacion,R,c,abre,seca,ang){
   disco(h,W,.144,id===16?0x4d296b:id===3?0x8d5128:0xc57923,14)
   if(!m.lod)for(let j=0;j<37;j++){
    const k=Math.sqrt(j/37),q=P(k*W,h+.148-.064*k*k,j*oro)
-   m.huevo(q,R*.037,R*(id===16?.17:.057),R*.037,id===16?0x745797:j%5?oroFlor:0xffdf6c,5)
+   m.disco(q,R*.037,R*(id===16?.17:.057),R*.037,id===16?0x745797:j%5?oroFlor:0xffdf6c,5)
   }
  }else if(id===6||id===8||id===19){
   // Tubo continuo, garganta pigmentada y limbo dividido en lóbulos.
   const boca=id===8,bocaLarga=boca?1.54:.93
-  m.banda(id===19?5:m.lod?7:12,id===19?10:m.lod?15:boca?32:45,(t,w)=>{
+  m.tubo(id===19?5:m.lod?7:12,id===19?10:m.lod?15:boca?32:45,(t,w)=>{
    const s=sin(w),ondula=cos(5*w)
    let r=.13+.057*t+u*(boca?.31*sin(PI*.81*t):.77*t**3)*(1-.075*ondula)
    let altura=bocaLarga*t+t**5*(boca?.24*s+.073*ondula:.16*ondula)
@@ -63,7 +63,7 @@ function corola(m,id,p,a,inclinacion,R,c,abre,seca,ang){
   })
   if(boca)for(const s of [-1,1])petalo(s*PI/2,.54,.55,1.27,s===1?.63:-.04,c,'ancho')
   if(id===19)disco(1,.31,.13,0xffefe2,5)
-  if(id===6)disco(.6,.09,.085,0xffdb87)
+  if(id===6)m.pistilo(p,axis,.65*R,.036*R,2)
  }else if(id===17){
   petalo(PI/2,1.25,.89,.08,.25,c,'ancho',0xffead3)
   for(const s of [-1,1])petalo(-PI/2+s*.92,.94,.48,.17,.77,tinta(c,0x662c77,.37),'ancho')
@@ -75,10 +75,14 @@ function corola(m,id,p,a,inclinacion,R,c,abre,seca,ang){
  }else if(id===13||id===14){
   for(let j=0;j<4;j++)petalo(ang+j*PI/2,1.12,.83,j%2*.09,id===14?.78:.26+.1*cos(j),c,'ancho',id===13?0x251635:0xf19c06)
   disco(.24,.105,.135,id===13?0x9aaf63:oroFlor)
+  if(id===13&&m.lod!==2)for(let j=0;j<8;j++){
+   const w=ang+j*tau/8
+   m.filamento([eje(.375),P(.057,.356,w),P(.112,.324,w)],R*.014,0xc0c686,R*.009,4)
+  }
   for(let j=0;j<16;j++){
    let w=j*tau/16,q=P(.177,.299,w)
-   m.tallo([eje(.06),q],R*.014,id===13?0x4e2434:oroFlor)
-   m.huevo(q,R*.024,R*.05,R*.025,id===13?0x251739:oroFlor,5)
+   m.filamento([eje(.06),q],R*.014,id===13?0x4e2434:oroFlor)
+   m.antera(q,R*.024,R*.05,R*.025,id===13?0x251739:oroFlor,5,null,[x,axis,z])
   }
  }else{
   const n=id===10||id===15?4:5
@@ -90,6 +94,7 @@ function corola(m,id,p,a,inclinacion,R,c,abre,seca,ang){
    petalo(w,id===7&&arriba?1.13:1,id===7?.66:id===15?.39:.47,arriba?.055:.088,id===9?.29:.16,tono,'ancho',ojo)
   }
   disco(.186,.129,.088,oroFlor)
+  if(id===9||id===10||id===15||id===22||id===23)m.pistilo(p,axis,.38*R,.034*R,id===9?3:1)
   if(id===9)m.tallo([p,P(.09,-.46,-PI/2),P(.45,-1,-PI/2)],R*.165,c,R*.012)
  }
 }
@@ -173,6 +178,7 @@ function grupo(b,m,id,p,a,R,t){
    const r=offset(p,y,h*s*(1.54+.14*sin(w*13)+.18*sin(x*4)+.12*sin(w*8)),A,h*x*(.1+1.26*s),B,h*(.33*sin(w)+.31*sin(15*x)*s+.19*sin(w*17)*s*s))
    m.punto(r,tinta(tinta(0x779545,c,curva(s,0,.35)),0xffd494,.17*s),.83+.14*cos(w*19))
   })
+  m.floral(2)
   return
  }
  if(id===8||id===10||id===17){

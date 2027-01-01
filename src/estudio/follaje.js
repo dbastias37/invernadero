@@ -1,7 +1,7 @@
 import {Malla,v,y,offset,polar,curva,tinta,cos,sin,PI,tau,max,min,azar} from './malla.js'
 import {eje} from './organos.js'
 const oro=2.39996323
-function limbo(m,p,a,L,W,ang,i,c,vein,curv=.23){
+function limbo(m,p,a,L,W,ang,i,c,vein,curv=.23,floral=false){
  const d=polar(a),s=polar(a+PI/2),n=m.lod?10:i===0?6:28
  function punto(u,k){
   let w=max(0,sin(PI*u))**(i===3?.57:.71)
@@ -16,7 +16,8 @@ function limbo(m,p,a,L,W,ang,i,c,vein,curv=.23){
  }
  const cols=m.lod||i===0?3:7
  m.banda(n,cols,(u,_,j)=>m.punto(punto(u,2*j/(cols-1)-1),tinta(c,0xc5d56b,.05+.18*u),.79+.2*u+.1*sin(j*4+a)),false)
- const mapa=m.limbo(a)
+ if(floral)m.floral()
+ const mapa=floral||m.limbo(a)
  if(i!==0&&!mapa){
   const ejeMedio=eje(16,s=>punto(s,0))
   m.tallo(ejeMedio.path,min(W*.075,.0026),vein,W*.006,5)
@@ -102,13 +103,13 @@ export function flores(b){
     for(let f=0;f<12;f++){
      let a=f*oro,h=offset(q,polar(a),.003*z*Math.sqrt(f),y,.003*z)
      if(z)m.tallo([q,h],.00034*z,0x82914b,.00016*z,4)
-     m.huevo(h,.003*z,.0033*z,.003*z,tinta(i?0xf6d534:0xfff9dd,0x977342,s),5)
+     m.disco(h,.003*z,.0033*z,.003*z,tinta(i?0xf6d534:0xfff9dd,0x977342,s),5)
     }
    }
   }else if(i===3){
    for(let k=0;k<30;k++){
     const d=polar(k*oro)
-    limbo(m,p,k*oro,.036*g*(1-.62*s),.004*g,.36+1.1*(1-z),0,tinta(k%3?0x994391:0x704181,0x84613d,s),0,0)
+    limbo(m,p,k*oro,.036*g*(1-.62*s),.004*g,.36+1.1*(1-z),0,tinta(k%3?0x994391:0x704181,0x84613d,s),0,0,true)
     if(s>.01){
      const q=offset(p,d,.024*s,y,.012+.026*r(k)*s)
      m.tallo([p,q],.00071*s,0x987547,.00026)
@@ -119,9 +120,9 @@ export function flores(b){
    for(let k=0;k<12;k++){
     const d=polar(k*oro),q=offset(p,y,-H*k*.026,d,.022*g)
     m.tallo([p.clone().lerp(A,(H*k*.026+.014*g)/(p.y-A.y)),q],.00077*g,0x8f9a42)
-    if(i===4){for(let n=0;n<4;n++)m.huevo(offset(q,polar(n*1.57),.002*g),.0027*g,.003*g,.0027*g,tinta(0xa1ad46,0x85653c,s),6);continue}
+    if(i===4){for(let n=0;n<4;n++)m.disco(offset(q,polar(n*1.57),.002*g),.0027*g,.003*g,.0027*g,tinta(0xa1ad46,0x85653c,s),6);continue}
     let f=z*(1-curva(s,.15+.035*(12-k),.88))
-    if(f)for(let n=0;n<4;n++)limbo(m,q,n*1.57+.4,.012*f,.0048*f,.42,0,i===1?0xf4d7ed:0xffd21c,0,.1)
+    if(f)for(let n=0;n<4;n++)limbo(m,q,n*1.57+.4,.012*f,.0048*f,.42,0,i===1?0xf4d7ed:0xffd21c,0,.1,true)
     if(s)m.tallo([q,offset(q,d,.029*s,y,.04*s)],s*(i===1?.0037:.0017),0x879643,.00033)
    }
   }

@@ -1,3 +1,4 @@
+import {verticeFlor} from './petalos.js'
 import {mapasTallos} from './mapasTallos.js'
 import {tallos} from './perfilesTallos.js'
 
@@ -104,7 +105,7 @@ export function conectarTallo(s){
  s.uniforms.mapasTallo={value:mapasTallos()}
  s.vertexShader='varying vec4 ejeUV;\n'+s.vertexShader.replace(/void\s+main\s*\(\s*\)\s*\{/,inicio=>inicio+`
   ejeUV=vec4(0.);
-  if(foliar.z>.002 && foliar.z<.006){
+  ${verticeFlor}if(foliar.z>.002 && foliar.z<.006){
    float angulo=foliar.x*6.25864161;
    ejeUV=vec4(cos(angulo),sin(angulo),foliar.y*15.9375,8.);
   }else if(foliar.z==0. && foliar.x>0.){

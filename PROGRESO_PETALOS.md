@@ -1,0 +1,24 @@
+# Pétalos 2.0
+
+Base de integración `9a92acb`. El orden es el de `catalogo`. Cada tanda valida dos reconstrucciones de recorrido y un ejemplar cercano por entrada. El código común se incorpora en la primera tanda. Las filas de `src/estudio/perfilesPetalos.js` activan el acabado y el modelado compartido por clave. La compilación del launcher se publica al cerrar la serie.
+
+## Criterio botánico y visual
+
+Se revisaron las descripciones de floración y nombres científicos del catálogo, las fichas de Plantipedia y los modelos por familia. Las referencias fotográficas locales y sus créditos están en `assets/plantipedia`. Los valores de rugosidad, brillo y paso de luz son aproximaciones visuales compartidas por tejidos. No hay mediciones de reflectancia por variedad. Las fotos de tallos de la entrega anterior sólo sirven de contexto para las uniones.
+
+- La amapola conserva cuatro pétalos de textura plegada y lleva radios sobre el disco estigmático. La gazania usa pigmentación basal en la lígula. El girasol distingue las lígulas externas, los flósculos que abren de fuera adentro y los aquenios maduros.
+- La lavanda lleva corola bilabiada. En la papa y el tomate las anteras amarillas forman un cono. El ají amarillo tiene manchas de pigmento en la garganta. La frutilla conserva el receptáculo con una corona de estambres.
+- Se distinguen tépalos, espatas y espádices, brácteas, capítulos y flores con pétalos separados o soldados. Hay tres estambres en iris y seis en azucenas. En cactus se separa el estigma del grupo de anteras. Las pasifloras conservan su corona, cinco anteras y tres estigmas. Se respeta la floración previa al fruto en los árboles.
+- No se añaden flores a los helechos, pétalos externos a los higos, ni flores a ejemplares que el juego representa en estado juvenil o de cosecha vegetativa. Las vainas de hojas nuevas de potus y filodendro mantienen el tratamiento vegetativo.
+
+## Implementación
+
+`node scripts/mapas-petalos.js` regenera el atlas determinista de 64 × 96 × 14, con 344 064 bytes antes de mipmaps. Cada acabado ocupa dos capas RGBA lineales. La primera guarda las pendientes de normal derivadas de la altura, la altura y la rugosidad. La segunda guarda la variación de albedo, el brillo, la transmisión y la oclusión local. La iluminación se calcula en tiempo real. La altura actúa en la microtextura, mientras la curvatura grande está en la malla.
+
+Se reutiliza el atributo foliar con tercer byte 255. La primera coordenada distingue lámina, tubo, disco y antera y conserva seis bits para U. La segunda es V. En superficies cerradas se interpola la dirección circular para no abrir una costura. El shader reduce el detalle con la distancia. El atlas es único y no hay materiales individuales por pétalo. La semilla del ejemplar determina los pliegues. La inserción y el extremo de cada lámina permanecen fijos. En los niveles alejados se simplifican los órganos pequeños.
+
+## Validación por tanda
+
+`node scripts/validar-petalos.js 1 303` recorre el catálogo completo. Comprueba índices, atributos finitos, semilla, brisa, cambio de detalle y presencia o ausencia esperada de tejido floral. Usa la fase 5.92, 5.32 para berenjena y 7.82 para las tardías y las seis raíces de semillero.
+
+**1–20** · Validado. Quedan 283. F001 Lechuga de hoja, O001 Tagete francés, F019 Papa TPS, F030 Tomate cherry compacto, X001 Echeveria elegans, O021 Lavanda inglesa, O002 Girasol, F013 Zanahoria, F014 Rabanito, F015 Chirivía, F016 Salsifí, F003 Betarraga, F005 Nabo, F002 Espinaca, F004 Repollo, F006 Rúcula, F011 Radicchio, F012 Escarola, F007 Cilantro, F008 Perejil.

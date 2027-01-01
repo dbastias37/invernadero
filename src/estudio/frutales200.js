@@ -88,7 +88,7 @@ function flor(b,q,a,F,V){
  const c=tinta(k===73?0xb7688c:rosa,rosa,V)
  if(bu){
   // Corola urceolada del arándano, campana abierta de la murta.
-  m.banda(7,m.lod?10:15,(s,t)=>{
+  m.tubo(7,m.lod?10:15,(s,t)=>{
    const r=F*(k===71?.25+.29*sin(s*PI):.24+.57*s)
    m.punto(offset(q,y,-F*(1.25*s+.094*s*s*cos(t*5)),polar(t),r),c)
   })
@@ -96,18 +96,22 @@ function flor(b,q,a,F,V){
   const n=5
   for(let u=0;u<n;u++){
    let d=polar(a+tau*u/n),side=polar(a+tau*u/n+PI/2),H=1.2-V*.89
-   m.banda(m.lod?4:6,3,(s,_,j)=>{
+   const K=m.lod?2:3
+   m.petalo(m.lod?5:9,2*K+1,(s,_,j)=>{
+    const z=j/K-1
     let W=F*max(0,sin(PI*s))**.62*(k<79?.265:.42)*(.63+.75*s)
-    m.punto(offset(q,d,F*s*cos(H),side,W*(j-1),y,F*s*(sin(H)+.11*s)+.13*W*abs(j-1)),tinta(c,0xde7694,.24*(1-s)))
+    m.punto(offset(q,d,F*s*cos(H),side,W*z,y,F*s*(sin(H)+.11*s)+.13*W*abs(z)),tinta(c,0xde7694,.24*(1-s)))
    },false)
   }
  }
  if(V>.15){
-  const N=m.lod?4:9
+  const axis=bu?v(0,-1,0):y
+  m.pistilo(q,axis,(bu?1.34:.64)*F,.043*F,k>=79&&k<=81?5:1,0xd8da7f)
+  const N=m.lod?5:bu?10:14
   for(let i=0;i<N;i++){
    const d=polar(a+tau*i/N),w=offset(q,d,.28*V*F,y,(bu?-1.16:.53)*F)
-   m.tallo([q,w],F*.024,0xfcd675,F*.015,3)
-   m.huevo(w,F*.065,F*.078,F*.055,k===80?0x843c4a:0xefb537,4)
+   m.filamento([q,w],F*.024,0xfcd675,F*.015,3)
+   m.antera(w,F*.065,F*.078,F*.055,k===80?0x843c4a:0xefb537,4)
   }
  }
 }
@@ -184,7 +188,7 @@ function conjunto(b,p,a,z){
   if(f>.001){
    let C=k===90?0xe0cc8c:0xa29b3b
    let path=eje(m,12,s=>offset(p,polar(a),s*f*.035,y,(k===90?1:-1)*f*(.089*s-.025*s*s)),.0035*f,C,.51)
-   for(let j=1;j<=12;j++)m.huevo(path(j/12),.0048*f,.0041*f,.0049*f,C,5)
+   for(let j=1;j<=12;j++)m.disco(path(j/12),.0048*f,.0041*f,.0049*f,C,5)
   }
  }
  const R=e.perfil[5]*.001*(V&&k!==80?.93:1)
@@ -206,7 +210,7 @@ function conjunto(b,p,a,z){
    const size=berry?.007:k===81?.022:k<79?.013:.015
    const v=curva(phase,5.1,5.88)
    flor(b,q,a,size*(.25+.75*v)*u*(1-curva(phase,6.04,6.39)),v)
-  }else if(phase<6.42)m.huevo(q,.002*u,.004*u,.002*u,0x99412a,6)
+  }else if(phase<6.42)m.disco(q,.002*u,.004*u,.002*u,0x99412a,6)
   if(rad>.00001)fruto(b,M,q,angle,rad,madura,i)
  }
 }

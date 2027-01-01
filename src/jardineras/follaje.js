@@ -48,7 +48,7 @@ function flor(m,p,c,clave,signo,sem){
  for(let j=0;j<n;j++){
   const a=j*tau/n+sem
   const ex=v(Math.cos(a),Math.sin(a),0),ey=v(-Math.sin(a),Math.cos(a),0)
-  m.banda(4,4,(u,_,k)=>{
+  m.petalo(4,4,(u,_,k)=>{
    const t=k/1.5-1,l=R*u,w=R*.46*Math.sin(Math.PI*u)**.6*t
    const q=offset(p,ex,l,ey,w,v(0,0,signo),.008*(u*u+Math.abs(t)))
    if(campana)q.set(q.x,p.y-.073*u,p.z+(q.y-p.y)*signo)
@@ -59,7 +59,7 @@ function flor(m,p,c,clave,signo,sem){
   const u=j*tau/20
   m.tallo([.004,.017,.036].map((r,k)=>p.clone().add(v(Math.cos(u)*r,Math.sin(u)*r,signo*(.009+.004*k)))),.0016,c,.00068,5)
  }
- m.huevo(p.clone().add(v(0,campana?-.018:0,.013*signo)),.008,.007,.009,0xffc644,9)
+ m.disco(p.clone().add(v(0,campana?-.018:0,.013*signo)),.008,.007,.009,0xffc644,9)
 }
 function fruto(m,p,tipo,signo,variante){
  if(tipo==='uva'){

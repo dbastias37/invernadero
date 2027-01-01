@@ -120,7 +120,7 @@ export function modelar(b){
   const tono=mix(F,0xa56c45,fin*.7),K=n===25?4:tr&&n!==33?(lod?18:35):5
   if(n>=26&&n<=29){
    const dir=D(a),Z=D(a+PI/2)
-   M.banda(7,lod?9:16,(u,f)=>{
+   M.tubo(7,lod?9:16,(u,f)=>{
     let b=(.09+.22*seno(u)+.29*abre*u**6)*w
     M.punto(pt(o,dir,.52*w*u+b*cos(f),y,-w*u+b*.49*cos(f)+.06*w*cos(f*(n===27?4:5))*u**5,Z,b*sin(f)),mix(tono,0x813735,u*.45))
    })
@@ -132,16 +132,16 @@ export function modelar(b){
    const angle=a+tau*j/K,dir=D(angle),nor=D(angle+PI/2)
    const A=1.48-(n===33?.94:1.21)*abre+.12*sin(j*12)
    const W=w*(tr&&n!==33?.084:n===33?.58:n===25?.475:.218)
-   M.banda(lod?3:5,3,(u,_,k)=>{
+   M.petalo(lod?3:5,3,(u,_,k)=>{
     const s=k-1,b=seno(u)**(n===33?.4:.61),h=.18*s*s*b*W
     M.punto(pt(o,dir,u*w*cos(A),y,u*w*sin(A)+h,nor,s*b*W),mix(tono,0xffefd6,.23*(1-u)),.83+.17*u)
    },false)
   }
-  M.huevo(pt(o,y,w*.1),w*.235,w*.175,w*.235,n===24?0x9b404c:0xf8c642,8)
+  M.disco(pt(o,y,w*.1),w*.235,w*.175,w*.235,n===24?0x9b404c:0xf8c642,8)
   if(!lod)for(let i=0;i<7;i++){
    const q=pt(o,D(i*2.4),w*.21,y,w*(.29+.09*sin(i)))
-   M.tallo([o,q],w*.019,0xf6c668,w*.013,3)
-   M.huevo(q,w*.048,w*.047,w*.048,0xfcc354,4)
+   M.filamento([o,q],w*.019,0xf6c668,w*.013,3)
+   M.antera(q,w*.048,w*.047,w*.048,0xfcc354,4)
   }
  }
  function grupo(M,o,a,G){
@@ -192,7 +192,7 @@ export function modelar(b){
     const l=R*(ram?.35:1.15)*(1-.59*finFlor),an=l*(ram?.19:.164)
     const aba=ag?.57:(.91-1.44*prog)
     const E=pt(v(),d,cos(aba),y,sin(aba)),S=pt(v(),d,-sin(aba),y,cos(aba))
-    M.banda(lod?3:5,lod?5:8,(s,f)=>{
+    M.tubo(lod?3:5,lod?5:8,(s,f)=>{
      const r=an*(.31+.65*seno(s)+.67*prog*s**5)
      M.punto(pt(p0,E,l*s,W,r*sin(f),S,r*cos(f)),mix(c,ton,g(s,0,.52)))
     })

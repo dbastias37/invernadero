@@ -77,21 +77,22 @@ function flor(b,m,p,a,s){
  const A=k===97?-1.28:gr?.44:ki?-.22:.26
  for(let j=0;j<N;j++){
   const z=a+tau*j/N,d=polar(z),n=polar(z+PI/2)
-  const K=gr&&!m.lod?3:1
-  m.banda(tiny||m.lod?3:6,2*K+1,(u,_,i)=>{
+  const K=tiny?1:m.lod?2:gr?4:3
+  m.petalo(tiny||m.lod?3:6,2*K+1,(u,_,i)=>{
    const f=(i/K-1),Q=R*sin(PI*u)**.63*(.58+.6*u)*(k===97?.22:.49)
    const h=A+(1-s)*.65+.17*u
    m.punto(offset(p,d,R*u*cos(h),n,f*Q,y,R*u*sin(h)+Q*(f*f*.26+(gr?.19*sin(12*f+u):0))),C,.69+.32*u)
   },false)
  }
- if(tiny||k===97||k===98&&m.lod){m.huevo(p,R*.31,R*.41,R*.31,0xe9c447,5);return}
+ if(tiny||k===97||k===98&&m.lod){m.disco(p,R*.31,R*.41,R*.31,0xe9c447,5);return}
+ if(gr||k===98)m.pistilo(p,y,R*.54,R*.041,k===98?5:1)
  const n=m.lod?6:ki?21:gr?22:k===98?5:7
  for(let j=0;j<n;j++){
   const ang=j*oro+a
   const q=offset(p,polar(ang),R*(.29+.14*sin(j)),y,R*(.24+.13*cos(j*2)))
-  m.tallo([p,q],R*.022,0xffd77b,R*.016,3)
-  m.huevo(q,R*.052,R*.064,R*.036,0xdca335,4)
-  if(ki)m.tallo([p,offset(p,polar(ang),R*.20,y,.45*R)],R*.034,0xfff8e5,R*.026,4)
+  m.filamento([p,q],R*.022,0xffd77b,R*.016,3)
+  m.antera(q,R*.052,R*.064,R*.036,0xdca335,4)
+  if(ki)m.filamento([p,offset(p,polar(ang),R*.20,y,.45*R)],R*.034,0xfff8e5,R*.026,4)
  }
 }
 function fruta(b,m,q,a,u,mad,id){
@@ -218,7 +219,7 @@ function melisa(b){
      const q=offset(nudo,dir,.007*f,y,.006*f)
      pieza.tallo([nudo,q],.00086*f,0x839946,.0016*f,4)
      for(let signo of [-1,1]){
-      pieza.banda(4,3,(s,_,ii)=>{
+      pieza.petalo(4,3,(s,_,ii)=>{
        const ancho=f*.0021*sin(PI*s)**.57
        const gula=.0046*s*f
        pieza.punto(offset(q,dir,gula,polar(ang+.43*w+PI/2),ancho*(ii-1),y,signo*gula*s*.63),0xfff6df)

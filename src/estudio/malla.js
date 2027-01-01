@@ -1,3 +1,4 @@
+import {registrarFlor} from './petalos.js'
 import {registrarEje} from './tallos.js'
 import {volumen} from './modeladoFoliar.js'
 import {preparar,revestir} from './cuticula.js'
@@ -76,6 +77,58 @@ export class Malla {
    const fila=b+i*m,fin=fila+m-1
    for(let a=fila;a<fin;a++)this.ind.push(a-m,a,a+1,a+1,a+1-m,a-m)
    if(cerrar)this.ind.push(fin-m,fin,fila,fila,fila-m,fin-m)
+  }
+ }
+ // La identidad floral se asigna en el generador, nunca por el color.
+ floral(rol=0,doble=false,rejilla){
+  registrarFlor(this,rol,doble,rejilla)
+ }
+ petalo(n,c,fn){
+  this.banda(n,c,fn,false)
+  this.floral()
+ }
+ tubo(n,c,fn){
+  this.banda(n,c,fn)
+  this.floral(1)
+ }
+ disco(p,rx,ry,rz,color,m=8,editar,base){
+  this.huevo(p,rx,ry,rz,color,m,(q,u,a)=>{
+   const tono=editar?.(q,u,a)
+   if(m>=7){
+    const h=sin(PI*u)
+    q.y+=h*(.07*cos(5*a+u*4)+.04*sin(11*a-u*7))
+   }
+   return tono
+  },base)
+  if(this.lod!==2)this.floral(2)
+ }
+ antera(p,rx,ry,rz,color,m=6,editar,base){
+  this.huevo(p,rx,ry,rz,color,m,(q,u,a)=>{
+   const tono=editar?.(q,u,a)
+   // Dos tecas con una depresión longitudinal entre ambas.
+   q.z*=.72+.26*abs(sin(2*a))
+   q.x*=1.08
+   return tono
+  },base)
+  if(this.lod!==2)this.floral(3)
+ }
+ filamento(path,r,color,end=r*.68,m=5){
+  this.tallo(path,r,color,end,m,'filamento')
+  this.floral(1)
+ }
+ pistilo(p,axis,largo,radio,lobulos=1,tono=0xffdd81){
+  if(largo<.00001||radio<.000001||!this.piel||this.lod===2)return
+  const extremo=p.clone().addScaledVector(axis,largo)
+  this.filamento([p,extremo],radio,0xe4db96,radio*.69,6)
+  const X=v().crossVectors(axis,abs(axis.y)>.94?ejeZ:y).normalize(),Z=v().crossVectors(X,axis)
+  // Los lóbulos del estigma se separan sólo en la punta del estilo.
+  const N=this.lod?1:lobulos
+  for(let j=0;j<N;j++){
+   const a=j*tau/N,d=offset(v(),X,cos(a),Z,sin(a)),l=N>1?radio*1.37:0
+   const q=offset(extremo,d,l,axis,l*.43)
+   if(N>1)this.filamento([extremo,q],radio*.49,tono,radio*.32,4)
+   const r=radio*(N>1?.64:1.17)
+   this.disco(q,r,r*.76,r,tono,6,null,[X,axis,Z])
   }
  }
  huevo(p,rx,ry,rz,c,m=8,editar,base){

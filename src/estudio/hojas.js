@@ -97,7 +97,8 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
   if(Fe&&abs(k)<.15)col=tinta(col,0x478142,Fe)
   m.punto(punto(u,k,z),col,(z<0?.77:1)*(.63+.35*curva(u,0,.72)+.052*abs(k)+.038*cos(31*u-abs(k)*4)))
  })
- const mapa=borde[forma]&&m.limbo(id,fina?'plana':'doble',g)
+ if(forma==='petalo')m.floral(0,!fina)
+ const mapa=forma==='petalo'||borde[forma]&&m.limbo(id,fina?'plana':'doble',g)
  if(!fina&&m.lod<2&&m.rejillas)m.rejillas.at(-1).doble=true
  if(!mapa&&!carnosa&&m.lod<2&&l>.001&&(!fina||w>.009)){
   let color=Fe?0x4e882f:tinta(c,0xe8efa4,.51)

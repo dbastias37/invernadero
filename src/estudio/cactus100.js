@@ -50,7 +50,7 @@ function reproductor(b,k,o,ang,fase,escala,index){
  if(u>.001){
   const C=V?e.otro:e.color,tono=tinta(C,0x8d6133,marchita)
   const centro=offset(o,axis,L),r=D*(k===16?.45:.19)
-  m.banda(10,12,(q,a)=>{
+  m.tubo(10,12,(q,a)=>{
    let radio=r*(.8+.23*cos(5.4*q)+.83*q*q)
    m.punto(offset(o,axis,L*q,l,radio*cos(a),retro,radio*sin(a)),tinta(0x658343,tono,q*q*.77),.92+.08*sin(a*6))
   })
@@ -66,7 +66,7 @@ function reproductor(b,k,o,ang,fase,escala,index){
    const cw=dir.clone().cross(axis),c=layer<.24&&long?tinta(tono,0xc75b40,.47):tono
    const largo=D*(1-.33*layer),kA=abrir*(k===16?.46:1.01)
    const n=m.lod?3:5
-   m.banda(m.lod?5:9,n,(q,_,ii)=>{
+   m.petalo(m.lod?5:9,n,(q,_,ii)=>{
     const z=ii/(n-1)*2-1,f=max(0,sin(PI*q))**.69
     const ext=r*(.92+q*.19)+largo*q*(kA*(1.03-layer*.44)-.065)+f*D*.09
     const alto=largo*q*(1.21-.91*kA*(1-layer*.7)+.22*sin(PI*q))+.07*D*f*z*z
@@ -77,10 +77,10 @@ function reproductor(b,k,o,ang,fase,escala,index){
    const n=m.lod?7:18
    for(let j=0;j<n;j++){
     const a=tau*j/n,fin=offset(centro,axis,D*(.43+.087*sin(a*7)),l,D*.19*cos(a),retro,D*.19*sin(a))
-    m.tallo([centro,fin],.016*D,0xffe39c,D*.011,3)
-    m.huevo(fin,.038*D,.059*D,.038*D,0xf9b838,4)
+    m.filamento([centro,fin],.016*D,0xffe39c,D*.011,3)
+    m.antera(fin,.038*D,.059*D,.038*D,0xf9b838,4)
    }
-   m.tallo([centro,offset(centro,axis,D*.59)],.041*D,0xffeead,.036*D,5)
+   m.pistilo(centro,axis,D*.59,.041*D,6)
   }
  }
  // El fruto crece en el ovario basal y conserva el cáliz seco.

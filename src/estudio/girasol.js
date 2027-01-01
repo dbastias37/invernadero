@@ -39,6 +39,7 @@ export function girasol(b){
    let color=br?tinta(0x48672a,0x87a131,s):tinta(tinta(cobre?0x711f11:0xe18007,cobre?0xee8626:0xffd323,s*1.65),0x9e6023,seco)
    m.punto(q,color,.87+.12*r(j)+.09*(1-k*k))
   },false)
+  if(!br)m.floral()
  }
  const N=[510,240,100][m.lod],w=R*.94/Math.sqrt(N)
  for(let i=0;i<N;i++){
@@ -50,7 +51,17 @@ export function girasol(b){
    continue
   }
   let color=tinta(tinta(0x4c351d,0xf4a716,flor),r(i)>.68?0x50331d:0x251b13,grano)
-  m.huevo(D(k,az),w,w*(1+.55*flor-.41*grano),w,color,5,null,[x,normal,up])
+  const centro=D(k,az),h=w*(1+.55*flor-.41*grano)
+  if(grano>.94)m.huevo(centro,w,h,w,color,5,null,[x,normal,up])
+  else if(flor>.15&&!m.lod){
+   // Cada flósculo abre una boca pentagonal antes de formar el aquenio.
+   const boca=flor*(1-grano)
+   m.tubo(3,5,(u,a)=>{
+    const r=w*(u===0?.12:u===1?.21:.86)
+    const z=h*(u===1?1-.45*boca:3*u-1)
+    m.punto(offset(centro,normal,z,x,r*cos(a),up,r*sin(a)),color,u===1?.71:1)
+   })
+  }else m.disco(centro,w,h,w,color,5,null,[x,normal,up])
  }
  m.organo('capitulo',O,ini,{foco:O.toArray(),longitud:R*4})
 }

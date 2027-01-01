@@ -89,31 +89,31 @@ function corola(M,o,a,r,n,col,abre,edad=0,grande=false){
  for(let i=0;i<n;i++){
   const az=a+tau*i/n,d=polar(az),z=polar(az+PI/2)
   const N=grande?[15,9,5][M.lod]:M.lod?3:5,K=grande&&!M.lod?4:1
-  M.banda(N,K*2+1,(u,_,j)=>{
+  M.petalo(N,K*2+1,(u,_,j)=>{
    const q=j/K-1,an=1.42-abre*(rad+.42*u)+edad*.47*sin(PI*u)
    const w=r*max(0,sin(u*PI))**.47*(.46+.92*u)*(grande?.55:1.88/n)
    const g=add(o,d,r*u*cos(an),z,q*w,y,r*u*sin(an)+w*(q*q*.17+.11*q+.047*sin(13*u+q*7)))
    M.punto(g,mix(col,grande?0xffcbcd:0xffd789,.34*(1-u)+.04*cos(q*19)),.82+.18*u)
   },false)
  }
- M.huevo(o,.24*r,.22*r,.24*r,0xe7b633,6)
+ M.disco(o,.24*r,.22*r,.24*r,0xe7b633,6)
  const N=grande?[32,17,8][M.lod]:M.lod?0:5
  for(let j=0;j<N;j++){
   const ang=j*oro+a,pt=add(o,polar(ang),r*abre*(grande?.32:.18),y,r*(.39+.099*cos(j*5)))
-  M.tallo([o,pt],r*.014,grande?0xd84b7b:0xffdd81,r*.009,3)
-  M.huevo(pt,r*.038,r*.056,r*.033,0xffbd36,5)
+  M.filamento([o,pt],r*.014,grande?0xd84b7b:0xffdd81,r*.009,3)
+  M.antera(pt,r*.038,r*.056,r*.033,0xffbd36,5)
  }
 }
 function estrella(M,p,a,L,c,abre){
- M.huevo(p,.32*L,.31*L,.32*L,c,8)
+ M.disco(p,.32*L,.31*L,.32*L,c,8)
  for(let j=0;j<5;j++){
   const d=polar(a+j*tau/5),z=polar(a+j*tau/5+PI/2)
   for(let l of [-1,1]){
    const f=(u,q)=>add(p,d,L*u,z,l*L*(.25*sin(PI*u)**.58*sin(q*PI)+abre*.12*sin(PI*u)*q),y,L*(.55*u+.26*(q-.5)*sin(u*PI)-.23*sin(u*PI)))
-   M.banda(M.lod?5:10,M.lod?3:6,(u,_,i)=>M.punto(f(u,i/(M.lod?2:5)),c,.71+u*.29),false)
+   M.petalo(M.lod?5:10,M.lod?3:6,(u,_,i)=>M.punto(f(u,i/(M.lod?2:5)),c,.71+u*.29),false)
    if(!M.lod)M.tallo(tira(10,u=>f(u,1)),L*.019,mix(c,0xffcf8d,.26),L*.008,3)
   }
-  if(abre>.24)M.huevo(add(p,d,.51*L,y,.15*L),.08*L*abre,.17*L,.07*L*abre,0x483020,5)
+  if(abre>.24)M.antera(add(p,d,.51*L,y,.15*L),.08*L*abre,.17*L,.07*L*abre,0x483020,5)
  }
 }
 function cupula(M,p,a,L,c,abre){
@@ -142,13 +142,13 @@ function vaina(M,q,a,L,c){
  })
 }
 function pompon(M,p,L,az){
- M.huevo(p,.77*L,.77*L,.77*L,0xf4ad18,9)
+ M.disco(p,.77*L,.77*L,.77*L,0xf4ad18,9)
  const N=[40,21,8][M.lod]
  for(let j=0;j<N;j++){
   const h=(j+.5)*2/N-1,d=polar(j*oro+az).multiplyScalar(Math.sqrt(1-h*h)).addScaledVector(y,h)
   const q=add(p,d,L)
-  M.tallo([add(p,d,L*.57),q],.052*L,0xffd427,L*.013,3)
-  if(!M.lod)M.huevo(q,.065*L,.055*L,.065*L,0xffeb8e,4)
+  M.filamento([add(p,d,L*.57),q],.052*L,0xffd427,L*.013,3)
+  if(!M.lod)M.antera(q,.065*L,.055*L,.065*L,0xffeb8e,4)
  }
 }
 function racimo(b,p,a,i){
@@ -168,7 +168,7 @@ function racimo(b,p,a,i){
    const d=polar(a+j*oro),q=Y(.14+j*.041)
    const q2=add(q,d,fl*.014,y,fl*.007)
    m.tallo([q,q2],fl*.0019,k===64?0xfff4d8:0xe48c64,.0011*fl,5)
-   m.huevo(q2,fl*.003,fl*.004,fl*.003,k===64?0xffedd5:0xb24b35,6)
+   m.disco(q2,fl*.003,fl*.004,fl*.003,k===64?0xffedd5:0xb24b35,6)
   }
  }
  for(let j=0;j<N;j++){
@@ -184,7 +184,7 @@ function racimo(b,p,a,i){
     for(let h=0;h<3;h++){
      const q=add(A,polar(h*2.09),Lf*.004,y,-Lf*.006)
      M.tallo([A,q],.00053*Lf,0x999154)
-     M.huevo(q,Lf*.0025,Lf*.0038,Lf*.0026,0xb75431,6)
+     M.disco(q,Lf*.0025,Lf*.0038,Lf*.0026,0xb75431,6)
     }
    }else corola(M,A,ang,Lf*(k===67?.011:.0065),k===68?9:k===69||k===71?6:5,k===69||k===71||k===72?0xe3d769:0xfff6d7,abre)
   }
@@ -291,7 +291,7 @@ function palma(b){
    const k=.18+.79*f/(N-1),p=A(k)
    const size=L*(.09+.17*sin(k*PI))*(.42+.58*g)
    const U=polar(rad+sg*(.85+.59*g-.41*k))
-   m.banda(m.lod?4:7,3,(x,_,q)=>{
+   m.petalo(m.lod?4:7,3,(x,_,q)=>{
     const w=(q-1)*L*(.28+.75*(1-g))/N*sin(PI*x)**.56
     const lift=size*x*(.68+.35*z-x*(1.05+.19*estres))
     m.punto(add(p,U,size*x,V,w,Z,-sg*w*.47,y,lift+abs(w)*.43),c,.78+.16*x+.04*q)
@@ -350,7 +350,7 @@ function roseta(b){
     const D=polar(ang),Z=polar(ang+PI/2),size=.046*u*(.5+.5*abre)*(1-.51*seca)
     const cone=add(base,D,size*.63,y,size*.78)
     const C=mix(mix(0x818f37,color,abre),0x8a6d3f,seca)
-    M.banda(m.lod?4:8,m.lod?6:12,(x,az)=>{
+    M.tubo(m.lod?4:8,m.lod?6:12,(x,az)=>{
      const radius=size*(.112+.24*x*abre)*(.98+.13*cos(az*3))
      M.punto(add(base.clone().lerp(cone,x),Z,radius*cos(az),y,radius*sin(az)*.63,D,-radius*sin(az)*.78),C,.67+.33*x)
     })

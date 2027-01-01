@@ -45,7 +45,13 @@ export function lamina(b,m,p,a,L,W,E,B,c,tipo,vein){
   let lift=W*w*(h+.066*k*sin(a+u*3))
   return offset(p,d,L*dx-sin(A+F*u)*lift,side,W*w*k,y,L*dy+cos(A+F*u)*lift)
  }
- m.banda(N,2*K+1,(u,_,k)=>{let r=k/K-1;m.punto(point(u,r),tinta(c,mini?0xffe8ba:0xe7e69d,.04+.096*u+.05*r*r),.78+.18*u+.04*cos(k+a))},false)
+ const mancha=tipo==='petalo'&&m.piel?.clave==='F032'
+ m.banda(N,2*K+1,(u,_,k)=>{
+  const r=k/K-1,color=tinta(c,mini?0xffe8ba:0xe7e69d,.04+.096*u+.05*r*r)
+  if(mancha)color.lerp(tinta(0xa59b16,0xd9c04c,u),max(0,1-((u-.4)*5)**2-r*r*2))
+  m.punto(point(u,r),color,.78+.18*u+.04*cos(k+a))
+ },false)
+ if(tipo==='petalo'&&!b.esHoja)m.floral()
  const mapa=(!mini||tipo==='fino'||b.esHoja)&&m.limbo(b.idHoja??a,'plana',b.expansionHoja)
  if(!mapa&&!mini&&!compuesta){
   const grosor=min(.0025,W*(plegado?.063:.043))
@@ -151,7 +157,25 @@ export function flor(b,p,a,w,c,n=5,tipo='simple'){
  for(let k=0;k<n;k++){
   const az=a+k*tau/n
   lamina(b,m,p,az,w,w*(n>8?.15:.4),.36,-.59,c,'petalo')
-  if(b.j===13)m.huevo(offset(p,polar(az),w*.42,y,w*.105),w*.1,w*.052,w*.11,0xa59b16,6)
  }
- m.huevo(offset(p,y,w*.116),w*.24,w*(b.j===15?.46:.2),w*.24,0xedb02c,9)
+ const id=m.piel?.clave
+ const ají=['F031','F032','F033'].includes(id),beren=id==='F034'
+ const fresa=id==='F061'||id==='F062',cruz=['F004','F006','F102'].includes(id)
+ const carnivora=id==='X097'||id==='X098'
+ if(m.lod===2||!(ají||beren||fresa||cruz||carnivora)){
+  m.disco(offset(p,y,w*.116),w*.24,w*(beren?.46:.2),w*.24,0xedb02c,9)
+  return
+ }
+ if(fresa)m.disco(offset(p,y,w*.14),w*.25,w*.21,w*.25,0xd8b434,12)
+ else m.pistilo(p,y,w*(beren?.64:.45),w*.037,id==='X098'?3:1,0xd5e293)
+ // Cuatro estambres largos y dos cortos en las crucíferas.
+ const numero=fresa?(m.lod?9:18):cruz?6:id==='X097'?15:n
+ for(let j=0;j<numero;j++){
+  const dir=polar(a+(j+.5)*tau/numero)
+  const h=beren?.31:fresa?.25:cruz&&j%3===0?.23:.34
+  const q=offset(p,dir,w*(beren?.104:fresa?.305:.21),y,h*w)
+  m.filamento([p,q],w*.016,0xffefb3,w*.012,4)
+  const R=w*(beren?.062:fresa?.037:.05)
+  m.antera(q,R,beren?w*.241:R*1.7,R,ají&&id!=='F032'?0x6c6888:0xfac536,6)
+ }
 }

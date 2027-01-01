@@ -74,6 +74,7 @@ function pasion(b,m,o,N,R,abre,cuaje){
     const c=mix(blanco,sep?0xaac892:0xffdfb5,(sep?.29:.17)*(1-u)+(sep?.19:0)*k*k)
     m.punto(P(u,k),mix(c,0xa57c46,marchita),.87+.12*u+.016*cos(k*20))
    })
+   m.floral()
    if(sep&&!K){
     m.tallo(tira(11,u=>P(u,0)),r*.013,0xcbdc9e,r*.005,4)
     m.tallo([P(.96,0),at(P(1,0),N,-.041*r,D,.051*r)],r*.016,bractea,r*.001,4)
@@ -87,7 +88,7 @@ function pasion(b,m,o,N,R,abre,cuaje){
     const ejeF=eje([9,7,5][K],u=>at(o,D,.101*r+u*length*despl,N,r*(.064+u*(capa?.17:.097)+.11*sin(PI*u)+.31*u*(1-despl)+.031*sin(9*u+i)*u),E,r*(.022*sin(i+u*11)*u+.051*u*u)))
     const inicio=m.col.length
     const seg=max(3,4-2*K)
-    m.tallo(ejeF.path,r*(capa?.012:.014),0xffffff,r*.007,4)
+    m.filamento(ejeF.path,r*(capa?.012:.014),0xffffff,r*.007,4)
     for(let j=inicio;j<m.col.length;j+=3){
      const u=Math.floor((j-inicio)/(3*seg))/(ejeF.path.length-1)
      const banda=V?mix(0xbbc9a4,0xfffef3,S(u,.03,.31)):mix(mix(0x401252,0xfffbeb,S(u,.21,.31)),capa?0x4a2173:0x4645db,S(u,.48,.57))
@@ -107,16 +108,16 @@ function pasion(b,m,o,N,R,abre,cuaje){
   for(let i=0;i<5;i++){
    const a=i*tau/5+.24,D=d(a),E=d(a+PI/2)
    const q=at(base,D,R*.31*despl*etapa,N,R*etapa*(.085-.102*despl))
-   m.tallo([base,at(base,D,R*.125*despl*etapa,N,R*.055*etapa),q],r*.024,0xc0cc5a,r*.019,7)
+   m.filamento([base,at(base,D,R*.125*despl*etapa,N,R*.055*etapa),q],r*.024,0xc0cc5a,r*.019,7)
    const W=R*etapa
-   m.huevo(q,W*.102,W*.032,W*.047,0xe3b338,11,undefined,[E,N,D])
+   m.antera(q,W*.102,W*.032,W*.047,0xe3b338,11,undefined,[E,N,D])
    if(!K)m.tallo([at(q,E,-W*.08,N,W*.025),at(q,E,W*.08,N,W*.025)],W*.007,0xfbe676,W*.007,5)
   }
   for(let i=0;i<3;i++){
    const a=i*tau/3+.48,D=d(a)
    const p=at(centro,N,R*.085),q=at(p,D,R*.232*despl*etapa,N,R*.138*etapa)
-   m.tallo([p,at(p,D,R*.094*despl*etapa,N,R*.129*etapa),q],r*.033,0x812859,r*.022,7)
-   m.huevo(q,r*.053,r*.034,r*.057,0x681349,12,undefined,[d(a+PI/2),N,D])
+   m.filamento([p,at(p,D,R*.094*despl*etapa,N,R*.129*etapa),q],r*.033,0x812859,r*.022,7)
+   m.disco(q,r*.053,r*.034,r*.057,0x681349,12,undefined,[d(a+PI/2),N,D])
   }
  }
 }
@@ -274,14 +275,15 @@ function flor(b,m,o,p,n,tam,hora){
    else if(lab)color=mix(0xffb520,c,S(u+.26*k*k,.32,.77))
    m.punto(loc(u,k),mix(color,0x9c7841,vieja*.76),.81+.16*u+.025*sin(12*k))
   })
+  m.floral()
   if(lab&&!B&&!D)for(let s of [-1,1]){
    const q=loc(.9,.66*s)
    rama(m,u=>at(q,U,R*.21*u,E,R*.21*u*s,N,R*.23*u*u),6,R*.021,0xfff9e6,.33,5)
    m.huevo(at(o,E,s*R*.163,N,R*.25,U,R*.12),R*.087,R*.147,R*.115,0xfff8f0,10,undefined,[E,U,N])
   }
  }
- m.tallo([o,at(o,N,R*.38)],R*.118,0xffde8e,R*.089,8)
- m.huevo(at(o,N,R*.365),R*.097,R*.087,R*.077,D?0xfffbdf:0xf9b115,8)
+ m.filamento([o,at(o,N,R*.38)],R*.118,0xffde8e,R*.089,8)
+ m.disco(at(o,N,R*.365),R*.097,R*.087,R*.077,D?0xfffbdf:0xf9b115,8)
 }
 function orquidea(b,n){
  const {t,m,parte,r,estres:sed}=b,K=m.lod

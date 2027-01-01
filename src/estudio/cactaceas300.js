@@ -70,6 +70,7 @@ function reproducir(b,p,D,i=0,tam=1){
   const a=eje([12,8,5][m.lod],u=>at(p,D,L*u,B,L*(n===92?-.29:nav?.19:ant?-.11:0)*sin(PI*u)))
   const o=a(1)
   const pielT=piel(g,a.path.length-1,[14,9,6][m.lod],(u,x,j)=>at(a.path[j],aro(U,B,x),E*(1+.19*cos(5.4*u)+.32*u)),(u,x)=>mix(base,tono,u*u*(.65+.04*cos(6*x))))
+  g.floral(1)
   if(cosechaFlor&&!i)b.ancla=a(.58)
   for(let j=0;j<(noche?21:mini?0:6);j++){
    const q=(j+.25)/(noche?22:6),x=j*oro,W=aro(U,B,x),c=mix(base,tono,.21*q)
@@ -82,7 +83,7 @@ function reproducir(b,p,D,i=0,tam=1){
    const ext=noche&&h<.36||n===86&&h<.22
    const color=ext?mix(n===93?0x98b74f:n===92?0xc78652:n===86?0xa83245:0x9e8a65,tono,.14):tono
    const K=[5,3,3][g.lod]
-   g.banda([9,6,4][g.lod],K,(q,_,k)=>{
+   g.petalo([9,6,4][g.lod],K,(q,_,k)=>{
     const s=2*k/(K-1)-1,f=max(0,sin(PI*q))**(n===90||ext?.91:.64)
     const abierta=apertura*(ant?.126:nav?.8:1)*(1.12-.35*h)
     const z=E*(1-.72*q)+largo*(.21*f+q*abierta)
@@ -95,11 +96,12 @@ function reproducir(b,p,D,i=0,tam=1){
   if(apertura>.01){
    const K=(mini?6:noche?25:12)-g.lod*2
    const largo=F*apertura*(ant?1.44:nav?1.89:.6)
-   for(let j=0;j<=K;j++){
-    const P=at(o,D,largo*(j===K?1.27:.78+.14*sin(j)),aro(U,B,j*oro),j===K?0:apertura*F*.27,B,nav?-largo*.18:0)
-    g.tallo([o,P],F*(j===K?.034:.013),j===K&&nav?0xd01f57:0xffecb9,F*.014,5)
-    g.huevo(P,F*.04,F*.061,F*.038,j===K?0xdda548:0xffbe32,6)
+   for(let j=0;j<K;j++){
+    const P=at(o,D,largo*(.78+.14*sin(j)),aro(U,B,j*oro),apertura*F*.27,B,nav?-largo*.18:0)
+    g.filamento([o,P],F*.013,0xffecb9,F*.014,5)
+    g.antera(P,F*.04,F*.061,F*.038,0xffbe32,6,null,[U,D,B])
    }
+   g.pistilo(o,at(v(),D,1.27,B,nav?-.18:0).normalize(),largo*1.27,F*.034,noche?9:5,nav?0xd01f57:0xffdf8a)
   }
  }
  if(cosechaFlor)return

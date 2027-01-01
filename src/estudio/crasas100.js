@@ -114,13 +114,13 @@ export function modelar(b){
   const radio=campana?.26:.15
   const c=offset(o,eje,lim*L)
   if(campana)m.huevo(o,.32*L,.36*L,.32*L,n===7?0xc2bfbd:0x78a15c,8)
-  m.huevo(c,radio*L,radio*L,radio*L,0xf8c243,6)
+  m.disco(c,radio*L,radio*L,radio*L,0xf8c243,6)
   for(let j=0;j<np;j++){
    let th=tau*j/np,vec=offset(v(),horizontal,sin(th),vert,cos(th))
    let side=eje.clone().cross(vec)
    let ext=campana?.32*B:B*.87
    let width=campana?.193:1.37/np
-   m.banda(lod?3:5,3,(x,_,ix)=>{
+   m.petalo(lod?3:5,3,(x,_,ix)=>{
     let z=ix-1
     let out=campana?(.24*sin(x*PI)+ext*x):ext*x
     let up=campana?1.17*x:.21*sin(x*PI)+(.98-.86*B)*x

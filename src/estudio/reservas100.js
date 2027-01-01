@@ -112,10 +112,10 @@ function bajo(b,k){
      if(k===23)for(let h of [-1,1]){
       const seed=P(h===1?.86:.71),tip=punto(seed,a+(h===1?0:PI),.138*T,.138*T)
       arco(m,seed,tip,.003*T,col,.016*T);flor(b,tip,h,.038*T,0xffc52c,13)
-      m.huevo(add(tip,y,.005*T),.013*T,.006*T,.013*T,0x945116,10)
+      m.disco(add(tip,y,.005*T),.013*T,.006*T,.013*T,0x945116,10)
      }
      if(k===22)arco(m,q,punto(q,a,-.034*T,-.023*T),.006*T,0xb83318,0,.0005)
-     if(k===23||k===25||k===24){let R=(k===23?.014:.007)*T;m.huevo(add(q,y,R*.31),R,R*.44,R,k===24?0x8a3764:0x81431f,12)}
+     if(k===23||k===25||k===24){let R=(k===23?.014:.007)*T;m.disco(add(q,y,R*.31),R,R*.44,R,k===24?0x8a3764:0x81431f,12)}
     }
    }
   }
@@ -137,10 +137,10 @@ function bajo(b,k){
    arco(m,zero,p,.004*T,0x77a545)
    if(k===26)for(let i=0;i<22;i++){
     let q=punto(p,G*i,T*.022,.023*T*r(i))
-    arco(m,p,q,.0005*T,0x87a35f);m.huevo(q,.004*T,.005*T,.004*T,0xe9c7db)
+    arco(m,p,q,.0005*T,0x87a35f);m.disco(q,.004*T,.005*T,.004*T,0xe9c7db)
    }
    else if(k===29){
-    m.huevo(p,.009*T,.058*T,.009*T,0xffd883,14)
+    m.disco(p,.009*T,.058*T,.009*T,0xffd883,14)
     lamina(b,m,add(p,y,-.051*T),3,.15*T,.047*T,1.28,.33,0xffffc1,'petalo')
    }else for(let i=0;i<28;i++){
     const q=add(p,y,.003*i*T)
@@ -240,7 +240,10 @@ function perenne(b,k){
       B.tallo([Q,punto(Q,a2+.95*(v-1),.018*f,.012*f),punto(Q,a2+.95*(v-1),.031*f,.017*f)],.00049*f,0x568535,.00007*f,3)
       B.limbo('cladodio'+i+'.'+n+'.'+z+'.'+v,'tubo',f)
      }
-     if(z===6&&t>=5.7){let R=.003*s(t,5.7,6.1);B.huevo(Q,R,R*1.86,R,0xe8e7b6)}
+     if(z===6&&t>=5.7){let R=.003*s(t,5.7,6.1);B.tubo(4,12,(u,a)=>{
+      const ancho=R*(.32+.63*sin(PI*u*.64))*(1+.095*cos(6*a))
+      B.punto(punto(Q,a,ancho,-R*u*(1.93+.18*cos(6*a)*u**3)),0xe8e7b6)
+     })}
     }
    }
    B.foliar(inicioBrote,'b'+i,'Brote')
@@ -271,11 +274,12 @@ function perenne(b,k){
   if(F)for(let n=0;n<89;n++){
    let q=punto(p,G*n,Math.sqrt(n/89)*Y*.32,Y*.83)
    arco(parte,q,punto(q,G*n,Y*.074,Y*.63*F),Y*.021*F,mix(0x672988,0xc484f7,r(n)))
+   if(Y*.021*F>=.00001)parte.floral(1)
   }
  }else for(let i=0;i<13;i++){
   let o=add(p,y,-.016*f*i),q=punto(o,G*i,.009*i*f,.067*f)
   arco(m,o,q,.002*f,0xb7b484)
-  for(let n=0;n<9;n++)m.huevo(o.clone().lerp(q,n/8),.008*f,.007*f,.007*f,0xf2e5be)
+  for(let n=0;n<9;n++)m.disco(o.clone().lerp(q,n/8),.008*f,.007*f,.007*f,0xf2e5be)
  }
 }
 function arbusto(b,k){

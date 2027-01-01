@@ -70,9 +70,10 @@ function flor(b,m,p,id,a,U,R,V,C){
  const pet=mix(C,id===42?0xf5d795:0xad763d,edad*(id===42?.62:.57))
  // Segmentos curvos en el plano local del receptáculo.
  function paleta(q,az,l,w,theta,curva,c,giro=0,forma=0){
-  const K=(peque||forma===1||forma===2||id===43||id===39||L)?1:3
-  const N=K===1?4:[11,8,5][L]
-  m.banda(N,K*2+1,(x,_,j)=>{
+  const pequena=peque||forma===2||id===43||id===39||id===31
+  const K=pequena||L===2?1:L?2:forma===1?2:4
+  const N=K===1?4:L?6:forma===1?8:13
+  m.petalo(N,K*2+1,(x,_,j)=>{
    const f=j/K-1,ang=az+giro*x
    const ancho=Math.pow(max(0,sin(x*PI)),forma===3?.31:.54)*(.46+x*.99)
    let bend=curva*x
@@ -80,7 +81,9 @@ function flor(b,m,p,id,a,U,R,V,C){
    const ya=Math.abs(curva)<.0001?x*sin(theta):(cos(theta)-cos(theta+bend))/curva
    let extra=w*ancho*(f*f*(forma===3?.31:.135)+f*.076*sin(x*5+az))
    const point=add(q,d(ang),l*xa-extra*sin(theta+bend),d(ang+PI/2),f*w*ancho,y,l*ya+extra*cos(theta+bend))
-   let col=forma===1&&id===29&&x>.15&&x<.47?0x38162e:c
+   // En gazania el anillo es pigmento del limbo, no cuerpos esféricos.
+   const mancha=s(x,.12,.25)*(1-s(x,.35,.54-.09*f*f))
+   const col=forma===1&&id===29?mix(c,0x38162e,mancha):c
    m.punto(point,col,.69+.34*x+.061*f)
   },false)
  }
@@ -88,13 +91,13 @@ function flor(b,m,p,id,a,U,R,V,C){
  function polen(q,N,radio,l){
   for(let j=0;j<N;j++){
    const a=j*oro,z=add(q,d(a),radio*(.29+.7*(j+1)/N),y,l)
-   tallo(q,z,l*.027,0xf9ecac)
-   m.huevo(z,l*.082,l*.135,l*.082,oroFloral,5)
+   m.filamento([q,z],l*.027,0xf9ecac)
+   m.antera(z,l*.082,l*.135,l*.082,oroFloral,5)
   }
  }
- function centro(q,w,c){m.huevo(q,w,.57*w,w,c,8)}
+ function centro(q,w,c){m.disco(q,w,.57*w,w,c,8)}
  function embudo(q,H,W,C,start=.22,end=1){
-  m.banda(5,L?8:14,(u,az)=>m.punto(add(q,y,H*u,d(az),W*(start+(end-start)*u**2.6)*(1+.08*sin(5*az))),C,.59+.41*u))
+  m.tubo(5,L?8:14,(u,az)=>m.punto(add(q,y,H*u,d(az),W*(start+(end-start)*u**2.6)*(1+.08*sin(5*az))),C,.59+.41*u))
   return add(q,y,H)
  }
  const axis=add(p,y,R*.087)
@@ -139,11 +142,6 @@ function flor(b,m,p,id,a,U,R,V,C){
   for(let j=0;j<n;j++){
    const f=id===31?j/n:.16*(j%2)
    const az=a+j*oro
-   if(id===29){
-    const sign=1.56-(1.23-f*.76)*abre
-    const q=add(axis,d(az),R*.36*cos(sign-.08),y,R*.36*sin(sign-.08)+R*.019)
-    centro(q,R*.095,0x682320)
-   }
    paleta(axis,az,R*(1-.44*f),R*(id===29?.211:.128),1.56-(1.23-f*.76)*abre,(id===31?.18+.6*f:-.39)*abre,pet,.1,1)
   }
   const co=id===28?0x372077:0xffaf13
@@ -151,13 +149,13 @@ function flor(b,m,p,id,a,U,R,V,C){
   centro(z,R*.245,co)
   if(!L)for(let i=0;i<25;i++){
    const dist=Math.sqrt(i/25),q=add(z,d(i*oro),R*.221*dist,y,R*.12*Math.sqrt(1-dist*dist))
-   centro(q,R*.033,id===28?0x8060db:0xffce36)
+   m.disco(q,R*.033,R*.058,R*.033,id===28?0x8060db:0xffce36,5)
   }
  }else if(id===32||id===40||id===42){
   const n=id===32?30:id===42?14:19
   for(let j=0;j<n;j++){
-   const k=j/n,angulo=1.56-abre*(.99-.92*k)
-   paleta(axis,a+j*oro,R*(1-.41*k),R*(.63-.34*k),angulo,(id===42?-.66:-.45)*abre+.85*k,pet,id===42?.97:.41,3)
+   const k=j/n,angulo=1.54-abre*(1.09-.77*k)
+   paleta(axis,a+j*oro,R*(1-.41*k),R*(.57-.38*k),angulo,(id===42?-.66:-.47)*abre+.68*k*abre,pet,id===42?.97:.41,3)
   }
   polen(axis,11,R*.24,R*.41)
  }else if(id===33||id===34){

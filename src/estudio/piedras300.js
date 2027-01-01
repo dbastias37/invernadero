@@ -101,11 +101,11 @@ function piedras(b){
   const w=largo*(.63+.45*i/petalos)*(.93+.15*r(i))
   lamina(b,P,fin,a,w,largo*.094,angulo,-.36*abierto,mix(color,pasa>.3?0x9c6c42:0xfff6b2,pasa*.75+.28*r(i+117)),'petalo')
  }
- P.huevo(fin,largo*.22,largo*.17,largo*.22,0xd87f1e,12)
+ P.disco(fin,largo*.22,largo*.17,largo*.22,0xd87f1e,12)
  for(let j=0;j<[44,23,9][lod];j++){
   const p=at(fin,D(j*oro),largo*.205*r(j),y,largo*(.18+.11*r(j+51)))
-  P.tallo([fin,p],largo*.016,0xffdb59,largo*.009,3)
-  P.huevo(p,largo*.028,largo*.045,largo*.028,0xffc629,5)
+  P.filamento([fin,p],largo*.016,0xffdb59,largo*.009,3)
+  P.antera(p,largo*.028,largo*.045,largo*.028,0xffc629,5)
  }
 }
 
@@ -193,10 +193,10 @@ function bromelia(b){
   const l=(air?.027:silver?.043:.032)*g*(.91+.22*r(i))
   const d=D(a),q=at(o,d,l*(air?.23:.92)*(1-k),y,l*(.47+.41*k))
   const c=air?0x6d3ca9:silver?0x4e54e1:0xfff9d1
-  m.tallo([o,q],l*.10,c,l*.118,7)
+  m.filamento([o,q],l*.10,c,l*.118,7)
   for(let j=0;j<3;j++)lamina(b,m,q,a+j*tau/3,l*.26,l*.096,.88,-.67,c,'petalo')
   const u=at(q,y,l*.36)
-  m.tallo([q,u],l*.024,0xfff5de,l*.016,4);m.huevo(u,l*.045,l*.081,l*.049,0xffba29,6)
+  m.filamento([q,u],l*.024,0xfff5de,l*.016,4);m.antera(u,l*.045,l*.081,l*.049,0xffba29,6)
  }
  for(let i=0;i<2;i++){
   const esc=S(t,5.66+i*.96,7.31+i*.55)*(.46-i*.12)
@@ -314,7 +314,7 @@ function vara(b,o,s){
   }
   const q=at(p,y,-.089*l)
   P.tallo([p,q],.011*l,0xd2b041,.006*l)
-  P.huevo(q,l*.083,l*.023,l*.083,0xc6b351,13)
+  P.disco(q,l*.083,l*.023,l*.083,0xc6b351,13)
   return
  }
  const count=n===100?26:n===98?10:6

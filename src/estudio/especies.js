@@ -75,7 +75,7 @@ function tagete(b){
    hoja(b,'cap'+j+'.'+q,offset(centro,polar(az),f*.004,y,k*.002*f),az,.025-k*.004,.008-k*.001,
     1.4-ap*(1.56-k*.28)-marchito*(.99+r(q)*.28),tono,'petalo',f*(.45+.55*ap),.18)
   }
-  m.huevo(offset(centro,y,.008*f),.009*f,.007*f,.009*f,tinta(0xffbc23,0x804626,marchito),11)
+  m.disco(offset(centro,y,.008*f),.009*f,.007*f,.009*f,tinta(0xffbc23,0x804626,marchito),11)
   m.organo('capitulo'+j,p,ini)
  }
 }
@@ -96,6 +96,16 @@ export function tuberculo(m,p,r,key,brotado=false,tierra=0){
  }
 }
 
+// Anteras conniventes en Solanum. El estilo asoma por el extremo del cono.
+function cono(m,p,R,signo){
+ if(R<.00001)return
+ m.tubo(m.lod?3:6,m.lod?10:20,(u,a)=>{
+  const r=R*(.215-.11*u+.035*sin(PI*u))*(1+.16*cos(5*a))
+  m.punto(offset(p,polar(a),r,y,signo*R*.58*u),0xffba10,.87+.12*cos(5*a)+.09*u)
+ })
+ m.pistilo(p,v(0,signo,0),R*.63,R*.045,1,0xb4b939)
+}
+
 function papa(b){
  const {m,base,r,t,f}=b
  for(let j=0;j<3;j++){
@@ -107,6 +117,20 @@ function papa(b){
    else m.tallo(camino,.006*u,0x70903c,.002*u)
   }
   for(let i=0;i<7;i++)raquis(b,'h'+(j*7+i),P(i*.16),i*oro+a,curva(t,1.88+j*.82+i*.42,3.6+j*.82+i*.42),'papa',.045+.077*curva(t,2.76,5.34),.35-i*.045,3)
+ }
+ const abre=curva(t,4.7,5.5)*(1-curva(t,5.98,6.54))
+ if(abre>.01){
+  const inicio=offset(base,polar(0),.019*curva(t,2,5.82),y,.321*curva(t,2,5.82))
+  for(let i=0;i<3;i++){
+   const a=i*oro,D=polar(a),R=.016*abre
+   const p=offset(inicio,D,R*1.9,y,R*(2+.57*i))
+   m.tallo([inicio,offset(inicio,D,R*.86,y,R*1.76),p],.0014*abre,0x698742,.0008*abre)
+   m.tubo(m.lod?4:8,m.lod?15:30,(u,z)=>{
+    const l=cos(5*(z+a)),r=R*u*(.84+.16*l)
+    m.punto(offset(p,polar(z),r,y,R*(.22*sin(PI*u)-.09*l*u*u)),tinta(0xb398d0,0xfffbff,u*.88),.94+.06*l)
+   })
+   cono(m,p,R,1)
+  }
  }
  if(!b.corte&&!f.extraida)return
  const levantar=curva(t,7,7.94)
@@ -201,6 +225,7 @@ function tomate(b){
     m.organo(id+'c'+s,q,anterior)
     hoja(b,id+'p'+s,q,az+.6,.014,.004,-.46,0xffcc28,'petalo',flor*(1-curva(u,0,.42)))
    }
+   cono(m,q,.014*flor*(1-curva(u,0,.42)),-1)
    m.organo(id,q,ini)
   }
  }
@@ -214,6 +239,22 @@ function echeveria(b){
   let l=largo*(1-.54*curva(i,12,33)),a=i*oro
   const u=curva(t,1.88+i*.133,2.89+i*.133)
   hoja(b,'h'+i,offset(base,y,i*h/32),a,l,l*.265,-.14+1.13*curva(i,0,33),tinta(0x569987,0xb2d2b7,i/36),'crasa',u,-.23)
+ }
+ // Racimo lateral curvado con campanas de cinco lóbulos.
+ const flor=curva(t,5.1,6)*(1-curva(t,6.8,7.5))
+ if(flor>.01){
+  const pie=offset(base,y,h*.64),D=polar(2.4)
+  const vara=eje(10,u=>offset(pie,D,flor*(.041*u+.102*u**4),y,flor*(.23*u-.091*u**5)))
+  m.tallo(vara.path,.0028*flor,0xba8470,.0013*flor)
+  for(let i=0;i<5;i++){
+   const q=vara(.61+.095*i),lado=polar(2.4+(i%2?1:-1)*1.24)
+   const p=offset(q,lado,.018*flor,y,-.004*flor)
+   m.tallo([q,offset(q,lado,.01*flor,y,.005*flor),p],.0012*flor,0xb28067,.0009*flor)
+   m.tubo(m.lod?4:8,m.lod?10:20,(u,a)=>{
+    const l=cos(5*a),r=flor*(.001+.0048*sin(PI*u*.74)+.002*u**6)*(1+.08*l)
+    m.punto(offset(p,polar(a),r,y,-.016*flor*u*(1+.12*l*u*u)),tinta(0xe85f63,0xffdb42,curva(u,.55,1)),.92+.08*l)
+   })
+  }
  }
  let k=curva(t,6.13,7.18),sep=curva(t,7.21,8)
  if(k&&!b.cortes.has('hijuelo')){
@@ -256,9 +297,15 @@ function lavanda(b){
    let origen=offset(q,y,-i*.009*u,d,.003*u)
    m.huevo(origen,.0036*u,.006*u,.0036*u,0x624885,7)
    if(z){
-    let flor=offset(origen,d,.005*z,y,.004*z)
-    m.huevo(flor,.0038*z,.004*z,.0038*z,tinta(b.f.cultivar===1?0xf6f1e2:b.f.cultivar===2?0xe198b2:tinta(0x8255b1,0xbfa1e8,r(i*j+s)),0x96836b,.63*curva(t,6.68+j*.069,7.13+j*.074)),7)
-    if(!m.lod)for(let lado of [-1,1])m.huevo(offset(flor,y,lado*.0023*z,d,.002*z),.0025*z,.0021*z,.0026*z,b.f.cultivar===1?0xfff8e9:b.f.cultivar===2?0xf0b4c7:0xb299de,5)
+    const color=tinta(b.f.cultivar===1?0xf6f1e2:b.f.cultivar===2?0xe198b2:tinta(0x8255b1,0xbfa1e8,r(i*j+s)),0x96836b,.63*curva(t,6.68+j*.069,7.13+j*.074))
+    const lado=v(-d.z,0,d.x)
+    // Labio superior bífido y labio inferior trilobulado.
+    m.tubo(m.lod?3:5,m.lod?8:12,(t,a)=>{
+     const k=cos(a),r=z*(.0012+.0023*t**3)
+     const lobulo=k>0?-cos(4*a):-cos(6*a)
+     const l=z*t*(.007+.001*t**3*lobulo)
+     m.punto(offset(origen,d,l,y,l*.54+r*k,lado,r*sin(a)),color,.78+.23*t+.08*k)
+    })
    }
   }
   m.organo('espiga'+j,punta,ini)

@@ -89,7 +89,7 @@ function vara(b,P,tam){
    const c=gas?0xe17b67:yuc?0xf8f0ce:0xf8f6e4
    const angle=yuc?-1.05:gas?-1.26:san?.34:.14,open=S(t,5.13+x*.39,5.99+x*.53)*(1-fin)
    const R=at(v(),h,cos(angle),y,sin(angle)),Y=at(v(),h,-sin(angle),y,cos(angle))
-   m.banda(m.lod?5:9,m.lod?8:12,(u,f)=>{
+   m.tubo(m.lod?5:9,m.lod?8:12,(u,f)=>{
     let r=gas?.051+.103*onda(u**.48)**2+.022*u**4:yuc?.08+.19*onda(u)+.24*open*u**3:.036+.045*onda(u)+.09*open*u**5
     const end=.04*cos(f*6)*u**6
     let col=mix(c,gas?0x8ba963:0xb7bd8d,gas?S(u,.52,.8):yuc||san?.18:.41*S(cos(f*6),.08,.81))
@@ -204,7 +204,7 @@ function zamioculca(b){
  const q=at(v(),D(1.39),.099*u,y,.041*u)
  m.tallo([v(),q],.006*u,0x77a551,.005*u)
  lamina(b,m,q,1.07,1.52,.084*u,.023*u,1)
- m.huevo(at(q,y,.033*u,D(1.54),.008*u),.008*u,.037*u,.008*u,mix(0xeadaaa,0x89633e,S(t,6.8,8)),14)
+ m.disco(at(q,y,.033*u,D(1.54),.008*u),.008*u,.037*u,.008*u,mix(0xeadaaa,0x89633e,S(t,6.8,8)),14)
 }
 function perla(b,M,p,a,L,id,edad){
  const red=b.n===50,d=D(a),z=D(a+PI/2),N=[10,7,5][M.lod],K=[10,8,6][M.lod]
@@ -225,7 +225,7 @@ function umbel(b,M,p,w,h){
  const {n,t}=b,sec=S(t,6.97,7.96)
  if(w<.00001)return
  if(n===52){
-  M.banda(11,10,(u,a)=>{
+  M.tubo(11,10,(u,a)=>{
    const r=w*(.057+.084*S(1-u,.58,.82)+.055*S(u,.57,.92))
    M.punto(at(p,D(a),r,y,w*.72*u),mix(0xf1a490,0x862453,u+sec*.36))
   })
@@ -236,8 +236,8 @@ function umbel(b,M,p,w,h){
   M.huevo(p,w*.23,w*.38,w*.23,0x7a9848)
   for(let i=0;i<13;i++){
    const d=D(i*oro),s=.24*Math.sqrt(i/13),q=at(p,d,w*s,y,w*(.58-.34*s))
-   M.tallo([p,q],.043*w,0xebe1bd,.088*w,5)
-   if(!M.lod)M.tallo([q,at(q,y,w*.12),at(q,d,.082*w,y,w*.19)],w*.018,0x98473f,w*.008,4)
+   M.filamento([p,q],.043*w,0xebe1bd,.088*w,5)
+   if(!M.lod)M.filamento([q,at(q,y,w*.12),at(q,d,.082*w,y,w*.19)],w*.018,0x98473f,w*.008,4)
   }
   return
  }
@@ -250,12 +250,12 @@ function umbel(b,M,p,w,h){
   const C=mix(n===53?0xf9bcc8:0xffefdf,0xad754c,sec)
   const abre=S(h,.16+i*.016,.72+i*.011)
   if(abre<.97)M.huevo(q,R*(1-abre),R*(1-abre),R*(1-abre),C,8)
-  for(let j=0;j<2;j++)M.banda(3,10,(u,f,i)=>{
+  for(let j=0;j<2;j++)M.tubo(3,10,(u,f,i)=>{
    const rad=R*abre*(j?.57:1)*u*(i%2?.48:1),a=f+j*PI/5
    const alto=j?.28+.15*u:.16*onda(u)+.08*u
    M.punto(at(q,Y,rad*cos(a),z,rad*sin(a),E,R*alto),j?(n===53?0xfff6dd:0x852a44):C)
   })
-  M.huevo(at(q,E,.43*R),R*.17,R*.17,R*.17,n===53?0xa4234d:0xffc158,5)
+  M.disco(at(q,E,.43*R),R*.17,R*.17,R*.17,n===53?0xa4234d:0xffc158,5)
  }
 }
 function cadenas(b){

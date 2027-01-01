@@ -48,7 +48,7 @@ export function modelar(b){
   for(let j=0;j<12;j++){
    const o=vara(.36+.052*j),fin=offset(o,polar(j*oro),.087*espiga,y,.073*espiga)
    m.tallo([o,fin],.0015*espiga,0x78953b,.00058*espiga)
-   if(ac)for(let k=0;k<7;k++)m.huevo(o.clone().lerp(fin,.45+k*.09),.002*espiga,.003*espiga,.002*espiga,0xb8bb59)
+   if(ac)for(let k=0;k<7;k++)m.disco(o.clone().lerp(fin,.45+k*.09),.002*espiga,.003*espiga,.002*espiga,0xb8bb59)
    else flor(b,fin,j,.008*espiga,0xffdf38,4)
   }
  }

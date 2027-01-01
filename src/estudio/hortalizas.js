@@ -87,7 +87,7 @@ export function albahaca(b){
     let ang=l*tau/5+h,pt=offset(q(h/8),polar(ang),.003*u)
     mat.huevo(pt,.003*u,.004*u,.003*u,color,6)
     let age=curva(t,7.1+.065*h+.03*branch,7.28+.062*h+.03*branch)
-    if(age)mat.huevo(offset(pt,polar(ang),.004*age),.003*age,.0028*age,.004*age,tinta(V?0xeac2e4:0xfff6ec,0xa08b57,curva(t,7.64+.04*h,8.1)),7)
+    if(age)mat.disco(offset(pt,polar(ang),.004*age),.003*age,.0028*age,.004*age,tinta(V?0xeac2e4:0xfff6ec,0xa08b57,curva(t,7.64+.04*h,8.1)),7)
    }
   }
  }
@@ -150,7 +150,7 @@ export function allium(b){
   for(let n=0;n<96;n++){
    let y0=2*(n+.5)/96-1,a=n*oro,k=Math.sqrt(1-y0*y0),d=offset(v(),polar(a),k,y,y0),q=offset(top,d,u*(puerro?.06:.048))
    recip.tallo([top,q],.00046*u,0x89a650,.00029,4)
-   recip.huevo(q,.0059*u,.0059*u,.0059*u,tinta(puerro?0xddb8df:0xf8f2d5,0xa39252,curva(t,7.82+r(n)*.12,8.02)),6)
+   recip.disco(q,.0059*u,.0059*u,.0059*u,tinta(puerro?0xddb8df:0xf8f2d5,0xa39252,curva(t,7.82+r(n)*.12,8.02)),6)
   }
  }
  recip.brote('umbela',eje,inicioUmbela)
@@ -168,12 +168,12 @@ export function vara(b){
   if(api)for(let n=0;n<13;n++){
    let d=polar(n*oro),pt=offset(q,d,.0087*Math.sqrt(n)*g,y,.024*g)
    m.tallo([q,pt],.00045*g,0x819337,.00029)
-   for(let l=0;l<6;l++)m.huevo(offset(pt,polar(l*oro),.005*g),.003*g,.003*g,.003*g,tinta(j===6?0xd4db66:0xfff8da,0xa9854d,seco),6)
+   for(let l=0;l<6;l++)m.disco(offset(pt,polar(l*oro),.005*g),.003*g,.003*g,.003*g,tinta(j===6?0xd4db66:0xfff8da,0xa9854d,seco),6)
   }
   else if(comp)flor(b,q,a,.018*g,tinta(j===3?0x709ce3:0xaf9cd8,0x937854,seco),17)
   else for(let n=0;n<7;n++){
    let pt=q.clone().lerp(z,n*.11)
-   if(j===0)m.huevo(pt,.005*u,.008*u,.005*u,0x939e4a,7)
+   if(j===0)m.disco(pt,.005*u,.008*u,.005*u,0x939e4a,7)
    else {
     flor(b,pt,a,.012*g*(1-seco),j===1?0xffde31:0xffefc5,4)
     if(seco)m.tallo([pt,offset(pt,polar(a+n),.023*seco,y,.04*seco)],.0021*seco,0x92a34b,.0004)

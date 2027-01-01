@@ -22,12 +22,12 @@ function palmeada(b,o,a,L,n,hue,prof,ratio=.62){
 function campana(m,p,a,w,c,garganta,caida){
  if(w<.0001)return
  const D=polar(a),E=polar(a+PI/2),N=offset(v(),y,cos(caida),D,sin(caida)),R=offset(v(),D,cos(caida),y,-sin(caida))
- m.banda(8,m.lod?20:40,(u,A)=>{
+ m.tubo(8,m.lod?20:40,(u,A)=>{
   let k=w*(.066+u**1.31)*(.91+.12*cos(5*A))
   m.punto(offset(p,N,w*(u+.11*cos(A*5)*u*u),E,k*cos(A),R,k*sin(A)),tinta(garganta,c,curva(u,.32,.61)),.9+.11*cos(5*A))
  })
- m.tallo([p,offset(p,N,w*.91)],w*.06,0xecab21,w*.11)
- for(let i=0;i<5;i++)m.huevo(offset(p,N,w*.94,R,w*.095*sin(i*tau/5),E,w*.095*cos(i*tau/5)),w*.07,w*.1,w*.07,0xf6c84a)
+ m.filamento([p,offset(p,N,w*.91)],w*.06,0xecab21,w*.11)
+ for(let i=0;i<5;i++)m.antera(offset(p,N,w*.94,R,w*.095*sin(i*tau/5),E,w*.095*cos(i*tau/5)),w*.07,w*.1,w*.07,0xf6c84a)
 }
 function farol(b,key){
  const {t,m,parte,base,r,variante:V,color}=b,okra=key===37,uva=key===36
@@ -108,7 +108,7 @@ function granos(b,key){
   for(let j=0;j<11;j++){
    const d=polar(j*oro),A=u=>offset(P(1),d,.111*u*w*(j/10),y,w*u*(.271-.012*j))
    m.tallo(tira(5,A),w*.0023,0xb7a442,.00051*w)
-   for(let k=2;k<16;k++)m.huevo(A(k/16),.0034*w,.008*w,.0034*w,tinta(0xe6c844,0x926839,mad),5)
+   for(let k=2;k<16;k++)m.antera(A(k/16),.0034*w,.008*w,.0034*w,tinta(0xe6c844,0x926839,mad),5)
   }
   for(let j=0;j<2;j++){
    const M=j?m:parte,a=1.12+j*PI,d=polar(a),q=P(.45+j*.18)
@@ -125,7 +125,7 @@ function granos(b,key){
      M.punto(offset(C(u*1.014),polar(A+(.52-z*.21)*(1-u**6)),F(u)*1.19+u*u*apertura*W,y,-u*u*apertura*.41*W),tinta(0x6f992e,0xc5bc66,.4*mad),.85+.13*cos(z))
     },false)
    }
-   for(let k=0;k<14;k++)M.tallo(tira(7,s=>offset(C(1),polar(k*oro),s*W*.017,y,W*s*(.075-.054*s+.01*sin(k+s*4)))),.00077*W,tinta(0xffefb4,0x7d4321,mad),.00032*W,4)
+   for(let k=0;k<14;k++)M.filamento(tira(7,s=>offset(C(1),polar(k*oro),s*W*.017,y,W*s*(.075-.054*s+.01*sin(k+s*4)))),.00077*W,tinta(0xffefb4,0x7d4321,mad),.00032*W,4)
   }
  }else{
   // Curva de cada rama de la inflorescencia, erguida o péndula.
@@ -138,7 +138,7 @@ function granos(b,key){
    const K=m.lod?21:40
    for(let i=0;i<K;i++){
     let u=(i+.31)/K,z=w*(.013-.006*u)*(ama?.95:1.24)*(.8+.34*r(k*100+i))
-    M.huevo(offset(C(u),polar(i*oro),z*.74),z,z*1.37,z,tinta(col,0xffde91,r(k+i)*.16),6)
+    M.disco(offset(C(u),polar(i*oro),z*.74),z,z*1.37,z,tinta(col,0xffde91,r(k+i)*.16),6)
    }
   }
  }
@@ -293,7 +293,7 @@ function aromatica(b,key){
     const az=a+n*oro,dir=polar(az),p=P(1-n*(rom?.054:i===3?.035:.017)),S=[.005,.003,.009,.013,.005][i]*w
     const q=offset(p,dir,S*.89,y,S*.33)
     const c=tinta((V&&i<3)?0xf7f6ec:[0xe99fc9,0xdb9ec6,0x8895ef,0xa780d7,0xdea9da][i],0x976543,curva(t,7.2,8))
-    M.huevo(q,S*.58,S*.66,S*.52,0x98647c,5)
+    M.disco(q,S*.58,S*.66,S*.52,0x98647c,5)
     for(let e=0;e<3;e++)lamina(b,M,q,az+.34*(e-1),S,S*(e===1?.51:.26),e===1?1.3:.08,-.34,c,'petalo')
    }
   }

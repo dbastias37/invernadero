@@ -79,6 +79,7 @@ function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0,id=a){
   if(mapa)m.ind.push(h-M-1,h-1,h,h,h-M,h-M-1)
   else m.ind.push(h-M-1,h-M,h,h,h-1,h-M-1)
  }
+ if(sp&&(n===80||n===81))m.floral(0,false,{b:base,n:N,c:M})
  if(!sp){
   m.laminas?.push({b:base,n:N,m:M})
   // Esta cuadrícula se teje a mano para dejar los cortes de la monstera.
@@ -133,7 +134,8 @@ function roseta(b){
    const C=mix(c,0x759440,S(t,6.58+.21*j,8.24)*.83)
    hoja(b,M,tip,4.5+.25*j,.107*u,(ant?.047:.029)*u,1.07,.52,u,C)
    const Q=eje(M,k=>at(tip,D(1.56),k*u*.025,y,.059*k*u),7,.006*u,ant?0xf1b82f:0xead7a3,.74,10)
-   if(!m.lod)for(let z=0;z<64;z++)M.huevo(at(Q(z/64),D(z*oro),.005*u),.0015*u,.0016*u,.0015*u,0xfadc75,5)
+   M.floral(2)
+   if(!m.lod)for(let z=0;z<64;z++)M.disco(at(Q(z/64),D(z*oro),.005*u),.0015*u,.0016*u,.0015*u,0xfadc75,5)
   }
  }else if(n===87){
   for(let j=0;j<3;j++){
@@ -277,6 +279,7 @@ function tronco(b){
   const h=.098*S(t,4.86,6.27)
   if(h){
    const esp=eje(m,k=>at(apex,y,h*k,D(1.2),.26*h*k),7,.025*h,0x95a866)
+   if(n===86)m.floral(2)
    if(n===94)for(let i=0;i<16;i++)flor(b,at(esp(.28+i*.044),D(i*oro),.03*h),i*oro,.045*h,0x9084ea,5)
   }
  }

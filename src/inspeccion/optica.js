@@ -110,7 +110,7 @@ export function acabado(tipo,estado,ancho){
     }else{
      c*=1.+grano*.074+fino*.13+poro*.068+micro*.095;
      #ifdef HOJAS_DOS
-      bool lamina=hojaUV.z>.006;
+      bool lamina=hojaUV.z>.006&&ejeUV.w==0.;
      #else
       bool lamina=hoja.y>0.;
      #endif

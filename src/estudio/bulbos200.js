@@ -158,7 +158,7 @@ function flor(b,k,m,o,A,H,L,t){
   }
   const detail=k>=61||n>=20||k===46||k===51||k===63
   const rows=m.lod?6:detail?8:14,K=m.lod?1:detail?2:4
-  m.banda(rows,2*K+1,(u,_,i)=>{
+  m.petalo(rows,2*K+1,(u,_,i)=>{
    const z=i/K-1
    let col=mix(co,k===58?0xffdf50:0xffdb72,.52*(1-s(u,.22,.65)))
    if(k===58&&j%2===1&&i%2===0&&u>.29&&u<.79&&sin(34*u+z)>-.42)col=0x843548
@@ -169,18 +169,24 @@ function flor(b,k,m,o,A,H,L,t){
    m.tallo([q,add(q,N,escala*.069)],.018*escala,0xffc232,.008*escala,4)
   }
  }
- if(k===45)m.banda(13,28,(u,a)=>{
+ if(k===45)m.tubo(13,28,(u,a)=>{
   let w=escala*(.16+.17*u+.044*sin(9*a)*u**4)*open
   m.punto(add(o,N,escala*(.11+.85*u+.041*cos(9*a)*u**4),X,w*sin(a),Y,w*cos(a)),mix(0xffbb21,0xef8415,u))
  })
- const fil=k===61?16:k===63?1:k===46||k===51?3:k===62?10:6
- for(let j=0;j<fil;j++){
-  const a=j*oro,d=add(v(),X,sin(a),Y,cos(a)),g=k===61?.87:k===63?.037:.19
-  const tip=add(o,N,escala*(k===63?1.31:k===61?.73+.26*cos(j):k===47||k===54?.86:.57),d,g*escala*open)
-  m.tallo([o,tip],escala*.016,k===63?C:0xffefb7,.011*escala,4)
-  m.huevo(tip,escala*.034,escala*(k===47?.097:.048),escala*.03,k===47?0x9f5820:0xfac63b,6)
+ // Iridáceas con tres estambres. El centro de la dalia es un capítulo.
+ const iris=k===48||k===49||k===50||k===52
+ const fil=k===53?0:k===56||k===63?1:iris?3:k===61?16:k===62?10:k===55?16:6
+ if(k!==53&&k!==55&&k!==63&&k!==56){
+  const altura=k===45?.75:k===47||k===54?.95:k===61?.53:.64
+  m.pistilo(o,N,escala*altura,.036*escala*open,k<=59?3:1,0xd0b563)
  }
- if(capa)m.huevo(o,escala*.19,escala*.17,escala*.19,0xd49715,12)
+ for(let j=0;j<fil;j++){
+  const a=tau*j/fil+.23,d=add(v(),X,sin(a),Y,cos(a)),g=k===61?.87:k===63?.037:k===55?.26:.19
+  const tip=add(o,N,escala*(k===63?1.31:k===61?.73+.26*cos(j):k===47||k===54?.86:.57),d,g*escala*open)
+  m.filamento([o,tip],escala*.016,k===63?C:0xffefb7,.011*escala,4)
+  m.antera(tip,escala*.034,escala*(k===47?.097:.048),escala*.03,k===47?0x9f5820:0xfac63b,6,null,[X,N,Y])
+ }
+ if(capa)m.disco(o,escala*.19,escala*.17,escala*.19,0xd49715,12)
 }
 function paraiso(b,M,p,A,g){
  const R=polar(A),T=polar(A+PI/2)
@@ -191,7 +197,7 @@ function paraiso(b,M,p,A,g){
  for(let j=0;j<5;j++){
   const h=j<3?.62+.42*j:.36+.13*(j-3)
   const L=g*(j<3?.15:.112)
-  M.banda(13,7,(u,_,i)=>{
+  M.petalo(13,7,(u,_,i)=>{
    let l=(i/3-1)*L*sin(u*PI)**.6*(j===2?.116:.071)
    M.punto(add(p,R,u*L*cos(h),y,.012*g+L*(u*sin(h)+.08*sin(u*PI)),T,l+g*.006*sin(PI*u)*j),j<3?b.color:0x4936bb)
   },false)

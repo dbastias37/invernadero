@@ -1,3 +1,4 @@
+import {conectarFlor,pintarFlores} from './petalos.js'
 import {iniciarTallo,pintarEjes,pintarEpidermis,conectarTallo} from './tallos.js'
 import {BufferAttribute,Texture,Vector3,Vector4} from 'three'
 import mapas from './mapasHojas.json' with {type:'json'}
@@ -49,7 +50,7 @@ function anillo(c){
 }
 export function revestir(m,obj){
  const {perfil:p,clave,forma,zonas,edad,marco}=m.piel
- if(!zonas.length&&!m.piel.ejes?.length)return
+ if(!zonas.length&&!m.piel.ejes?.length&&!m.piel.flores?.length)return
  const geo=obj.geometry,datos=new Uint8Array(m.pos.length)
  const ancho=new Vector3(),eje=new Vector3(),tmp=new Vector3(),normal=new Vector3()
  const adulto=Math.max(0,Math.min(1,(edad-2)/5))
@@ -136,6 +137,7 @@ export function revestir(m,obj){
   }
  }
  pintarEjes(m.piel,datos,m.pos,m.col)
+ pintarFlores(m.piel,datos)
  geo.setAttribute('foliar',new BufferAttribute(datos,3,true))
  superficies.set(geo,m.piel.perfil)
  if(m.lod===1)limbos.set(geo,zonas)
@@ -174,6 +176,7 @@ export function conectar(s,p){
  s.vertexShader='attribute vec3 foliar; varying vec3 hojaUV;\n'+s.vertexShader
  s.fragmentShader=glsl+s.fragmentShader
  conectarTallo(s)
+ conectarFlor(s,p)
 }
 
 // Adaptación del fragmento de Invernadero_Hojas (2). Los umbrales están en píxeles.
@@ -186,6 +189,7 @@ vec3 relieveHoja(inout vec3 normal,inout vec3 color,inout float rugosa,vec3 vist
 vec2 st=hojaUV.xy;
 vec2 dx=dFdx(st),dy=dFdy(st);
 vec3 q0=dFdx(vista),q1=dFdy(vista);
+if(ejeUV.w<-.5)return superficieFlor(ejeUV,normal,color,rugosa,q0,q1,luzVista,cara);
 if(ejeUV.w>.5)return superficieTallo(normal,color,rugosa,q0,q1,luzVista);
 bool esHoja=hojaUV.z>.001;
 float destello=1.,oclu=1.,velo=0.;
