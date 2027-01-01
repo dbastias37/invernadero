@@ -261,4 +261,24 @@ export const petalos={
  O097:-1, // Culantrillo
  O098:3, // Orquídea Phalaenopsis
  O099:3, // Orquídea bailarina
+ O100:3, // Orquídea de caña
+ O101:0, // Pasiflora azul
+ X042:1, // Yuca gigante
+ X043:1, // Sansevieria o lengua de suegra
+ X044:1, // Sansevieria cilíndrica
+ X045:1, // Haworthia cebra
+ X046:1, // Haworthia ventana
+ X047:1, // Haworthia truncada
+ X048:1, // Gasteria
+ X049:3, // Zamioculca
+ X050:1, // Collar de perlas
+ X051:1, // Collar de bananas
+ X052:1, // Collar de corazones
+ X053:3, // Flor de cera
+ X054:3, // Hoya corazón
+ X055:0, // Piedra viva
+ X056:0, // Lithops mármol
+ X057:0, // Lithops amarillo
+ X058:0, // Conofito
+ X059:0, // Piedra partida
 }
