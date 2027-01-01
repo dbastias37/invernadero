@@ -104,9 +104,10 @@ export function revestir(m,obj){
 
 export function conectar(s,p){
  const u=s.uniforms
+ u.surcoHoja={value:p.surco/100}
  u.vasos={value:textura(2*p.mapa)}
  u.piel={value:textura(2*p.mapa+1)}
- for(const k of ['surco','grano','aspereza','brillo','palidez'])u[k]={value:p[k]/100}
+ for(const k of ['grano','aspereza','brillo','palidez'])u[k]={value:p[k]/100}
  u.ajustesHoja={value:new Vector4(p.patron,p.paso/100,p.grosor/100,p.enves/100)}
  u.rojo={value:+(p===perfiles.F011)}
  s.vertexShader='attribute vec3 foliar; varying vec3 hojaUV;\n'+s.vertexShader
@@ -117,7 +118,7 @@ export function conectar(s,p){
 const glsl=`
 varying vec3 hojaUV;
 uniform sampler2D vasos, piel;
-uniform float surco, grano, aspereza, brillo, palidez, rojo;
+uniform float surcoHoja, grano, aspereza, brillo, palidez, rojo;
 uniform vec4 ajustesHoja;
 vec3 relieveHoja(inout vec3 normal,inout vec3 color,inout float rugosa,vec3 vista,vec3 luzVista,float cara){
 vec2 st=hojaUV.xy;
@@ -161,7 +162,7 @@ if(esHoja){
   Y*=signo*inversesqrt(max(dot(Y,Y),1.e-22));
   vec2 vasc=(nervio.rg-vec2(128./255.))/.55;
   vec2 tejido=(poro.rg-vec2(128./255.))/.86;
-  float hV=surco*mix(-.65,1.23,reves);
+  float hV=surcoHoja*mix(-.65,1.23,reves);
   float hT=grano*mix(1.,-.62,reves);
   vec2 pendiente=vasc*hV*detalle+tejido*hT*mix(.48*detalle,1.,fino);
   normal=normalize(plano-X*pendiente.x-Y*pendiente.y);

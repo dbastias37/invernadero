@@ -137,6 +137,7 @@ export function allium(b){
      const C=offset(q(.94),sp,L*s*cos(x),y,L*s*sin(x))
      M.punto(offset(C,polar(A+PI/2),w*cos(a)*(1-s**5),sp,w*sin(a)*(1-s**5)),tinta(c,0xb8974b,drop*s))
     })
+    M.limbo('h'+u+'.'+k,'tubo',u1)
     M.foliar(inicioHoja,'h'+u+'.'+k)
    }
   }

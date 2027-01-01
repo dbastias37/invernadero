@@ -12,7 +12,7 @@ export function solanaceas(b){
   if(!L)return
   const q=offset(o,polar(A),L*.23,y,L*.091)
   m.tallo([o,q],L*.015,beren?0x775340:0x659036,L*.009)
-  lamina(b,m,q,A,L,L*(beren?.39:j===14?.34:.267),.55+.43*r(k+52),-1.28,tinta(beren?0x557734:0x2e702a,0x98b337,.37*r(k+11)),beren?'berenjena':'picante')
+  lamina({...b,idHoja:k},m,q,A,L,L*(beren?.39:j===14?.34:.267),.55+.43*r(k+52),-1.28,tinta(beren?0x557734:0x2e702a,0x98b337,.37*r(k+11)),beren?'berenjena':'picante')
  }
  for(let k=0;k<7;k++)hoja(stem(.076+k*.091),k*oro,g*curva(t,2+.19*k,3.64+.22*k),k)
  for(let n=0;n<(beren?6:9);n++){
