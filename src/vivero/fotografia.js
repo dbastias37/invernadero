@@ -219,7 +219,8 @@ export function detalleFotografico(){
      // clone() no copia el receptor de sombra de copa.
      v.acabado.onBeforeCompile=(shader,renderer)=>{
       material.onBeforeCompile(shader,renderer)
-      if(!geo.attributes.foliar)acabado(shader)
+      // Un reemplazo del material puede conservar la geometría sin el shader foliar.
+      if(!shader.uniforms.vasos)acabado(shader)
      }
      v.acabado.customProgramCacheKey=()=>material.customProgramCacheKey()+'-foto'
      v.acabado.roughness=.68
