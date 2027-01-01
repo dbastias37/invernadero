@@ -85,4 +85,14 @@ export const perfiles={
  X065:perfil(1,0,58,44,93,0,100,0,0,0,0,38,0,61,0), // Cactus de Pascua boliviano
  X066:perfil(0,0,81,58,74,0,100,0,0,0,0,52,0,54,0), // Mammillaria alargada
  X067:perfil(2,0,91,73,47,0,100,0,0,0,0,31,0,52,0), // Mammillaria plumosa
+ X068:perfil(2,0,84,68,56,0,100,0,0,0,0,38,0,59,0), // Mammillaria anciana
+ X069:perfil(1,0,59,52,81,0,100,0,0,0,0,61,0,62,0), // Cactus mentón
+ X070:perfil(1,0,72,51,87,0,100,0,0,0,0,42,0,64,0), // Ferocactus
+ X071:perfil(0,0,84,64,57,0,100,0,0,0,0,47,0,61,0), // Parodia dorada
+ X072:perfil(0,0,77,56,76,0,100,0,0,0,0,50,0,65,0), // Rebutia
+ X073:perfil(2,0,89,86,42,0,100,0,0,0,0,64,0,85,0), // Copiapoa ceniza
+ X074:perfil(1,0,68,56,72,0,100,0,0,0,0,72,0,70,0), // Copiapoa humilde
+ X075:perfil(0,0,79,67,59,0,100,0,0,0,0,56,0,68,0), // Copiapoa de Coquimbo
+ X076:perfil(2,0,85,81,46,0,100,0,0,0,0,59,0,80,0), // Copiapoa de Paposo
+ X077:perfil(0,0,76,61,63,0,100,0,0,0,0,67,0,71,0), // Quisquito rosado
 }

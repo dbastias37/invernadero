@@ -138,3 +138,18 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 - 80 · X067 Mammillaria plumosa (Mammillaria plumosa). Grupo de cuerpos bajos. Las espinas radiales blanquecinas tienen flecos que se entrecruzan. [Ficha](https://www.rhs.org.uk/plants/10832/mammillaria-plumosa/details) · [Foto](https://commons.wikimedia.org/wiki/File:Mammillaria_plumosa_(7216361854).jpg)
 
 74–93 son cactáceas. Se marca únicamente el tallo fotosintético. Sin venas, margen foliar, envés ni transmisión. Las espinas, areolas y flores conservan su geometría.
+
+### 81–90 · 11 pendientes en la tanda
+
+Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
+
+- 81 · X068 Mammillaria anciana (Mammillaria hahniana). Las mamilas forman espirales y están cubiertas de pelos blancos largos y curvos. [Ficha](https://www.rhs.org.uk/plants/10821/mammillaria-hahniana/details) · [Foto](https://commons.wikimedia.org/wiki/File:Cactaceae_Mammilliaria_hahniana.jpg)
+- 82 · X069 Cactus mentón (Gymnocalycium baldianum). Tallo verde azulado de perfil bajo. Cada aréola remata sobre un pequeño mentón. [Ficha](https://www.rhs.org.uk/plants/106142/gymnocalycium-baldianum/details) · [Foto](https://commons.wikimedia.org/wiki/File:Gymnocalcium_baldianium.jpg)
+- 83 · X070 Ferocactus (Ferocactus latispinus). Barril bajo con una espina central aplanada que forma un gancho hacia el suelo. [Ficha](https://www.rhs.org.uk/plants/116144/ferocactus-latispinus/details) · [Foto](https://commons.wikimedia.org/wiki/File:Flor_de_Ferocactus_latispinus.jpg)
+- 84 · X071 Parodia dorada (Parodia leninghausii). Cilindros que se inclinan, con muchas costillas finas veladas por cerdas claras. [Ficha](https://www.rhs.org.uk/plants/117769/parodia-leninghausii/details) · [Foto](https://commons.wikimedia.org/wiki/File:Parodia_leninghausii.jpg)
+- 85 · X072 Rebutia (Rebutia minuscula). Grupo de pequeños globos deprimidos en la cima. Las aréolas dibujan espirales bajas. [Ficha](https://www.rhs.org.uk/plants/14412/rebutia-minuscula/details) · [Foto](https://commons.wikimedia.org/wiki/File:Rebutia_minuscula1.jpg)
+- 86 · X073 Copiapoa ceniza (Copiapoa cinerea). Piel de aspecto ceniciento y costillas redondeadas con pocas espinas oscuras. El fieltro del ápice es denso. [Ficha](https://www.corma.cl/wp-content/uploads/2020/03/cactaceas_chilenas_2013.pdf#page=22) · [Foto](https://commons.wikimedia.org/wiki/File:Copiapoa_cinerea_1.jpg)
+- 87 · X074 Copiapoa humilde (Copiapoa humilis). Globos pequeños de tono oscuro que pueden dar brotes junto al cuello de la raíz. [Ficha](https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2024/04/Copiapoa_humilis_19RCE_FINAL.pdf#page=1) · [Foto](https://www.inaturalist.org/photos/57753494)
+- 88 · X075 Copiapoa de Coquimbo (Copiapoa coquimbana). Ramificaciones bajas forman un cojín de cabezas redondeadas y costillas con abultamientos. [Ficha](https://www.corma.cl/wp-content/uploads/2020/03/cactaceas_chilenas_2013.pdf#page=25) · [Foto](https://commons.wikimedia.org/wiki/File:Copiapoa_coquimbana_20.jpg)
+- 89 · X076 Copiapoa de Paposo (Copiapoa gigantea). Columnas de color verde ceniza que forman grupos basales. El fieltro apical tiene tono anaranjado. [Ficha](https://www.corma.cl/wp-content/uploads/2020/03/cactaceas_chilenas_2013.pdf#page=24) · [Foto](https://commons.wikimedia.org/wiki/File:Copiapoa_gigantea_21.jpg)
+- 90 · X077 Quisquito rosado (Eriosyce subgibbosa). Cuerpo alargado de costillas nodosas con aréolas lanosas y espinas oscuras. [Ficha](https://www.corma.cl/wp-content/uploads/2020/03/cactaceas_chilenas_2013.pdf#page=91) · [Foto](https://commons.wikimedia.org/wiki/File:Eriosyce_subgibbosa_20.jpg)
