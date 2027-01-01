@@ -1,6 +1,10 @@
-# Hojas 2.0 · primera tanda
+# Hojas 2.0 · registro de desarrollo
 
-Base 307dff3, rama desarrollo/hojas-realistas-2. Orden estable de src/vivero/catalogo.js. Alcance 1–101 de 303. Dejar 102–202 y 203–303 sin activar hasta autorización. Continuar desde la última fila validada y comparar con origin/main antes de integrar.
+El sistema está activo para 202 de 303 especies. La segunda tanda llega a O084, calatea orbifolia. El siguiente bloque autorizado en el futuro empezaría en O085, maranta. Queda pendiente toda la tercera tanda, 203–303, hasta nueva autorización. El launcher se actualiza desde GitHub.
+
+## Primera tanda · 1–101
+
+Base 307dff3, rama desarrollo/hojas-realistas-2. Orden estable de src/vivero/catalogo.js. Alcance 1–101 de 303. Continuar desde la última fila validada y comparar con origin/main antes de integrar.
 
 El usuario entregó Invernadero_Hojas _2_.html (SHA-256 05ee4151f041fd1289e45723d9a972fa8e8516164f186a8ca7d7174b79540bd6). El ZIP anterior no estaba disponible. Se adaptaron el shader y sus ocho mapas WebP a la partida. Resolución de cada mapa 416 × 640, promedio 2 × 2 por canal sin premultiplicar. Se comparten por pareja y se decodifican bajo demanda. El tamaño proyectado regula el detalle y las microsombras. No se crea otro visor.
 
@@ -154,7 +158,7 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 - 89 · X076 Copiapoa de Paposo (Copiapoa gigantea). Columnas de color verde ceniza que forman grupos basales. El fieltro apical tiene tono anaranjado. [Ficha](https://www.corma.cl/wp-content/uploads/2020/03/cactaceas_chilenas_2013.pdf#page=24) · [Foto](https://commons.wikimedia.org/wiki/File:Copiapoa_gigantea_21.jpg)
 - 90 · X077 Quisquito rosado (Eriosyce subgibbosa). Cuerpo alargado de costillas nodosas con aréolas lanosas y espinas oscuras. [Ficha](https://www.corma.cl/wp-content/uploads/2020/03/cactaceas_chilenas_2013.pdf#page=91) · [Foto](https://commons.wikimedia.org/wiki/File:Eriosyce_subgibbosa_20.jpg)
 
-### 91–100 · 1 pendientes en la tanda
+### 91–100 · 1 pendiente en la tanda
 
 Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
 
@@ -205,7 +209,7 @@ Los ocho mapas compartidos añaden hasta unos 10,8 MiB de textura RGBA8 con mipm
 
 En Chromium WebGL2 con SwiftShader, se alternaron 11 cuadros por versión tras precalentar. Se dibujaron las primeras 16 especies a edad 7, LOD 1, semilla 742 y brisa preparada, con 16 vistas de 200 × 200 y readPixels para sincronizar. El cálculo de relieve empieza a 42 píxeles de largo y se integra gradualmente hasta 78. En la comparación final las medianas fueron 749 y 791 ms por cuadro (+5,6 %). La prueba por software fue variable y no predice los FPS en hardware físico. Se conservó el filtrado del estudio, ya que reducirlo no mejoró de forma consistente el tiempo.
 
-La primera tanda termina en F043, melón. La segunda empieza en catalogo[101]. No iniciarla sin autorización.
+La primera tanda termina en F043, melón. La segunda empieza en catalogo[101].
 
 ## Segunda tanda autorizada · 102–202
 
@@ -350,7 +354,7 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 - 190 · O060 Copihue (Lapageria rosea). Guía voluble de hojas alternas y coriáceas, con nervaduras nacidas en la base. [Ficha](https://fundacionphilippi.cl/catalogo/lapageria-rosea/) · [Foto](https://www.inaturalist.org/photos/31403989)
 - 191 · O061 Arrayán (Luma apiculata). Ramillas de corteza canela con pares de hojas ovaladas de ápice fino. [Ficha](https://fundacionphilippi.cl/catalogo/luma-apiculata/) · [Foto](https://commons.wikimedia.org/wiki/File:Parque_Nacional_Los_Arrayanes.jpg)
 
-### 192–201 · 1 pendientes en la tanda
+### 192–201 · 1 pendiente en la tanda
 
 Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
 
@@ -365,7 +369,7 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 - 200 · O082 Potus (Epipremnum aureum). Láminas asimétricas con jaspeado sectorial y una vaina corta en la base de cada pecíolo. [Ficha](https://plants.ces.ncsu.edu/plants/epipremnum-aureum/) · [Foto](https://commons.wikimedia.org/wiki/File:Money_Plant_(Epipremnum_aureum)_4.jpg)
 - 201 · O083 Filodendro corazón (Philodendron hederaceum). Las hojas con seno profundo alternan sobre guías flexibles. Los catáfilos viejos toman tono pardo. [Ficha](https://plants.ces.ncsu.edu/plants/philodendron-hederaceum/) · [Foto](https://commons.wikimedia.org/wiki/File:Philodendron_scandens_subsp_oxycardium2.jpg)
 
-### 202–202 · 0 pendientes en la tanda
+### 202 · 0 pendientes en la tanda
 
 Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
 
@@ -383,3 +387,19 @@ Los bloques de esta tanda quedaron en 88b1cc4, da27f45, 8d47d3d, a03089c, f545e7
 ### Modo foto en las plantas de interior
 
 La primera corrida general pasó 737 de 738 pruebas. En O077, el ficus benjamina, el modo foto no podía refinar una cuadrícula completa porque el índice final de la celda se había desplazado al orientar el envés. Se conservó la diagonal de cada celda y se ordenaron sus dos triángulos igual que en Malla.banda. Ahora la vista lejana y el modo foto reconocen las cuadrículas completas. Sus comprobaciones de integridad excluyen las perforadas. Pasaron las cuatro pruebas de tests/vivero/fotografia.test.js, incluida la comprobación de las 303 especies adultas. Se conservan las aserciones originales.
+
+### Comparación con b271727
+
+Las 101 filas de perfilesHojas.js añadidas son distintas. Se usan 71 patrones pinnados, 15 paralelos, cinco radiales cerrados, nueve palmeados abiertos y un perfil sin red visible. Se mantuvieron los mapas de la primera tanda y no se añadieron archivos de textura. Se visualizaron las 101 plantas en Chromium con brisa, las últimas 15 con el material de lupa y una muestra de 16 en primer plano. WebGL no devolvió errores. Algunas tomas cercanas quedaron parcialmente tapadas por otras partes de la planta.
+
+Para repetir la medición de generación, ejecutar node scripts/medir-hojas.js 2. Usar el mismo script en la base y en la versión nueva con las dependencias instaladas, sin otras pruebas en paralelo. Edad 7, variante 0, semilla 742 y LOD 1. Mediana de cinco vueltas tras una de calentamiento, incluida la liberación de las mallas.
+
+| 101 plantas | b271727 | Segunda tanda |
+|---|---:|---:|
+| Generación en ms | 2 193 | 1 265 |
+| Geometría en bytes | 48 534 264 | 47 916 615 |
+| Triángulos | 1 627 506 | 1 498 770 |
+| Llamadas de dibujo | 202 | 202 |
+| HTML en bytes | 33 891 956 | 33 897 666 |
+
+Las mediciones de generación oscilaron entre 1 301 y 2 552 ms en la base y entre 1 039 y 1 716 ms en la segunda tanda. La geometría baja un 1,3 % y los triángulos un 7,9 %. El recuento de bytes excluye el coste del programa, las texturas y la memoria temporal de decodificación.
