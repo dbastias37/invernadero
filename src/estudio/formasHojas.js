@@ -204,4 +204,24 @@ export const formas={
  O080:forma(54,46,56,36), // Espatifilo o cuna de Moisés
  O081:forma(32,28,22,16), // Anturio
  O082:forma(39,30,33,23), // Potus
+ O083:forma(40,32,28,19), // Filodendro corazón
+ O084:forma(43,36,44,31), // Calatea orbifolia
+ O085:forma(36,37,32,27), // Maranta
+ O086:forma(21,23,16,10), // Peperomia
+ O087:forma(65,42,61,12), // Cinta o mala madre
+ O088:forma(44,41,37,11), // Drácena
+ O089:forma(36,23,28,13), // Cheflera
+ O090:forma(42,25,52,10), // Palma de salón
+ O091:forma(54,29,65,13), // Areca
+ O092:forma(35,28,48,44), // Begonia rex
+ O093:forma(21,27,19,22), // Violeta africana
+ O094:forma(29,23,29,39), // Coleo
+ O095:forma(35,28,34,17), // Tradescantia
+ X022:forma(0,0,0,0,41), // Sedum dorado
+ X023:forma(0,0,0,0,36), // Sedum acre
+ X024:forma(0,0,0,0,28), // Sedum vistoso
+ X025:forma(0,0,0,0,32), // Kalanchoe florido
+ X026:forma(0,0,0,0,24), // Planta panda
+ X027:forma(0,0,0,0,19), // Madre de miles
+ X028:forma(0,0,0,0,34), // Oreja de cerdo
 }
