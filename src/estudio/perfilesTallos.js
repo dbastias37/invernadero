@@ -182,4 +182,24 @@ export const tallos={
  O048:6, // Gladiolo
  O049:6, // Fresia
  O050:6, // Crocus
+ O051:6, // Agapanto
+ O052:6, // Lirio barbado
+ O053:0, // Dalia
+ O054:6, // Hemerocallis
+ O055:1, // Peonía
+ O056:6, // Achira
+ O057:6, // Ave del paraíso
+ O058:6, // Alstroemeria o lirio del campo
+ O059:6, // Añañuca roja
+ O060:2, // Copihue
+ O061:2, // Arrayán
+ O062:3, // Canelo
+ O063:3, // Notro
+ O076:2, // Monstera o costilla de Adán
+ O077:3, // Ficus benjamina
+ O078:2, // Ficus lyrata
+ O079:2, // Gomero
+ O080:6, // Espatifilo o cuna de Moisés
+ O081:6, // Anturio
+ O082:2, // Potus
 }
