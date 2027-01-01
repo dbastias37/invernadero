@@ -5,6 +5,7 @@ import {ramifica} from '../aereas/ramas.js'
 import * as T from 'three'
 import {tejido,detalleCercano} from '../vivero/tejido.js'
 import {v,limpiar} from '../estudio/malla.js'
+import {conectar,superficies as perfilesHoja} from '../estudio/cuticula.js'
 import {acabado} from './optica.js'
 import {sustrato} from './sustrato.js'
 import {superficies} from './superficie.js'
@@ -31,7 +32,24 @@ export function acabadoFoliar(planta,estado,w){
   if(!o.isMesh||!o.geometry.attributes.color)return
   nervaduras(o.geometry)
   o.material.dispose()
-  o.material=material
+  const perfil=perfilesHoja.get(o.geometry)
+  if(!perfil){o.material=material;return}
+  const mat=acabado(0,estado,w)
+  mat.defines.HOJAS_DOS=1
+  mat.onBeforeCompile=s=>{
+   conectar(s,perfil)
+   s.vertexShader=s.vertexShader.replace('hoja=uv;','hoja=uv; hojaUV=foliar;')
+   s.fragmentShader=s.fragmentShader
+    .replace('bool lamina=hoja.y>0.;','bool lamina=hojaUV.z>.001;')
+    .replace('c=mix(c,vena,nervios*.47);','')
+    .replace('relieve=.076*cos(x*6.283)+nervios*.44+.1*fino+.036*micro;','relieve=.1*fino+.036*micro;')
+    .replace('float key=max',`float rugosa=.8;
+     vec3 efecto=relieveHoja(n,c,rugosa,-V,L,gl_FrontFacing?1.:-1.);
+     brillo*=efecto.x;
+     float key=max`)
+    .replace('gl_FragColor=vec4(lit,1.);','gl_FragColor=vec4(lit*efecto.y+c*efecto.z*vec3(1.37,1.1,.56),1.);')
+  }
+  o.material=mat
  })
 }
 

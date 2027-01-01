@@ -1,3 +1,4 @@
+import {preparar,revestir} from './cuticula.js'
 import * as T from 'three'
 export const {cos,sin,PI,pow,sqrt,abs,max,min}=Math, tau=2*PI
 export const v=(...xyz)=>new T.Vector3(...xyz), y=v(0,1,0)
@@ -22,6 +23,17 @@ export const ramasBrisa=new WeakMap()
 export const cuadriculas=new WeakMap(),zonasPoda=new WeakMap(),brotes=new WeakMap(),organosPorBanda=new WeakMap()
 export class Malla {
  constructor(lod=0,detalle=false,plantada=false){this.plantada=plantada;if(detalle)this.laminas=[];this.lod=lod;this.pos=[];this.col=[];this.ind=[];this.organos={};this.bandas=[]}
+ epidermis(clave,semilla,edad){
+  preparar(this,clave,semilla,edad)
+ }
+ // Sólo el constructor conoce qué banda es una hoja y su identidad estable.
+ limbo(id,tipo='plana',expansion=1){
+  if(!this.piel)return false
+  const {b,n,c}=this.ultima
+  const r=azar(this.piel.semilla,id)
+  this.piel.zonas.push({b,n,c,tipo,r,expansion})
+  return true
+ }
  punto(p,c,k=1){
   const color=c.isColor?c:new T.Color(c)
   this.col.push(color.r*k,color.g*k,color.b*k)
@@ -29,6 +41,7 @@ export class Malla {
  }
  banda(n,m,fn,cerrar=true,perfil){
   const b=this.pos.length/3
+  if(this.piel)this.ultima={b,n,c:m}
   this.bandas.push(b,(n+1)*m)
   if(this.lod===1||this.laminas||this.registrar)(this.rejillas??=[]).push({b,n,m,cerrar,perfil})
   // La lupa usa la cuadrícula del limbo para seguir las nervaduras.
@@ -109,6 +122,8 @@ export class Malla {
  montar(g,nombre='Tejido'){
   if(!this.ind.length)return
   let geo=new T.BufferGeometry()
+  const obj=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.81}))
+  if(this.piel)revestir(this,obj)
   for(let [key,array] of [['position',this.pos],['color',this.col]])geo.setAttribute(key,new T.Float32BufferAttribute(array,3))
   if(this.ramales)ramasBrisa.set(geo,this.ramales)
   if(this.foliares)zonasPoda.set(geo,this.foliares)
@@ -118,7 +133,6 @@ export class Malla {
   if(this.rejillas)cuadriculas.set(geo,this.rejillas)
   if(this.laminas?.length)geo.userData.laminas=this.laminas
   geo.setIndex(this.ind);geo.computeVertexNormals()
-  let obj=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.81}))
   obj.name=nombre;obj.castShadow=obj.receiveShadow=true;g.add(obj)
   return obj
  }

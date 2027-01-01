@@ -14,6 +14,7 @@ export function crearRaiz(e,f){
  const {pose:t,variante=0,semillaVisual:key=7481,modo='ciclo',estres=0,corte=true,lod=0}=f
  let avanzar=null
  const g=new T.Group(),tejido=new T.Group(),m=new Malla(lod,f.detalle,f.macetaReal),r=k=>azar(key,k),{l,r:R,alto}=perfil(e,variante)
+ m.epidermis(e.clave,key,t)
  const id=e.clave+'-'+e.id+'-'+variante+'-'+key
  g.name=id;tejido.name='individuo.'+id;g.add(tejido)
  const origen=v(0,alto*curva(t,3.2,7),0)

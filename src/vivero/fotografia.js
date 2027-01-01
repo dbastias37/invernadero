@@ -102,6 +102,11 @@ function tejido(geo){
   g.setAttribute(k,ampliar(geo.attributes[k],k==='position'))
   if(geo.morphAttributes[k])g.morphAttributes[k]=geo.morphAttributes[k].map(a=>ampliar(a,k==='position'))
  }
+ if(geo.attributes.foliar){
+  const uvHoja=ampliar(geo.attributes.foliar,false)
+  for(let i=0;i<uvHoja.array.length;i++)uvHoja.array[i]/=255
+  g.setAttribute('foliar',uvHoja)
+ }
  if(geo.attributes.flexibilidad){
   const pesos=ampliar(geo.attributes.flexibilidad,false)
   for(let i=0;i<pesos.array.length;i++)pesos.array[i]/=127
@@ -214,7 +219,7 @@ export function detalleFotografico(){
      // clone() no copia el receptor de sombra de copa.
      v.acabado.onBeforeCompile=(shader,renderer)=>{
       material.onBeforeCompile(shader,renderer)
-      acabado(shader)
+      if(!geo.attributes.foliar)acabado(shader)
      }
      v.acabado.customProgramCacheKey=()=>material.customProgramCacheKey()+'-foto'
      v.acabado.roughness=.68

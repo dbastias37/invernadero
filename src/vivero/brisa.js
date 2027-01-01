@@ -45,7 +45,11 @@ export function prepararBrisa(raiz,semilla,rigida=false,colgante=false){
   shader.vertexShader=cabecera+shader.vertexShader.replace('#include <project_vertex>',desplazar)
  }
  for(const m of mallas){
-  m.material.onBeforeCompile=programa
+  const anterior=m.material.onBeforeCompile
+  m.material.onBeforeCompile=function(shader,renderer){
+   anterior.call(this,shader,renderer)
+   programa(shader)
+  }
   const sombra=new MeshDepthMaterial({depthPacking:RGBADepthPacking})
   sombra.onBeforeCompile=programa
   m.customDepthMaterial=sombra

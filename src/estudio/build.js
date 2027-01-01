@@ -9,6 +9,7 @@ const licencia=await readFile('node_modules/three/LICENSE','utf8')
 export async function documento(integrado=false){
  // El visor incrustado usa la copia de las láminas que ya tiene el vivero.
  const compartido={name:'grabados',setup(b){
+  b.onLoad({filter:/mapasHojas\.json$/},()=>({contents:'export default window.parent.mapasHojas',loader:'js'}))
   b.onLoad({filter:/estampas\.json$/},()=>({contents:'export default window.parent.segundaHojaGrabados',loader:'js'}))
  }}
  const {outputFiles}=await build({entryPoints:['src/estudio/demo.js'],bundle:true,write:false,target:'es2021',minify:!test,define:{__PRUEBAS__:String(test)},plugins:integrado?[compartido]:[]})

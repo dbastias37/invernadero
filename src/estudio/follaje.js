@@ -16,7 +16,8 @@ function limbo(m,p,a,L,W,ang,i,c,vein,curv=.23){
  }
  const cols=m.lod||i===0?3:7
  m.banda(n,cols,(u,_,j)=>m.punto(punto(u,2*j/(cols-1)-1),tinta(c,0xc5d56b,.05+.18*u),.79+.2*u+.1*sin(j*4+a)),false)
- if(i!==0){
+ const mapa=m.limbo(a)
+ if(i!==0&&!mapa){
   const ejeMedio=eje(16,s=>punto(s,0))
   m.tallo(ejeMedio.path,min(W*.075,.0026),vein,W*.006,5)
   if(!m.lod&&i>0&&i!==3)for(let j=1;j<7;j++)for(let k of [-1,1]){

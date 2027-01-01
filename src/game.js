@@ -1,3 +1,4 @@
+import mapasHojas from './estudio/mapasHojas.json' with {type:'json'}
 import {traducir} from './idioma/texto.js'
 import {esperarCuadro} from './menu/primerCuadro.js'
 import {crearPuntero} from './menu/puntero.js'
@@ -157,6 +158,7 @@ export async function start(carga){
  window.addEventListener('keydown',teclado,true)
  const meson=instalarMeson(renderer,ctrl,objects,prefs),banco=instalarBanco(ctrl,meson,canvas)
  globalThis.segundaHojaGrabados=atlas
+ globalThis.mapasHojas=mapasHojas
  const practica=document.querySelector('#practica')
  const despertar=e=>{
   musica.iniciar()

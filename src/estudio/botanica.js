@@ -61,6 +61,7 @@ function talloDesdeSuelo(b,emergencia,arco,camino,radio=0,color=0x518138,punta,l
 
 export function planta(g,e,f){
  const t=edad(f),lod=f.lod??0,m=new Malla(lod,f.detalle,f.macetaReal)
+ m.epidermis(e.clave,f.semillaVisual,t)
  const r=k=>azar(f.semillaVisual,k)
  // C puede dirigir a una zona o a un nudo concreto. No generar focos por especie.
  const zonas={'hoja vieja':'h0','raíz':'raiz','envés':'h0',haz:'h0',suelo:'suelo',tallo:'tallo'}

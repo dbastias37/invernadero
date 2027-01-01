@@ -1,0 +1,199 @@
+import {BufferAttribute,Texture,Vector3,Vector4} from 'three'
+import mapas from './mapasHojas.json' with {type:'json'}
+import {perfiles} from './perfilesHojas.js'
+
+// Una pareja compartida por familia de superficie. Los canales de WebP
+// almacenan pendientes, pigmento y altura, incluso donde el alfa es cero.
+const cache=new Map()
+function textura(i){
+ if(cache.has(i))return cache.get(i)
+ const t=new Texture()
+ t.flipY=false
+ t.anisotropy=4
+ cache.set(i,t)
+ if(typeof createImageBitmap==='function'){
+  const bytes=Uint8Array.from(atob(mapas[i]),c=>c.charCodeAt(0))
+  createImageBitmap(new Blob([bytes],{type:'image/webp'}),{
+   premultiplyAlpha:'none',colorSpaceConversion:'none'
+  }).then(imagen=>{
+   t.image=imagen
+   t.needsUpdate=true
+  }).catch(error=>console.error('Mapa foliar',i,error))
+ }
+ return t
+}
+
+export function preparar(m,clave,semilla,edad){
+ const perfil=perfiles[clave]
+ if(perfil&&m.lod<2)m.piel={perfil,clave,semilla,edad,zonas:[]}
+}
+
+// El tercer byte codifica el margen firmado. Cero se reserva para los
+// demás órganos del lote. No hay texturas ni llamadas por hoja.
+export const superficies=new WeakMap()
+export function revestir(m,obj){
+ const {perfil:p,clave,zonas,edad}=m.piel
+ if(!zonas.length)return
+ const geo=obj.geometry,datos=new Uint8Array(m.pos.length)
+ const ancho=new Vector3(),eje=new Vector3(),tmp=new Vector3(),normal=new Vector3()
+ const adulto=Math.max(0,Math.min(1,(edad-2)/5))
+ for(const {b,n,c,tipo,r,expansion} of zonas){
+  const doble=tipo==='doble',plana=doble||tipo==='plana',radial=tipo==='radial'
+  const fin=doble?c/2-1:c-1
+  const joven=1-adulto*expansion
+  const tono=1+(r-.5)*p.pigmento*.0029+joven*p.madurez*.0013
+  const fase=r*6.283,signo=Math.sin(r*403)>.05?1:-1
+  for(let i=0;i<=n;i++){
+   const u=i/n,inicio=b+i*c,interior=i>0&&i<n
+   if(plana&&interior){
+    ancho.fromArray(m.pos,3*(inicio+fin)).sub(tmp.fromArray(m.pos,3*inicio))
+    eje.fromArray(m.pos,3*(inicio+c)).sub(tmp.fromArray(m.pos,3*(inicio-c)))
+    normal.crossVectors(ancho,eje).normalize().multiplyScalar(ancho.length())
+   }
+   // Parametrización del estudio. El nervio central sigue el eje de la malla.
+   const factor=clave==='F038'?1.18-.45*u:clave==='F011'?.64+.74*u:
+    clave==='F002'?.97-.2*u+.31*Math.exp(-(((u-.19)/.09)**2)):1
+   const radio=.295/.65*Math.sin(Math.PI*u)**(clave==='F011'?.54:.69)*factor
+   const pliegue=(.00024*p.curva*(.65+r)+.00034*p.onda*Math.sin(u*19+fase))*(1+joven*.36)
+   for(let j=0;j<c;j++){
+    const k=3*(inicio+j),dorso=doble&&j>fin
+    const x=plana?2*(dorso?c-1-j:j)/fin-1:Math.cos(Math.PI*2*j/c)
+    const s=radial?j/c:p.patron===1?.5+signo*x*radio:.5+.46*x
+    const t=u+.009*Math.sin(u*8+fase)*Math.abs(x)*Math.sin(Math.PI*u)
+    datos[k]=Math.round(255*s)
+    datos[k+1]=Math.round(255*t)
+    datos[k+2]=128+Math.round(126*(radial?u:x))
+    m.col[k]*=tono+joven*p.madurez*.0008
+    m.col[k+1]*=tono
+    m.col[k+2]*=tono-joven*p.madurez*.0005
+    if(interior&&plana){
+     // No mover la inserción ni el eje de poda. Las dos caras comparten borde.
+     const dentado=.00016*p.borde*x*x*x*Math.sin(i*2.48+fase+x)
+     const altura=pliegue*x*x+(doble?(dorso?-1:1)*p.grosor*.00008*(1-x*x):0)
+     m.pos[k]+=ancho.x*dentado+normal.x*altura
+     m.pos[k+1]+=ancho.y*dentado+normal.y*altura
+     m.pos[k+2]+=ancho.z*dentado+normal.z*altura
+    }
+   }
+  }
+ }
+ geo.setAttribute('foliar',new BufferAttribute(datos,3,true))
+ superficies.set(geo,m.piel.perfil)
+ const mat=obj.material
+ mat.defines.HOJAS_DOS=1
+ mat.onBeforeCompile=s=>{
+  conectar(s,p)
+  s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n hojaUV=foliar;')
+  s.fragmentShader=s.fragmentShader
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    vec3 luzHoja=vec3(0.);
+    #if NUM_DIR_LIGHTS > 0
+     luzHoja=directionalLights[0].direction;
+    #endif
+    vec3 efecto=relieveHoja(normal,diffuseColor.rgb,roughnessFactor,-vViewPosition,luzHoja,faceDirection);`)
+   .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+    material.specularColor*=efecto.x;`)
+   .replace('#include <opaque_fragment>',`
+    outgoingLight-=(1.-efecto.y)*(reflectedLight.directDiffuse+reflectedLight.directSpecular);
+    #if NUM_DIR_LIGHTS > 0
+     outgoingLight+=efecto.z*diffuseColor.rgb*vec3(1.37,1.1,.56)*directionalLights[0].color*.3;
+    #endif
+    #include <opaque_fragment>`)
+ }
+}
+
+export function conectar(s,p){
+ const u=s.uniforms
+ u.vasos={value:textura(2*p.mapa)}
+ u.piel={value:textura(2*p.mapa+1)}
+ for(const k of ['surco','grano','aspereza','brillo','palidez'])u[k]={value:p[k]/100}
+ u.ajustesHoja={value:new Vector4(p.patron,p.paso/100,p.grosor/100,p.enves/100)}
+ u.rojo={value:+(p===perfiles.F011)}
+ s.vertexShader='attribute vec3 foliar; varying vec3 hojaUV;\n'+s.vertexShader
+ s.fragmentShader=glsl+s.fragmentShader
+}
+
+// Adaptación del fragmento de Invernadero_Hojas (2). Los umbrales están en píxeles.
+const glsl=`
+varying vec3 hojaUV;
+uniform sampler2D vasos, piel;
+uniform float surco, grano, aspereza, brillo, palidez, rojo;
+uniform vec4 ajustesHoja;
+vec3 relieveHoja(inout vec3 normal,inout vec3 color,inout float rugosa,vec3 vista,vec3 luzVista,float cara){
+vec2 st=hojaUV.xy;
+vec2 dx=dFdx(st),dy=dFdy(st);
+vec3 q0=dFdx(vista),q1=dFdy(vista);
+bool esHoja=hojaUV.z>.001;
+float destello=1.,oclu=1.,velo=0.;
+vec3 plano=normal;
+if(esHoja){
+ float reves=step(0.,cara)*ajustesHoja.w;
+ float largo=inversesqrt(max(1e-10,dx.y*dx.y+dy.y*dy.y));
+ float detalle=(smoothstep(38.,235.,largo));
+ float fino=(smoothstep(115.,475.,largo));
+ float mezcla=(smoothstep(13.,78.,largo));
+ float fibra=0.,tinte=.5;
+ float l=clamp(hojaUV.y,0.,1.);
+ float lado=(255.*hojaUV.z-128.)/126.;
+ float margen=abs(lado);
+ float borde=smoothstep(.92,1.,margen);
+ float patron=ajustesHoja.x;
+ float faja=patron==1.?exp(-abs(st.x-.5)*17.):0.;
+ if(mezcla>.001){
+  vec2 gx=dx,gy=dy;
+  vec4 nervio=vec4(0.);
+  if(patron==1.)nervio=textureGrad(vasos,st,gx,gy);
+  fibra=nervio.b;
+  if(patron!=1.){
+   // Las hojas de cinta y los escudos conservan la dirección de sus venas.
+   // Para las epidermis carnosas sólo se usa el mapa de tejido.
+   float f=st.x*(patron==2.?11.:8.);
+   float w=length(vec2(gx.x,gy.x))*10.;
+   fibra=patron==0.?0.:(1.-smoothstep(.015,.051+w,abs(fract(f+.5)-.5)))*(1.-smoothstep(.1,.42,w));
+   nervio.rg=vec2(128./255.)+vec2(.10*sin(f*6.283)*fibra,0.);
+  }
+  vec4 poro=vec4(.502,.502,.5,.52);
+  if(detalle>.001)poro=textureGrad(piel,st,gx,gy);
+  tinte=poro.b;
+  vec3 X=q0*dy.y-q1*dx.y,Y=q1*dx.x-q0*dy.x;
+  float signo=sign(dx.x*dy.y-dy.x*dx.y);
+  X*=signo*inversesqrt(max(dot(X,X),1.e-22));
+  Y*=signo*inversesqrt(max(dot(Y,Y),1.e-22));
+  vec2 vasc=(nervio.rg-vec2(128./255.))/.55;
+  vec2 tejido=(poro.rg-vec2(128./255.))/.86;
+  float hV=surco*mix(-.65,1.23,reves);
+  float hT=grano*mix(1.,-.62,reves);
+  vec2 pendiente=vasc*hV*detalle+tejido*hT*mix(.48*detalle,1.,fino);
+  normal=normalize(plano-X*pendiente.x-Y*pendiente.y);
+  float ndl=dot(plano,luzVista);
+  if(patron==1. && fino>.015 && ndl>.0 && ndl<.84 ){
+   vec2 tang=vec2(dot(X,luzVista),dot(Y,luzVista));
+   vec2 avance=tang*vec2(1./.65,1.);
+   float tapado=0.;
+   for(int r=1;r<=5;r++){
+    float d=.0013*float(r*r);
+    vec2 local=st+avance*d;
+    float rel=(textureGrad(vasos,local,gx,gy).a-nervio.a)*hV/40.;
+    rel+=(textureGrad(piel,local,gx,gy).a-poro.a)*hT/70.;
+    tapado=max(tapado,rel/d-ndl-.032);
+   }
+   oclu=1.-.75*fino*smoothstep(.0,.34,tapado)*(1.-smoothstep(.58,.84,ndl));
+  }
+ }
+ vec3 col=color;
+ col*=mix(vec3(.72,.77,.76),vec3(1.23,1.11,.91),l);
+ if(patron!=0.)col*=1.+.13*margen*margen+.12*faja+.05*sin(22.*l+3.*lado);
+ col*=mix(vec3(1.),vec3(1.58,1.36,1.26),reves);
+ col+=reves*vec3(.067,.074,.037);
+ col*=1.+(tinte-.5)*.98*mezcla;
+ col=mix(col,vec3(.52,.65,.19),.18*step(.5,patron)*borde*mezcla*(1.-rojo));
+ float pigmento=pow(max(fibra,.0),1.33)*mezcla;
+ vec3 claro=mix(vec3(.55,.71,.235),vec3(.91,.82,.62),rojo);
+ color=mix(col,claro,clamp(pigmento*(palidez+reves*.19),0.,1.));
+ rugosa=clamp(aspereza+.145*reves+.21*(tinte-.5)*detalle+.078*fibra*mezcla+.16*(1.-detalle),.16,.98);
+ destello=brillo*(1.-.47*reves)*(.53+.47*detalle);
+ velo=ajustesHoja.y*(1.-.75*ajustesHoja.z)*max(0.,-dot(plano,luzVista))*(1.-.73*pigmento);
+}
+return vec3(destello,oclu,velo);
+}
+`
