@@ -264,4 +264,24 @@ export const formas={
  O097:forma(32,18,33,25), // Culantrillo
  O098:forma(24,24,22,13), // Orquídea Phalaenopsis
  O099:forma(28,26,23,15), // Orquídea bailarina
+ O100:forma(26,27,24,11), // Orquídea de caña
+ O101:forma(36,25,35,32), // Pasiflora azul
+ X042:forma(0,0,0,0,16), // Yuca gigante
+ X043:forma(0,0,0,0,18), // Sansevieria o lengua de suegra
+ X044:forma(0,0,0,0,26), // Sansevieria cilíndrica
+ X045:forma(0,0,0,0,19), // Haworthia cebra
+ X046:forma(0,0,0,0,21), // Haworthia ventana
+ X047:forma(0,0,0,0,15), // Haworthia truncada
+ X048:forma(0,0,0,0,22), // Gasteria
+ X049:forma(0,0,0,0,26), // Zamioculca
+ X050:forma(0,0,0,0,47), // Collar de perlas
+ X051:forma(0,0,0,0,41), // Collar de bananas
+ X052:forma(0,0,0,0,45), // Collar de corazones
+ X053:forma(0,0,0,0,28), // Flor de cera
+ X054:forma(0,0,0,0,23), // Hoya corazón
+ X055:forma(0,0,0,0,13), // Piedra viva
+ X056:forma(0,0,0,0,12), // Lithops mármol
+ X057:forma(0,0,0,0,14), // Lithops amarillo
+ X058:forma(0,0,0,0,18), // Conofito
+ X059:forma(0,0,0,0,13), // Piedra partida
 }
