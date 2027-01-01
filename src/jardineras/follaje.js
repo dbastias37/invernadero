@@ -39,7 +39,7 @@ function hoja(m,b,clave,semilla,i,signo,color,largo,forma){
   const moteada=clave==='O082'&&Math.sin(8*u+t+i)*Math.cos(9*t+i)>.42
   m.punto(q,moteada?tinta(limbo,0xf6e589,.68):j===secciones?nervio:limbo,.67+.39*u+.1*t)
  },false)
- m.limbo(semilla+"."+i)
+ m.limbo(semilla+'.'+i)
  m.tallo([0,.24,.5,.72,.93].map(perfil),.0009,nervio,.0002,5)
 }
 function flor(m,p,c,clave,signo,sem){

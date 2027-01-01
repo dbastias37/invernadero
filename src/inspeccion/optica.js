@@ -58,7 +58,12 @@ export function acabado(tipo,estado,ancho){
     tinte=color;
     N=normalMatrix*normal;
     P=position;
-    hoja=uv;
+    #ifdef HOJAS_DOS
+     hojaUV=foliar;
+     hoja=vec2(foliar.y,2.+(255.*foliar.z-128.)/126.);
+    #else
+     hoja=uv;
+    #endif
     vec4 p=modelViewMatrix*vec4(position,1.);
     V=-p.xyz;
     gl_Position=projectionMatrix*p;
@@ -104,7 +109,11 @@ export function acabado(tipo,estado,ancho){
      relieve=.41*grano+.58*fino-fisura*2.7;
     }else{
      c*=1.+grano*.074+fino*.13+poro*.068+micro*.095;
-     bool lamina=hoja.y>0.;
+     #ifdef HOJAS_DOS
+      bool lamina=hojaUV.z>.001;
+     #else
+      bool lamina=hoja.y>0.;
+     #endif
      if(lamina){
       float u=hoja.x,k=abs(hoja.y-2.);
       float x=(u-.149*k-.021*k*k+.009*sin(6.*k+u*13.))*7.;
@@ -121,10 +130,14 @@ export function acabado(tipo,estado,ancho){
       c=mix(c,vec3(.61,.49,.06),clorosis*(.81+.25*k+grano*.16));
       c=mix(c,vec3(.42,.19,.048),smoothstep(.57,1.,borde*dano.z+grano*.43)*.88);
       c=mix(c,vec3(.28,.12,.033),cicatriz*smoothstep(.36,.5,grano)*.7);
+      #ifdef HOJAS_DOS
+       relieve=.1*fino+.036*micro;
+      #else
       c*=.87+.069*cos(6.28*p)+.11*grano+.085*u;
       vec3 vena=mix(vec3(.68,.82,.30),vec3(.66,.42,.19),smoothstep(.0,.23,c.r-c.g));
       c=mix(c,vena,nervios*.47);
       relieve=.076*cos(x*6.283)+nervios*.44+.1*fino+.036*micro;
+      #endif
      }else relieve=fino*.08;
      // Polvo en grumos finos sobre las áreas blanqueadas del limbo.
      if(oidio&&tinte.b>.25&&tinte.r>.42){
@@ -135,13 +148,23 @@ export function acabado(tipo,estado,ancho){
     }
     vec2 d=vec2(dFdx(relieve),dFdy(relieve));
     n=normalize(n-vec3(d,0.)*.94);
+    float exponente=24.;
+    #ifdef HOJAS_DOS
+     float rugosa=.8;
+     vec3 efecto=relieveHoja(n,c,rugosa,-V,L,gl_FrontFacing?1.:-1.);
+     brillo*=efecto.x;
+     if(hojaUV.z>.001)exponente=mix(80.,9.,rugosa);
+    #endif
     float key=max(0.,dot(n,L));
     float rebote=max(0.,dot(n,R));
     float borde=pow(1.-max(dot(n,ojo),0.),3.);
     vec3 sol=vec3(1.,.952,.784);
     vec3 lit=c*(vec3(.33,.4,.33)+sol*(key*.79+.32*rebote)+.12*max(n.z,0.));
     if(medio<.5)lit+=c*vec3(.53,.61,.16)*(max(0.,-dot(n,R))*.45+borde*.48);
-    lit+=sol*brillo*(pow(max(0.,dot(n,normalize(L+ojo))),24.)+borde*.26);
+    lit+=sol*brillo*(pow(max(0.,dot(n,normalize(L+ojo))),exponente)+borde*.26);
+    #ifdef HOJAS_DOS
+     lit=lit*efecto.y+c*efecto.z*vec3(1.37,1.1,.56);
+    #endif
     gl_FragColor=vec4(lit,1.);
     #include <colorspace_fragment>
    }`

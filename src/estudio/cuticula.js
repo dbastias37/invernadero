@@ -41,10 +41,15 @@ export function revestir(m,obj){
   const doble=tipo==='doble',plana=doble||tipo==='plana',radial=tipo==='radial'
   const fin=doble?c/2-1:c-1
   const joven=1-adulto*expansion
+  // Los polos únicos de Sedum comparten la epidermis de los anillos.
+  if(tipo==='sedum'){
+   datos.set([128,0,128],(b-1)*3)
+   datos.set([128,255,128],(b+(n+1)*c)*3)
+  }
   const tono=1+(r-.5)*p.pigmento*.0029+joven*p.madurez*.0013
   const fase=r*6.283,signo=Math.sin(r*403)>.05?1:-1
   for(let i=0;i<=n;i++){
-   const u=i/n,inicio=b+i*c,interior=i>0&&i<n
+   const u=tipo==='sedum'?(i+1)/(n+2):i/n,inicio=b+i*c,interior=i>0&&i<n
    if(plana&&interior){
     ancho.fromArray(m.pos,3*(inicio+fin)).sub(tmp.fromArray(m.pos,3*inicio))
     eje.fromArray(m.pos,3*(inicio+c)).sub(tmp.fromArray(m.pos,3*(inicio-c)))
@@ -58,14 +63,23 @@ export function revestir(m,obj){
    for(let j=0;j<c;j++){
     const k=3*(inicio+j),dorso=doble&&j>fin
     const x=plana?2*(dorso?c-1-j:j)/fin-1:Math.cos(Math.PI*2*j/c)
-    const s=radial?j/c:p.patron===1?.5+signo*x*radio:.5+(.41+.08*r)*x
-    const t=u+.009*Math.sin(u*8+fase)*Math.abs(x)*Math.sin(Math.PI*u)
+    const angulo=radial?Math.PI*2*j/c+.074*(r-.5):0
+    const s=radial ? .5+.46*u*Math.cos(angulo):p.patron===1?.5+signo*x*radio:.5+(.41+.08*r)*x
+    const t=radial ? .5+.46*u*Math.sin(angulo):u+.009*Math.sin(u*8+fase)*Math.abs(x)*Math.sin(Math.PI*u)
     datos[k]=Math.round(255*s)
     datos[k+1]=Math.round(255*t)
     datos[k+2]=128+Math.round(126*(radial?u:x))
     m.col[k]*=tono+joven*p.madurez*.0008
     m.col[k+1]*=tono
     m.col[k+2]*=tono-joven*p.madurez*.0005
+    if(i>0&&radial){
+     const arco=.008*p.onda*Math.sin(fase+j*6.283*4/c)+.01*p.curva
+     const delta=.00022*p.borde*u*u*Math.sin(fase+j*6.283*9/c)
+     const base=3*(b+j)
+     m.pos[k]+=(m.pos[k]-m.pos[base])*delta
+     m.pos[k+2]+=(m.pos[k+2]-m.pos[base+2])*delta
+     m.pos[k+1]+=.002*arco*u*u
+    }
     if(interior&&plana){
      // No mover la inserción ni el eje de poda. Las dos caras comparten borde.
      const dentado=.00016*p.borde*x*x*x*Math.sin(i*2.48+fase+x)
@@ -130,9 +144,9 @@ vec3 plano=normal;
 if(esHoja){
  float reves=step(0.,cara)*ajustesHoja.w;
  float largo=inversesqrt(max(1e-10,dx.y*dx.y+dy.y*dy.y));
- float detalle=(smoothstep(38.,235.,largo));
- float fino=(smoothstep(115.,475.,largo));
- float mezcla=(smoothstep(13.,78.,largo));
+ float detalle=smoothstep(38.,235.,largo);
+ float fino=smoothstep(115.,475.,largo);
+ float mezcla=smoothstep(13.,78.,largo);
  float fibra=0.,tinte=.5;
  float l=clamp(hojaUV.y,0.,1.);
  float lado=(255.*hojaUV.z-128.)/126.;
@@ -140,7 +154,7 @@ if(esHoja){
  float borde=smoothstep(.92,1.,margen);
  float patron=ajustesHoja.x;
  float faja=patron==1.?exp(-abs(st.x-.5)*17.):0.;
- if(mezcla>.001){
+ if(mezcla>.001 && textureSize(piel,0).x>1 && textureSize(vasos,0).x>1){
   vec2 gx=dx,gy=dy;
   vec4 nervio=vec4(0.);
   if(patron==1.)nervio=textureGrad(vasos,st,gx,gy);
@@ -148,8 +162,8 @@ if(esHoja){
   if(patron!=1.){
    // Las hojas de cinta y los escudos conservan la dirección de sus venas.
    // Para las epidermis carnosas sólo se usa el mapa de tejido.
-   float f=st.x*(patron==2.?11.:8.);
-   float w=length(vec2(gx.x,gy.x))*10.;
+   float f=patron==2.?st.x*11.:atan(st.y-.5,st.x-.5)*1.2732395;
+   float w=length(vec2(gx.x,gy.x))*(patron==2.?11.:3./max(.03,margen));
    fibra=patron==0.?0.:(1.-smoothstep(.015,.051+w,abs(fract(f+.5)-.5)))*(1.-smoothstep(.1,.42,w));
    nervio.rg=vec2(128./255.)+vec2(.10*sin(f*6.283)*fibra,0.);
   }

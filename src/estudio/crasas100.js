@@ -27,6 +27,8 @@ export function modelar(b){
   if(L<.00003)return p
   const d=polar(a),z=polar(a+PI*.5),A=E-.14*S-.52*sec
   const eje=offset(v(),d,cos(A),y,sin(A)),arriba=offset(v(),d,-sin(A),y,cos(A))
+  const piel=M.piel?.perfil
+  const fase=6.283*r('piel'+k+a)
   const curvaL=n===12?.5+.72*S+.27*V:n===18?.24:n===20?.08:.099
   const rec=mini||n===17||n===20
   let cols=(rec?[8,6,4]:[16,12,8])[lod],filas=(rec?[6,4,3]:[13,9,5])[lod]
@@ -40,7 +42,10 @@ export function modelar(b){
    if(n===18)w=bell**.53*(.98+.25*V-.23*q)
    if(n===7||n>=20)grosor=w
    const borde=Math.abs(c),z1=L*(W*c*w+(n===18?.31*q*(q-1.45):0)),y1=L*(H*grosor*(1-S*.25)*(s>0&&H<.15?.49*s:s)+curvaL*q*q+((n===12?.076:.022)*w*c*c))
-   const punto=offset(p,eje,L*q,arriba,y1,z,z1)
+   // El pelo y el limbo consultan el mismo perfil, incluso en la punta.
+   const onda=piel?bell*(piel.curva*.00032+piel.onda*.0005*sin(13*q+fase)):0
+   const margen=piel?1+.0006*piel.borde*bell*cos(21*q+fase):1
+   const punto=offset(p,eje,L*q,arriba,y1+L*onda,z,z1*margen)
    if(!pintar)return punto
    let ink=color
    if(n===2)ink=tinta(ink,0x260f1f,curva(q,.31,.94)*.89)

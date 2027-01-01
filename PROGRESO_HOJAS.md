@@ -174,3 +174,9 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
 
 - 101 · F043 Melón (Cucumis melo). Guía rastrera y hojas redondeadas de margen ondulado. [Ficha](https://www.rhs.org.uk/plants/105565/cucumis-melo/details) · [Foto](https://www.inaturalist.org/photos/443847972)
+
+## Revisión de la tanda
+
+- Los 11 bloques se subieron por separado. Hito del perfil 101 en fb020b4. Las 101 fotos se revisaron en orden de catálogo junto con las fichas. Se visualizaron en Chromium las 101 especies modeladas y los cuatro ejemplos del HTML con aumento y lupa.
+- Se corrigieron los índices de la vista de órgano aislado, los polos de Sedum y la unión del vello con las crasas. La lupa comparte el shader por perfil, conserva los síntomas y evita duplicar las venas antiguas. Se corrigió la discontinuidad de las coordenadas radiales y se introdujo un giro acotado según semilla después de detectar coordenadas idénticas en capuchina.
+- Las tres pruebas de tests/vivero/hojas2.test.js pasaron. Comprueban cobertura, semillas iguales y diferentes, guardado y reconstrucción de una siembra con brisa, controles del HTML y ausencia de venas en cactáceas. Verificar también npm test y npm run taller antes de publicar. El script de medición excluye la memoria del decodificador y de mapas de GPU.

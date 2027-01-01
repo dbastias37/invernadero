@@ -4,6 +4,8 @@ import {catalogo} from '../../src/vivero/catalogo.js'
 import {tejido} from '../../src/vivero/tejido.js'
 import {perfiles} from '../../src/estudio/perfilesHojas.js'
 import {limpiar} from '../../src/estudio/malla.js'
+import {nueva,operar} from '../../src/vivero/motor.js'
+import {prepararBrisa} from '../../src/vivero/brisa.js'
 
 function muestra(e,semillaVisual,lod=1){
  const g=tejido(e,{pose:7,lod,semillaVisual,variante:0,recorrido:true},true)
@@ -21,13 +23,52 @@ function muestra(e,semillaVisual,lod=1){
 }
 test('Las superficies se reconstruyen con la semilla de la partida',()=>{
  const ids=Object.keys(perfiles)
+ assert.equal(ids.length,101)
  assert.deepEqual(ids,catalogo.slice(0,ids.length).map(e=>e.clave))
  for(const e of catalogo.slice(0,ids.length)){
   const a=muestra(e,742)
   assert.ok(a.length,e.clave)
-  assert.deepEqual(muestra(e,JSON.parse(JSON.stringify({semilla:742})).semilla),a,e.clave)
+  assert.deepEqual(muestra(e,742),a,e.clave)
   assert.notDeepEqual(muestra(e,743),a,e.clave)
  }
  assert.deepEqual(muestra(catalogo[0],742,2),[])
  assert.deepEqual(muestra(catalogo[101],742),[])
+})
+
+test('Guardar y volver a montar una lechuga conserva el relieve, el color y el movimiento',()=>{
+ const lugar='tiesto',clave='F001'
+ const regalo=operar(nueva(),{tipo:'regalo'},[lugar])
+ const siembra=operar(regalo.s,{tipo:'plantar',clave,lugar},[lugar])
+ assert.ok(siembra.ok,siembra.mensaje)
+ siembra.s.plantas[lugar].edad=5
+ function montar(s){
+  const p=s.plantas[lugar]
+  const g=tejido(catalogo[0],{...p,ejemplar:p,pose:p.edad,lod:1,recorrido:true},true)
+  const brisa=prepararBrisa(g,p.semillaVisual)
+  assert.ok(brisa.piezas.length)
+  const m=g.children.find(o=>o.geometry?.attributes.foliar)
+  const a=m.geometry.attributes
+  assert.ok(a.flexibilidad)
+  const shader={vertexShader:'#include <begin_vertex>\n#include <project_vertex>',fragmentShader:'#include <normal_fragment_maps>',uniforms:{}}
+  m.material.onBeforeCompile(shader)
+  assert.ok(shader.uniforms.vasos&&shader.uniforms.aireVivero)
+  const huella=[a.foliar,a.position,a.color,a.flexibilidad].map(x=>x.array)
+  limpiar(g)
+  return huella
+ }
+ assert.deepEqual(montar(siembra.s),montar(JSON.parse(JSON.stringify(siembra.s))))
+})
+
+test('El material usa los cuatro ajustes del HTML y mantiene los cactus sin venación',()=>{
+ for(const [id,esperado] of Object.entries({
+  F038:[110,98,38,93,38],F031:[86,51,29,109,33],
+  F002:[127,126,58,72,44],F011:[106,81,46,84,98]
+ })){
+  const {surco,grano,aspereza,brillo,palidez}=perfiles[id]
+  assert.deepEqual([surco,grano,aspereza,brillo,palidez],esperado)
+ }
+ for(const {clave} of catalogo.slice(73,93)){
+  const {patron,palidez,surco,paso}=perfiles[clave]
+  assert.deepEqual([patron,palidez,surco,paso],[0,0,0,0],clave)
+ }
 })

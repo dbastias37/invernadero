@@ -109,6 +109,7 @@ export function planta(g,e,f){
  }
  if(b.rango&&['libro','estudio'].includes(f.contexto)){
   let [ini,fin]=b.rango
+  if(m.piel)m.piel.zonas=m.piel.zonas.filter(q=>q.b>=ini&&q.b<fin).map(q=>({...q,b:q.b-ini}))
   if(m.rejillas)m.rejillas=m.rejillas.filter(q=>q.b>=ini&&q.b<fin).map(q=>({...q,b:q.b-ini}))
   if(m.foliares)m.foliares=m.foliares.filter(q=>q.ini>=ini&&q.ini<fin).map(q=>({...q,ini:q.ini-ini,fin:q.fin-ini}))
   m.ind=m.ind.filter(k=>k>=ini&&k<fin).map(k=>k-ini)

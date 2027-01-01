@@ -19,9 +19,10 @@ export function hojasSedum(m,a,b,inicio,id,color,escala,detalle,cantidad=10){
   // Dos anillos carnosos y un extremo afilado. Compartir los polos
   // reduce los triángulos en la vista normal.
   const ini=m.punto(origen,tono,.61)
+  const arqueo=.08+(m.piel?.perfil.curva??0)*.001
   let ultimo=ini
   for(const u of detalle?[.14,.36,.57,.76,.9]:[.31,.68]){
-   const centro=offset(origen,dir,l*u,alto,l*.08*u*u)
+   const centro=offset(origen,dir,l*u,alto,l*arqueo*u*u)
    const radio=l*.26*sin(Math.PI*u)**.62*(1.16-.31*u)
    const fila=m.pos.length/3
    for(let i=0;i<caras;i++){
@@ -33,12 +34,12 @@ export function hojasSedum(m,a,b,inicio,id,color,escala,detalle,cantidad=10){
    }
    ultimo=fila
   }
-  const fin=m.punto(offset(origen,dir,l,alto,l*.08),tinta(tono,0xdbdfad,.23))
+  const fin=m.punto(offset(origen,dir,l,alto,l*arqueo),tinta(tono,0xdbdfad,.23))
   for(let i=0;i<caras;i++)m.ind.push(ultimo+i,fin,ultimo+(i+1)%caras)
   m.bandas.push(ini,fin-ini+1)
   if(m.piel){
    m.ultima={b:ini+1,n:(fin-ini-1)/caras-1,c:caras}
-   m.limbo(id+"."+k,"sedum")
+   m.limbo(id+'.'+k,'sedum')
   }
   m.foliar(ini,cantidad===1?'s'+id+'.'+k:'g'+id+'.'+(1+Math.floor(k/cantidad))+'.'+j)
  }

@@ -20,7 +20,7 @@ export function roseta(b){
   const vein=j===3?0xf6debc:tinta(c,0xe3ed94,.62)
   const inicioHoja=mat.pos.length/3
   mat.tallo([p,q],L*.024,vein,L*.012)
-  lamina(b,mat,q,a,L-l,an*(j===2&&V?.66:1),ang-.16,head?-.31+2.01*h-.58*ap*h:-(.27+.23*r(i+23)),c,['espinaca','col','rucula','radicchio','escarola'][j],vein)
+  lamina({...b,expansionHoja:u},mat,q,a,L-l,an*(j===2&&V?.66:1),ang-.16,head?-.31+2.01*h-.58*ap*h:-(.27+.23*r(i+23)),c,['espinaca','col','rucula','radicchio','escarola'][j],vein)
   mat.foliar(inicioHoja,'h'+i)
   if(i===(head?5:0))b.ancla=q
  }
