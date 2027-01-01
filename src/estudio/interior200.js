@@ -130,6 +130,7 @@ function roseta(b){
   for(let j=0;j<3;j++){
    const g=S(t,4.64+j*.28,5.99+j*.27),a=1.01+j*oro
    if(!g)continue
+   const antes=m.pos.length/3,inicioHijuelo=parte.pos.length/3
    const P=eje(m,k=>at(v(),D(a),g*k*.394,y,g*(.16*sin(k*PI)-.106*k*k)),20,.00177*g,0x96ae66)
    for(let z=0;z<5;z++)flor(b,P(.53+z*.081),a+z,.009*g*(1-S(t,6.3,7.12)),0xfff9e1,6)
    const u=S(t,5.43+.25*j,6.77+.11*j)
@@ -141,6 +142,8 @@ function roseta(b){
     for(let h=0;h<10;h++)hoja(b,M,tip,h*oro,u*(.062+.046*r(h)),.0042*u,.64+.115*h,-1.23)
     M.foliar(desde,'r'+j)
    }
+   m.rama(antes,j,P(0),P(1),.00177*g,.028*u)
+   if(!j)parte.rama(inicioHijuelo,j,P(0),P(1),.00177*g,.028*u)
   }
  }else if(n===93||n===92){
   const vio=n===93
@@ -168,6 +171,7 @@ function tronco(b){
    const a=j*oro+.37,u=j===0?alto:S(t,1.16+j*.34,3.11+j*.31)
    if(!u)continue
    const o=p(1-j*(dr?.23:.081)),w=u*(dr?.104:.19)*(.76+.43*r(j))
+   const ini=m.pos.length/3,apice=parte.pos.length/3
    const rama=eje(m,k=>at(o,D(a),w*k,y,w*(dr?k*1.42:.77*k-.91*k*k+.24*sin(PI*k))),10,g*(dr?.56:.36)*u,col,dr?.57:.13)
    const M=dr?13:8
    for(let k=0;k<M;k++){
@@ -178,6 +182,8 @@ function tronco(b){
     nueva(b,X,rama(dr?.76+k*.24/(M-1):.09+k*.91/(M-1)),dr?k*oro+a:a+(k%2?1:-1)*(1.28-k*.07),l,W*l,dr?.49+.096*k:.35-.064*k,dr?-2.51+.13*k:-.84,h*P,min(1,.3+h))
     X.foliar(desde,'t'+j+'.'+k)
    }
+   m.rama(ini,j,o,rama(1),g*(dr?.56:.36)*u)
+   if(!j)parte.rama(apice,j,o,rama(1),g*(dr?.56:.36)*u)
   }
   return
  }
@@ -233,6 +239,7 @@ function guias(b){
   const g=j?.97*S(t,.93+j*.28,3.69+j*.38):.28+.72*S(t,1.72,5.84)
   if(!g)continue
   const a=.68+j*oro,L=(Q?.308:.447)*g*(.78+.28*r(j))
+  const ini=m.pos.length/3,apice=parte.pos.length/3
   const tallo=eje(m,k=>at(v(),D(a),L*(.28*k+.42*sin(k*1.89)),y,L*(.47*sin(k*2.33)+k*.19-.68*k*k),D(a+PI/2),L*.063*sin(k*6)),20,.004*g,0x649355,.58)
   for(let i=0;i<N;i++){
    const u=i/(N-1),p=tallo(.106+.894*u),A=a+(i%2?1:-1)*(1.47-u*.7)
@@ -248,6 +255,8 @@ function guias(b){
    }
   }
   if(Q&&t>5.12)flor(b,tallo(1),a,.008*S(t,5.12,6.43),0xe364c4,3)
+  m.rama(ini,j,tallo(0),tallo(1),.004*g)
+  if(!j)parte.rama(apice,j,tallo(0),tallo(1),.004*g)
  }
 }
 function palmas(b){

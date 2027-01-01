@@ -9,6 +9,8 @@ import {ramifica,edadGuias} from '../aereas/ramas.js'
 import * as T from 'three'
 import {detalleCultivo,ejemplaresFoto} from './detalle.js'
 import {transicion} from './transicion.js'
+import {restaurarBrisa} from './ramales.js'
+import {prepararBrisa} from './brisa.js'
 import {tejido} from './tejido.js'
 import {mostrarSintomas} from '../fotones/hojas.js'
 import {limiteCosecha} from '../cosechas/motor.js'
@@ -202,6 +204,14 @@ export function huerto(lugares){
    quitar(k)
   }
   if(colonia&&animaciones.length)colonia.animar(0,true)
+  const brisas=[]
+  for(const [id,planta] of ejemplares){
+   const dato=id===p.id?p:q
+   const b=prepararBrisa(planta,dato.semillaVisual??id,dato.clave.startsWith('X')&&dato.clave!=='X096',cae&&id===p.id)
+   const anterior=previa?.brisas.find(a=>a.raiz.userData.ejemplarId===id)
+   if(anterior)restaurarBrisa(b,anterior)
+   brisas.push(b)
+  }
   const detalle=detalleCultivo(g)
   acelerarSeleccion(g)
   o.node.add(g)
@@ -211,7 +221,7 @@ export function huerto(lugares){
   const minimo=cae?Math.min(0,limites.min.y):0
   const copa={ancho:Math.max(.038,2.32*(q?Math.max(r*.49+radio,1.52*r):radio)),
    alto:Math.max(.018,altoPareja-minimo,limites.max.y*escala-minimo),minimo}
-  vistos.set(k,{g,copa,hierba,colonia,guia,detalle,identidad,firma,avanceVisual,porEjemplar,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
+  vistos.set(k,{g,copa,brisas,o,hierba,colonia,guia,detalle,identidad,firma,avanceVisual,porEjemplar,tierra,ejemplares,edades,animaciones,segundos:0,altura:y+Math.max(altoPareja,Math.max(e.clave==='O101'?.46:0,limites.max.y)*escala)})
  }
  function alturas(){
   for(const {o}of lugares.espacios.values())o.alturaCultivo=0
@@ -271,9 +281,10 @@ export function huerto(lugares){
   finalizar(s)
  }
  const centro=new T.Vector3()
- return {vistos,paso,sincronizar,precargar,detalle(camara){
+ return {vistos,paso,sincronizar,precargar,detalle(camara,viento){
   for(const v of vistos.values()){
    v.detalle(camara)
+   if(viento)for(const b of v.brisas)viento.aplicar(b,v.o)
    if(!v.colonia)continue
    const visible=v.g.getWorldPosition(centro).distanceToSquared(camara.position)<2.6**2
    if(visible&&!v.colonia.base.visible)v.colonia.animar(v.segundos,true)

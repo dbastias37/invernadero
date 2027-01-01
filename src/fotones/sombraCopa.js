@@ -37,7 +37,7 @@ function receptor(m,local,uniformes){
   s.fragmentShader='uniform float presenciaCopa; uniform sampler2D mapaCopa; uniform vec4 hazCopa; uniform vec3 colorCopa; varying vec3 pCopa;\n'+
    s.fragmentShader.replace('#include <opaque_fragment>',filtro+'\n#include <opaque_fragment>')
  }
- material.customProgramCacheKey=()=>m.humedad?'sombra-copa-arcilla':'sombra-copa-1'
+ material.customProgramCacheKey=()=>m.geometry.attributes.flexibilidad?'sombra-copa-brisa':m.humedad?'sombra-copa-arcilla':'sombra-copa-1'
  material.needsUpdate=true
 }
 function transformar(m,grupo,local){

@@ -18,6 +18,7 @@ export function azar(semilla,clave){
 }
 // Un lote indexado por ejemplar. Los intervalos de vértices permiten localizar
 // el órgano sin reservar un material ni una llamada por cada foliolo.
+export const ramasBrisa=new WeakMap()
 export const cuadriculas=new WeakMap(),zonasPoda=new WeakMap(),brotes=new WeakMap(),organosPorBanda=new WeakMap()
 export class Malla {
  constructor(lod=0,detalle=false,plantada=false){this.plantada=plantada;if(detalle)this.laminas=[];this.lod=lod;this.pos=[];this.col=[];this.ind=[];this.organos={};this.bandas=[]}
@@ -77,6 +78,12 @@ export class Malla {
    this.punto(offset(path[i],normal,radio*cos(a),bin,radio*sin(a)),c,.74+.24*u+.04*cos(a))
   },true,perfil)
  }
+ // Una rama puede continuar en otra malla tras la zona de cosecha.
+ // La clave y el nudo son comunes a los dos tramos.
+ rama(ini,id,nudo,extremo,radio,carga=0){
+  const fin=this.pos.length/3
+  if(fin>ini&&this.lod===1)(this.ramales??=[]).push({ini,fin,id,nudo,extremo,radio,carga})
+ }
  // Un órgano abarca la lámina, sus nervios y, cuando corresponde, el
  // pecíolo completo. La clave procede del nudo, nunca del número de caras.
  foliar(ini,clave,tipo='Hoja'){
@@ -103,6 +110,7 @@ export class Malla {
   if(!this.ind.length)return
   let geo=new T.BufferGeometry()
   for(let [key,array] of [['position',this.pos],['color',this.col]])geo.setAttribute(key,new T.Float32BufferAttribute(array,3))
+  if(this.ramales)ramasBrisa.set(geo,this.ramales)
   if(this.foliares)zonasPoda.set(geo,this.foliares)
   if(this.clavesBandas)organosPorBanda.set(geo,this.clavesBandas)
   if(this.brotes)brotes.set(geo,this.brotes)

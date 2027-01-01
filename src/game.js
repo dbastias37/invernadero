@@ -12,6 +12,7 @@ import {enSala} from './obras/recinto.js'
 import {medidor} from './amiga/medicion.js'
 import {enCasa} from './amiga/encuentro.js'
 import {crearAmiga} from './amiga/tienda.js'
+import {brisaVivero} from './vivero/brisa.js'
 import {crearVivero} from './vivero/partida.js'
 import {crearTurno} from './turno.js'
 import {crearPersonas} from './personas/index.js'
@@ -501,6 +502,7 @@ export async function start(carga){
  })
  let capturado=false
  const oclusion=crearOclusion(mundo.ctx)
+ const viento=brisaVivero()
  const sombrearCultivos=sombrasCultivo(vivero.mundo.vistos,mundo.fotones.fuentes,circuitosTecho(building.lamps))
  const sombras=controlSombras(renderer.shadowMap)
  let instante=0
@@ -508,7 +510,8 @@ export async function start(carga){
   sombrearCultivos(cam,hora,delta,clock.clima)
   oclusion()
   jardin.portada(modo==='portada')
-  vivero.mundo.detalle(cam);vitrina.detalle(cam)
+  viento.paso(delta,ctrl,prefs.quieto||modo==='portada')
+  vivero.mundo.detalle(cam,viento);vitrina.detalle(cam,viento)
   const fijas=modo==='portada'||modo==='notebook'
   sombras(instante,modo,hora,ctrl.actuators.calle.t,ctrl.moving||barrio.posicion||modo==='caja')
   if(cam===camera&&mundo.camara.activa)mundo.camara.dibujar()
@@ -596,7 +599,7 @@ export async function start(carga){
   if(meson.dibujar(now)){suspenderMedicion();hud.visible(false);acc=0;return}
   tiempo+=delta
   instante=now
-  fachada.paso(prefs.quieto?0:delta);vitrina.paso(delta,prefs.quieto)
+  fachada.paso(prefs.quieto?0:delta);vitrina.paso(delta)
   if(modo==='inicio'||menu.previa){portada(delta);return}
   if(ocupado){draw();return}
   const e=pasoLibre()?null:estado

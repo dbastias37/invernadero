@@ -1,5 +1,6 @@
 import {cartela,marcador} from '../huerto/cartel.js'
 import {detalleCultivo,ejemplaresFoto} from '../vivero/detalle.js'
+import {prepararBrisa} from '../vivero/brisa.js'
 import {transicion} from '../vivero/transicion.js'
 import * as T from 'three'
 import {fichas} from '../estudio/fichas.js'
@@ -149,7 +150,8 @@ function montar(o,registro,ficha,pedido,venta=false){
   }else{limpiar(copa);copa=null}
  }
  o.node.add(raiz)
- return {o,raiz,copa,detalle:copa&&!venta?detalleCultivo(copa):null,offset:semilla%31,datos:{...raiz.userData,nombre:ficha.nombre,altura:raiz.position.y+altura}}
+ const brisa=copa&&!venta&&prepararBrisa(copa,semilla,ficha.roca||ficha.id==='echeveria_elegans',colgantes.has(ficha.id))
+ return {o,raiz,copa,brisa,detalle:copa&&!venta?detalleCultivo(copa):null,datos:{...raiz.userData,nombre:ficha.nombre,altura:raiz.position.y+altura}}
 }
 
 // El cliente se lleva la misma especie y variante en un tiesto de vivero.
@@ -172,7 +174,6 @@ export function plantarVenta(especie,id){
 
 export function crearVitrina(scene,objects){
  const vistas=new Map(), apoyos=new Map()
- let tiempo=0
  function quitar(id,vista){
   vista.raiz.removeFromParent()
   limpiar(vista.raiz)
@@ -228,14 +229,15 @@ export function crearVitrina(scene,objects){
    }
   }
  }
- function paso(dt,quieto=false){
-  if(!quieto)tiempo+=dt
+ function paso(dt){
   for(const vista of vistas.values()){
-   const {copa,offset}=vista
    if(vista.animar?.(dt))vista.animar=null
-   if(!copa)continue
-   copa.rotation.z=Math.sin(tiempo*1.1+offset)*.006+Math.sin(tiempo*.73)*.002
   }
  }
- return {actualizar,paso,detalle(camara){for(const v of vistas.values())v.detalle?.(camara)},destruir(){actualizar(null)}}
+ return {actualizar,paso,detalle(camara,viento){
+  for(const v of vistas.values()){
+   v.detalle?.(camara)
+   if(v.brisa&&viento)viento.aplicar(v.brisa,v.o)
+  }
+ },destruir(){actualizar(null)}}
 }

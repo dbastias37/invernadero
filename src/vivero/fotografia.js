@@ -102,6 +102,11 @@ function tejido(geo){
   g.setAttribute(k,ampliar(geo.attributes[k],k==='position'))
   if(geo.morphAttributes[k])g.morphAttributes[k]=geo.morphAttributes[k].map(a=>ampliar(a,k==='position'))
  }
+ if(geo.attributes.flexibilidad){
+  const pesos=ampliar(geo.attributes.flexibilidad,false)
+  for(let i=0;i<pesos.array.length;i++)pesos.array[i]/=127
+  g.setAttribute('flexibilidad',pesos)
+ }
  const uv=new T.BufferAttribute(new Uint8Array(2*cantidad),2,true)
  for(const {b,n,m,cerrar} of hojas)if(!cerrar)for(let j=0;j<=n;j++)for(let k=0;k<m;k++)
   uv.setXY(b+j*m+k,j/n,.1+.9*k/(m-1))

@@ -225,6 +225,7 @@ export function modelar(b){
   const z=id===15?.95:id===19?.12:id===7||id===13||id===14?.31:id===22||id===23?.44:id===5?.61:.77
   const radio=g*(primero?1:.68)*Math.sqrt(u)
   const gr=id===18?0x9e5d2e:0x679244
+  const iniRama=m.pos.length/3,iniApice=parte.pos.length/3
   m.tallo(tira(9,k=>curvaT(k*z)),radio,gr,radio*.65,7)
   const f=primero?parte:m
   f.tallo(tira(8,k=>curvaT(z+(1-z)*k)),radio*.65,gr,radio*.43,6)
@@ -244,5 +245,8 @@ export function modelar(b){
    }
   }
   grupo(b,f,id,curvaT(1),a,R*.001*(primero?1:.79+.2*r(i+71))*(variante?1.06:1),t-i*(.57/N))
+  const peso=R*.001*curva(t,4.13,5.9)
+  m.rama(iniRama,i,base,curvaT(1),radio,peso)
+  if(primero)parte.rama(iniApice,i,base,curvaT(1),radio,peso)
  }
 }
