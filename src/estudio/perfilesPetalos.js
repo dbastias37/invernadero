@@ -201,4 +201,24 @@ export const petalos={
  O080:3, // Espatifilo o cuna de Moisés
  O081:3, // Anturio
  O082:1, // Potus
+ O083:1, // Filodendro corazón
+ O084:1, // Calatea orbifolia
+ O085:1, // Maranta
+ O086:1, // Peperomia
+ O087:0, // Cinta o mala madre
+ O088:1, // Drácena
+ O089:1, // Cheflera
+ O090:1, // Palma de salón
+ O091:1, // Areca
+ O092:2, // Begonia rex
+ O093:2, // Violeta africana
+ O094:2, // Coleo
+ O095:0, // Tradescantia
+ X022:1, // Sedum dorado
+ X023:1, // Sedum acre
+ X024:1, // Sedum vistoso
+ X025:3, // Kalanchoe florido
+ X026:2, // Planta panda
+ X027:3, // Madre de miles
+ X028:1, // Oreja de cerdo
 }
