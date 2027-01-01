@@ -104,4 +104,24 @@ export const formas={
  F040:forma(33,22,31,20), // Quínoa
  F041:forma(37,24,41,18), // Amaranto
  F042:forma(41,28,31,34), // Pepino
+ F043:forma(39,33,32,27), // Melón
+ F044:forma(44,27,40,37), // Sandía
+ F045:forma(47,34,29,36), // Zapallo italiano
+ F046:forma(49,31,27,34), // Zapallo camote
+ F047:forma(52,37,32,35), // Zapallo butternut
+ F048:forma(43,36,25,29), // Calabaza de peregrino
+ F052:forma(24,15,19,18), // Garbanzo
+ F053:forma(22,11,15,9), // Lenteja
+ F055:forma(25,23,19,17), // Orégano
+ F056:forma(24,16,20,7), // Tomillo
+ F057:forma(33,28,36,5), // Romero
+ F058:forma(34,28,24,31), // Salvia culinaria
+ F059:forma(28,25,20,29), // Menta verde
+ F020:forma(31,18,22,11), // Oca
+ F021:forma(24,27,18,12), // Olluco
+ F022:forma(38,26,31,22), // Mashua
+ F023:forma(37,29,30,35), // Topinambur
+ F024:forma(39,25,32,24), // Camote
+ F025:forma(43,26,28,29), // Yacón
+ F026:forma(47,39,53,10), // Ajo
 }
