@@ -101,4 +101,24 @@ export const petalos={
  F040:1, // Quínoa
  F041:1, // Amaranto
  F042:4, // Pepino
+ F043:4, // Melón
+ F044:4, // Sandía
+ F045:4, // Zapallo italiano
+ F046:4, // Zapallo camote
+ F047:4, // Zapallo butternut
+ F048:4, // Calabaza de peregrino
+ F052:2, // Garbanzo
+ F053:2, // Lenteja
+ F055:2, // Orégano
+ F056:2, // Tomillo
+ F057:2, // Romero
+ F058:2, // Salvia culinaria
+ F059:2, // Menta verde
+ F020:1, // Oca
+ F021:1, // Olluco
+ F022:0, // Mashua
+ F023:0, // Topinambur
+ F024:3, // Camote
+ F025:0, // Yacón
+ F026:1, // Ajo
 }
