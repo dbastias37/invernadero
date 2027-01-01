@@ -83,3 +83,24 @@ Después de los bloques se revisaron los órganos del chilco, hibisco, petunia, 
 ### Corrección del modo foto
 
 La primera ejecución completa detectó que F042 no ganaba detalle al fotografiarse. Se reprodujo el mismo resultado en F043–F048. Al simplificar la pieza central, ninguna de sus cuadrículas quedaba dentro del intervalo que el modo foto puede subdividir. Las flores sobre el ovario de estos cultivos ahora tienen un estigma trilobulado con una cuadrícula compatible. Se mantuvieron las reglas de la cámara y se ajustaron por separado los estambres de Physalis y la columna de la okra. Pasaron las cuatro pruebas de fotografía, incluida la que recorre las 303 especies, y la revalidación de las entradas 94–106.
+
+## Cierre y rendimiento
+
+- Pasaron 773 de 773 pruebas de `npm test` después de corregir el modo foto. También pasaron la compilación de producción, la compilación de pruebas y la comprobación en Chromium con el recorrido, el riego, el guardado y la reapertura. En la prueba del navegador se sirvieron los HTML locales interceptando las rutas HTTP con Playwright.
+- Se verificó que `jugar/Invernadero.html`, `dist/index.html` y el archivo local `dist/Invernadero.html` son idénticos. El programa descomprimido incluye el atlas y el shader floral. La actualización del launcher usa GitHub, sin ZIP.
+- La comparación usa la revisión base `9a92acb` y la versión final del código `62d66da`. Para repetirla con Node 24 y las dependencias instaladas en ambas revisiones, ejecutar `POSE=5.92 node scripts/medir-hojas.js todas /ruta/a/la/base --pares`. Mismo catálogo, LOD 1, semilla 742 y variante 0. Se alterna el orden por grupos de cinco. Se descarta la primera pasada y se toma la mediana de las cinco siguientes. Se hizo la medición final sin ejecutar a la vez las pruebas del juego.
+
+| Generación de 303 plantas | Base | Pétalos 2.0 | Cambio |
+|---|---:|---:|---:|
+| Tiempo transcurrido | 5 002 ms | 5 162 ms | +3,2 % |
+| CPU acumulada del proceso | 6 080 ms | 6 434 ms | +5,8 % |
+| Hilo principal | 4 955 ms | 5 128 ms | +3,5 % |
+| Geometría | 150 816 078 bytes | 154 905 261 bytes | +2,7 % |
+| Triángulos | 4 627 106 | 4 753 030 | +2,7 % |
+| Llamadas de dibujo | 561 | 561 | 0 % |
+
+La suma representa una construcción de cada planta por separado. El coste de la malla se paga al construirla o actualizar el crecimiento. El atlas adicional de texturas se comparte y se contabiliza aparte. El HTML de distribución pasó de 34 992 144 a 35 724 249 bytes.
+
+En una prueba separada de WebGL 2 se dibujaron 16 plantas en una cuadrícula de 800 × 800 con brisa, una luz direccional y luz hemisférica. Se alternaron 12 pares tras el calentamiento, sincronizando con una lectura de un píxel. La mediana del cuadro completo pasó de 945,5 a 1 079,5 ms (+14,2 %) con SwiftShader en Chromium. La dispersión fue alta (598–1 855 ms en la base y 790–1 367 ms en la actualización). Es una referencia de renderizado por software. Falta medir en GPU física, Windows y Android.
+
+La muestra de WebGL incluyó O013, X064, F084, O047, O029, O032, O026, O098, X093, O101, F030, F061, F019, O002, O021 y X001, a fase 5.92. Para futuras revisiones conviene priorizar el coste de fragmentos en pantallas pequeñas y verificar las variedades con fotografías de floración adicionales.
