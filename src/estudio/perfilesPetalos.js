@@ -161,4 +161,24 @@ export const petalos={
  O028:2, // Margarita del Cabo
  O029:2, // Gazania
  O030:0, // Margarita arbustiva
+ O031:0, // Crisantemo
+ O032:2, // Rosal de China
+ O033:1, // Jazmín común
+ O034:3, // Jazmín estrella
+ O035:1, // Glicina
+ O036:1, // Madreselva
+ O037:1, // Alegría del hogar
+ O038:4, // Hortensia
+ O039:0, // Chilco
+ O040:3, // Camelia
+ O041:2, // Azalea
+ O042:3, // Gardenia
+ O043:2, // Rododendro
+ O044:3, // Tulipán
+ O045:0, // Narciso
+ O046:3, // Jacinto
+ O047:0, // Azucena
+ O048:2, // Gladiolo
+ O049:2, // Fresia
+ O050:0, // Crocus
 }
