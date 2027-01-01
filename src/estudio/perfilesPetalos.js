@@ -141,4 +141,24 @@ export const petalos={
  F075:3, // Naranjo dulce
  F076:3, // Mandarino
  F077:3, // Pomelo
+ F078:3, // Kumquat
+ F079:0, // Manzano
+ F080:0, // Peral
+ F081:0, // Membrillero
+ F082:0, // Duraznero
+ F083:0, // Damasco
+ F084:0, // Cerezo
+ F085:0, // Guindo
+ F086:0, // Ciruelo europeo
+ F087:0, // Almendro
+ F088:1, // Nogal
+ F089:1, // Avellano europeo
+ F090:1, // Castaño
+ O024:0, // Verbena de jardín
+ O025:1, // Lantana
+ O026:4, // Hibisco o rosa china
+ O027:4, // Bugambilia
+ O028:2, // Margarita del Cabo
+ O029:2, // Gazania
+ O030:0, // Margarita arbustiva
 }
