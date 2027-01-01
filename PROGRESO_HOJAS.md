@@ -723,3 +723,7 @@ El contacto general sigue siendo aproximado. De los 942 cruces entre plantas, X0
 ### Trepadoras en celosía
 
 La primera ejecución completa detectó que un borde de hoja entraba en el margen del panel Viña. En las jardineras el nervio es un tallo independiente, de modo que ahora se conserva la curva central original y se limita sólo el desplazamiento hacia el plano del marco, reservando 1,7 mm sobre su espesor cuando hay espacio. La orientación se calcula respecto del cepellón. La restricción se aplica una vez al construir la guía y conserva el movimiento hacia fuera. Pasaron las nueve pruebas de `node --test tests/jardineras/camino.test.js tests/vivero/hojas3.test.js`, sin modificar la prueba original del panel.
+
+### Espacio para el tomate cherry
+
+El perfil nuevo de F030 redujo el espacio libre en la hoja compuesta h3. En un barrido inicial de 128 semillas, un vértice entraba 0,006 mm en la esfera del segundo fruto de la primera tanda de tomates, con semilla 9. Se ajustó el azimut de nacimiento de h3 de 2,56 a 2,62 radianes desde el brote, sin desplazar el racimo ni cambiar el tamaño del fruto. Con la prueba de distancia de tests/vivero/racimos.test.js extendida localmente a las semillas 1–256, pose 7 y LOD 1, ningún vértice de las zonas de poda quedó a menos de 2 mm de las esferas de los frutos. Se repitió la comprobación del bloque 1–20.

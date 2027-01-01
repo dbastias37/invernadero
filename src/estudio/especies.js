@@ -144,7 +144,7 @@ function tomate(b){
   let u=curva(t,1.86+i*.336,3.26+i*.336)
   // Reservar desde el brote los huecos que ocuparán los racimos.
   // Girar las hojas después de fructificar causaría un salto en la copa.
-  const azimut=({3:2.56,4:4.62,7:3.25})[i]??oro*i+.26
+  const azimut=({3:2.62,4:4.62,7:3.25})[i]??oro*i+.26
   raquis(b,'h'+i,P(i*.097),azimut,u,'tomate',(.034+.093*curva(t,2.43,5.4))*(1-i*.042),.22+.19*r(i),3)
  }
  if(t>=3.85&&b.f.tutor!==false){
