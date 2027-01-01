@@ -58,6 +58,7 @@ export function modelar(b){
   }
   const inicioHoja=M.pos.length/3
   M.banda(filas,cols,(q,f)=>perfil(q,f,true))
+  M.limbo(k+'.'+a,'carnosa')
   if((n===4||n===11)&&!mini&&lod<2)for(let j=0;j<(lod?7:n===4?26:15);j++){
    let f=n===11?(j%2)*PI:r(k*90+j)*PI,q=.26+r(k*49+j+63)*.7
    let p0=perfil(q,f),l=L*(n===4?.068:.019)

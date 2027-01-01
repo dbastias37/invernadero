@@ -43,6 +43,7 @@ function limbo(m,clave,variante,base,ang,tam,col,tallo,seco,detalle){
   }
   m.punto(q,mezcla?tinta(col,luz,mezcla):col,.73+.24*u+.07*cos(18*u-3*borde)+.05*t)
  },false)
+ m.limbo(ang)
 }
 
 function collar(m,a,base,lado,tam,col,perla,detalle,id){
@@ -73,6 +74,7 @@ function collar(m,a,base,lado,tam,col,perla,detalle,id){
 export function follaje(p,r,altura=1.65,pared,detalle=false,seco=false){
  const ramas=estructura(p,r,altura,pared),g=new T.Group(),tramos=[]
  const m=new Malla(detalle?0:1,detalle)
+ m.epidermis(p.clave,p.semillaVisual,p.edad)
  const verde=seco?0x96834a:p.clave==='O095'||p.clave==='X052'?0x784450:0x5e833c
  if(!ramas.length)m.huevo(v(0,.006,0),.009,.019,.012,verde)
  for(const rama of ramas){
