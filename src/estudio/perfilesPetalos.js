@@ -221,4 +221,24 @@ export const petalos={
  X026:2, // Planta panda
  X027:3, // Madre de miles
  X028:1, // Oreja de cerdo
+ X029:2, // Garra de oso
+ X030:1, // Doca
+ X031:1, // Rayito de sol
+ X032:1, // Rocío
+ X033:1, // Verdolaga de flor
+ X034:3, // Aloe vera
+ X035:3, // Aloe candelabro
+ X036:3, // Aloe tigre
+ X037:3, // Aloe encaje
+ X038:1, // Agave azul
+ X039:1, // Agave americano
+ X040:1, // Agave cuello de cisne
+ X041:1, // Agave reina Victoria
+ F060:2, // Melisa
+ F091:3, // Caqui
+ F092:1, // Higuera
+ F093:4, // Granado
+ F094:1, // Olivo
+ F095:1, // Vid
+ F096:1, // Palto
 }
