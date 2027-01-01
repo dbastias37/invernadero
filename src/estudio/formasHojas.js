@@ -24,4 +24,24 @@ export const formas={
  F012:forma(29,28,27,51), // Escarola
  F007:forma(27,18,24,31), // Cilantro
  F008:forma(29,20,30,39), // Perejil
+ F009:forma(30,21,32,27), // Apio
+ F038:forma(39,34,25,30), // Albahaca
+ F010:forma(0,0,0,0,45), // Cebollín
+ F017:forma(0,0,0,0,27), // Cebolla
+ F018:forma(44,41,49,13), // Puerro
+ F031:forma(38,18,42,14), // Ají cristal
+ F032:forma(32,22,39,15), // Ají amarillo
+ F033:forma(31,26,28,22), // Rocoto
+ F034:forma(35,29,24,36), // Berenjena
+ F049:forma(36,25,27,18), // Poroto
+ F050:forma(27,16,28,11), // Arveja
+ F051:forma(29,25,19,12), // Haba
+ F054:forma(32,18,31,22), // Soya
+ O003:forma(31,22,19,28), // Caléndula
+ O004:forma(29,26,20,24), // Zinnia
+ O005:forma(0,0,0,0,70), // Cosmos
+ O006:forma(26,20,26,19), // Petunia
+ O007:forma(20,22,17,27), // Pensamiento
+ O008:forma(26,21,27,12), // Boca de dragón
+ O009:forma(42,39,26,17), // Capuchina
 }
