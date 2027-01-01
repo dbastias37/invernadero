@@ -42,4 +42,24 @@ export const tallos={
  O007:0, // Pensamiento
  O008:1, // Boca de dragón
  O009:6, // Capuchina
+ O010:1, // Alhelí
+ O011:0, // Clavel
+ O012:0, // Clavel chino
+ O013:1, // Amapola común
+ O014:1, // Dedal de oro
+ O015:0, // Alyssum
+ O016:1, // Aciano
+ O017:0, // Guisante de olor
+ O018:0, // Celosía
+ O019:6, // Estátice
+ O020:0, // Siempreviva de papel
+ O022:1, // Geranio zonal
+ O023:1, // Geranio hiedra
+ X002:0, // Echeveria negra
+ X003:0, // Echeveria pintada
+ X004:1, // Echeveria peluda
+ X005:0, // Echeveria agavoide
+ X006:0, // Rosa fantasma
+ X007:0, // Piedra lunar
+ X008:0, // Siempreviva mayor
 }
