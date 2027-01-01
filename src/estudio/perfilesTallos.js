@@ -262,4 +262,24 @@ export const tallos={
  O097:6, // Culantrillo
  O098:6, // Orquídea Phalaenopsis
  O099:6, // Orquídea bailarina
+ O100:6, // Orquídea de caña
+ O101:2, // Pasiflora azul
+ X042:4, // Yuca gigante
+ X043:6, // Sansevieria o lengua de suegra
+ X044:6, // Sansevieria cilíndrica
+ X045:0, // Haworthia cebra
+ X046:0, // Haworthia ventana
+ X047:0, // Haworthia truncada
+ X048:0, // Gasteria
+ X049:6, // Zamioculca
+ X050:0, // Collar de perlas
+ X051:0, // Collar de bananas
+ X052:1, // Collar de corazones
+ X053:2, // Flor de cera
+ X054:5, // Hoya corazón
+ X055:0, // Piedra viva
+ X056:0, // Lithops mármol
+ X057:0, // Lithops amarillo
+ X058:0, // Conofito
+ X059:0, // Piedra partida
 }
