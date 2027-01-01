@@ -4,7 +4,7 @@ import {tira,oro} from './organos.js'
 
 // Una hoja se origina en una muestra real del eje. Nervios y margen usan
 // exactamente la misma cuadrícula, también durante el despliegue.
-function hoja(b,id,p,a,L,W,ang,C,comp=false){
+function hoja(b,id,p,a,L,W,ang,C,comp,clave){
  const {m,estres}=b
  if(L<.00004)return
  const A=ang-estres*.54,D=d(a),T=d(a+PI*.5)
@@ -29,7 +29,7 @@ function hoja(b,id,p,a,L,W,ang,C,comp=false){
   row[i].push(q)
   m.punto(q,k===K?mix(C,V,.46):C,.84+.17*u+.054*f+.061*cos(9*PI*u+2*f))
  },false)
- const mapa=m.limbo(a)
+ const mapa=m.limbo(clave)
  if(!mapa&&!m.lod&&!comp){
   const w=W*.024
   m.tallo(row.map(z=>z[K]),w,V,w*.05,4)
@@ -52,9 +52,9 @@ function peciolo(b,id,p,a,L,W,E,C,clave){
  m.tallo(axis,w,mix(C,0xaac96d,.27),w*.49,5)
  if(compound)for(let j=0;j<n;j++)for(let side of [-1,1]){
   const q=axis[2*j+2],ang=a+side*(1.32-j*.072)
-  hoja(b,id,q,ang,L*(.24+.052*j/n),W*(.84+.14*j/n),E*.61,C,true)
+  hoja(b,id,q,ang,L*(.24+.052*j/n),W*(.84+.14*j/n),E*.61,C,true,`${clave}.${j}.${side}`)
  }
- hoja(b,id,axis.at(-1),a,L*(1-k),W,E,C,compound)
+ hoja(b,id,axis.at(-1),a,L*(1-k),W,E,C,compound,clave)
  m.foliar(inicioHoja,clave)
 }
 

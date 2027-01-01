@@ -274,7 +274,7 @@ export function modelar(b){
    const q=Q(.12+.8*Math.floor(j/(k===53?2:1))/(K/(k===53?2:1))),d=polar(A),len=.001*l*L
    const desde=m.pos.length/3
    const F=eje(m,u=>add(q,d,len*.68*u,y,len*.21*u),6,len*.015,0x69934b,len*.008)
-   for(let i=-1;i<=1;i++)hoja(b,k,F(i?.49:1),A+i*1.16,len*(i?.61:.79),W*l*.001,.42,-.68,color)
+   for(let i=-1;i<=1;i++)hoja(b,k,F(i?.49:1),A+i*1.16,len*(i?.61:.79),W*l*.001,.42,-.68,color,`p${j}.${i}`)
    m.foliar(desde,'p'+j)
   }else{
    const q=Q(.044+.94*j/K),E=k===44?.94:k===56?.84:.61

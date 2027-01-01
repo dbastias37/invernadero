@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {catalogo} from '../../src/vivero/catalogo.js'
 import {tejido} from '../../src/vivero/tejido.js'
 import {perfiles} from '../../src/estudio/perfilesHojas.js'
-import {limpiar} from '../../src/estudio/malla.js'
+import {limpiar,Malla} from '../../src/estudio/malla.js'
 import {nueva,operar} from '../../src/vivero/motor.js'
 import {prepararBrisa} from '../../src/vivero/brisa.js'
 
@@ -41,29 +41,44 @@ for(const comienzo of [0,101])for(let i=comienzo;i<Math.min(comienzo+101,total);
  })
 }
 
-test('Guardar y volver a montar una lechuga conserva el relieve, el color y el movimiento',()=>{
- const lugar='tiesto',clave='F001'
- const regalo=operar(nueva(),{tipo:'regalo'},[lugar])
- const siembra=operar(regalo.s,{tipo:'plantar',clave,lugar},[lugar])
- assert.ok(siembra.ok,siembra.mensaje)
- siembra.s.plantas[lugar].edad=5
- function montar(s){
-  const p=s.plantas[lugar]
-  const g=tejido(catalogo[0],{...p,ejemplar:p,pose:p.edad,lod:1,recorrido:true},true)
-  const brisa=prepararBrisa(g,p.semillaVisual)
-  assert.ok(brisa.piezas.length)
-  const m=g.children.find(o=>o.geometry?.attributes.foliar)
-  const a=m.geometry.attributes
-  assert.ok(a.flexibilidad)
-  const shader={vertexShader:'#include <begin_vertex>\n#include <project_vertex>',fragmentShader:'#include <normal_fragment_maps>',uniforms:{}}
-  m.material.onBeforeCompile(shader)
-  assert.ok(shader.uniforms.vasos&&shader.uniforms.aireVivero)
-  const huella=[a.foliar,a.position,a.color,a.flexibilidad].map(x=>x.array)
-  limpiar(g)
-  return huella
+test('Un mismo ángulo en varias ramas no repite la identidad de las láminas',t=>{
+ const limbo=t.mock.method(Malla.prototype,'limbo')
+ for(const e of catalogo.slice(101,202)){
+  muestra(e,742)
+  const ids=limbo.mock.calls.filter(c=>c.result).map(c=>c.arguments[0])
+  assert.ok(ids.length,e.clave)
+  assert.equal(new Set(ids.map(String)).size,ids.length,e.clave)
+  limbo.mock.resetCalls()
  }
- assert.deepEqual(montar(siembra.s),montar(JSON.parse(JSON.stringify(siembra.s))))
 })
+
+for(const clave of ['F001','F061','O033','O084']){
+ test(`Guardar y recargar ${clave} conserva relieve, color y movimiento`,()=>{
+  const lugar='tiesto',e=catalogo.find(e=>e.clave===clave)
+  const inicio={...nueva(),saldo:1000000}
+  const compra=operar(inicio,{tipo:'comprar',clave},[lugar])
+  assert.ok(compra.ok,compra.mensaje)
+  const siembra=operar(compra.s,{tipo:'plantar',clave,lugar},[lugar])
+  assert.ok(siembra.ok,siembra.mensaje)
+  siembra.s.plantas[lugar].edad=5
+  function montar(s){
+   const p=s.plantas[lugar]
+   const g=tejido(e,{...p,ejemplar:p,pose:p.edad,lod:1,recorrido:true},true)
+   const brisa=prepararBrisa(g,p.semillaVisual)
+   assert.ok(brisa.piezas.length)
+   const m=g.children.find(o=>o.geometry?.attributes.foliar)
+   const a=m.geometry.attributes
+   assert.ok(a.flexibilidad)
+   const shader={vertexShader:'#include <begin_vertex>\n#include <project_vertex>',fragmentShader:'#include <normal_fragment_maps>',uniforms:{}}
+   m.material.onBeforeCompile(shader)
+   assert.ok(shader.uniforms.vasos&&shader.uniforms.aireVivero)
+   const huella=[a.foliar,a.position,a.color,a.flexibilidad].map(x=>x.array)
+   limpiar(g)
+   return huella
+  }
+  assert.deepEqual(montar(siembra.s),montar(JSON.parse(JSON.stringify(siembra.s))))
+ })
+}
 
 test('El material usa los cuatro ajustes del HTML y mantiene los cactus sin venación',()=>{
  for(const [id,esperado] of Object.entries({

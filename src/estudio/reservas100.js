@@ -8,7 +8,7 @@ function arco(m,p,q,w,c,h=0,end=w*.6){
  m.tallo(tira(n,u=>add(p.clone().lerp(q,u),y,h*sin(PI*u))),w,c,end,w<.001?4:7)
 }
 // Lámina con nervios que se abren desde el pecíolo. El borde cambia con el taxón.
-function hoja(b,m,p,a,L,K,C,e=.25){
+function hoja(b,m,p,a,L,K,C,e=.25,id=a){
  if(L<.0002)return
  const A=(K==='oca'||K==='fresa'?[20,14,10]:[24,16,10])[m.lod],n=[4,3,2][m.lod],u=d(a),w=d(a+PI/2)
  function P(t,f){
@@ -25,7 +25,7 @@ function hoja(b,m,p,a,L,K,C,e=.25){
  }
  const inicioHoja=m.pos.length/3
  m.banda(A,n*2+1,(t,_,k)=>m.punto(P(t,k/n-1),mix(C,0xbae263,.16*t),.89+.11*cos(k/n-1)),false)
- const mapa=m.limbo(a)
+ const mapa=m.limbo(id)
  let g=L*.013
  if(!mapa)m.tallo(tira(10,t=>P(t,0)),g,mix(C,0xd6ee9c,.55),g*.1,4)
  if(!mapa&&!m.lod)for(let i=1;i<=4;i++)for(let z of [-1,1])m.tallo(tira(3,t=>P(.16*i+t*.22,z*t*.9)),g*.39,mix(C,0xe6efb8,.34),g*.08,3)
@@ -99,7 +99,7 @@ function bajo(b,k){
      const desde=m.pos.length/3
      arco(m,p,q,.0016*l,col)
      const C=k===24&&V?0x60415a:k===21?0x498843:k===22?0x437a50:0x518039
-     for(let h=k===20?-1:0;h<=(k===20?1:0);h++)hoja(b,m,q,a2+h*2.07,[.031,.057,.082,.168,.086,.133][k-20]*l,k===20?'oca':k===22||k===24&&V?'lob':k===23?'lanza':'cor',C,.26-.08*i)
+     for(let h=k===20?-1:0;h<=(k===20?1:0);h++)hoja(b,m,q,a2+h*2.07,[.031,.057,.082,.168,.086,.133][k-20]*l,k===20?'oca':k===22||k===24&&V?'lob':k===23?'lanza':'cor',C,.26-.08*i,`h${j}.${i}.${z}.${h}`)
      m.foliar(desde,'h'+j+'.'+i+'.'+z)
     }
    }
@@ -179,8 +179,8 @@ function agregado(b,k,p,a,U,B){
 function fragaria(b,k){
  const {m,t,parte,r,variante:V}=b,A=s(t,.2,4.88),c=k===62?0x2e6044:0x437c32
  m.huevo(v(),.008,.012,.008,0x817130)
- function trio(o,a,h,col){
-  for(let i=-1;i<=1;i++)hoja(b,m,o,a+1.36*i,h,'fresa',col,.21+.33*cos(a))
+ function trio(o,a,h,col,id){
+  for(let i=-1;i<=1;i++)hoja(b,m,o,a+1.36*i,h,'fresa',col,.21+.33*cos(a),id+'.'+i)
  }
  for(let i=0;i<11;i++){
   const a=G*i,U=i===0?.57+.43*A:s(t,.32*i,1.7+.39*i),H=U*(.087+r(i)*.054)*(k===62?.73:1)
@@ -188,7 +188,7 @@ function fragaria(b,k){
   const q=punto(v(),a,H*.66,H)
   const desde=m.pos.length/3
   arco(m,v(),q,.0018*U,0x8f9f4c,.012*U)
-  trio(q,a,.061*U*(V?.91:1),c)
+  trio(q,a,.061*U*(V?.91:1),c,'h'+i)
   m.foliar(desde,'h'+i)
  }
  let est=s(t,3.21,6.7)
@@ -200,7 +200,7 @@ function fragaria(b,k){
    const p=punto(D,i*G,.024*U,.044*U)
    const desde=m.pos.length/3
    arco(m,D,p,.001*U,0x879047)
-   trio(p,i*G,.027*U,c)
+   trio(p,i*G,.027*U,c,'s'+i)
    m.foliar(desde,'s'+i)
    arco(m,D,punto(D,i*G,.012*U,-.037*U),.0007*U,0xe8d1af)
   }
@@ -290,7 +290,7 @@ function arbusto(b,k){
    arco(m,p,q,.002*A,0x668333,.003*A)
    if(k===67||k===70)arco(m,p,punto(p,az-.37,.013*A,-.011*A),.0021*A,0x733c32,.004*A,.0001)
    const desde=m.pos.length/3
-   for(let z=rub?-1:0;z<=(rub?1:0);z++)hoja(b,m,q,az+z*1.38,A*(rub?.075:.066)*(V?.97:1),rub?'fresa':'lob',k===67?0x345e34:k===69?0x486c31:0x59873b,.33*sin(n))
+   for(let z=rub?-1:0;z<=(rub?1:0);z++)hoja(b,m,q,az+z*1.38,A*(rub?.075:.066)*(V?.97:1),rub?'fresa':'lob',k===67?0x345e34:k===69?0x486c31:0x59873b,.33*sin(n),`h${i}.${n}.${z}`)
    m.foliar(desde,'h'+i+'.'+n)
    const U=s(t,4.39+.137*i+.054*(n-4),6.89+.146*i+.089*(n-4))
    if(!U||n<4||n>(rub?5:6))continue

@@ -370,3 +370,12 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
 
 - 202 · O084 Calatea orbifolia (Goeppertia orbifolia). Pecíolos largos sostienen hojas anchas, casi circulares, cruzadas por bandas plateadas. [Ficha](https://plants.ces.ncsu.edu/plants/goeppertia-orbifolia/) · [Foto](https://www.inaturalist.org/photos/205975491)
+
+### Verificación de identidades y niveles de detalle
+
+Los bloques de esta tanda quedaron en 88b1cc4, da27f45, 8d47d3d, a03089c, f545e73, 7e5f090, 6f67f7b, d9d4bd5, 128c0a8, ff714a1 y db5e5e3. Los once se publicaron individualmente en desarrollo/hojas-102-202.
+
+- Se marcaron las láminas y, para el espárrago, escamas y cladodios. Los modelos de reservas, frutales, jardín, bulbosas e interior omiten tubos de nervaduras donde actúa el mapa. Las hojas de interior pasan su propia cuadrícula a Malla.limbo, respetan los huecos de la monstera y distinguen el envés por la orientación de los triángulos. Se conservan las espatas, el nervio coloreado del gomero, el jaspeado y las bandas de la calatea.
+- En la revisión de los perfiles completos se detectaron 816 repeticiones de identidad entre 8 869 láminas a edad 7 en LOD 1. El ángulo podía coincidir entre ramas. Se usaron identificadores de nudo, estolón y folíolo en los casos afectados. Se mantuvieron las agrupaciones de poda.
+- Tras la corrección se contaron 8 869 láminas adultas en LOD 1, 8 099 a edad 5 en LOD 0 con variante 1 y 5 774 a edad 3 en LOD 1, sin repeticiones dentro de cada ejemplar ni coordenadas o colores no finitos. En LOD 2 las 101 plantas prescinden del atributo foliar.
+- Pasaron las 29 pruebas de node --test tests/vivero/hojas2.test.js. Incluyen la comprobación de identidades en las 101 especies de esta tanda, la comparación de semillas por bloque y la reconstrucción de posición, color, relieve y brisa tras serializar la partida con lechuga, frutilla, jazmín común y calatea.
