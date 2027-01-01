@@ -27,9 +27,9 @@ export class Malla {
   preparar(this,clave,semilla,edad)
  }
  // Sólo el constructor conoce qué banda es una hoja y su identidad estable.
- limbo(id,tipo='plana',expansion=1){
+ limbo(id,tipo='plana',expansion=1,rejilla=this.ultima){
   if(!this.piel)return false
-  const {b,n,c}=this.ultima
+  const {b,n,c}=rejilla
   const r=azar(this.piel.semilla,id)
   this.piel.zonas.push({b,n,c,tipo,r,expansion})
   return true

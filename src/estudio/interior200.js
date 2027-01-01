@@ -58,9 +58,11 @@ function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0){
   return verde
  }
  const base=m.pos.length/3,M=K*2+1
+ // Registrar sólo el limbo. Las espatas conservan su superficie original.
+ const mapa=!sp&&m.limbo(a,'plana',mad,{b:base,n:N,c:M})
  for(let j=0;j<=N;j++)for(let i=0;i<M;i++){
   const u=j/N,s=i/K-1
-  m.punto(pos(u,s),col(u,s),.87+.116*u-.083*s+.035*cos(u*21))
+  m.punto(pos(u,s),mapa&&n===79&&i===K?nerv:col(u,s),.87+.116*u-.083*s+.035*cos(u*21))
   if(!j||!i)continue
   if(rota){
    const x=u-.5/N,k=abs(s-.5/K),p=x-.136*k+(s>0?.015:-.015)
@@ -68,7 +70,10 @@ function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0){
    if(p>.09&&p<.85&&k>.51&&split<(.12+.31*k)*S(mad,.56,.95))continue
    if(mad>.83&&((k-.344)/.092)**2+(split/.48)**2<1&&p>.15&&p<.73)continue
   }
-  const h=base+j*M+i;m.ind.push(h-M-1,h-M,h,h,h-1,h-M-1)
+  const h=base+j*M+i
+  // Igual orientación que Malla.banda para distinguir el envés con faceDirection.
+  if(mapa)m.ind.push(h-M-1,h,h-M,h,h-M-1,h-1)
+  else m.ind.push(h-M-1,h-M,h,h,h-1,h-M-1)
  }
  if(!sp){
   m.laminas?.push({b:base,n:N,m:M})
@@ -76,8 +81,8 @@ function hoja(b,m,o,a,L,W,E,B,mad=1,especial=0){
   if(m.lod===1||m.laminas)(m.rejillas??=[]).push({b:base,n:N,m:M,cerrar:false,manual:true})
  }
  const R=W*(mini?.038:.022)
- m.tallo(tira(min(n===91?5:16,N),u=>pos(u,0)),R,nerv,R*.086,n===91?3:5)
- if(!mini&&!cinta&&!sp&&m.lod!==2)for(let j=1;j<=espac;j++)for(let s of [-1,1]){
+ if(!mapa)m.tallo(tira(min(n===91?5:16,N),u=>pos(u,0)),R,nerv,R*.086,n===91?3:5)
+ if(!mapa&&!mini&&!cinta&&!sp&&m.lod!==2)for(let j=1;j<=espac;j++)for(let s of [-1,1]){
   const u=j/(espac+1.5),h=rota?.218:.85
   m.tallo(tira(5,k=>pos(u+min(.155,.72*(1-u))*h*k,k*s*h)),R*(n===85?.79:.42),nerv,R*.06,4)
  }

@@ -23,7 +23,7 @@ function muestra(e,semillaVisual,lod=1){
 }
 test('La activación sigue el catálogo sin saltar especies ni invadir otra tanda',()=>{
  const ids=Object.keys(perfiles)
- assert.equal(ids.length,191)
+ assert.equal(ids.length,201)
  assert.deepEqual(ids,catalogo.slice(0,ids.length).map(e=>e.clave))
  assert.deepEqual(muestra(catalogo[0],742,2),[])
  assert.deepEqual(muestra(catalogo[ids.length],742),[])
