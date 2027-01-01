@@ -27,6 +27,8 @@ const modulo=[flores,crasas,cactus,huerta,reservas,frutales,jardin,bulbos,interi
 export function tejer(e,t,variante,lod,key=7481,estres=0,detalle=false,plantada=false,poda){
  const r=k=>azar(key+e.i*199,k)
  const b={poda,m:new Malla(lod,detalle,plantada),parte:new Malla(lod,detalle),e,t,variante,r,estres,base:v(),ancla:v(),color:variante?e.otro:e.color}
+ b.m.epidermis(e.clave,key,t)
+ b.parte.epidermis(e.clave,key,t)
  modulo[e.familia](b)
  return b
 }

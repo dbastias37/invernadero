@@ -59,3 +59,20 @@ Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, s
 - 30 · F049 Poroto (Phaseolus vulgaris). Tras dos hojas simples aparecen hojas de tres folíolos. Las vainas largas cuelgan de pedicelos finos. [Ficha](https://plants.ces.ncsu.edu/plants/phaseolus-vulgaris/common-name/bush-bean/) · [Foto](https://commons.wikimedia.org/wiki/File:Snijboon_peulen_Phaseolus_vulgaris.jpg)
 
 Se detectó una colisión GLSL entre surco de la lupa y el uniforme del estudio. El uniforme se renombró a surcoHoja.
+
+### 31–40 · 61 pendientes en la tanda
+
+Prueba de bloque mediante tests/vivero/hojas2.test.js. Cobertura, estabilidad, semillas y coordenadas.
+
+- 31 · F050 Arveja (Pisum sativum). Folíolos pareados, estípulas anchas y zarcillos que se curvan hacia el tutor. Vainas hinchadas o planas. [Ficha](https://plants.ces.ncsu.edu/plants/lathyrus-oleraceus/common-name/pea/) · [Foto](https://commons.wikimedia.org/wiki/File:Doperwt_rijserwt_peulen_Pisum_sativum.jpg)
+- 32 · F051 Haba (Vicia faba). Tallos robustos y erguidos sostienen folíolos anchos emparejados. Las vainas gruesas nacen cerca de los nudos. [Ficha](https://plants.ces.ncsu.edu/plants/vicia-faba/common-name/faba-bean/) · [Foto](https://commons.wikimedia.org/wiki/File:Vicia_faba.jpg)
+- 33 · F054 Soya (Glycine max). Tallo con pelos cortos, hojas trifoliadas y grupos de vainas pequeñas y vellosas, próximas al tallo. [Ficha](https://plants.ces.ncsu.edu/plants/glycine-max/) · [Foto](https://commons.wikimedia.org/wiki/File:Soybean.USDA.jpg)
+- 34 · O003 Caléndula (Calendula officinalis). Hojas oblongas repartidas sobre tallos ramificados. [Ficha](https://plants.ces.ncsu.edu/plants/calendula-officinalis/) · [Foto](https://commons.wikimedia.org/wiki/File:Calendula_officinalis,_pot_marigold.JPG)
+- 35 · O004 Zinnia (Zinnia elegans). Hojas opuestas sin pecíolo y tallos firmes. [Ficha](https://plants.ces.ncsu.edu/plants/zinnia-elegans/) · [Foto](https://commons.wikimedia.org/wiki/File:Zinnienbl%C3%BCte_Zinnia_elegans_stack15_20190722-RM-7222254.jpg)
+- 36 · O005 Cosmos (Cosmos bipinnatus). Hojas muy divididas en segmentos casi filiformes. [Ficha](https://plants.ces.ncsu.edu/plants/cosmos-bipinnatus/) · [Foto](https://commons.wikimedia.org/wiki/File:Cosmos_bipinnatus_pink,_Burdwan,_West_Bengal,_India_10_01_2013.jpg)
+- 37 · O006 Petunia (Petunia × atkinsiana). Mata extendida de hojas ovaladas. [Ficha](https://plants.ces.ncsu.edu/plants/petunia-x-hybrida/) · [Foto](https://commons.wikimedia.org/wiki/File:PetuniaFlower.JPG)
+- 38 · O007 Pensamiento (Viola × wittrockiana). Mata baja con hojas de borde ondulado. [Ficha](https://plants.ces.ncsu.edu/plants/viola-x-wittrockiana/) · [Foto](https://commons.wikimedia.org/wiki/File:PansyScan_(cropped).jpg)
+- 39 · O008 Boca de dragón (Antirrhinum majus). Tallos erguidos con hojas lanceoladas. [Ficha](https://plants.ces.ncsu.edu/plants/antirrhinum-majus/) · [Foto](https://commons.wikimedia.org/wiki/File:Antirrhinum_majus_BCBG_(02).jpg)
+- 40 · O009 Capuchina (Tropaeolum majus). Los pecíolos sostienen hojas redondas de nervios radiados. [Ficha](https://plants.ces.ncsu.edu/plants/tropaeolum-majus/) · [Foto](https://commons.wikimedia.org/wiki/File:Tropaeolum_majus_2005_G1.jpg)
+
+Cosmos tenía segmentos de sólo dos anillos. Se varía el ancho de muestreo transversal para diferenciar sus semillas incluso sin filas interiores. Se verificó en Chromium el bloque 15–31 en lupa y con brisa tras resolver el conflicto de surco.

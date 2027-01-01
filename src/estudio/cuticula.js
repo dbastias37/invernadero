@@ -58,7 +58,7 @@ export function revestir(m,obj){
    for(let j=0;j<c;j++){
     const k=3*(inicio+j),dorso=doble&&j>fin
     const x=plana?2*(dorso?c-1-j:j)/fin-1:Math.cos(Math.PI*2*j/c)
-    const s=radial?j/c:p.patron===1?.5+signo*x*radio:.5+.46*x
+    const s=radial?j/c:p.patron===1?.5+signo*x*radio:.5+(.41+.08*r)*x
     const t=u+.009*Math.sin(u*8+fase)*Math.abs(x)*Math.sin(Math.PI*u)
     datos[k]=Math.round(255*s)
     datos[k+1]=Math.round(255*t)

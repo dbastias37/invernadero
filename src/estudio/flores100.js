@@ -134,6 +134,7 @@ function escudo(m,id,p,a,L,W,c,stress){
   let banda=id===22?.65*Math.exp(-(((t-.69+.045*cos(w*7))/.083)**2)):0
   m.punto(P(t,w),tinta(c,0x611f20,banda),.8+.18*t)
  })
+ m.limbo(a,'radial')
  if(!m.lod)for(let i=0;i<9;i++)m.tallo(tira(5,t=>P(t*.94,i*tau/9)),W*.019,id===9?0xc9d78c:0x8aa456,W*.002,4)
 }
 function hoja(b,id,p,a,L,W,c){
@@ -149,6 +150,7 @@ function hoja(b,id,p,a,L,W,c){
   }else for(let j=1;j<5;j++)for(let s of [-1,1]){
    let u=j*.176,dir=polar(a+s*.86),z=Q(u),r=offset(z,dir,L*(.43-.25*u),y,L*.13)
    m.tallo([z,r],W*.54,c,W*.23,4)
+   m.limbo(a+'.'+j+'.'+s,'tubo')
    if(m.lod===0)for(let k of [-1,1]){
     let v=z.clone().lerp(r,.43)
     m.tallo([v,offset(v,polar(a+s*.86+k*.66),L*.17,y,.06*L)],W*.36,c,W*.16,4)
@@ -240,7 +242,7 @@ export function modelar(b){
    for(let s=0;s<(op?2:1);s++){
     const w=a+j*(op?PI/2:oro)+s*PI
     const inicioHoja=m.pos.length/3
-    hoja(b,id,p,w,L*.001*tam,W*.001*tam,tinta(C,0xb4cb6d,.13*r(i+j*8)))
+    hoja({...b,esHoja:true},id,p,w,L*.001*tam,W*.001*tam,tinta(C,0xb4cb6d,.13*r(i+j*8)))
     m.foliar(inicioHoja,'h'+i+'.'+j+'.'+s)
    }
   }
