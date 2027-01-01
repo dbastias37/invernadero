@@ -181,4 +181,24 @@ export const petalos={
  O048:2, // Gladiolo
  O049:2, // Fresia
  O050:0, // Crocus
+ O051:0, // Agapanto
+ O052:2, // Lirio barbado
+ O053:0, // Dalia
+ O054:0, // Hemerocallis
+ O055:2, // Peonía
+ O056:4, // Achira
+ O057:3, // Ave del paraíso
+ O058:0, // Alstroemeria o lirio del campo
+ O059:0, // Añañuca roja
+ O060:3, // Copihue
+ O061:1, // Arrayán
+ O062:0, // Canelo
+ O063:1, // Notro
+ O076:1, // Monstera o costilla de Adán
+ O077:1, // Ficus benjamina
+ O078:1, // Ficus lyrata
+ O079:1, // Gomero
+ O080:3, // Espatifilo o cuna de Moisés
+ O081:3, // Anturio
+ O082:1, // Potus
 }
