@@ -37,6 +37,25 @@ export function azar(semilla,clave){
 // el órgano sin reservar un material ni una llamada por cada foliolo.
 export const ramasBrisa=new WeakMap()
 export const cuadriculas=new WeakMap(),zonasPoda=new WeakMap(),brotes=new WeakMap(),organosPorBanda=new WeakMap()
+// Las crasas cierran cada extremo con una fila de vértices coincidentes.
+// Mantener sus UV independientes y una sola normal evita facetas oscuras.
+const polos=new WeakMap()
+export function calcularNormales(geo){
+ geo.computeVertexNormals()
+ const filas=polos.get(geo)
+ if(!filas)return
+ const normal=geo.attributes.normal,suma=v(),aux=v()
+ for(let i=0;i<filas.length;i+=3){
+  const c=filas[i+2]
+  for(let j=i;j<i+2;j++){
+   const inicio=filas[j],fin=inicio+c
+   suma.set(0,0,0)
+   for(let k=inicio;k<fin;k++)suma.add(aux.fromBufferAttribute(normal,k))
+   suma.normalize()
+   for(let k=inicio;k<fin;k++)normal.setXYZ(k,suma.x,suma.y,suma.z)
+  }
+ }
+}
 export class Malla {
  constructor(lod=0,detalle=false,plantada=false){this.plantada=plantada;if(detalle)this.laminas=[];this.lod=lod;this.pos=[];this.col=[];this.ind=[];this.organos={};this.bandas=[]}
  epidermis(clave,semilla,edad){
@@ -233,7 +252,8 @@ export class Malla {
   geo.userData.bandas=this.bandas
   if(this.rejillas)cuadriculas.set(geo,this.rejillas)
   if(this.laminas?.length)geo.userData.laminas=this.laminas
-  geo.setIndex(this.ind);geo.computeVertexNormals()
+  if(this.polos)polos.set(geo,this.polos)
+  geo.setIndex(this.ind);calcularNormales(geo)
   obj.name=nombre;obj.castShadow=obj.receiveShadow=true;g.add(obj)
   return obj
  }

@@ -32,15 +32,19 @@ export function articulaciones(mallas,semilla){
   for(let i=3*ini+canal;i<3*fin;i+=3)datos[i]=id
  }
  const geos=mallas.map(m=>m.geometry)
+ const soloVara=geos.some(g=>g.userData.rosetaFija)
  for(const g of geos)densidad+=(zonasPoda.get(g)?.length||0)
  densidad=clamp(densidad/55,0,1)
  for(const [k,geo] of geos.entries()){
   const a=geo.attributes.position,datos=new Int8Array(3*a.count)
   geo.setAttribute('flexibilidad',new BufferAttribute(datos,3,true))
   for(const {ini,fin,id,nudo,extremo,radio,carga} of ramasBrisa.get(geo)||[]){
+   if(soloVara&&id!=='vara')continue
    if(!ramas.has(id))ramas.set(id,insertar('rama/'+id,nudo.x,nudo.y,nudo.z,nudo.distanceTo(extremo),0,radio,carga,true))
    marcar(datos,ini,fin,1,ramas.get(id))
   }
+  // La vara ya incluye sus flores. La madre y los hijuelos quedan sin bisagras.
+  if(soloVara)continue
   // El pedicelo mueve el cáliz y todos sus pétalos desde la misma inserción.
   for(const {id,nudo,inicio,fin} of brotes.get(geo)||[]){
    if(typeof id!=='number'||fin<=inicio)continue
@@ -92,12 +96,13 @@ export function articulaciones(mallas,semilla){
    marcar(datos,ini,fin,0,indice)
   }
  }
- return {piezas,pivotes,giros:new Float32Array(4*capacidad),residuo:0}
+ return {soloVara,piezas,pivotes,giros:new Float32Array(4*capacidad),residuo:0}
 }
 
 export function restaurarBrisa(b,anterior){
+ if(b.soloVara&&!b.piezas.length)return
  for(const k of ['x','z','vx','vz','residuo'])b[k]=anterior[k]
- if(b.piel?.hojas.length&&anterior.piel){
+ if(!b.soloVara&&b.piel?.hojas.length&&anterior.piel){
   const limbos=new Map(anterior.piel.hojas.map(h=>[h.clave,h.id]))
   for(const h of b.piel.hojas){
    const id=limbos.get(h.clave)

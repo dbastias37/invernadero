@@ -36,6 +36,7 @@ export function acabadoFoliar(planta,estado,w){
    const mat=acabado(0,estado,w)
    if(perfil){
     mat.defines.HOJAS_DOS=1
+    if(o.geometry.userData.rosetaFija)mat.defines.ROSETA_CARNOSA=1
     mat.onBeforeCompile=s=>conectar(s,perfil)
    }
    materiales.set(perfil,mat)

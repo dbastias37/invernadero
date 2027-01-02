@@ -50,6 +50,8 @@ function anillo(c){
 }
 export function revestir(m,obj){
  const {perfil:p,clave,forma,zonas,edad,marco}=m.piel
+ // Echeverias compactas. Las hojas de la roseta se apoyan unas en otras.
+ if(/^X00[1-5]$/.test(clave))obj.geometry.userData.rosetaFija=true
  if(!zonas.length&&!m.piel.ejes?.length&&!m.piel.flores?.length)return
  const geo=obj.geometry,datos=new Uint8Array(m.pos.length)
  const ancho=new Vector3(),eje=new Vector3(),tmp=new Vector3(),normal=new Vector3()

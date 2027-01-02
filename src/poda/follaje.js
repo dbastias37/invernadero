@@ -1,5 +1,5 @@
 import {Color,Vector3} from 'three'
-import {cuadriculas,zonasPoda} from '../estudio/malla.js'
+import {calcularNormales,cuadriculas,zonasPoda} from '../estudio/malla.js'
 import {dano,nivelFoliar} from './estado.js'
 
 const pajizo=new Color(0xe9bb37),ocre=new Color(0xb16b28),cafe=new Color(0x68351e)
@@ -76,7 +76,7 @@ export function aplicarPoda(raiz,p){
    }
   }
   if(marcas)retirar(obj,marcas)
-  if(deformada)geo.computeVertexNormals()
+  if(deformada)calcularNormales(geo)
  })
 }
 

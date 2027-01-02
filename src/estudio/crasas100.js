@@ -154,7 +154,7 @@ export function modelar(b){
   const racimo=n<8&&n!==6,esp=n===13,pan=n>=10&&n<=12
   const tallo=[.21,.26,.19,.24,.108,.131,.126,.068,.173,.112,.149,.133,.046,.06,.065,.004,.143,.025,.011,.03][n-2]*alt
   const a=-.53
-  const altura=tallo*inicio
+  const inicioVara=m.pos.length/3,altura=tallo*inicio
   const pos=x=>offset(base,y,altura*(racimo?x-.43*x**5:x),polar(a),altura*(racimo?.58*x*x:.11*x))
   const radio=altura*(racimo?.008:pan||esp?.028:.024)
   m.tallo(tira(13,pos),radio,n===18?0xb2654d:0x889855,radio*.45)
@@ -185,6 +185,7 @@ export function modelar(b){
    }
    if((esp||racimo||n===8||n===9)&&j%2===0)hoja(m,p,ang+1,altura*(.09-.05*k),.74,j,0,true)
   }
+  if(n<=5)m.rama(inicioVara,'vara',base,pos(1),radio)
  }
  if(n<14){
   const arbol=n===10||n===11,cuelga=n===6

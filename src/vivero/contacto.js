@@ -121,7 +121,7 @@ function punto(h,b,i,p){
  if(h.grupo.morfosis)m.getVertexPosition(i,p)
  else p.fromBufferAttribute(m.geometry.attributes.position,i)
  if(b.piel.roseta)return puntoRoseta(b,p).applyMatrix4(matriz)
- if(b.forma.w){
+ if(b.forma.w&&!b.soloVara){
   const {x,y,z}=p,f=m.geometry.attributes.flexibilidad.array
   doblar(b,p,f[i*3]);doblar(b,p,f[i*3+1])
   const libre=max(0,y)+b.forma.z*max(0,-y),aire=b.aire
@@ -320,7 +320,7 @@ export function contactos(){
    if(!piel.cerca||piel.antes!==piel.mano)nueva=true
    if(!piel.roseta&&actualizar(b))cambio=true
    piel.alViento=piel.mano||pos.distanceToSquared(camara)<2.15**2
-   if(b.forma.w&&piel.alViento)brisa=true
+   if(b.forma.w&&!b.soloVara&&piel.alViento)brisa=true
    piel.cerca=true;piel.antes=piel.mano
    cerca.push(b)
   }
@@ -329,14 +329,16 @@ export function contactos(){
   const rafaga=!nueva&&!cambio&&anteriores===cerca.length
   if(rafaga&&(!brisa||reloj<1/15))return
   anteriores=cerca.length;reloj=0
-  if(cerca.every(b=>b.piel.roseta))return
+  // El vecino flexible puede ceder. Dentro de una roseta rígida los
+  // contactos permanentes no deben producir impulsos entre hojas.
+  if(cerca.every(b=>b.piel.roseta||b.soloVara))return
   lista.length=mano.length=0
   for(const b of cerca)for(const h of b.piel.hojas){
    if(rafaga&&!b.piel.alViento)continue
    const g=h.grupo
    if(!g.visible||!g.escala)continue
    h.partes??=secciones(h)
-   h.flex=b.piel.roseta?0:(1-.52*h.grosor)*(.66+.34*b.flex)
+   h.flex=b.piel.roseta||b.soloVara?0:(1-.52*h.grosor)*(.66+.34*b.flex)
    h.tope=h.largo*g.escala*.285*(.76+h.flex)
    if(g.morfosis){
     // Un brote que aún está plegado no puede ceder como una hoja adulta.
@@ -361,7 +363,7 @@ export function contactos(){
   }
 
   for(const b of cerca)for(const h of b.piel.hojas){
-   if((rafaga&&!b.piel.alViento)||!h.grupo.visible||!h.grupo.escala)continue
+   if(b.soloVara||(rafaga&&!b.piel.alViento)||!h.grupo.visible||!h.grupo.escala)continue
    const datos=b.piel.roces,i=3*h.id
    if(h.delta.lengthSq()<1e-10)h.delta.set(0,0,0)
    const objetivo=b.piel.objetivo??=new Float32Array(datos.length)

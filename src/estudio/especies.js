@@ -243,7 +243,7 @@ function echeveria(b){
  // Racimo lateral curvado con campanas de cinco lóbulos.
  const flor=curva(t,5.1,6)*(1-curva(t,6.8,7.5))
  if(flor>.01){
-  const pie=offset(base,y,h*.64),D=polar(2.4)
+  const inicio=m.pos.length/3,pie=offset(base,y,h*.64),D=polar(2.4)
   const vara=eje(10,u=>offset(pie,D,flor*(.041*u+.102*u**4),y,flor*(.23*u-.091*u**5)))
   m.tallo(vara.path,.0028*flor,0xba8470,.0013*flor)
   for(let i=0;i<5;i++){
@@ -255,6 +255,7 @@ function echeveria(b){
     m.punto(offset(p,polar(a),r,y,-.016*flor*u*(1+.12*l*u*u)),tinta(0xe85f63,0xffdb42,curva(u,.55,1)),.92+.08*l)
    })
   }
+  m.rama(inicio,'vara',pie,vara(1),.0028*flor)
  }
  let k=curva(t,6.13,7.18),sep=curva(t,7.21,8)
  if(k&&!b.cortes.has('hijuelo')){

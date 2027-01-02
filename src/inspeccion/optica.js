@@ -91,7 +91,13 @@ export function acabado(tipo,estado,ancho){
    }
    void main(){
     vec3 ojo=normalize(V),n=normalize(N);
-    if(dot(n,ojo)<0.)n=-n;
+    #ifdef ROSETA_CARNOSA
+     // En un borde curvo la normal interpolada puede cruzar la tangente
+     // dentro de un triángulo. Orientarla por cara, igual que en el cajón.
+     n*=gl_FrontFacing?1.:-1.;
+    #else
+     if(dot(n,ojo)<0.)n=-n;
+    #endif
     vec3 L=mat3(viewMatrix)*normalize(vec3(-.55,.88,.49));
     vec3 R=mat3(viewMatrix)*normalize(vec3(.47,.55,-.8));
     vec3 c=tinte;

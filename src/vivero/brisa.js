@@ -84,6 +84,7 @@ export function brisaVivero(perfil=perfiles[ajusteBrisa.perfil]){
  function aplicar(b,o,aumento=ajusteBrisa.aumento,peso=ajusteBrisa.peso,libertad=ajusteBrisa.libertad){
   const {raiz,aire,forma,fase,flex}=b
   contacto.incluir(b,o,ctrl)
+  if(b.soloVara&&!b.piezas.length)return
   if(quieto){
    if(aire.w||b.residuo||b.x||b.z)detener(b)
    return
@@ -129,7 +130,8 @@ export function brisaVivero(perfil=perfiles[ajusteBrisa.perfil]){
   const c=cos(angulo),s=sin(angulo)
   const ciclo=tiempo*perfil.ritmo+fase
   responder(b,(fx*c-fz*s)*fuerza,(fz*c+fx*s)*fuerza,tiempo,dt,perfil,aumento,peso,libertad)
-  forma.x=perfil.vaiven;forma.y=perfil.hoja;forma.w=1
+  // El desplazamiento global alcanzaría incluso los vértices sin bisagra.
+  forma.x=b.soloVara?0:perfil.vaiven;forma.y=perfil.hoja;forma.w=1
   aire.set((b.x*c-b.z*s)*aumento,(b.z*c+b.x*s)*aumento,ciclo,hypot(b.x,b.z)*aumento)
  }
  return {paso,aplicar,resolver:cam=>contacto.resolver(cam,dt,ctrl.moving)}

@@ -64,7 +64,7 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
   let doblez=arco*sin(PI*u)*.52+.11*u*u+(carnosa?.18*u**6:0)
   let altura=w*an*((.13+pulgon*.36+(1-g)*.5)*k*k+(lechuga?.085:.024)*ondeo*k*k)
   if(detalle&&!carnosa)altura+=w*an*(.024*cos((u-.15*abs(k))*14*PI)*abs(k)+.035*Math.exp(-22*k*k))
-  altura+=z*turgencia*an*(carnosa?.38+sqrtPos(1-k*k):1-.5*k*k)
+  altura+=z*turgencia*an*(carnosa?1.38*sqrtPos(1-k*k):1-.5*k*k)
   let t=torsion*u+giro,ancho=k*w*an
   if(!u)return p.clone()
   return offset(p,eje,l*u,up,l*doblez+altura*cos(t)+ancho*sin(t),lat,ancho*cos(t)-altura*sin(t)+torsion*l*.17*u*u)
@@ -91,12 +91,17 @@ export function hoja(b,id,p,a,l,w,inclinacion,c,forma,g=1,curvaExtra=0){
   for(let i=0;i<4;i++)m.ind.push(ini+i,ini+(i+1)%4,ini+4,ini+(i+1)%4,ini+i,ini+5)
  }else m.banda(Nfilas,M+2,(u,angle,j)=>{
   let z=j<=mitad?1:-1,k=(j<=mitad?j:M+1-j)*2/mitad-1
+  // Muestrear el contorno elíptico a medio paso. Así hay más puntos
+  // cerca del borde y el haz continúa en el envés sin una pared vertical.
+  if(carnosa)k=-cos((j+.5)*PI/(mitad+1))
   let col=tinta(base,carnosa?0xcadfda:0xccdd6b,.08+.14*u+.12*abs(k))
   if(carnosa&&u>.89)col=tinta(col,0xe3a093,(u-.89)*6.5)
   if(solFuerte&&u+.24*k>1-.47*solFuerte)col=tinta(col,0x8c4c29,.92)
   if(Fe&&abs(k)<.15)col=tinta(col,0x478142,Fe)
-  m.punto(punto(u,k,z),col,(z<0?.77:1)*(.63+.35*curva(u,0,.72)+.052*abs(k)+.038*cos(31*u-abs(k)*4)))
+  const luz=carnosa?.925+.075*z*sqrtPos(1-k*k):z<0?.77:1
+  m.punto(punto(u,k,z),col,luz*(.63+.35*curva(u,0,.72)+.052*abs(k)+.038*cos(31*u-abs(k)*4)))
  })
+ if(carnosa&&m.lod!==2)(m.polos??=[]).push(ini,ini+Nfilas*(M+2),M+2)
  if(forma==='petalo')m.floral(0,!fina)
  const mapa=forma==='petalo'||borde[forma]&&m.limbo(id,fina?'plana':'doble',g)
  if(!fina&&m.lod<2&&m.rejillas)m.rejillas.at(-1).doble=true
