@@ -174,11 +174,12 @@ export class Malla {
  peciolo(path,r,c,end=r*.68,m=7){
   this.tallo(path,r,c,end,m,'peciolo')
  }
- tallo(path,r,c,end=r*.68,m=7,perfil){
+ tallo(path,r,c,end=r*.68,m=7,perfil,secciones){
   // Prolongar el cuello bajo la superficie sin mover los nudos ni las hojas.
   const inicio=path[0]
   if(this.plantada&&abs(inicio.y)<.0001&&inicio.x**2+inicio.z**2<.0004&&path[1].y>inicio.y){
    path=[offset(inicio,y,-.006),...path]
+   if(secciones)secciones=[secciones[0],...secciones]
   }
   m=max(3,m-this.lod*2)
   const normal=v(),axis=v(),bin=v(),punto=v(),color=colorLineal(c)
@@ -195,14 +196,15 @@ export class Malla {
     axis.subVectors(path[min(i+1,path.length-1)],path[max(0,i-1)]).normalize()
     normal.crossVectors(axis,i?bin:abs(axis.y)>.95?ejeZ:y).normalize()
     bin.crossVectors(normal,axis)
-    radio=r+(end-r)*u
+    radio=secciones?.[i].radio??(r+(end-r)*u)
     if(cuello&&i<3)radio*=1+(punta?.34:.22)*(1-i/3)**2
     if(punta&&!i&&!cuello)radio*=1.23
    }
    const ca=cos(a)
    punto.copy(path[i]).addScaledVector(normal,radio*ca).addScaledVector(bin,radio*sin(a))
    if(cierre&&i===n)punto.addScaledVector(axis,-cierre)
-   this.punto(punto,color,.74+.24*u+.04*ca)
+   const seccion=secciones?.[i]
+   this.punto(punto,seccion?.color??color,(seccion?.luz??(.74+.24*u))+.04*ca)
   },true,perfil)
   if(cierre){
    const centro=this.punto(punta,color),ultimo=centro-m

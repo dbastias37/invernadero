@@ -269,6 +269,34 @@ function echeveria(b){
  }
 }
 
+// Un solo tubo hasta la punta. Redondear el cambio de dirección dentro
+// del último entrenudo sin desplazar las hojas ni los pisos de flores.
+function varaLavanda(m,path,q,k,u){
+ const punta=path.at(-1),anterior=path.at(-2)
+ const largo=anterior.distanceTo(punta),alto=.098*u
+ const tramo=min(.016*u,largo*.88)
+ const entrada=punta.clone().lerp(anterior,tramo/largo)
+ const salida=punta.clone().lerp(q,tramo/alto)
+ const puntos=path.slice(6,-1),n=puntos.length
+ const verde=0x7f9c69,oliva=0x879267
+ const secciones=puntos.map((_,i)=>({
+  radio:(.0023-.001*i/n)*k,color:verde,luz:.74+.24*i/n
+ }))
+ const pasos=m.lod===2?4:8
+ const r0=(.0013+.001*tramo/(largo*n))*k
+ const r1=(.00118-.0004*tramo/alto)*u
+ for(let i=0;i<=pasos;i++){
+  const t=i/pasos,w=curva(t)
+  puntos.push(entrada.clone().lerp(punta,t).lerp(punta.clone().lerp(salida,t),t))
+  secciones.push({radio:r0+(r1-r0)*w,color:tinta(verde,oliva,w),luz:.955-.175*w})
+ }
+ puntos.push(q)
+ secciones.push({radio:.00078*u,color:oliva,luz:.98})
+ m.tallo(puntos,.0023*k,verde,.00078*u,7,undefined,secciones)
+ // Sólo la parte superior pertenece a la espiga cosechable.
+ return m.pos.length/3-(pasos/2+2)*max(3,7-2*m.lod)
+}
+
 function lavanda(b){
  const {m,t,r,base}=b
  for(let j=0;j<11;j++){
@@ -277,21 +305,22 @@ function lavanda(b){
   const p=eje(15,u=>offset(base,dir,k*(j?(.062+r(j)*.081)*(b.poda?.ancho||1):.013)*u**.69,y,h*u))
   const tope=guiar(b,j?'r'+j:'a',p.path,a,.003*k)
   if(!tope)continue
+  const u=curva(t,5.13+j*.097,6.32+j*.097)
+  const florece=tope>=1&&u&&!b.cortes.has('espiga'+j)
   if(k){
    const madera=tinta(0x66855f,0x865b3f,curva(t,3,6))
    if(!j)b.talloPrincipal(p.path.slice(0,7),.004*k,madera,.0023*k)
    else m.tallo(p.path.slice(0,7),.004*k,madera,.0023*k)
-   m.tallo(hasta(p.path.slice(6),(tope-.4)/.6),.0023*k,0x7f9c69,.0013*k)
+   if(!florece)m.tallo(hasta(p.path.slice(6),(tope-.4)/.6),.0023*k,0x7f9c69,.0013*k)
   }
   for(let i=0;i<7;i++)for(let s=0;s<2;s++){
    if(.09+i*.119>tope)continue
    let u=curva(t,1.9+j*.31+i*.202,3.21+j*.31+i*.202)
    hoja(b,'h'+(14*j+i*2+s),p(.09+i*.119),a+i*PI/2+s*PI,.037+.022*r(i+j),.0042,.55+.17*r(j),0x6a9477,'lavanda',u,-.12)
   }
-  let u=curva(t,5.13+j*.097,6.32+j*.097)
-  if(tope<1||!u||b.cortes.has('espiga'+j))continue
-  let punta=p(1),q=offset(punta,y,u*.098),ini=m.pos.length/3
-  m.tallo([punta,q],.00118*u,0x879267,.00078*u)
+  if(!florece)continue
+  const punta=p(1),q=offset(punta,y,u*.098)
+  const ini=varaLavanda(m,p.path,q,k,u)
   for(let i=0;i<7;i++)for(let s=0;s<4;s++){
    if(t>7.13+j*.074)continue
    let d=polar(s*PI*.5+i*.9),z=curva(t,5.56+j*.113+i*.046,6.27+j*.113+i*.046)
