@@ -1283,7 +1283,7 @@ let last=0,anim=0,clock=0
 function tick(time){
  const dt=min(80,time-last)/1000;last=time;anim=0
  if(spin)yaw+=dt*.58
- if(playing){clock+=dt*3.35;pose=posture(6,clock);deform();syncRanges()}
+ if(playing){clock-=dt*3.35;pose=posture(6,clock);deform();syncRanges()}
  if(spin||playing){draw();anim=requestAnimationFrame(tick)}
 }
 function animate(){if(!anim)anim=requestAnimationFrame(tick)}
