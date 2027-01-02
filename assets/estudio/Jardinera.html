@@ -2,7 +2,7 @@
 <html lang="es-CL">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Invernadero · Estudio de la jardinera · 1.2</title>
+<title>Invernadero · Estudio de la jardinera · 1.3</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#223d34;--mute:#66776d;--line:#dce2d9;--moss:#25664f;--pale:#e2eee4;--paper:#fafbf7;--strong:#143d32}
@@ -91,7 +91,7 @@ main{grid-template-columns:1fr;grid-template-rows:53% 47%}aside{border:0;border-
  <div class="group looks" role="group" aria-label="Vista de la jardinera"><button data-look="0">Uniforme</button><button data-look="1">Cuerpo</button><button data-look="2">Molde</button></div>
  <output id="meshCount" aria-live="polite" hidden></output><div id="hint">Arrastra para girar · Rueda para acercar · Mayús + arrastre para desplazar</div>
  <div class="tool bottom">
-  <div class="group"><button id="play" title="Reproducir ciclo de movimiento" data-i="play"></button><select id="pose" aria-label="Postura"><option>Pose en T</option><option>Reposo</option><option>Saludo</option><option>En cuclillas</option><option>Paso</option><option>Estiramiento</option><option disabled>Personalizada</option></select></div>
+  <div class="group"><button id="play" title="Reproducir caminata" data-i="play"></button><select id="pose" aria-label="Postura"><option>Pose en T</option><option>Reposo</option><option>Saludo</option><option>En cuclillas</option><option>Paso · contacto</option><option>Estiramiento</option><option disabled>Personalizada</option><option>Caminata</option></select></div>
   <div class="group"><button id="guides" class="tog on" title="Guías de cabeza" data-i="ruler"><span>Guías</span></button><button id="bones" class="tog" title="Mostrar articulaciones" data-i="bones"><span>Puntos</span></button><button id="mesh" class="tog" title="Ver malla" data-i="mesh"><span>Malla</span></button></div>
  </div>
  <div id="toast" role="status" hidden></div>
@@ -698,6 +698,7 @@ let geo,B,ground=0
 function bind(){
  const {hip,wa,sh,chin,knee,ank,sx,ex,wx,b,f}=m,{pos}=geo
  geo.links={}
+ const feet={L:[],R:[]}
  for(let i=0;i<pos.length;i+=3){
   let x=abs(pos[i]),y=pos[i+1],z=pos[i+2],s=pos[i]>0?'L':'R'
   function add(id,w){if(w>0)(geo.links[id]??=[]).push(i,w)}
@@ -710,10 +711,12 @@ function bind(){
    add('neck',soft(sh-.5*b,sh+8*b,y)*(1-arm));add('head',soft(chin-3*b,chin+4*b,y)*(1-arm))
   }
   if(y<hip+12*b){
+   if(y<=ank)feet[s].push(i)
    add('hip'+s,soft(hip+9*b,hip-12*b,y)*(soft(0,7.8*b,x)+(1-soft(0,7.8*b,x))*soft(hip-9*b,hip-18*b,y)))
-   add('knee'+s,soft(knee+8*b,knee-8*b,y));add('ankle'+s,soft(ank+6*b,ank-4*b,y));add('toe'+s,soft(8*b,16*b,z/f.foot)*soft(ank+1*b,ank-3*b,y))
+   add('knee'+s,soft(knee+8*b,knee-8*b,y));add('ankle'+s,soft(ank+8*b,ank,y));add('toe'+s,soft(8*b,16*b,z/f.foot)*soft(ank+1*b,ank-3*b,y))
   }
  }
+ geo.soles={L:soleProfile(feet.L),R:soleProfile(feet.R)}
  geo.xyz=new Float32Array(pos.length);geo.norm=new Float32Array(pos.length);geo.filter=new Float32Array(geo.skinEnd)
  // Relajar los pliegues locales cuando el hombro gira respecto del torso.
  const links=[],edges=[],degree=new Uint16Array(pos.length/3)
@@ -773,20 +776,106 @@ function deform(){
  }
  upload()
 }
+// Perfil de la suela en reposo. El radio de apoyo es la distancia vertical
+// entre el tobillo y el vértice más bajo para cada inclinación del pie.
+function strideLength(L){return 1.535*L}
+function soleProfile(indices){
+ const {pos}=geo
+ function depth(deg){
+  const c=cos(deg*rad),s=sin(deg*rad)
+  let r=0
+  for(const i of indices)r=max(r,(m.ank-pos[i+1])*c+pos[i+2]*s)
+  return r
+ }
+ // Integrar el radio de apoyo permite rodar sobre el talón y la punta
+ // sin deslizar la zona de contacto en la dirección de la marcha.
+ const arc=new Float64Array(81)
+ for(const d of [-1,1]){
+  let r=depth(0)
+  for(let i=30+d;i>=0&&i<arc.length;i+=d){
+   const h=depth(i-30)
+   arc[i]=arc[i-d]+d*rad*(r+h)*.5
+   r=h
+  }
+ }
+ function roll(deg){
+  const j=floor(deg)+30
+  return mix(arc[j],arc[j+1],deg-floor(deg))
+ }
+ // Preparar las curvas de vuelo solo cuando cambie la geometría.
+ const L=m.hip-m.ank,stride=strideLength(L)
+ const lift=[
+   [.6,depth(40),150*(depth(40.1)-depth(39.9))/.2],
+   [.721,depth(39)+.07*L],[.82,depth(12)+.061*L,-.59*L],
+   [.89,depth(-10)+.032*L,-.08*L],
+   [.95,depth(-19)+.015*L,-.17*L],
+   [1,depth(-17),62*(depth(-16.9)-depth(-17.1))/.2]]
+ const forward=[
+   [.6,-.35*stride+roll(40),-stride+150*rad*depth(40)],
+   [.75,-.148*L,3.05*L],[.875,.218*L,2.25*L],
+   [1,.25*stride+roll(-17),-stride+62*rad*depth(-17)]]
+ return {depth,roll,flat:depth(0),lift,forward}
+}
+
+// Claves de tiempo, valor y pendiente en fracciones de ciclo.
+function gaitCurve(u,keys){
+ let i=1
+ while(i<keys.length-1&&u>keys[i][0])i++
+ const [a,v,s=0]=keys[i-1],[b,w,t=0]=keys[i],x=(u-a)/(b-a)
+ return mix(v,w,x*x*(3-2*x))+(b-a)*x*(1-x)*((1-x)*s-x*t)
+}
+const footPitch=[[0,-17,62],[.11,0],[.343,0],[.5,17,190],[.6,40,150],[.645,44],[.75,33,-235],[.835,5,-263],[.95,-19],[1,-17,62]]
+
+function walkingPose(t){
+ const phase=(-t/(2*PI)%1+1)%1
+ const {b,hip,knee,ank}=m,upper=hip-knee,lower=knee-ank,L=upper+lower
+ const A=Math.hypot(upper,b),C=Math.hypot(lower,b),stride=strideLength(L)
+ const p={},swing=cos(phase*2*PI-.14),sway=sin(phase*2*PI)
+ // Una misma pelvis para las dos piernas. Desciende al recibir el peso
+ // y sube al pasar sobre la pierna de apoyo.
+ let height=(geo.soles.L.flat+geo.soles.R.flat)*.5+L*(.970-.020*cos(4*PI*(phase-.103)))
+ const targets=[]
+ for(const s of ['L','R']){
+  const u=(phase+(s==='R'?.5:0))%1,sole=geo.soles[s]
+  const pitch=gaitCurve(u,footPitch),depth=sole.depth(pitch)
+  const y=u<=.6?depth:max(depth,gaitCurve(u,sole.lift))
+  // En el visor se camina en el sitio. El piso virtual retrocede a
+  // velocidad constante y la pierna libre avanza después del despegue.
+  const z=u<=.6?stride*(.25-u)+sole.roll(pitch):gaitCurve(u,sole.forward)
+  const limit=y+sqrt(max(0,(L-.12*b)**2-z*z))
+  const gap=max(0,.9*b-abs(limit-height))
+  height=min(height,limit)-gap*gap/(3.6*b)
+  targets.push({s,pitch,y,z})
+ }
+ for(const {s,pitch,y,z} of targets){
+  // Cinemática inversa en el plano lateral, con el desfase de la rodilla
+  // del modelo base y el largo real de cada tramo de la pierna.
+  const down=height-y
+  const bend=Math.acos(clamp((down*down+z*z-A*A-C*C)/(2*A*C),-1,1))
+  const angle=Math.atan2(z,down)+Math.atan2(C*sin(bend),A+C*cos(bend))
+  const thigh=(angle-Math.atan2(b,upper))/rad
+  const flex=(bend-Math.atan2(b,upper)-Math.atan2(b,lower))/rad
+  p['hip'+s]=[thigh,0,0]
+  p['knee'+s]=[flex]
+  p['ankle'+s]=[pitch+thigh-flex,0,0]
+  const a=s==='L'?swing:-swing
+  p['shoulder'+s]=[-80,-18*a-5,0,0]
+  p['elbow'+s]=[15-7*a,-33]
+ }
+ p.spine=[4.7*swing,3-.55*cos(phase*4*PI),-1.65*sway]
+ p.neck=[-3*swing,-2,1.25*sway]
+ p.head=[-1.4*swing,-.7+.32*cos(phase*4*PI),.35*sway]
+ return p
+}
 function posture(i,t=0){
+ if(i===4||i===6)return walkingPose(i===4?0:t)
  let p={}
  for(let s of ['L','R']){
-  const d=s==='L'?1:-1,a=sin(t)*d
   const set=(k,...vals)=>p[k+s]=vals
   if(i)set('shoulder',-80,-2,0,0)
   if(i===1)set('elbow',8,-65)
   if(i===2){if(s==='R'){set('shoulder',-3,0,-86,7);set('elbow',75,-9);set('wrist',-5,0,0)}else{set('elbow',11,-59);set('wrist',-19,-4,0)}p.head=[0,0,1]}
   if(i===3){set('hip',92,9,8);set('knee',119);set('ankle',-27,0,0);set('shoulder',-81,61,0,0);p.spine=[0,28,0]}
-  if(i===4||i===6){
-   const swing=i===4?d:a,bend=i===4?(d===1?9:36):10+38*max(0,-cos(t)*d)
-   set('hip',10+26*swing,1,0);set('knee',bend);set('ankle',10+26*swing-bend+max(0,-swing)*20,0,0)
-   set('shoulder',-79,-21*swing-7,0,0);set('elbow',16-9*swing,-30);p.spine=[-6*swing*d,4,0]
-  }
   if(i===5){set('shoulder',66,0,0,0);set('elbow',6,18);set('hip',0,12,0);set('ankle',0,-12,0);p.head=[0,-17,0]}
  }
  return p
@@ -1081,7 +1170,9 @@ function build(quick=false){
  }
  geo=finish(surface,m)
  $('meshCount').textContent=numberFormat.format(geo.pos.length/3)+' vértices · '+numberFormat.format(geo.idx.length/3)+' triángulos'
- bind();deform();draw();stats()
+ bind()
+ if(preset===4||walkFrame)pose=walkingPose(preset===4?0:clock)
+ deform();draw();stats()
 }
 
 // Ruta de respaldo para navegadores sin aceleración 3D.
@@ -1139,7 +1230,7 @@ const fmt=v=>String(round(v*10)/10).replace('.',',')
 const cm=v=>fmt(v)+' cm'
 const panel=$('panel')
 let historyList=[],future=[],previous='',timer,dirty=false,opened=new Set([0]),scroll=0
-const snapshot=()=>JSON.stringify({format:'invernadero.jardinera.v1',shape,pose,tone,preset,look})
+const snapshot=()=>JSON.stringify({format:'invernadero.jardinera.v1',shape,pose,tone,preset,look,...(walkFrame?{walkClock:clock}:{})})
 function commit(){
  const now=snapshot()
  if(previous!==now){if(previous){historyList.push(previous);if(historyList.length>65)historyList.shift();future=[]}previous=now}
@@ -1159,7 +1250,9 @@ function restore(data){
   p[id]=arr.map((v,i)=>{if(!Number.isFinite(v))throw Error(id);return clamp(v,...joints[j][i+1].slice(1))})
  }
  clearTimeout(timer);dirty=false;shape=sh;pose=p;tone=d.tone;look=[0,1,2].includes(d.look)?d.look:0;preset=Number.isInteger(d.preset)&&d.preset>=0&&d.preset<=6?d.preset:6
- $('pose').selectedIndex=preset;build();renderPanel()
+ walkFrame=preset===6&&Number.isFinite(d.walkClock)
+ clock=walkFrame?d.walkClock:0
+ $('pose').selectedIndex=walkFrame?7:preset;build();renderPanel()
 }
 function travel(src,dst){
  pause()
@@ -1270,27 +1363,39 @@ function syncRanges(){
  for(let el of panel.querySelectorAll('input[type=range]')){el.value=val(key(part),+el.dataset.k);valueText(el)}
 }
 function custom(){
+ walkFrame=false
  $('pose').selectedIndex=preset=6;deform();draw()
 }
 function choosePose(i){
- pause();pose=posture(i);$('pose').selectedIndex=preset=i;deform();draw();syncRanges();commit()
+ pause();walkFrame=false;clock=0;pose=posture(i);$('pose').selectedIndex=preset=i;deform();draw();syncRanges();commit()
 }
-$('pose').onchange=e=>choosePose(e.target.selectedIndex)
+$('pose').onchange=e=>{
+ if(e.target.selectedIndex===7)startWalk()
+ else choosePose(e.target.selectedIndex)
+}
 function pause(){
- if(playing){playing=false;$('play').title='Reproducir ciclo de movimiento';$('play').setAttribute('aria-label',$('play').title);$('play').innerHTML=icon('play');syncRanges();commit()}
+ if(playing){playing=false;$('play').title='Reproducir caminata';$('play').setAttribute('aria-label',$('play').title);$('play').innerHTML=icon('play');syncRanges();commit()}
 }
-let last=0,anim=0,clock=0
+let last=null,anim=0,clock=0,walkFrame=false
 function tick(time){
- const dt=min(80,time-last)/1000;last=time;anim=0
+ const dt=last===null?0:clamp(time-last,0,80)/1000;last=time;anim=0
  if(spin)yaw+=dt*.58
- if(playing){clock-=dt*3.35;pose=posture(6,clock);deform();syncRanges()}
+ if(playing){clock=(clock-dt*3.35)%(2*PI);pose=posture(6,clock);deform();syncRanges()}
  if(spin||playing){draw();anim=requestAnimationFrame(tick)}
 }
 function animate(){if(!anim)anim=requestAnimationFrame(tick)}
-$('play').onclick=()=>{
- if(playing)pause()
- else{playing=true;$('play').title='Pausar movimiento';$('play').setAttribute('aria-label',$('play').title);$('pose').selectedIndex=preset=6;$('play').innerHTML=icon('pause');animate()}
+function startWalk(){
+ if(!walkFrame)clock=0
+ playing=walkFrame=true
+ last=null
+ preset=6
+ $('pose').selectedIndex=7
+ $('play').title='Pausar caminata'
+ $('play').setAttribute('aria-label',$('play').title)
+ $('play').innerHTML=icon('pause')
+ pose=walkingPose(clock);deform();syncRanges();draw();animate()
 }
+$('play').onclick=()=>playing?pause():startWalk()
 function rotate(v){spin=v;$('spin').classList.toggle('on',v);if(spin)animate()}
 $('spin').onclick=()=>rotate(!spin)
 for(let el of $('views').children)el.onclick=()=>{rotate(false);yaw=+el.dataset.v*rad;pitch=0;draw()}
