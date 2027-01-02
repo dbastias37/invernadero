@@ -73,6 +73,8 @@ main{grid-template-columns:1fr;grid-template-rows:53% 47%}aside{border:0;border-
 @media(max-width:1200px){.looks{top:65px;transform:translateX(-50%)}}
 @media(max-width:780px) and (orientation:portrait),(max-width:620px){.looks{top:46px}.looks button{min-height:24px}}
 @media(max-height:550px) and (min-width:621px){.looks{top:46px}.looks button{min-height:23px}}
+#meshCount{position:absolute;bottom:72px;right:20px;padding:6px 11px;background:#153d31ec;color:#f5fff3;border-radius:8px;font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none}
+@media(max-width:780px),(max-height:550px){#meshCount{bottom:50px;right:8px;font-size:11px;padding:4px 8px}}
 </style>
 <header>
  <div class="brand"><svg viewBox="0 0 32 34"><path fill="currentColor" stroke="none" d="M15 22C4 22 1 16 1 8c10 0 15 5 14 14M17 16C16 6 22 2 31 1c0 9-4 15-14 15"/><path d="M16 31v-9q0-8 7-13M16 24 8 15M9 31h14"/></svg><strong>Invernadero</strong><span>Estudio de la jardinera</span></div>
@@ -87,7 +89,7 @@ main{grid-template-columns:1fr;grid-template-rows:53% 47%}aside{border:0;border-
  </div>
  <div class="group zoom"><button id="plus" title="Acercar" data-i="plus"></button><span id="mag">100%</span><button id="minus" title="Alejar" data-i="minus"></button></div>
  <div class="group looks" role="group" aria-label="Vista de la jardinera"><button data-look="0">Uniforme</button><button data-look="1">Cuerpo</button><button data-look="2">Molde</button></div>
- <div id="hint">Arrastra para girar · Rueda para acercar · Mayús + arrastre para desplazar</div>
+ <output id="meshCount" aria-live="polite" hidden></output><div id="hint">Arrastra para girar · Rueda para acercar · Mayús + arrastre para desplazar</div>
  <div class="tool bottom">
   <div class="group"><button id="play" title="Reproducir ciclo de movimiento" data-i="play"></button><select id="pose" aria-label="Postura"><option>Pose en T</option><option>Reposo</option><option>Saludo</option><option>En cuclillas</option><option>Paso</option><option>Estiramiento</option><option disabled>Personalizada</option></select></div>
   <div class="group"><button id="guides" class="tog on" title="Guías de cabeza" data-i="ruler"><span>Guías</span></button><button id="bones" class="tog" title="Mostrar articulaciones" data-i="bones"><span>Puntos</span></button><button id="mesh" class="tog" title="Ver malla" data-i="mesh"><span>Malla</span></button></div>
@@ -130,12 +132,140 @@ function measure(){
 
 let m=measure()
 
+// Colapsos de aristas sobre la superficie en reposo. Las cuádricas acumulan el
+// error de los planos originales y se descartan al construir la malla final.
+function compact(P,F,m,goal){
+ const n=P.length/3,q=new Float64Array(n*10),next=new Int32Array(F.length),first=new Int32Array(n)
+ const flags=new Uint8Array(n),mark=new Int32Array(n),map=new Int32Array(n)
+ const costBins=new Int32Array(1024),chain=new Int32Array(F.length),aQ=new Float64Array(10)
+ const {s,hip,knee,ank,sh,sx,ex,wx,wa}=m
+ const weights=new Float32Array(n),flex=new Float32Array(n)
+ for(let i=0;i<n;i++){
+  const x=abs(P[3*i]),y=P[3*i+1]
+  let w=1
+  if(y>sh-12*s){
+   w=x>wx?1.5+7*soft(wx+11*s*m.f.hand,wx+16*s*m.f.hand,x):x>sx-8*s?1.15+max(13*soft(10*s,1*s,abs(x-ex)),5.5*soft(13*s,1*s,abs(x-sx)),3*soft(6*s,0,abs(x-wx))):1.88
+  }else if(y<hip+9*s){
+   w+=2.35*max(soft(13*s,0,abs(y-hip+5*s)),soft(9*s,0,abs(y-knee)),soft(7*s,0,abs(y-ank)))
+  }
+  if(!look&&min(abs(y-wa+1.55*s),abs(y-ank-6.38*s),abs(y-2.68*s))<1.55*s)w+=.92
+  weights[i]=w
+  if(y>sh-12*s&&x<wx+2*s){
+   flex[i]=max(soft(10*s,0,abs(x-ex)),soft(10*s,0,abs(x-sx)),x<sx?soft(sh-2*s,sh+6*s,y)*.68:0)
+  }else if(y<hip+10*s)flex[i]=.37*max(soft(10*s,0,abs(y-knee)),soft(13*s,0,abs(y-hip)))
+
+ }
+ for(let k=0;k<F.length;k+=3){
+  let a=3*F[k],b=3*F[k+1],c=3*F[k+2]
+  const x=P[b]-P[a],y=P[b+1]-P[a+1],z=P[b+2]-P[a+2],u=P[c]-P[a],v=P[c+1]-P[a+1],w=P[c+2]-P[a+2]
+  let A=y*w-z*v,B=z*u-x*w,C=x*v-y*u,D=-(A*P[a]+B*P[a+1]+C*P[a+2])
+  const area=sqrt(A*A+B*B+C*C)||1
+  for(let j=k;j<k+3;j++){
+   const i=10*F[j],r=weights[F[j]]/area
+   q[i]+=A*A*r;q[i+1]+=A*B*r;q[i+2]+=A*C*r;q[i+3]+=A*D*r
+   q[i+4]+=B*B*r;q[i+5]+=B*C*r;q[i+6]+=B*D*r;q[i+7]+=C*C*r;q[i+8]+=C*D*r;q[i+9]+=D*D*r
+  }
+ }
+ let rx,ry,rz
+ function candidate(i,j){
+  let a=i*10,b=j*10
+  for(let d=0;d<10;d++)aQ[d]=q[a+d]+q[b+d]
+  const A=aQ[0],B=aQ[1],C=aQ[2],D=aQ[3],E=aQ[4],G=aQ[5],H=aQ[6],U=aQ[7],V=aQ[8]
+  a=3*i;b=3*j
+  const x=(P[a]+P[b])*.5,y=(P[a+1]+P[b+1])*.5,z=(P[a+2]+P[b+2])*.5
+  const r=x-P[a],t=y-P[a+1],p=z-P[a+2],len2=r*r+t*t+p*p
+  // Mínimo regularizado hacia el centro de la arista para evitar agujas.
+  const reg=.0014*(A+E+U)+1e-6,M=A+reg,N=E+reg,O=U+reg
+  const aa=N*O-G*G,ab=C*G-B*O,ac=B*G-C*N,bb=M*O-C*C,bc=B*C-M*G,cc=M*N-B*B
+  const det=M*aa+B*ab+C*ac,X=A*x+B*y+C*z+D,Y=B*x+E*y+G*z+H,Z=C*x+G*y+U*z+V
+  let dx=-(aa*X+ab*Y+ac*Z)/det,dy=-(ab*X+bb*Y+bc*Z)/det,dz=-(ac*X+bc*Y+cc*Z)/det
+  const e=min(1,sqrt(.38*len2/(dx*dx+dy*dy+dz*dz+1e-20)))
+  rx=x+dx*e;ry=y+dy*e;rz=z+dz*e
+  const err=rx*(rx*A+2*(B*ry+C*rz+D))+ry*(ry*E+2*(G*rz+H))+rz*(rz*U+2*V)+aQ[9]
+  return max(0,err)+(.007+.047*(flex[i]+flex[j]))*len2*len2*(weights[i]+weights[j])
+ }
+ const nextEdge=k=>k%3===2?k-2:k+1
+ // Comprobar el enlace topológico y el sentido de cada cara afectada.
+ function safe(i,j){
+  let shared=0,deleted=0
+  for(let s=0;s<2;s++){
+   const a=s?j:i,b=s?i:j
+   for(let h=first[a];h!==-1;h=next[h]){
+    const he=nextEdge(h),v=F[he],u=F[nextEdge(he)]
+    if(!s)mark[v]=i+1
+    else if(mark[v]===i+1)shared++
+    if(u===b||v===b){deleted++;continue}
+    const k=3*a,l=3*v,r=3*u
+    let x=P[l]-P[k],y=P[l+1]-P[k+1],z=P[l+2]-P[k+2],dx=P[r]-P[l],dy=P[r+1]-P[l+1],dz=P[r+2]-P[l+2]
+    const nx=y*dz-z*dy,ny=z*dx-x*dz,nz=x*dy-y*dx
+    x=P[l]-rx;y=P[l+1]-ry;z=P[l+2]-rz
+    const ux=y*dz-z*dy,uy=z*dx-x*dz,uz=x*dy-y*dx
+    if(nx*ux+ny*uy+nz*uz<.14*(nx*nx+ny*ny+nz*nz))return false
+    if(ux*ux+uy*uy+uz*uz<.003*(dx*dx+dy*dy+dz*dz)**2)return false
+   }
+  }
+  return shared===2&&deleted===4
+ }
+ let count=n,K=F.length
+ for(let pass=0;pass<42&&count>goal;pass++){
+  costBins.fill(-1);first.fill(-1);flags.fill(0);mark.fill(0)
+  let done=0,seen=0
+  for(let k=0;k<K;k++){
+   let i=F[k],j=F[nextEdge(k)]
+   next[k]=first[i];first[i]=k
+   if(i>=j)continue
+   const c=candidate(i,j)
+   const bucket=clamp(floor(512+16*Math.log2(1e-10+c)),0,1023)
+   chain[k]=costBins[bucket];costBins[bucket]=k
+  }
+  for(let bucket=0;bucket<1024&&count>goal;bucket++){
+   for(let k=costBins[bucket];k!==-1&&count>goal;k=chain[k]){
+    seen++
+    let i=F[k],j=F[nextEdge(k)]
+    if(flags[i]||flags[j])continue
+    candidate(i,j)
+    if(!safe(i,j))continue
+    for(let a=i;;a=j){
+     for(let l=first[a];l!==-1;l=next[l])flags[F[nextEdge(l)]]=1
+     if(a===j)break
+    }
+    flags[i]=flags[j]=1
+    map[j]=i+1
+    P[3*i]=rx;P[3*i+1]=ry;P[3*i+2]=rz
+    for(let d=0;d<10;d++)q[i*10+d]+=q[j*10+d]
+    count--;done++
+   }
+   if(seen>K*.153&&done>0)break
+  }
+  if(!done)break
+  let d=0
+  for(let k=0;k<K;k+=3){
+   const a=map[F[k]]?map[F[k]]-1:F[k],b=map[F[k+1]]?map[F[k+1]]-1:F[k+1],c=map[F[k+2]]?map[F[k+2]]-1:F[k+2]
+   if(a!==b&&b!==c&&c!==a){F[d++]=a;F[d++]=b;F[d++]=c}
+  }
+  K=d
+ }
+ map.fill(-1);let d=0
+ const out=new Float32Array(3*count)
+ for(let k=0;k<K;k++){
+  const i=F[k]
+  if(map[i]===-1){
+   out[3*d]=P[3*i];out[3*d+1]=P[3*i+1];out[3*d+2]=P[3*i+2]
+   map[i]=d++
+  }
+  F[k]=map[i]
+ }
+ return {pos:out.slice(0,d*3),idx:F.slice(0,K)}
+}
+
+
 // Campo implícito de secciones elípticas. La unión suave se triangula una sola vez por cambio corporal.
 function sculpt(m,quick=false){
  const {f,H,h,s,b,hip,ank,knee,chin,sh,wa,sx,ex,wx,tip,hx,kx,ax}=m
- const step=(quick?1.32:.78)*s
- function grid(a,e,test){let v=[];while(a<e){v.push(a);a+=step*(test(a)?.55:1)}return v}
- const X=grid(-tip-6,tip+6,x=>abs(x)>wx-3*b),Y=grid(-4,chin+11*b,y=>abs(y-sh)<4*b||y<6*b),Z=grid(-26*b,32*b,z=>abs(z)<9*b)
+ const step=(quick?1.6:1.23)*s
+ function grid(a,e,test){let v=[];while(a<e){v.push(a);a+=test(a)?step*(quick?.46:.402):step}return v}
+ const half=grid(0,tip+6,x=>x>wx-3*b),X=half.slice(1).reverse().map(x=>-x).concat(half)
+ const Y=grid(-4,chin+11*b,y=>abs(y-sh)<4*b||y<6*b),Z=grid(-26*b,32*b,z=>abs(z)<9*b)
  const nz=Z.length,ny=Y.length,dx=ny*nz,dy=nz,n=X.length*dx
  const D=new Float32Array(n).fill(100),low=new Int16Array(n/nz).fill(nz),high=new Int16Array(n/nz)
  function bound(A,v){let i=0;while(i<A.length&&A[i]<v)i++;return i}
@@ -244,6 +374,26 @@ function sculpt(m,quick=false){
    }
   }
  }
+ // Cuando una cara del campo tiene dos esquinas interiores diagonales,
+ // resolver la ambigüedad antes de crear una arista compartida por cuatro caras.
+ function repair(i,u,v){
+  if((D[i]<0)===(D[i+u]<0)||(D[i]<0)===(D[i+v]<0)||(D[i]<0)!==(D[i+u+v]<0))return 0
+  const a=D[i]<0?i+u:i,b=D[i]<0?i+v:i+u+v
+  D[D[a]<D[b]?a:b]=-.015*s
+  return 1
+ }
+ for(let pass=0;pass<4;pass++){
+  let changed=0
+  for(let x=0;x<X.length-1;x++)for(let y=0;y<ny-1;y++){
+   const row=x*ny+y
+   for(let z=low[row];z<min(nz-1,high[row]);z++){
+    const i=row*nz+z
+    if(abs(D[i])>2.2*step)continue
+    changed+=repair(i,1,dy)+repair(i,1,dx)+repair(i,dy,dx)
+   }
+  }
+  if(!changed)break
+ }
  // Surface nets con conectividad compartida y relajación superficial.
  const ids=new Int32Array(n),V=[],I=[],deps=[dx,dy,1],off=[0,dx,dy,dx+dy,1,dx+1,dy+1,dx+dy+1]
  const edges=[]
@@ -269,7 +419,7 @@ function sculpt(m,quick=false){
   }
  }
  let pos=new Float32Array(V),idx=new Uint32Array(I),acc=new Float32Array(V.length),degree=new Uint16Array(V.length/3)
- for(let pass=0;pass<(quick?2:4);pass++){
+ for(let pass=0;pass<2;pass++){
   acc.fill(0);degree.fill(0)
   for(let i=0;i<I.length;i++){
    let a=idx[i],b=idx[i%3===2?i-2:i+1];degree[a]++
@@ -277,7 +427,7 @@ function sculpt(m,quick=false){
   }
   for(let i=0;i<V.length;i++)pos[i]=mix(pos[i],acc[i]/degree[floor(i/3)],.57)
  }
- return {pos,idx,torso}
+ return {...compact(pos,idx,m,3000),torso}
 }
 
 // Plantilla de la jardinera. Perfil de src/qx/cara.js y curvas del peinado 18 de src/qx/cabello.js.
@@ -293,26 +443,32 @@ function sample(list,t){
 function finish(surface,m){
  const {h,s,b,hip,ank,knee,chin,sh,wa,sx,ex,wx,hx,kx,ax,f}=m
  const V=Array.from(surface.pos),I=Array.from(surface.idx),colors=[]
- const skin=RGB(tones[tone]),wool=RGB('#ffeac3'),grape=RGB('#9b3d51'),dark=RGB('#742a3e'),gold=RGB('#f5bc58'),seam=RGB('#d89588'),boot=RGB('#aa603d'),glove=RGB('#20383b'),ivory=RGB('#fff3d4')
- const top=wa+(sh-wa)*.82,waist=wa-1.55*b,sole=RGB('#553321')
- for(let i=0;i<V.length;i+=3){
-  let x=abs(V[i]),y=V[i+1],z=V[i+2],c=skin
-  if(!look){
-   if(y<ank+6.38*b)c=y<2.68*b?sole:boot
-   else if(y<waist)c=grape
-   else if(y>sh+7.52*b&&x<9*b*f.neckW)c=skin
-   else if(x>ex+.148*(wx-ex))c=x>wx-4.56*b?glove:skin
-   else{
-    const arm=soft(sx-2*b,sx+3*b,x)
-    let a=Math.atan2(y-sh,z),g=sin((x/b)*2.86)*.5+.5
-    c=shade(wool,.995-.136*mix(g**2,(.5+.5*cos(23*a))**3,arm))
-   }
-  }
-  colors.push(...c)
- }
+ const skin=RGB(tones[tone]),wool=RGB('#ffeac3'),grape=RGB('#9b3d51'),dark=RGB('#742a3e'),gold=RGB('#f5bc58'),seam=RGB('#d89588'),glove=RGB('#20383b'),ivory=RGB('#fff3d4')
+ const top=wa+(sh-wa)*.82,waist=wa-1.55*b
+ for(let i=0;i<V.length;i+=3)colors.push(...skin)
  const skinEnd=V.length
  let tr=(x,y,z)=>[x,y,z]
- function patch(n,k,fun,color,wrap=true,flip=false){
+ function patch(n,k,fun,color,wrap=true,flip=false,loop=false,poles=false){
+  if(loop||poles){
+   const rows=[]
+   for(let j=0;j<=k;j++){
+    if(loop&&j===k){rows.push(rows[0]);break}
+    const row=[]
+    for(let i=0;i<n;i++){
+     if(poles&&(j===0||j===k)&&i>0){row.push(row[0]);continue}
+     row.push(V.length/3)
+     const p=fun(i/n,j/k,i,j)
+     V.push(...tr(...p));colors.push(...color)
+    }
+    rows.push(row)
+   }
+   for(let j=0;j<k;j++)for(let i=0;i<n;i++){
+    const h=(i+1)%n,a=rows[j][i],b=rows[j][h],c=rows[j+1][i],d=rows[j+1][h]
+    if(a!==b)flip?I.push(a,c,b):I.push(a,b,c)
+    if(c!==d)flip?I.push(b,c,d):I.push(b,d,c)
+   }
+   return
+  }
   let start=V.length/3,N=n+Number(!wrap)
   for(let j=0;j<=k;j++)for(let i=0;i<N;i++){
    const p=fun(i/n,j/k,i,j)
@@ -324,13 +480,17 @@ function finish(surface,m){
   }
  }
  function ball(c,x,y,z,rx,ry=rx,rz=rx,az=0,ay=0,n=16){
-  patch(n,max(7,round(n*.72)),(u,v)=>{
+  const size=max(rx,ry,rz)
+  n=n===22?12:size<.01?6:size<.028?8:size<.2?14:8
+  patch(n,max(4,round(n*.56)),(u,v)=>{
    let a=u*tau,t=(v-.5)*(PI-.0008),px=sin(a)*cos(t)*rx,py=sin(t)*ry,pz=cos(a)*cos(t)*rz,X=px*cos(az)-py*sin(az)
    return [x+X*cos(ay)+pz*sin(ay),y+px*sin(az)+py*cos(az),z+pz*cos(ay)-X*sin(ay)]
-  },c)
+  },c,true,false,false,true)
  }
  function tube(c,ps,ref=[0,0,1],n=12,res=4){
-  let K=(ps.length-1)*res,pts=ps.map(([x,y,z,w,h=w])=>[x,y,z,w,h]),rows=Array.from({length:K+1},(_,i)=>sample(pts,i/K)),R=ref
+  const K=n===7?min(ps.length-1,6):n===12?2*(ps.length-1):round(2.4*(ps.length-1))
+  n=n===7?3:n===12?6:n===18?8:10
+  let pts=ps.map(([x,y,z,w,h=w])=>[x,y,z,w,h]),rows=Array.from({length:K+1},(_,i)=>sample(pts,i/K)),R=ref
   let frames=rows.map((r,j)=>{
    let D=unit(rows[min(K,j+1)].slice(0,3).map((x,i)=>x-rows[max(0,j-1)][i]))
    let X=unit(cross(D,R)),Z=unit(cross(X,D));R=Z
@@ -355,8 +515,8 @@ function finish(surface,m){
   return mix(a[3],c[3],t)+mix(a[2],c[2],t)*sqrt(max(0,1-(x/mix(a[1],c[1],t))**2))+swell(x,y)
  }
  const rose=RGB('#e04c47'),hair=RGB('#6c3828'),lit=RGB('#884830'),brow=RGB('#442321'),ink=RGB('#1c141a')
- patch(90,56,(u,t,i,j)=>{
-  const a=tau*u-.46*sin(tau*u),[y,w,d,z]=rows[j],x=w*sin(a)
+ patch(40,22,(u,t,i,j)=>{
+  const a=tau*u-.46*sin(tau*u),[y,w,d,z]=sample(prof,t),x=w*sin(a)
   return [x,y,z+d*cos(a)+(cos(a)>0?swell(x,y):0)]
  },(x,y,z)=>look===2?skin:tint(skin,rose,z>0?.61*gauss(abs(x)-.111,y+.06,.05,.034)+.24*gauss(x,y+.054,.03,.02):0))
  for(let d of [-1,1]){
@@ -371,14 +531,14 @@ function finish(surface,m){
   tube(hair,[[.125*d,.148,.089,.023],[.17*d,.092,.083,.034],[.19*d,.031,.068,.022],[.182*d,-.03,.075,.008],[.172*d,-.052,.09,.0001]],[.6*d,0,1])
  }
  if(look!==2){
-  for(let j=0;j<2;j++)patch(34,5,(u,t)=>{
+  for(let j=0;j<2;j++)patch(14,1,(u,t)=>{
    let q=u*2-1,x=q*.052,contour=max(0,1-q*q)**.56
    let y=-.104+.025*q*q+contour*.014*(t*(j?.37:1)-1)
    return [x,y,front(x,y)+.002+j*.0003]
   },j?RGB('#ec8180'):RGB('#451b2c'),false)
-  patch(80,30,(u,t)=>{
+  patch(36,11,(u,t)=>{
    let a=tau*u,f=cos(a),v=sin(a),theta=(1-t)*(1.76-.7*f-.19*max(0,f)**4-.039*v)+.002
-   let w=1+.014*cos(a*14+.9*t)*sin(theta)-.16*(1-soft(0,1,t*8))+.008*cos(23*a-1.9*t)*sin(theta)
+   let w=1+.006*cos(a*14+.9*t)*sin(theta)-.16*(1-soft(0,1,t*8))+.003*cos(23*a-1.9*t)*sin(theta)
    return [.227*w*sin(theta)*v,.019+.244*cos(theta)*w,-.013+.213*w*sin(theta)*f+.034*max(0,-f)*(1-soft(0,1,t*7))]
   },(x,y,z,u,v)=>tint(hair,lit,.13+.13*cos(21*tau*u+y*9)))
   const lock=(c,pts,r)=>tube(c,pts.map(([x,...rest])=>[-x,...rest]),r,18,5)
@@ -403,10 +563,10 @@ function finish(surface,m){
  if(!look){
   // Detalles del uniforme sobre la envolvente continua. No se superponen cilindros en la cadera.
   function band(c,x,y,z,rx,rz,r,t=r){
-   patch(52,10,(u,v)=>{
+   patch(22,5,(u,v)=>{
     let a=tau*u,l=tau*v
     return [x+sin(a)*(rx+r*cos(l)),y+t*sin(l),z+cos(a)*(rz+r*cos(l))]
-   },c)
+   },c,true,false,true)
   }
   function frontBody(x,y,off=0,side=1){
    const rows=surface.torso
@@ -418,12 +578,12 @@ function finish(surface,m){
   const bw=13.55*b*mix(f.chest,f.waist,.38)
   function loop(y,w,r,c){
    const rows=surface.torso
-   patch(92,10,(u,v)=>{
+   patch(34,4,(u,v)=>{
     const Y=y+w*sin(tau*v)
     let i=1;while(i<rows.length-1&&rows[i][0]<Y)i++
     const [,rx,rz,,z]=sample(rows,(i-1+clamp((Y-rows[i-1][0])/(rows[i][0]-rows[i-1][0]),0,1))/(rows.length-1))
     return [sin(u*tau)*(rx+r*cos(tau*v)+.32*b),Y,z+cos(u*tau)*(rz+r*cos(tau*v)+.32*b)]
-   },c)
+   },c,true,false,true)
   }
   loop(waist,.84*b,.37*b,grape)
   loop(waist-.39*b,.11*b,.49*b,dark)
@@ -433,11 +593,11 @@ function finish(surface,m){
     let x=(2*u-1)*bw*(1-.035*v),y=mix(waist-1.3*b,top,v)
     return [x,y,frontBody(x,y,off,side)]
    }
-   patch(46,26,(u,v)=>bib(u,v,.47),grape,false,side<0)
+   patch(12,8,(u,v)=>bib(u,v,.47),grape,false,side<0)
    for(let d of [-1,1]){
     let x=d*bw*.77
     let mid=sh+6.39*b,rz=frontBody(x,sh,1.05)
-    patch(9,25,(u,v)=>{
+    patch(3,10,(u,v)=>{
      let w=(u-.5)*2.88*b,xx=x+w+1.7*b*d*v
      if(v<.43){let y=mix(top-2*b,sh,v/.43);return [xx,y,frontBody(xx,y,.9,side)]}
      let a=PI*.5*(v-.43)/.57
@@ -452,8 +612,8 @@ function finish(surface,m){
    let x=(u*2-1)*bw*.64,y=mix(waist+3.14*b+.93*b*abs(u*2-1),top-4.35*b,v)
    return [x,y,frontBody(x,y,a)]
   }
-  patch(32,14,(u,v)=>pocket(u,v,.98),dark,false)
-  patch(32,6,(u,v)=>pocket(u,.68+.32*v,1.21),RGB('#b65e64'),false)
+  patch(8,4,(u,v)=>pocket(u,v,.98),dark,false)
+  patch(8,2,(u,v)=>pocket(u,.68+.32*v,1.21),RGB('#b65e64'),false)
   for(let i of [0,1])cord(seam,Array.from({length:10},(_,j)=>pocket(i,j/9,1.31)),.11*b)
   cord(seam,Array.from({length:19},(_,j)=>pocket(j/18,0,1.22)),.12*b)
   ball(gold,...pocket(.5,.81,1.36),.62*b,.62*b,.45*b)
@@ -469,17 +629,17 @@ function finish(surface,m){
     cord(ivory,[lace(j,y),[x,(y+.61)*b,(8.41+max(0,13.16-y)*1.19)*f.foot*b],lace(-j,y+1.2)],.24*b)
    }
    function cuff(x,ry,rz,r,c,width,y0){
-    patch(42,10,(u,v)=>{
+    patch(18,4,(u,v)=>{
      let a=tau*u,l=tau*v
      return [d*(x-width*sin(l)),sh+y0*b+sin(a)*(ry+r*cos(l)),cos(a)*(rz+r*cos(l))]
-    },c,true,d<0)
+    },c,true,d<0,true)
    }
    cuff(ex+.126*(wx-ex),(5.4*f.foreW+1.46)*b,(5.46*f.foreW+1.5)*b,.51*b,wool,1.01*b,-.19)
    cuff(wx-4*b,(3.79*f.wrist+.52)*b,(4.26*f.wrist+.59)*b,.84*b,glove,1.82*b,0)
    cuff(wx-4.01*b,(3.79*f.wrist+1.36)*b,(4.26*f.wrist+1.44)*b,.13*b,gold,.27*b,0)
   }
  }
- return {pos:new Float32Array(V),idx:new Uint32Array(I),color:new Float32Array(colors),skinEnd,headEnd}
+ return {pos:new Float32Array(V),idx:new Uint16Array(I),color:new Float32Array(colors),skinEnd,headEnd}
 }
 
 
@@ -554,7 +714,7 @@ function bind(){
    add('knee'+s,soft(knee+8*b,knee-8*b,y));add('ankle'+s,soft(ank+6*b,ank-4*b,y));add('toe'+s,soft(8*b,16*b,z/f.foot)*soft(ank+1*b,ank-3*b,y))
   }
  }
- geo.xyz=new Float32Array(pos.length);geo.norm=new Float32Array(pos.length)
+ geo.xyz=new Float32Array(pos.length);geo.norm=new Float32Array(pos.length);geo.filter=new Float32Array(geo.skinEnd)
  // Relajar los pliegues locales cuando el hombro gira respecto del torso.
  const links=[],edges=[],degree=new Uint16Array(pos.length/3)
  for(let i=0;i<geo.idx.length;i++){
@@ -576,14 +736,14 @@ function deform(){
  }
  if(B.shoulderL.q[3]<.998||B.shoulderR.q[3]<.998){
   const {links,edges,degree}=geo.relax
-  for(let t=0;t<9;t++){
+  for(let t=0;t<2;t++){
    for(let i of links)N[i]=N[i+1]=N[i+2]=0
    for(let i=0;i<edges.length;i+=2){
     const a=edges[i],c=edges[i+1]
     N[a]+=v[c];N[a+1]+=v[c+1];N[a+2]+=v[c+2]
    }
    for(let i of links){
-    let w=.73*soft(1,.94,(pos[i]>0?B.shoulderL:B.shoulderR).q[3])*soft(13,6,abs(abs(pos[i])-m.sx)/m.b)*soft(13,7,abs(pos[i+1]-m.sh)/m.b)
+    let w=.34*soft(1,.94,(pos[i]>0?B.shoulderL:B.shoulderR).q[3])*soft(13,6,abs(abs(pos[i])-m.sx)/m.b)*soft(13,7,abs(pos[i+1]-m.sh)/m.b)
     for(let k=0;k<3;k++)v[i+k]=mix(v[i+k],N[i+k]/degree[i/3],w)
    }
   }
@@ -594,8 +754,22 @@ function deform(){
  for(let i=0;i<I.length;i+=3){
   const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3
   const x=v[b]-v[a],y=v[b+1]-v[a+1],z=v[b+2]-v[a+2],u=v[c]-v[a],w=v[c+1]-v[a+1],g=v[c+2]-v[a+2]
-  const j=y*g-z*w,k=z*u-x*g,l=x*w-y*u
+  let j=y*g-z*w,k=z*u-x*g,l=x*w-y*u
+  if(a<geo.skinEnd){
+   const r=1/(sqrt(j*j+k*k+l*l)+.000001)
+   j*=r;k*=r;l*=r
+  }
   N[a]+=j;N[b]+=j;N[c]+=j;N[a+1]+=k;N[b+1]+=k;N[c+1]+=k;N[a+2]+=l;N[b+2]+=l;N[c+2]+=l
+ }
+ const scratch=geo.filter,end=geo.skinEnd
+ for(let i=0;i<end;i+=3){
+  let k=1/(sqrt(N[i]**2+N[i+1]**2+N[i+2]**2)||1)
+  for(let j=i;j<i+3;j++)scratch[j]=N[j]*k
+ }
+ for(let i=0;i<end;i++)N[i]=scratch[i]*4
+ for(let k=0;k<I.length&&3*I[k]<end;k++){
+  const a=3*I[k],b=3*I[k%3===2?k-2:k+1],w=soft(.52,.92,scratch[a]*scratch[b]+scratch[a+1]*scratch[b+1]+scratch[a+2]*scratch[b+2])
+  N[a]+=w*scratch[b];N[a+1]+=w*scratch[b+1];N[a+2]+=w*scratch[b+2]
  }
  upload()
 }
@@ -639,6 +813,10 @@ try{if(gl){
  layout(location=0) in vec3 pos;
  layout(location=1) in vec3 normal;
  layout(location=2) in vec3 albedo;
+ layout(location=3) in vec3 rest;
+ uniform int shellCount;
+ out vec3 basePos;
+ flat out int garment;
  out vec3 dye;
  uniform mat3 cam;
  uniform vec4 screen;
@@ -647,12 +825,30 @@ try{if(gl){
  void main(){
   vec3 p=cam*(pos-vec3(0.,y0,0.));
   gl_Position=vec4(p.xy*screen.xy+screen.zw,-p.z/300.,1.);
-  nn=cam*normalize(normal);dye=albedo;
+  nn=cam*normalize(normal);dye=albedo;basePos=rest;garment=gl_VertexID<shellCount?1:0;
  }`,`
  in vec3 nn;in vec3 dye;
+ in vec3 basePos;
+ flat in int garment;
+ uniform vec4 sizes;
+ uniform vec4 cut;
+ uniform vec3 skinTone;
+ vec3 fabric(){
+   float x=abs(basePos.x),y=basePos.y,b=sizes.x;
+   if(y<cut.x)return (y<2.68*b?vec3(85.,51.,33.):vec3(170.,96.,61.))/255.;
+   if(y<cut.y)return vec3(155.,61.,81.)/255.;
+   if(y>sizes.y+7.52*b&&x<9.*b*sizes.w)return skinTone;
+   if(x>cut.z)return x>cut.w?vec3(32.,56.,59.)/255.:skinTone;
+   float arm=smoothstep(sizes.z-2.*b,sizes.z+3.*b,x);
+   float a=atan(y-sizes.y,basePos.z);
+   float rib=.5+.5*sin(2.86*x/b);
+   float sleeve=.5+.5*cos(23.*a);
+   float weave=mix(rib*rib,sleeve*sleeve*sleeve,arm);
+   return vec3(255.,234.,195.)/255.*(.995-.136*weave);
+ }
  uniform float lines;
  layout(location=0) out vec4 color;layout(location=1) out vec4 cloth;
- void main(){color=vec4(normalize(nn)*.5+.5,lines);cloth=vec4(dye,1.);}
+ void main(){color=vec4(normalize(nn)*.5+.5,lines);cloth=vec4(garment==1?fabric():dye,1.);}
  `)
  const post=program(`
  out vec2 uv;
@@ -687,17 +883,16 @@ try{if(gl){
   color=vec4(mix(lit,vec3(.09,.22,.19),surf.a*.64),1.);
  }`)
  const vao=g.createVertexArray();g.bindVertexArray(vao)
- const buffers=[0,1,2].map(i=>{let b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(i);g.vertexAttribPointer(i,3,g.FLOAT,false,0,0);return b})
+ const buffers=[0,1,2,3].map(i=>{let b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(i);g.vertexAttribPointer(i,3,g.FLOAT,false,0,0);return b})
  const tris=g.createBuffer(),lines=g.createBuffer(),fb=g.createFramebuffer()
- let old=null,w=0,h=0,tex=[]
+ let old=null,w=0,h=0,tex=[],lineCount=0
  upload=()=>{
   g.bindVertexArray(vao)
   if(old!==geo){
    g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,tris);g.bufferData(g.ELEMENT_ARRAY_BUFFER,geo.idx,g.STATIC_DRAW)
-   const arr=new Uint32Array(geo.idx.length*2)
-   for(let i=0;i<geo.idx.length;i++){arr[i*2]=geo.idx[i];arr[i*2+1]=geo.idx[i%3===2?i-2:i+1]}
-   g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,lines);g.bufferData(g.ELEMENT_ARRAY_BUFFER,arr,g.STATIC_DRAW)
+   lineCount=0
    g.bindBuffer(g.ARRAY_BUFFER,buffers[2]);g.bufferData(g.ARRAY_BUFFER,geo.color,g.STATIC_DRAW)
+   g.bindBuffer(g.ARRAY_BUFFER,buffers[3]);g.bufferData(g.ARRAY_BUFFER,geo.pos,g.STATIC_DRAW)
    old=geo
   }
   for(let i of [0,1]){g.bindBuffer(g.ARRAY_BUFFER,buffers[i]);g.bufferData(g.ARRAY_BUFFER,i?geo.norm:geo.xyz,g.DYNAMIC_DRAW)}
@@ -720,13 +915,26 @@ try{if(gl){
   const loc=id=>g.getUniformLocation(main,id),a=cos(yaw),b=sin(yaw),c=cos(pitch),d=sin(pitch)
   g.uniformMatrix3fv(loc('cam'),false,[a,b*d,-b*c,0,c,d,b,-a*d,a*c])
   g.uniform4f(loc('screen'),2*scale/W,2*scale/H,2*cx/W-1,1-2*cy/H)
+  g.uniform1i(loc('shellCount'),look===0?geo.skinEnd/3:0)
+  g.uniform4f(loc('sizes'),m.b,m.sh,m.sx,m.f.neckW)
+  g.uniform4f(loc('cut'),m.ank+6.38*m.b,m.wa-1.55*m.b,m.ex+.148*(m.wx-m.ex),m.wx-4.56*m.b)
+  g.uniform3fv(loc('skinTone'),RGB(tones[tone]))
   g.uniform1f(loc('y0'),m.H/2+ground)
   g.uniform1f(loc('lines'),0);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,tris)
   if(wire){g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1,1)}
-  g.drawElements(g.TRIANGLES,geo.idx.length,g.UNSIGNED_INT,0)
+  g.drawElements(g.TRIANGLES,geo.idx.length,g.UNSIGNED_SHORT,0)
   if(wire){
    g.disable(g.POLYGON_OFFSET_FILL);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,lines)
-   g.uniform1f(loc('lines'),1);g.drawElements(g.LINES,geo.idx.length*2,g.UNSIGNED_INT,0)
+   if(!lineCount){
+    // Una sola línea por arista compartida. El modo normal no crea este búfer.
+    const seen=new Set(),pairs=[],I=geo.idx
+    for(let i=0;i<I.length;i++){
+     const a=I[i],b=I[i%3===2?i-2:i+1],key=min(a,b)*65536+max(a,b)
+     if(!seen.has(key)){seen.add(key);pairs.push(a,b)}
+    }
+    lineCount=pairs.length;g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint16Array(pairs),g.STATIC_DRAW)
+   }
+   g.uniform1f(loc('lines'),1);g.drawElements(g.LINES,lineCount,g.UNSIGNED_SHORT,0)
   }
   g.bindFramebuffer(g.FRAMEBUFFER,null);g.bindVertexArray(null);g.disable(g.DEPTH_TEST)
   g.clear(g.COLOR_BUFFER_BIT);g.useProgram(post)
@@ -813,7 +1021,24 @@ function draw(){
  for(let el of $('views').children)el.classList.toggle('on',cos(yaw-el.dataset.v*rad)>.9999&&abs(pitch)<.01)
 }
 for(let el of document.querySelectorAll('[data-look]'))el.onclick=()=>{pause();look=+el.dataset.look;build();commit()}
-function build(quick=false){document.querySelectorAll('[data-look]').forEach(el=>el.classList.toggle('on',+el.dataset.look===look));m=measure();geo=finish(sculpt(m,quick),m);bind();deform();draw();stats()}
+const surfaces=new Map(),numberFormat=new Intl.NumberFormat('es-CL')
+function build(quick=false){
+ document.querySelectorAll('[data-look]').forEach(el=>el.classList.toggle('on',+el.dataset.look===look))
+ m=measure()
+ // El cuerpo y el molde comparten topología. La caché solo conserva la versión compacta.
+ const key=JSON.stringify([look===0,shape])
+ let surface=surfaces.get(key)
+ if(!surface){
+  surface=sculpt(m,quick)
+  if(!quick){
+   if(surfaces.size>=4)surfaces.delete(surfaces.keys().next().value)
+   surfaces.set(key,surface)
+  }
+ }
+ geo=finish(surface,m)
+ $('meshCount').textContent=numberFormat.format(geo.pos.length/3)+' vértices · '+numberFormat.format(geo.idx.length/3)+' triángulos'
+ bind();deform();draw();stats()
+}
 
 // Ruta de respaldo para navegadores sin aceleración 3D.
 function raster(){
@@ -838,7 +1063,20 @@ function raster(){
    if(z<zbuf[index])continue
    zbuf[index]=z
    let L=(g*light[A/3]+e*light[B/3]+f*light[C/3])*(wire&&min(e,f,g)<.085?.46:1)
-   for(let j=0;j<3;j++)img.data[4*index+j]=255*(geo.color[A+j]*g+geo.color[B+j]*e+geo.color[C+j]*f)*L
+   if(!look&&A<geo.skinEnd){
+    const v=geo.pos,x=abs(v[A]*g+v[B]*e+v[C]*f),y=v[A+1]*g+v[B+1]*e+v[C+1]*f,z=v[A+2]*g+v[B+2]*e+v[C+2]*f
+    const {sh,ank,wx,ex,sx,wa,b}=m
+    let col=0
+    if(y<ank+6.38*b)col=y<2.68*b?0x553321:0xaa603d
+    else if(y<wa-1.55*b)col=0x9b3d51
+    else if(y>sh+7.52*b&&x<9*b*m.f.neckW)col=0
+    else if(x>ex+.148*(wx-ex))col=x>wx-4.56*b?0x20383b:0
+    else{
+     col=0xffeac3
+     L*=.995-.136*mix((.5+.5*sin(x/b*2.86))**2,(.5+.5*cos(23*Math.atan2(y-sh,z)))**3,soft(sx-2*b,sx+3*b,x))
+    }
+    for(let j=0;j<3;j++)img.data[4*index+j]=(col?((col>>(16-j*8))&255):color[j])*L
+   }else for(let j=0;j<3;j++)img.data[4*index+j]=255*(geo.color[A+j]*g+geo.color[B+j]*e+geo.color[C+j]*f)*L
    img.data[4*index+3]=255
   }
  }
@@ -972,7 +1210,10 @@ $('bodyTab').onclick=()=>{tab=0;togglePoints(false);renderPanel()}
 $('poseTab').onclick=()=>{tab=1;togglePoints(true);renderPanel()}
 $('bones').onclick=()=>{if(!points){tab=1;renderPanel()}togglePoints(!points)}
 $('guides').onclick=()=>{$('guides').classList.toggle('on',showGuide=!showGuide);draw()}
-$('mesh').onclick=()=>{$('mesh').classList.toggle('on',wire=!wire);draw()}
+$('mesh').onclick=()=>{
+ wire=!wire;$('mesh').classList.toggle('on',wire);$('mesh').setAttribute('aria-pressed',String(wire))
+ $('meshCount').hidden=!wire;$('hint').hidden=wire;draw()
+}
 function syncRanges(){
  if(!tab)return
  for(let el of panel.querySelectorAll('input[type=range]')){el.value=val(key(part),+el.dataset.k);valueText(el)}
