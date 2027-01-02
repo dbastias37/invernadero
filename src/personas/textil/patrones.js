@@ -1,6 +1,6 @@
 import {Vector3,Quaternion} from 'three'
 
-const {sin,cos,PI,max,min,exp}=Math,tau=2*PI
+const {sin,cos,PI,max,min,exp,sqrt}=Math,tau=2*PI
 const medio=(a,b)=>a.clone().lerp(b,.5)
 const eje=(a,b)=>b.clone().sub(a).normalize()
 const campana=x=>exp(-x*x)
@@ -38,15 +38,14 @@ export function cuerpo(lados,medidas){
 
 // Una curva continua alrededor de la articulación. La sección transversal se
 // transporta con el eje del miembro, sin colapsar al alinear un brazo con X.
-function tramos(lado,brazo){
- const [a,b,c]=brazo?[lado.hombro,lado.codo,lado.muneca]:[lado.cadera,lado.rodilla,lado.tobillo]
+function tramos({hombro:a,codo:b,muneca:c}){
  const d1=eje(a,b),d2=eje(b,c),doblez=1-d1.dot(d2)
  if(d1.lengthSq()<.9||d2.lengthSq()<.9)throw new RangeError('Tramo sin longitud')
  const q=new Quaternion().setFromUnitVectors(abajo,d1)
  const x=new Vector3(1,0,0).applyQuaternion(q),z=new Vector3(0,0,1).applyQuaternion(q)
  const codo=new Quaternion().setFromUnitVectors(d1,d2),giro=new Quaternion()
  function seccion(t){
-  const radio=brazo?.16:.135
+  const radio=.36
   const f=limitar((t-.5+radio)/(2*radio))
   const p=t<.5?a.clone().lerp(b,2*t):b.clone().lerp(c,2*t-1)
   if(f>0&&f<1){
@@ -59,51 +58,11 @@ function tramos(lado,brazo){
  return {seccion,doblez}
 }
 
-function manga(b,i,t,id){
- const k=b.k,s=tramosDe(b,i,true),{p,X,Z}=s.seccion((t-.14)/.86*.994)
- const radio=b.med.brazo
- // La copa se mete bajo el hombro. El puño termina sobre la muñeca.
- p.addScaledVector(b.ejeX,(i===0?1:-1)*k*.047*max(0,1-t*5))
- const amplitud=perfil([.04,.81,.97,1,1,1,1.025,1.04,1.05,1.03,1.06,1.02,.6,.6],t)
- const volumen=(id==='polar'?.043:id==='poleron'?.052:.058)*k
- const r=t>.91?b.med.muneca+(t===1?.003:.009)*k:(radio+volumen)*amplitud
- const axila=campana((t-.58)/.128),bolsa=campana((t-.835)/.08)
- return (punto,u)=>{
-  const a=(u-.5)*tau
-  const pliegue=.038*sin(6*a+3*t)+.048*bolsa*sin(8*a-2*t)+
-   (.054+s.doblez*.049)*axila*sin(63*t+1.3*sin(a))
-  const ancho=r*(1+(t>.91?.009*sin(12*a):pliegue))
-  return punto.copy(p).addScaledVector(X,ancho*sin(a)).addScaledVector(Z,ancho*cos(a))
- }
-}
-function pernera(b,i,t){
- const {p,X,Z}=tramosDe(b,i,false).seccion(-.021+(b.med.bota?.875:.965)*t)
- const r=b.med.muslo
- const rodilla=campana((t-.52)/.124),tobillo=campana((t-.915)/.106)
- const extra=b.k*perfil([-.024,.017,.037,.049,.056,.06,.057,.049,.036,.016,.009],t)
- const signo=i===0?-1:1
- p.addScaledVector(b.base,signo*extra*.47)
- return (punto,u)=>{
-  const a=(u-.5)*tau
-  const pliegue=.044*sin(6*a+2*t)+.021*cos(9*a-4*t)+
-    .059*rodilla*sin(43*t+2*cos(a))+.045*tobillo*cos(65*t+sin(2*a))
-  const ancho=(r+extra)*(1+pliegue*min(1,t*5))
-  const exterior=sin(a)*signo
-  // El volumen adicional se reparte hacia el costado, sin ensanchar el tiro.
-  return punto.copy(p).addScaledVector(X,ancho*sin(a)-signo*max(0,-exterior)**2*extra*.55)
-   .addScaledVector(Z,(ancho+.021*b.k*(1-t))*cos(a))
- }
-}
-function tramosDe(b,i,brazo){
- const clave=(brazo?'brazo':'pierna')+i
- return b[clave]??=tramos(b.lados[i],brazo)
-}
-
 function superior(b,t,id){
  const abierto=id==='cardigan',polar=id==='polar'
  const {med,k,ejeX,ejeY,ejeZ}=b
  const cuello=med.cuello??(polar?.158:.125)*k
- const y=(b.alto+cuello)*(1-t)-(abierto?.082:-.003)*k*t
+ const y=(b.alto+cuello)*(1-t)-(abierto?.018:-.003)*k*t
  const p=b.centro.clone().addScaledVector(ejeY,y)
  const ancho=max(med.pecho+.044*k,med.cadera*1.04+.038*k),prof=med.fondo+.057*k
  const r=perfil([.43,.44,.87,1,1.01,1.01,1.015,1.025,1.037,1.04,1.045,1.04,1.05,1.04,1.02,.93,.925],t)
@@ -122,42 +81,116 @@ function superior(b,t,id){
    .addScaledVector(ejeZ,(prof*(z+borde)+pliegue+tapeta)*cos(a))
  }
 }
-function bajo(b,t,falda){
+export function falda(b,t){
  const {med,k,base,ejeY,frente}=b
- const p=b.centro.clone().addScaledVector(ejeY,.089*k-t*(falda?b.largo*1.044:.177*k))
- const f=falda?perfil([.94,1.05,1.14,1.25,1.36,1.5,1.62,1.78,1.90,2.04,2.18],t)
-  :perfil([.925,.955,1.04,1.082,1.106,1.095,1.015],t)
+ const p=b.centro.clone().addScaledVector(ejeY,.089*k-t*b.largo*1.044)
+ const f=perfil([.94,1.05,1.14,1.25,1.36,1.5,1.62,1.78,1.90,2.04,2.18],t)
  const r=med.cadera*f,z=(med.fondo+.012*k)*f
  return (punto,u)=>{
   const a=(u-.5)*tau
-  const ch=sin(a),cv=cos(a)
-  const arruga=falda?(.008+.039*t)*sin(9*a+t*.66)+(.006+.009*t)*sin(13*a-1.9*t)+.008*cos(5*a+1.3*t)
-   :.004*sin(13*a+t)
+  const arruga=(.008+.039*t)*sin(9*a+t*.66)+(.006+.009*t)*sin(13*a-1.9*t)+.008*cos(5*a+1.3*t)
   const pliegue=k*arruga*min(1,9*t)
-  const h=falda?.014*k*t**3*cos(9*a+1):-.016*k*t**3*cv*cv
-  return punto.copy(p).addScaledVector(ejeY,h).addScaledVector(base,(r+pliegue)*ch)
-   .addScaledVector(frente,(z+pliegue)*cv)
+  return punto.copy(p).addScaledVector(ejeY,.014*k*t**3*cos(9*a+1)).addScaledVector(base,(r+pliegue)*sin(a))
+   .addScaledVector(frente,(z+pliegue)*cos(a))
  }
 }
 
-// n = segmentos de contorno, m = intervalos de arriba abajo.
-// Las distancias máximas de desplazamiento se expresan en metros del patrón.
-export function paneles(id){
- const par=[0,1]
- if(id==='falda')return [
-  {nombre:'Falda',n:40,m:16,fila:(b,t)=>bajo(b,t,true),libre:t=>t<=.063?0:.009+.22*t*t,contacto:'piernas'}
- ]
- if(id==='barril')return [
-  {nombre:'Pretina y tiro',pretina:true,n:24,m:6,fila:(b,t)=>bajo(b,t,false),libre:t=>t<.34?0:.008*t},
-  ...par.map(i=>({nombre:'Pernera '+i,n:16,m:14,fila:(b,t)=>pernera(b,i,t),contacto:'pierna',i,
-    libre:t=>t<.15?0:.015+.054*sin(t*2.58)}))
- ]
- const abierto=id==='cardigan'
- return [
-  {nombre:'Cuerpo',n:32,m:16,abierto,fila:(b,t)=>superior(b,t,id),
-   libre:(t,u)=>t<=.26?0:abierto?.008+.056*t*t+.036*t*max(0,1-9*min(u,1-u)):
-    id==='polar'&&u===.5?.004:.008+.024*sin(t*2.9)},
-  ...par.map(i=>({nombre:'Manga '+i,n:16,m:13,manga:true,fila:(b,t)=>manga(b,i,t,id),contacto:'brazo',i,
-   libre:t=>t<=.235||t>=.92?0:.008+.047*sin(PI*(t-.23)/.7)}))
- ]
+export function tronco(b,id,j,limite){
+ const fila=superior(b,j/16,id),{ejeX,centro,k}=b
+ return (p,u)=>{
+  fila(p,u)
+  const x=p.dot(ejeX)-centro.dot(ejeX)
+  // Reservar el costado para la manga sin aplastar el frente del chaleco.
+  const ancho=limite-(j>13?.001:.004)*k
+  const curva=Math.abs(x)/ancho
+  const r=curva<.74?curva:.74+.26*Math.tanh((curva-.74)/.26)
+  return p.addScaledVector(ejeX,Math.sign(x)*ancho*r-x)
+ }
+}
+
+export function sisa(b,id,i,limite){
+ const {centro,ejeX,ejeY,ejeZ,med,k}=b,d=2*i-1
+ const alto=b.alto+(med.cuello??(id==='polar'?.158:.125)*k)
+ const y=alto*11/16-(id==='cardigan'?.005:0)*k
+ const p=centro.clone().addScaledVector(ejeX,d*limite).addScaledVector(ejeY,y)
+ return (v,u)=>{
+  const a=tau*(u-.5)
+  return v.copy(p).addScaledVector(ejeY,d*sin(a)*alto*.18).addScaledVector(ejeZ,cos(a)*.092*k)
+ }
+}
+
+export function manga(b,i,j,id,limite,borde){
+ const {k,med,centro,ejeX,ejeY}=b,d=2*i-1,t=j/12
+ const brazo=b['brazo'+i]??=tramos(b.lados[i])
+ const {p,X,Z}=brazo.seccion(.11+.886*t)
+ const bolsa=campana((t-.82)/.09),axila=campana((t-.5)/.119)
+ const volumen=(id==='polar'?.037:id==='poleron'?.047:.051)*k
+ const r=j>=11?med.muneca+(j===12?.003:.009)*k:(med.brazo+volumen)*(1+.077*bolsa)
+ const apoyo=new Vector3(),inclinacion=limitar(-eje(b.lados[i].hombro,b.lados[i].codo).dot(ejeY))
+ return (v,u)=>{
+  const a=(u-.5)*tau
+  const pliegue=.035*sin(6*a+3*t)+.055*bolsa*sin(8*a-2*t)+(.034+brazo.doblez*.027)*axila*sin(58*t+sin(a))
+  const ancho=r*(1+(j>=11?.009*sin(10*a):pliegue))*(1-.17*axila*min(1,brazo.doblez))
+  v.copy(p).addScaledVector(X,ancho*sin(a)).addScaledVector(Z,ancho*cos(a))
+  if(j<5){
+   // Redondear la copa. El interior nace más abajo que el exterior.
+   const f=j/5,exterior=(1+d*sin(a))*.5
+   borde(apoyo,u)
+   v.lerp(apoyo,(1-f)**1.35)
+   v.addScaledVector(ejeX,d*k*.044*inclinacion*sin(PI*f)*exterior)
+   v.addScaledVector(ejeY,k*.039*inclinacion*sin(PI*f)*exterior)
+  }
+  const x=d*(v.dot(ejeX)-centro.dot(ejeX)),minimo=limite+.009*k
+  // Comprimir gradualmente la cara interior y conservar redondo el puño.
+  const delta=x-minimo
+  return v.addScaledVector(ejeX,d*(sqrt(delta*delta+.00058*k*k)-delta)*.5)
+ }
+}
+
+export function cadera(b,j){
+ const {k,med,base,ejeY,frente}=b,t=j/5
+ const p=b.centro.clone().addScaledVector(ejeY,k*(.088-.156*t))
+ const r=med.cadera*perfil([.88,.885,.92,.945,.993,1.034],t)
+ const z=(med.fondo+.01*k)*perfil([.89,.9,.93,.95,.98,1],t)
+ return (v,u)=>{
+  const a=(u-.5)*tau,f=.002*k*sin(11*a+t)
+  return v.copy(p).addScaledVector(base,(r+f)*sin(a)).addScaledVector(frente,(z+f)*cos(a))
+   .addScaledVector(ejeY,-.018*k*t**3*cos(a)**2)
+ }
+}
+
+export function pernera(b,i,j){
+ const {med,k,base}=b,d=i*2-1,l=b.lados[i],{tobillo,bota,rodilla}=l
+ const t=j/12,fin=tobillo.clone(),alto=bota?bota.altura+.004:.035*k
+ const X=new Vector3(1,0,0),Y=new Vector3(0,1,0),Z=new Vector3(0,0,1)
+ if(bota){X.applyQuaternion(bota.q);Y.applyQuaternion(bota.q);Z.applyQuaternion(bota.q)}
+ fin.addScaledVector(Y,alto)
+ const centro=l.cadera.clone().addScaledVector(b.ejeY,-.079*k)
+ const p=centro.clone().lerp(fin,t)
+ const deriva=rodilla.clone().sub(centro.clone().lerp(fin,.59))
+ // La rodilla guía el volumen en profundidad. No invertir secciones cuando
+ // la caña alcanza casi la rodilla al despegar el pie del suelo.
+ deriva.addScaledVector(b.ejeY,-deriva.dot(b.ejeY))
+ p.addScaledVector(deriva,.74*sin(PI*t))
+ if(j>=11)p.copy(fin).addScaledVector(Y,j===11?.041*k:0)
+ const r=med.muslo+k*perfil([.02,.036,.047,.055,.059,.059,.057,.055,.049,.042,.028,.007,-.019],t)
+ const mezcla=limitar((j-2)/9)
+ X.lerp(base,1-mezcla).normalize();Z.lerp(b.frente,1-mezcla).normalize()
+ const ancho=bota&&j>=11?(j===11?.087:.061):r
+ const fondo=bota&&j>=11?(j===11?.079:.057):r+(.019-.013*t)*k
+ const radio=fin.dot(Y)
+ return (v,u)=>{
+  const a=(u-.5)*tau,s=sin(a),z=cos(a)
+  const onda=j>=11?0:.036*sin(6*a+2*t)+.021*cos(9*a-4*t)+.045*campana((t-.62)/.18)*sin(42*t+2*z)
+  v.copy(p).addScaledVector(X,ancho*s*(1+onda)).addScaledVector(Z,fondo*z*(1+onda))
+  if(j<11){
+   v.addScaledVector(base,d*.023*k*sin(PI*t))
+   const dist=d*(v.dot(base)-b.centro.dot(base))-.006*k
+   v.addScaledVector(base,d*(sqrt(dist*dist+.00052*k*k)-dist)*.5)
+   if(bota)v.addScaledVector(Y,max(0,radio+(.041+.012*(11-j))*k-v.dot(Y)))
+  }
+  // La presilla posterior queda detrás de la costura, fuera del tejido.
+  if(bota&&j===11)v.addScaledVector(Z,.024*max(0,-z)**6)
+  return v
+ }
 }

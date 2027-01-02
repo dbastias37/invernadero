@@ -75,9 +75,10 @@ canvas.onkeydown=e=>{
  if(e.key==='ArrowUp'||e.key==='ArrowDown')acercar(e.key==='ArrowUp'?1.15:1/1.15)
  else angulo+=e.key==='ArrowLeft'?.15:-.15
 }
+const fisica={tension:1,compresion:.7,corte:1,amortiguacion:1,holgura:2}
 function telaZona(z){
  const p=patrones[$(z).value],tejido=p.tejido
- return {tejido,gramaje:tejidos[tejido].gramaje,rigidez:1}
+ return {tejido,gramaje:tejidos[tejido].gramaje,rigidez:1,...fisica}
 }
 function mostrarMalla(){
  for(const z of zonas)for(const o of prendas[z].grupo.children)o.material.wireframe=malla&&z===zona
@@ -91,10 +92,12 @@ function vestir(z){
  const tmp=document.createElement('canvas')
  tmp.width=map.width;tmp.height=map.height
  tmp.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(map.data.buffer),map.width,map.height),0,0)
- ctx.drawImage(tmp,map.width*.3,0,map.width*.4,map.height,0,0,110,110)
+ const ancho=Math.min(1024,map.width)
+ ctx.drawImage(tmp,ancho*.3,0,ancho*.4,map.height,0,0,110,110)
 }
 function lecturas(){
  const o=opciones[zona]
+ for(const k of Object.keys(fisica))$('valor-'+k).textContent=k==='holgura'?numero(o[k],1)+' mm':numero(o[k])+'×'
  $('peso').textContent=o.gramaje+' g/m²';$('doblar').textContent=numero(o.rigidez)+'×'
  $('g').textContent=numero(+$('gravedad').value)+' m/s²'
  $('masa').textContent='≈ '+Math.round(1000*prendas[zona].masaKg)+' g de tela'
@@ -103,7 +106,7 @@ function seleccionar(z){
  zona=z
  for(const el of document.querySelectorAll('[data-zona]'))el.classList.toggle('activa',el.dataset.zona===z)
  $('editar').textContent='Tela '+z
- for(const k of ['tejido','gramaje','rigidez'])$(k).value=opciones[z][k]
+ for(const k of ['tejido','gramaje','rigidez',...Object.keys(fisica)])$(k).value=opciones[z][k]
  const id=$(z).value,p=patrones[id]
  $('ref').textContent='Ref. '+referencias.filter(r=>r.molde===id).map(r=>String(r.id).padStart(2,'0')).join(' · ')
  $('descripcion').textContent=p.detalle;$('mirar').textContent=p.observar
@@ -148,7 +151,7 @@ for(const el of document.querySelectorAll('[data-zona]')){
  $(z).onchange=()=>sustituir(z)
 }
 $('tejido').onchange=()=>sustituir(zona,$('tejido').value)
-for(const k of ['gramaje','rigidez'])$(k).oninput=()=>{
+for(const k of ['gramaje','rigidez',...Object.keys(fisica)])$(k).oninput=()=>{
  opciones[zona][k]=+$(k).value
  prendas[zona].ajustar({[k]:+$(k).value})
  lecturas()
@@ -194,8 +197,9 @@ for(const r of referencias){
  const p=patrones[r.molde],art=document.createElement('article')
  art.innerHTML='<div class="etiqueta">'+String(r.id).padStart(2,'0')+' · '+p.nombre+'</div><p>'+r.nota+'</p><button>Probar · '+tejidos[r.tejido].nombre+'</button>'
  art.querySelector('button').onclick=()=>{
+  $('fichas').close()
   $(p.zona).value=r.molde
-  sustituir(p.zona,r.tejido);$('fichas').close()
+  sustituir(p.zona,r.tejido)
  }
  $('lista').append(art)
 }

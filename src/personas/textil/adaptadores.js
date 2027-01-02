@@ -1,4 +1,5 @@
 import {Vector3} from 'three'
+import {cana} from '../calzado.js'
 
 // Maniqui.html usa centímetros. B, m y ground se leen después de deform().
 // No se importan la cámara, la escala de pantalla ni las reglas del editor.
@@ -43,7 +44,8 @@ export function lectorVivero(modelo){
   const hombro=anillo('Manga'+d,0),codo=anillo('Manga'+d,.5)
   const cadera=anillo('Pantalón'+d,0),rodilla=anillo('Pantalón'+d,.5)
   return ()=>({hombro:hombro(),codo:codo(),muneca:wrist.position.clone(),
-   cadera:cadera(),rodilla:rodilla(),tobillo:ankle.position.clone()})
+   cadera:cadera(),rodilla:rodilla(),tobillo:ankle.position.clone(),
+   bota:{altura:cana(modelo.profile),q:ankle.quaternion.clone()}})
  })
- return ()=>({lados:lados.map(leer=>leer()),medidas:{bota:1}})
+ return ()=>({lados:lados.map(leer=>leer()),medidas:{}})
 }

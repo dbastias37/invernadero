@@ -22,7 +22,7 @@ export function modeloDePrueba(base,datos){
   ball(wrist,apariencia.guantes,0,0,-.003,.044,.047,.047)
  }
  // El vestuario original del modelo de prueba se oculta solo aquí.
- for(const o of root.children)if(/^(Manga|Pantalón|Pespunte)/.test(o.name))o.visible=false
+ const originales=root.children.filter(o=>/^(Manga|Pantalón|Pespunte)/.test(o.name))
  for(const o of torso.children)if(o.isMesh)o.visible=false
  form(torso,apariencia.piel,[[.36,.085,.08],[.48,.073,.067],[.62,.071,.066]],26,2)
  form(torso,0xfff0d8,[[-.046,.162,.112],[0,.193,.126],[.275,.182,.125],
@@ -30,6 +30,8 @@ export function modeloDePrueba(base,datos){
  function pose(modo,t){
   const saludo=modo==='saludo'?{kind:'saludo',w:1,t:t%2.8}:null
   modelo.pose({time:t,walk:modo==='marcha'?1:0,cycle:t*.82%1,emote:saludo})
+  // El animador vuelve a activar los pespuntes del uniforme en cada paso.
+  for(const o of originales)o.visible=false
   const p=leer()
   if(modo==='t')for(const [i,{d,wrist}] of modelo.sides.entries()){
    const l=p.lados[i],direccion=new Vector3(d,0,0)

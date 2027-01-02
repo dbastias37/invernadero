@@ -38,6 +38,22 @@ Los números siguen el orden de los adjuntos. Los originales quedan fuera del re
 
 El taller representa seis cortes con acabados de muestra. No contiene veinte conjuntos terminados, moldes de confección a escala, hilo individual, costuras industriales ni simulación de accesorios. Cambiar tejido conserva el dibujo del molde para aislar la respuesta del material.
 
+## Cómo comprobar las zonas de contacto
+
+En **Caminar**, selecciona **0,3×** y acerca la vista. Pausa al levantar la rodilla y gira la cámara hasta ver el extremo posterior de la bota. El borde de cuadros debe seguir la inclinación de la caña y terminar sobre su borde. En **Saludar**, revisa el interior del codo y la axila. En **Pose T**, activa **Malla** y sigue las aristas desde el pecho hasta el puño.
+
+En **Contacto y elasticidad** cada prenda conserva sus propios valores. Empieza con los 2 mm de separación adicional. Auméntala solo si un pliegue penetra en otro. Si el tejido flota, redúcela. Tensión y compresión modifican por separado la resistencia al alargamiento y al acortamiento. La resistencia al sesgo dificulta deformar los cuadros en rombos. La amortiguación atenúa el movimiento tras frenar.
+
+El [tutorial de AlexandrosCG](https://www.youtube.com/watch?v=rWkL9ZNS_lQ) orientó los cambios. Las escalas y los valores se ajustaron al personaje de Invernadero.
+
+| Tramo de la guía | Aplicación en este taller |
+| --- | --- |
+| [Resolución y colisiones](https://www.youtube.com/watch?v=rWkL9ZNS_lQ&t=43s) | Simular un molde de baja resolución y subdividir la superficie al dibujar. |
+| [Autocolisión y distancia](https://www.youtube.com/watch?v=rWkL9ZNS_lQ&t=255s) | Buscar contactos entre puntos distantes en el patrón, excluyendo los vecinos cosidos. Combinar el espesor del tejido y la separación adicional. |
+| [Espesor del objeto](https://www.youtube.com/watch?v=rWkL9ZNS_lQ&t=335s) | Medir el calzado por separado y mantener libre la presilla trasera. |
+| [Calidad y aire](https://www.youtube.com/watch?v=rWkL9ZNS_lQ&t=420s) | Separar los pasos de tiempo de la densidad de la malla. El arrastre depende de la masa por superficie. |
+| [Rigidez](https://www.youtube.com/watch?v=rWkL9ZNS_lQ&t=555s) y [amortiguación](https://www.youtube.com/watch?v=rWkL9ZNS_lQ&t=820s) | Ajustar tensión, compresión, sesgo, flexión y pérdida de movimiento. |
+
 ## Qué se simula
 
 **Corte y apoyos.** [patrones.js](../../src/personas/textil/patrones.js) genera anillos siguiendo el cuerpo. La manga se transporta alrededor del codo, incluso en T. Hay anclajes en los hombros, el cuello, los puños y las pretinas. El cárdigan deja el frente abierto. La falda une ambos lados en un solo contorno. El volumen base y los frunces pequeños proceden del corte. Los desplazamientos grandes responden a la pose, la gravedad y la velocidad previa.
@@ -46,9 +62,11 @@ El taller representa seis cortes con acabados de muestra. No contiene veinte con
 
 **Inercia.** [dinamica.js](../../src/personas/textil/dinamica.js) conserva la posición anterior en el espacio del mundo. Por eso el borde sigue después de frenar el cuerpo. La pérdida interna y el arrastre lineal por área atenúan esa velocidad. No hay un reloj que haga oscilar las prendas en reposo. El sistema usa pasos de 1/120 s, dos pasadas XPBD por paso y distensibilidad dividida por el paso al cuadrado. Los enlaces horizontales, verticales y diagonales tienen valores distintos. Un segundo vecino y una fuerza suave hacia el molde aproximan la resistencia a doblarse. El radio máximo de separación limita los desplazamientos rápidos.
 
-**Contacto y detalle.** Cápsulas en los miembros, suelo y [planos de apoyo de la falda](../../src/personas/textil/apoyo.js) protegen el paso de ambas piernas. [malla.js](../../src/personas/textil/malla.js) subdivide al dibujar, reutiliza los pesos y conserva las coordenadas UV. [tejido.js](../../src/personas/textil/tejido.js) genera el color y el relieve al vestir. Las extremidades pares comparten material. El cierre de la textura duplica vértices de dibujo, sin duplicar masa.
+**Costuras.** [confeccion.js](../../src/personas/textil/confeccion.js) abre dos sisas en el torso y reutiliza los 20 puntos de cada contorno para empezar la manga. El pantalón reparte el contorno de la cadera entre las dos piernas y comparte un arco central en el tiro. Cada prenda tiene una sola malla. El suéter emplea 994 nodos físicos y el pantalón 631. [malla.js](../../src/personas/textil/malla.js) subdivide los cuadriláteros cosidos con pesos precalculados y comparte posiciones y normales incluso en los cortes de las coordenadas UV. [tejido.js](../../src/personas/textil/tejido.js) prepara un material por prenda al vestir.
 
-**Límites.** Es un modelo híbrido para un personaje en primer plano. No resuelve autocolisión, fricción entre prendas, contacto continuo con objetos o delantal, ni la curvatura exacta de cada hilo. El torso se protege con holgura y límites de movimiento. Puede haber cruces al sentarse, con medidas extremas, entre las dos capas o al atravesar el cuerpo con las manos. No activar en todos los clientes sin medir el costo en los equipos objetivo.
+**Contacto.** En cada subpaso se consultan celdas espaciales para separar puntos cercanos de pliegues no contiguos. La corrección se reparte según la masa inversa. Las cápsulas de los miembros, las barreras entre manga y costado o entre ambas piernas, y el límite de desplazamiento normal de cada sección ayudan a evitar que el tejido se invierta entre muestras. El pantalón coloca la última fila a 4 mm sobre la altura nominal del zapato, en el plano real del borde. Las dos últimas filas siguen al tobillo. La falda conserva sus [planos de apoyo](../../src/personas/textil/apoyo.js).
+
+**Límites.** El contacto es discreto y se especializa en los moldes del taller. No se calcula la colisión continua de todos los triángulos ni la fricción entre prendas independientes. El orden del chaleco y el pantalón en la cintura depende del corte y la holgura. Conviene revisar en particular poses sentadas, manos cruzadas y medidas extremas. En la copia de visualización del maniquí se omite la piel cubierta en el índice de dibujo para evitar que asome al flexionar. Las medidas y la anatomía originales se conservan. Antes de activar varias personas a la vez hay que medir el costo en el equipo objetivo.
 
 ## Calibración inicial
 
@@ -86,11 +104,11 @@ function despuesDeAnimar(dt, B, m, ground) {
 ```
 
 - Los dos lados se leen en orden anatómico derecho e izquierdo. Cada uno lleva `hombro`, `codo`, `muneca`, `cadera`, `rodilla` y `tobillo` como vectores locales. El adaptador resta el suelo del editor y convierte cm a m una sola vez. Los semianchos y radios se reciben en metros.
-- Para el jardinero del juego crea `const leer = lectorVivero(modelo)` una vez y pasa `leer()` después de cada `modelo.pose(...)`. Se infiere el centro de los anillos de la malla. [modelos.js](modelos.js) oculta las prendas originales solo en la copia de prueba.
-- `paso(dt, pose)` recibe segundos. `ajustar({gramaje:350, rigidez:1.2, gravedad:9.81})` cambia propiedades en vivo. `masaKg` y `nodos` informan masa y número de puntos físicos. El suelo por defecto está en Y = 0.
+- Para el jardinero del juego crea `const leer = lectorVivero(modelo)` una vez y pasa `leer()` después de cada `modelo.pose(...)`. Se infiere el centro de los anillos de la malla. El campo opcional `lado.bota` contiene la altura en metros y el cuaternión local del tobillo (`{altura, q}`). Sin él se deja libre el tobillo del maniquí. [modelos.js](modelos.js) oculta las prendas originales solo en la copia de prueba.
+- `paso(dt, pose)` recibe segundos. `ajustar({gramaje:350, rigidez:1.2, gravedad:9.81})` cambia propiedades en vivo. También acepta `holgura` en mm de 0 a 12 y los factores `tension`, `compresion`, `corte` y `amortiguacion` de 0,1 a 5. `masaKg` y `nodos` informan masa y número de puntos físicos. El suelo por defecto está en Y = 0.
 - Al teletransportar o cambiar instantáneamente de postura, llama a `recolocar(pose)`. Un intervalo mayor de 0,1 s reinicia el estado en la pose recibida. Para una frenada real, mantén la pose fija y sigue llamando a `paso`.
 - Al cambiar de molde, tejido, escala o proporciones, llama a `retirar()` y vuelve a cortar en reposo. El visor genera las texturas al crear la prenda. No recrear mallas en cada cuadro.
-- [Pruebas de física y geometría](../../tests/personas/textil.test.js) y [prueba del visor y de los dos archivos JSON](../../tests/personas/telas.js).
+- [Pruebas de física](../../tests/personas/textil.test.js), [continuidad y cruces de triángulos](../../tests/personas/costuras.test.js) y [prueba del visor y de los dos archivos JSON](../../tests/personas/telas.js).
 
 ## Lecturas y decisiones
 

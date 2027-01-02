@@ -31,7 +31,23 @@ export function maniqui(datos){
  geo=esJardinera?finish(sculpt(m,true),m):sculpt(m,true)
  bind()
  const root=new T.Group(),g=new T.BufferGeometry()
- g.setIndex(new T.BufferAttribute(geo.idx,1))
+ // La copia de prueba conserva cuello, pecho, manos y pies. Omitir en el
+ // índice de dibujo la piel que queda dentro de los moldes al doblar el cuerpo.
+ // Se conservan todos los puntos de la anatomía, enlaces y normales del editor.
+ const visibles=[]
+ const ver=i=>{
+  const x=abs(geo.pos[i*3]),y=geo.pos[i*3+1],b=m.b
+  if(i*3>=geo.skinEnd)return true
+  if(y<m.ank+7*b)return true
+  if(y<m.hip+4*b)return false
+  if(x>m.wx-5*b)return true
+  return x<(y>m.sh?9:11)*b
+ }
+ for(let i=0;i<geo.idx.length;i+=3){
+  const a=geo.idx[i],b=geo.idx[i+1],c=geo.idx[i+2]
+  if(ver(a)||ver(b)||ver(c))visibles.push(a,b,c)
+ }
+ g.setIndex(visibles)
  g.setAttribute('position',new T.BufferAttribute(geo.xyz,3))
  g.setAttribute('normal',new T.BufferAttribute(geo.norm,3))
  if(geo.color){

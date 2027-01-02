@@ -16,19 +16,42 @@ function repartir(area,p,a,b,c){
 
 // Costuras con libertad 0 son cinemáticas. El resto recibe un radio máximo
 // de separación del molde articulado. Al lado de una costura queda menos juego.
-export function crearPano({columnas:n,filas:m,cerrado=true,base,libertad,tejido}){
- const total=n*m
- if(!Number.isInteger(n)||!Number.isInteger(m)||n<5||m<3||base.length!==3*total||
+export function crearPano({columnas:n,filas:m,cerrado=true,base,libertad,tejido,red}){
+ const total=red?libertad.length:n*m
+ if((!red&&(!Number.isInteger(n)||!Number.isInteger(m)||n<5||m<3))||base.length!==3*total||
     libertad.length!==total||!base.every(Number.isFinite)||!libertad.every(v=>Number.isFinite(v)&&v>=0))
   throw new RangeError('Retícula textil inválida')
  const x=new Float64Array(base),previo=x.slice(),origen=x.slice(),meta=x.slice(),guia=x.slice()
  const area=new Float64Array(total),inv=new Float64Array(total)
- const lista=[]
+ const lista=[],adyacentes=Array.from({length:total},()=>[])
  function unir(a,b,tipo){
+  adyacentes[max(a,b)].push(min(a,b))
   const r=distancia(x,3*a,3*b)
   if(r>1e-6&&(libertad[a]||libertad[b]))lista.push([a,b,r,tipo])
  }
- for(let j=0;j<m;j++)for(let i=0;i<n;i++){
+ if(red){
+  // Un único grafo mecánico. Cada arista cosida pesa y se resuelve una vez.
+  const vistos=new Set(),vecinos=Array.from({length:total},()=>[])
+  function lado(a,b,tipo){
+   const k=min(a,b)*total+max(a,b)
+   if(vistos.has(k))return
+   vistos.add(k);unir(a,b,tipo)
+   vecinos[a].push(b);vecinos[b].push(a)
+  }
+  for(const [a,b,c,d] of red.caras){
+   lado(a,b,'ancho');lado(d,c,'ancho');lado(a,d,'largo');lado(b,c,'largo')
+   unir(a,c,'sesgo');unir(b,d,'sesgo')
+   repartir(area,x,a,b,d);repartir(area,x,b,c,d)
+  }
+  // Opuestos en torno al nodo, incluso cuando la costura cambia de dirección.
+  for(let i=0;i<total;i++){
+   const v=vecinos[i]
+   for(let j=0;j<v.length;j++)for(let k=j+1;k<v.length;k++){
+    const a=v[j],b=v[k],da=distancia(x,i*3,a*3),db=distancia(x,i*3,b*3)
+    if(distancia(x,a*3,b*3)**2>da*da+db*db+da*db)unir(a,b,'flexion')
+   }
+  }
+ }else for(let j=0;j<m;j++)for(let i=0;i<n;i++){
   const a=j*n+i,b=j*n+(i+1)%n,lado=cerrado||i<n-1
   if(lado)unir(a,b,'ancho')
   if(cerrado||i<n-2)unir(a,j*n+(i+2)%n,'flexion')
@@ -42,19 +65,26 @@ export function crearPano({columnas:n,filas:m,cerrado=true,base,libertad,tejido}
  }
  const A=Uint32Array.from(lista,e=>e[0]),B=Uint32Array.from(lista,e=>e[1])
  const largo=Float64Array.from(lista,e=>e[2]),alfa=new Float64Array(lista.length)
- const multiplicador=alfa.slice()
- let densidad,retencion,espesor,memoria,resto=0
+ const multiplicador=alfa.slice(),corta=alfa.slice()
+ let densidad,retencion,espesor,memoria,holgura,resto=0
  function calibrar(tela){
   for(const k of ['gramaje','mm','ancho','largo','sesgo','flexion','perdida','aire']){
    if(!Number.isFinite(tela[k])||tela[k]<0||(k==='gramaje'&&!tela[k]))throw new RangeError(k)
   }
+  for(const k of ['tension','compresion'])if(tela[k]!==undefined&&!(Number.isFinite(tela[k])&&tela[k]>0))throw new RangeError(k)
+  if(tela.holgura!==undefined&&(!Number.isFinite(tela.holgura)||tela.holgura<0))throw new RangeError('holgura')
+  holgura=(tela.holgura??2)*.001
   densidad=tela.gramaje/1000
   retencion=exp(-h*(tela.perdida+tela.aire/densidad))
   espesor=tela.mm*.0005
   // Un material que resiste más la flexión conserva mejor el volumen del corte.
   memoria=min(2.8,max(.48,(.095/max(.001,tela.flexion))**.36))
   for(let i=0;i<total;i++)inv[i]=libertad[i]?1/(max(1e-7,area[i])*densidad):0
-  for(let i=0;i<lista.length;i++)alfa[i]=tela[lista[i][3]]/h2
+  for(let i=0;i<lista.length;i++){
+   const tipo=lista[i][3],axial=tipo==='ancho'||tipo==='largo',valor=tela[tipo]/h2
+   alfa[i]=valor/(axial?tela.tension??1:1)
+   corta[i]=valor/(axial?tela.compresion??1:1)
+  }
  }
  calibrar(tejido)
 
@@ -66,7 +96,8 @@ export function crearPano({columnas:n,filas:m,cerrado=true,base,libertad,tejido}
    const u=x[i]-x[j],v=x[i+1]-x[j+1],w=x[i+2]-x[j+2]
    const d=peso(u,v,w)
    if(d<1e-9)continue
-   const dl=(largo[e]-d-alfa[e]*multiplicador[e])/(inv[a]+inv[b]+alfa[e])
+   const rig=d<largo[e]?corta[e]:alfa[e]
+   const dl=(largo[e]-d-rig*multiplicador[e])/(inv[a]+inv[b]+rig)
    multiplicador[e]+=dl
    const f=dl*inv[a]/d,g=dl*inv[b]/d
    x[i]+=u*f;x[i+1]+=v*f;x[i+2]+=w*f
@@ -96,6 +127,39 @@ export function crearPano({columnas:n,filas:m,cerrado=true,base,libertad,tejido}
   const f=r/peso(q,s,z)
   x[k]=a.x+t*u+q*f;x[k+1]=a.y+t*v+s*f;x[k+2]=a.z+t*w+z*f
  }
+ // Autocontacto local. Celdas de dos diámetros y ocho vecinos posibles.
+ // Reutilizar los índices y consultar solo los puntos ya insertados.
+ const cabecera=new Int32Array(4096),siguiente=new Int32Array(total)
+ const celda=(a,b,c)=>(Math.imul(a,73856093)^Math.imul(b,19349663)^Math.imul(c,83492791))&4095
+ function separar(){
+  const r=2*espesor+holgura
+  if(!r)return
+  const esc=.5/r
+  cabecera.fill(-1)
+  for(let i=0,k=0;i<total;i++,k+=3){
+   const a=x[k]*esc,b=x[k+1]*esc,c=x[k+2]*esc
+   const X=Math.floor(a-.5),Y=Math.floor(b-.5),Z=Math.floor(c-.5)
+   for(let v=0;v<8;v++){
+    const llave=celda(X+(v&1),Y+((v>>1)&1),Z+(v>>2))
+    for(let j=cabecera[llave];j!==-1;j=siguiente[j]){
+     const p=3*j,suma=inv[i]+inv[j]
+     if(!suma)continue
+     let u=x[k]-x[p],y=x[k+1]-x[p+1],w=x[k+2]-x[p+2]
+     const d2=u*u+y*y+w*w
+     if(d2>=r*r||adyacentes[i].includes(j))continue
+     if(d2<1e-16){
+      u=guia[k]-guia[p];y=guia[k+1]-guia[p+1];w=guia[k+2]-guia[p+2]
+      if(u*u+y*y+w*w<1e-16)u=1
+     }
+     const f=(r-sqrt(d2))/(suma*peso(u,y,w)),fi=inv[i]*f,fj=inv[j]*f
+     x[k]+=u*fi;x[k+1]+=y*fi;x[k+2]+=w*fi
+     x[p]-=u*fj;x[p+1]-=y*fj;x[p+2]-=w*fj
+    }
+   }
+   const llave=celda(Math.floor(a),Math.floor(b),Math.floor(c))
+   siguiente[i]=cabecera[llave];cabecera[llave]=i
+  }
+ }
  function integrar(t,gravedad,cuerpos,suelo,planos){
   for(let i=0;i<total;i++){
    const limite=libertad[i],ajuste=min(.25,h2*1.8*memoria/(densidad*(.006+limite)))
@@ -109,6 +173,7 @@ export function crearPano({columnas:n,filas:m,cerrado=true,base,libertad,tejido}
   multiplicador.fill(0)
   for(let it=0;it<2;it++){
    proyectar()
+   if(it===1)separar()
    for(let i=0;i<total;i++){
     const limite=libertad[i]
     if(!limite)continue
@@ -117,7 +182,8 @@ export function crearPano({columnas:n,filas:m,cerrado=true,base,libertad,tejido}
      const f=limite/d
      for(let p=k;p<k+3;p++)x[p]=guia[p]+(x[p]-guia[p])*f
     }
-    for(let j=0;j<cuerpos.length;j++)contacto(k,cuerpos[j],suelo)
+    const colision=red?red.contactos[i]:cuerpos
+    for(let j=0;j<colision.length;j++)contacto(k,colision[j],suelo)
     if(planos){
      const a=i*4,u=planos[a],v=planos[a+1],w=planos[a+2]
      const d=planos[a+3]+espesor-(u*x[k]+v*x[k+1]+w*x[k+2])
@@ -125,13 +191,14 @@ export function crearPano({columnas:n,filas:m,cerrado=true,base,libertad,tejido}
     }
     x[k+1]=max(x[k+1],suelo+espesor)
    }
+   red?.limitar(x,guia,espesor,holgura)
   }
  }
  function distanciaGuia(k){
   return peso(x[k]-guia[k],x[k+1]-guia[k+1],x[k+2]-guia[k+2])
  }
  function recolocar(objetivo){
-  x.set(objetivo);previo.set(x);origen.set(x);meta.set(x);guia.set(x);resto=0
+  x.set(objetivo);red?.limitar(x,objetivo,espesor,holgura);previo.set(x);origen.set(x);meta.set(x);guia.set(x);resto=0
  }
  function paso(dt,objetivo,{gravedad=9.81,cuerpos=[],suelo=-Infinity,planos}={}){
   if(!Number.isFinite(dt)||dt<0||!Number.isFinite(gravedad)||gravedad<0||
@@ -147,6 +214,7 @@ export function crearPano({columnas:n,filas:m,cerrado=true,base,libertad,tejido}
   origen.set(meta)
   // Las costuras siguen al cuerpo aun cuando el monitor supera los 120 Hz.
   for(let i=0;i<total;i++)if(!libertad[i])for(let k=3*i;k<3*i+3;k++)x[k]=meta[k]
+  if(red)red.limitar(x,meta,espesor,holgura)
  }
  return {posiciones:x,calibrar,recolocar,paso,libertad,
   get masaKg(){return area.reduce((s,a)=>s+a,0)*densidad}}

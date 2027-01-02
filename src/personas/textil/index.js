@@ -1,10 +1,11 @@
 // Guía de integración, referencias y ensayos en estudios/telas/README.md
 import {Group,Matrix4,Vector3} from 'three'
 import {patrones,tejidos} from './catalogo.js'
-import {cuerpo,paneles} from './patrones.js'
+import {cuerpo,falda} from './patrones.js'
+import {confeccionar} from './confeccion.js'
 import {crearPano} from './dinamica.js'
 import {apoyoFalda} from './apoyo.js'
-import {superficie} from './malla.js'
+import {superficie,superficieCosida} from './malla.js'
 import {tejer} from './tejido.js'
 export {patrones,tejidos,referencias} from './catalogo.js'
 export {desdeManiqui,lectorVivero} from './adaptadores.js'
@@ -15,21 +16,25 @@ const validar=(v,min,max,nombre)=>{
  return v
 }
 
-function construir(panel,b,mat,tela,mundo){
- const {n,m,abierto}=panel,columnas=abierto?n+1:n,total=columnas*(m+1)
- const meta=new Float64Array(3*total),libertad=new Float64Array(total)
- const apoyo=panel.contacto==='piernas'?apoyoFalda(n,m):null
- const escala=mundo.getMaxScaleOnAxis()
- const tmp=new Vector3(),capsulas=[]
- function tramo(i,inicio,fin,radio){
-  capsulas.push({a:new Vector3(),b:new Vector3(),i,inicio,fin,radio:radio*escala})
+function construir(id,b,mat,tela,mundo){
+ if(id!=='falda'){
+  const red=confeccionar(id,b,mundo)
+  const pano=crearPano({red,base:red.meta,libertad:red.libertad,tejido:tela})
+  const {obj,actualizar}=superficieCosida(red,mat,patrones[id].nombre)
+  return {obj,pano,mover(c,dt,gravedad,suelo,inversa){
+   red.medir(c)
+   if(dt===null)pano.recolocar(red.meta)
+   else pano.paso(dt,red.meta,{gravedad,suelo})
+   actualizar(pano.posiciones,inversa)
+  }}
  }
+ const n=40,m=16,total=n*(m+1)
+ const meta=new Float64Array(3*total),libertad=new Float64Array(total)
+ const apoyo=apoyoFalda(n,m),escala=mundo.getMaxScaleOnAxis()
+ const tmp=new Vector3(),capsulas=[]
  for(const i of [0,1]){
-  if(panel.contacto==='brazo'&&i===panel.i){
-   tramo(i,'hombro','codo',b.med.brazo);tramo(i,'codo','muneca',b.med.brazo*.76)
-  }
-  if(panel.contacto==='piernas'||(panel.contacto==='pierna'&&i===panel.i)){
-   tramo(i,'cadera','rodilla',b.med.muslo);tramo(i,'rodilla','tobillo',b.med.muslo*.73)
+  for(const [inicio,fin,radio] of [['cadera','rodilla',b.med.muslo],['rodilla','tobillo',b.med.muslo*.73]]){
+   capsulas.push({a:new Vector3(),b:new Vector3(),i,inicio,fin,radio:radio*escala})
   }
  }
  function medir(c,primera=false){
@@ -38,22 +43,22 @@ function construir(panel,b,mat,tela,mundo){
    q.b.copy(c.lados[q.i][q.fin]).applyMatrix4(mundo)
   }
   for(let j=0;j<=m;j++){
-   const fila=panel.fila(c,j/m)
-   for(let i=0;i<columnas;i++){
-    const k=j*columnas+i
+   const fila=falda(c,j/m)
+   for(let i=0;i<n;i++){
+    const k=j*n+i
     fila(tmp,i/n).applyMatrix4(mundo).toArray(meta,k*3)
-    if(primera)libertad[k]=panel.libre(j/m,i/n)*c.k*escala
+    if(primera)libertad[k]=(j<2?0:.009+.22*(j/m)**2)*c.k*escala
    }
   }
-  apoyo?.actualizar(c,meta,mundo,capsulas)
+  apoyo.actualizar(c,meta,mundo,capsulas)
  }
  medir(b,true)
- const pano=crearPano({columnas,filas:m+1,cerrado:!abierto,base:meta,libertad,tejido:tela})
- const {obj,actualizar}=superficie(panel,mat)
+ const pano=crearPano({columnas:n,filas:m+1,base:meta,libertad,tejido:tela})
+ const {obj,actualizar}=superficie({n,m,nombre:'Falda'},mat)
  return {obj,pano,mover(c,dt,gravedad,suelo,inversa){
   medir(c)
   if(dt===null)pano.recolocar(meta)
-  else pano.paso(dt,meta,{gravedad,suelo,cuerpos:capsulas,planos:apoyo?.planos})
+  else pano.paso(dt,meta,{gravedad,suelo,cuerpos:capsulas,planos:apoyo.planos})
   actualizar(pano.posiciones,inversa)
  }}
 }
@@ -66,12 +71,12 @@ export function crearPrenda(raiz,id,pose,opciones={}){
  if(!Object.hasOwn(tejidos,tipo))throw new RangeError('Tejido desconocido')
  const base=tejidos[tipo],medidas={...pose.medidas}
  const b=cuerpo(pose.lados,medidas)
- const grupo=new Group(),materiales=new Map(),inversa=new Matrix4()
+ const grupo=new Group(),inversa=new Matrix4()
  grupo.name='Textil · '+molde.nombre
  raiz.updateWorldMatrix(true,false)
  const mundo=raiz.matrixWorld
- let parametros={gramaje:base.gramaje,rigidez:1,gravedad:9.81},tela,retirada=false
- const partes=[]
+ let parametros={gramaje:base.gramaje,rigidez:1,gravedad:9.81,tension:1,compresion:.7,corte:1,amortiguacion:1,holgura:2},tela,retirada=false
+ let parte
  function ajustar(valores){
   if(valores.tejido!==undefined&&valores.tejido!==tipo)throw new RangeError('Recrear para cambiar el tejido')
   const p={...parametros,...valores}
@@ -79,36 +84,35 @@ export function crearPrenda(raiz,id,pose,opciones={}){
   validar(p.gramaje,30,1200,'gramaje')
   validar(p.rigidez,.1,5,'rigidez')
   validar(p.gravedad,0,30,'gravedad')
+  for(const k of ['tension','compresion','corte','amortiguacion'])validar(p[k],.1,5,k)
+  validar(p.holgura,0,12,'holgura')
   parametros=p
-  tela={...base,gramaje:p.gramaje,flexion:base.flexion/p.rigidez}
-  for(const {pano} of partes)pano.calibrar(tela)
+  tela={...base,gramaje:p.gramaje,flexion:base.flexion/p.rigidez,
+   holgura:p.holgura,tension:p.tension,compresion:p.compresion,sesgo:base.sesgo/p.corte,perdida:base.perdida*p.amortiguacion}
+  parte?.pano.calibrar(tela)
  }
  ajustar(opciones)
- for(const panel of paneles(id)){
-  const clave=!!panel.manga
-  if(!materiales.has(clave))materiales.set(clave,tejer(id,tipo,tela,clave))
-  const parte=construir(panel,b,materiales.get(clave),tela,mundo)
-  partes.push(parte);grupo.add(parte.obj)
- }
+ const material=tejer(id,tipo,tela)
+ parte=construir(id,b,material,tela,mundo)
+ grupo.add(parte.obj)
  raiz.add(grupo)
  function aplicar(dt,p){
   if(retirada)throw new Error('Prenda retirada')
   raiz.updateWorldMatrix(true,false)
   inversa.copy(mundo).invert()
   const c=cuerpo(p.lados,medidas)
-  for(const parte of partes)parte.mover(c,dt,parametros.gravedad,parametros.suelo??0,inversa)
+  parte.mover(c,dt,parametros.gravedad,parametros.suelo??0,inversa)
  }
  aplicar(null,pose)
  return {grupo,id,tejido:tipo,ajustar,
-  get masaKg(){return partes.reduce((s,p)=>s+p.pano.masaKg,0)},
-  get nodos(){return partes.reduce((s,p)=>s+p.pano.posiciones.length/3,0)},
+  get masaKg(){return parte.pano.masaKg},
+  get nodos(){return parte.pano.posiciones.length/3},
   paso(dt,p){aplicar(dt,p)},
   recolocar(p){aplicar(null,p)},
   retirar(){
    if(retirada)return
    retirada=true;grupo.removeFromParent()
-   for(const {obj} of partes)obj.geometry.dispose()
-   for(const mat of materiales.values()){mat.map.dispose();mat.bumpMap.dispose();mat.dispose()}
-   materiales.clear()
+   parte.obj.geometry.dispose()
+   material.map.dispose();material.bumpMap.dispose();material.dispose()
   }}
 }

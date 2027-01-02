@@ -65,13 +65,14 @@ function mapa(datos,w,h){
 
 // El dibujo y el relieve se generan una vez en coordenadas de corte.
 // Los dos brazos o las dos piernas comparten material durante la prueba.
-export function tejer(id,tipo,tela,manga){
- const w=manga||id==='barril'?512:1024,h=512
+export function tejer(id,tipo,tela){
+ // Atlas único. La discontinuidad UV no corta la superficie física.
+ const w=id==='barril'?512:id==='falda'?1024:1536,h=512
  const rgb=new Uint8Array(w*h*4),alturas=new Uint8Array(rgb.length)
  const punto=tipo==='punto'||tipo==='crochet',rizo=tipo==='polar'||tipo==='felpa'
- const cols=punto?(manga?42:86):(manga?92:176)
  for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k+=4){
-  const u=i/w,v=j/h
+  const manga=i>=1024,cols=punto?(manga?42:86):(manga?92:176)
+  const u=manga?(i-1024)/512:i/min(1024,w),v=j/h
   const tinte=motivo(id,manga,u,v)
   const f=fraccion(sin(i*23.711+j*79.137)*4327.5)
   const X=u*tau*cols,Y=v*tau*(punto?41:124)

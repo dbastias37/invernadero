@@ -56,6 +56,7 @@ aside{overflow:auto;padding:25px clamp(20px,2vw,32px) 20px;scrollbar-width:thin;
 .cuerpo h3{font-size:17px}#masa{font-size:13px;color:#446852;font-weight:700}#tejido{width:100%;margin:11px 0 2px}
 .regla{margin-top:15px}output{font-variant-numeric:tabular-nums;color:#285641;font-weight:700;font-size:14px}
 input[type=range]{width:100%;display:block;margin:6px 0 0;height:15px;cursor:pointer}
+details{margin-top:15px;border-top:1px solid var(--linea);padding-top:13px}summary{font-size:14px;font-weight:bold;color:var(--verde);cursor:pointer}details .txt{margin-top:7px}
 #ficha{background:#f0efdf;border-radius:14px;padding:15px 16px;line-height:1.4;font-size:14px;margin:20px 0 12px}
 #ficha .etiqueta{margin-bottom:7px;color:#78603a}#ficha p+p{margin-top:5px}
 #abrir{width:100%;padding:11px}
@@ -115,6 +116,14 @@ article p{flex:1;font-size:14px;line-height:1.4}article button{align-self:start}
 <div class="regla"><div class="linea"><label for="gramaje">Gramaje</label><output id="peso"></output></div><input id="gramaje" min="80" max="800" step="5" type="range"></div>
 <div class="regla"><div class="linea"><label for="rigidez">Rigidez al doblar</label><output id="doblar"></output></div><input id="rigidez" min=".1" max="4" step=".05" type="range"></div>
 <div class="regla"><div class="linea"><label for="gravedad">Gravedad del conjunto</label><output id="g"></output></div><input id="gravedad" min="0" max="19.62" value="9.81" step=".01" type="range"></div>
+<details id="fisica"><summary>Contacto y elasticidad</summary>
+<p class="txt">Ajusta la distancia entre pliegues y la resistencia del tejido seleccionado. Un margen alto puede separar demasiado la tela.</p>
+<div class="regla"><div class="linea"><label for="holgura">Separación adicional</label><output id="valor-holgura"></output></div><input id="holgura" min="0" max="12" step="0.5" type="range"></div>
+<div class="regla"><div class="linea"><label for="tension">Tensión</label><output id="valor-tension"></output></div><input id="tension" min="0.1" max="4" step="0.05" type="range"></div>
+<div class="regla"><div class="linea"><label for="compresion">Compresión</label><output id="valor-compresion"></output></div><input id="compresion" min="0.1" max="4" step="0.05" type="range"></div>
+<div class="regla"><div class="linea"><label for="corte">Resistencia al sesgo</label><output id="valor-corte"></output></div><input id="corte" min="0.1" max="4" step="0.05" type="range"></div>
+<div class="regla"><div class="linea"><label for="amortiguacion">Amortiguación</label><output id="valor-amortiguacion"></output></div><input id="amortiguacion" min="0.1" max="4" step="0.05" type="range"></div>
+</details>
 </div>
 <div id="ficha"><div class="etiqueta" id="ref"></div><p id="descripcion"></p><p id="mirar"></p></div>
 <button id="abrir" data-icon="libro">Ver las 20 fichas de referencia</button>
