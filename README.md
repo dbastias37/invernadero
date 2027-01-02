@@ -475,6 +475,10 @@ El [control de campaña](src/campana/README.md) reúne la [logística](src/logis
 
 **Para seguir con una partida del navegador**, acércate al notebook en la campaña original y pulsa **E → G → Guardar una copia**. En la aplicación de Windows inicia una campaña, termina el correo y usa **E → G → Abrir una copia**. Selecciona el JSON, confirma la carga y vuelve al mismo espacio en **Campañas**. La aplicación guarda su progreso por separado. Mantén el mismo nombre del ejecutable al actualizar el juego.
 
+## Taller de telas y estudio 3D de personaje
+
+El [taller de telas](estudios/telas/README.md) permite comparar seis moldes y siete tejidos en la jardinera, el jardinero y el maniquí. Acepta los JSON v1 de los dos editores de personaje. Para usarlo desde otro estudio, importa [el módulo textil](src/personas/textil/index.js). Para abrir el visor sin conexión, ejecuta `node estudios/telas/build.js` tras instalar las dependencias y abre `dist/Invernadero_Taller_de_Telas.html`. Esta prueba está separada de la campaña.
+
 ## Compilar y verificar
 
 Para compilar el launcher de Windows, consulta [las instrucciones del launcher](launcher/COMPILAR.md). Los pasos siguientes corresponden al juego.

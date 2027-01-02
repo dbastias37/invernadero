@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taller de telas · Invernadero</title>
+<style>
+@font-face{font-family:DM;src:url(DMSans_400Regular)}
+@font-face{font-family:DM;src:url(DMSans_700Bold);font-weight:700}
+@font-face{font-family:Fraunces;src:url(Fraunces_700Bold);font-weight:700}
+*{box-sizing:border-box}body{margin:0;--papel:#fdfcf6;--tinta:#223e34;--gris:#64746a;--linea:#d9dfd3;--verde:#245542;--claro:#edf1e7;background:var(--papel);color:var(--tinta);font:15px DM,sans-serif}
+h1,h2,h3,p{margin:0}button,select,input{font:inherit;color:inherit;accent-color:var(--verde)}
+button,select{cursor:pointer;border:1px solid var(--linea);border-radius:10px;background:var(--papel);font-size:14px;font-weight:700;padding:9px 13px;transition:.15s}
+button:hover,select:hover{background:#e0ebdc}button.activo,button[aria-pressed=true]{color:white;background:var(--verde);border-color:var(--verde)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ca8227;outline-offset:2px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+[hidden]{display:none!important}svg{width:19px;height:19px;vertical-align:middle;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none;flex-shrink:0}
+header,.linea,nav,.fila,.controles,.grupo{display:flex;align-items:center}
+header,.linea{justify-content:space-between;gap:10px}
+header{height:76px;padding:0 3%;border-bottom:1px solid var(--linea);position:relative;z-index:1}
+h1,h2{font:700 26px Fraunces,Georgia,serif;letter-spacing:-.6px}
+.marca{gap:12px;font:700 22px Fraunces,Georgia,serif;letter-spacing:-.5px}
+.marca>svg{height:35px;width:35px;stroke-width:1.6}
+.marca small{font:700 14px DM;letter-spacing:0;color:#617368;border-left:1px solid #bfcfc1;padding-left:20px;margin-left:8px}
+.grupo{background:#edf0e7;border-radius:12px;padding:4px;gap:2px}
+.grupo button{border:0;background:transparent;color:var(--gris);border-radius:9px}
+.grupo button.activo{background:#fff;color:var(--tinta);box-shadow:0 2px 5px #2342}
+nav{gap:12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,29vw,420px);height:calc(100dvh - 76px)}
+#estudio{position:relative;overflow:hidden;background:radial-gradient(ellipse at 54% 38%,#f7f6ea 3%,#e9eede 55%,#dbe3d2);isolation:isolate}
+#vista{width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
+#vista:active{cursor:grabbing}
+.visorTop,.pieVista{display:flex;align-items:center;justify-content:space-between;position:absolute;left:24px;right:24px;gap:8px;pointer-events:none}
+.visorTop{top:22px}.pieVista{bottom:20px;flex-direction:column;gap:11px}
+#estudio button,.controles{pointer-events:auto}
+#estudio button:not(.activo):not([aria-pressed=true]){background:#fffef5cc;border-color:#d0d9cc}
+#estudio button:hover:not(.activo){background:white}
+#estudio .controles button:not(.activo):not([aria-pressed=true]){border-color:transparent;background:none}
+#estudio .controles button:hover:not(.activo){background:#edf2e5}
+.controles{gap:3px;border-radius:16px;border:1px solid #d9e1d3;padding:6px;background:#fffef7f5;box-shadow:0 6px 22px #2e51341a;flex-wrap:wrap;justify-content:center}
+.controles button{padding:9px 12px}
+#freno{gap:5px}#freno[aria-pressed=true]{background:#914832;border-color:#914832}
+.txt{font-size:13px;color:var(--gris);line-height:1.45}
+#zoom{gap:5px}#zoom button{padding:9px}
+#aviso{position:absolute;top:76px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:#273e30;color:white;padding:10px 16px;border-radius:13px;z-index:3}
+aside{overflow:auto;padding:25px clamp(20px,2vw,32px) 20px;scrollbar-width:thin;border-left:1px solid var(--linea)}
+@media(min-width:851px) and (max-width:1270px){aside h1{font-size:22px}aside #reset{font-size:12px;padding:4px;gap:4px}}
+.enlace{background:none;border:0;color:var(--verde);padding:6px;font-size:13px}
+.etiqueta{font-weight:700;font-size:11px;letter-spacing:1.45px;text-transform:uppercase;color:#557365}
+.prenda{border:1px solid var(--linea);padding:10px 9px 10px 11px;margin-top:10px;border-radius:14px;display:flex;align-items:center;cursor:pointer;gap:11px}
+.prenda.activa{background:#eff3e8;border-color:#72927c;box-shadow:0 0 0 1px #72927c}
+.prenda canvas{display:block;width:52px;height:52px;border-radius:11px;box-shadow:inset 0 0 1px #1234}
+.prenda>label{display:grid;gap:3px;flex:1;min-width:0;color:var(--gris);font-size:12px}
+.prenda select{width:100%;background:transparent;border:none;padding:0 0 0 0;margin-left:-3px;font-size:16px;color:var(--tinta)}
+.cuerpo{border-top:1px solid var(--linea);margin-top:21px;padding-top:19px}
+.cuerpo h3{font-size:17px}#masa{font-size:13px;color:#446852;font-weight:700}#tejido{width:100%;margin:11px 0 2px}
+.regla{margin-top:15px}output{font-variant-numeric:tabular-nums;color:#285641;font-weight:700;font-size:14px}
+input[type=range]{width:100%;display:block;margin:6px 0 0;height:15px;cursor:pointer}
+#ficha{background:#f0efdf;border-radius:14px;padding:15px 16px;line-height:1.4;font-size:14px;margin:20px 0 12px}
+#ficha .etiqueta{margin-bottom:7px;color:#78603a}#ficha p+p{margin-top:5px}
+#abrir{width:100%;padding:11px}
+dialog{padding:0;border:1px solid var(--linea);border-radius:20px;width:min(800px,92vw);background:var(--papel);color:var(--tinta);max-height:83dvh}
+dialog::backdrop{background:#142c22a6}dialog .cab{padding:18px 22px 14px;position:sticky;top:0;background:var(--papel);border-bottom:1px solid var(--linea)}
+#lista{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:15px}
+article{border:1px solid var(--linea);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:9px}
+article p{flex:1;font-size:14px;line-height:1.4}article button{align-self:start}
+@media(max-height:810px) and (min-width:851px){
+ header{height:62px}main{height:calc(100dvh - 62px)}aside{padding-top:17px}.cuerpo{margin-top:15px;padding-top:13px}
+ .regla{margin-top:11px}.prenda{padding:8px 10px}.prenda canvas{height:44px;width:44px}#ficha{margin-top:14px;padding:12px 14px}
+ .visorTop{top:16px}.pieVista{bottom:14px}
+}
+@media(max-width:1050px){.controles button{padding:8px}.visorTop,.pieVista{left:12px;right:12px}.marca small{display:none}}
+@media(max-width:850px){
+ header{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 14px;gap:8px}
+ main{grid-template-columns:1fr;height:auto}.marca{font-size:19px;gap:7px}.marca svg{width:27px;height:27px}
+ nav{gap:4px;flex-wrap:wrap}.grupo button{font-size:12px;padding:8px}
+ #estudio{height:clamp(480px,65dvh,730px)}
+ aside{padding:18px 18px 32px;overflow:visible}
+ #prendas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .prenda{gap:7px}.prenda select{font-size:14px}.prenda canvas{width:33px;height:40px}
+ .pieVista{bottom:12px;gap:7px}.controles button{font-size:12px;gap:3px}.controles button svg{width:15px}
+ .visorTop{top:12px}.visorTop button{font-size:12px}.txt{font-size:12px}#lista{grid-template-columns:1fr}
+}
+@media(max-width:550px){header{justify-content:center}.marca small{display:inline}.marca{justify-content:center;width:100%}.prenda{margin-top:8px}#prendas{grid-template-columns:1fr;gap:0}.prenda canvas{width:42px}.controles{gap:0}.controles button{padding:7px 8px}#freno svg{display:none}.controles{max-width:355px}#pausa{min-width:34px}#aviso{font-size:12px}.pieVista .txt{font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+<div class="fila marca"><svg viewBox="0 0 34 34"><path d="M17 30V18Q16 2 31 3Q33 20 17 18M17 24Q1 26 3 10Q18 9 17 24M8 16L17 24M17 18L25 10M9 31H25"/></svg>Invernadero<small>Estudio de personaje</small></div>
+<nav aria-label="Modelo"><div class="grupo" id="modelos"><button data-id="0" class="activo">Jardinera</button><button data-id="1">Jardinero</button><button data-id="2">Maniquí</button></div>
+<button hidden title="Importa el cuerpo y la pose de Maniqui.html o Jardinera.html" id="importar">Cargar JSON</button><input id="archivo" type="file" accept=".json,application/json" hidden></nav>
+</header>
+<main>
+<section id="estudio" aria-label="Prueba de movimiento">
+<canvas id="vista" tabindex="0" aria-label="Modelo vestido. Arrastra para girar o usa las flechas."></canvas>
+<div class="visorTop"><div class="fila" style="gap:5px"><button id="malla" aria-pressed="false" data-icon="malla">Malla</button><button id="lento" aria-pressed="false">0,3×</button></div>
+<div class="fila" id="zoom"><button id="menos" title="Alejar" data-icon="menos"></button><button id="centro" title="Centrar vista" data-icon="centro"></button><button id="mas" title="Acercar" data-icon="mas"></button></div></div>
+<div class="pieVista"><p class="txt">Arrastra para girar · Usa la rueda o los botones para acercar</p>
+<div class="controles" id="acciones" role="group" aria-label="Movimiento">
+<button id="pausa" title="Pausar todo" data-icon="pausa"></button>
+<button data-modo="marcha" class="activo">Caminar</button><button data-modo="saludo">Saludar</button><button data-modo="t">Pose T</button><button data-modo="giro">Girar</button>
+<button data-modo="importada" id="guardada" hidden>Mi pose</button>
+<button id="freno" data-icon="alto" aria-pressed="false">Frenar</button></div></div>
+<div id="aviso" role="status" hidden></div>
+</section>
+<aside>
+<div class="linea"><h1>Taller de telas</h1><button class="enlace" id="reset" data-icon="volver">Restablecer</button></div>
+<div id="prendas">
+<div class="prenda activa" data-zona="superior"><canvas width="110" height="110"></canvas><label>Prenda superior<select id="superior"></select></label></div>
+<div class="prenda" data-zona="inferior"><canvas width="110" height="110"></canvas><label>Prenda inferior<select id="inferior"></select></label></div>
+</div>
+<div class="cuerpo">
+<div class="linea"><h3 id="editar">Tela superior</h3><output id="masa" title="Masa del paño en la pose de corte"></output></div>
+<select id="tejido" aria-label="Tejido"></select>
+<div class="regla"><div class="linea"><label for="gramaje">Gramaje</label><output id="peso"></output></div><input id="gramaje" min="80" max="800" step="5" type="range"></div>
+<div class="regla"><div class="linea"><label for="rigidez">Rigidez al doblar</label><output id="doblar"></output></div><input id="rigidez" min=".1" max="4" step=".05" type="range"></div>
+<div class="regla"><div class="linea"><label for="gravedad">Gravedad del conjunto</label><output id="g"></output></div><input id="gravedad" min="0" max="19.62" value="9.81" step=".01" type="range"></div>
+</div>
+<div id="ficha"><div class="etiqueta" id="ref"></div><p id="descripcion"></p><p id="mirar"></p></div>
+<button id="abrir" data-icon="libro">Ver las 20 fichas de referencia</button>
+</aside>
+</main>
+<dialog id="fichas"><div class="cab"><div class="linea"><h2>Cuaderno de referencias</h2><button id="cerrar" data-icon="cerrar" title="Cerrar"></button></div>
+<p class="txt">Las fichas siguen el orden de las fotos. Cada una propone el molde y el tejido más cercanos. Los pesos son estimaciones de prueba.</p></div><div id="lista"></div></dialog>
+<script type="importmap">/*modulos*/</script>
+<script type="module">import 'estudios/telas/visor.js'</script>
+</body>
+</html>
