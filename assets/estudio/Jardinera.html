@@ -2,7 +2,7 @@
 <html lang="es-CL">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Invernadero · Estudio de la jardinera</title>
+<title>Invernadero · Estudio de la jardinera · 1.2</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#223d34;--mute:#66776d;--line:#dce2d9;--moss:#25664f;--pale:#e2eee4;--paper:#fafbf7;--strong:#143d32}
@@ -793,43 +793,40 @@ function posture(i,t=0){
 }
 
 // Proyección ortográfica común al render, las guías y el manipulador.
-let canvas=$('gl'),gl=canvas.getContext('webgl2',{antialias:false,alpha:true})
+let canvas=$('gl'),gl=null
+try{gl=canvas.getContext('webgl2',{antialias:true,alpha:true,depth:true})}catch{}
 const surface=$('overlay'),ctx=surface.getContext('2d')
 let W,H,pixel,scale,cx,cy,yaw=0,pitch=0,zoom=1,panX=0,panY=0,showGuide=true,points=false,wire=false,spin=false,playing=false
-let drawGL,upload
-try{if(gl){
- const g=gl
- function program(v,f){
-  const p=g.createProgram()
-  for(let [t,s] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){
-   const h=g.createShader(t);g.shaderSource(h,'#version 300 es\nprecision highp float;\n'+s);g.compileShader(h)
-   if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(h))
-   g.attachShader(p,h)
-  }
-  g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p))
-  return p
- }
- const main=program(`
+// Un único pase con profundidad nativa. Los triángulos y las aristas tienen
+// búferes independientes. El color no depende de texturas intermedias.
+function graphics(g){
+ const vertex=`#version 300 es
+ precision highp float;
  layout(location=0) in vec3 pos;
  layout(location=1) in vec3 normal;
  layout(location=2) in vec3 albedo;
  layout(location=3) in vec3 rest;
- uniform int shellCount;
  out vec3 basePos;
- flat out int garment;
  out vec3 dye;
+ out vec3 nn;
  uniform mat3 cam;
  uniform vec4 screen;
  uniform float y0;
- out vec3 nn;
  void main(){
   vec3 p=cam*(pos-vec3(0.,y0,0.));
   gl_Position=vec4(p.xy*screen.xy+screen.zw,-p.z/300.,1.);
-  nn=cam*normalize(normal);dye=albedo;basePos=rest;garment=gl_VertexID<shellCount?1:0;
- }`,`
- in vec3 nn;in vec3 dye;
+  nn=cam*(normal*inversesqrt(max(dot(normal,normal),1.e-18)));
+  dye=albedo;
+  basePos=rest;
+ }`
+ const fragment=`#version 300 es
+ precision highp float;
+ in vec3 nn;
+ in vec3 dye;
  in vec3 basePos;
- flat in int garment;
+ uniform bool uniformLayer;
+ uniform bool wireLayer;
+ out vec4 result;
  uniform vec4 sizes;
  uniform vec4 cut;
  uniform vec3 skinTone;
@@ -846,115 +843,162 @@ try{if(gl){
    float weave=mix(rib*rib,sleeve*sleeve*sleeve,arm);
    return vec3(255.,234.,195.)/255.*(.995-.136*weave);
  }
- uniform float lines;
- layout(location=0) out vec4 color;layout(location=1) out vec4 cloth;
- void main(){color=vec4(normalize(nn)*.5+.5,lines);cloth=vec4(garment==1?fabric():dye,1.);}
- `)
- const post=program(`
- out vec2 uv;
- void main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(uv*2.-1.,0.,1.);}`,`
- in vec2 uv;
- uniform highp sampler2D depthMap;
- uniform sampler2D normalMap;
- uniform sampler2D swatch;
- uniform vec2 stepSize;
- out vec4 color;
+
  void main(){
-  float z=texture(depthMap,uv).r;
-  if(z>=1.)discard;
-  vec4 surf=texture(normalMap,uv);
-  vec3 n=normalize(surf.xyz*2.-1.);
-  float ao=0.;
-  vec2 dir=vec2(.707,.707);
-  for(int i=0;i<18;i++){
-    dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
-    vec2 v=dir*(.35+float(i)*.46);
-    float dz=(z-texture(depthMap,uv+v*stepSize).r)*600.;
-    vec3 delta=vec3(v,dz);
-    ao+=max(0.,dot(n,normalize(delta))-.07)*(1.-smoothstep(1.,15.,length(delta)));
+  if(wireLayer){
+   result=vec4(.085,.205,.17,.68);
+   return;
   }
+  vec3 n=nn*inversesqrt(max(dot(nn,nn),1.e-12));
+  vec3 material=uniformLayer?fabric():dye;
   float key=dot(n,normalize(vec3(-.57,.78,.68)));
   float fill=max(0.,dot(n,normalize(vec3(.82,.04,.32))));
   float gloss=pow(max(0.,dot(n,normalize(vec3(-.44,.54,1.)))),16.);
-  float rim=pow(1.-max(0.,n.z),3.)*(.5+.5*n.y);
-  vec3 lit=texture(swatch,uv).rgb*(vec3(.60,.535,.51)+vec3(.5,.54,.56)*smoothstep(-.42,1.,key)+.13*fill+.08*n.y);
+  float rim=pow(clamp(1.-n.z,0.,1.),3.)*(.5+.5*n.y);
+  vec3 lit=material*(vec3(.60,.535,.51)+vec3(.5,.54,.56)*smoothstep(-.42,1.,key)+.13*fill+.08*n.y);
   lit+=vec3(.092,.084,.07)*gloss+vec3(.18,.162,.14)*rim;
-  lit*=max(.42,1.-ao*.077);
-  color=vec4(mix(lit,vec3(.09,.22,.19),surf.a*.64),1.);
- }`)
+  result=vec4(lit,1.);
+ }`
+ const program=g.createProgram()
+ for(const [type,source] of [[g.VERTEX_SHADER,vertex],[g.FRAGMENT_SHADER,fragment]]){
+  const shader=g.createShader(type)
+  g.shaderSource(shader,source);g.compileShader(shader)
+  if(!g.getShaderParameter(shader,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(shader))
+  g.attachShader(program,shader);g.deleteShader(shader)
+ }
+ g.linkProgram(program)
+ if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program))
+ const uniforms={}
+ for(const name of ['cam','screen','y0','sizes','cut','skinTone','wireLayer','uniformLayer'])
+  uniforms[name]=g.getUniformLocation(program,name)
  const vao=g.createVertexArray();g.bindVertexArray(vao)
- const buffers=[0,1,2,3].map(i=>{let b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(i);g.vertexAttribPointer(i,3,g.FLOAT,false,0,0);return b})
- const tris=g.createBuffer(),lines=g.createBuffer(),fb=g.createFramebuffer()
- let old=null,w=0,h=0,tex=[],lineCount=0
- upload=()=>{
-  g.bindVertexArray(vao)
-  if(old!==geo){
-   g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,tris);g.bufferData(g.ELEMENT_ARRAY_BUFFER,geo.idx,g.STATIC_DRAW)
-   lineCount=0
-   g.bindBuffer(g.ARRAY_BUFFER,buffers[2]);g.bufferData(g.ARRAY_BUFFER,geo.color,g.STATIC_DRAW)
-   g.bindBuffer(g.ARRAY_BUFFER,buffers[3]);g.bufferData(g.ARRAY_BUFFER,geo.pos,g.STATIC_DRAW)
-   old=geo
-  }
-  for(let i of [0,1]){g.bindBuffer(g.ARRAY_BUFFER,buffers[i]);g.bufferData(g.ARRAY_BUFFER,i?geo.norm:geo.xyz,g.DYNAMIC_DRAW)}
+ const attributes=[0,1,2,3].map(i=>{
+  const buf=g.createBuffer()
+  g.bindBuffer(g.ARRAY_BUFFER,buf)
+  g.enableVertexAttribArray(i);g.vertexAttribPointer(i,3,g.FLOAT,false,0,0)
+  return buf
+ })
+ const solid=g.createBuffer(),edges=g.createBuffer()
+ let last=null,lineCount=0,bodyCount=0
+ function attribute(slot,values,mode){
+  g.bindBuffer(g.ARRAY_BUFFER,attributes[slot]);g.bufferData(g.ARRAY_BUFFER,values,mode)
  }
- drawGL=()=>{
-  g.bindFramebuffer(g.FRAMEBUFFER,fb)
-  if(canvas.width!==w||canvas.height!==h){
-   w=canvas.width;h=canvas.height
-   for(let i of [0,1,2]){
-    if(tex[i])g.deleteTexture(tex[i])
-    tex[i]=g.createTexture();g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,tex[i])
-    g.texStorage2D(g.TEXTURE_2D,1,i===1?g.DEPTH_COMPONENT24:g.RGBA8,w,h)
-    for(let t of [g.TEXTURE_MAG_FILTER,g.TEXTURE_MIN_FILTER])g.texParameteri(g.TEXTURE_2D,t,g.NEAREST)
-    for(let t of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,t,g.CLAMP_TO_EDGE)
-    g.framebufferTexture2D(g.FRAMEBUFFER,i===1?g.DEPTH_ATTACHMENT:(i===2?g.COLOR_ATTACHMENT1:g.COLOR_ATTACHMENT0),g.TEXTURE_2D,tex[i],0)
-   }
+ function sync(){
+  const I=geo.idx
+  if(last!==geo){
+   // En la malla de CPU bastan 16 bits. Usar el mismo formato de 32 bits
+   // para todas las cargas, desplazamientos y llamadas de dibujo de la GPU.
+   g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,solid)
+   g.bufferData(g.ELEMENT_ARRAY_BUFFER,Uint32Array.from(I),g.STATIC_DRAW)
+   bodyCount=0
+   while(bodyCount<I.length&&I[bodyCount]*3<geo.skinEnd)bodyCount+=3
+   attribute(2,geo.color,g.STATIC_DRAW);attribute(3,geo.pos,g.STATIC_DRAW)
+   last=geo;lineCount=0
   }
-  g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1]);g.viewport(0,0,w,h);g.enable(g.DEPTH_TEST);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
-  g.useProgram(main);g.bindVertexArray(vao)
-  const loc=id=>g.getUniformLocation(main,id),a=cos(yaw),b=sin(yaw),c=cos(pitch),d=sin(pitch)
-  g.uniformMatrix3fv(loc('cam'),false,[a,b*d,-b*c,0,c,d,b,-a*d,a*c])
-  g.uniform4f(loc('screen'),2*scale/W,2*scale/H,2*cx/W-1,1-2*cy/H)
-  g.uniform1i(loc('shellCount'),look===0?geo.skinEnd/3:0)
-  g.uniform4f(loc('sizes'),m.b,m.sh,m.sx,m.f.neckW)
-  g.uniform4f(loc('cut'),m.ank+6.38*m.b,m.wa-1.55*m.b,m.ex+.148*(m.wx-m.ex),m.wx-4.56*m.b)
-  g.uniform3fv(loc('skinTone'),RGB(tones[tone]))
-  g.uniform1f(loc('y0'),m.H/2+ground)
-  g.uniform1f(loc('lines'),0);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,tris)
+  if(wire&&!lineCount){
+   const seen=new Set(),pairs=[]
+   for(let i=0;i<I.length;i++){
+    const a=I[i],b=I[i%3===2?i-2:i+1],key=min(a,b)*65536+max(a,b)
+    if(!seen.has(key)){seen.add(key);pairs.push(a,b)}
+   }
+   lineCount=pairs.length
+   g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,edges)
+   g.bufferData(g.ELEMENT_ARRAY_BUFFER,Uint32Array.from(pairs),g.STATIC_DRAW)
+  }
+  if(dirtyPose){
+   attribute(0,geo.xyz,g.DYNAMIC_DRAW);attribute(1,geo.norm,g.DYNAMIC_DRAW)
+   dirtyPose=false
+  }
+ }
+ return ()=>{
+  if(g.isContextLost())throw Error('Contexto 3D interrumpido')
+  g.useProgram(program);g.bindVertexArray(vao);sync()
+  g.viewport(0,0,canvas.width,canvas.height)
+  g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.depthMask(true)
+  g.disable(g.BLEND);g.clearColor(0,0,0,0);g.clearDepth(1)
+  g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
+  const a=cos(yaw),b=sin(yaw),c=cos(pitch),d=sin(pitch),u=uniforms
+  g.uniformMatrix3fv(u.cam,false,new Float32Array([a,b*d,-b*c,0,c,d,b,-a*d,a*c]))
+  g.uniform4f(u.screen,2*scale/W,2*scale/H,2*cx/W-1,1-2*cy/H)
+  g.uniform4f(u.sizes,m.b,m.sh,m.sx,m.f.neckW)
+  g.uniform4f(u.cut,m.ank+6.38*m.b,m.wa-1.55*m.b,m.ex+.148*(m.wx-m.ex),m.wx-4.56*m.b)
+  g.uniform3fv(u.skinTone,new Float32Array(RGB(tones[tone])))
+  g.uniform1f(u.y0,m.H/2+ground)
+  g.uniform1i(u.wireLayer,0)
+  g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,solid)
   if(wire){g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1,1)}
-  g.drawElements(g.TRIANGLES,geo.idx.length,g.UNSIGNED_SHORT,0)
-  if(wire){
-   g.disable(g.POLYGON_OFFSET_FILL);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,lines)
-   if(!lineCount){
-    // Una sola línea por arista compartida. El modo normal no crea este búfer.
-    const seen=new Set(),pairs=[],I=geo.idx
-    for(let i=0;i<I.length;i++){
-     const a=I[i],b=I[i%3===2?i-2:i+1],key=min(a,b)*65536+max(a,b)
-     if(!seen.has(key)){seen.add(key);pairs.push(a,b)}
-    }
-    lineCount=pairs.length;g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint16Array(pairs),g.STATIC_DRAW)
-   }
-   g.uniform1f(loc('lines'),1);g.drawElements(g.LINES,lineCount,g.UNSIGNED_SHORT,0)
+  const split=look===0?bodyCount:0
+  if(split){
+   g.uniform1i(u.uniformLayer,1)
+   g.drawElements(g.TRIANGLES,split,g.UNSIGNED_INT,0)
   }
-  g.bindFramebuffer(g.FRAMEBUFFER,null);g.bindVertexArray(null);g.disable(g.DEPTH_TEST)
-  g.clear(g.COLOR_BUFFER_BIT);g.useProgram(post)
-  g.uniform1i(g.getUniformLocation(post,'normalMap'),0);g.uniform1i(g.getUniformLocation(post,'depthMap'),1)
-  g.uniform2f(g.getUniformLocation(post,'stepSize'),scale/W,scale/H)
-  g.uniform1i(g.getUniformLocation(post,'swatch'),2)
-  g.drawArrays(g.TRIANGLES,0,3)
+  g.uniform1i(u.uniformLayer,0)
+  g.drawElements(g.TRIANGLES,geo.idx.length-split,g.UNSIGNED_INT,split*Uint32Array.BYTES_PER_ELEMENT)
+  if(wire){
+   g.disable(g.POLYGON_OFFSET_FILL)
+   g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA)
+   g.depthMask(false);g.uniform1i(u.wireLayer,1)
+   g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,edges)
+   g.drawElements(g.LINES,lineCount,g.UNSIGNED_INT,0)
+   g.depthMask(true);g.disable(g.BLEND)
+  }
  }
-}}catch(error){
- const fresh=document.createElement('canvas');fresh.id='gl';canvas.replaceWith(fresh);canvas=fresh;gl=null
 }
-if(!gl){
- upload=()=>{};drawGL=raster
+let dirtyPose=true,paintGPU=null
+const verifiedViews=new Set()
+function upload(){dirtyPose=true}
+function compatible(){
+ if(!gl)return
+ const fresh=document.createElement('canvas')
+ fresh.id='gl';fresh.width=canvas.width;fresh.height=canvas.height
+ canvas.replaceWith(fresh);canvas=fresh;gl=null;paintGPU=null
 }
+// Comprobar la silueta y el color del propio lienzo, una vez por vista.
+// La referencia usa los mismos vértices proyectados por el rasterizador local.
+function imageOK(g){
+ const h=canvas.height,w=canvas.width,step=max(1,ceil(max(w,h)/156))
+ const ref=raster(step),line=new Uint8Array(4*w)
+ let common=0,total=0,expected=0,warm=0,visible=0
+ for(let y=0;y<ref.height;y+=4){
+  const py=y*step
+  if(py>=h)break
+  g.readPixels(0,h-1-py,w,1,g.RGBA,g.UNSIGNED_BYTE,line)
+  for(let x=0;x<ref.width&&x*step<w;x++){
+   const i=4*(y*ref.width+x),j=4*x*step
+   const want=ref.data[i+3]>110,got=line[j+3]>110
+   if(want||got)total++
+   if(want&&got)common++
+   if(want)expected++
+   if(got){visible++;if(line[j]>70&&line[j]>line[j+1])warm++}
+  }
+ }
+ if(g.getError()!==g.NO_ERROR)return false
+ if(expected<24)return true
+ return common/total>.72&&warm/max(1,visible)>(wire?.055:.19)
+}
+function drawGL(){
+ if(gl){
+  try{
+   if(!paintGPU)paintGPU=graphics(gl)
+   paintGPU()
+   const view=look*2+Number(wire)
+   if(!verifiedViews.has(view)&&zoom<=1.25&&abs(panX)<20&&abs(panY)<20&&W>=240&&H>=210){
+    if(!imageOK(gl))throw Error('La salida gráfica no coincide con la figura.')
+    verifiedViews.add(view)
+   }
+   return
+  }catch(e){console.warn('Se usará la vista compatible.',e);compatible()}
+ }
+ raster()
+}
+
 function project([x,y,z]){
  return [cx+scale*(x*cos(yaw)+z*sin(yaw)),cy-scale*((y-m.H/2-ground)*cos(pitch)+(x*sin(yaw)-z*cos(yaw))*sin(pitch))]
 }
 let markers=[]
 const back=document.createElement('canvas');canvas.before(back);const bg=back.getContext('2d')
 function resize(){
+ verifiedViews.clear()
  W=surface.clientWidth;H=surface.clientHeight;pixel=min(devicePixelRatio||1,gl?2.5:1.5)
  for(let c of [surface,canvas,back]){c.width=round(W*pixel);c.height=round(H*pixel)}
  for(let c of [ctx,bg])c.setTransform(pixel,0,0,pixel,0,0)
@@ -1041,13 +1085,16 @@ function build(quick=false){
 }
 
 // Ruta de respaldo para navegadores sin aceleración 3D.
-function raster(){
- const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,img=c.createImageData(w,h),zbuf=new Float32Array(w*h).fill(-500)
+function raster(step=0){
+ const probe=step>0,factor=pixel/(step||1),c=probe?null:canvas.getContext('2d')
+ const w=ceil(canvas.width/(step||1)),h=ceil(canvas.height/(step||1))
+ const img=probe?{width:w,height:h,data:new Uint8ClampedArray(w*h*4)}:c.createImageData(w,h)
+ const zbuf=new Float32Array(w*h).fill(-500)
  const {xyz:v,norm:n,idx:I}=geo,t=new Float32Array(v.length),light=new Float32Array(v.length/3),color=tones[tone].slice(1).match(/../g).map(x=>parseInt(x,16))
  const a=cos(yaw),b=sin(yaw),u=cos(pitch),d=sin(pitch)
  for(let i=0;i<t.length;i+=3){
   let x=v[i],y=v[i+1]-m.H/2-ground,z=v[i+2]
-  t[i]=(cx+scale*(x*a+z*b))*pixel;t[i+1]=(cy-scale*(u*y+(b*x-a*z)*d))*pixel;t[i+2]=(-b*x+a*z)*u+y*d
+  t[i]=(cx+scale*(x*a+z*b))*factor;t[i+1]=(cy-scale*(u*y+(b*x-a*z)*d))*factor;t[i+2]=(-b*x+a*z)*u+y*d
   x=n[i];y=n[i+1];z=n[i+2]
   let f=1/(sqrt(x*x+y*y+z*z)||1),nx=(a*x+b*z)*f,ny=(u*y+(b*x-a*z)*d)*f,nz=((-b*x+a*z)*u+d*y)*f
   light[i/3]=.54+.53*soft(-.42,1,(-.57*nx+.78*ny+.68*nz)/1.18)+.14*max(0,.93*nx+.37*nz)+.08*ny+.1*max(0,(-.44*nx+.54*ny+nz)/1.22)**16
@@ -1056,13 +1103,16 @@ function raster(){
   let A=I[i]*3,B=I[i+1]*3,C=I[i+2]*3,x=t[A],y=t[A+1],p=t[B]-x,q=t[B+1]-y,r=t[C]-x,s=t[C+1]-y,det=p*s-q*r
   if(abs(det)<.00001)continue
   let l=max(0,ceil(x+min(0,p,r))),hi=min(w-1,floor(x+max(0,p,r))),top=max(0,ceil(y+min(0,q,s))),bot=min(h-1,floor(y+max(0,q,s)))
+  const thickness=wire&&!probe?.58*factor/abs(det):0
+  const ef=thickness*sqrt(r*r+s*s),ff=thickness*sqrt(p*p+q*q),gf=thickness*sqrt((r-p)**2+(s-q)**2)
   for(let j=top;j<=bot;j++)for(let k=l;k<=hi;k++){
    let e=((k-x)*s-(j-y)*r)/det,f=((j-y)*p-(k-x)*q)/det,g=1-e-f
    if(min(e,f,g)<-1e-6)continue
    let z=g*t[A+2]+e*t[B+2]+f*t[C+2],index=j*w+k
    if(z<zbuf[index])continue
    zbuf[index]=z
-   let L=(g*light[A/3]+e*light[B/3]+f*light[C/3])*(wire&&min(e,f,g)<.085?.46:1)
+   if(probe){img.data[4*index+3]=255;continue}
+   let L=(g*light[A/3]+e*light[B/3]+f*light[C/3])*(wire&&(e<ef||f<ff||g<gf)?.37:1)
    if(!look&&A<geo.skinEnd){
     const v=geo.pos,x=abs(v[A]*g+v[B]*e+v[C]*f),y=v[A+1]*g+v[B+1]*e+v[C+1]*f,z=v[A+2]*g+v[B+2]*e+v[C+2]*f
     const {sh,ank,wx,ex,sx,wa,b}=m
@@ -1080,6 +1130,7 @@ function raster(){
    img.data[4*index+3]=255
   }
  }
+ if(probe)return img
  c.putImageData(img,0,0)
 }
 
@@ -1330,7 +1381,7 @@ surface.onpointerup=surface.onpointercancel=release
 window.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
 })
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Se interrumpió la vista 3D. Exporta los ajustes antes de recargar.',true)})
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();compatible();draw()})
 pose=posture(preset);$('pose').selectedIndex=preset;renderPanel();build();resize();commit()
 new ResizeObserver(resize).observe($('stage'))
 </script>
