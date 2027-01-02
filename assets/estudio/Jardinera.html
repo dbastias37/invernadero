@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Invernadero · Estudio de la jardinera</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#223d34;--mute:#66776d;--line:#dce2d9;--moss:#25664f;--pale:#e2eee4;--paper:#fafbf7;--strong:#143d32}
+body{margin:0;color:var(--ink);font:14px/1.4 system-ui,sans-serif;background:#eef1ea;overflow:hidden;height:100vh;height:100dvh;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit;accent-color:var(--moss)}
+button,select,label.file{border:1px solid var(--line);background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;min-height:36px;padding:0 12px;font-weight:550;font-size:13px;white-space:nowrap;transition:background .15s}
+button:hover,select:hover,label.file:hover{background:#ecf1e8}button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #bf9757}
+svg{width:18px;height:18px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+header,.row,.group,.brand,.tabbar,.tool,.actions{display:flex;align-items:center}
+.row,header{justify-content:space-between;gap:8px}
+header{height:66px;padding:0 23px;color:white;background:#163d32;flex-shrink:0}
+.brand{gap:12px}.brand svg{width:31px;height:34px;color:#c3e59d}
+.brand strong{font: bold 25px Georgia,serif;letter-spacing:-.9px}.brand span{font-size:13px;color:#d1e1d7;padding-left:18px;border-left:1px solid #ffffff42;margin-left:6px}
+.actions{gap:8px}.actions button{background:transparent;border-color:#ffffff40}.actions button:hover{background:#ffffff14}.actions .icon{border:none;padding:0;width:32px}.actions .save{color:#183e30;background:#c7ebaa;border-color:transparent}.actions .save:hover{background:#dcffc0}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(346px,28vw,412px);flex:1;min-height:0}
+#stage{position:relative;min-width:0;min-height:0;isolation:isolate;background:radial-gradient(ellipse at 53% 37%,#f8f9f4 0%,#e9eee6 65%,#dce3d9 100%);overflow:hidden}
+canvas{position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none;user-select:none}
+#overlay{cursor:grab}#overlay:active{cursor:grabbing}
+.tool{position:absolute;left:20px;right:20px;justify-content:space-between;pointer-events:none;gap:8px}.tool>*{pointer-events:auto}
+.top{top:18px}.bottom{bottom:20px}.group{gap:2px;background:#fcfdfae8;border:1px solid #ffffffcf;box-shadow:0 2px 7px #28483512,0 0 0 1px #163d3210;padding:3px;border-radius:12px}
+.group button,.group select{background:transparent;border:0;min-height:33px;border-radius:8px;padding:0 11px;font-size:12px}
+.group button:hover{background:#e6ece4}.group button.on,.on{background:var(--strong);color:white;border-color:transparent}.group button.on:hover,button.on:hover{background:#255947}
+.zoom{position:absolute;right:20px;top:50%;transform:translateY(-50%);flex-direction:column}
+.zoom button{width:33px;padding:0}.zoom span{font-size:10px;color:var(--mute);font-variant-numeric:tabular-nums;padding:3px 0}
+#hint{position:absolute;left:50%;transform:translateX(-50%);bottom:75px;color:#63766b;font-size:12px;white-space:nowrap;pointer-events:none}
+#toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);border-radius:20px;background:#153c33ed;color:white;padding:9px 18px;max-width:94%;text-align:center;pointer-events:none;z-index:4}
+aside{background:var(--paper);border-left:1px solid #d2dcd1;display:flex;flex-direction:column;min-height:0}
+.tabbar{padding:12px 20px 0;gap:14px;box-shadow:0 1px 0 var(--line);z-index:1}
+.tabbar button{flex:1;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);padding:0 0 10px;border-radius:0;min-height:42px}
+.tabbar button.active{border-color:var(--moss);color:var(--moss);font-weight:700}
+#panel{overflow:auto;overscroll-behavior:contain;flex:1;padding:20px 21px 32px;scrollbar-width:thin;scrollbar-color:#c3d2c9 transparent}
+h1{margin:0;font:normal 26px/1.2 Georgia,serif;letter-spacing:-.6px}
+.link{border:none;min-height:30px;background:none;color:var(--moss);padding:0 4px;font-size:12px}
+.small{font-size:12px;color:var(--mute);margin:8px 0 12px}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0}
+.presets button{flex-direction:column;gap:4px;font-size:11.5px;padding:7px 0;background:#f2f4ed;border:1px solid transparent;color:#516459}
+.presets button.active{background:#e5f1df;border-color:#558063;color:#184735}
+.presets svg{width:36px;height:46px;stroke:none;fill:currentColor}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;background:#e9efe6;padding:13px 14px;border-radius:12px}
+.stats span{display:block;font-size:11px;color:#5f7265}.stats b{display:block;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+details{border-bottom:1px solid var(--line);padding:0 0 4px}
+summary{font-size:14px;font-weight:650;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:15px 0 11px;cursor:pointer}
+summary::-webkit-details-marker{display:none}details[open] summary svg{transform:rotate(180deg)}
+.control{display:block;margin:0 0 10px;font-size:13px}.val{font-size:12px;font-weight:600;color:var(--moss);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:2px 0 0;appearance:none;background:transparent;height:20px;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--moss) var(--pct),#dae3d9 var(--pct));height:4px;border-radius:6px}
+input[type=range]::-moz-range-track{background:#dae3d9;height:4px}input[type=range]::-moz-range-progress{background:var(--moss);height:4px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;margin-top:-5.5px;border-radius:50%;border:2px solid white;background:var(--moss);box-shadow:0 0 0 1px #22534555}
+input[type=range]::-moz-range-thumb{border:2px solid white;border-radius:50%;background:var(--moss)}
+.swatches{display:flex;gap:10px;padding:5px 0 14px}.swatches button{height:29px;min-height:0;width:29px;padding:0;border-radius:100%;border:2px solid var(--paper)}.swatches button.active{outline:2px solid var(--moss)}
+#joint{width:100%;margin:15px 0 10px}.sides{display:flex;gap:6px;margin-bottom:16px}.sides button{flex:1;padding:0 4px;font-size:12px}
+.check{font-size:13px;display:flex;align-items:center;gap:6px;margin:12px 0}.check input{width:16px;height:16px}
+.note{padding:13px;background:#ecf1e8;border-radius:10px;font-size:12px;line-height:1.55;margin-top:15px}
+[hidden]{display:none!important}
+@media(max-width:1070px){.tool{left:12px;right:12px}.group button{padding:0 8px}.zoom{right:10px}.zoom button{padding:0}.tog span,.brand span{display:none}}
+@media(max-width:780px) and (orientation:portrait),(max-width:620px){
+header{height:50px;padding:0 10px}.brand{gap:5px}.brand strong{font-size:19px}.brand svg{width:21px}
+.actions{gap:3px}.actions button{padding:0 8px;min-height:32px;font-size:12px}.actions .icon{width:27px}.actions #import span{display:none}
+main{grid-template-columns:1fr;grid-template-rows:53% 47%}aside{border:0;border-top:1px solid var(--line)}
+.tool{left:8px;right:8px;gap:4px}.top{top:7px}.bottom{bottom:7px}.group{padding:2px;gap:0}.group button,.group select{padding:0 7px;font-size:11px;min-height:30px}.group select{max-width:113px}
+.zoom{right:6px;top:65%}.zoom button{width:27px}.zoom span,#hint{display:none}
+.tabbar{padding:4px 16px 0}.tabbar button{min-height:38px;padding:4px 0 6px}#panel{padding:14px 17px 24px}h1{font-size:23px}.presets{margin:10px 0}.presets svg{height:34px}.stats{padding:9px 12px;gap:6px}
+#toast{top:48px;font-size:12px;width:max-content}
+}
+@media(max-height:550px) and (min-width:621px){header{height:44px}main{grid-template-columns:1fr 290px}.tabbar{padding:4px 7px 0;gap:4px}#hint,.tog span{display:none}.tool{left:6px;right:6px}.top{top:6px}.bottom{bottom:6px}.group button{padding:0 6px}.zoom{right:6px}.group select{max-width:110px}}
+.looks{position:absolute;top:18px;left:50%;transform:translateX(-38%)}
+@media(max-width:1200px){.looks{top:65px;transform:translateX(-50%)}}
+@media(max-width:780px) and (orientation:portrait),(max-width:620px){.looks{top:46px}.looks button{min-height:24px}}
+@media(max-height:550px) and (min-width:621px){.looks{top:46px}.looks button{min-height:23px}}
+</style>
+<header>
+ <div class="brand"><svg viewBox="0 0 32 34"><path fill="currentColor" stroke="none" d="M15 22C4 22 1 16 1 8c10 0 15 5 14 14M17 16C16 6 22 2 31 1c0 9-4 15-14 15"/><path d="M16 31v-9q0-8 7-13M16 24 8 15M9 31h14"/></svg><strong>Invernadero</strong><span>Estudio de la jardinera</span></div>
+ <div class="actions"><button class="icon" id="undo" title="Deshacer" data-i="undo"></button><button class="icon" id="redo" title="Rehacer" data-i="redo"></button><button id="import" title="Importar ajustes JSON" data-i="upload"><span>Importar</span></button><input type="file" id="file" hidden accept=".json,application/json"><button class="save" id="save" title="Exportar cuerpo y pose en JSON" data-i="download">Exportar</button></div>
+</header>
+<main>
+<section id="stage" aria-label="Jardinera tridimensional">
+ <canvas id="gl"></canvas><canvas id="overlay" aria-label="Arrastra para girar. Pellizca para acercar. Activa Puntos para mover el cuerpo."></canvas>
+ <div class="tool top">
+  <div class="group" id="views"><button data-v="0">Frente</button><button data-v="40">¾</button><button data-v="90">Perfil</button><button data-v="180">Espalda</button></div>
+  <div class="group"><button id="spin" title="Giro continuo" data-i="spin"></button><button id="fit" title="Centrar y encuadrar" data-i="fit"></button></div>
+ </div>
+ <div class="group zoom"><button id="plus" title="Acercar" data-i="plus"></button><span id="mag">100%</span><button id="minus" title="Alejar" data-i="minus"></button></div>
+ <div class="group looks" role="group" aria-label="Vista de la jardinera"><button data-look="0">Uniforme</button><button data-look="1">Cuerpo</button><button data-look="2">Molde</button></div>
+ <div id="hint">Arrastra para girar · Rueda para acercar · Mayús + arrastre para desplazar</div>
+ <div class="tool bottom">
+  <div class="group"><button id="play" title="Reproducir ciclo de movimiento" data-i="play"></button><select id="pose" aria-label="Postura"><option>Pose en T</option><option>Reposo</option><option>Saludo</option><option>En cuclillas</option><option>Paso</option><option>Estiramiento</option><option disabled>Personalizada</option></select></div>
+  <div class="group"><button id="guides" class="tog on" title="Guías de cabeza" data-i="ruler"><span>Guías</span></button><button id="bones" class="tog" title="Mostrar articulaciones" data-i="bones"><span>Puntos</span></button><button id="mesh" class="tog" title="Ver malla" data-i="mesh"><span>Malla</span></button></div>
+ </div>
+ <div id="toast" role="status" hidden></div>
+</section>
+<aside><div class="tabbar"><button id="bodyTab" class="active" data-i="body">Cuerpo</button><button id="poseTab" data-i="bones">Articulaciones</button></div><div id="panel"></div></aside>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const paths={undo:'M8 4 3 9l5 5M3 9h11a6 6 0 1 1 0 12H9',redo:'M16 4l5 5-5 5M21 9H10a6 6 0 1 0 0 12h5',upload:'M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6',download:'M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5',spin:'M5 9c-2 1-3 2-3 4 0 6 20 6 20 0 0-3-5-5-10-5M15 4l-4 4 4 4',fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',plus:'M5 12h14M12 5v14',minus:'M5 12h14',play:'M6 4v16l13-8Z',pause:'M8 5v14M16 5v14',ruler:'M4 3h16v18H4zM4 8h7m-7 4h4m-4 4h7',bones:'M9 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 11h18M12 9v6m-4 6 4-6 4 6',mesh:'M12 2 2 7v10l10 5 10-5V7ZM2 7l10 5 10-5M12 12v10M7 5l10 5v9M7 19v-9l10-5',body:'M3 8l6-4q3 4 6 0l6 4-3 4-2-1 1 10H7l1-10-2 1z',down:'M6 9l6 6 6-6',reset:'M3 4v6h6M4 10a8.5 8.5 0 1 1 1 7'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
+document.querySelectorAll('[data-i]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.i));if(el.title)el.setAttribute('aria-label',el.title)})
+let toastTimer
+function toast(t,stay=false){clearTimeout(toastTimer);$('toast').hidden=false;$('toast').textContent=t;if(!stay)toastTimer=setTimeout(()=>$('toast').hidden=true,2850)}
+const {min,max,sqrt,abs,sin,cos,PI,floor,ceil,round}=Math,rad=PI/180
+const clamp=(v,a,b)=>min(b,max(a,v)),mix=(a,b,t)=>a+(b-a)*t
+function soft(a,b,x){let t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
+const groups=[
+ ['Proporciones',['height','Estatura',150,198,172,' cm'],['heads','Altura en cabezas',3.3,4.6,3.6,'',.1],['hipY','Altura de cadera',43,49,45.5,' %'],['split','Muslo sobre cadera–tobillo',45,55,50,' %',.5],['neck','Largo de cuello'],['arm','Largo de brazo'],['fore','Largo de antebrazo'],['hand','Tamaño de mano'],['foot','Largo de pie']],
+ ['Torso y pelvis',['shoulder','Ancho de hombros'],['chest','Ancho del tórax'],['depth','Profundidad del tórax'],['waist','Cintura'],['belly','Volumen abdominal'],['hips','Ancho de cadera'],['seat','Volumen de glúteos'],['neckW','Ancho del cuello'],['skull','Ancho de cabeza']],
+ ['Brazos y manos',['deltoid','Hombros'],['biceps','Brazo superior'],['elbow','Codo'],['foreW','Antebrazo'],['wrist','Muñeca'],['palm','Ancho de mano']],
+ ['Piernas y pies',['thigh','Volumen de muslo'],['knee','Ancho de rodilla'],['calf','Pantorrilla'],['ankle','Tobillo'],['footW','Ancho de pie'],['stance','Separación de pies',75,170,100,' %']]
+]
+const defs=groups.flatMap(g=>g.slice(1)).map(([k,label,lo=79,hi=127,v=100,u=' %',step=1])=>({k,label,lo,hi,v,u,step}))
+const defaults=()=>Object.fromEntries(defs.map(d=>[d.k,d.v]))
+const types=[['Base',{}],['Esbelto',{heads:3.95,shoulder:96,chest:92,depth:92,waist:90,hips:94,thigh:88,biceps:86,foreW:90,calf:90,deltoid:90,neckW:90}],['Atlético',{shoulder:112,chest:114,depth:110,deltoid:117,waist:99,biceps:120,foreW:111,neckW:110,thigh:108,calf:110}],['Amplio',{heads:3.56,shoulder:106,chest:111,waist:125,belly:123,depth:111,hips:119,seat:117,thigh:118,calf:108,foreW:110,biceps:118,neckW:110}]]
+const tones=['#f0cdb3','#ffb580','#ce9372','#b97d5f','#925d48','#694435']
+let look=0,shape=defaults(),tone=1,pose={},preset=2,tab=0,part='elbow',side='R',mirror=false
+// Centímetros. Y vertical, +Z frontal. Izquierda anatómica en X positivo.
+function measure(){
+ const f=Object.fromEntries(Object.entries(shape).map(([k,v])=>[k,v/100]))
+ const H=shape.height,h=H/shape.heads,s=H/172,b=s,hip=H*f.hipY,ank=9.6*s,knee=mix(hip,ank,f.split)
+ const chin=H-h,sh=chin-(4.4+6.5*f.neck)*b,wa=hip+.39*(sh-hip)
+ const sx=20.8*b*f.shoulder,ex=sx+22.6*b*f.arm,wx=ex+18.7*b*f.fore,tip=wx+17.8*b*f.hand
+ const hx=9.92*b*f.hips,ax=10.24*b*f.stance,kx=.47*hx+.53*ax-.26*b
+ return {f,H,h,s,b,hip,ank,knee,chin,sh,wa,sx,ex,wx,tip,hx,kx,ax}
+}
+
+let m=measure()
+
+// Campo implícito de secciones elípticas. La unión suave se triangula una sola vez por cambio corporal.
+function sculpt(m,quick=false){
+ const {f,H,h,s,b,hip,ank,knee,chin,sh,wa,sx,ex,wx,tip,hx,kx,ax}=m
+ const step=(quick?1.32:.78)*s
+ function grid(a,e,test){let v=[];while(a<e){v.push(a);a+=step*(test(a)?.55:1)}return v}
+ const X=grid(-tip-6,tip+6,x=>abs(x)>wx-3*b),Y=grid(-4,chin+11*b,y=>abs(y-sh)<4*b||y<6*b),Z=grid(-26*b,32*b,z=>abs(z)<9*b)
+ const nz=Z.length,ny=Y.length,dx=ny*nz,dy=nz,n=X.length*dx
+ const D=new Float32Array(n).fill(100),low=new Int16Array(n/nz).fill(nz),high=new Int16Array(n/nz)
+ function bound(A,v){let i=0;while(i<A.length&&A[i]<v)i++;return i}
+ function put(i,d,r){const p=D[i],t=max(r-abs(p-d),0);D[i]=min(p,d)-t*t/(4*r)}
+ // Filas [altura, semiancho, semiprofundidad, centro lateral, centro frontal].
+ function loft(axis,rows,r,sign=1){
+  let A=[X,Y,Z][axis],B=axis===0?Y:X,C=axis===2?Y:Z
+  let da=[dx,dy,1][axis],db=axis===0?dy:dx,dc=axis===2?dy:1
+  let j=0,rev=sign<0
+  let start=bound(A,sign*rows[rev?rows.length-1:0][0]),end=bound(A,sign*rows[rev?0:rows.length-1][0])
+  for(let a=start;a<end;a++){
+   let ai=rev?end-1-a+start:a,v=A[ai]*sign
+   while(j<rows.length-2&&v>rows[j+1][0])j++
+   let R=rows[j],S=rows[j+1],P=rows[j-1]||R,Q=rows[j+2]||S,L=S[0]-R[0],t=clamp((v-R[0])/L,0,1)
+   function value(k){
+    const i=R[k]||0,u=S[k]||0,l=(u-(P[k]||0))*L/(S[0]-P[0]),q=((Q[k]||0)-i)*L/(Q[0]-R[0])
+    return i+t*(l+t*(3*(u-i)-2*l-q+t*(2*(i-u)+l+q)))
+   }
+   const rb=max(.05,value(1)),rc=max(.05,value(2)),pb=value(3),pc=value(4),pad=r+step*2
+   let b0=bound(B,pb-rb-pad),b1=bound(B,pb+rb+pad),c0=bound(C,pc-rc-pad),c1=bound(C,pc+rc+pad)
+   for(let bi=b0;bi<b1;bi++){
+    const ib=ai*da+bi*db,u=((B[bi]-pb)/rb)**2
+    if(dc===1){let row=ib/nz;low[row]=min(low[row],c0);high[row]=max(high[row],c1)}
+    for(let ci=c0;ci<c1;ci++){
+     let k=ib+ci*dc,w=(C[ci]-pc)/rc
+     put(k,(sqrt(u+w*w)-1)*min(rb,rc),r)
+     if(dc!==1){let row=floor(k/nz);low[row]=min(low[row],ai);high[row]=max(high[row],ai+1)}
+    }
+   }
+  }
+ }
+ function oval(x,y,z,rx,ry,rz,r){
+  let pad=r+step*1.5,ix=bound(X,x-rx-pad),ix1=bound(X,x+rx+pad),iy=bound(Y,y-ry-pad),iy1=bound(Y,y+ry+pad),iz=bound(Z,z-rz-pad),iz1=bound(Z,z+rz+pad)
+  for(let a=ix;a<ix1;a++)for(let c=iy;c<iy1;c++){
+   let row=a*ny+c,q=((X[a]-x)/rx)**2+((Y[c]-y)/ry)**2;low[row]=min(low[row],iz);high[row]=max(high[row],iz1)
+   for(let d=iz;d<iz1;d++)put(row*nz+d,(sqrt(q+((Z[d]-z)/rz)**2)-1)*min(rx,ry,rz),r)
+  }
+ }
+ const upper=sh-wa,pel=wa-hip,C=look===0?1:0
+ const torso=[
+ [hip-9.0*b,.15,.15],[hip-8.4*b,5.3,3.7,0,.8],[hip-5*b,12.9*f.hips,9.0,0,.6],
+ [hip, (17.35+1.8*C)*f.hips,12.5+.84*C,0,.2],[hip+.38*pel,(18.1+1.33*C)*f.hips,(12.51+1.34*C)*f.belly,0,.12],
+ [hip+.7*pel,(17.28+1.45*C)*mix(f.hips,f.waist,.51),(12.3+1.35*C)*f.belly,0,.4],
+ [wa,(15.68+1.82*C)*f.waist,(11.14+1.47*C)*f.belly,0,.42],
+ [wa+.32*upper,(16.36+1.33*C)*mix(f.waist,f.chest,.64),(11.43+1.45*C)*f.depth,0,.55],
+ [wa+.65*upper,(17.79+1.27*C)*f.chest,(12.3+1.32*C)*f.depth,0,.43],
+ [wa+.84*upper,(17.92+1.2*C)*f.chest,(11.42+1.43*C)*f.depth,0,.1],
+ [sh,(17.4+1.36*C)*f.shoulder,(10.18+1.4*C)*f.depth,0,-.36],
+ [sh+4.2*b,14.5*f.shoulder,8.45+C,0,-.39],
+ [sh+6.65*b,8.6*f.neckW,7.5*f.neckW,0,-.3],
+ [sh+8.4*b,6.95*f.neckW,6.68*f.neckW,0,-.26],
+ [chin+5*b,6.5*f.neckW,6.35*f.neckW,0,-.26],[chin+8*b,.1,.1]
+ ].map(([y,x,z,a=0,c=0])=>[y,x*b,z*b,a*b,c*b])
+ loft(1,torso,2.6*b)
+ for(let d of [-1,1]){
+  oval(8*d*b*f.hips,hip+.4*b,-5.2*b,(9.33+1.1*C)*b*f.hips,8.95*b,(8.55+C)*b*f.seat,4.4*b)
+  const A=t=>mix(ank,knee,t),T=t=>mix(knee,hip,t)
+  loft(1,[
+   [ank-6*b,1,1,ax,0],[ank-3*b,4.1+1.45*C,4.8+C,ax,-.2],
+   [ank,4.17*f.ankle+2.45*C,4.65*f.ankle+2.2*C,ax,-.3],
+   [A(.2),4.32*f.ankle+2.15*C,4.75*f.ankle+2.22*C,mix(ax,kx,.2),-.35],
+   [A(.43),5.36*f.calf+1.56*C,5.96*f.calf+1.61*C,mix(ax,kx,.44),-.58],
+   [A(.67),6.29*f.calf+1.23*C,6.98*f.calf+1.13*C,mix(ax,kx,.63)+.14*b,-.61],
+   [A(.88),6.07*f.knee+1.29*C,6.45*f.knee+1.36*C,kx,.15],
+   [knee,6.12*f.knee+1.29*C,6.7*f.knee+1.31*C,kx,.66],
+   [T(.15),6.42*mix(f.knee,f.thigh,.35)+1.21*C,7.39*f.thigh+1.27*C,kx,.5],
+   [T(.48),7.43*f.thigh+1.14*C,8.54*f.thigh+1.43*C,mix(kx,hx,.54),.25],
+   [T(.72),8.46*f.thigh+1.08*C,9.46*f.thigh+1.6*C,hx,.04],
+   [T(.9),8.8*f.thigh+1.04*C,10.26*f.thigh+1.32*C,hx,-.1],
+   [hip+3.5*b,7.25*f.thigh+1.1*C,7.85*f.thigh+1.41*C,hx*.92,-.14],
+   [hip+8*b,.5,.5,hx*.9,0]
+  ].map(([y,x,z,c,g])=>[y,min(x*b,c-.8*b*soft(hip-6*b,hip-13*b,y)),z*b,c*d,g*b]),2.9*b)
+  if(C){
+   loft(1,[[.05,5.52,10.7,3.72],[.57,7.2,12.48,3.72],[2.35,7.34,12.69,3.72],[3.1,7.13,12.38,3.72],[4.4,7.2,12.25,3.8],[6.2,7.06,11.95,3.75],[8.2,6.78,10.91,3.25],[10.66,6.77,8.3,1.3],[13.45,6.99,7.3,.45],[15.42,7.05,7.3,.16],[16.3,6.64,6.91,0],[17.2,5.22,6.27,0],[18.4,.4,.5,0]].map(([y,w,z,c])=>[y*s,w*b*f.footW,z*b*f.foot,d*ax,c*b*f.foot]),1.46*b)
+  }else loft(2,[[-6,.2,.25,4],[-5.4,3,2.67,4.2],[-3.2,4.1,4.4,4.5],[.2,4.32,5.2,5.38],[4.5,4.6,4.18,4.58],[9,5.35,3.4,3.51],[12.6,5.43,2.89,2.98],[15,4.75,2.29,2.4],[17.15,2.91,1.83,2.12],[18.05,.25,.3,2.04]].map(([z,w,t,y])=>[z*b*f.foot,w*b*f.footW,t*s,d*(ax+(z>14?-(z-14)*.43:0)*b),y*s]),2.2*b)
+  const U=t=>mix(sx,ex,t),F=t=>mix(ex,wx,t),M=t=>wx+t*b*f.hand
+  loft(0,[
+   [sx-8*b,2,2,0,0],[sx-4*b,5.7+C,6.78+C,.18,-.2],[sx+1*b,6.59*f.deltoid+1.66*C,7.14*f.deltoid+1.74*C,.06,-.1],
+   [U(.28),6.46*f.deltoid+1.68*C,6.71*f.deltoid+1.68*C,-.13,-.1],
+   [U(.58),5.67*f.biceps+1.9*C,6.12*f.biceps+1.78*C,-.27,.1],
+   [U(.81),5.48*f.elbow+1.64*C,5.64*f.elbow+1.74*C,-.24,.1],
+   [ex,5.31*f.elbow+1.56*C,5.33*f.elbow+1.69*C,-.1,-.1],
+   [F(.12),5.4*f.foreW+1.69*C,5.5*f.foreW+1.76*C,-.19,.04],
+   [F(.22),5.3*f.foreW,5.38*f.foreW,-.19,.1],
+   [F(.52),4.67*f.foreW,4.95*f.foreW,-.13,.12],
+   [F(.8),3.79*f.wrist+.54*C,4.26*f.wrist+.6*C,0,.04],
+   [wx,3.11*f.wrist+.56*C,3.74*f.wrist+.65*C,0,0],
+   [M(3.6),2.74+.25*C,4.43*f.palm,0,.24],[M(7.25),2.27+.2*C,4.73*f.palm,-.13,.05],
+   [M(9.3),1.64,4.22*f.palm,-.3,.02],[M(10.6),.25,.5,-.44,.12]
+  ].map(([x,w,z,y,c])=>[x,w*b,z*b,sh+y*b,c*b]),3.38*b,d)
+
+  for(let i=0;i<4;i++){
+   let z=(3.32-i*2.22)*f.palm,end=[17.08,17.8,17.05,15.67][i],w=[1.08,1.09,1.03,.94][i]*sqrt(f.palm)
+   loft(0,[[7,1.22,1.17,-.3,.91],[10.3,1.09,w,-.4,1],[13,.95,w*.95,-.58,1.06],[end-.8,.8,w*.88,-.98,1.13],[end,.08,.12,-1.14,1.14]].map(([x,ry,rz,y,q])=>[M(x),ry*1.23*b,rz*b,sh+y*b,z*q*b]),.4*b,d)
+  }
+  loft(0,[[2,.72,.73,-.4,1.6],[5,1.54,1.53,-.75,3.02],[8,1.28,1.17,-1.25,4.58],[11.1,1.03,1.05,-1.56,5.75],[12.2,.13,.11,-1.58,6.05]].map(([x,a,c,y,z])=>[M(x),a*b,c*b,sh+y*b,z*1.18*b*f.palm]),.72*b,d)
+ }
+ // Conservar la separación medial en los muslos al abrir la cadera.
+ const slit=1.55*b
+ for(let x=bound(X,-slit);x<bound(X,slit);x++){
+  for(let y=0;y<bound(Y,hip-7.8*b);y++){
+   const row=x*ny+y,cut=min((hip-Y[y]-8*b)*.72,(.68+.74*soft(hip-8*b,hip-19*b,Y[y]))*b-abs(X[x]))
+   for(let z=low[row];z<high[row];z++){
+    const i=row*nz+z
+    D[i]=max(D[i],cut)
+   }
+  }
+ }
+ // Surface nets con conectividad compartida y relajación superficial.
+ const ids=new Int32Array(n),V=[],I=[],deps=[dx,dy,1],off=[0,dx,dy,dx+dy,1,dx+1,dy+1,dx+dy+1]
+ const edges=[]
+ for(let a=0;a<8;a++)for(let k=0;k<3;k++)if(!(a&(1<<k)))edges.push([a,a|(1<<k),k])
+ for(let x=0;x<X.length-1;x++)for(let y=0;y<ny-1;y++){
+  let l=x*ny+y,z0=min(low[l],low[l+1],low[l+ny],low[l+ny+1]),z1=max(high[l],high[l+1],high[l+ny],high[l+ny+1])
+  for(let z=max(0,z0-1);z<min(nz-1,z1);z++){
+   const i=l*nz+z;let mask=0
+   for(let j=0;j<8;j++)if(D[i+off[j]]<0)mask|=1<<j
+   if(mask===0||mask===255)continue
+   let a=0,c=0,e=0,count=0
+   for(let [p,q,k] of edges)if(((mask>>p)^(mask>>q))&1){
+    const v=D[i+off[p]],t=v/(v-D[i+off[q]])
+    a+=k===0?t:p&1;c+=k===1?t:(p>>1)&1;e+=k===2?t:p>>2;count++
+   }
+   const id=ids[i]=V.length/3
+   V.push(mix(X[x],X[x+1],a/count),mix(Y[y],Y[y+1],c/count),mix(Z[z],Z[z+1],e/count))
+   for(let k=0;k<3;k++)if((mask&1)!==((mask>>(1<<k))&1)){
+    let p=deps[(k+1)%3],q=deps[(k+2)%3]
+    if(!(mask&1))[p,q]=[q,p]
+    I.push(id,ids[i-p],ids[i-p-q],id,ids[i-p-q],ids[i-q])
+   }
+  }
+ }
+ let pos=new Float32Array(V),idx=new Uint32Array(I),acc=new Float32Array(V.length),degree=new Uint16Array(V.length/3)
+ for(let pass=0;pass<(quick?2:4);pass++){
+  acc.fill(0);degree.fill(0)
+  for(let i=0;i<I.length;i++){
+   let a=idx[i],b=idx[i%3===2?i-2:i+1];degree[a]++
+   for(let k=0;k<3;k++)acc[3*a+k]+=pos[3*b+k]
+  }
+  for(let i=0;i<V.length;i++)pos[i]=mix(pos[i],acc[i]/degree[floor(i/3)],.57)
+ }
+ return {pos,idx,torso}
+}
+
+// Plantilla de la jardinera. Perfil de src/qx/cara.js y curvas del peinado 18 de src/qx/cabello.js.
+const tau=PI*2,RGB=t=>t.slice(1).match(/../g).map(n=>parseInt(n,16)/255)
+const tint=(a,b,f)=>a.map((x,i)=>mix(x,b[i],f)),shade=(a,f)=>a.map(x=>x*f)
+const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x],unit=p=>{let d=Math.hypot(...p)||1;return p.map(x=>x/d)}
+function sample(list,t){
+ let n=list.length-1,x=clamp(t,0,1)*n,i=min(n-1,floor(x)),s=x-i
+ let a=list[max(0,i-1)],b=list[i],c=list[i+1],d=list[min(n,i+2)]
+ return b.map((p,j)=>{let q=c[j],v1=(q-a[j])*.5,v2=(d[j]-p)*.5
+  return p+s*(v1+s*(3*(q-p)-2*v1-v2+s*(2*(p-q)+v1+v2)))})
+}
+function finish(surface,m){
+ const {h,s,b,hip,ank,knee,chin,sh,wa,sx,ex,wx,hx,kx,ax,f}=m
+ const V=Array.from(surface.pos),I=Array.from(surface.idx),colors=[]
+ const skin=RGB(tones[tone]),wool=RGB('#ffeac3'),grape=RGB('#9b3d51'),dark=RGB('#742a3e'),gold=RGB('#f5bc58'),seam=RGB('#d89588'),boot=RGB('#aa603d'),glove=RGB('#20383b'),ivory=RGB('#fff3d4')
+ const top=wa+(sh-wa)*.82,waist=wa-1.55*b,sole=RGB('#553321')
+ for(let i=0;i<V.length;i+=3){
+  let x=abs(V[i]),y=V[i+1],z=V[i+2],c=skin
+  if(!look){
+   if(y<ank+6.38*b)c=y<2.68*b?sole:boot
+   else if(y<waist)c=grape
+   else if(y>sh+7.52*b&&x<9*b*f.neckW)c=skin
+   else if(x>ex+.148*(wx-ex))c=x>wx-4.56*b?glove:skin
+   else{
+    const arm=soft(sx-2*b,sx+3*b,x)
+    let a=Math.atan2(y-sh,z),g=sin((x/b)*2.86)*.5+.5
+    c=shade(wool,.995-.136*mix(g**2,(.5+.5*cos(23*a))**3,arm))
+   }
+  }
+  colors.push(...c)
+ }
+ const skinEnd=V.length
+ let tr=(x,y,z)=>[x,y,z]
+ function patch(n,k,fun,color,wrap=true,flip=false){
+  let start=V.length/3,N=n+Number(!wrap)
+  for(let j=0;j<=k;j++)for(let i=0;i<N;i++){
+   const p=fun(i/n,j/k,i,j)
+   V.push(...tr(...p))
+   colors.push(...(typeof color==='function'?color(...p,i/n,j/k):color))
+   if(j===k||i===n)continue
+   const a=start+j*N+i,b=start+j*N+(i+1)%N
+   if(flip)I.push(a,a+N,b,b,a+N,b+N);else I.push(a,b,a+N,b,b+N,a+N)
+  }
+ }
+ function ball(c,x,y,z,rx,ry=rx,rz=rx,az=0,ay=0,n=16){
+  patch(n,max(7,round(n*.72)),(u,v)=>{
+   let a=u*tau,t=(v-.5)*(PI-.0008),px=sin(a)*cos(t)*rx,py=sin(t)*ry,pz=cos(a)*cos(t)*rz,X=px*cos(az)-py*sin(az)
+   return [x+X*cos(ay)+pz*sin(ay),y+px*sin(az)+py*cos(az),z+pz*cos(ay)-X*sin(ay)]
+  },c)
+ }
+ function tube(c,ps,ref=[0,0,1],n=12,res=4){
+  let K=(ps.length-1)*res,pts=ps.map(([x,y,z,w,h=w])=>[x,y,z,w,h]),rows=Array.from({length:K+1},(_,i)=>sample(pts,i/K)),R=ref
+  let frames=rows.map((r,j)=>{
+   let D=unit(rows[min(K,j+1)].slice(0,3).map((x,i)=>x-rows[max(0,j-1)][i]))
+   let X=unit(cross(D,R)),Z=unit(cross(X,D));R=Z
+   return [X,Z]
+  })
+  patch(n,K,(u,v,i,j)=>{
+   const r=rows[j],[X,Z]=frames[j]
+   return r.slice(0,3).map((x,i)=>x+X[i]*sin(u*tau)*max(.00001,r[3])+Z[i]*cos(u*tau)*max(.00001,r[4]))
+  },c)
+ }
+ const cord=(c,pts,w)=>tube(c,pts.map(p=>[...p,w]),[0,0,1],7,2)
+ // La cabeza se mueve con el pivote del cuello. Pelo, orejas y expresión comparten la transformación.
+ const scaleH=h/.501
+ tr=(x,y,z)=>[x*scaleH*f.skull,chin+(y+.194)*scaleH,z*scaleH+1.2*b]
+ const prof=[[-.194,.001,.001,.033],[-.183,.06674,.074,.032],[-.155,.12314,.118,.019],[-.112,.16541,.149,.008],[-.06,.195,.172,0],[.001,.202,.182,-.003],[.063,.20,.186,-.008],[.119,.188,.18,-.011],[.171,.157,.148,-.013],[.208,.099,.10,-.014],[.225,.001,.001,-.013]]
+ const gauss=(x,y,a,b)=>Math.exp(-x*x/(a*a)-y*y/(b*b))
+ const swell=(x,y)=>.006*gauss(abs(x)-.105,y+.066,.054,.038)+.007*gauss(x,y+.108,.071,.039)+.006*gauss(x,y+.026,.022,.038)+.022*gauss(x,y+.053,.024,.021)
+ const rows=Array.from({length:57},(_,i)=>sample(prof,i/56))
+ function front(x,y){
+  let j=1;while(j<56&&rows[j][0]<y)j++
+  let a=rows[j-1],c=rows[j],t=clamp((y-a[0])/(c[0]-a[0]),0,1)
+  return mix(a[3],c[3],t)+mix(a[2],c[2],t)*sqrt(max(0,1-(x/mix(a[1],c[1],t))**2))+swell(x,y)
+ }
+ const rose=RGB('#e04c47'),hair=RGB('#6c3828'),lit=RGB('#884830'),brow=RGB('#442321'),ink=RGB('#1c141a')
+ patch(90,56,(u,t,i,j)=>{
+  const a=tau*u-.46*sin(tau*u),[y,w,d,z]=rows[j],x=w*sin(a)
+  return [x,y,z+d*cos(a)+(cos(a)>0?swell(x,y):0)]
+ },(x,y,z)=>look===2?skin:tint(skin,rose,z>0?.61*gauss(abs(x)-.111,y+.06,.05,.034)+.24*gauss(x,y+.054,.03,.02):0))
+ for(let d of [-1,1]){
+  ball(skin,d*.199,-.036,.005,.039,.052,.03,-.24*d)
+  if(look===2)continue
+  ball(tint(skin,rose,.46),d*.208,-.034,.023,.022,.033,.014,-.24*d)
+  ball(ivory,d*.205,-.078,.031,.011,.011,.010)
+  const x=.082*d,y=-.015,z=front(x,y)
+  ball(ink,x,y,z,.021,.022,.011,0,.37*d,22)
+  ball(RGB('#ffffff'),x-.006,y+.007,z+.010+.002*d,.0051,.0051,.003)
+  tube(brow,[[-.035,-.003,.001],[-.026,.005,.009],[0,.01,.011],[.023,.006,.009],[.037,-.006,.001]].map(([u,v,r])=>[x+d*u,.044+v,front(x+d*u,.044+v)+.001,r,r*.7]))
+  tube(hair,[[.125*d,.148,.089,.023],[.17*d,.092,.083,.034],[.19*d,.031,.068,.022],[.182*d,-.03,.075,.008],[.172*d,-.052,.09,.0001]],[.6*d,0,1])
+ }
+ if(look!==2){
+  for(let j=0;j<2;j++)patch(34,5,(u,t)=>{
+   let q=u*2-1,x=q*.052,contour=max(0,1-q*q)**.56
+   let y=-.104+.025*q*q+contour*.014*(t*(j?.37:1)-1)
+   return [x,y,front(x,y)+.002+j*.0003]
+  },j?RGB('#ec8180'):RGB('#451b2c'),false)
+  patch(80,30,(u,t)=>{
+   let a=tau*u,f=cos(a),v=sin(a),theta=(1-t)*(1.76-.7*f-.19*max(0,f)**4-.039*v)+.002
+   let w=1+.014*cos(a*14+.9*t)*sin(theta)-.16*(1-soft(0,1,t*8))+.008*cos(23*a-1.9*t)*sin(theta)
+   return [.227*w*sin(theta)*v,.019+.244*cos(theta)*w,-.013+.213*w*sin(theta)*f+.034*max(0,-f)*(1-soft(0,1,t*7))]
+  },(x,y,z,u,v)=>tint(hair,lit,.13+.13*cos(21*tau*u+y*9)))
+  const lock=(c,pts,r)=>tube(c,pts.map(([x,...rest])=>[-x,...rest]),r,18,5)
+  lock(hair,[[-.148,.117,.09,.014],[-.078,.183,.124,.063],[.009,.228,.122,.083],[.119,.20,.094,.083],[.169,.102,.097,.027],[.193,.053,.071,.003]],[0,.35,1])
+  lock(hair,[[.091,.186,.097,.028],[.047,.194,.167,.067,.055],[-.064,.148,.181,.069,.046],[-.15,.119,.13,.042],[-.19,.078,.079,.003]],[0,.33,1])
+  lock(lit,[[.098,.21,.14,.001],[.019,.229,.199,.024,.018],[-.086,.165,.211,.024,.015],[-.148,.13,.169,.007],[-.171,.104,.118,.0001]],[.1,.5,1])
+  lock(hair,[[.047,.235,.063,.035],[.071,.239,.142,.068],[.001,.189,.197,.067,.047],[-.092,.17,.181,.066,.044],[-.163,.187,.12,.044],[-.179,.212,.094,.001]],[.1,.6,1])
+  lock(lit,[[.071,.243,.15,.001],[.013,.215,.241,.018,.009],[-.069,.191,.228,.014,.01],[-.14,.18,.17,.001]],[.1,.5,1])
+  ball(gold,-.116,.207,-.113,.063,.061,.06)
+  const tail=pts=>pts.map(([x,y,z,w])=>[-.116-x,.207+y,-.113+z,w])
+  tube(hair,tail([[0,0,0,.038],[.031,.023,-.047,.058],[.1,-.008,-.097,.086],[.141,-.115,-.125,.082],[.127,-.259,-.136,.063],[.167,-.329,-.14,.038],[.193,-.332,-.143,.0001]]),[0,0,1],22,5)
+  tube(lit,tail([[0,0,0,.002],[.072,.004,-.015,.024],[.144,-.046,-.036,.028],[.168,-.176,-.054,.024],[.146,-.259,-.076,.013],[.176,-.33,-.111,.002]]))
+  for(let j=0;j<6;j++){
+   let a=tau*j/6
+   ball(ivory,.202+.024*sin(a),.113+.028*cos(a),.142-.015*sin(a),.014,.024,.009,-a,.58)
+  }
+  ball(RGB('#ffbd39'),.206,.113,.152,.02,.021,.011,0,.58)
+ }
+ const headEnd=V.length
+ tr=(x,y,z)=>[x,y,z]
+
+ if(!look){
+  // Detalles del uniforme sobre la envolvente continua. No se superponen cilindros en la cadera.
+  function band(c,x,y,z,rx,rz,r,t=r){
+   patch(52,10,(u,v)=>{
+    let a=tau*u,l=tau*v
+    return [x+sin(a)*(rx+r*cos(l)),y+t*sin(l),z+cos(a)*(rz+r*cos(l))]
+   },c)
+  }
+  function frontBody(x,y,off=0,side=1){
+   const rows=surface.torso
+   let j=1;while(j<rows.length-1&&y>rows[j][0])j++
+   let p=rows[j-1],q=rows[j],v=clamp((y-p[0])/(q[0]-p[0]),0,1)
+   const [_,r,t,k,z]=sample(rows,(j-1+v)/(rows.length-1))
+   return z+side*(t*sqrt(max(0,1-(x/r)**2))+off*b)
+  }
+  const bw=13.55*b*mix(f.chest,f.waist,.38)
+  function loop(y,w,r,c){
+   const rows=surface.torso
+   patch(92,10,(u,v)=>{
+    const Y=y+w*sin(tau*v)
+    let i=1;while(i<rows.length-1&&rows[i][0]<Y)i++
+    const [,rx,rz,,z]=sample(rows,(i-1+clamp((Y-rows[i-1][0])/(rows[i][0]-rows[i-1][0]),0,1))/(rows.length-1))
+    return [sin(u*tau)*(rx+r*cos(tau*v)+.32*b),Y,z+cos(u*tau)*(rz+r*cos(tau*v)+.32*b)]
+   },c)
+  }
+  loop(waist,.84*b,.37*b,grape)
+  loop(waist-.39*b,.11*b,.49*b,dark)
+  loop(waist+.49*b,.085*b,.39*b,RGB('#c47378'))
+  for(let side of [-1,1]){
+   function bib(u,v,off){
+    let x=(2*u-1)*bw*(1-.035*v),y=mix(waist-1.3*b,top,v)
+    return [x,y,frontBody(x,y,off,side)]
+   }
+   patch(46,26,(u,v)=>bib(u,v,.47),grape,false,side<0)
+   for(let d of [-1,1]){
+    let x=d*bw*.77
+    let mid=sh+6.39*b,rz=frontBody(x,sh,1.05)
+    patch(9,25,(u,v)=>{
+     let w=(u-.5)*2.88*b,xx=x+w+1.7*b*d*v
+     if(v<.43){let y=mix(top-2*b,sh,v/.43);return [xx,y,frontBody(xx,y,.9,side)]}
+     let a=PI*.5*(v-.43)/.57
+     return [xx,sh+(mid-sh)*sin(a),-.23*b+side*(frontBody(xx,sh,1.03)+.25*b)*cos(a)]
+    },grape,false,side<0)
+    cord(seam,Array.from({length:15},(_,i)=>bib(d<0?.02:.98,i/14,.62)),.099*b)
+    if(side>0)ball(gold,x,top-1.1*b,frontBody(x,top-1.1*b,1.1),.79*b,.79*b,.54*b)
+   }
+   cord(dark,Array.from({length:21},(_,j)=>bib(j/20,.99,.59)),.18*b)
+  }
+  function pocket(u,v,a){
+   let x=(u*2-1)*bw*.64,y=mix(waist+3.14*b+.93*b*abs(u*2-1),top-4.35*b,v)
+   return [x,y,frontBody(x,y,a)]
+  }
+  patch(32,14,(u,v)=>pocket(u,v,.98),dark,false)
+  patch(32,6,(u,v)=>pocket(u,.68+.32*v,1.21),RGB('#b65e64'),false)
+  for(let i of [0,1])cord(seam,Array.from({length:10},(_,j)=>pocket(i,j/9,1.31)),.11*b)
+  cord(seam,Array.from({length:19},(_,j)=>pocket(j/18,0,1.22)),.12*b)
+  ball(gold,...pocket(.5,.81,1.36),.62*b,.62*b,.45*b)
+  band(wool,0,sh+7.5*b,0,8.12*b*f.neckW,7.26*b*f.neckW,1.25*b,1.27*b)
+  for(let d of [-1,1]){
+   const x=ax*d
+   band(RGB('#ad6864'),x,ank+8.55*b,-.15*b,(4.3*f.ankle+2.26)*b,(4.75*f.ankle+2.3)*b,.46*b,1.7*b)
+   band(RGB('#eab477'),x,15.88*b,.25*b,7.02*b*f.footW,7.42*b*f.foot,1.02*b,1.07*b)
+   band(RGB('#e09a57'),x,2.96*b,3.72*b*f.foot,7.2*b*f.footW,12.54*b*f.foot,.36*b,.42*b)
+   for(let n=0;n<4;n++)for(let j of [-1,1]){
+    let y=9.6+n*1.43
+    function lace(side,y){return [x+side*2.62*b*f.footW,y*b,(7.65+max(0,13.73-y)*1.19)*f.foot*b]}
+    cord(ivory,[lace(j,y),[x,(y+.61)*b,(8.41+max(0,13.16-y)*1.19)*f.foot*b],lace(-j,y+1.2)],.24*b)
+   }
+   function cuff(x,ry,rz,r,c,width,y0){
+    patch(42,10,(u,v)=>{
+     let a=tau*u,l=tau*v
+     return [d*(x-width*sin(l)),sh+y0*b+sin(a)*(ry+r*cos(l)),cos(a)*(rz+r*cos(l))]
+    },c,true,d<0)
+   }
+   cuff(ex+.126*(wx-ex),(5.4*f.foreW+1.46)*b,(5.46*f.foreW+1.5)*b,.51*b,wool,1.01*b,-.19)
+   cuff(wx-4*b,(3.79*f.wrist+.52)*b,(4.26*f.wrist+.59)*b,.84*b,glove,1.82*b,0)
+   cuff(wx-4.01*b,(3.79*f.wrist+1.36)*b,(4.26*f.wrist+1.44)*b,.13*b,gold,.27*b,0)
+  }
+ }
+ return {pos:new Float32Array(V),idx:new Uint32Array(I),color:new Float32Array(colors),skinEnd,headEnd}
+}
+
+
+const joints={
+ pelvis:['Pelvis',['Giro',-55,55],['Inclinación frontal',-25,30],['Inclinación lateral',-25,25]],
+ spine:['Torso',['Giro',-60,60],['Flexión',-30,60],['Inclinación lateral',-38,38]],
+ neck:['Cuello',['Giro',-38,38],['Flexión',-25,32],['Inclinación lateral',-25,25]],
+ head:['Cabeza',['Giro',-55,55],['Asentir',-36,40],['Inclinación lateral',-28,28]],
+ shoulder:['Hombro',['Elevación desde la T',-90,90],['Adelante / atrás',-50,145],['Rotación del brazo',-100,100],['Barrido horizontal',-55,100]],
+ elbow:['Codo',['Flexión',0,142],['Giro del antebrazo',-95,95]],
+ wrist:['Muñeca',['Flexión',-72,75],['Desviación',-32,32],['Giro',-55,55]],
+ hip:['Cadera',['Flexión',-35,120],['Apertura',-22,70],['Rotación',-52,52]],
+ knee:['Rodilla',['Flexión',0,145]],
+ ankle:['Tobillo',['Punta / talón',-32,52],['Inclinación',-25,25],['Giro',-35,35]],
+ toe:['Pie',['Flexión de los dedos',-25,48]]
+}
+const paired=k=>Object.keys(joints).indexOf(k)>=4,key=(k,s=side)=>k+(paired(k)?s:'')
+const val=(id,i)=>pose[id]?.[i]||0
+function setVal(id,i,v){
+ let k=id.replace(/[LR]$/,''),[,a,b]=joints[k][i+1]
+ function set(q){if(!pose[q])pose[q]=Array(joints[k].length-1).fill(0);pose[q][i]=clamp(v,a,b)}
+ set(id);if(mirror&&paired(k))set(k+(id.endsWith('L')?'R':'L'))
+}
+const rot=(i,t)=>{let q=[0,0,0,cos(t*rad/2)];q[i]=sin(t*rad/2);return q}
+const mul=([a,b,c,d],[x,y,z,w])=>[d*x+a*w+b*z-c*y,d*y+b*w+c*x-a*z,d*z+c*w+a*y-b*x,d*w-a*x-b*y-c*z]
+const turn=(...a)=>a.reduce(mul,[0,0,0,1])
+function apply(t,i,bone,w=1){
+ const [a,b,c]=bone.p,[x,y,z,r]=bone.q
+ let u=t[i]-a,v=t[i+1]-b,g=t[i+2]-c,j=1-w+w*r,h=2*w/(j*j+w*w*(x*x+y*y+z*z))
+ let X=(y*g-z*v)*h,Y=(z*u-x*g)*h,Z=(x*v-y*u)*h
+ t[i]+=j*X+w*(y*Z-z*Y);t[i+1]+=j*Y+w*(z*X-x*Z);t[i+2]+=j*Z+w*(x*Y-y*X)
+}
+function rig(){
+ const {hip,wa,sh,chin,hx,kx,ax,knee,ank,sx,ex,wx,b,f}=m,B={}
+ function bone(id,p,parent,q){if(q[3]<0)q=q.map(v=>-v);B[id]={id,p,parent,q}}
+ for(let [k,y,z,parent] of [['pelvis',hip,0,null],['spine',wa,0,'pelvis'],['neck',sh+4*b,-b,'spine'],['head',chin+3.2*b,0,'neck']])
+  bone(k,[0,y,z],parent,turn(rot(1,val(k,0)),rot(0,val(k,1)),rot(2,val(k,2))))
+ for(let d of [-1,1]){
+  let s=d===1?'L':'R',v=(k,i)=>val(k+s,i)
+  bone('shoulder'+s,[d*sx,sh,0],'spine',turn(rot(0,-v('shoulder',1)),rot(1,-d*v('shoulder',3)),rot(2,d*v('shoulder',0)),rot(0,v('shoulder',2))))
+  bone('elbow'+s,[d*ex,sh,0],'shoulder'+s,turn(rot(1,-d*v('elbow',0)),rot(0,v('elbow',1))))
+  bone('wrist'+s,[d*wx,sh,0],'elbow'+s,turn(rot(2,-d*v('wrist',0)),rot(1,-d*v('wrist',1)),rot(0,v('wrist',2))))
+  bone('hand'+s,[d*(wx+11*b*f.hand),sh,0],'wrist'+s,[0,0,0,1])
+  bone('hip'+s,[d*hx,hip,0],'pelvis',turn(rot(2,d*v('hip',1)),rot(0,-v('hip',0)),rot(1,d*v('hip',2))))
+  bone('knee'+s,[d*kx,knee,b],'hip'+s,rot(0,v('knee',0)))
+  bone('ankle'+s,[d*ax,ank,0],'knee'+s,turn(rot(1,d*v('ankle',2)),rot(0,v('ankle',0)),rot(2,d*v('ankle',1))))
+  bone('toe'+s,[d*ax,2.3*b,12*b*f.foot],'ankle'+s,rot(0,-v('toe',0)))
+ }
+ for(let o of Object.values(B)){
+  o.world=o.p.slice()
+  for(let p=B[o.parent];p;p=B[p.parent])apply(o.world,0,p)
+ }
+ return B
+}
+let geo,B,ground=0
+function bind(){
+ const {hip,wa,sh,chin,knee,ank,sx,ex,wx,b,f}=m,{pos}=geo
+ geo.links={}
+ for(let i=0;i<pos.length;i+=3){
+  let x=abs(pos[i]),y=pos[i+1],z=pos[i+2],s=pos[i]>0?'L':'R'
+  function add(id,w){if(w>0)(geo.links[id]??=[]).push(i,w)}
+  add('pelvis',1)
+  if(i>=geo.skinEnd&&i<geo.headEnd){add('spine',1);add('neck',1);add('head',1);continue}
+  add('spine',soft(wa-12*b,wa+12*b,y))
+  if(y>sh-12*b){
+   let arm=soft(sx-6.9*b,sx+8.55*b,x+min(0,y-sh+4*b)*1.4)*soft(sh-13*b,sh-7*b,y)
+   add('shoulder'+s,arm);add('elbow'+s,soft(ex-6.5*b,ex+6.5*b,x));add('wrist'+s,soft(wx-4*b,wx+4*b,x))
+   add('neck',soft(sh-.5*b,sh+8*b,y)*(1-arm));add('head',soft(chin-3*b,chin+4*b,y)*(1-arm))
+  }
+  if(y<hip+12*b){
+   add('hip'+s,soft(hip+9*b,hip-12*b,y)*(soft(0,7.8*b,x)+(1-soft(0,7.8*b,x))*soft(hip-9*b,hip-18*b,y)))
+   add('knee'+s,soft(knee+8*b,knee-8*b,y));add('ankle'+s,soft(ank+6*b,ank-4*b,y));add('toe'+s,soft(8*b,16*b,z/f.foot)*soft(ank+1*b,ank-3*b,y))
+  }
+ }
+ geo.xyz=new Float32Array(pos.length);geo.norm=new Float32Array(pos.length)
+ // Relajar los pliegues locales cuando el hombro gira respecto del torso.
+ const links=[],edges=[],degree=new Uint16Array(pos.length/3)
+ for(let i=0;i<geo.idx.length;i++){
+  let a=geo.idx[i],c=geo.idx[i%3===2?i-2:i+1]
+  if(a*3<geo.skinEnd&&abs(pos[a*3+1]-sh)<13*b&&abs(abs(pos[a*3])-sx)<13*b){
+   if(!degree[a])links.push(3*a)
+   edges.push(3*a,3*c);degree[a]++
+  }
+ }
+ geo.relax={links,edges,degree}
+}
+function deform(){
+ B=rig()
+ const {xyz:v,pos,idx:I,norm:N}=geo;v.set(pos);N.fill(0)
+ for(let o of Object.values(B).reverse()){
+  if(o.q[3]===1)continue
+  let a=geo.links[o.id];if(!a)continue
+  for(let i=0;i<a.length;i+=2)apply(v,a[i],o,a[i+1])
+ }
+ if(B.shoulderL.q[3]<.998||B.shoulderR.q[3]<.998){
+  const {links,edges,degree}=geo.relax
+  for(let t=0;t<9;t++){
+   for(let i of links)N[i]=N[i+1]=N[i+2]=0
+   for(let i=0;i<edges.length;i+=2){
+    const a=edges[i],c=edges[i+1]
+    N[a]+=v[c];N[a+1]+=v[c+1];N[a+2]+=v[c+2]
+   }
+   for(let i of links){
+    let w=.73*soft(1,.94,(pos[i]>0?B.shoulderL:B.shoulderR).q[3])*soft(13,6,abs(abs(pos[i])-m.sx)/m.b)*soft(13,7,abs(pos[i+1]-m.sh)/m.b)
+    for(let k=0;k<3;k++)v[i+k]=mix(v[i+k],N[i+k]/degree[i/3],w)
+   }
+  }
+  N.fill(0)
+ }
+ ground=1e3;geo.top=-1e3
+ for(let i=1;i<v.length;i+=3){ground=min(ground,v[i]);geo.top=max(geo.top,v[i])}
+ for(let i=0;i<I.length;i+=3){
+  const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3
+  const x=v[b]-v[a],y=v[b+1]-v[a+1],z=v[b+2]-v[a+2],u=v[c]-v[a],w=v[c+1]-v[a+1],g=v[c+2]-v[a+2]
+  const j=y*g-z*w,k=z*u-x*g,l=x*w-y*u
+  N[a]+=j;N[b]+=j;N[c]+=j;N[a+1]+=k;N[b+1]+=k;N[c+1]+=k;N[a+2]+=l;N[b+2]+=l;N[c+2]+=l
+ }
+ upload()
+}
+function posture(i,t=0){
+ let p={}
+ for(let s of ['L','R']){
+  const d=s==='L'?1:-1,a=sin(t)*d
+  const set=(k,...vals)=>p[k+s]=vals
+  if(i)set('shoulder',-80,-2,0,0)
+  if(i===1)set('elbow',8,-65)
+  if(i===2){if(s==='R'){set('shoulder',-3,0,-86,7);set('elbow',75,-9);set('wrist',-5,0,0)}else{set('elbow',11,-59);set('wrist',-19,-4,0)}p.head=[0,0,1]}
+  if(i===3){set('hip',92,9,8);set('knee',119);set('ankle',-27,0,0);set('shoulder',-81,61,0,0);p.spine=[0,28,0]}
+  if(i===4||i===6){
+   const swing=i===4?d:a,bend=i===4?(d===1?9:36):10+38*max(0,-cos(t)*d)
+   set('hip',10+26*swing,1,0);set('knee',bend);set('ankle',10+26*swing-bend+max(0,-swing)*20,0,0)
+   set('shoulder',-79,-21*swing-7,0,0);set('elbow',16-9*swing,-30);p.spine=[-6*swing*d,4,0]
+  }
+  if(i===5){set('shoulder',66,0,0,0);set('elbow',6,18);set('hip',0,12,0);set('ankle',0,-12,0);p.head=[0,-17,0]}
+ }
+ return p
+}
+
+// Proyección ortográfica común al render, las guías y el manipulador.
+let canvas=$('gl'),gl=canvas.getContext('webgl2',{antialias:false,alpha:true})
+const surface=$('overlay'),ctx=surface.getContext('2d')
+let W,H,pixel,scale,cx,cy,yaw=0,pitch=0,zoom=1,panX=0,panY=0,showGuide=true,points=false,wire=false,spin=false,playing=false
+let drawGL,upload
+try{if(gl){
+ const g=gl
+ function program(v,f){
+  const p=g.createProgram()
+  for(let [t,s] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){
+   const h=g.createShader(t);g.shaderSource(h,'#version 300 es\nprecision highp float;\n'+s);g.compileShader(h)
+   if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(h))
+   g.attachShader(p,h)
+  }
+  g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p))
+  return p
+ }
+ const main=program(`
+ layout(location=0) in vec3 pos;
+ layout(location=1) in vec3 normal;
+ layout(location=2) in vec3 albedo;
+ out vec3 dye;
+ uniform mat3 cam;
+ uniform vec4 screen;
+ uniform float y0;
+ out vec3 nn;
+ void main(){
+  vec3 p=cam*(pos-vec3(0.,y0,0.));
+  gl_Position=vec4(p.xy*screen.xy+screen.zw,-p.z/300.,1.);
+  nn=cam*normalize(normal);dye=albedo;
+ }`,`
+ in vec3 nn;in vec3 dye;
+ uniform float lines;
+ layout(location=0) out vec4 color;layout(location=1) out vec4 cloth;
+ void main(){color=vec4(normalize(nn)*.5+.5,lines);cloth=vec4(dye,1.);}
+ `)
+ const post=program(`
+ out vec2 uv;
+ void main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(uv*2.-1.,0.,1.);}`,`
+ in vec2 uv;
+ uniform highp sampler2D depthMap;
+ uniform sampler2D normalMap;
+ uniform sampler2D swatch;
+ uniform vec2 stepSize;
+ out vec4 color;
+ void main(){
+  float z=texture(depthMap,uv).r;
+  if(z>=1.)discard;
+  vec4 surf=texture(normalMap,uv);
+  vec3 n=normalize(surf.xyz*2.-1.);
+  float ao=0.;
+  vec2 dir=vec2(.707,.707);
+  for(int i=0;i<18;i++){
+    dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
+    vec2 v=dir*(.35+float(i)*.46);
+    float dz=(z-texture(depthMap,uv+v*stepSize).r)*600.;
+    vec3 delta=vec3(v,dz);
+    ao+=max(0.,dot(n,normalize(delta))-.07)*(1.-smoothstep(1.,15.,length(delta)));
+  }
+  float key=dot(n,normalize(vec3(-.57,.78,.68)));
+  float fill=max(0.,dot(n,normalize(vec3(.82,.04,.32))));
+  float gloss=pow(max(0.,dot(n,normalize(vec3(-.44,.54,1.)))),16.);
+  float rim=pow(1.-max(0.,n.z),3.)*(.5+.5*n.y);
+  vec3 lit=texture(swatch,uv).rgb*(vec3(.60,.535,.51)+vec3(.5,.54,.56)*smoothstep(-.42,1.,key)+.13*fill+.08*n.y);
+  lit+=vec3(.092,.084,.07)*gloss+vec3(.18,.162,.14)*rim;
+  lit*=max(.42,1.-ao*.077);
+  color=vec4(mix(lit,vec3(.09,.22,.19),surf.a*.64),1.);
+ }`)
+ const vao=g.createVertexArray();g.bindVertexArray(vao)
+ const buffers=[0,1,2].map(i=>{let b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(i);g.vertexAttribPointer(i,3,g.FLOAT,false,0,0);return b})
+ const tris=g.createBuffer(),lines=g.createBuffer(),fb=g.createFramebuffer()
+ let old=null,w=0,h=0,tex=[]
+ upload=()=>{
+  g.bindVertexArray(vao)
+  if(old!==geo){
+   g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,tris);g.bufferData(g.ELEMENT_ARRAY_BUFFER,geo.idx,g.STATIC_DRAW)
+   const arr=new Uint32Array(geo.idx.length*2)
+   for(let i=0;i<geo.idx.length;i++){arr[i*2]=geo.idx[i];arr[i*2+1]=geo.idx[i%3===2?i-2:i+1]}
+   g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,lines);g.bufferData(g.ELEMENT_ARRAY_BUFFER,arr,g.STATIC_DRAW)
+   g.bindBuffer(g.ARRAY_BUFFER,buffers[2]);g.bufferData(g.ARRAY_BUFFER,geo.color,g.STATIC_DRAW)
+   old=geo
+  }
+  for(let i of [0,1]){g.bindBuffer(g.ARRAY_BUFFER,buffers[i]);g.bufferData(g.ARRAY_BUFFER,i?geo.norm:geo.xyz,g.DYNAMIC_DRAW)}
+ }
+ drawGL=()=>{
+  g.bindFramebuffer(g.FRAMEBUFFER,fb)
+  if(canvas.width!==w||canvas.height!==h){
+   w=canvas.width;h=canvas.height
+   for(let i of [0,1,2]){
+    if(tex[i])g.deleteTexture(tex[i])
+    tex[i]=g.createTexture();g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,tex[i])
+    g.texStorage2D(g.TEXTURE_2D,1,i===1?g.DEPTH_COMPONENT24:g.RGBA8,w,h)
+    for(let t of [g.TEXTURE_MAG_FILTER,g.TEXTURE_MIN_FILTER])g.texParameteri(g.TEXTURE_2D,t,g.NEAREST)
+    for(let t of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,t,g.CLAMP_TO_EDGE)
+    g.framebufferTexture2D(g.FRAMEBUFFER,i===1?g.DEPTH_ATTACHMENT:(i===2?g.COLOR_ATTACHMENT1:g.COLOR_ATTACHMENT0),g.TEXTURE_2D,tex[i],0)
+   }
+  }
+  g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1]);g.viewport(0,0,w,h);g.enable(g.DEPTH_TEST);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
+  g.useProgram(main);g.bindVertexArray(vao)
+  const loc=id=>g.getUniformLocation(main,id),a=cos(yaw),b=sin(yaw),c=cos(pitch),d=sin(pitch)
+  g.uniformMatrix3fv(loc('cam'),false,[a,b*d,-b*c,0,c,d,b,-a*d,a*c])
+  g.uniform4f(loc('screen'),2*scale/W,2*scale/H,2*cx/W-1,1-2*cy/H)
+  g.uniform1f(loc('y0'),m.H/2+ground)
+  g.uniform1f(loc('lines'),0);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,tris)
+  if(wire){g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1,1)}
+  g.drawElements(g.TRIANGLES,geo.idx.length,g.UNSIGNED_INT,0)
+  if(wire){
+   g.disable(g.POLYGON_OFFSET_FILL);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,lines)
+   g.uniform1f(loc('lines'),1);g.drawElements(g.LINES,geo.idx.length*2,g.UNSIGNED_INT,0)
+  }
+  g.bindFramebuffer(g.FRAMEBUFFER,null);g.bindVertexArray(null);g.disable(g.DEPTH_TEST)
+  g.clear(g.COLOR_BUFFER_BIT);g.useProgram(post)
+  g.uniform1i(g.getUniformLocation(post,'normalMap'),0);g.uniform1i(g.getUniformLocation(post,'depthMap'),1)
+  g.uniform2f(g.getUniformLocation(post,'stepSize'),scale/W,scale/H)
+  g.uniform1i(g.getUniformLocation(post,'swatch'),2)
+  g.drawArrays(g.TRIANGLES,0,3)
+ }
+}}catch(error){
+ const fresh=document.createElement('canvas');fresh.id='gl';canvas.replaceWith(fresh);canvas=fresh;gl=null
+}
+if(!gl){
+ upload=()=>{};drawGL=raster
+}
+function project([x,y,z]){
+ return [cx+scale*(x*cos(yaw)+z*sin(yaw)),cy-scale*((y-m.H/2-ground)*cos(pitch)+(x*sin(yaw)-z*cos(yaw))*sin(pitch))]
+}
+let markers=[]
+const back=document.createElement('canvas');canvas.before(back);const bg=back.getContext('2d')
+function resize(){
+ W=surface.clientWidth;H=surface.clientHeight;pixel=min(devicePixelRatio||1,gl?2.5:1.5)
+ for(let c of [surface,canvas,back]){c.width=round(W*pixel);c.height=round(H*pixel)}
+ for(let c of [ctx,bg])c.setTransform(pixel,0,0,pixel,0,0)
+ draw()
+}
+function draw(){
+ if(!geo||!W||!H)return
+ const wide=W>600&&H>480
+ const extra=max(0,geo.top-ground-m.H),bar=window.innerWidth<=1200?38:0
+ scale=min((H-(wide?188:100)-bar)/(m.H+extra),(W-(wide?116:60))/(m.tip*2))*zoom
+ scale=max(.25,scale);cx=W/2+panX;cy=H/2+panY-(wide?9:0)+bar/2+extra*scale*.5
+ bg.clearRect(0,0,W,H);ctx.clearRect(0,0,W,H)
+ const bottom=cy+scale*m.H*.5,top=cy-scale*m.H*.5
+ for(let d of ['L','R']){
+  const p=B['ankle'+d].world,[x,y]=project([p[0],ground,p[2]+3])
+  bg.save();bg.translate(x,y);bg.scale(scale*(12+abs(sin(yaw))*8),scale*2.6)
+  const grad=bg.createRadialGradient(0,0,0,0,0,1)
+  grad.addColorStop(0,'rgba(47,54,40,'+(.23*clamp(1-(p[1]-ground-m.ank)/26,.12,1))+')');grad.addColorStop(1,'rgba(47,54,40,0)')
+  bg.fillStyle=grad;bg.fillRect(-1,-1,2,2);bg.restore()
+ }
+ if(showGuide){
+  let l=wide?44:26,r=W-(wide?32:19)
+  bg.lineWidth=1;bg.font=(wide?'12':'10')+'px system-ui';bg.textAlign='right';bg.textBaseline='middle';bg.fillStyle='#617568'
+  for(let i=0;i<=ceil(shape.heads);i++){
+   let t=min(shape.heads,i),y=top+t*m.h*scale
+   if(y<0||y>H)continue
+   bg.strokeStyle='#5d78673d';bg.setLineDash(i===0||i>=shape.heads?[]:[4,6]);bg.beginPath();bg.moveTo(l,y);bg.lineTo(r,y);bg.stroke()
+   bg.setLineDash([]);bg.strokeStyle='#647b69a8';bg.beginPath();bg.moveTo(l,y);bg.lineTo(l+9,y);bg.stroke()
+   if(i===0||i<shape.heads&&((shape.heads-i)*m.h*scale>12)||i>=shape.heads)bg.fillText(fmt(t),l-5,y)
+  }
+  bg.strokeStyle='#5d78672e';bg.beginPath();bg.moveTo(l,top);bg.lineTo(l,bottom);bg.stroke()
+  bg.setLineDash([3,6]);bg.beginPath();bg.moveTo(cx,top);bg.lineTo(cx,bottom);bg.stroke();bg.setLineDash([])
+  if(!preset&&wide&&abs(pitch)<.01&&zoom<=1.15&&abs(panX)<10){
+   bg.font='11px system-ui';bg.fillStyle='#52695b';bg.textAlign='left'
+   let x=cx+scale*24*m.b
+   for(let [label,h] of [['Cadera',m.hip],['Rodilla',m.knee],['Tobillo',m.ank]]){
+    const y=bottom-h*scale
+    bg.strokeStyle='#7c9482aa';bg.beginPath();bg.moveTo(cx,y);bg.lineTo(x+12,y);bg.stroke()
+    bg.beginPath();bg.arc(x+12,y,2,0,2*PI);bg.fill()
+    bg.fillText(label,x+20,y)
+   }
+  }
+ }
+ drawGL()
+ markers=[]
+ if(points){
+  ctx.lineWidth=1.6;ctx.strokeStyle='#15594899'
+  for(let o of Object.values(B)){
+   let [x,y]=project(o.world)
+   if(o.parent){ctx.beginPath();ctx.moveTo(...project(B[o.parent].world));ctx.lineTo(x,y);ctx.stroke()}
+   let id=o.id,k=id.replace(/[LR]$/,''),s=id.slice(-1)
+   if(k==='hand')k='wrist'
+   const active=key(k,s)===key(part)
+   markers.push({x,y,k,s,id,active})
+  }
+  markers.sort((a,b)=>a.active-b.active)
+  for(let {x,y,active,id} of markers){
+   let r=active?7:W<500?4:5
+   ctx.beginPath();ctx.arc(x,y,r,0,2*PI);ctx.fillStyle=active?'#174c39':'#fcfff9';ctx.fill()
+   ctx.lineWidth=active?2.6:1.7;ctx.strokeStyle=active?'#d6ff96':'#31705c';ctx.stroke()
+  }
+ }
+ $('mag').textContent=round(zoom*100)+'%'
+ for(let el of $('views').children)el.classList.toggle('on',cos(yaw-el.dataset.v*rad)>.9999&&abs(pitch)<.01)
+}
+for(let el of document.querySelectorAll('[data-look]'))el.onclick=()=>{pause();look=+el.dataset.look;build();commit()}
+function build(quick=false){document.querySelectorAll('[data-look]').forEach(el=>el.classList.toggle('on',+el.dataset.look===look));m=measure();geo=finish(sculpt(m,quick),m);bind();deform();draw();stats()}
+
+// Ruta de respaldo para navegadores sin aceleración 3D.
+function raster(){
+ const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,img=c.createImageData(w,h),zbuf=new Float32Array(w*h).fill(-500)
+ const {xyz:v,norm:n,idx:I}=geo,t=new Float32Array(v.length),light=new Float32Array(v.length/3),color=tones[tone].slice(1).match(/../g).map(x=>parseInt(x,16))
+ const a=cos(yaw),b=sin(yaw),u=cos(pitch),d=sin(pitch)
+ for(let i=0;i<t.length;i+=3){
+  let x=v[i],y=v[i+1]-m.H/2-ground,z=v[i+2]
+  t[i]=(cx+scale*(x*a+z*b))*pixel;t[i+1]=(cy-scale*(u*y+(b*x-a*z)*d))*pixel;t[i+2]=(-b*x+a*z)*u+y*d
+  x=n[i];y=n[i+1];z=n[i+2]
+  let f=1/(sqrt(x*x+y*y+z*z)||1),nx=(a*x+b*z)*f,ny=(u*y+(b*x-a*z)*d)*f,nz=((-b*x+a*z)*u+d*y)*f
+  light[i/3]=.54+.53*soft(-.42,1,(-.57*nx+.78*ny+.68*nz)/1.18)+.14*max(0,.93*nx+.37*nz)+.08*ny+.1*max(0,(-.44*nx+.54*ny+nz)/1.22)**16
+ }
+ for(let i=0;i<I.length;i+=3){
+  let A=I[i]*3,B=I[i+1]*3,C=I[i+2]*3,x=t[A],y=t[A+1],p=t[B]-x,q=t[B+1]-y,r=t[C]-x,s=t[C+1]-y,det=p*s-q*r
+  if(abs(det)<.00001)continue
+  let l=max(0,ceil(x+min(0,p,r))),hi=min(w-1,floor(x+max(0,p,r))),top=max(0,ceil(y+min(0,q,s))),bot=min(h-1,floor(y+max(0,q,s)))
+  for(let j=top;j<=bot;j++)for(let k=l;k<=hi;k++){
+   let e=((k-x)*s-(j-y)*r)/det,f=((j-y)*p-(k-x)*q)/det,g=1-e-f
+   if(min(e,f,g)<-1e-6)continue
+   let z=g*t[A+2]+e*t[B+2]+f*t[C+2],index=j*w+k
+   if(z<zbuf[index])continue
+   zbuf[index]=z
+   let L=(g*light[A/3]+e*light[B/3]+f*light[C/3])*(wire&&min(e,f,g)<.085?.46:1)
+   for(let j=0;j<3;j++)img.data[4*index+j]=255*(geo.color[A+j]*g+geo.color[B+j]*e+geo.color[C+j]*f)*L
+   img.data[4*index+3]=255
+  }
+ }
+ c.putImageData(img,0,0)
+}
+
+// UI del estudio. Los ajustes exportados no dependen de la cámara.
+const fmt=v=>String(round(v*10)/10).replace('.',',')
+const cm=v=>fmt(v)+' cm'
+const panel=$('panel')
+let historyList=[],future=[],previous='',timer,dirty=false,opened=new Set([0]),scroll=0
+const snapshot=()=>JSON.stringify({format:'invernadero.jardinera.v1',shape,pose,tone,preset,look})
+function commit(){
+ const now=snapshot()
+ if(previous!==now){if(previous){historyList.push(previous);if(historyList.length>65)historyList.shift();future=[]}previous=now}
+ $('undo').disabled=!historyList.length;$('redo').disabled=!future.length
+}
+function restore(data){
+ const d=JSON.parse(data)
+ if(d.format!=='invernadero.jardinera.v1'||!d.shape||!d.pose||!Number.isInteger(d.tone)||!tones[d.tone])throw Error('Formato no válido')
+ const sh=defaults(),p={}
+ for(let {k,lo,hi} of defs){
+  const v=d.shape[k];if(!Number.isFinite(v)||v<lo||v>hi)throw Error(k)
+  sh[k]=v
+ }
+ for(let [id,arr] of Object.entries(d.pose)){
+  const j=id.replace(/[LR]$/,'')
+  if(!Object.hasOwn(joints,j)||id!==key(j,id.slice(-1))||!Array.isArray(arr)||arr.length>joints[j].length-1)throw Error(id)
+  p[id]=arr.map((v,i)=>{if(!Number.isFinite(v))throw Error(id);return clamp(v,...joints[j][i+1].slice(1))})
+ }
+ clearTimeout(timer);dirty=false;shape=sh;pose=p;tone=d.tone;look=[0,1,2].includes(d.look)?d.look:0;preset=Number.isInteger(d.preset)&&d.preset>=0&&d.preset<=6?d.preset:6
+ $('pose').selectedIndex=preset;build();renderPanel()
+}
+function travel(src,dst){
+ pause()
+ if(!src.length)return
+ dst.push(previous);previous=src.pop();restore(previous);commit()
+}
+$('undo').onclick=()=>travel(historyList,future);$('redo').onclick=()=>travel(future,historyList)
+$('save').onclick=()=>{
+ pause();commit()
+ const a=document.createElement('a'),data=JSON.parse(snapshot())
+ data.medidasVerticalesCm=Object.fromEntries(metrics().map(([name,v])=>[name,round(v*10)/10]))
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+ a.download='Invernadero_Jardinera_'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'.json'
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)
+ toast('Cuerpo, uniforme, tono y postura en un archivo JSON.')
+}
+$('import').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return
+ try{
+  if(file.size>50000)throw Error()
+  const data=await file.text();pause();restore(data);commit();toast('Ajustes importados')
+ }catch{toast('Selecciona un JSON exportado desde este estudio.')}
+}
+function metrics(){
+ let {h,hip,knee,ank,tip,ex,wx,sx}=measure()
+ return [['Cadera a rodilla',hip-knee],['Rodilla a tobillo',knee-ank],['Rodilla a talón',knee],['Una cabeza',h],['Hombro a codo',ex-sx],['Codo a muñeca',wx-ex],['Envergadura',tip*2]]
+}
+function stats(){
+ if(!$('stats'))return
+ const vals=metrics()
+ $('stats').innerHTML=vals.slice(0,4).map(([k,v])=>'<div><span>'+k+'</span><b>'+cm(v)+'</b></div>').join('')
+ $('other').textContent=vals.slice(4).map(([k,v])=>k+' '+cm(v)).join(' · ')
+ panel.querySelectorAll('[data-type]').forEach(el=>{let values={...defaults(),...types[el.dataset.type][1]};el.classList.toggle('active',Object.keys(values).every(k=>values[k]===shape[k]))})
+}
+function range({k,label,lo,hi,v,u,step}){
+ return '<label class="control"><span class="row">'+label+'<output class="val"></output></span><input aria-label="'+label+'" type="range" data-k="'+k+'" data-u="'+u+'" min="'+lo+'" max="'+hi+'" step="'+step+'" value="'+v+'"></label>'
+}
+function valueText(el){
+ let v=+el.value;el.style.setProperty('--pct',100*(v-el.min)/(el.max-el.min)+'%')
+ el.parentElement.querySelector('output').textContent=fmt(v)+el.dataset.u
+}
+function silhouette(i){
+ const [a,b,c,d]=[[10,6.5,9,4],[9,5,7.5,3.2],[13,7,8.7,4.3],[12,10,11,5]][i]
+ const path='M0 7L2 7 3 10 Q'+a+' 11 '+(a+1)+' 13 L'+(a+4)+' 30 Q'+(a+3)+' 32 '+(a+1)+' 30 L'+(a-1)+' 17 L'+b+' 23 L'+c+' 29 Q'+c+' 34 '+(d+2)+' 41 L'+(d+1.5)+' 51 Q'+d+' 53 '+(d-1.5)+' 51 L.6 32H0Z'
+ return '<svg viewBox="-18 0 36 54"><ellipse cx="0" cy="5.2" rx="4.25" ry="5"/><path d="'+path+'"/><path transform="scale(-1 1)" d="'+path+'"/></svg>'
+}
+function renderPanel(){
+ let y=tab?0:scroll
+ $('bodyTab').classList.toggle('active',!tab);$('poseTab').classList.toggle('active',!!tab)
+ if(!tab){
+  panel.innerHTML='<div class="row"><h1>Jardinera</h1><button class="link" id="reset">'+icon('reset')+'Restablecer</button></div>'+
+  '<div class="presets">'+types.map(([label],i)=>'<button data-type="'+i+'">'+silhouette(i)+label+'</button>').join('')+'</div>'+
+  '<div class="stats" id="stats"></div><p class="small">Medidas en T. Cambia entre uniforme, cuerpo y molde para comparar la misma pose.</p>'+
+  groups.map(([name,...rows],i)=>'<details data-group="'+i+'" '+(opened.has(i)?'open':'')+'><summary>'+name+icon('down')+'</summary>'+
+   rows.map(([k])=>range({...defs.find(d=>d.k===k),v:shape[k]})).join('')+
+   (i===0?'<p class="small">La altura en cabezas incluye el peinado. El porcentaje de muslo reparte el largo de la pierna entre la cadera y el tobillo. Al bajarlo, sube la rodilla.</p>':'')+'</details>').join('')+
+  '<h4>Tono de piel</h4><div class="swatches">'+tones.map((c,i)=>'<button aria-label="Tono '+(i+1)+'" class="'+(tone===i?'active':'')+'" data-tone="'+i+'" style="background:'+c+'"></button>').join('')+'</div><div class="note" id="other"></div><p class="small">Exporta para conservar y compartir los ajustes antes de cerrar esta página.</p>'
+  panel.querySelectorAll('details').forEach(el=>el.ontoggle=()=>{if(el.isConnected){let i=+el.dataset.group;if(el.open)opened.add(i);else opened.delete(i)}})
+  panel.querySelectorAll('[data-type]').forEach(el=>el.onclick=()=>{pause();shape={...defaults(),...types[el.dataset.type][1]};build();renderPanel();commit()})
+  panel.querySelectorAll('[data-tone]').forEach(el=>el.onclick=()=>{tone=+el.dataset.tone;build();renderPanel();commit()})
+  $('reset').onclick=()=>{pause();shape=defaults();tone=1;build();renderPanel();commit()}
+  stats()
+ }else{
+  const id=key(part)
+  panel.innerHTML='<div class="row"><h1>Articulaciones</h1><button id="reset" class="link">'+icon('reset')+'Volver a T</button></div>'+
+  '<select id="joint" aria-label="Articulación">'+Object.entries(joints).map(([k,[n]])=>'<option value="'+k+'" '+(part===k?'selected':'')+'>'+n+'</option>').join('')+'</select>'+
+  (paired(part)?'<div class="sides">'+['R','L'].map(s=>'<button data-side="'+s+'" class="'+(side===s?'on':'')+'">'+(s==='R'?'Derecha':'Izquierda')+'</button>').join('')+'</div>':'')+
+  joints[part].slice(1).map(([label,lo,hi],i)=>range({k:i,label,lo,hi,v:val(id,i),u:'°',step:1})).join('')+
+  (paired(part)?'<label class="check"><input type="checkbox" id="mirror" '+(mirror?'checked':'')+'>Mover ambos lados en espejo</label>':'')+
+  '<button id="neutral" class="link">'+icon('reset')+'Centrar articulación</button>'+
+  '<div class="note">Selecciona un punto o arrastra una muñeca, un codo, una rodilla o un tobillo. Prueba la vista de perfil para flexionar hacia delante. Usa los controles para los giros finos.</div><p class="small">Derecha e izquierda corresponden a la jardinera. Las poses extremas pueden cruzar la superficie.</p>'
+  $('joint').onchange=e=>{part=e.target.value;togglePoints(true);renderPanel()}
+  panel.querySelectorAll('[data-side]').forEach(el=>el.onclick=()=>{side=el.dataset.side;togglePoints(true);renderPanel()})
+  if($('mirror'))$('mirror').onchange=e=>mirror=e.target.checked
+  $('reset').onclick=()=>choosePose(0)
+  $('neutral').onclick=()=>{pause();joints[part].slice(1).forEach((_,i)=>setVal(id,i,0));custom();renderPanel();commit()}
+ }
+ panel.scrollTop=y
+ for(let el of panel.querySelectorAll('input[type=range]')){
+  valueText(el)
+  el.oninput=()=>{
+   pause();valueText(el)
+   if(tab){setVal(key(part),+el.dataset.k,+el.value);custom()}
+   else{
+    shape[el.dataset.k]=+el.value;stats()
+    if(!dirty){
+     dirty=true;requestAnimationFrame(()=>{if(dirty){dirty=false;build(true)}})
+    }
+    clearTimeout(timer);timer=setTimeout(()=>{timer=0;dirty=false;build()},230)
+   }
+  }
+  el.onchange=()=>{if(!tab&&(timer||dirty)){clearTimeout(timer);timer=0;dirty=false;build()}commit()}
+ }
+}
+panel.onscroll=()=>{if(!tab)scroll=panel.scrollTop}
+function togglePoints(v){points=v;$('bones').classList.toggle('on',points);draw()}
+$('bodyTab').onclick=()=>{tab=0;togglePoints(false);renderPanel()}
+$('poseTab').onclick=()=>{tab=1;togglePoints(true);renderPanel()}
+$('bones').onclick=()=>{if(!points){tab=1;renderPanel()}togglePoints(!points)}
+$('guides').onclick=()=>{$('guides').classList.toggle('on',showGuide=!showGuide);draw()}
+$('mesh').onclick=()=>{$('mesh').classList.toggle('on',wire=!wire);draw()}
+function syncRanges(){
+ if(!tab)return
+ for(let el of panel.querySelectorAll('input[type=range]')){el.value=val(key(part),+el.dataset.k);valueText(el)}
+}
+function custom(){
+ $('pose').selectedIndex=preset=6;deform();draw()
+}
+function choosePose(i){
+ pause();pose=posture(i);$('pose').selectedIndex=preset=i;deform();draw();syncRanges();commit()
+}
+$('pose').onchange=e=>choosePose(e.target.selectedIndex)
+function pause(){
+ if(playing){playing=false;$('play').title='Reproducir ciclo de movimiento';$('play').setAttribute('aria-label',$('play').title);$('play').innerHTML=icon('play');syncRanges();commit()}
+}
+let last=0,anim=0,clock=0
+function tick(time){
+ const dt=min(80,time-last)/1000;last=time;anim=0
+ if(spin)yaw+=dt*.58
+ if(playing){clock+=dt*3.35;pose=posture(6,clock);deform();syncRanges()}
+ if(spin||playing){draw();anim=requestAnimationFrame(tick)}
+}
+function animate(){if(!anim)anim=requestAnimationFrame(tick)}
+$('play').onclick=()=>{
+ if(playing)pause()
+ else{playing=true;$('play').title='Pausar movimiento';$('play').setAttribute('aria-label',$('play').title);$('pose').selectedIndex=preset=6;$('play').innerHTML=icon('pause');animate()}
+}
+function rotate(v){spin=v;$('spin').classList.toggle('on',v);if(spin)animate()}
+$('spin').onclick=()=>rotate(!spin)
+for(let el of $('views').children)el.onclick=()=>{rotate(false);yaw=+el.dataset.v*rad;pitch=0;draw()}
+$('fit').onclick=()=>{panX=panY=0;zoom=1;draw()}
+function magnify(r,x=W/2,y=H/2){
+ let prev=zoom;zoom=clamp(zoom*r,.5,5)
+ panX+=(x-cx)*(1-zoom/prev);panY+=(y-cy)*(1-zoom/prev);draw()
+}
+$('plus').onclick=()=>magnify(1.2);$('minus').onclick=()=>magnify(1/1.2)
+surface.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0012),e.offsetX,e.offsetY)}
+surface.oncontextmenu=e=>e.preventDefault()
+
+// Cinemática inversa en el plano de la cámara por mínimos cuadrados amortiguados.
+function solve(o,target){
+ const {id,s}=o,k=id.replace(/[LR]$/,''),arm=['elbow','wrist','hand'].includes(k),leg=['knee','ankle','toe'].includes(k)
+ if(!arm&&!leg)return
+ const params=arm?[['shoulder'+s,0],['shoulder'+s,1],['shoulder'+s,3]]:[['hip'+s,0],['hip'+s,1]]
+ if(arm&&k!=='elbow')params.push(['elbow'+s,0],['shoulder'+s,2])
+ if(k==='hand')params.push(['wrist'+s,0],['wrist'+s,1])
+ if(leg&&k!=='knee')params.push(['knee'+s,0])
+ if(k==='toe')params.push(['ankle'+s,0],['ankle'+s,2])
+ const locate=()=>project(rig()[id].world)
+ if(k==='wrist'||k==='hand'||k==='ankle'){
+  const name=(arm?'elbow':'knee')+s,base=(arm?'shoulder':'hip')+s
+  let [x,y]=project(B[base].world),[u,v]=locate()
+  if(abs(val(name,0))<1&&Math.hypot(target[0]-x,target[1]-y)<Math.hypot(u-x,v-y)-2)setVal(name,0,12)
+ }
+ for(let step=0;step<8;step++){
+  const [x,y]=locate(),dx=target[0]-x,dy=target[1]-y
+  if(dx*dx+dy*dy<.55)break
+  let a=.022*scale*scale,b=0,c=a
+  const cols=params.map(([name,i])=>{
+   let v=val(name,i),sign=v+1>joints[name.slice(0,-1)][i+1][2]?-1:1
+   setVal(name,i,v+sign);const [u,w]=locate();setVal(name,i,v)
+   let p=(u-x)*sign,q=(w-y)*sign;a+=p*p;b+=p*q;c+=q*q;return [p,q]
+  })
+  const det=a*c-b*b,u=(c*dx-b*dy)/det,v=(a*dy-b*dx)/det
+  params.forEach(([name,i],n)=>{let [p,q]=cols[n];setVal(name,i,val(name,i)+clamp(p*u+q*v,-9,9))})
+ }
+}
+const pointers=new Map()
+let drag=null
+function local(e){let r=surface.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+function pair(){
+ const [[a,b],[c,d]]=[...pointers.values()];return [(a+c)/2,(b+d)/2,Math.hypot(c-a,d-b)]
+}
+surface.onpointerdown=e=>{
+ const [x,y]=local(e);pointers.set(e.pointerId,[x,y]);surface.setPointerCapture(e.pointerId);rotate(false)
+ if(pointers.size>1){drag={mode:'pinch',prev:pair()};return}
+ let best=null,dist=e.pointerType==='touch'?18:12
+ if(points)for(let o of markers){let v=Math.hypot(o.x-x,o.y-y);if(v<=dist){dist=v;best=o}}
+ if(best){
+  pause();part=best.k;if(paired(part))side=best.s;tab=1;renderPanel();draw()
+  drag={mode:'joint',o:best,x,y,ox:best.x-x,oy:best.y-y}
+ }else drag={mode:e.shiftKey||e.button!==0?'pan':'orbit',x,y}
+}
+surface.onpointermove=e=>{
+ if(!drag||!pointers.has(e.pointerId))return
+ const [x,y]=local(e);pointers.set(e.pointerId,[x,y])
+ if(drag.mode==='pinch'){
+  if(pointers.size<2)return
+  const [a,b,l]=pair(),[u,v,r]=drag.prev;drag.prev=[a,b,l]
+  panX+=a-u;panY+=b-v;magnify(l/max(1,r),a,b);return
+ }
+ const dx=x-drag.x,dy=y-drag.y;drag.x=x;drag.y=y
+ if(drag.mode==='joint'){
+  const o=drag.o
+  if(['elbow','wrist','knee','ankle','toe'].includes(part))solve(o,[x+drag.ox,y+drag.oy])
+  else{
+   let id=key(part),dir=side==='L'?1:-1
+   const delta=(i,t)=>setVal(id,i,val(id,i)+t)
+   if(part==='shoulder'){delta(0,-dy*.6);delta(3,-dir*dx*.55)}
+   else if(part==='hip'){delta(1,dx*.5*dir);delta(0,-dy*.62)}
+   else{delta(0,dx*.6);delta(1,dy*.6)}
+  }
+  custom();syncRanges();return
+ }
+ if(drag.mode==='orbit'){yaw+=dx*.01;pitch=clamp(pitch+dy*.008,-1.48,1.48)}
+ else{panX+=dx;panY+=dy}
+ draw()
+}
+function release(e){
+ pointers.delete(e.pointerId)
+ if(drag?.mode==='joint'){commit();draw()}
+ drag=null
+}
+surface.onpointerup=surface.onpointercancel=release
+window.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
+})
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Se interrumpió la vista 3D. Exporta los ajustes antes de recargar.',true)})
+pose=posture(preset);$('pose').selectedIndex=preset;renderPanel();build();resize();commit()
+new ResizeObserver(resize).observe($('stage'))
+</script>
+</html>
